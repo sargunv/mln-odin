@@ -74,13 +74,7 @@ starfield_probe_default :: proc(allocator := context.allocator) -> Starfield_Pro
 // A constant.
 @(private = "file", require_results)
 starfield_probe_start_color :: proc(self: ^Starfield_Probe) -> string {
-	switch self.gradient {
-	case "linear":
-		return "#1a4a77"
-	case "radial":
-		return "#16345e"
-	}
-	return starfield_probe_space_color(self)
+	return "#1a4a77" if self.gradient == "linear" else starfield_probe_space_color(self)
 }
 
 // A constant.
@@ -285,12 +279,11 @@ starfield_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtim
 		segment_option_make("black", "Black", allocator),
 		segment_option_make("clear", "Clear", allocator),
 	)
-	gradients := make([dynamic]Segment_Option, 0, 3, allocator)
+	gradients := make([dynamic]Segment_Option, 0, 2, allocator)
 	append(
 		&gradients,
 		segment_option_make("none", "Off", allocator),
 		segment_option_make("linear", "Linear", allocator),
-		segment_option_make("radial", "Radial", allocator),
 	)
 	append(
 		&controls,
@@ -300,11 +293,12 @@ starfield_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtim
 		control_segmented("backdrop", "Space color", self.backdrop, backdrops[:], allocator),
 		control_segmented("gradient", "Gradient", self.gradient, gradients[:], allocator),
 	)
-	if self.gradient == "linear" {
-		append(&controls, control_slider("angle", "Gradient angle", self.angle, 0.0, 360.0, 5.0, "°", allocator))
-	}
 	if self.gradient != "none" {
-		append(&controls, control_slider("stop", "End stop", self.stop, 0.1, 1.0, 0.05, "", allocator))
+		append(
+			&controls,
+			control_slider("angle", "Gradient angle", self.angle, 0.0, 360.0, 5.0, "°", allocator),
+			control_slider("stop", "End stop", self.stop, 0.1, 1.0, 0.05, "", allocator),
+		)
 	}
 	append(
 		&controls,

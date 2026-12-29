@@ -9,4 +9,7 @@ each handle's drop. Floats are their bits in hex, every NaN `nan`; a vertex buff
 In the `-edges` files most answers are edges: numbers past the ends of their ranges, transparent colors, empty images,
 failing inits, and matrices whose determinant or inverse overflows.
 
+The variants and answers of `backdrop-gradient` and the length and hash of the backdrop's shader follow the files of
+`upstream/crates/plugins/space`: they were edited, not written by that program.
+
 `starfield_test.odin` replays the files: the Odin code must make the same calls with the same arguments in the same order.

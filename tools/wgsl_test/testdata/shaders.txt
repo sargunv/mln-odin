@@ -784,7 +784,7 @@ program StarfieldShader
   Terrain [TERRAIN] 7154:78d97862b74037ca 5467:2cf060a29915e8bb index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float,2:vertex:filtering,3:vertex:float
   GlobeTerrain [PROJECTION_GLOBE,TERRAIN] 14330:d770c809db1d6d05 12643:aaeef933b7742802 index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float,2:vertex:filtering,3:vertex:float
 program BackdropShader
-  Mercator [] 5037:c41eedd34deba8f2 5467:e45a6d657c2dcbf1 index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float
-  Globe [PROJECTION_GLOBE] 12213:43ae2aee663a4abb 12643:5e6edf5821e9e648 index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float
-  Terrain [TERRAIN] 5037:c41eedd34deba8f2 5467:e45a6d657c2dcbf1 index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float
-  GlobeTerrain [PROJECTION_GLOBE,TERRAIN] 12213:43ae2aee663a4abb 12643:5e6edf5821e9e648 index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float
+  Mercator [] 5037:c41eedd34deba8f2 5375:71cdbe230c66778d index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float
+  Globe [PROJECTION_GLOBE] 12213:43ae2aee663a4abb 12551:7470b3b24f6625e0 index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float
+  Terrain [TERRAIN] 5037:c41eedd34deba8f2 5375:71cdbe230c66778d index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float
+  GlobeTerrain [PROJECTION_GLOBE,TERRAIN] 12213:43ae2aee663a4abb 12551:7470b3b24f6625e0 index=- buffers=5:both:uniform textures=0:fragment:filtering,1:fragment:float

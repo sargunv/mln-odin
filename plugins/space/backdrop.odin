@@ -22,8 +22,6 @@ Slot :: enum u32 {
 
 @(private = "file")
 LINEAR :: u32(1)
-@(private = "file")
-RADIAL :: u32(2)
 
 // Each entry is what `mln_plugin.property_desc_paint` returns for it, written
 // out: `transitions` is true for floats, colors, vectors, positions and
@@ -34,7 +32,7 @@ backdrop_paint := [?]mln_plugin.Property_Desc {
 	{
 		name = "backdrop-gradient",
 		scope = .Paint,
-		default = mln_plugin.Property_Default_Enum{variants = {"none", "linear", "radial"}},
+		default = mln_plugin.Property_Default_Enum{variants = {"none", "linear"}},
 	},
 	{name = "backdrop-gradient-color", scope = .Paint, default = mln_plugin.COLOR_TRANSPARENT, transitions = true},
 	{
@@ -239,17 +237,13 @@ backdrop_draw :: proc(
 	w, h := f32(max(info.width, 1)), f32(max(info.height, 1))
 	kind := mln_plugin.evaluated_layer_paint_enum(layer, u32(Slot.Gradient)) or_return
 	// Map clip coordinates to a fraction of the viewport's extent along
-	// the gradient direction, or the distance from its center to a corner.
+	// the gradient direction.
 	axis: [2]f32
-	switch kind {
-	case LINEAR:
+	if kind == LINEAR {
 		angle := mln_plugin.evaluated_layer_paint_rotation_degrees(layer, u32(Slot.Angle)) or_return
 		sin, cos := support.sin_cos(math.to_radians(angle))
 		span := 2.0 * (w * abs(sin) + h * abs(cos))
 		axis = {w * sin / span, -h * cos / span}
-	case RADIAL:
-		diagonal := support.hypot(w, h)
-		axis = {w / diagonal, h / diagonal}
 	}
 	stops := mln_plugin.evaluated_layer_paint_vec2(layer, u32(Slot.Stops)) or_return
 	start := support.clamp_nan(stops.x, 0.0, 1.0)
