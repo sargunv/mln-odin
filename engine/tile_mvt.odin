@@ -687,7 +687,13 @@ mvt_feature_tags :: proc(self: ^Mvt_Feature) -> Mvt_Feature_Tags_Iter {
 
 // The next tag's key and value, up to the first malformed one.
 @(private = "file")
-mvt_feature_tags_next :: proc(it: ^Mvt_Feature_Tags_Iter) -> (key: string, value: fast_mvt.Mvt_Value_Ref, ok: bool) {
+mvt_feature_tags_next :: #force_inline proc(
+	it: ^Mvt_Feature_Tags_Iter,
+) -> (
+	key: string,
+	value: fast_mvt.Mvt_Value_Ref,
+	ok: bool,
+) {
 	tag_key, tag_value, err, more := fast_mvt.mvt_property_iter_next(&it.properties)
 	if !more || err != nil {
 		return "", {}, false

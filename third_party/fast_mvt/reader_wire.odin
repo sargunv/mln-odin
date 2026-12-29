@@ -567,7 +567,7 @@ Packed_U32 :: struct {
 }
 
 // The next value; `ok = false` at the end.
-packed_u32_next :: proc(it: ^Packed_U32) -> (value: u32, ok: bool) {
+packed_u32_next :: #force_inline proc(it: ^Packed_U32) -> (value: u32, ok: bool) {
 	if len(it.bytes) == 0 {
 		return 0, false
 	}

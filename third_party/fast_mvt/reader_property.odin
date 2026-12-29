@@ -14,7 +14,7 @@ Mvt_Property_Iter :: struct {
 
 // The next tag's key and value, or the error that makes it malformed; `ok =
 // false` at the end.
-mvt_property_iter_next :: proc(
+mvt_property_iter_next :: #force_inline proc(
 	it: ^Mvt_Property_Iter,
 ) -> (
 	key: string,
