@@ -510,6 +510,7 @@ engine/gestures_recognizer_test_taps.odin	crates/core/engine/src/gestures/recogn
 engine/gestures_velocity.odin	crates/core/engine/src/gestures/velocity.rs	
 engine/gestures_velocity_test.odin	crates/core/engine/src/gestures/velocity.rs	
 engine/image.odin	crates/core/engine/src/image/mod.rs	
+engine/image_browser_decoder_js.odin	crates/core/engine/src/image/browser_decoder.rs	
 engine/image_decoder.odin	crates/core/engine/src/image/decoder.rs	
 engine/image_decoder_test.odin	crates/core/engine/src/image/decoder.rs	
 engine/image_frame.odin	crates/core/engine/src/image/frame.rs	
@@ -765,12 +766,14 @@ engine/storage_compression_test.odin	crates/core/engine/src/storage/compression.
 engine/storage_constants.odin	crates/core/engine/src/storage/constants.rs	
 engine/storage_database_file_source.odin	crates/core/engine/src/storage/database_file_source.rs	
 engine/storage_database_file_source_test.odin	crates/core/engine/src/storage/database_file_source.rs	
+engine/storage_fetch_transport_js.odin	crates/core/engine/src/storage/fetch_transport.rs	
 engine/storage_file_source.odin	crates/core/engine/src/storage/file_source.rs	
 engine/storage_http_header.odin	crates/core/engine/src/storage/http_header.rs	
 engine/storage_http_header_test.odin	crates/core/engine/src/storage/http_header.rs	
 engine/storage_http_timeout.odin	crates/core/engine/src/storage/http_timeout.rs	
 engine/storage_http_timeout_test.odin	crates/core/engine/src/storage/http_timeout.rs	
 engine/storage_http_transport.odin	crates/core/engine/src/storage/http_transport.rs	
+engine/storage_http_transport_stub.odin	crates/core/engine/src/storage/http_transport.rs	
 engine/storage_http_transport_test.odin	crates/core/engine/src/storage/http_transport.rs	
 engine/storage_loader.odin	crates/core/engine/src/storage/loader.rs	
 engine/storage_local_file_request.odin	crates/core/engine/src/storage/local_file_request.rs	
@@ -782,11 +785,11 @@ engine/storage_memory_cache_test.odin	crates/core/engine/src/storage/memory_cach
 engine/storage_merge_sideloaded.odin	crates/core/engine/src/storage/merge_sideloaded.rs	
 engine/storage_network_monitor.odin	crates/core/engine/src/storage/network_monitor/mod.rs	
 engine/storage_network_monitor_apple_darwin.odin	crates/core/engine/src/storage/network_monitor/apple.rs	
-engine/storage_network_monitor_apple_stub.odin	crates/core/engine/src/storage/network_monitor/apple.rs	
+engine/storage_network_monitor_js.odin	crates/core/engine/src/storage/network_monitor/web.rs	
+engine/storage_network_monitor_stub.odin	crates/core/engine/src/storage/network_monitor/mod.rs	
 engine/storage_network_status.odin	crates/core/engine/src/storage/network_status.rs	
 engine/storage_network_status_test.odin	crates/core/engine/src/storage/network_status.rs	
 engine/storage_nsurlsession_transport_darwin.odin	crates/core/engine/src/storage/nsurlsession_transport.rs	
-engine/storage_nsurlsession_transport_stub.odin	crates/core/engine/src/storage/nsurlsession_transport.rs	
 engine/storage_offline.odin	crates/core/engine/src/storage/offline.rs	
 engine/storage_offline_database.odin	crates/core/engine/src/storage/offline_database/mod.rs	
 engine/storage_offline_database_regions.odin	crates/core/engine/src/storage/offline_database/regions.rs	
@@ -858,6 +861,7 @@ engine/text_atlas.odin	crates/core/engine/src/text/atlas.rs
 engine/text_bidi.odin	crates/core/engine/src/text/bidi.rs	
 engine/text_bidi_mirroring_generated.odin	crates/core/engine/src/text/bidi_mirroring.rs	
 engine/text_bidi_test.odin	crates/core/engine/src/text/bidi.rs	
+engine/text_browser_glyph_rasterizer_js.odin	crates/core/engine/src/text/browser_glyph_rasterizer.rs	
 engine/text_constants.odin	crates/core/engine/src/text/constants.rs	
 engine/text_face.odin	crates/core/engine/src/text/face.rs	
 engine/text_font_face_engine.odin	crates/core/engine/src/text/font_face_engine.rs	

@@ -31,8 +31,8 @@ Other graphics backends (Direct3D 12, OpenGL, WebGPU) and Android don't exist
 yet. The libraries build for iOS too, where they draw with Metal, and the tests
 and the render suite run in the iOS simulator ([iOS](#ios)). On Linux and
 Windows the libraries and the C library build and their tests run, but no window
-shows a map yet and nothing loads over HTTP. In a browser the engine loads styles
-but doesn't draw ([Browsers](#browsers)).
+shows a map yet and nothing loads over HTTP. In a browser the engine loads a
+map with its tiles, images and glyphs but doesn't draw ([Browsers](#browsers)).
 
 ## Build and run
 
@@ -286,9 +286,15 @@ that thread's event loop, in slices of some milliseconds
 (`engine/web_pump_js.odin`). Its memory isn't shared, so the page needs no
 cross-origin isolation.
 
-A map loads styles there, from JSON or through the app's own resource provider.
-It has no graphics backend, no HTTP requests, image decoding or text yet, and no
-offline database. `tools/wasm_test` is an example of a module and its page.
+The browser's services take the place of the system's (`engine/web_services.js`,
+`style/web.js`): `fetch` and its HTTP cache for requests, `createImageBitmap` for
+images, a canvas for the glyphs of the device's fonts, `Intl` for collation and
+number formats, and the page's `online` and `offline` events. With
+`(module) => engineImports(module, { preloaded })` the engine takes responses that
+the page fetched ahead. Node.js has `fetch` and `Intl` alone.
+
+There is no graphics backend and no offline database there.
+`tools/wasm_test` is an example of a module and its page.
 
 ## The C library
 

@@ -1,10 +1,18 @@
-// What the engine imports in a browser, as the module `mln_web`: the console, and
-// the event loop for its pump (web_js.odin, web_pump_js.odin).
+// What the engine imports in a browser: as the module `mln_web` the console, the event
+// loop for its pump (web_js.odin, web_pump_js.odin) and the browser's services
+// (web_services.js), and what the style package under it imports.
 
 import { styleImports } from "../style/web.js";
+import { fetchImports, glyphImports, imageImports, networkImports } from "./web_services.js";
 
 // For `imports` of sys/web/module.js's `start`.
-export function engineImports(module) {
+//
+// With the option `preloaded`, the engine looks for a response that the page fetched
+// ahead, before it fetches a whole resource: `preloaded(url)` returns a promise of the
+// `Response` for exactly `url`, at most once for each, or undefined. A promise that
+// rejects is fetched again. A response is used as it is, whatever its status. Give
+// options in a function of its own: `(module) => engineImports(module, { preloaded })`.
+export function engineImports(module, options) {
   // support.Level: trace, debug, info, warn, error.
   const levels = [console.debug, console.debug, console.log, console.warn, console.error];
   let channel = null;
@@ -20,8 +28,13 @@ export function engineImports(module) {
   return {
     ...styleImports(module),
     mln_web: {
+      ...fetchImports(module, options),
+      ...networkImports(module),
+      ...imageImports(module),
+      ...glyphImports(module),
       console_write: (level, text, size) => levels[level].call(console, module.text(text, size)),
       panic_set(text, size) {
+        module.panicked = true;
         globalThis.mlnPanic = module.text(text, size);
       },
       pump_channel_open() {

@@ -1010,6 +1010,9 @@ map_local_glyphs_for :: proc(
 		when FEATURE_SYSTEM_FONTS {
 			local.chooser = system_fonts_create(allocator)
 		}
+		when ODIN_OS == .JS {
+			local.rasterizer = browser_glyph_rasterizer_create("sans-serif", allocator)
+		}
 	}
 	return local
 }
@@ -1024,7 +1027,7 @@ snapshot_extent :: proc(self: ^Map) -> Logical_Extent {
 }
 
 // Free the factory with `renderer_factory_destroy`.
-@(private = "file")
+@(private)
 map_renderer_factory :: proc(self: ^Map) -> (factory: Renderer_Factory, err: mln_style.Error) {
 	context_, ok := &self.context_.?
 	if !ok {

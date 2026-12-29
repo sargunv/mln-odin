@@ -11,9 +11,10 @@ import "mln:support"
 // HTTP transport abstraction, request header construction and response
 // building.
 //
-// Each platform uses its native HTTP stack. There is one transport,
-// `NSURLSession`, for Apple platforms
-// (storage_nsurlsession_transport_darwin.odin).
+// Each platform uses its native HTTP stack, which `default_transport` in a file of
+// its own makes: `NSURLSession` on Apple platforms
+// (storage_nsurlsession_transport_darwin.odin) and `fetch` in the browser
+// (storage_fetch_transport_js.odin).
 //
 // Request headers: `Range` for byte ranges (paired with
 // `Accept-Encoding: identity`, since a range of a compressed body isn't a
@@ -213,7 +214,7 @@ when ODIN_TEST {
 	}
 }
 
-// How `Online_File_Source` performs its transfers outside the browser.
+// How `Online_File_Source` performs its transfers.
 //
 // The implementation embeds it; let go of it with `http_transport_release`.
 // Crosses threads.
@@ -246,17 +247,6 @@ http_transport_release :: proc(self: ^Http_Transport) {
 @(private)
 http_transport_start :: proc(self: ^Http_Transport, request: Transfer_Request) {
 	self.vtable.start(self, request)
-}
-
-// The platform's transport, whose requests send `user_agent`, which it copies,
-// by default: a strong reference, to release with `http_transport_release`.
-//
-// It takes no allocator, and lives in `support.process_allocator()`: the
-// transfers in flight when its last reference goes finish after that, on the
-// HTTP stack's threads (`NSURL_Session_Transport`).
-@(private, require_results)
-default_transport :: proc(user_agent: string) -> ^Http_Transport {
-	return &nsurl_session_transport_create(user_agent).http_transport
 }
 
 // Builds the outgoing HTTP request headers for `resource`, combining engine

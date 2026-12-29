@@ -353,7 +353,7 @@ NSURL_Session_Transport :: struct {
 
 // Copies `user_agent`. Returns a strong reference to memory from
 // `support.process_allocator()`; release it with `support.arc_release`.
-@(private, require_results)
+@(private = "file", require_results)
 nsurl_session_transport_create :: proc(user_agent: string) -> ^NSURL_Session_Transport {
 	support.autorelease_scope()
 	allocator := support.process_allocator()
@@ -384,6 +384,17 @@ nsurl_session_transport_create :: proc(user_agent: string) -> ^NSURL_Session_Tra
 		vtable = &nsurl_session_transport_vtable,
 	}
 	return self
+}
+
+// The platform's transport, whose requests send `user_agent`, which it copies,
+// by default: a strong reference, to release with `http_transport_release`.
+//
+// It takes no allocator, and lives in `support.process_allocator()`: the
+// transfers in flight when its last reference goes finish after that, on the
+// session's threads.
+@(private, require_results)
+default_transport :: proc(user_agent: string) -> ^Http_Transport {
+	return &nsurl_session_transport_create(user_agent).http_transport
 }
 
 // Lets the session's tasks finish.

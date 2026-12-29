@@ -53,7 +53,7 @@ when FEATURE_SYSTEM_FONTS {
 	// Free it with `core_text_candidates_results_destroy`.
 	pick :: proc(finder: ^Finder, name: string, c_: rune) -> [dynamic]Core_Text_Candidates_Result {
 		languages := system().preferred[:] if class(c_) == max(u32) else nil
-		parsed := parse(name)
+		parsed := font_name_parse(name)
 		candidates, _ := picked_fonts(finder, name, &parsed, c_, languages)
 		return candidates
 	}
@@ -93,7 +93,7 @@ when FEATURE_SYSTEM_FONTS {
 				}
 				family := picked[0].family
 				name := fmt.tprintf("%s Bold", family)
-				parsed := parse(name)
+				parsed := font_name_parse(name)
 				found, _ := named_fonts(finder, name, &parsed)
 				defer core_text_candidates_results_destroy(&found)
 				fmt.printfln("%s: %v", name, found[:min(len(found), 1)])
@@ -102,7 +102,7 @@ when FEATURE_SYSTEM_FONTS {
 					testing.expect(t, support.eq_ignore_ascii_case(candidate.family, family))
 				}
 				missing := "No Such Font Regular"
-				missing_parsed := parse(missing)
+				missing_parsed := font_name_parse(missing)
 				none, _ := named_fonts(finder, missing, &missing_parsed)
 				defer core_text_candidates_results_destroy(&none)
 				testing.expect_value(t, len(none), 0)
@@ -199,7 +199,7 @@ when FEATURE_SYSTEM_FONTS {
 		// `c_`. Free it with `system_fonts_source_destroy`.
 		named :: proc(name: string, c_: rune) -> (source: System_Fonts_Source, ok: bool) {
 			found := with_finder(proc(finder: ^Finder, name: string) -> Maybe(System_Fonts_Source) {
-					parsed := parse(name)
+					parsed := font_name_parse(name)
 					candidates, _ := named_fonts(finder, name, &parsed)
 					defer core_text_candidates_results_destroy(&candidates)
 					if len(candidates) == 0 {
@@ -261,7 +261,7 @@ when FEATURE_SYSTEM_FONTS {
 				defer core_text_candidates_results_destroy(&picked)
 				has_fonts := len(picked) != 0
 				for name in ([]string{"serif", "sans-serif Bold", "monospace", "system-ui"}) {
-					parsed := parse(name)
+					parsed := font_name_parse(name)
 					found, _ := named_fonts(finder, name, &parsed)
 					defer core_text_candidates_results_destroy(&found)
 					fmt.printfln("%s: %v", name, found[:min(len(found), 1)])

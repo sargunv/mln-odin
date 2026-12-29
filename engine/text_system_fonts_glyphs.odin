@@ -344,7 +344,7 @@ when FEATURE_SYSTEM_FONTS {
 		names_ := make([dynamic]Names_Result, allocator)
 		for name in font_stack {
 			if support.trim(name) != "" {
-				append(&names_, Names_Result{name, parse(name)})
+				append(&names_, Names_Result{name, font_name_parse(name)})
 			}
 		}
 		return names_[:]

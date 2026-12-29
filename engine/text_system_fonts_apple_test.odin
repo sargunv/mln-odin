@@ -313,7 +313,7 @@ when FEATURE_SYSTEM_FONTS {
 		core_text := core_text_default()
 		defer core_text_destroy(&core_text)
 		expect_first :: proc(t: ^testing.T, core_text: ^Core_Text, name, font: string, loc := #caller_location) {
-			parsed := parse(name)
+			parsed := font_name_parse(name)
 			found, weight := named_fonts(core_text, name, &parsed)
 			defer core_text_candidates_results_destroy(&found)
 			testing.expect_value(t, weight, parsed.weight, loc)

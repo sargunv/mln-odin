@@ -10,7 +10,7 @@ package mln_engine
 // Semibold Italic": a family, a weight and a style. Local fonts are looked
 // up by these.
 
-when FEATURE_SYSTEM_FONTS {
+when FEATURE_SYSTEM_FONTS || ODIN_OS == .JS {
 	// The parts of a font name.
 	@(private)
 	Font_Name :: struct {
@@ -83,7 +83,7 @@ when FEATURE_SYSTEM_FONTS {
 
 	// Reads `name`, which the result borrows.
 	@(private, require_results)
-	parse :: proc(name: string) -> Font_Name {
+	font_name_parse :: proc(name: string) -> Font_Name {
 		lower := support.to_ascii_lowercase(name, context.temp_allocator)
 		weight := u16(400)
 		#reverse for entry in weights {
