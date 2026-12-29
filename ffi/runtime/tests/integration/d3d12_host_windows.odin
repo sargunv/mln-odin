@@ -8,7 +8,7 @@ package mln_ffi_runtime_tests_integration
 @(require) import "core:fmt" // feature: d3d12
 @(require) import "core:mem" // feature: d3d12
 @(require) import win32 "core:sys/windows" // feature: d3d12
-@(require) import mln_runtime "mln:ffi/runtime"// feature: d3d12
+@(require) import mln_runtime "mln:ffi/runtime" // feature: d3d12
 @(require) import mln_gfx "mln:gfx" // feature: d3d12
 @(require) import "vendor:directx/d3d12" // feature: d3d12
 @(require) import "vendor:directx/dxgi" // feature: d3d12
@@ -92,12 +92,12 @@ when mln_runtime.HAS_D3D12 {
 		row_pitch: u32,
 	}
 
-	// Submits a copy of `texture`, of `size` and `format`, to `queue`, after the queue waits
+	// Submits a copy of `texture`, of `size` and `format`, to `queue_`, after the queue waits
 	// for `wait` to reach `wait_value` where there is one, and has the queue signal `done`
 	// at `value`. The texture rests in the common state, which a copy promotes from and
 	// decays back to.
 	d3d12_read_submit :: proc(
-		queue: ^d3d12.ICommandQueue,
+		queue_: ^d3d12.ICommandQueue,
 		texture: ^d3d12.IResource,
 		size: mln_gfx.Size,
 		format: dxgi.FORMAT,
@@ -110,7 +110,7 @@ when mln_runtime.HAS_D3D12 {
 		read: D3d12_Read,
 	) {
 		device: ^d3d12.IDevice
-		expect_call(queue->GetDevice(d3d12.IDevice_UUID, (^rawptr)(&device)), loc)
+		expect_call(queue_->GetDevice(d3d12.IDevice_UUID, (^rawptr)(&device)), loc)
 		defer com_release(&device)
 		read = {
 			done      = done,
@@ -166,11 +166,11 @@ when mln_runtime.HAS_D3D12 {
 		read.list->CopyTextureRegion(&to, 0, 0, 0, &from, nil)
 		expect_call(read.list->Close(), loc)
 		if wait != nil {
-			expect_call(queue->Wait(wait, wait_value), loc)
+			expect_call(queue_->Wait(wait, wait_value), loc)
 		}
 		lists := [1]^d3d12.ICommandList{read.list}
-		queue->ExecuteCommandLists(len(lists), raw_data(&lists))
-		expect_call(queue->Signal(done, value), loc)
+		queue_->ExecuteCommandLists(len(lists), raw_data(&lists))
+		expect_call(queue_->Signal(done, value), loc)
 		return read
 	}
 

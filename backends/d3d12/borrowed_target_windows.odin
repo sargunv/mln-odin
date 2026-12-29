@@ -110,10 +110,7 @@ resource_format :: proc(resource: ^d3d12.IResource) -> dxgi.FORMAT {
 
 // The formats of the depth textures that frames draw into: both, which every D3D12 device
 // draws.
-@(require_results)
-borrowed_textures_depth_stencil_formats :: proc() -> mln_gfx.Depth_Stencil_Formats {
-	return {.Depth24_Stencil8, .Depth32_Float_Stencil8}
-}
+BORROWED_TEXTURES_DEPTH_STENCIL_FORMATS :: mln_gfx.Depth_Stencil_Formats{.Depth24_Stencil8, .Depth32_Float_Stencil8}
 
 // The kinds of sync with which the host can wait for a frame and the target for the host's
 // reads: a finished frame, a shared fence, or the order of the device's queue, which the

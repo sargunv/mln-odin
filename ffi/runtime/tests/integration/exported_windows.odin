@@ -395,7 +395,7 @@ when mln_runtime.HAS_D3D12 {
 
 	frame_read_submit :: proc(
 		device: ^d3d12.IDevice,
-		queue: ^d3d12.ICommandQueue,
+		queue_: ^d3d12.ICommandQueue,
 		frame: ^mln_runtime.Acquired_Frame,
 		loc := #caller_location,
 	) -> (
@@ -403,7 +403,7 @@ when mln_runtime.HAS_D3D12 {
 	) {
 		expect_call(device->CreateFence(0, {}, d3d12.IFence_UUID, (^rawptr)(&pending.done)), loc)
 		pending.read = d3d12_read_submit(
-			queue,
+			queue_,
 			(^d3d12.IResource)(uintptr(native_d3d12(frame, loc).resource)),
 			mln_runtime.acquired_frame_texture(frame).size,
 			.B8G8R8A8_UNORM,

@@ -580,7 +580,14 @@
     "kind": "backend",
     "layer": 3,
     "rust_sources": ["crates/backends/d3d12 (mln_d3d12)"],
-    "depends_on": ["gfx", "support", "support/testkit", "sys/platform", "third_party/gpu_allocator"],
+    "depends_on": [
+      "gfx",
+      "support",
+      "support/testkit",
+      "sys/platform",
+      "third_party/gpu_allocator",
+      "third_party/raw_window_handle"
+    ],
     "test_only": ["support/testkit"]
   },
   {
@@ -1606,6 +1613,7 @@
     "layer": 8,
     "rust_sources": ["ffi/c/src (maplibre_native_c)"],
     "depends_on": [
+      "backends/d3d12",
       "backends/metal",
       "backends/vulkan",
       "builtins",
@@ -1634,6 +1642,7 @@
     "layer": 8,
     "depends_on": [
       "support",
+      "backends/d3d12",
       "backends/metal",
       "backends/vulkan",
       "builtins",

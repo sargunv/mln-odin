@@ -1423,7 +1423,7 @@ target_device_depth_stencil_formats :: proc(self: ^Target_Device) -> mln_gfx.Dep
 		}
 	case Target_Device_D3d12:
 		when HAS_D3D12 {
-			return mln_d3d12.borrowed_textures_depth_stencil_formats()
+			return mln_d3d12.BORROWED_TEXTURES_DEPTH_STENCIL_FORMATS
 		}
 	case Target_Device_Web_Gpu:
 		when HAS_WEBGPU {
