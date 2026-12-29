@@ -617,18 +617,23 @@ vulkan_gpu_wait_for :: proc(self: ^Vulkan_Gpu, serial: u64) -> mln_gfx.Gpu_Error
 	if serial <= self.finished_serial {
 		return nil
 	}
-	fence: vk.Fence
+	// Those before it too: they finish first, but a driver may signal their fences
+	// after its own.
+	fences := make([dynamic]vk.Fence, 0, queue.len(self.in_flight), context.temp_allocator)
+	made := false
 	for i in 0 ..< queue.len(self.in_flight) {
-		if submission := queue.get(&self.in_flight, i); submission.serial == serial {
-			fence = submission.fence
+		submission := queue.get(&self.in_flight, i)
+		append(&fences, submission.fence)
+		if submission.serial == serial {
+			made = true
 			break
 		}
 	}
-	if fence == 0 {
+	if !made {
 		return mln_gfx.Gpu_Error_Invalid(fmt.tprintf("submit %d was never made", serial))
 	}
 	vulkan := &self.device.shared.device
-	waited := vulkan.WaitForFences(vulkan.handle, 1, &fence, true, max(u64))
+	waited := vulkan.WaitForFences(vulkan.handle, u32(len(fences)), raw_data(fences), true, max(u64))
 	vk_error("waiting for a submit", device_note_loss(&self.device, "waiting for a submit", waited)) or_return
 	vulkan_gpu_collect_garbage(self)
 	return nil
