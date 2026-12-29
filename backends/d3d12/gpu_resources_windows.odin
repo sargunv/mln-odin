@@ -36,7 +36,7 @@ d3d12_gpu_create_buffer :: proc(
 		made.memory = memory_buffer(&self.memory, .Cpu_To_Gpu, total) or_return
 		// Every window holds the contents, zeros, as reused memory holds another buffer's
 		// bytes. No work reads the new memory.
-		mem.zero_slice(buffer_memory_bytes(&made.memory))
+		buffer_memory_zero(&made.memory, int(total))
 		made.windows = windows
 	case .Vertex, .Index:
 		made.memory = memory_buffer(&self.memory, .Gpu_Only, made.size) or_return

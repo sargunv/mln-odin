@@ -15,6 +15,7 @@ package mln_backends_d3d12
 
 import "base:intrinsics"
 import "core:fmt"
+import "core:mem"
 import mln_gfx "mln:gfx"
 import "mln:support"
 import gpu_allocator "mln:third_party/gpu_allocator"
@@ -102,6 +103,23 @@ buffer_memory_address :: proc(self: ^Buffer_Memory) -> u64 {
 @(require_results)
 buffer_memory_bytes :: proc(self: ^Buffer_Memory) -> []u8 {
 	return self.mapped[:self.size] if self.mapped != nil else nil
+}
+
+// Zeroes the first `len` bytes of the range in place, in upload memory. No GPU work that
+// runs during the call may read those bytes.
+@(private)
+buffer_memory_zero :: proc(self: ^Buffer_Memory, len: int) {
+	if self.mapped == nil || u64(len) > self.size {
+		support.log_event(
+			.Error,
+			LOG_TARGET_RENDER,
+			"upload memory zero out of bounds",
+			{"len", i64(len)},
+			{"size", self.size},
+		)
+		return
+	}
+	mem.zero(self.mapped, len)
 }
 
 // Copies `data` to `at` bytes into the range, in upload memory. No GPU work that runs
