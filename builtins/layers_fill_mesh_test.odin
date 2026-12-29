@@ -204,11 +204,7 @@ when FEATURE_LAYER_FILL {
 
 	// Makes `geometry` carry all of `triangles`.
 	set_triangles :: proc(geometry: ^mln_style.Tile_Feature_Geometry_Collection, triangles: []u32) {
-		mln_style.tile_feature_geometry_collection_set_triangles(
-			geometry,
-			support.shared_slice_create(triangles),
-			{0, len(triangles)},
-		)
+		mln_style.tile_feature_geometry_collection_set_triangles(geometry, slice.clone_to_dynamic(triangles))
 	}
 
 	@(test)
@@ -878,11 +874,7 @@ when FEATURE_LAYER_FILL {
 				}
 				append(&geometry.rings, ring)
 			}
-			mln_style.tile_feature_geometry_collection_set_triangles(
-				&geometry,
-				support.shared_slice_from_dynamic(triangles, nil),
-				{0, triangle_index_count},
-			)
+			mln_style.tile_feature_geometry_collection_set_triangles(&geometry, triangles)
 
 			vertices: [dynamic]Fill_Layout_Vertex
 			defer delete(vertices)

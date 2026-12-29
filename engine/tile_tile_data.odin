@@ -870,12 +870,6 @@ tile_data_feature_geometry :: proc(
 		owned = mvt_feature_geometry(&v.feature, context.temp_allocator) or_return
 	case Tile_Data_Feature_Mlt:
 		owned = mlt_feature_geometry(&v.feature, context.temp_allocator) or_return
-		// Nothing destroys what is in temp memory, so the geometry borrows its
-		// triangles from the tile, which holds them for as long as the feature
-		// lives.
-		if triangles, ok := owned.triangles.?; ok {
-			support.arc_release(triangles.indices)
-		}
 	case Tile_Data_Feature_Features:
 		feature_geometry, _ := &v.feature.geometry.?
 		owned = mln_style.to_geometry_collection(feature_geometry, context.temp_allocator)

@@ -271,69 +271,35 @@ when FEATURE_MLT {
 		}
 	}
 
-	// The rebased corners, in temp memory; not ok for none.
-	rebase :: proc(
-		t: ^testing.T,
-		corners: []u32,
-		first_vertex: u32,
-		rings: [][2]u32,
-		loc := #caller_location,
-	) -> (
-		rebased: []u32,
-		ok: bool,
-	) {
-		out := slice.clone_to_dynamic([]u32{7}, context.temp_allocator)
-		ring_shifts := make([dynamic][2]u32, context.temp_allocator)
-		ok = rebase_triangles(corners, first_vertex, rings, &ring_shifts, &out)
-		testing.expect(t, out[0] == 7, "kept what was there", loc = loc)
-		return out[1:] if ok else nil, ok
-	}
-
-	// Checks what `rebase` makes.
+	// Checks what `rebase_triangles` makes of `corners`.
 	expect_rebased :: proc(
 		t: ^testing.T,
 		corners: []u32,
-		first_vertex: u32,
-		rings: [][2]u32,
+		rings: []support.Range(int),
 		want: []u32,
 		loc := #caller_location,
 	) {
-		rebased, ok := rebase(t, corners, first_vertex, rings, loc)
-		testing.expectf(t, ok && slice.equal(rebased, want), "%v (%v) != %v", rebased, ok, want, loc = loc)
+		rebased, ok := rebase_triangles(corners, rings)
+		defer delete(rebased)
+		testing.expectf(t, ok && slice.equal(rebased[:], want), "%v (%v) != %v", rebased, ok, want, loc = loc)
+	}
+
+	// Checks that `rebase_triangles` rejects `corners`.
+	expect_rejected :: proc(t: ^testing.T, corners: []u32, rings: []support.Range(int), loc := #caller_location) {
+		rebased, ok := rebase_triangles(corners, rings)
+		defer delete(rebased)
+		testing.expectf(t, !ok, "%v in %v", corners, rings, loc = loc)
 	}
 
 	@(test)
 	tile__mlt__tests__rebases_corners_past_closing_vertices :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		// A ring of 4 stored vertices closed by decoding, an empty ring, a
-		// ring stored closed, and a ring closed by decoding.
-		rings := [][2]u32{{4, 5}, {0, 0}, {3, 3}, {3, 4}}
-		expect_rebased(t, {10, 13, 14, 16, 17, 19}, 10, rings, {0, 3, 5, 7, 8, 10})
+		// Rings of 4, 0, 3 and 3 vertices, starting at vertex 10.
+		// Decoding adds a closing vertex to each ring that isn't empty.
+		rings := []support.Range(int){{10, 14}, {14, 14}, {14, 17}, {17, 20}}
+		expect_rebased(t, {10, 13, 14, 16, 17, 19}, rings, {0, 3, 5, 7, 9, 11})
 		// One ring: its closing vertex moves nothing.
-		expect_rebased(t, {2, 3, 5}, 2, {{4, 5}}, {0, 1, 3})
-	}
-
-	// A malformed tile's ring counts, overflowing or decoding shorter than
-	// stored, and corners outside the feature's vertices rebase nothing.
-	@(test)
-	tile__mlt__tests__malformed_rings_and_corners_rebase_nothing :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		Case :: struct {
-			corners:      []u32,
-			first_vertex: u32,
-			rings:        [][2]u32,
-		}
-		cases := [?]Case {
-			{{0, 1, 2}, 0, {{max(u32), 0}, {1, 2}}},
-			{{0, 1, 2}, 0, {{max(u32), max(u32)}, {1, 2}}},
-			{{0, 1, 2}, 0, {{4, 3}}},
-			{{1, 2, 3}, 2, {{4, 5}}},
-			{{2, 3, 6}, 2, {{4, 5}}},
-		}
-		for c in cases {
-			_, ok := rebase(t, c.corners, c.first_vertex, c.rings)
-			testing.expectf(t, !ok, "%v from %d in %v", c.corners, c.first_vertex, c.rings)
-		}
+		expect_rebased(t, {2, 3, 5}, {{2, 6}}, {0, 1, 3})
 	}
 
 	// A varint holds a `u32` in at most five bytes, the fifth with its top
@@ -367,15 +333,14 @@ when FEATURE_MLT {
 	@(test)
 	tile__mlt__tests__rejects_corners_outside_the_feature :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		rings := [][2]u32{{4, 5}, {3, 4}}
 		// Past the feature's last vertex.
-		_, past := rebase(t, {0, 1, 7}, 0, rings)
-		testing.expect(t, !past)
+		expect_rejected(t, {2, 3, 6}, {{2, 6}})
+		expect_rejected(t, {0, 1, 7}, {{0, 4}, {4, 7}})
 		// Before its first.
-		_, before := rebase(t, {5, 6, 4}, 5, rings)
-		testing.expect(t, !before)
-		_, without_rings := rebase(t, {0, 1, 2}, 0, {})
-		testing.expect(t, !without_rings)
+		expect_rejected(t, {1, 2, 3}, {{2, 6}})
+		expect_rejected(t, {5, 6, 4}, {{5, 9}, {9, 12}})
+		// Without rings.
+		expect_rejected(t, {0, 1, 2}, {})
 	}
 
 	@(test)

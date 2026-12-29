@@ -2,7 +2,6 @@ package mln_style
 
 import "base:runtime"
 import "core:slice"
-import "mln:support"
 
 // Normalized vector tile coordinates. Each geometry coordinate represents a
 // point in a bidimensional space, varying from -V...0...+V, where V is the
@@ -14,20 +13,11 @@ Geometry_Coordinates :: [dynamic]Geometry_Coordinate
 // The rings or lines of a feature's geometry, with the triangles of a
 // pre-tessellated polygon.
 //
-// Owns its rings and a strong reference to the triangles' owner: free it with
-// `tile_feature_geometry_collection_destroy`.
+// Free it with `tile_feature_geometry_collection_destroy`.
 Tile_Feature_Geometry_Collection :: struct {
 	rings:     [dynamic]Geometry_Coordinates, // Owned.
-	// The pre-tessellated triangles of an MLT polygon feature: the tile's
-	// shared index buffer and the range of this feature's triangles in it.
-	triangles: Maybe(Tile_Feature_Geometry_Collection_Triangles), // Owned.
-}
-
-// The part of a tile's index buffer that holds one feature's triangles.
-@(private = "file")
-Tile_Feature_Geometry_Collection_Triangles :: struct {
-	indices: ^support.Shared_Slice(u32), // Strong: the tile's shared index buffer.
-	range:   support.Range(int),
+	// The pre-tessellated triangles of an MLT polygon feature.
+	triangles: [dynamic]u32, // Owned.
 }
 
 // An empty collection whose rings are made with `allocator`.
@@ -42,34 +32,17 @@ tile_feature_geometry_collection_make :: proc(allocator := context.allocator) ->
 // checks that the indices are in range. Borrows the collection.
 @(require_results)
 tile_feature_geometry_collection_triangles :: proc(c_: ^Tile_Feature_Geometry_Collection) -> []u32 {
-	if triangles, ok := c_.triangles.?; ok {
-		items := support.shared_slice_items(triangles.indices)
-		range := triangles.range
-		if 0 <= range.start && range.start <= range.end && range.end <= len(items) {
-			return items[range.start:range.end]
-		}
-	}
-	return {}
+	return c_.triangles[:]
 }
 
-// Sets the triangles to `owner[range]`, ignoring out-of-bounds ranges.
-// Takes ownership of `owner`'s strong reference (released when the range is
-// out of bounds), and releases the one it held.
+// Sets the triangles, and frees the ones it had. Takes ownership of
+// `triangles`.
 tile_feature_geometry_collection_set_triangles :: proc(
 	c_: ^Tile_Feature_Geometry_Collection,
-	owner: ^support.Shared_Slice(u32),
-	range: support.Range(int),
+	triangles: [dynamic]u32,
 ) {
-	previous := c_.triangles
-	if 0 <= range.start && range.start <= range.end && range.end <= len(support.shared_slice_items(owner)) {
-		c_.triangles = Tile_Feature_Geometry_Collection_Triangles{owner, range}
-	} else {
-		c_.triangles = nil
-		support.arc_release(owner)
-	}
-	if triangles, ok := previous.?; ok {
-		support.arc_release(triangles.indices)
-	}
+	delete(c_.triangles)
+	c_.triangles = triangles
 }
 
 // Whether the rings are equal. The triangles, a tessellation of them, don't
@@ -87,9 +60,8 @@ tile_feature_geometry_collection_equal :: proc(a, b: ^Tile_Feature_Geometry_Coll
 	return true
 }
 
-// A copy of the rings, made with `allocator`, and another strong reference to
-// the triangles' owner. Free it with
-// `tile_feature_geometry_collection_destroy`.
+// Copies the rings and the triangles. Returns memory from `allocator`; free it
+// with `tile_feature_geometry_collection_destroy`.
 @(require_results)
 tile_feature_geometry_collection_clone :: proc(
 	c_: ^Tile_Feature_Geometry_Collection,
@@ -99,22 +71,20 @@ tile_feature_geometry_collection_clone :: proc(
 	for ring in c_.rings {
 		append(&rings, slice.clone_to_dynamic(ring[:], allocator))
 	}
-	triangles := c_.triangles
-	if t, ok := triangles.?; ok {
-		support.arc_retain(t.indices)
+	triangles: [dynamic]u32
+	if len(c_.triangles) != 0 {
+		triangles = slice.clone_to_dynamic(c_.triangles[:], allocator)
 	}
 	return {rings = rings, triangles = triangles}
 }
 
-// Frees the rings and releases the triangles' owner.
+// Frees the rings and the triangles.
 tile_feature_geometry_collection_destroy :: proc(c_: ^Tile_Feature_Geometry_Collection) {
 	for ring in c_.rings {
 		delete(ring)
 	}
 	delete(c_.rings)
-	if triangles, ok := c_.triangles.?; ok {
-		support.arc_release(triangles.indices)
-	}
+	delete(c_.triangles)
 	c_^ = {}
 }
 

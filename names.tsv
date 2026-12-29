@@ -2540,7 +2540,6 @@ mln_engine::tile::mlt::tests::features_read_their_columns	test	engine	tile_mlt_t
 mln_engine::tile::mlt::tests::clones_share_the_decoded_layers	test	engine	tile_mlt_test.odin	tile__mlt__tests__clones_share_the_decoded_layers	rust
 mln_engine::tile::mlt::tests::a_polygon_after_a_point_carries_its_triangles	test	engine	tile_mlt_test.odin	tile__mlt__tests__a_polygon_after_a_point_carries_its_triangles	rust
 mln_engine::tile::mlt::tests::rebases_corners_past_closing_vertices	test	engine	tile_mlt_test.odin	tile__mlt__tests__rebases_corners_past_closing_vertices	rust
-mln_engine::tile::mlt::tests::malformed_rings_and_corners_rebase_nothing	test	engine	tile_mlt_test.odin	tile__mlt__tests__malformed_rings_and_corners_rebase_nothing	rust
 mln_engine::tile::mlt::tests::a_varint_past_u32_max_is_rejected	test	engine	tile_mlt_test.odin	tile__mlt__tests__a_varint_past_u32_max_is_rejected	rust
 mln_engine::tile::mlt::tests::rejects_corners_outside_the_feature	test	engine	tile_mlt_test.odin	tile__mlt__tests__rejects_corners_outside_the_feature	rust
 mln_engine::tile::mlt::tests::has_layer_and_layer_decode_lazily_per_layer	test	engine	tile_mlt_test.odin	tile__mlt__tests__has_layer_and_layer_decode_lazily_per_layer	rust
@@ -3846,7 +3845,7 @@ mln_style::feature::geojson::tests::ids_map_to_identifiers_and_back	test	style	f
 mln_style::feature::geojson::tests::a_bare_geometry_is_one_feature	test	style	feature_geojson_test.odin	feature__geojson__tests__a_bare_geometry_is_one_feature	rust
 mln_style::feature::geojson::tests::a_short_position_is_an_error	test	style	feature_geojson_test.odin	feature__geojson__tests__a_short_position_is_an_error	rust
 mln_style::feature::tile_feature::tests::a_feature_has_no_properties_id_or_geometry_by_default	test	style	feature_tile_feature_test.odin	feature__tile_feature__tests__a_feature_has_no_properties_id_or_geometry_by_default	rust
-mln_style::feature::tile_feature::tests::triangles_are_the_owner_s_range	test	style	feature_tile_feature_test.odin	feature__tile_feature__tests__triangles_are_the_owner_s_range	rust
+mln_style::feature::tile_feature::tests::clones_keep_the_triangles_that_equality_ignores	test	style	feature_tile_feature_test.odin	feature__tile_feature__tests__clones_keep_the_triangles_that_equality_ignores	rust
 mln_style::filter::tests::legacy_filters_test_properties_types_and_ids	test	style	filter_test.odin	filter__tests__legacy_filters_test_properties_types_and_ids	rust
 mln_style::filter::tests::legacy_orderings_compare_two_numbers_or_two_strings	test	style	filter_test.odin	filter__tests__legacy_orderings_compare_two_numbers_or_two_strings	rust
 mln_style::filter::tests::a_filter_is_an_expression_when_any_child_is	test	style	filter_test.odin	filter__tests__a_filter_is_an_expression_when_any_child_is	rust

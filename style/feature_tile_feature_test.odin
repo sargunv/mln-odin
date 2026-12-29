@@ -6,7 +6,6 @@ import "core:slice"
 import "core:strings"
 import "core:testing"
 
-import "mln:support"
 import "mln:support/testkit"
 
 Feature :: struct {
@@ -45,10 +44,9 @@ feature__tile_feature__tests__a_feature_has_no_properties_id_or_geometry_by_defa
 	testing.expect(t, len(geometries.rings) == 0)
 }
 
-// Triangles are a slice of their owner, which clones keep and equality
-// ignores.
+// Clones keep the triangles, and equality ignores them.
 @(test)
-feature__tile_feature__tests__triangles_are_the_owner_s_range :: proc(t: ^testing.T) {
+feature__tile_feature__tests__clones_keep_the_triangles_that_equality_ignores :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	rings := make([dynamic]Geometry_Coordinates)
 	append(&rings, slice.clone_to_dynamic([][2]i16{{0, 0}, {1, 0}, {0, 1}}))
@@ -57,8 +55,7 @@ feature__tile_feature__tests__triangles_are_the_owner_s_range :: proc(t: ^testin
 	}
 	defer tile_feature_geometry_collection_destroy(&c)
 	testing.expect(t, slice.equal(tile_feature_geometry_collection_triangles(&c), []u32{}))
-	owner := support.shared_slice_create([]u32{9, 9, 0, 1, 2, 9})
-	tile_feature_geometry_collection_set_triangles(&c, owner, support.Range(int){2, 5})
+	tile_feature_geometry_collection_set_triangles(&c, slice.clone_to_dynamic([]u32{0, 1, 2}))
 	testing.expect(t, slice.equal(tile_feature_geometry_collection_triangles(&c), []u32{0, 1, 2}))
 	clone := tile_feature_geometry_collection_clone(&c)
 	testing.expect(t, slice.equal(tile_feature_geometry_collection_triangles(&clone), []u32{0, 1, 2}))
@@ -75,30 +72,17 @@ feature__tile_feature__tests__triangles_are_the_owner_s_range :: proc(t: ^testin
 	testing.expect(t, tile_feature_geometry_collection_equal(&c, &rings_only))
 }
 
-// A collection releases the owner it is given once: when the range is out of
-// bounds, when another owner replaces it, and when it is destroyed.
+// New triangles replace the ones a collection had, which it frees.
 @(test)
-port__feature__tile_feature__the_triangles_owner_is_released_once :: proc(t: ^testing.T) {
+port__feature__tile_feature__new_triangles_replace_the_ones_before :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	owner := support.shared_slice_create([]u32{0, 1, 2, 3})
-	defer support.arc_release(owner)
 	c := tile_feature_geometry_collection_make()
 	defer tile_feature_geometry_collection_destroy(&c)
-	tile_feature_geometry_collection_set_triangles(&c, support.arc_clone(owner), support.Range(int){1, 4})
-	testing.expect_value(t, support.arc_strong_count(owner), 2)
-	// The same owner again: the new reference replaces the old one.
-	tile_feature_geometry_collection_set_triangles(&c, support.arc_clone(owner), support.Range(int){0, 3})
-	testing.expect_value(t, support.arc_strong_count(owner), 2)
-	clone := tile_feature_geometry_collection_clone(&c)
-	testing.expect_value(t, support.arc_strong_count(owner), 3)
-	tile_feature_geometry_collection_destroy(&clone)
-	tile_feature_geometry_collection_destroy(&clone)
-	testing.expect_value(t, support.arc_strong_count(owner), 2)
-	for range in ([]support.Range(int){{2, 5}, {3, 2}, {-1, 2}}) {
-		tile_feature_geometry_collection_set_triangles(&c, support.arc_clone(owner), range)
-		testing.expect_value(t, support.arc_strong_count(owner), 1)
-		testing.expect(t, len(tile_feature_geometry_collection_triangles(&c)) == 0)
-	}
+	tile_feature_geometry_collection_set_triangles(&c, slice.clone_to_dynamic([]u32{0, 1, 2}))
+	tile_feature_geometry_collection_set_triangles(&c, slice.clone_to_dynamic([]u32{2, 1, 0}))
+	testing.expect(t, slice.equal(tile_feature_geometry_collection_triangles(&c), []u32{2, 1, 0}))
+	tile_feature_geometry_collection_set_triangles(&c, nil)
+	testing.expect(t, len(tile_feature_geometry_collection_triangles(&c)) == 0)
 }
 
 // Copies and views of a value are equal to it. Numbers of different kinds

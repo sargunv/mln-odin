@@ -16,8 +16,8 @@ package mln_engine
 // layers the style actually uses. Each decoded layer owns its geometry and
 // compact property columns; string dictionaries and shared-dictionary corpora
 // are preserved without copying strings per feature. A feature is an index into
-// the columns, and reads its geometry (and lazily rebased triangles) from them
-// when asked.
+// the columns, and reads its geometry, with a tessellated polygon's
+// triangles, from them when asked.
 //
 // A tile mlt_core can't decode is logged and reads as a tile without layers.
 //
@@ -794,26 +794,6 @@ when FEATURE_MLT {
 		return codes
 	}
 
-	// The triangles of a layer's tessellated polygons. Free it with
-	// `triangles_destroy`.
-	@(private)
-	Triangles :: struct {
-		// Three indices per triangle, each into its feature's decoded vertices
-		// (see `mln_style.tile_feature_geometry_collection_triangles`).
-		indices:    ^support.Shared_Slice(u32), // Strong.
-		// Each feature's range of `indices`; nil for a feature without
-		// triangles.
-		of_feature: [dynamic]Maybe(support.Range(int)), // Owned.
-	}
-
-	// Releases the indices and frees the ranges, in that order.
-	@(private = "file")
-	triangles_destroy :: proc(self: ^Triangles) {
-		support.arc_release(self.indices)
-		delete(self.of_feature)
-		self^ = {}
-	}
-
 	// The lines or rings of a feature, as the vertices they take. Free it with
 	// `parts_destroy`.
 	@(private = "file")
@@ -854,24 +834,19 @@ when FEATURE_MLT {
 
 	// A decoded layer of an `Mlt_Tile`, which owns it: what the tile's procs return
 	// lives as long as the tile. Free one with `layer_destroy`. Crosses threads:
-	// it is only read once shared, and each cache is filled once, under its
-	// `sync.Once`. Move it only before it is shared.
+	// it is only read once shared.
 	Mlt_Layer :: struct {
-		name:           string, // Owned.
-		extent:         u32,
-		geometry:       mlt_core.Geometry_Values, // Owned.
-		ids:            Maybe(Present_Values(u64)), // Owned.
+		name:         string, // Owned.
+		extent:       u32,
+		geometry:     mlt_core.Geometry_Values, // Owned.
+		ids:          Maybe(Present_Values(u64)), // Owned.
 		// The property columns in wire order; of two with the same name, the
 		// first. Never grows once the layer is decoded.
-		columns:        [dynamic]Layer_Column, // Owned.
+		columns:      [dynamic]Layer_Column, // Owned.
 		// By name: its place among `columns`, whose names the keys borrow.
-		column_index:   map[string]int, // Owned.
-		// Pre-tessellated polygon triangles, rebased lazily on first geometry
-		// read, under `triangles_once`.
-		triangles_once: sync.Once,
-		triangles:      Maybe(Triangles), // Owned.
+		column_index: map[string]int, // Owned.
 		// What all of these are from.
-		allocator:      runtime.Allocator,
+		allocator:    runtime.Allocator,
 	}
 
 	// Frees the fields in order.
@@ -889,9 +864,6 @@ when FEATURE_MLT {
 		delete(self.columns)
 		// Freeing the map doesn't read its keys, which the columns owned.
 		delete(self.column_index)
-		if triangles, ok := &self.triangles.?; ok {
-			triangles_destroy(triangles)
-		}
 		self^ = {}
 	}
 
@@ -1169,11 +1141,10 @@ when FEATURE_MLT {
 		return {}, nil
 	}
 
-	// The geometry of feature `index`, scaled to `mln_style.EXTENT`. Decoding
-	// closes polygon rings, which the tile stores without their closing
-	// vertex. Returns memory from `allocator`, but for the triangles, which it
-	// shares with the layer; free it with
-	// `mln_style.tile_feature_geometry_collection_destroy`.
+	// The geometry of feature `index`, scaled to `mln_style.EXTENT`, with a
+	// tessellated polygon's triangles. Decoding closes polygon rings, which the
+	// tile stores without their closing vertex. Returns memory from `allocator`;
+	// free it with `mln_style.tile_feature_geometry_collection_destroy`.
 	@(private = "file")
 	layer_geometry :: proc(
 		self: ^Mlt_Layer,
@@ -1252,84 +1223,29 @@ when FEATURE_MLT {
 			for range in p {
 				append(&result.rings, line(vertices, scale, range, true, allocator) or_return)
 			}
-		}
-		if self.geometry.index_buffer != nil {
-			sync.once_do(&self.triangles_once, proc(env: rawptr) {
-					layer := (^Mlt_Layer)(env)
-					layer.triangles = layer_triangles(layer, layer.allocator)
-				}, self)
-			if triangles, ok := self.triangles.?; ok && index < len(triangles.of_feature) {
-				if range, has_triangles := triangles.of_feature[index].?; has_triangles {
-					mln_style.tile_feature_geometry_collection_set_triangles(
-						&result,
-						support.arc_clone(triangles.indices),
-						range,
-					)
+			if corners := layer_corners(self, index); len(corners) != 0 {
+				if triangles, ok := rebase_triangles(corners, p[:], allocator); ok {
+					mln_style.tile_feature_geometry_collection_set_triangles(&result, triangles)
 				}
 			}
 		}
 		return result, nil
 	}
 
-	// The triangles of the tessellated polygons.
-	// The triangle offsets give every feature a run of the index buffer, an empty one for a point or a line.
-	// A polygon gets no triangles if its run is missing or names a vertex outside the polygon.
-	// nil for a layer without an index buffer or offsets. Returns memory from `allocator`; free it with
-	// `triangles_destroy`.
+	// Feature `index`'s run of the index buffer, three corners per triangle, each a vertex of the layer.
+	// Empty for a feature without triangles. Borrows the layer.
 	@(private = "file", require_results)
-	layer_triangles :: proc(self: ^Mlt_Layer, allocator := context.allocator) -> Maybe(Triangles) {
-		values := &self.geometry
-		index_buffer, has_indices := values.index_buffer.?
-		if !has_indices {
+	layer_corners :: proc(self: ^Mlt_Layer, index: int) -> []u32 {
+		indices := self.geometry.index_buffer.? or_else nil
+		offsets := self.geometry.triangle_offsets.? or_else nil
+		if index + 1 >= len(offsets) {
 			return nil
 		}
-		triangle_offsets, has_offsets := values.triangle_offsets.?
-		if !has_offsets {
+		from, to := int(offsets[index]) * 3, int(offsets[index + 1]) * 3
+		if from > to || to > len(indices) {
 			return nil
 		}
-		indices, offsets := index_buffer[:], triangle_offsets[:]
-		rebased := make([dynamic]u32, 0, len(indices), allocator)
-		of_feature := make([dynamic]Maybe(support.Range(int)), mlt_layer_len(self), allocator)
-		ring_lens := make([dynamic][2]u32, allocator)
-		defer delete(ring_lens)
-		ring_shifts := make([dynamic][2]u32, allocator)
-		defer delete(ring_shifts)
-		for t, index in values.vector_types {
-			if t != .Polygon && t != .Multi_Polygon {
-				continue
-			}
-			if index + 1 >= len(offsets) {
-				break
-			}
-			from, to := int(offsets[index]) * 3, int(offsets[index + 1]) * 3
-			if from > to || to > len(indices) {
-				break
-			}
-			corners := indices[from:to]
-			if len(corners) == 0 {
-				continue
-			}
-			parts, parts_err := layer_parts(self, index, allocator)
-			defer parts_destroy(&parts)
-			vertices_start, _, range_err := mlt_core.geometry_values_vertex_range(values, index)
-			rings, are_rings := parts.(Parts_Rings)
-			if parts_err != nil || !are_rings || range_err != nil {
-				continue
-			}
-			clear(&ring_lens)
-			for r in rings {
-				stored := support.range_len(r)
-				append(&ring_lens, [2]u32{u32(stored), u32(stored + int(!support.range_is_empty(r)))})
-			}
-			first := len(rebased)
-			if rebase_triangles(corners, u32(vertices_start), ring_lens[:], &ring_shifts, &rebased) {
-				of_feature[index] = support.Range(int){first, len(rebased)}
-			}
-		}
-		return Triangles {
-			indices = support.shared_slice_from_dynamic(rebased, allocator = allocator),
-			of_feature = of_feature,
-		}
+		return indices[from:to]
 	}
 
 	// Groups by geometry type and by each key's value code
@@ -1482,68 +1398,56 @@ when FEATURE_MLT {
 		return layer_geometry(self.layer, self.index, allocator)
 	}
 
-	// Appends `corners`, the triangles of a feature as indices of the layer's
-	// vertices, to `out` as indices of the feature's decoded vertices; returns
-	// `false`, appending nothing, when a corner is not one of the feature's
-	// vertices.
-	//
-	// `first_vertex` is the feature's first vertex in the layer, and `rings`
-	// the stored and decoded vertex counts of its rings. A ring decodes one
-	// vertex longer than it is stored when decoding closes it, which moves the
-	// vertices of the rings after it up by one. `ring_shifts` is scratch space.
-	@(private)
+	// `corners`, indices of the layer's vertices, as indices of the polygon's decoded vertices.
+	// `rings` are the polygon's rings as ranges of the layer's vertices, back to back as `layer_parts` gives them.
+	// Decoding adds a closing vertex to each ring that isn't empty, which moves the rings after it up by one.
+	// Not ok if a corner isn't a vertex of the rings. Returns memory from `allocator`; free it with `delete`.
+	@(private, require_results)
 	rebase_triangles :: proc(
 		corners: []u32,
-		first_vertex: u32,
-		rings: [][2]u32,
-		ring_shifts: ^[dynamic][2]u32,
-		out: ^[dynamic]u32,
-	) -> bool {
-		// The first stored vertex of each ring, and how far decoding moves it.
-		clear(ring_shifts)
-		stored, decoded: u32
+		rings: []support.Range(int),
+		allocator := context.allocator,
+	) -> (
+		[dynamic]u32,
+		bool,
+	) {
+		if len(rings) == 0 {
+			return nil, false
+		}
+		first := rings[0].start
+		count := rings[len(rings) - 1].end - first
+		rebased := make([dynamic]u32, len(corners), allocator)
+		// One ring moves no corner, so it needs no table.
+		if len(rings) == 1 {
+			for corner, i in corners {
+				at := int(corner) - first
+				if at < 0 || at >= count {
+					delete(rebased)
+					return nil, false
+				}
+				rebased[i] = u32(at)
+			}
+			return rebased, true
+		}
+		// How far decoding moves each vertex: one lookup per corner costs far
+		// less than a binary search over the rings.
+		shifts := make([dynamic]u32, 0, max(count, 0), allocator)
+		defer delete(shifts)
+		closed: u32
 		for ring in rings {
-			stored_len, decoded_len := ring[0], ring[1]
-			append(ring_shifts, [2]u32{stored, decoded - stored})
-			// A malformed tile's offsets can make any counts.
-			next_stored, stored_overflow := intrinsics.overflow_add(stored, stored_len)
-			next_decoded, decoded_overflow := intrinsics.overflow_add(decoded, decoded_len)
-			if stored_overflow || decoded_overflow || decoded_len < stored_len {
-				return false
-			}
-			stored, decoded = next_stored, next_decoded
+			start := len(shifts)
+			resize(&shifts, start + support.range_len(ring))
+			slice.fill(shifts[start:], closed)
+			closed += u32(!support.range_is_empty(ring))
 		}
-		// Only a closing vertex before the last ring moves any corner.
-		moved := len(ring_shifts) > 0 && ring_shifts[len(ring_shifts) - 1][1] > 0
-		first := len(out)
-		for corner in corners {
-			i := corner - first_vertex
-			if i >= stored {
-				resize(out, first)
-				return false
+		for corner, i in corners {
+			at := int(corner) - first
+			if at < 0 || at >= len(shifts) {
+				delete(rebased)
+				return nil, false
 			}
-			shift: u32
-			if moved {
-				shift = ring_shifts[starts_up_to(ring_shifts[:], i) - 1][1]
-			}
-			append(out, i + shift)
+			rebased[i] = u32(at) + shifts[at]
 		}
-		return true
-	}
-
-	// How many of the rings, in the order of their first vertices, start at or
-	// before `i`.
-	@(private = "file", require_results)
-	starts_up_to :: proc(ring_shifts: [][2]u32, i: u32) -> int {
-		low, high := 0, len(ring_shifts)
-		for low < high {
-			mid := low + (high - low) / 2
-			if ring_shifts[mid][0] <= i {
-				low = mid + 1
-			} else {
-				high = mid
-			}
-		}
-		return low
+		return rebased, true
 	}
 }
