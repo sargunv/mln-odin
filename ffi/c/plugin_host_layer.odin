@@ -6,6 +6,7 @@ package mln_ffi_c
 @(require) import "core:slice" // feature: plugins
 @(require) import "core:time" // feature: plugins
 @(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
+@(require) import mln_gl "mln:backends/gl" // feature: gl
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 @(require) import mln_engine "mln:engine" // feature: plugins
@@ -870,6 +871,11 @@ when FEATURE_PLUGINS {
 					true
 			}
 		}
+		when BACKEND_GL {
+			if _, is_gl := encoder.(mln_gl.Custom_Layer_Encoder); is_gl {
+				return mln_plugin_abi.Open_Gl_Encoder_Pod{}, true
+			}
+		}
 		when BACKEND_METAL {
 			if lent, is_metal := &encoder.(mln_mtl.Custom_Layer_Encoder); is_metal {
 				return mln_plugin_abi.Metal_Encoder_Pod{command_buffer = u64(uintptr(lent.command_buffer))}, true
@@ -914,6 +920,11 @@ when FEATURE_PLUGINS {
 					d3d12.depth_stencil_view = u64(view.ptr)
 				}
 				return d3d12, true
+			}
+		}
+		when BACKEND_GL {
+			if lent, is_gl := &pass.(mln_gl.Custom_Layer_Pass); is_gl {
+				return mln_plugin_abi.Open_Gl_Pass_Pod{framebuffer = lent.framebuffer}, true
 			}
 		}
 		when BACKEND_METAL {

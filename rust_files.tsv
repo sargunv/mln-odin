@@ -1226,6 +1226,7 @@ ffi/c/delivery_test.odin	ffi/c/src/delivery.rs
 ffi/c/diagnostic.odin	ffi/c/src/diagnostic.rs	
 ffi/c/diagnostic_test.odin	ffi/c/src/diagnostic.rs	
 ffi/c/dynamic_images.odin	ffi/c/src/dynamic_images.rs	
+ffi/c/dynamic_images_gl_test.odin	ffi/c/src/dynamic_images.rs	
 ffi/c/dynamic_images_helpers_test.odin	ffi/c/src/dynamic_images.rs	
 ffi/c/dynamic_images_test.odin	ffi/c/src/dynamic_images.rs	
 ffi/c/dynamic_images_vulkan_test.odin	ffi/c/src/dynamic_images.rs	

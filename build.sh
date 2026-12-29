@@ -104,7 +104,8 @@
 #       upstream/tools/c-abi-test against this tree's dylib on Metal, compared case
 #       by case with the Rust library's outcomes, c-abi.json beside those two: a
 #       difference fails it, a case both libraries fail does not. On Vulkan, on Linux or
-#       with MLN_RENDER_BACKEND=vulkan, compared with nothing: any failure fails it. Needs CMake
+#       with MLN_RENDER_BACKEND=vulkan, and on OpenGL, on Linux with
+#       MLN_RENDER_BACKEND=gl, compared with nothing: any failure fails it. Needs CMake
 #       3.25, a C23 and C++23 compiler, the Vulkan headers and loader (`mise
 #       bootstrap packages apply`), and the network for CMake's first configure,
 #       which fetches Unity. For Android the NDK has all but CMake.
@@ -2144,10 +2145,13 @@ cmd_c_abi_test() {
 	build_dir="" record="" compare=$RUST_OUTCOMES/c-abi.json
 	# Linux has no Metal.
 	[ "$SYSTEM" = Darwin ] || export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}"
-	if [ "${MLN_RENDER_BACKEND:-}" = vulkan ]; then
+	case ${MLN_RENDER_BACKEND:-} in
+	vulkan)
 		compare=""
 		[ -n "$android" ] || vulkan_env
-	fi
+		;;
+	gl) compare="" ;;
+	esac
 	while [ $# -gt 0 ]; do
 		case $1 in
 		--build-dir | --record | --compare)

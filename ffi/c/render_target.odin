@@ -6,6 +6,7 @@ import "core:fmt"
 import "core:slice"
 import "core:strings"
 @(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
+@(require) import mln_gl "mln:backends/gl" // feature: gl
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
@@ -554,6 +555,7 @@ read_gl_borrowed_ring :: proc(
 	size: mln_style.Size,
 	ring: mln_open_gl_borrowed_textures_target,
 	name: string,
+	allocator := context.allocator,
 ) -> (
 	value: Target,
 	err: Error,
@@ -574,7 +576,16 @@ read_gl_borrowed_ring :: proc(
 	if ring.target != 0x0DE1 {
 		return {}, error_invalid_argumentf("%s.target must be GL_TEXTURE_2D", name)
 	}
-	return "OpenGL textures of the host's are not supported by this build", nil
+	when BACKEND_GL {
+		borrowed := mln_gl.Borrowed_Textures {
+			textures       = slice.clone_to_dynamic(textures, allocator),
+			size           = {ring.physical_width, ring.physical_height},
+			depth_textures = slice.clone_to_dynamic(depth, allocator),
+		}
+		return Target_Borrowed{size = size, ring = mln_engine.borrowed_ring_gl(borrowed)}, nil
+	} else {
+		return "OpenGL textures of the host's are not supported by this build", nil
+	}
 }
 
 // As `read_metal_borrowed_ring`.
@@ -757,9 +768,9 @@ read_target :: proc(
 		return vulkan_surface(size, data.vulkan_surface.surface), nil
 	case .OPEN_GL_SURFACE:
 		name := "mln_open_gl_surface_target"
-		_ = validated_logical_size(data.open_gl_surface.logical_size, scale_factor, name) or_return
+		size := validated_logical_size(data.open_gl_surface.logical_size, scale_factor, name) or_return
 		require_non_null(data.open_gl_surface.surface, fmt.tprintf("%s.surface", name)) or_return
-		return "OpenGL surfaces of the host's are not supported by this build", nil
+		return gl_surface(size, data.open_gl_surface.surface), nil
 	case .METAL_BORROWED_TEXTURES:
 		name := "mln_metal_borrowed_textures_target"
 		size := validated_logical_size(data.metal_borrowed_textures.logical_size, scale_factor, name) or_return
@@ -771,7 +782,7 @@ read_target :: proc(
 	case .OPEN_GL_BORROWED_TEXTURES:
 		name := "mln_open_gl_borrowed_textures_target"
 		size := validated_logical_size(data.open_gl_borrowed_textures.logical_size, scale_factor, name) or_return
-		return read_gl_borrowed_ring(size, data.open_gl_borrowed_textures, name)
+		return read_gl_borrowed_ring(size, data.open_gl_borrowed_textures, name, allocator)
 	case .WEB_GL_BORROWED_TEXTURES:
 		name := "mln_web_gl_borrowed_textures_target"
 		size := validated_logical_size(data.web_gl_borrowed_textures.logical_size, scale_factor, name) or_return
@@ -886,6 +897,16 @@ exported_ring :: proc(
 		android_hardware_buffer_usage = ring.android_hardware_buffer_usage,
 	}
 	return Target_Exported{size = size, ring = exported}, nil
+}
+
+// The target of the host's `EGLSurface`, in a build with OpenGL.
+@(private = "file", require_results)
+gl_surface :: proc(size: mln_style.Size, surface: rawptr) -> Target {
+	when BACKEND_GL {
+		return Target_Host_Surface{size = size, surface = mln_engine.device_surface_gl(mln_gl.Host_Surface(surface))}
+	} else {
+		return "OpenGL surfaces of the host's are not supported by this build"
+	}
 }
 
 // The target of the host's `VkSurfaceKHR`, in a build with Vulkan.

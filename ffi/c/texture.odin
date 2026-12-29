@@ -3,6 +3,7 @@ package mln_ffi_c
 @(require) import "base:intrinsics" // feature: metal
 import "core:slice"
 @(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
+@(require) import mln_gl "mln:backends/gl" // feature: gl
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
@@ -99,7 +100,7 @@ Gpu_Texture_Image :: union #no_nil {
 	Gpu_Texture_Image_Metal, // Owned.
 	Gpu_Texture_Image_Vulkan, // Owned.
 	Gpu_Texture_Image_D3d12, // Owned.
-	Gpu_Texture_Image_Gl,
+	Gpu_Texture_Image_Gl, // Owned.
 }
 
 when BACKEND_METAL {
@@ -126,8 +127,13 @@ when BACKEND_D3D12 {
 	@(private)
 	Gpu_Texture_Image_D3d12 :: struct {} // placeholder: backend_d3d12
 }
-@(private)
-Gpu_Texture_Image_Gl :: struct {} // placeholder: backend_gl
+when BACKEND_GL {
+	@(private)
+	Gpu_Texture_Image_Gl :: mln_gl.Allocated_Texture
+} else {
+	@(private)
+	Gpu_Texture_Image_Gl :: struct {} // placeholder: backend_gl
+}
 
 @(private)
 gpu_texture_image_destroy :: proc(self: ^Gpu_Texture_Image) {
@@ -148,6 +154,9 @@ gpu_texture_image_destroy :: proc(self: ^Gpu_Texture_Image) {
 			mln_d3d12.allocated_image_destroy(&held)
 		}
 	case Gpu_Texture_Image_Gl:
+		when BACKEND_GL {
+			mln_gl.allocated_texture_destroy(&held)
+		}
 	}
 	self^ = {}
 }
@@ -339,6 +348,17 @@ allocate_on_device :: proc(
 			object.dma_buf_planes = make([dynamic]mln_dma_buf_plane, allocator)
 			return object, nil
 		}
+	case mln_engine.Target_Device_Gl:
+		when BACKEND_GL {
+			if _, no_export := export.(Texture_Export_None); !no_export {
+				return {}, error_make(.Unsupported, "OpenGL dynamic textures do not support export")
+			}
+			allocated, allocate_err := mln_gl.device_allocate_texture(&made_on, size, allocator)
+			error_from_error(allocate_err) or_return
+			object.image = allocated
+			object.dma_buf_planes = make([dynamic]mln_dma_buf_plane, allocator)
+			return object, nil
+		}
 	}
 	return {}, error_make(.Unsupported, "this GPU device does not support dynamic texture allocation")
 }
@@ -444,6 +464,14 @@ texture_info_data :: proc(
 			}
 		}
 	case Gpu_Texture_Image_Gl:
+		when BACKEND_GL {
+			if kind == .OPEN_GL {
+				data.open_gl = {
+					texture = held.texture,
+				}
+				return data, nil
+			}
+		}
 	}
 	return {}, error_make(.Unsupported, "the texture has no backing of this kind")
 }

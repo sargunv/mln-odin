@@ -3,6 +3,7 @@ package mln_ffi_c
 import "core:slice"
 import "core:strings"
 @(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
+@(require) import mln_gl "mln:backends/gl" // feature: gl
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
@@ -62,12 +63,18 @@ when BACKEND_METAL && BACKEND_VULKAN {
 } else when BACKEND_METAL {
 	@(private, rodata)
 	backends := [1]Backend_Entry{{.Metal, .METAL, {.METAL}}}
+} else when BACKEND_VULKAN && BACKEND_GL {
+	@(private, rodata)
+	backends := [2]Backend_Entry{{.Vulkan, .VULKAN, {.VULKAN}}, {.Open_GL, .OPEN_GL, {.OPEN_GL}}}
 } else when BACKEND_VULKAN {
 	@(private, rodata)
 	backends := [1]Backend_Entry{{.Vulkan, .VULKAN, {.VULKAN}}}
 } else when BACKEND_D3D12 {
 	@(private, rodata)
 	backends := [1]Backend_Entry{{.D3_D12, .D3D12, {.D3D12}}}
+} else when BACKEND_GL {
+	@(private, rodata)
+	backends := [1]Backend_Entry{{.Open_GL, .OPEN_GL, {.OPEN_GL}}}
 } else {
 	@(private, rodata)
 	backends := [0]Backend_Entry{}
@@ -525,6 +532,13 @@ capabilities :: proc(device: ^mln_engine.Target_Device) -> mln_gpu_device_capabi
 			sync = plan.producer | plan.consumer
 		}
 	}
+	when BACKEND_GL {
+		if gl, ok := &device.(mln_engine.Target_Device_Gl); ok && mln_gl.device_is_host(gl) {
+			target_kinds += {.OPEN_GL_SURFACE, .OPEN_GL_BORROWED_TEXTURES}
+			plan := mln_gl.BORROWED_TEXTURES_SYNC_KINDS
+			sync = plan.producer | plan.consumer
+		}
+	}
 	when BACKEND_D3D12 {
 		if _, ok := device.(mln_engine.Target_Device_D3d12); ok {
 			target_kinds += {.D3D12_BORROWED_TEXTURES}
@@ -828,7 +842,25 @@ wrap_egl :: proc(egl: mln_egl_context_descriptor, out_device: ^mln_gpu_device) -
 		{{egl.display, "display"}, {egl.config, "config"}, {egl.share_context, "share_context"}},
 	) or_return
 	out_handle(out_device, "out_device") or_return
-	return error_make(.Unsupported, "EGL contexts are not supported by this build")
+	when BACKEND_GL {
+		// The host's display, config, context and `eglGetProcAddress`, which outlive the
+		// device.
+		device, device_err := mln_gl.device_from_raw(
+			mln_gl.Egl_Display(egl.display),
+			mln_gl.Egl_Config(egl.config),
+			mln_gl.Egl_Handle(egl.share_context),
+			egl.get_proc_address,
+		)
+		error_from_error(device_err) or_return
+		handle := handle_table_insert(
+			&devices,
+			shared_target_device_create(mln_engine.Target_Device_Gl(device)),
+		) or_return
+		out_device^ = mln_gpu_device(handle)
+		return nil
+	} else {
+		return error_make(.Unsupported, "EGL contexts are not supported by this build")
+	}
 }
 
 // Wraps a host WGL context's share group.

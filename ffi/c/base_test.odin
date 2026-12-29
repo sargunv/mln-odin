@@ -26,8 +26,7 @@ library_capabilities :: proc(loc := #caller_location) -> mln_library_capabilitie
 @(test)
 base__tests__each_platform_has_one_open_gl_provider :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	// This build has no OpenGL backend, so no provider either.
-	expected := mln_open_gl_context_provider_flags{}
+	expected := mln_open_gl_context_provider_flags{.EGL} when BACKEND_GL else mln_open_gl_context_provider_flags{}
 	testing.expect_value(t, library_capabilities().open_gl_context_providers, expected)
 }
 

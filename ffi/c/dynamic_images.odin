@@ -3,6 +3,7 @@ package mln_ffi_c
 @(require) import "base:intrinsics" // feature: metal
 import "core:slice"
 import "core:strings"
+@(require) import mln_gl "mln:backends/gl" // feature: gl
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
@@ -388,6 +389,49 @@ when BACKEND_VULKAN {
 	}
 }
 
+when BACKEND_GL {
+	// What a copy from the producer's texture waits for: a fence that the caller keeps
+	// until the image is released, or nil.
+	@(private = "file", require_results)
+	parse_gl_ready :: proc(ready: Maybe(mln_gpu_sync)) -> (fence: mln_gl.Gl_Sync, err: Error) {
+		s, waits := ready.?
+		if !waits || s.kind == .QUEUE_ORDER {
+			return nil, nil
+		}
+		if s.kind != .OPEN_GL_FENCE {
+			return nil, unsupported_sync()
+		}
+		return mln_gl.Gl_Sync(uintptr(s.handle)), nil
+	}
+
+	// `frame` names a texture of the share group that the caller keeps until the image is
+	// released. Returns memory from `allocator`, which any thread may free to.
+	@(private = "file", require_results)
+	build_gl_image :: proc(
+		frame: mln_open_gl_image_frame,
+		ready: Maybe(mln_gpu_sync),
+		allocator := context.allocator,
+	) -> (
+		source: ^mln_gfx.Gpu_Image,
+		size: mln_gfx.Size,
+		err: Error,
+	) {
+		if frame.texture == 0 {
+			return nil, {}, error_invalid_argument("mln_open_gl_image_frame.texture must not be 0")
+		}
+		size = {frame.width, frame.height}
+		if mln_gfx.size_is_empty(size) {
+			return nil, {}, error_invalid_argument("mln_open_gl_image_frame dimensions must be positive")
+		}
+		image := mln_gl.Gl_Image {
+			texture     = frame.texture,
+			size        = size,
+			ready_fence = parse_gl_ready(ready) or_return,
+		}
+		return mln_gfx.gpu_image_create(image, mln_gl.gl_image_destroy, allocator), size, nil
+	}
+}
+
 // Validates the frame and constructs a `mln_gfx.Gpu_Image` with its dimensions.
 //
 // Native handles inside `frame` follow the header's contract. A frame of a
@@ -434,6 +478,11 @@ build_gpu_image :: proc(
 				return build_d3d12_texture(&held, ready, allocator)
 			}
 		case Gpu_Texture_Image_Gl:
+			when BACKEND_GL {
+				// The frame keeps the texture, whose storage it shares.
+				ready_fence := parse_gl_ready(ready) or_return
+				return mln_gl.allocated_texture_as_frame(&held, ready_fence, allocator), held.size, nil
+			}
 		}
 		return {}, {}, error_make(.Unsupported, "GPU textures are not supported for the enabled backends")
 	case .METAL:
@@ -457,7 +506,12 @@ build_gpu_image :: proc(
 			return {}, {}, error_from_error(mln_gfx.error_unsupported("D3D12 dynamic images"))
 		}
 	case .OPEN_GL:
-		return {}, {}, error_from_error(mln_gfx.error_unsupported("OpenGL dynamic images"))
+		when BACKEND_GL {
+			// The caller's contract covers the texture and the fence.
+			return build_gl_image(frame.data.open_gl, ready, allocator)
+		} else {
+			return {}, {}, error_from_error(mln_gfx.error_unsupported("OpenGL dynamic images"))
+		}
 	case .WEB_GL:
 		return {}, {}, error_from_error(mln_gfx.error_unsupported("WebGL dynamic images"))
 	case .WEB_GPU:

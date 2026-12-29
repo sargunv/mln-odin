@@ -299,6 +299,7 @@ port__render_target__other_backends_targets_are_checked_then_unsupported :: proc
 	for c in supported_by_others {
 		if ODIN_OS == .Windows && c.kind == .WIN32_WINDOW do continue
 		if BACKEND_D3D12 && (c.kind == .D3D12_BORROWED_TEXTURES || c.kind == .D3D12_COMPOSITION) do continue
+		if BACKEND_GL && (c.kind == .OPEN_GL_SURFACE || c.kind == .OPEN_GL_BORROWED_TEXTURES) do continue
 		if ODIN_PLATFORM_SUBTARGET == .Android && c.kind == .ANDROID_WINDOW do continue
 		value, err := read(target(c.kind, c.data), 1.0)
 		defer target_destroy(&value)

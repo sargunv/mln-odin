@@ -474,6 +474,9 @@ port__base__a_disposal_reaches_the_table_of_its_kind :: proc(t: ^testing.T) {
 	when BACKEND_D3D12 {
 		expected += {.D3D12}
 	}
+	when BACKEND_GL {
+		expected += {.OPEN_GL}
+	}
 	testing.expect_value(t, library_capabilities().render_backends, expected)
 	testing.expect_value(t, library_capabilities().size, size_of(mln_library_capabilities))
 	expect_refused(

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs the C ABI suite (the cases and exit programs of upstream/tools/c-abi-test)
-# on Metal or Vulkan against one C library: this tree's (ffi/c), which it builds, or a
+# on Metal, Vulkan or OpenGL against one C library: this tree's (ffi/c), which it builds, or a
 # built libmaplibre_native_c.dylib or .so, or maplibre_native_c.dll, such as mln-rs's. It configures and builds
 # CMakeLists.txt beside this script against it, and runs the suite through the
 # runner beside it, whose output is that of mln-rs's runner byte for byte.
@@ -20,9 +20,9 @@
 #                      non-zero when any differs, whatever the suite's result
 #   runner arguments   passed on, such as `--jobs 4`
 #
-# MLN_RENDER_BACKEND names the backend, metal (macOS alone, and its default) or
-# vulkan (Linux's and Windows' default), which this tree's library is then built with
-# too. ODIN names the compiler of the runner and this tree's library (default odin on
+# MLN_RENDER_BACKEND names the backend, metal (macOS alone, and its default), vulkan
+# (Linux's and Windows' default) or gl (Linux alone, OpenGL on EGL), which this tree's
+# library is then built with too. ODIN names the compiler of the runner and this tree's library (default odin on
 # PATH).
 #
 # Without --compare, it exits non-zero when any case fails or any exit program
@@ -110,7 +110,11 @@ metal)
 	defines=""
 	;;
 vulkan) defines="-define:MLN_ENGINE_VULKAN=true -define:MLN_GFX_SPIRV=true" ;;
-*) die "MLN_RENDER_BACKEND is $backend, and the suite runs on metal and vulkan" ;;
+gl)
+	[ "$SYSTEM" = Linux ] || die "only Linux has OpenGL on EGL"
+	defines="-define:MLN_ENGINE_GL=true -define:MLN_GFX_GLSL_ES=true"
+	;;
+*) die "MLN_RENDER_BACKEND is $backend, and the suite runs on metal, vulkan and gl" ;;
 esac
 if [ -n "$compare" ]; then
 	[ -f "$compare" ] || die "no recorded run $compare"
@@ -198,9 +202,13 @@ elif [ "$SYSTEM" = Android ]; then
 		-DANDROID_ABI=$ANDROID_ABI -DANDROID_PLATFORM=android-$ANDROID_MINIMUM"
 fi
 
+# CMakeLists.txt's name of the backend.
+suite_backend=$backend
+[ "$backend" != gl ] || suite_backend=opengl
+
 echo "== cmake: the suite against $library"
 # shellcheck disable=SC2086
-cmake -S "$REPO/tools/c_abi_test" -B "$build_dir" $configure -DMLN_C_LIBRARY="$library" -DMLN_C_TEST_BACKEND="$backend" >"$T/configure.log" 2>&1 || {
+cmake -S "$REPO/tools/c_abi_test" -B "$build_dir" $configure -DMLN_C_LIBRARY="$library" -DMLN_C_TEST_BACKEND="$suite_backend" >"$T/configure.log" 2>&1 || {
 	cat "$T/configure.log" >&2
 	die "configuring $build_dir failed"
 }

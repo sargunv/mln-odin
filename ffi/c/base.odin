@@ -17,8 +17,7 @@ mln_library_get_capabilities :: proc(out_capabilities: ^mln_library_capabilities
 	capabilities := mln_library_capabilities {
 		size                      = size_of(mln_library_capabilities),
 		render_backends           = supported_backend_mask(),
-		// No build has an OpenGL backend.
-		open_gl_context_providers = {},
+		open_gl_context_providers = {.EGL} when BACKEND_GL else {},
 	}
 	return write_sized(out_capabilities, &capabilities)
 }
