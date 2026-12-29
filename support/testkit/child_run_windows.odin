@@ -1,7 +1,13 @@
 package mln_support_testkit
 
 import "core:os"
+import "core:sync"
 import "core:unicode/utf8"
+
+// Held while a child's files are open here: a child gets every handle that it can
+// inherit, and another test's files couldn't be deleted before it ends.
+@(private = "file")
+starting: sync.Mutex
 
 // Runs `exe` with the arguments, the environment `env` and the directory
 // `work_path`, its output written to the two files, and waits for it to end. `exited` is false
@@ -30,13 +36,17 @@ child_wait :: proc(
 		command := make([dynamic]string, context.temp_allocator)
 		append(&command, exe)
 		append(&command, ..arguments)
-		stdout := os.open(stdout_path, OUTPUT) or_return
-		defer os.close(stdout)
-		stderr := os.open(stderr_path, OUTPUT) or_return
-		defer os.close(stderr)
-		process := os.process_start(
-			{working_dir = work_path, command = command[:], env = env, stdout = stdout, stderr = stderr},
-		) or_return
+		process: os.Process
+		{
+			sync.guard(&starting)
+			stdout := os.open(stdout_path, OUTPUT) or_return
+			defer os.close(stdout)
+			stderr := os.open(stderr_path, OUTPUT) or_return
+			defer os.close(stderr)
+			process = os.process_start(
+				{working_dir = work_path, command = command[:], env = env, stdout = stdout, stderr = stderr},
+			) or_return
+		}
 		state := os.process_wait(process) or_return
 		return state.exit_code, nil
 	}
