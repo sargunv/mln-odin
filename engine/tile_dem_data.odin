@@ -7,10 +7,6 @@ import mln_style "mln:style"
 import "mln:support"
 import mln_wire "mln:wire"
 
-// The DEM shares its image, which textures copy (`image`): the DEM crosses
-// from the workers, and textures live on the render thread. A backfill
-// copies the image first if anything else holds it.
-
 // The id after the last one that a DEM's image got.
 @(private = "file")
 next_id: u64 = 1 // atomic
@@ -34,6 +30,7 @@ DEM_Data :: struct {
 	// `range`, under `range_once`; nil until then.
 	range_once: sync.Once,
 	range:      Maybe([2]f32),
+	// The bordered image. A later backfill copies it first if it is shared.
 	image:      ^mln_style.Shared_Premultiplied_Image, // Strong.
 	// Monotonic identity of `image`'s contents, bumped on creation and any
 	// border backfill that changes pixels.

@@ -689,7 +689,6 @@ dem_target_make :: proc(
 	// linear sampling interpolates seamlessly across tile edges.
 	prepared_size := intrinsics.saturating_add(u32(data.dim), 2)
 	stride := data.stride
-	dem_image := mln_style.bitmap_image_clone(&data.image.premultiplied_image)
 	// The draw into the target covers every texel, unblended.
 	size := mln_gfx.Size{prepared_size, prepared_size}
 	target := mln_engine.resources_target(res, size, .Unsigned_Byte, mln_gfx.RGBA_TRANSPARENT)
@@ -699,7 +698,7 @@ dem_target_make :: proc(
 	sampler.filter = .Nearest
 	sampler.wrap_u = .Clamp
 	sampler.wrap_v = .Clamp
-	texture := mln_engine.resources_image_texture(res, mln_style.shared_premultiplied_image_create(dem_image), sampler)
+	texture := mln_engine.resources_image_texture(res, support.arc_clone(data.image), sampler)
 	prepare := hillshade_mesh(res, shader, mln_gfx.COLOR_MODE_UNBLENDED, quad, &texture)
 	extent := f64(mln_style.EXTENT)
 	m := glam.d_mat4_mul_mat4(

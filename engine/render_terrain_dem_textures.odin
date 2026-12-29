@@ -2,6 +2,7 @@ package mln_engine
 
 import "base:runtime"
 import mln_style "mln:style"
+import "mln:support"
 
 // The textures of the DEM tiles the terrain's tiles read: each DEM's
 // bordered RGBA8 image, which the vertex stage reads texel by texel.
@@ -66,8 +67,7 @@ dem_textures_texture :: proc(self: ^Dem_Textures, context_: ^Draw_Context, dem: 
 	if known && made.border_generation == generation {
 		return store_shared_clone(&made.texture)
 	}
-	image := mln_style.bitmap_image_clone(&dem.dem.image.premultiplied_image, context_.allocator)
-	texture := image_texture(context_, image)
+	texture := image_texture(context_, support.arc_clone(dem.dem.image))
 	if known {
 		store_shared_destroy(&made.texture)
 	}
@@ -84,7 +84,7 @@ dem_textures_flat :: proc(self: ^Dem_Textures, context_: ^Draw_Context) -> Textu
 		return store_shared_clone(flat)
 	}
 	image := mln_style.bitmap_image_make(mln_style.Premultiplied, {1, 1}, context_.allocator)
-	flat := image_texture(context_, image)
+	flat := image_texture(context_, mln_style.shared_premultiplied_image_create(image, context_.allocator))
 	self.flat = flat
 	return store_shared_clone(&flat)
 }
@@ -107,10 +107,10 @@ dem_textures_finish_frame :: proc(self: ^Dem_Textures) {
 }
 
 // The texture, in `context_`, whose first upload writes `image`. Takes
-// ownership of `image`.
+// ownership of the reference `image`.
 @(private = "file", require_results)
-image_texture :: proc(context_: ^Draw_Context, image: mln_style.Premultiplied_Image) -> Texture {
+image_texture :: proc(context_: ^Draw_Context, image: ^mln_style.Shared_Premultiplied_Image) -> Texture {
 	texture := TEXTURE2_D_DEFAULT
-	texture2_d_set_image(&texture, mln_style.shared_premultiplied_image_create(image, context_.allocator))
+	texture2_d_set_image(&texture, image)
 	return draw_context_add_texture(context_, texture)
 }
