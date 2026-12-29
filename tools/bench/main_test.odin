@@ -150,7 +150,9 @@ port__main__errors_are_rusts :: proc(t: ^testing.T) {
 // Runs the calling test, `name`, again in a process of its own, whose home and
 // working directory's repository are its own, and returns what it printed.
 rerun :: proc(t: ^testing.T, name: string, loc := #caller_location) -> string {
-	home := strings.concatenate({"HOME=", testkit.temp_dir(t)}, context.temp_allocator)
+	// Windows has the user's caches elsewhere than in the home directory.
+	VARIABLE :: "LOCALAPPDATA=" when ODIN_OS == .Windows else "HOME="
+	home := strings.concatenate({VARIABLE, testkit.temp_dir(t)}, context.temp_allocator)
 	child, ok := testkit.child_run(t, {name}, {home, "MLN_ODIN_OUT="}, loc = loc)
 	if !ok do return ""
 	testing.expectf(t, child.exited && child.exit_code == 0, "%s", child.output, loc = loc)

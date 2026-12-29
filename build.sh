@@ -185,7 +185,7 @@
 # the recorded outcomes from MLN_ODIN_BASELINES (default
 # <collection>/tools/parity/testdata/rust/nextest) and the names of the tests from
 # MLN_ODIN_NAMES (default <collection>/names.tsv). Tests and render-test draw on
-# the backend MLN_RENDER_BACKEND names (default metal, and on Linux vulkan). On macOS a
+# the backend MLN_RENDER_BACKEND names (default metal, on Linux vulkan and on Windows d3d12). On macOS a
 # test that finds no Metal device fails, and render-test and c-abi-test refuse to start;
 # MLN_REQUIRE_METAL=0 lets the tests pass unrun and the suites start.
 set -eu
@@ -891,7 +891,10 @@ cmd_test() {
 		esac
 		shift
 	done
-	[ "$SYSTEM" != Linux ] || [ -n "$ANDROID_DEVICE" ] || export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}"
+	case $ANDROID_DEVICE$SYSTEM in
+	Linux) export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}" ;;
+	Windows) export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-d3d12}" ;;
+	esac
 	[ "${MLN_RENDER_BACKEND:-}" != vulkan ] || vulkan_env
 	runner=${MLN_ODIN_TEST_RUNNER:-$COLL/tools/test_runner/test_runner.py}
 	[ -f "$runner" ] || not_available test "no test runner $runner"
