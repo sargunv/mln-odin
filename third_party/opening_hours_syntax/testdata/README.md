@@ -1,6 +1,6 @@
 # opening_hours_syntax goldens
 
-What opening-hours-syntax 2.1.6, pest 2.9.7 and chrono 0.4.45, the versions
+What opening-hours-syntax 2.1.6, pest 2.9.7 and chrono 0.4.46, the versions
 mln-rs's `Cargo.lock` pins, produce for a corpus of opening-hours expressions
 and for the date and time operations the package ports. `golden_test.odin`
 runs the same inputs through this package and compares the text.

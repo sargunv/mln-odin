@@ -2,7 +2,7 @@
 
 What opening-hours 2.1.6's date and time filters (`src/filter/date_filter.rs`,
 `src/filter/time_filter.rs`) and date helpers (`src/utils/dates.rs`) answer, with
-opening-hours-syntax 2.1.6, compact-calendar 2.1.6 and chrono 0.4.45 (the versions
+opening-hours-syntax 2.1.6, compact-calendar 2.1.6 and chrono 0.4.46 (the versions
 mln-rs's `Cargo.lock` pins), built without default features as mln-rs builds it.
 The tests in `../../utils_dates_test.odin` run the same inputs through this package
 and compare the text exactly.

@@ -58,7 +58,7 @@ about them.
 | `third_party/opening_hours`         | `opening-hours` 2.1.6                   | MIT OR Apache-2.0                                       | <https://github.com/remi-dupre/opening-hours-rs>      |
 | `third_party/opening_hours`         | `compact-calendar` 2.1.6                | MIT OR Apache-2.0                                       | <https://github.com/remi-dupre/opening-hours-rs>      |
 | `third_party/opening_hours_syntax`  | `opening-hours-syntax` 2.1.6            | MIT OR Apache-2.0                                       | <https://github.com/remi-dupre/opening-hours-rs>      |
-| `third_party/opening_hours_syntax`  | `chrono` 0.4.45                         | MIT OR Apache-2.0                                       | <https://github.com/chronotope/chrono>                |
+| `third_party/opening_hours_syntax`  | `chrono` 0.4.46                         | MIT OR Apache-2.0                                       | <https://github.com/chronotope/chrono>                |
 | `third_party/opening_hours_syntax`  | `pest` 2.9.7                            | MIT OR Apache-2.0                                       | <https://github.com/pest-parser/pest>                 |
 | `third_party/percent_encoding`      | `percent-encoding` 2.3.2                | MIT OR Apache-2.0                                       | <https://github.com/servo/rust-url>                   |
 | `third_party/pmtiles`               | `pmtiles` 0.28.1                        | MIT OR Apache-2.0                                       | <https://github.com/stadiamaps/pmtiles-rs>            |

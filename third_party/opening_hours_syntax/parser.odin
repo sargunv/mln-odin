@@ -1,6 +1,6 @@
 // Package opening_hours_syntax parses `opening_hours` values of OpenStreetMap,
 // such as `Mo-Fr 09:00-18:00; PH off`, into a tree of rules. It has the code of
-// the crates opening-hours-syntax 2.1.6, pest 2.9.7 and chrono 0.4.45 (all MIT
+// the crates opening-hours-syntax 2.1.6, pest 2.9.7 and chrono 0.4.46 (all MIT
 // or Apache-2.0).
 //
 // `parse` returns an `Opening_Hours_Expression`, a list of `Rule_Sequence`s:

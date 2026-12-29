@@ -1,7 +1,7 @@
 # opening_hours goldens
 
 What opening-hours 2.1.6 (with opening-hours-syntax 2.1.6, compact-calendar 2.1.6
-and chrono 0.4.45, the versions mln-rs's `Cargo.lock` pins, built without default
+and chrono 0.4.46, the versions mln-rs's `Cargo.lock` pins, built without default
 features as mln-rs builds it) evaluates for a corpus of expressions over a grid of
 instants. `golden_test.odin` runs the same inputs through this package and compares
 the text.

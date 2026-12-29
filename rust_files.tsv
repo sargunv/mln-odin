@@ -2588,10 +2588,11 @@ third_party/opening_hours/utils_dates.odin	opening-hours 2.1.6 opening-hours/src
 third_party/opening_hours/utils_dates_test.odin	opening-hours 2.1.6 opening-hours/src/utils/dates.rs	MIT OR Apache-2.0
 third_party/opening_hours/utils_range.odin	opening-hours 2.1.6 opening-hours/src/utils/range.rs	MIT OR Apache-2.0
 third_party/opening_hours/utils_range_test.odin	opening-hours 2.1.6 opening-hours/src/utils/range.rs	MIT OR Apache-2.0
-third_party/opening_hours_syntax/chrono.odin	chrono 0.4.45 src/weekday.rs	MIT OR Apache-2.0
-third_party/opening_hours_syntax/chrono.odin	chrono 0.4.45 src/naive/date/mod.rs	MIT OR Apache-2.0
-third_party/opening_hours_syntax/chrono.odin	chrono 0.4.45 src/naive/isoweek.rs	MIT OR Apache-2.0
-third_party/opening_hours_syntax/chrono.odin	chrono 0.4.45 src/time_delta.rs	MIT OR Apache-2.0
+third_party/opening_hours_syntax/chrono.odin	chrono 0.4.46 src/weekday.rs	MIT OR Apache-2.0
+third_party/opening_hours_syntax/chrono.odin	chrono 0.4.46 src/naive/date/mod.rs	MIT OR Apache-2.0
+third_party/opening_hours_syntax/chrono.odin	chrono 0.4.46 src/naive/isoweek.rs	MIT OR Apache-2.0
+third_party/opening_hours_syntax/chrono.odin	chrono 0.4.46 src/time_delta.rs	MIT OR Apache-2.0
+third_party/opening_hours_syntax/chrono_test.odin	chrono 0.4.46 src/naive/date/tests.rs	MIT OR Apache-2.0
 third_party/opening_hours_syntax/error.odin	opening-hours-syntax 2.1.6 src/error.rs	MIT OR Apache-2.0
 third_party/opening_hours_syntax/extended_time.odin	opening-hours-syntax 2.1.6 src/extended_time.rs	MIT OR Apache-2.0
 third_party/opening_hours_syntax/grammar.odin	opening-hours-syntax 2.1.6 src/grammar.pest	MIT OR Apache-2.0
@@ -3364,7 +3365,7 @@ blazediff-shared	8.0.0	MIT	third_party/blazediff/LICENSE.md	from its repository,
 brotli-decompressor	6.4.2	BSD-3-Clause OR MIT	third_party/brotli_decompressor/LICENSE	
 buffa	0.9.2	Apache-2.0	third_party/buffa/LICENSE	
 cheap-ruler	0.4.0	ISC	third_party/cheap_ruler/LICENSE	
-chrono	0.4.45	MIT OR Apache-2.0	third_party/opening_hours_syntax/licenses/chrono/LICENSE.txt	
+chrono	0.4.46	MIT OR Apache-2.0	third_party/opening_hours_syntax/licenses/chrono/LICENSE.txt	
 compact-calendar	2.1.6	MIT OR Apache-2.0	third_party/opening_hours/LICENSE-APACHE third_party/opening_hours/LICENSE-MIT	those of its repository at 0305f536a, the same as opening-hours': the published crate has no license file
 dispatch2	0.3.1	Zlib OR Apache-2.0 OR MIT	sys/darwin/licenses/dispatch2/LICENSE-MIT sys/darwin/licenses/dispatch2/LICENSE.md	LICENSE.md is its repository's at 8852b4241 and has no license's text: LICENSE-MIT is the standard text with the crate's authors
 earcut	0.4.13	MIT OR Apache-2.0	third_party/earcut/LICENSE-APACHE third_party/earcut/LICENSE-ISC third_party/earcut/LICENSE-MIT	
