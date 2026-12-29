@@ -25,22 +25,10 @@ Wire_Type :: enum u8 {
 // Returns `Decode_Error_Invalid_Wire_Type` if `value` is not a recognised
 // wire type (i.e. not in 0–5).
 wire_type_from_u32 :: proc(value: u32) -> (wire_type: Wire_Type, err: Decode_Error) {
-	switch value {
-	case 0:
-		return .Varint, nil
-	case 1:
-		return .Fixed64, nil
-	case 2:
-		return .Length_Delimited, nil
-	case 3:
-		return .Start_Group, nil
-	case 4:
-		return .End_Group, nil
-	case 5:
-		return .Fixed32, nil
-	case:
+	if value > u32(max(Wire_Type)) {
 		return {}, Decode_Error_Invalid_Wire_Type(value)
 	}
+	return Wire_Type(value), nil
 }
 
 // A parsed field tag (field number + wire type). `tag_decode` makes one.
@@ -52,8 +40,8 @@ Tag :: struct {
 // Decode a tag from a buffer.
 //
 // Single-byte tags (field numbers 1–15, any wire type) are handled inline
-// without a call into `decode_varint`.
-tag_decode :: proc(buf: ^[]u8) -> (tag: Tag, err: Decode_Error) {
+// without a call.
+tag_decode :: #force_inline proc(buf: ^[]u8) -> (tag: Tag, err: Decode_Error) {
 	// Fast path: one-byte tag. Covers field numbers 1–15 with any
 	// wire type (bits 0-2 = wire type, bits 3-6 = field number, bit 7
 	// clear). For protos that keep frequently-used fields in the 1–15
@@ -66,7 +54,12 @@ tag_decode :: proc(buf: ^[]u8) -> (tag: Tag, err: Decode_Error) {
 		return tag_from_raw_u32(u32(b))
 	}
 
-	// Multi-byte tag (field number ≥ 16).
+	return tag_decode_multi_byte(buf)
+}
+
+// A tag that takes several bytes (field number ≥ 16), or an empty buffer.
+@(private = "file")
+tag_decode_multi_byte :: #force_no_inline proc(buf: ^[]u8) -> (tag: Tag, err: Decode_Error) {
 	value := decode_varint(buf) or_return
 	// A tag value above u32::MAX implies a field number above 2^29 – 1
 	// (the protobuf maximum), since the lower three bits carry the wire
@@ -123,21 +116,25 @@ count_varints :: proc(payload: []u8) -> int {
 // 3. Byte-at-a-time fallback otherwise: a buffer of at most 10 bytes whose
 //    last byte has its continuation bit set, i.e. a truncated varint, which
 //    consumes what it reads before it fails.
-decode_varint :: proc(buf: ^[]u8) -> (value: u64, err: Decode_Error) {
+decode_varint :: #force_inline proc(buf: ^[]u8) -> (value: u64, err: Decode_Error) {
+	// Fast path: single-byte varint (values 0–127). This covers field tags
+	// for field numbers 1–15 and many small integer values.
+	chunk := buf^
+	if len(chunk) != 0 && chunk[0] < 0x80 {
+		buf^ = chunk[1:]
+		return u64(chunk[0]), nil
+	}
+	return decode_varint_multi_byte(buf)
+}
+
+// A varint that takes several bytes, or an empty buffer.
+@(private = "file")
+decode_varint_multi_byte :: #force_no_inline proc(buf: ^[]u8) -> (value: u64, err: Decode_Error) {
 	chunk := buf^
 	n := len(chunk)
 	if n == 0 {
 		return 0, Decode_Error_Unexpected_Eof{}
 	}
-
-	// Fast path: single-byte varint (values 0–127). This covers field tags
-	// for field numbers 1–15 and many small integer values.
-	first := chunk[0]
-	if first < 0x80 {
-		buf^ = chunk[1:]
-		return u64(first), nil
-	}
-
 	// The buffer either contains the full varint (n > 10, or its last byte
 	// has its continuation bit clear) or it ends inside one. In the first
 	// case we can decode directly from the slice.
