@@ -12,7 +12,10 @@ import expression_test "mln:tools/expression_test"
 
 // The library's error goes to standard error and the status is 1, as for an
 // argument that is not UTF-8. The process exits with its memory.
-@(private)
+//
+// `require`: a test build for Android calls `main` from another package, for which the
+// compiler doesn't keep it.
+@(private, require)
 main :: proc() {
 	context.allocator = support.process_allocator()
 	filter: Maybe(string)

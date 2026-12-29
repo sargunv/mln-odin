@@ -407,248 +407,254 @@ create_with_cache :: proc(directory, name: string, loc := #caller_location) -> m
 
 LINE :: `{"type":"LineString","coordinates":[[2,1],[4,3]]}`
 
-@(test)
-port__offline__a_region_lives_from_its_creation_to_its_deletion :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	runtime_ := create_with_cache(testkit.temp_dir(t), "cache.db")
-	defer release(runtime_)
-	{
-		// No regions: a null value, not an empty one.
-		none := run(runtime_, {call = list_regions})
-		defer outcome_destroy(&none)
-		testing.expect_value(t, none.status, mln_status.OK)
-		testing.expect(t, none.null_value)
-		testing.expect_value(t, none.count, 0)
-	}
-	bounded := pyramid()
-	first := run(runtime_, {call = create_region, definition = &bounded, metadata = "ab"})
-	defer outcome_destroy(&first)
-	created := one_region(t, &first)
-	testing.expect_value(t, created.type, mln_offline_region_definition_type.TILE_PYRAMID)
-	testing.expect_value(t, created.bounds, bounded.shape.bounds)
-	testing.expect_value(t, created.style_url, "custom://style.json")
-	testing.expect_value(t, created.min_zoom, 0)
-	testing.expect_value(t, created.max_zoom, math.INF_F64)
-	testing.expect_value(t, created.pixel_ratio, 2)
-	testing.expect(t, created.include_ideographs)
-	testing.expect_value(t, created.metadata, "ab")
+when FEATURE_SQLITE_CACHE {
+	@(test)
+	port__offline__a_region_lives_from_its_creation_to_its_deletion :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		runtime_ := create_with_cache(testkit.temp_dir(t), "cache.db")
+		defer release(runtime_)
+		{
+			// No regions: a null value, not an empty one.
+			none := run(runtime_, {call = list_regions})
+			defer outcome_destroy(&none)
+			testing.expect_value(t, none.status, mln_status.OK)
+			testing.expect(t, none.null_value)
+			testing.expect_value(t, none.count, 0)
+		}
+		bounded := pyramid()
+		first := run(runtime_, {call = create_region, definition = &bounded, metadata = "ab"})
+		defer outcome_destroy(&first)
+		created := one_region(t, &first)
+		testing.expect_value(t, created.type, mln_offline_region_definition_type.TILE_PYRAMID)
+		testing.expect_value(t, created.bounds, bounded.shape.bounds)
+		testing.expect_value(t, created.style_url, "custom://style.json")
+		testing.expect_value(t, created.min_zoom, 0)
+		testing.expect_value(t, created.max_zoom, math.INF_F64)
+		testing.expect_value(t, created.pixel_ratio, 2)
+		testing.expect(t, created.include_ideographs)
+		testing.expect_value(t, created.metadata, "ab")
 
-	line := shaped(LINE)
-	second := run(runtime_, {call = create_region, definition = &line})
-	defer outcome_destroy(&second)
-	lined := one_region(t, &second)
-	testing.expect(t, lined.id != created.id)
-	testing.expect_value(t, lined.type, mln_offline_region_definition_type.GEOMETRY)
-	testing.expect_value(t, lined.min_zoom, 5)
-	testing.expect_value(t, lined.max_zoom, 6)
-	testing.expect(t, !lined.include_ideographs)
-	testing.expect(t, lined.null_metadata)
-	testing.expect(t, strings.contains(lined.geometry, "LineString"), lined.geometry)
-	{
-		both := run(runtime_, {call = list_regions})
-		defer outcome_destroy(&both)
-		testing.expect_value(t, both.count, 2)
-		if testing.expect_value(t, len(both.regions), 2) {
-			testing.expect_value(t, both.regions[0].id, created.id)
-			testing.expect_value(t, both.regions[0].metadata, "ab")
-			testing.expect_value(t, both.regions[1].id, lined.id)
-			testing.expect_value(t, both.regions[1].geometry, lined.geometry)
+		line := shaped(LINE)
+		second := run(runtime_, {call = create_region, definition = &line})
+		defer outcome_destroy(&second)
+		lined := one_region(t, &second)
+		testing.expect(t, lined.id != created.id)
+		testing.expect_value(t, lined.type, mln_offline_region_definition_type.GEOMETRY)
+		testing.expect_value(t, lined.min_zoom, 5)
+		testing.expect_value(t, lined.max_zoom, 6)
+		testing.expect(t, !lined.include_ideographs)
+		testing.expect(t, lined.null_metadata)
+		testing.expect(t, strings.contains(lined.geometry, "LineString"), lined.geometry)
+		{
+			both := run(runtime_, {call = list_regions})
+			defer outcome_destroy(&both)
+			testing.expect_value(t, both.count, 2)
+			if testing.expect_value(t, len(both.regions), 2) {
+				testing.expect_value(t, both.regions[0].id, created.id)
+				testing.expect_value(t, both.regions[0].metadata, "ab")
+				testing.expect_value(t, both.regions[1].id, lined.id)
+				testing.expect_value(t, both.regions[1].geometry, lined.geometry)
+			}
+		}
+		{
+			progress := run(runtime_, {call = region_progress, id = lined.id})
+			defer outcome_destroy(&progress)
+			testing.expect_value(t, progress.status, mln_status.OK)
+			testing.expect_value(t, progress.count, 1)
+			testing.expect_value(t, progress.progress.download_state, mln_offline_region_download_state.INACTIVE)
+			testing.expect(t, !progress.progress.complete)
+		}
+		{
+			lasting := run(runtime_, {call = region_expiry, id = lined.id})
+			defer outcome_destroy(&lasting)
+			testing.expect_value(t, lasting.status, mln_status.OK)
+			testing.expect_value(t, lasting.count, 1)
+			testing.expect_value(t, lasting.expiry, mln_offline_region_expiry{})
+		}
+		{
+			invalidated := run(runtime_, {call = invalidate_region, id = lined.id})
+			defer outcome_destroy(&invalidated)
+			testing.expect_value(t, invalidated.status, mln_status.OK)
+			testing.expect(t, invalidated.null_value)
+		}
+		{
+			deleted := run(runtime_, {call = delete_region, id = created.id})
+			defer outcome_destroy(&deleted)
+			testing.expect_value(t, deleted.status, mln_status.OK)
+			testing.expect(t, deleted.null_value)
+			left := run(runtime_, {call = list_regions})
+			defer outcome_destroy(&left)
+			testing.expect_value(t, one_region(t, &left).id, lined.id)
 		}
 	}
-	{
-		progress := run(runtime_, {call = region_progress, id = lined.id})
-		defer outcome_destroy(&progress)
-		testing.expect_value(t, progress.status, mln_status.OK)
-		testing.expect_value(t, progress.count, 1)
-		testing.expect_value(t, progress.progress.download_state, mln_offline_region_download_state.INACTIVE)
-		testing.expect(t, !progress.progress.complete)
-	}
-	{
-		lasting := run(runtime_, {call = region_expiry, id = lined.id})
-		defer outcome_destroy(&lasting)
-		testing.expect_value(t, lasting.status, mln_status.OK)
-		testing.expect_value(t, lasting.count, 1)
-		testing.expect_value(t, lasting.expiry, mln_offline_region_expiry{})
-	}
-	{
-		invalidated := run(runtime_, {call = invalidate_region, id = lined.id})
-		defer outcome_destroy(&invalidated)
-		testing.expect_value(t, invalidated.status, mln_status.OK)
-		testing.expect(t, invalidated.null_value)
-	}
-	{
-		deleted := run(runtime_, {call = delete_region, id = created.id})
-		defer outcome_destroy(&deleted)
-		testing.expect_value(t, deleted.status, mln_status.OK)
-		testing.expect(t, deleted.null_value)
-		left := run(runtime_, {call = list_regions})
-		defer outcome_destroy(&left)
-		testing.expect_value(t, one_region(t, &left).id, lined.id)
-	}
-}
 
-// A provider that keeps a request unanswered, so that its download stays active.
-Holder :: struct {
-	asked:  sync.Sema,
-	handle: mln_resource_request, // Written once, before `asked` is posted.
-}
-
-hold_request :: proc "c" (user_data: rawptr, _: ^mln_resource_request_info, handle: mln_resource_request) {
-	holder := (^Holder)(user_data)
-	holder.handle = handle
-	sync.sema_post(&holder.asked)
-}
-
-@(test)
-port__offline__an_update_changes_the_settings_it_sets :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	holder: Holder
-	runtime_ := create_with_cache(testkit.temp_dir(t), "cache.db")
-	defer release(runtime_)
-	provider := mln_resource_provider {
-		size      = size_of(mln_resource_provider),
-		callback  = hold_request,
-		user_data = &holder,
+	// A provider that keeps a request unanswered, so that its download stays active.
+	Holder :: struct {
+		asked:  sync.Sema,
+		handle: mln_resource_request, // Written once, before `asked` is posted.
 	}
-	provided := waiter_make()
-	testing.expect_value(
-		t,
-		_export_mln_runtime_set_resource_provider(runtime_, &provider, &provided.descriptor, nil),
-		mln_status.OK,
-	)
-	testing.expect_value(t, waiter_status(provided), mln_status.OK)
-	bounded := pyramid()
-	first := run(runtime_, {call = create_region, definition = &bounded, metadata = "ab"})
-	defer outcome_destroy(&first)
-	id := one_region(t, &first).id
-	size := u32(size_of(mln_offline_region_update))
-	{
-		// Metadata that `fields` leaves out stays.
-		update := mln_offline_region_update {
-			size            = size,
-			fields          = {.DOWNLOAD_STATE, .OBSERVED_EVENTS},
-			download_state  = .ACTIVE,
-			observed_events = {},
+
+	hold_request :: proc "c" (user_data: rawptr, _: ^mln_resource_request_info, handle: mln_resource_request) {
+		holder := (^Holder)(user_data)
+		holder.handle = handle
+		sync.sema_post(&holder.asked)
+	}
+
+	@(test)
+	port__offline__an_update_changes_the_settings_it_sets :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		holder: Holder
+		runtime_ := create_with_cache(testkit.temp_dir(t), "cache.db")
+		defer release(runtime_)
+		provider := mln_resource_provider {
+			size      = size_of(mln_resource_provider),
+			callback  = hold_request,
+			user_data = &holder,
 		}
-		started := run(runtime_, {call = update_region, id = id, update = update})
-		defer outcome_destroy(&started)
-		testing.expect_value(t, one_region(t, &started).metadata, "ab")
-		sync.sema_wait(&holder.asked)
-		progress := run(runtime_, {call = region_progress, id = id})
-		defer outcome_destroy(&progress)
-		testing.expect_value(t, progress.progress.download_state, mln_offline_region_download_state.ACTIVE)
-	}
-	{
-		text := "xyz"
-		update := mln_offline_region_update {
-			size           = size,
-			fields         = {.METADATA, .DOWNLOAD_STATE},
-			metadata       = raw_data(text),
-			metadata_size  = 3,
-			download_state = .INACTIVE,
-		}
-		renamed := run(runtime_, {call = update_region, id = id, update = update})
-		defer outcome_destroy(&renamed)
-		testing.expect_value(t, one_region(t, &renamed).metadata, "xyz")
-		progress := run(runtime_, {call = region_progress, id = id})
-		defer outcome_destroy(&progress)
-		testing.expect_value(t, progress.progress.download_state, mln_offline_region_download_state.INACTIVE)
-		tests_dispose(holder.handle)
-	}
-	{
-		missing := run(runtime_, {call = update_region, id = id + 1, update = {size = size}})
-		defer outcome_destroy(&missing)
-		testing.expect_value(t, missing.status, mln_status.NOT_FOUND)
-		testing.expect(t, missing.diagnostic != "")
-		testing.expect(t, missing.null_value)
-	}
-}
-
-@(test)
-port__offline__a_merge_copies_the_regions_of_another_database :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	directory := testkit.temp_dir(t)
-	side_path, _ := os.join_path({directory, "side.db"}, context.temp_allocator)
-	{
-		side := create_with_cache(directory, "side.db")
-		defer release(side)
-		for metadata_ in ([?]string{"one", "two"}) {
-			line := shaped(LINE)
-			made := run(side, {call = create_region, definition = &line, metadata = metadata_})
-			defer outcome_destroy(&made)
-			testing.expect_value(t, one_region(t, &made).metadata, metadata_)
-		}
-	}
-	runtime_ := create_with_cache(directory, "cache.db")
-	defer release(runtime_)
-	merged := run(runtime_, {call = merge_regions, path = side_path})
-	defer outcome_destroy(&merged)
-	testing.expect_value(t, merged.status, mln_status.OK)
-	if testing.expect_value(t, len(merged.regions), 2) {
-		testing.expect(t, merged.regions[0].id != merged.regions[1].id)
-		metadatas := [2]string{merged.regions[0].metadata, merged.regions[1].metadata}
-		slice.sort(metadatas[:])
-		testing.expect_value(t, metadatas, [2]string{"one", "two"})
-	}
-}
-
-// A refused call neither runs its completion nor releases its user data, and
-// frees what it had converted.
-@(test)
-port__offline__a_refused_call_leaves_its_completion_with_the_caller :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	directory := testkit.temp_dir(t)
-	runtime_ := create_with_cache(directory, "cache.db")
-	line := shaped(LINE)
-	out := diagnostic()
-	defer free(out)
-	{
-		unused := waiter_make()
-		// Converts the definition, then refuses the metadata.
-		status_ := _export_mln_runtime_create_offline_region(runtime_, &line, nil, 3, &unused.descriptor, out)
-		testing.expect_value(t, status_, mln_status.INVALID_ARGUMENT)
-		testing.expect(
+		provided := waiter_make()
+		testing.expect_value(
 			t,
-			strings.contains(string(cstring(&out.message[0])), "offline region metadata"),
-			string(cstring(&out.message[0])),
+			_export_mln_runtime_set_resource_provider(runtime_, &provider, &provided.descriptor, nil),
+			mln_status.OK,
 		)
-		waiter_unused(unused)
-	}
-	{
-		unused := waiter_make()
-		missing, _ := os.join_path({directory, "missing.db"}, context.temp_allocator)
-		status_ := _export_mln_runtime_merge_offline_regions(runtime_, view(missing), &unused.descriptor, out)
-		testing.expect_value(t, status_, mln_status.INVALID_ARGUMENT)
-		waiter_unused(unused)
-	}
-	{
-		unused := waiter_make()
-		text := "xyz"
-		update := mln_offline_region_update {
-			size            = size_of(mln_offline_region_update),
-			fields          = {.METADATA, .OBSERVED_EVENTS},
-			metadata        = raw_data(text),
-			metadata_size   = 3,
-			observed_events = KNOWN_RUNTIME_EVENT_FLAGS,
+		testing.expect_value(t, waiter_status(provided), mln_status.OK)
+		bounded := pyramid()
+		first := run(runtime_, {call = create_region, definition = &bounded, metadata = "ab"})
+		defer outcome_destroy(&first)
+		id := one_region(t, &first).id
+		size := u32(size_of(mln_offline_region_update))
+		{
+			// Metadata that `fields` leaves out stays.
+			update := mln_offline_region_update {
+				size            = size,
+				fields          = {.DOWNLOAD_STATE, .OBSERVED_EVENTS},
+				download_state  = .ACTIVE,
+				observed_events = {},
+			}
+			started := run(runtime_, {call = update_region, id = id, update = update})
+			defer outcome_destroy(&started)
+			testing.expect_value(t, one_region(t, &started).metadata, "ab")
+			sync.sema_wait(&holder.asked)
+			progress := run(runtime_, {call = region_progress, id = id})
+			defer outcome_destroy(&progress)
+			testing.expect_value(t, progress.progress.download_state, mln_offline_region_download_state.ACTIVE)
 		}
-		// Map events, which a region doesn't report.
-		status_ := _export_mln_runtime_update_offline_region(runtime_, 1, &update, &unused.descriptor, out)
-		testing.expect_value(t, status_, mln_status.INVALID_ARGUMENT)
-		waiter_unused(unused)
+		{
+			text := "xyz"
+			update := mln_offline_region_update {
+				size           = size,
+				fields         = {.METADATA, .DOWNLOAD_STATE},
+				metadata       = raw_data(text),
+				metadata_size  = 3,
+				download_state = .INACTIVE,
+			}
+			renamed := run(runtime_, {call = update_region, id = id, update = update})
+			defer outcome_destroy(&renamed)
+			testing.expect_value(t, one_region(t, &renamed).metadata, "xyz")
+			progress := run(runtime_, {call = region_progress, id = id})
+			defer outcome_destroy(&progress)
+			testing.expect_value(t, progress.progress.download_state, mln_offline_region_download_state.INACTIVE)
+			tests_dispose(holder.handle)
+		}
+		{
+			missing := run(runtime_, {call = update_region, id = id + 1, update = {size = size}})
+			defer outcome_destroy(&missing)
+			testing.expect_value(t, missing.status, mln_status.NOT_FOUND)
+			testing.expect(t, missing.diagnostic != "")
+			testing.expect(t, missing.null_value)
+		}
 	}
-	// Each needs a completion.
-	testing.expect_value(
-		t,
-		_export_mln_runtime_create_offline_region(runtime_, &line, nil, 0, nil, out),
-		mln_status.INVALID_ARGUMENT,
-	)
-	testing.expect_value(t, _export_mln_runtime_list_offline_regions(runtime_, nil, out), mln_status.INVALID_ARGUMENT)
-	release(runtime_)
-	{
-		unused := waiter_make()
-		status_ := _export_mln_runtime_create_offline_region(runtime_, &line, nil, 0, &unused.descriptor, out)
-		testing.expect_value(t, status_, mln_status.INVALID_STATE)
-		waiter_unused(unused)
+
+	@(test)
+	port__offline__a_merge_copies_the_regions_of_another_database :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		directory := testkit.temp_dir(t)
+		side_path, _ := os.join_path({directory, "side.db"}, context.temp_allocator)
+		{
+			side := create_with_cache(directory, "side.db")
+			defer release(side)
+			for metadata_ in ([?]string{"one", "two"}) {
+				line := shaped(LINE)
+				made := run(side, {call = create_region, definition = &line, metadata = metadata_})
+				defer outcome_destroy(&made)
+				testing.expect_value(t, one_region(t, &made).metadata, metadata_)
+			}
+		}
+		runtime_ := create_with_cache(directory, "cache.db")
+		defer release(runtime_)
+		merged := run(runtime_, {call = merge_regions, path = side_path})
+		defer outcome_destroy(&merged)
+		testing.expect_value(t, merged.status, mln_status.OK)
+		if testing.expect_value(t, len(merged.regions), 2) {
+			testing.expect(t, merged.regions[0].id != merged.regions[1].id)
+			metadatas := [2]string{merged.regions[0].metadata, merged.regions[1].metadata}
+			slice.sort(metadatas[:])
+			testing.expect_value(t, metadatas, [2]string{"one", "two"})
+		}
+	}
+
+	// A refused call neither runs its completion nor releases its user data, and
+	// frees what it had converted.
+	@(test)
+	port__offline__a_refused_call_leaves_its_completion_with_the_caller :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		directory := testkit.temp_dir(t)
+		runtime_ := create_with_cache(directory, "cache.db")
+		line := shaped(LINE)
+		out := diagnostic()
+		defer free(out)
+		{
+			unused := waiter_make()
+			// Converts the definition, then refuses the metadata.
+			status_ := _export_mln_runtime_create_offline_region(runtime_, &line, nil, 3, &unused.descriptor, out)
+			testing.expect_value(t, status_, mln_status.INVALID_ARGUMENT)
+			testing.expect(
+				t,
+				strings.contains(string(cstring(&out.message[0])), "offline region metadata"),
+				string(cstring(&out.message[0])),
+			)
+			waiter_unused(unused)
+		}
+		{
+			unused := waiter_make()
+			missing, _ := os.join_path({directory, "missing.db"}, context.temp_allocator)
+			status_ := _export_mln_runtime_merge_offline_regions(runtime_, view(missing), &unused.descriptor, out)
+			testing.expect_value(t, status_, mln_status.INVALID_ARGUMENT)
+			waiter_unused(unused)
+		}
+		{
+			unused := waiter_make()
+			text := "xyz"
+			update := mln_offline_region_update {
+				size            = size_of(mln_offline_region_update),
+				fields          = {.METADATA, .OBSERVED_EVENTS},
+				metadata        = raw_data(text),
+				metadata_size   = 3,
+				observed_events = KNOWN_RUNTIME_EVENT_FLAGS,
+			}
+			// Map events, which a region doesn't report.
+			status_ := _export_mln_runtime_update_offline_region(runtime_, 1, &update, &unused.descriptor, out)
+			testing.expect_value(t, status_, mln_status.INVALID_ARGUMENT)
+			waiter_unused(unused)
+		}
+		// Each needs a completion.
+		testing.expect_value(
+			t,
+			_export_mln_runtime_create_offline_region(runtime_, &line, nil, 0, nil, out),
+			mln_status.INVALID_ARGUMENT,
+		)
+		testing.expect_value(
+			t,
+			_export_mln_runtime_list_offline_regions(runtime_, nil, out),
+			mln_status.INVALID_ARGUMENT,
+		)
+		release(runtime_)
+		{
+			unused := waiter_make()
+			status_ := _export_mln_runtime_create_offline_region(runtime_, &line, nil, 0, &unused.descriptor, out)
+			testing.expect_value(t, status_, mln_status.INVALID_STATE)
+			waiter_unused(unused)
+		}
 	}
 }
 

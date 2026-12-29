@@ -304,11 +304,21 @@ port__runtime__create_checks_its_options_and_its_out_handle :: proc(t: ^testing.
 	options = base_
 	options.cache_path = text_view(cache)
 	options.user_agent = text_view("mln-rs tests")
-	testing.expect_value(t, _export_mln_runtime_create(&options, &runtime_, out), mln_status.OK)
-	testing.expect_value(t, message(out), "")
-	testing.expect(t, runtime_ != NULL)
-	testing.expect(t, os.exists(cache), "the runtime opens its cache database")
-	release(runtime_)
+	when FEATURE_SQLITE_CACHE {
+		testing.expect_value(t, _export_mln_runtime_create(&options, &runtime_, out), mln_status.OK)
+		testing.expect_value(t, message(out), "")
+		testing.expect(t, runtime_ != NULL)
+		testing.expect(t, os.exists(cache), "the runtime opens its cache database")
+		release(runtime_)
+	} else {
+		expect_refused(
+			t,
+			out,
+			_export_mln_runtime_create(&options, &runtime_, out),
+			.UNSUPPORTED,
+			"mln-rs was built without its `sqlite-cache` feature, so it has no cache database",
+		)
+	}
 }
 
 // The cache database's operations each complete, and one that names none is
