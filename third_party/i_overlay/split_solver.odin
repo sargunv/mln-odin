@@ -22,37 +22,43 @@ split_solver_destroy :: proc(self: ^Split_Solver) {
 }
 
 // Sorts and merges `segments`, and splits them where they cross. Returns
-// whether that changed them.
+// whether that changed them. `buffer` is scratch.
 @(private)
 split_solver_split_segments_with_store :: proc(
 	self: ^Split_Solver,
 	segments: ^[dynamic]Segment($C),
 	solver: ^Solver,
+	buffer: ^Sort_Buffer(C),
 ) -> bool {
 	if len(segments) == 0 {
 		return false
 	}
 
-	slice_sort_by_ab(segments[:])
+	slice_sort_by_ab(segments[:], &buffer.segments)
 	any_merged := dynamic_merge_if_needed_with_store(segments)
 	if len(segments) == 0 {
 		return true
 	}
 
-	any_intersection := split_solver_split(self, segments, solver)
+	any_intersection := split_solver_split(self, segments, solver, buffer)
 	return any_merged | any_intersection
 }
 
 @(private = "file")
-split_solver_split :: proc(self: ^Split_Solver, segments: ^[dynamic]Segment($C), solver: ^Solver) -> bool {
+split_solver_split :: proc(
+	self: ^Split_Solver,
+	segments: ^[dynamic]Segment($C),
+	solver: ^Solver,
+	buffer: ^Sort_Buffer(C),
+) -> bool {
 	snap_radius := solver_snap_radius(solver)
 	if solver_is_list_split(solver, segments[:]) {
-		return split_solver_list_split(self, snap_radius, segments, solver)
+		return split_solver_list_split(self, snap_radius, segments, solver, buffer)
 	}
 	if solver_is_fragmentation_required(solver, segments[:]) {
-		return split_solver_fragment_split(self, snap_radius, segments, solver)
+		return split_solver_fragment_split(self, snap_radius, segments, solver, buffer)
 	}
-	return split_solver_tree_split(self, snap_radius, segments, solver)
+	return split_solver_tree_split(self, snap_radius, segments, solver, buffer)
 }
 
 // Marks where `ei` (segment `i`) and `ej` (segment `j`) must be split for their
@@ -107,15 +113,15 @@ split_solver_cross :: proc(
 }
 
 // Splits `segments` at the solver's marks, then sorts and merges them again.
-// `reusable_buffer` is the marks sort's scratch.
+// `buffer` is scratch.
 @(private)
 split_solver_apply :: proc(
 	self: ^Split_Solver,
 	segments: ^[dynamic]Segment($C),
-	reusable_buffer: ^[dynamic]Line_Mark,
 	solver: ^Solver,
+	buffer: ^Sort_Buffer(C),
 ) {
-	slice_sort_by_index_and_point(self.marks[:], reusable_buffer)
+	slice_sort_by_index_and_point(self.marks[:], &buffer.marks)
 	resize(&self.marks, len(slice.unique(self.marks[:])))
 
 	reserve(segments, len(segments) + len(self.marks))
@@ -159,7 +165,7 @@ split_solver_apply :: proc(
 		append(segments, segment_create_and_validate_with_data(p0, x_seg.b, count))
 	}
 
-	slice_sort_by_ab(segments[:])
+	slice_sort_by_ab(segments[:], &buffer.segments)
 	dynamic_merge_if_needed_with_store(segments)
 }
 

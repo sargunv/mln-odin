@@ -24,5 +24,5 @@
 // The first contour of a shape is its outer boundary, counterclockwise, and the
 // rest are holes, clockwise, unless `output_direction` says otherwise.
 //
-// It follows the i_overlay crate 9.2.1 (MIT).
+// It follows the i_overlay crate 9.5.0 (MIT).
 package mln_third_party_i_overlay

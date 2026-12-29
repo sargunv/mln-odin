@@ -45,7 +45,7 @@ about them.
 | `third_party/i_float`               | `i_float` 5.0.0                         | MIT                                                     | <https://github.com/iShape-Rust/iFloat>               |
 | `third_party/i_float`               | `libm` 0.2.16                           | MIT                                                     | <https://github.com/rust-lang/compiler-builtins>      |
 | `third_party/i_key_sort`            | `i_key_sort` 0.12.0                     | MIT                                                     | <https://github.com/iShape-Rust/iKeySort>             |
-| `third_party/i_overlay`             | `i_overlay` 9.2.1                       | MIT OR Apache-2.0                                       | <https://github.com/iShape-Rust/iOverlay>             |
+| `third_party/i_overlay`             | `i_overlay` 9.5.0                       | MIT OR Apache-2.0                                       | <https://github.com/iShape-Rust/iOverlay>             |
 | `third_party/i_shape`               | `i_shape` 5.0.0                         | MIT                                                     | <https://github.com/iShape-Rust/i_shape>              |
 | `third_party/i_tree`                | `i_tree` 0.20.0                         | MIT                                                     | <https://github.com/iShape-Rust/iTree>                |
 | `third_party/image_webp`            | `image-webp` 0.2.4                      | MIT OR Apache-2.0                                       | <https://github.com/image-rs/image-webp>              |

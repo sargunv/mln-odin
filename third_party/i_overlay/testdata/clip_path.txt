@@ -1,4 +1,4 @@
-# i_overlay 9.2.1 IntClip::clip_path goldens; see README.md.
+# i_overlay 9.5.0 IntClip::clip_path goldens; see README.md.
 case	string/test_0	1 1 4 -1000 -1000 -1000 1000 1000 1000 1000 -1000
 clip	string/test_0	0	0	0	2 1500 0 -1500 0	1 2 1000 0 -1000 0
 clip	string/test_0	0	0	1	2 1500 0 -1500 0	1 2 1000 0 -1000 0

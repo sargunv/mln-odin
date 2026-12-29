@@ -43,8 +43,8 @@ port__split__solver__non_degenerate_tests__grid_intersections_do_not_create_zero
 	}
 	splitter := split_solver_make()
 	defer split_solver_destroy(&splitter)
-	buffer := make([dynamic]Line_Mark)
-	defer delete(buffer)
+	buffer := sort_buffer_make(Shape_Count_Boolean, context.allocator)
+	defer sort_buffer_destroy(&buffer)
 	for a, i in edges {
 		for b in edges[i + 1:] {
 			for radius_squared in ([]u64{1, 2, 4, 16}) {
@@ -71,7 +71,7 @@ port__split__solver__non_degenerate_tests__grid_intersections_do_not_create_zero
 				for k in 0 ..< marks_len {
 					append(&splitter.marks, splitter.marks[k])
 				}
-				split_solver_apply(&splitter, &segments, &buffer, &solver_list)
+				split_solver_apply(&splitter, &segments, &solver_list, &buffer)
 				all_ordered := true
 				for s in segments {
 					if i_float.int_point_cmp(s.x_segment.a, s.x_segment.b) != .Less {

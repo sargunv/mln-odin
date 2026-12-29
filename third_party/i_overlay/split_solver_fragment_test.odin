@@ -89,7 +89,9 @@ port__split__solver_fragment__tests__collinear_overlap_starts_in_a_later_column 
 				defer delete(actual_segments)
 				append(&actual_segments, ..input[:])
 				split_solver := split_solver_make()
-				split_solver_split_segments_with_store(&split_solver, &actual_segments, &solver)
+				buffer := sort_buffer_make(Shape_Count_Boolean, context.allocator)
+				split_solver_split_segments_with_store(&split_solver, &actual_segments, &solver, &buffer)
+				sort_buffer_destroy(&buffer)
 				split_solver_destroy(&split_solver)
 				actual := segment_pairs(actual_segments[:])
 				testing.expectf(
@@ -197,7 +199,9 @@ assert_border_split :: proc(t: ^testing.T, edges: [][4]i32, expected_verticals: 
 				defer delete(actual_segments)
 				append(&actual_segments, ..input[:])
 				split_solver := split_solver_make()
-				split_solver_split_segments_with_store(&split_solver, &actual_segments, &solver)
+				buffer := sort_buffer_make(Shape_Count_Boolean, context.allocator)
+				split_solver_split_segments_with_store(&split_solver, &actual_segments, &solver, &buffer)
+				sort_buffer_destroy(&buffer)
 				split_solver_destroy(&split_solver)
 				actual := segment_pairs(actual_segments[:])
 				_, has_multithreading := multithreading.?
@@ -473,7 +477,9 @@ split_replay_row :: proc(
 	} else {
 		split_solver := split_solver_make()
 		defer split_solver_destroy(&split_solver)
-		any_ := split_solver_split_segments_with_store(&split_solver, &segments, &solver)
+		buffer := sort_buffer_make(C, context.allocator)
+		defer sort_buffer_destroy(&buffer)
+		any_ := split_solver_split_segments_with_store(&split_solver, &segments, &solver, &buffer)
 		got_any := "1" if any_ else "0"
 		split_expect_row(
 			rp,

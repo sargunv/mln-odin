@@ -2341,64 +2341,66 @@ third_party/i_key_sort/sort_two_keys.odin	i_key_sort 0.12.0 src/sort/two_keys.rs
 third_party/i_key_sort/sort_two_keys_cmp.odin	i_key_sort 0.12.0 src/sort/two_keys_cmp.rs	MIT
 third_party/i_key_sort/sort_two_keys_cmp_test.odin	i_key_sort 0.12.0 src/sort/two_keys_cmp.rs	MIT
 third_party/i_key_sort/sort_two_keys_test.odin	i_key_sort 0.12.0 src/sort/two_keys.rs	MIT
-third_party/i_overlay/bind_segment.odin	i_overlay 9.2.1 src/bind/segment.rs	MIT OR Apache-2.0
-third_party/i_overlay/bind_solver.odin	i_overlay 9.2.1 src/bind/solver.rs	MIT OR Apache-2.0
-third_party/i_overlay/bind_solver_test.odin	i_overlay 9.2.1 src/bind/solver.rs	MIT OR Apache-2.0
-third_party/i_overlay/build_boolean.odin	i_overlay 9.2.1 src/build/boolean.rs	MIT OR Apache-2.0
-third_party/i_overlay/build_builder.odin	i_overlay 9.2.1 src/build/builder.rs	MIT OR Apache-2.0
-third_party/i_overlay/build_graph.odin	i_overlay 9.2.1 src/build/graph.rs	MIT OR Apache-2.0
-third_party/i_overlay/build_string.odin	i_overlay 9.2.1 src/build/string.rs	MIT OR Apache-2.0
-third_party/i_overlay/build_string_test.odin	i_overlay 9.2.1 src/build/string.rs	MIT OR Apache-2.0
-third_party/i_overlay/build_sweep.odin	i_overlay 9.2.1 src/build/sweep.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_extract.odin	i_overlay 9.2.1 src/core/extract.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_extract_test.odin	i_overlay 9.2.1 src/core/extract.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_fill_rule.odin	i_overlay 9.2.1 src/core/fill_rule.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_graph.odin	i_overlay 9.2.1 src/core/graph.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_link.odin	i_overlay 9.2.1 src/core/link.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_nearest_vector.odin	i_overlay 9.2.1 src/core/nearest_vector.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_nearest_vector_test.odin	i_overlay 9.2.1 src/core/nearest_vector.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_overlay.odin	i_overlay 9.2.1 src/core/overlay.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_overlay_rule.odin	i_overlay 9.2.1 src/core/overlay_rule.rs	MIT OR Apache-2.0
-third_party/i_overlay/core_solver.odin	i_overlay 9.2.1 src/core/solver.rs	MIT OR Apache-2.0
-third_party/i_overlay/float_overlay.odin	i_overlay 9.2.1 src/float/overlay.rs	MIT OR Apache-2.0
-third_party/i_overlay/float_overlay_test.odin	i_overlay 9.2.1 src/float/overlay.rs	MIT OR Apache-2.0
-third_party/i_overlay/float_single.odin	i_overlay 9.2.1 src/float/single.rs	MIT OR Apache-2.0
-third_party/i_overlay/float_single_test.odin	i_overlay 9.2.1 src/float/single.rs	MIT OR Apache-2.0
-third_party/i_overlay/geom_end.odin	i_overlay 9.2.1 src/geom/end.rs	MIT OR Apache-2.0
-third_party/i_overlay/geom_id_point.odin	i_overlay 9.2.1 src/geom/id_point.rs	MIT OR Apache-2.0
-third_party/i_overlay/geom_line_range.odin	i_overlay 9.2.1 src/geom/line_range.rs	MIT OR Apache-2.0
-third_party/i_overlay/geom_v_segment.odin	i_overlay 9.2.1 src/geom/v_segment.rs	MIT OR Apache-2.0
-third_party/i_overlay/geom_v_segment_test.odin	i_overlay 9.2.1 src/geom/v_segment.rs	MIT OR Apache-2.0
-third_party/i_overlay/geom_x_segment.odin	i_overlay 9.2.1 src/geom/x_segment.rs	MIT OR Apache-2.0
-third_party/i_overlay/lib.odin	i_overlay 9.2.1 src/lib.rs	MIT OR Apache-2.0
-third_party/i_overlay/segm_boolean.odin	i_overlay 9.2.1 src/segm/boolean.rs	MIT OR Apache-2.0
-third_party/i_overlay/segm_build.odin	i_overlay 9.2.1 src/segm/build.rs	MIT OR Apache-2.0
-third_party/i_overlay/segm_build_test.odin	i_overlay 9.2.1 src/segm/build.rs	MIT OR Apache-2.0
-third_party/i_overlay/segm_merge.odin	i_overlay 9.2.1 src/segm/merge.rs	MIT OR Apache-2.0
-third_party/i_overlay/segm_merge_test.odin	i_overlay 9.2.1 src/segm/merge.rs	MIT OR Apache-2.0
-third_party/i_overlay/segm_segment.odin	i_overlay 9.2.1 src/segm/segment.rs	MIT OR Apache-2.0
-third_party/i_overlay/segm_sort.odin	i_overlay 9.2.1 src/segm/sort.rs	MIT OR Apache-2.0
-third_party/i_overlay/segm_string.odin	i_overlay 9.2.1 src/segm/string.rs	MIT OR Apache-2.0
-third_party/i_overlay/segm_winding.odin	i_overlay 9.2.1 src/segm/winding.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_cross_solver.odin	i_overlay 9.2.1 src/split/cross_solver.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_cross_solver_test.odin	i_overlay 9.2.1 src/split/cross_solver.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_fragment.odin	i_overlay 9.2.1 src/split/fragment.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_grid_layout.odin	i_overlay 9.2.1 src/split/grid_layout.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_grid_layout_test.odin	i_overlay 9.2.1 src/split/grid_layout.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_line_mark.odin	i_overlay 9.2.1 src/split/line_mark.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_snap_radius.odin	i_overlay 9.2.1 src/split/snap_radius.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_snap_radius_test.odin	i_overlay 9.2.1 src/split/snap_radius.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_solver.odin	i_overlay 9.2.1 src/split/solver.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_solver_fragment.odin	i_overlay 9.2.1 src/split/solver_fragment.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_solver_fragment_test.odin	i_overlay 9.2.1 src/split/solver_fragment.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_solver_list.odin	i_overlay 9.2.1 src/split/solver_list.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_solver_test.odin	i_overlay 9.2.1 src/split/solver.rs	MIT OR Apache-2.0
-third_party/i_overlay/split_solver_tree.odin	i_overlay 9.2.1 src/split/solver_tree.rs	MIT OR Apache-2.0
-third_party/i_overlay/string_clip.odin	i_overlay 9.2.1 src/string/clip.rs	MIT OR Apache-2.0
-third_party/i_overlay/string_graph.odin	i_overlay 9.2.1 src/string/graph.rs	MIT OR Apache-2.0
-third_party/i_overlay/string_line.odin	i_overlay 9.2.1 src/string/line.rs	MIT OR Apache-2.0
-third_party/i_overlay/string_overlay.odin	i_overlay 9.2.1 src/string/overlay.rs	MIT OR Apache-2.0
-third_party/i_overlay/util_log.odin	i_overlay 9.2.1 src/util/log.rs	MIT OR Apache-2.0
+third_party/i_overlay/bind_segment.odin	i_overlay 9.5.0 src/bind/segment.rs	MIT OR Apache-2.0
+third_party/i_overlay/bind_solver.odin	i_overlay 9.5.0 src/bind/solver.rs	MIT OR Apache-2.0
+third_party/i_overlay/bind_solver_test.odin	i_overlay 9.5.0 src/bind/solver.rs	MIT OR Apache-2.0
+third_party/i_overlay/build_boolean.odin	i_overlay 9.5.0 src/build/boolean.rs	MIT OR Apache-2.0
+third_party/i_overlay/build_builder.odin	i_overlay 9.5.0 src/build/builder.rs	MIT OR Apache-2.0
+third_party/i_overlay/build_graph.odin	i_overlay 9.5.0 src/build/graph.rs	MIT OR Apache-2.0
+third_party/i_overlay/build_string.odin	i_overlay 9.5.0 src/build/string.rs	MIT OR Apache-2.0
+third_party/i_overlay/build_string_test.odin	i_overlay 9.5.0 src/build/string.rs	MIT OR Apache-2.0
+third_party/i_overlay/build_sweep.odin	i_overlay 9.5.0 src/build/sweep.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_extract.odin	i_overlay 9.5.0 src/core/extract.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_extract_test.odin	i_overlay 9.5.0 src/core/extract.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_fill_rule.odin	i_overlay 9.5.0 src/core/fill_rule.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_graph.odin	i_overlay 9.5.0 src/core/graph.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_link.odin	i_overlay 9.5.0 src/core/link.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_nearest_vector.odin	i_overlay 9.5.0 src/core/nearest_vector.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_nearest_vector_test.odin	i_overlay 9.5.0 src/core/nearest_vector.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_overlay.odin	i_overlay 9.5.0 src/core/overlay.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_overlay_rule.odin	i_overlay 9.5.0 src/core/overlay_rule.rs	MIT OR Apache-2.0
+third_party/i_overlay/core_solver.odin	i_overlay 9.5.0 src/core/solver.rs	MIT OR Apache-2.0
+third_party/i_overlay/float_overlay.odin	i_overlay 9.5.0 src/float/overlay.rs	MIT OR Apache-2.0
+third_party/i_overlay/float_overlay_test.odin	i_overlay 9.5.0 src/float/overlay.rs	MIT OR Apache-2.0
+third_party/i_overlay/float_single.odin	i_overlay 9.5.0 src/float/single.rs	MIT OR Apache-2.0
+third_party/i_overlay/float_single_test.odin	i_overlay 9.5.0 src/float/single.rs	MIT OR Apache-2.0
+third_party/i_overlay/geom_end.odin	i_overlay 9.5.0 src/geom/end.rs	MIT OR Apache-2.0
+third_party/i_overlay/geom_id_point.odin	i_overlay 9.5.0 src/geom/id_point.rs	MIT OR Apache-2.0
+third_party/i_overlay/geom_line_range.odin	i_overlay 9.5.0 src/geom/line_range.rs	MIT OR Apache-2.0
+third_party/i_overlay/geom_v_segment.odin	i_overlay 9.5.0 src/geom/v_segment.rs	MIT OR Apache-2.0
+third_party/i_overlay/geom_v_segment_test.odin	i_overlay 9.5.0 src/geom/v_segment.rs	MIT OR Apache-2.0
+third_party/i_overlay/geom_x_segment.odin	i_overlay 9.5.0 src/geom/x_segment.rs	MIT OR Apache-2.0
+third_party/i_overlay/lib.odin	i_overlay 9.5.0 src/lib.rs	MIT OR Apache-2.0
+third_party/i_overlay/segm_boolean.odin	i_overlay 9.5.0 src/segm/boolean.rs	MIT OR Apache-2.0
+third_party/i_overlay/segm_build.odin	i_overlay 9.5.0 src/segm/build.rs	MIT OR Apache-2.0
+third_party/i_overlay/segm_build_test.odin	i_overlay 9.5.0 src/segm/build.rs	MIT OR Apache-2.0
+third_party/i_overlay/segm_merge.odin	i_overlay 9.5.0 src/segm/merge.rs	MIT OR Apache-2.0
+third_party/i_overlay/segm_merge_test.odin	i_overlay 9.5.0 src/segm/merge.rs	MIT OR Apache-2.0
+third_party/i_overlay/segm_segment.odin	i_overlay 9.5.0 src/segm/segment.rs	MIT OR Apache-2.0
+third_party/i_overlay/segm_sort.odin	i_overlay 9.5.0 src/segm/sort.rs	MIT OR Apache-2.0
+third_party/i_overlay/segm_string.odin	i_overlay 9.5.0 src/segm/string.rs	MIT OR Apache-2.0
+third_party/i_overlay/segm_winding.odin	i_overlay 9.5.0 src/segm/winding.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_buffer.odin	i_overlay 9.5.0 src/split/buffer.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_buffer_test.odin	i_overlay 9.5.0 src/split/buffer.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_cross_solver.odin	i_overlay 9.5.0 src/split/cross_solver.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_cross_solver_test.odin	i_overlay 9.5.0 src/split/cross_solver.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_fragment.odin	i_overlay 9.5.0 src/split/fragment.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_grid_layout.odin	i_overlay 9.5.0 src/split/grid_layout.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_grid_layout_test.odin	i_overlay 9.5.0 src/split/grid_layout.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_line_mark.odin	i_overlay 9.5.0 src/split/line_mark.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_snap_radius.odin	i_overlay 9.5.0 src/split/snap_radius.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_snap_radius_test.odin	i_overlay 9.5.0 src/split/snap_radius.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_solver.odin	i_overlay 9.5.0 src/split/solver.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_solver_fragment.odin	i_overlay 9.5.0 src/split/solver_fragment.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_solver_fragment_test.odin	i_overlay 9.5.0 src/split/solver_fragment.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_solver_list.odin	i_overlay 9.5.0 src/split/solver_list.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_solver_test.odin	i_overlay 9.5.0 src/split/solver.rs	MIT OR Apache-2.0
+third_party/i_overlay/split_solver_tree.odin	i_overlay 9.5.0 src/split/solver_tree.rs	MIT OR Apache-2.0
+third_party/i_overlay/string_clip.odin	i_overlay 9.5.0 src/string/clip.rs	MIT OR Apache-2.0
+third_party/i_overlay/string_graph.odin	i_overlay 9.5.0 src/string/graph.rs	MIT OR Apache-2.0
+third_party/i_overlay/string_line.odin	i_overlay 9.5.0 src/string/line.rs	MIT OR Apache-2.0
+third_party/i_overlay/string_overlay.odin	i_overlay 9.5.0 src/string/overlay.rs	MIT OR Apache-2.0
+third_party/i_overlay/util_log.odin	i_overlay 9.5.0 src/util/log.rs	MIT OR Apache-2.0
 third_party/i_shape/base_data.odin	i_shape 5.0.0 src/base/data.rs	MIT
 third_party/i_shape/float_adapter.odin	i_shape 5.0.0 src/float/adapter.rs	MIT
 third_party/i_shape/int_area.odin	i_shape 5.0.0 src/int/area.rs	MIT
@@ -3386,7 +3388,7 @@ httpdate	1.0.3	MIT OR Apache-2.0	third_party/httpdate/LICENSE-APACHE third_party
 httpmock	0.9.0	MIT	third_party/httpmock/LICENSE	
 i_float	5.0.0	MIT	third_party/i_float/LICENSE	
 i_key_sort	0.12.0	MIT	third_party/i_key_sort/LICENSE	from its repository at 688424e09: the published crate has no license file
-i_overlay	9.2.1	MIT OR Apache-2.0	third_party/i_overlay/LICENSE-APACHE third_party/i_overlay/LICENSE-MIT	from its repository at 1fd27d48b: the published crate has no license file
+i_overlay	9.5.0	MIT OR Apache-2.0	third_party/i_overlay/LICENSE-APACHE third_party/i_overlay/LICENSE-MIT	from its repository at 1fd27d48b: the published crate has no license file
 i_shape	5.0.0	MIT	third_party/i_shape/LICENSE	
 i_tree	0.20.0	MIT	third_party/i_tree/LICENSE	
 image-webp	0.2.4	MIT OR Apache-2.0	third_party/image_webp/LICENSE-APACHE third_party/image_webp/LICENSE-MIT	

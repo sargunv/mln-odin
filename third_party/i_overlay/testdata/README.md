@@ -1,6 +1,6 @@
 # i_overlay goldens
 
-What i_overlay 9.2.1, the version mln-rs's `Cargo.lock` pins, computes for the
+What i_overlay 9.5.0, the version mln-rs's `Cargo.lock` pins, computes for the
 instantiation mln-rs reaches: the `i32` integer overlay (`Overlay<i32>`),
 `IntClip::clip_path` on `Vec<IntShape<i32>>`, and
 `SingleFloatOverlay::overlay` of `Vec<Vec<[f64; 2]>>` with `[[f64; 2]; 4]`.
@@ -85,6 +85,9 @@ The segment build and the intersection splitter alone, which the overlay rows
 above reach only through their final shapes. `split_solver_fragment_test.odin`
 replays every row. Written by a Rust program that is built into a copy of the
 crate, to reach its crate-private `BuildSegments` and `SplitSolver`.
+
+These are the results of i_overlay 9.5.0, whose segment build and splitting
+9.5.0 keeps.
 
 It reads the `case` rows of `overlay_int.txt` (remake `split.txt` after
 `overlay_int.txt`). Fields longer than 512 characters are written as `fnv:<h>`,

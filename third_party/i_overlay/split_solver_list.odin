@@ -3,20 +3,20 @@ package mln_third_party_i_overlay
 // Splits `segments` at their crossings by comparing every pair whose x
 // ranges overlap, pass after pass with a growing snap radius until no
 // crossing is rounded; hands over to the tree split once splitting has made
-// the list too long. Returns whether any segment was split.
+// the list too long. Returns whether any segment was split. `sort_buffer` is
+// scratch.
 @(private)
 split_solver_list_split :: proc(
 	self: ^Split_Solver,
 	snap_radius: Snap_Radius,
 	segments: ^[dynamic]Segment($C),
 	solver: ^Solver,
+	sort_buffer: ^Sort_Buffer(C),
 ) -> bool {
 	need_to_fix := true
 
 	snap_radius := snap_radius
 	any_intersection := false
-	reusable_buffer := make([dynamic]Line_Mark)
-	defer delete(reusable_buffer)
 
 	for need_to_fix && len(segments) > 1 {
 		need_to_fix = false
@@ -44,13 +44,13 @@ split_solver_list_split :: proc(
 			return any_intersection
 		}
 		any_intersection = true
-		split_solver_apply(self, segments, &reusable_buffer, solver)
+		split_solver_apply(self, segments, solver, sort_buffer)
 
 		snap_radius_increment(&snap_radius, solver.precision.progression)
 
 		if need_to_fix && !solver_is_list_split(solver, segments[:]) {
 			// finish with tree solver if edges is become large
-			split_solver_tree_split(self, snap_radius, segments, solver)
+			split_solver_tree_split(self, snap_radius, segments, solver, sort_buffer)
 			return true
 		}
 	}

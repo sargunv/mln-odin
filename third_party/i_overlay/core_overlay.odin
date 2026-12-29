@@ -46,6 +46,7 @@ Overlay :: struct {
 	solver:         Solver,
 	options:        Int_Overlay_Options,
 	boolean_buffer: Maybe(Boolean_Extraction_Buffer), // Owned.
+	sort_buffer:    Sort_Buffer(Shape_Count_Boolean), // Owned.
 	segments:       [dynamic]Segment(Shape_Count_Boolean), // Owned.
 	split_solver:   Split_Solver, // Owned.
 	graph_builder:  Graph_Builder(Shape_Count_Boolean, Overlay_Node), // Owned.
@@ -70,6 +71,7 @@ overlay_make_custom :: proc(
 		solver = solver,
 		options = options,
 		boolean_buffer = boolean_extraction_buffer_default(allocator),
+		sort_buffer = sort_buffer_make(Shape_Count_Boolean, allocator),
 		segments = make([dynamic]Segment(Shape_Count_Boolean), 0, capacity, allocator),
 		split_solver = split_solver_make(allocator),
 		graph_builder = graph_builder_make(Shape_Count_Boolean, Overlay_Node, overlay_node_destroy, allocator),
@@ -81,6 +83,7 @@ overlay_destroy :: proc(self: ^Overlay) {
 	if buffer, ok := &self.boolean_buffer.?; ok {
 		boolean_extraction_buffer_destroy(buffer)
 	}
+	sort_buffer_destroy(&self.sort_buffer)
 	delete(self.segments)
 	split_solver_destroy(&self.split_solver)
 	graph_builder_destroy(&self.graph_builder)
@@ -115,7 +118,7 @@ overlay_overlay :: proc(
 	fill_rule: Fill_Rule,
 	allocator := context.allocator,
 ) -> i_shape.Int_Shapes {
-	split_solver_split_segments_with_store(&self.split_solver, &self.segments, &self.solver)
+	split_solver_split_segments_with_store(&self.split_solver, &self.segments, &self.solver, &self.sort_buffer)
 	if len(self.segments) == 0 {
 		return make(i_shape.Int_Shapes, allocator)
 	}
@@ -129,6 +132,7 @@ overlay_overlay :: proc(
 		self.options,
 		&self.solver,
 		self.segments[:],
+		&self.sort_buffer.ends,
 	)
 	buffer, _ := &self.boolean_buffer.?
 	return overlay_graph_extract_shapes(&graph, overlay_rule, buffer, allocator)

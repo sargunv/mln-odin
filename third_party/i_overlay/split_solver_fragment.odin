@@ -8,13 +8,15 @@ import i_float "mln:third_party/i_float"
 // Splits `segments` at their crossings by grid columns: each pass crosses
 // only the fragments that share a column, then splits the segments at the
 // marks. Falls back to the tree split when the x range is too narrow for a
-// grid. Returns whether any segment was split.
+// grid. Returns whether any segment was split. `sort_buffer` is
+// scratch.
 @(private)
 split_solver_fragment_split :: proc(
 	self: ^Split_Solver,
 	snap_radius: Snap_Radius,
 	segments: ^[dynamic]Segment($C),
 	solver: ^Solver,
+	sort_buffer: ^Sort_Buffer(C),
 ) -> bool {
 	x_segments := make([dynamic]X_Segment, 0, len(segments))
 	defer delete(x_segments)
@@ -23,11 +25,9 @@ split_solver_fragment_split :: proc(
 	}
 	layout, ok := grid_layout_make(x_segments[:], len(segments))
 	if !ok {
-		return split_solver_tree_split(self, snap_radius, segments, solver)
+		return split_solver_tree_split(self, snap_radius, segments, solver, sort_buffer)
 	}
 
-	reusable_buffer := make([dynamic]Line_Mark)
-	defer delete(reusable_buffer)
 	buffer := fragment_buffer_make(layout)
 	defer fragment_buffer_destroy(&buffer)
 
@@ -76,7 +76,7 @@ split_solver_fragment_split :: proc(
 		any_intersection = true
 		fragment_buffer_clear(&buffer)
 
-		split_solver_apply(self, segments, &reusable_buffer, solver)
+		split_solver_apply(self, segments, solver, sort_buffer)
 
 		snap_radius_increment(&snap_radius, solver.precision.progression)
 	}

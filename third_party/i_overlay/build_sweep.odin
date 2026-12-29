@@ -11,24 +11,24 @@ import i_tree "mln:third_party/i_tree"
 // values), handing each segment's fill to `handler`, which can stop the sweep.
 //
 // The fill strategy `F` is given a segment's count and the sum of the counts
-// below it, and returns the sum above it and the segment's fill.
+// below it, and returns the sum above it and the segment's fill. `node` is
+// scratch.
 @(private = "file")
 sweep_with_handler :: proc(
 	scan: ^$S,
+	node: ^[dynamic]End,
 	segments: []Segment($C),
 	handler: ^$H,
 	$F: proc(this, bot: C) -> (C, Segment_Fill),
-	allocator: runtime.Allocator,
 ) {
-	node := make([dynamic]End, 0, 4, allocator)
-	defer delete(node)
 	n := len(segments)
 	i := 0
 
 	for i < n {
+		clear(node)
 		p := segments[i].x_segment.a
 		for i < n && segments[i].x_segment.a == p {
-			append(&node, End{index = i, point = segments[i].x_segment.b})
+			append(node, End{index = i, point = segments[i].x_segment.b})
 			i += 1
 		}
 
@@ -60,17 +60,16 @@ sweep_with_handler :: proc(
 				i_tree.key_exp_collection_insert(scan, v_segment_from_x_segment(sid.x_segment), sum_count, p.x)
 			}
 		}
-
-		clear(&node)
 	}
 
 	fill_handler_finalize(handler)
 }
 
-// The fill sweep's reusable segment collections. Free with
+// The fill sweep's reusable arrays and segment collections. Free with
 // `sweep_runner_destroy`.
 @(private)
 Sweep_Runner :: struct($C: typeid) {
+	node:      [dynamic]End, // Owned. The ends of the segments at one point.
 	list:      Maybe(i_tree.Key_Exp_List(V_Segment, i32, C)), // Owned.
 	tree:      Maybe(i_tree.Key_Exp_Tree(V_Segment, i32, C)), // Owned.
 	allocator: runtime.Allocator,
@@ -79,7 +78,7 @@ Sweep_Runner :: struct($C: typeid) {
 // Allocates later from `allocator`; free with `sweep_runner_destroy`.
 @(private)
 sweep_runner_make :: proc($C: typeid, allocator := context.allocator) -> Sweep_Runner(C) {
-	return {allocator = allocator}
+	return {node = make([dynamic]End, allocator), allocator = allocator}
 }
 
 @(private)
@@ -90,6 +89,7 @@ sweep_runner_destroy :: proc(self: ^Sweep_Runner($C)) {
 	if tree, ok := &self.tree.?; ok {
 		i_tree.key_exp_tree_destroy(tree)
 	}
+	delete(self.node)
 	self^ = {}
 }
 
@@ -107,12 +107,12 @@ sweep_runner_run :: proc(
 	if solver_is_list_fill(solver, segments) {
 		capacity := max(int_log2_sqrt(count), 4) * 2
 		list := sweep_runner_take_scan_list(self, capacity)
-		sweep_with_handler(&list, segments, handler, F, self.allocator)
+		sweep_with_handler(&list, &self.node, segments, handler, F)
 		self.list = list
 	} else {
 		capacity := max(int_log2_sqrt(count), 8)
 		tree := sweep_runner_take_scan_tree(self, capacity)
-		sweep_with_handler(&tree, segments, handler, F, self.allocator)
+		sweep_with_handler(&tree, &self.node, segments, handler, F)
 		self.tree = tree
 	}
 }

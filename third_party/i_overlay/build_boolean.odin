@@ -2,7 +2,8 @@ package mln_third_party_i_overlay
 
 // Builds the graph of the boolean overlay `overlay_rule` of `segments`: their
 // fills under `fill_rule`, the links the rule keeps and the nodes joining
-// them. The graph borrows the builder's nodes and links.
+// them. The graph borrows the builder's nodes and links. `ends_buffer` is
+// scratch.
 @(private)
 graph_builder_build_boolean_overlay :: proc(
 	self: ^Graph_Builder(Shape_Count_Boolean, Overlay_Node),
@@ -11,6 +12,7 @@ graph_builder_build_boolean_overlay :: proc(
 	options: Int_Overlay_Options,
 	solver: ^Solver,
 	segments: []Segment(Shape_Count_Boolean),
+	ends_buffer: ^[dynamic]End,
 ) -> Overlay_Graph {
 	graph_builder_build_boolean_fills(self, fill_rule, solver, segments)
 	switch overlay_rule {
@@ -29,7 +31,7 @@ graph_builder_build_boolean_overlay :: proc(
 	case .Xor:
 		graph_builder_build_links_by_filter(self, segments, fill_is_xor)
 	}
-	return graph_builder_boolean_graph(self, options, solver)
+	return graph_builder_boolean_graph(self, options, ends_buffer)
 }
 
 @(private = "file")
@@ -55,9 +57,9 @@ graph_builder_build_boolean_fills :: proc(
 graph_builder_boolean_graph :: proc(
 	self: ^Graph_Builder(Shape_Count_Boolean, Overlay_Node),
 	options: Int_Overlay_Options,
-	solver: ^Solver,
+	ends_buffer: ^[dynamic]End,
 ) -> Overlay_Graph {
-	graph_builder_build_nodes_and_connect_links(self, solver)
+	graph_builder_build_nodes_and_connect_links(self, ends_buffer)
 	return {nodes = self.nodes[:], links = self.links[:], options = options}
 }
 

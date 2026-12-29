@@ -63,6 +63,7 @@ int_shape_resource_paths_next :: proc(it: ^Int_Shape_Resource_Paths) -> (path: [
 // (`string_overlay_clip_string_lines` consumes it).
 String_Overlay :: struct {
 	options:       Int_Overlay_Options,
+	sort_buffer:   Sort_Buffer(Shape_Count_String), // Owned.
 	segments:      [dynamic]Segment(Shape_Count_String), // Owned.
 	split_solver:  Split_Solver, // Owned.
 	graph_builder: Graph_Builder(Shape_Count_String, [dynamic]int), // Owned.
@@ -78,6 +79,7 @@ string_overlay_with_options :: proc(
 ) -> String_Overlay {
 	return {
 		options = options,
+		sort_buffer = sort_buffer_make(Shape_Count_String, allocator),
 		segments = make([dynamic]Segment(Shape_Count_String), 0, capacity, allocator),
 		split_solver = split_solver_make(allocator),
 		graph_builder = graph_builder_make(Shape_Count_String, [dynamic]int, string_graph_node_destroy, allocator),
@@ -86,6 +88,7 @@ string_overlay_with_options :: proc(
 }
 
 string_overlay_destroy :: proc(self: ^String_Overlay) {
+	sort_buffer_destroy(&self.sort_buffer)
 	delete(self.segments)
 	split_solver_destroy(&self.split_solver)
 	graph_builder_destroy(&self.graph_builder)
@@ -188,10 +191,17 @@ string_overlay_clip_string_lines_with_solver :: proc(
 ) -> i_shape.Int_Paths {
 	self, solver := self, solver
 	defer string_overlay_destroy(&self)
-	split_solver_split_segments_with_store(&self.split_solver, &self.segments, &solver)
+	split_solver_split_segments_with_store(&self.split_solver, &self.segments, &solver, &self.sort_buffer)
 	if len(self.segments) == 0 {
 		return make(i_shape.Int_Paths, allocator)
 	}
-	graph := graph_builder_build_string_clip(&self.graph_builder, fill_rule, clip_rule, &solver, self.segments[:])
+	graph := graph_builder_build_string_clip(
+		&self.graph_builder,
+		fill_rule,
+		clip_rule,
+		&solver,
+		self.segments[:],
+		&self.sort_buffer.ends,
+	)
 	return string_graph_into_clip_string_lines(graph, allocator)
 }

@@ -41,6 +41,7 @@ Graph_Builder :: struct($C, $N: typeid) {
 	nodes:        [dynamic]N,
 	fills:        [dynamic]Segment_Fill, // Owned.
 	ends:         [dynamic]End, // Owned.
+	indices:      [dynamic]int, // Owned. Scratch: the links of one node.
 	// Frees what a node owns.
 	destroy_node: proc(node: ^N),
 	allocator:    runtime.Allocator,
@@ -60,6 +61,7 @@ graph_builder_make :: proc(
 		nodes = make([dynamic]N, allocator),
 		fills = make([dynamic]Segment_Fill, allocator),
 		ends = make([dynamic]End, allocator),
+		indices = make([dynamic]int, allocator),
 		destroy_node = destroy_node,
 		allocator = allocator,
 	}
@@ -75,6 +77,7 @@ graph_builder_destroy :: proc(self: ^Graph_Builder($C, $N)) {
 	delete(self.nodes)
 	delete(self.fills)
 	delete(self.ends)
+	delete(self.indices)
 	self^ = {}
 }
 

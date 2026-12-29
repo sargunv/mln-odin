@@ -18,13 +18,15 @@ solver_tree_id_segment_expiration :: proc(self: Solver_Tree_Id_Segment) -> i32 {
 // Splits `segments` at their crossings by sweeping them in x order over a
 // segment tree of y ranges, pass after pass with a growing snap radius until
 // no crossing is rounded. Falls back to the list split when the y range is
-// too short for a tree. Returns whether any segment was split.
+// too short for a tree. Returns whether any segment was split. `sort_buffer` is
+// scratch.
 @(private)
 split_solver_tree_split :: proc(
 	self: ^Split_Solver,
 	snap_radius: Snap_Radius,
 	segments: ^[dynamic]Segment($C),
 	solver: ^Solver,
+	sort_buffer: ^Sort_Buffer(C),
 ) -> bool {
 	ver_range := dynamic_ver_range(segments[:]) or_return
 	tree, ok := i_tree.seg_exp_tree_make(
@@ -35,12 +37,9 @@ split_solver_tree_split :: proc(
 		solver_tree_id_segment_expiration,
 	)
 	if !ok {
-		return split_solver_list_split(self, snap_radius, segments, solver)
+		return split_solver_list_split(self, snap_radius, segments, solver, sort_buffer)
 	}
 	defer i_tree.seg_exp_tree_destroy(&tree)
-
-	reusable_buffer := make([dynamic]Line_Mark)
-	defer delete(reusable_buffer)
 
 	need_to_fix := true
 	any_intersection := false
@@ -88,7 +87,7 @@ split_solver_tree_split :: proc(
 		any_intersection = true
 		i_tree.seg_exp_tree_clear(&tree)
 
-		split_solver_apply(self, segments, &reusable_buffer, solver)
+		split_solver_apply(self, segments, solver, sort_buffer)
 
 		snap_radius_increment(&snap_radius, solver.precision.progression)
 	}

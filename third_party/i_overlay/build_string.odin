@@ -4,7 +4,7 @@ import "base:intrinsics"
 
 // Builds the graph of a string clip of `segments`: their fills under
 // `fill_rule`, the string links `clip_rule` keeps and the nodes joining them.
-// The graph borrows the builder's nodes and links.
+// The graph borrows the builder's nodes and links. `ends_buffer` is scratch.
 @(private)
 graph_builder_build_string_clip :: proc(
 	self: ^Graph_Builder(Shape_Count_String, [dynamic]int),
@@ -12,6 +12,7 @@ graph_builder_build_string_clip :: proc(
 	clip_rule: Clip_Rule,
 	solver: ^Solver,
 	segments: []Segment(Shape_Count_String),
+	ends_buffer: ^[dynamic]End,
 ) -> String_Graph {
 	graph_builder_build_string_fills(self, fill_rule, solver, segments)
 	switch {
@@ -24,7 +25,7 @@ graph_builder_build_string_clip :: proc(
 	case:
 		graph_builder_build_links_by_filter(self, segments, fill_is_clip_inside_boundary_excluded)
 	}
-	return graph_builder_string_graph(self, solver)
+	return graph_builder_string_graph(self, ends_buffer)
 }
 
 @(private = "file")
@@ -49,9 +50,9 @@ graph_builder_build_string_fills :: proc(
 @(private = "file")
 graph_builder_string_graph :: proc(
 	self: ^Graph_Builder(Shape_Count_String, [dynamic]int),
-	solver: ^Solver,
+	ends_buffer: ^[dynamic]End,
 ) -> String_Graph {
-	graph_builder_build_nodes_and_connect_links(self, solver)
+	graph_builder_build_nodes_and_connect_links(self, ends_buffer)
 	return {nodes = self.nodes[:], links = self.links[:]}
 }
 
