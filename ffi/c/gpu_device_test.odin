@@ -336,7 +336,7 @@ port__gpu_device__a_failed_create_keeps_the_queue_lock_with_its_caller :: proc(t
 @(test)
 port__texture__a_view_keeps_a_disposed_texture :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_device(t, has_device()) do return
+	if !testkit.require_metal(t, has_device()) do return
 	device: mln_gpu_device = NULL
 	created := _export_mln_gpu_device_create(nil, &device, nil)
 	if !testing.expect_value(t, created, mln_status.OK) do return
@@ -397,7 +397,7 @@ port__gpu_device__wrap_checks_a_descriptor_before_its_backend :: proc(t: ^testin
 @(test)
 port__gpu_device__a_metal_device_reports_what_it_can_do :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_device(t, has_device()) do return
+	if !testkit.require_metal(t, has_device()) do return
 	device: mln_gpu_device = NULL
 	if !testing.expect_value(t, _export_mln_gpu_device_create(nil, &device, nil), mln_status.OK) do return
 	defer testing.expect(t, gpu_device_dispose(device) == nil)
@@ -427,7 +427,7 @@ port__gpu_device__a_metal_device_reports_what_it_can_do :: proc(t: ^testing.T) {
 @(test)
 port__texture__an_exported_texture_names_its_io_surface :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_device(t, has_device()) do return
+	if !testkit.require_metal(t, has_device()) do return
 	device: mln_gpu_device = NULL
 	if !testing.expect_value(t, _export_mln_gpu_device_create(nil, &device, nil), mln_status.OK) do return
 	defer testing.expect(t, gpu_device_dispose(device) == nil)

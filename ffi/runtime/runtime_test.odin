@@ -811,13 +811,13 @@ port__runtime__an_open_frame_view_outlives_the_runtime :: proc(t: ^testing.T) {
 		defer support.receiver_destroy(&rx)
 		target := mln_engine.Map_Target_Exported {
 			size = {width = 16, height = 16},
-			ring = {depth = 2, kinds = {.Io_Surface}},
+			ring = {depth = 2, kinds = {.Io_Surface, .Dma_Buf, .Opaque_Fd}},
 		}
 		attach_err := map_attach_target(&map_, target, {}, reply_callback(sending(tx)))
 		if attach_err == nil {
 			_, attach_err = receive(rx)
 		}
-		// The machine has no GPU; any other error fails the test.
+		// The machine has no GPU that exports a ring; any other error fails the test.
 		if !testkit.require_device(t, attach_err == nil || attach_err.kind != .Unsupported) do return
 		if !expect_ok(t, attach_err) do return
 		styled := expect_done(t, &map_, Applied, proc(map_: ^Map, reply: Reply(Applied)) -> mln_style.Error {

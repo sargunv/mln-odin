@@ -295,12 +295,14 @@ port__render_target__other_backends_targets_are_checked_then_unsupported :: proc
 		},
 	}
 	for c in supported_by_others {
+		if ODIN_OS == .Windows && c.kind == .WIN32_WINDOW do continue
 		value, err := read(target(c.kind, c.data), 1.0)
 		defer target_destroy(&value)
 		message, is_unsupported := value.(string)
 		testing.expectf(t, err == .OK && is_unsupported, "%v", c.kind)
 		testing.expect_value(t, message, c.message)
-	} // Reading a surface of the host's leaves it alone.
+	}
+	// Reading a surface of the host's leaves it alone.
 	surface, surface_err := read(
 		target(.VULKAN_SURFACE, {vulkan_surface = {logical_size = LOGICAL_SIZE, surface = 1}}),
 		1.0,
