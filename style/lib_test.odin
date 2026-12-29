@@ -1,6 +1,8 @@
 #+test
 package mln_style
 
+import "core:log"
+import "core:strings"
 import "core:testing"
 import "core:thread"
 import "mln:support"
@@ -138,4 +140,16 @@ port__tests__util__start_is_one_instant :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	first := start()
 	testing.expect(t, first._nsec > 0 && start() == first)
+}
+
+// Whether `text` tells of an expression that needs the system's locale data
+// where the library has none, whose results can't be compared with a golden
+// file's. The log says so.
+@(private)
+lacks_locale_services :: proc(text: string, loc := #caller_location) -> bool {
+	if HAS_LOCALE_SERVICES || !strings.contains(text, "locale services are unsupported") {
+		return false
+	}
+	log.info("skipping a result: no locale services on this system", location = loc)
+	return true
 }

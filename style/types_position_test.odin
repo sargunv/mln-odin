@@ -83,5 +83,5 @@ port__types__position__random_positions_match_rust :: proc(t: ^testing.T) {
 		}
 		last = position
 	}
-	testing.expect_value(t, hash_, 0xc80031c37876c7c0)
+	testing.expectf(t, testkit.golden_hash(hash_, 0xc80031c37876c7c0), "0x%x", hash_)
 }

@@ -385,7 +385,7 @@ port__sources__geojson__reproject__moves_features_as_rust :: proc(t: ^testing.T)
 			feature_destroy(&feature)
 		}
 		delete(moved)
-		if actual := strings.to_string(b); actual != expected {
+		if actual := strings.to_string(b); !testkit.golden_text(actual, expected) {
 			testing.expect_value(t, actual, expected)
 			return
 		}

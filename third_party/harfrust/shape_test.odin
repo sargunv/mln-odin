@@ -1188,7 +1188,8 @@ port__shaper_font__golden_metrics :: proc(t: ^testing.T) {
 			write_space(&got, chunk)
 			fmt.sbprintf(&got, "%016x", hash)
 		}
-		golden_expect_rest(t, "font-01/metrics.tsv", row, 3, strings.to_string(got))
+		// The extents of a color glyph that turns have the bits of a sine.
+		golden_expect_rest(t, "font-01/metrics.tsv", row, 3, strings.to_string(got), hashes = true)
 	}
 }
 
@@ -1782,6 +1783,7 @@ golden_expect_rest :: proc(
 	row: []string,
 	first: int,
 	got: string,
+	hashes := false,
 	loc := #caller_location,
 ) {
 	want := strings.join(row[first:], "\t", context.temp_allocator)
@@ -1791,7 +1793,16 @@ golden_expect_rest :: proc(
 		testing.expectf(t, testkit.expect_sha256(t, name, digest, got, loc), "%s: %v", file, row[:first], loc = loc)
 		return
 	}
-	testing.expectf(t, got == want, "%s: %v: got %s, want %s", file, row[:first], got, want, loc = loc)
+	testing.expectf(
+		t,
+		testkit.golden_text(got, want, hashes = hashes),
+		"%s: %v: got %s, want %s",
+		file,
+		row[:first],
+		got,
+		want,
+		loc = loc,
+	)
 }
 
 golden_fonts :: proc(t: ^testing.T, data: ^[]u8) -> (fonts: map[string]Golden_Font, ok: bool) {

@@ -453,7 +453,7 @@ expect_views :: proc(
 		if expected[function] != 0 {
 			testing.expectf(
 				t,
-				hash == expected[function],
+				testkit.golden_hash(hash, expected[function]),
 				"%v: got %#16x, not %#16x",
 				function,
 				hash,
@@ -637,7 +637,7 @@ expect_ground_fits :: proc(t: ^testing.T, expected: Hash, projection: proc() -> 
 			hash_mat4(&h[.Params], fit.globe_caster_matrix)
 		}
 	}
-	testing.expectf(t, h[.Params] == expected, "got %#16x, not %#16x", h[.Params], expected)
+	testing.expectf(t, testkit.golden_hash(h[.Params], expected), "got %#16x, not %#16x", h[.Params], expected)
 }
 
 // The ground of the one tile `tile`, over a z0 DEM. A strong reference.
@@ -883,9 +883,27 @@ expect_passes :: proc(
 		draw_context_destroy_released(&depth_context, &depth_gpu.gpu)
 		draw_context_destroy_released(&ground_context, &ground_gpu.gpu)
 	}
-	testing.expectf(t, sky_hash == expected_sky, "sky: got %#16x, not %#16x", sky_hash, expected_sky)
-	testing.expectf(t, depth_hash == expected_depth, "depth: got %#16x, not %#16x", depth_hash, expected_depth)
-	testing.expectf(t, ground_hash == expected_ground, "ground: got %#16x, not %#16x", ground_hash, expected_ground)
+	testing.expectf(
+		t,
+		testkit.golden_hash(sky_hash, expected_sky),
+		"sky: got %#16x, not %#16x",
+		sky_hash,
+		expected_sky,
+	)
+	testing.expectf(
+		t,
+		testkit.golden_hash(depth_hash, expected_depth),
+		"depth: got %#16x, not %#16x",
+		depth_hash,
+		expected_depth,
+	)
+	testing.expectf(
+		t,
+		testkit.golden_hash(ground_hash, expected_ground),
+		"ground: got %#16x, not %#16x",
+		ground_hash,
+		expected_ground,
+	)
 }
 
 @(test)

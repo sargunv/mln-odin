@@ -45,19 +45,10 @@ when FEATURE_LAYER_RASTER {
 		}
 		for c in cases {
 			w := spin_weights(c.spin)
-			testing.expectf(
-				t,
-				[4]u32 {
-					raster_layer_test_bits(w[0]),
-					raster_layer_test_bits(w[1]),
-					raster_layer_test_bits(w[2]),
-					raster_layer_test_bits(w[3]),
-				} ==
-				c.weights,
-				"%v degrees: %v",
-				c.spin,
-				w,
-			)
+			for weight, i in w {
+				same := testkit.golden_float(weight, transmute(f32)c.weights[i])
+				testing.expectf(t, same, "%v degrees: %v", c.spin, w)
+			}
 		}
 		h := FNV_OFFSET
 		for i in -36000 ..= 36000 {
@@ -65,7 +56,7 @@ when FEATURE_LAYER_RASTER {
 				fnv(&h, w)
 			}
 		}
-		testing.expect_value(t, h, 0xd400025f7afbe280)
+		testing.expectf(t, testkit.golden_hash(h, 0xd400025f7afbe280), "got %#16x", h)
 	}
 
 	@(test)

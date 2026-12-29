@@ -854,6 +854,9 @@ render_session__tests__driver_tests__an_abandon_reports_the_graphics_objects_tha
 @(test)
 port__render_session__a_host_thread_that_ends_lets_go_of_its_driver_works_wake :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_METAL, "the Metal backend") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	runtime_ := create()
 	map_options_ := tests_options(1.0)

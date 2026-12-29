@@ -26,6 +26,9 @@ debug_text :: proc(c_: ^Locale_Collator) -> string {
 @(test)
 expression__locale__collator__tests__sensitivity_selects_what_tells_strings_apart :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	Case :: struct {
 		case_sensitive:      bool,
 		diacritic_sensitive: bool,
@@ -52,36 +55,34 @@ expression__locale__collator__tests__sensitivity_selects_what_tells_strings_apar
 @(test)
 expression__locale__collator__tests__locale_and_extensions_select_the_order :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	{
-		c := collator(t, "sv-SE", false, false)
-		defer locale_collator_destroy(&c)
-		testing.expect_value(t, apple_collator_compare(c.collator, "ä", "z"), slice.Ordering.Greater)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
 	}
-	{
-		c := collator(t, "de-DE", false, false)
-		defer locale_collator_destroy(&c)
-		testing.expect_value(t, apple_collator_compare(c.collator, "ä", "z"), slice.Ordering.Less)
+	Case :: struct {
+		locale:   string,
+		a, b:     string,
+		expected: slice.Ordering,
 	}
-	{
-		c := collator(t, "de-DE", false, false)
-		defer locale_collator_destroy(&c)
-		testing.expect_value(t, apple_collator_compare(c.collator, "ä", "ae"), slice.Ordering.Less)
+	cases := []Case {
+		{"sv-SE", "ä", "z", .Greater},
+		{"de-DE", "ä", "z", .Less},
+		{"de-DE", "ä", "ae", .Less},
+		{"en-US", "2", "10", .Greater},
+		{"en-US-u-kn", "2", "10", .Less},
 	}
-	{
-		c := collator(t, "en-US", false, false)
-		defer locale_collator_destroy(&c)
-		testing.expect_value(t, apple_collator_compare(c.collator, "2", "10"), slice.Ordering.Greater)
-	}
-	{
-		c := collator(t, "en-US-u-kn", false, false)
-		defer locale_collator_destroy(&c)
-		testing.expect_value(t, apple_collator_compare(c.collator, "2", "10"), slice.Ordering.Less)
+	for c in cases {
+		collator_ := collator(t, c.locale, false, false)
+		defer locale_collator_destroy(&collator_)
+		testing.expectf(t, apple_collator_compare(collator_.collator, c.a, c.b) == c.expected, "%v", c)
 	}
 }
 
 @(test)
 expression__locale__collator__tests__resolved_locale_keeps_the_honored_extensions :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	default, err := locale_collator_make(false, false, nil)
 	if err != nil {
 		testing.fail_now(t, "collator")
@@ -130,6 +131,9 @@ expression__locale__collator__tests__resolved_locale_keeps_the_honored_extension
 @(test)
 port__expression__locale__collator__differs_by_every_field :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	a := collator(t, "en-US", true, false)
 	defer locale_collator_destroy(&a)
 	testing.expect_value(
@@ -155,6 +159,9 @@ port__expression__locale__collator__differs_by_every_field :: proc(t: ^testing.T
 @(test)
 port__expression__locale__collator__resolves_a_tag_to_its_base :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	cases := [?][2]string {
 		{"zh-Hant-TW", "zh-Hant-TW"},
 		{"sr-Latn-RS", "sr-Latn-RS"},

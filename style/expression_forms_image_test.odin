@@ -325,6 +325,9 @@ port__expression__forms__operands_of_another_type :: proc(t: ^testing.T) {
 @(test)
 port__expression__forms__collator__literal_options_make_one_collator :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	COLLATORS :: [?]string {
 		`["collator", {"locale": "de"}]`,
 		`["collator", {"case-sensitive": true, "diacritic-sensitive": true}]`,

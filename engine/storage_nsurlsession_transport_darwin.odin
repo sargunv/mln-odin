@@ -31,6 +31,9 @@ import "mln:support"
 // finishes the transfers still in flight, on its own threads after the
 // transport's last reference has gone.
 
+// Whether the library makes HTTP requests with this system's own transport.
+HAS_HTTP_TRANSPORT :: true
+
 // How long a transfer may go without receiving data before it fails with
 // a timeout: bounds a stalled connection or handshake without capping a
 // slow download that still progresses (`NSURLSession`'s default is 60 s).

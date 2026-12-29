@@ -19,7 +19,7 @@
 //   fixtures read in place from the repository (fixtures.odin).
 // - `golden_float`, `golden_text`, `golden_hash`: comparisons with golden files,
 //   whose floats have the bits of macOS's C library (golden.odin).
-// - `threads_exhaust`: a process that can start no thread (threads.odin).
+// - `threads_exhaust`: a process that can start no thread (threads_unix.odin).
 // - `temp_dir`, `Temp_Dir`: temporary directories (tempfile.odin).
 // - `proptest`, `Sample_Index`: a seeded property loop (proptest.odin).
 //

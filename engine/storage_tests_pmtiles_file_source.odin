@@ -19,7 +19,8 @@ fixture_url :: proc(file_name: string) -> string {
 // The thread that answers a request holds the loader below the source for a
 // moment after it answered, so the loader, and with it that thread's own pool,
 // may end on that thread, after the test: a test that asks for a resource
-// allocates from `support.process_allocator()`.
+// allocates from `support.process_allocator()`, the resource too, whose order
+// that thread shares.
 pmtiles_file_source :: proc() -> ^PM_Tiles_File_Source {
 	options := RESOURCE_OPTIONS_DEFAULT
 	pool_ := storage_tests_pool()
@@ -28,19 +29,9 @@ pmtiles_file_source :: proc() -> ^PM_Tiles_File_Source {
 	return pm_tiles_file_source_create(&loader.file_source, storage_tests_pool())
 }
 
-// In temp memory.
+// Free it with `resource_destroy`.
 tile :: proc(file_name: string, z: u8) -> Resource {
-	return resource_tile(
-		fixture_url(file_name),
-		1.0,
-		0,
-		0,
-		z,
-		tile_addressing_from_scheme(.Xyz),
-		.Image,
-		.All,
-		context.temp_allocator,
-	)
+	return resource_tile(fixture_url(file_name), 1.0, 0, 0, z, tile_addressing_from_scheme(.Xyz), .Image, .All)
 }
 
 @(test)
@@ -62,7 +53,8 @@ storage__tests__pmtiles_file_source__an_archive_answers_with_its_tilejson :: pro
 	context.allocator = support.process_allocator()
 	fs := pmtiles_file_source()
 	defer support.arc_release(fs)
-	resource := resource_make(.Unknown, fixture_url("geography-class-png.pmtiles"), context.temp_allocator)
+	resource := resource_make(.Unknown, fixture_url("geography-class-png.pmtiles"))
+	defer resource_destroy(&resource)
 	res := answer(&fs.file_source, &resource)
 	defer response_destroy(&res)
 	testing.expect(t, response_error_ref(&res) == nil)
@@ -111,6 +103,7 @@ storage__tests__pmtiles_file_source__a_tile_answers_with_its_data_or_as_not_foun
 	}
 	for c_ in cases {
 		resource := tile(c_.file_name, c_.z)
+		defer resource_destroy(&resource)
 		res := answer(&fs.file_source, &resource)
 		defer response_destroy(&res)
 		testing.expectf(t, response_error_ref(&res) == nil, "%s %d", c_.file_name, c_.z)
@@ -136,14 +129,10 @@ storage__tests__pmtiles_file_source__an_archive_it_cannot_read_is_an_error :: pr
 		message:  string,
 	}
 	cases := []Case {
-		{
-			resource_make(.Unknown, fixture_url("does_not_exist"), context.temp_allocator),
-			.Not_Found,
-			"Cannot find file",
-		},
+		{resource_make(.Unknown, fixture_url("does_not_exist")), .Not_Found, "Cannot find file"},
 		{tile("corrupt-gzip-tile.pmtiles", 0), .Other, "Error decompressing PMTiles tile:"},
 		{
-			resource_make(.Unknown, fixture_url("corrupt-gzip-metadata.pmtiles"), context.temp_allocator),
+			resource_make(.Unknown, fixture_url("corrupt-gzip-metadata.pmtiles")),
 			.Other,
 			"Error decompressing PMTiles metadata:",
 		},
@@ -151,6 +140,7 @@ storage__tests__pmtiles_file_source__an_archive_it_cannot_read_is_an_error :: pr
 	fs := pmtiles_file_source()
 	defer support.arc_release(fs)
 	for &c_ in cases {
+		defer resource_destroy(&c_.resource)
 		res := answer(&fs.file_source, &c_.resource)
 		defer response_destroy(&res)
 		error := response_error_ref(&res)

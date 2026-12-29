@@ -10,7 +10,7 @@ import "core:strconv"
 import "core:strings"
 import "core:testing"
 @(require) import "core:time" // feature: video
-import mln_engine "mln:engine" // feature: video
+import mln_engine "mln:engine"
 @(require) import mln_runtime "mln:ffi/runtime"
 import mln_style "mln:style"
 import "mln:support"
@@ -806,6 +806,9 @@ answer_source :: proc(result: ^mln_completion_result) -> string {
 @(test)
 port__style__a_session_answers_as_the_rust_api :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_METAL, "the Metal backend") {
+		return
+	}
 	path := testkit.package_file("testdata/style/session.txt")
 	golden, read_err := os.read_entire_file(path, context.temp_allocator)
 	if !testing.expectf(t, read_err == nil, "could not read %s: %v", path, read_err) {

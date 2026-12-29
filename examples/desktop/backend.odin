@@ -12,7 +12,7 @@ import "core:slice"
 import "core:strings"
 import "core:time"
 
-import mln_mtl "mln:backends/metal"
+@(require) import mln_mtl "mln:backends/metal" // feature: metal
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"

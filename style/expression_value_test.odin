@@ -3,6 +3,7 @@
 package mln_style
 
 import "core:fmt"
+import "core:log"
 import "core:math"
 import "core:os"
 import "core:slice"
@@ -439,9 +440,13 @@ port__expression__value__each_type_converts_as_its_own_expression_type :: proc(t
 		},
 		`["top",[1,2]]`,
 	)
-	collator, collator_err := locale_collator_make(true, true, nil)
-	testing.expect(t, collator_err == nil)
-	check(t, Locale_Collator, false, "collator", collator, "")
+	if HAS_LOCALE_SERVICES {
+		collator, collator_err := locale_collator_make(true, true, nil)
+		testing.expect(t, collator_err == nil)
+		check(t, Locale_Collator, false, "collator", collator, "")
+	} else {
+		log.info("skipping the collator: no locale services on this system")
+	}
 	check(t, Formatted, false, "formatted", formatted_from_plain("a"), `["format","a",{}]`)
 	check(t, Expression_Image, false, "resolvedImage", expression_image_make("a"), `{"available":false,"name":"a"}`)
 	object := object_type_make()

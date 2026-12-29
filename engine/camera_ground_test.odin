@@ -953,7 +953,7 @@ expect_hashes :: proc(t: ^testing.T, h, expected: [Function]Hash, loc := #caller
 	for function in Function {
 		testing.expectf(
 			t,
-			h[function] == expected[function],
+			testkit.golden_hash(h[function], expected[function]),
 			"%v: expected 0x%16x, got 0x%16x",
 			function,
 			u64(expected[function]),

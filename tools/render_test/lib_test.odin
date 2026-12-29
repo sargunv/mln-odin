@@ -1035,7 +1035,7 @@ port__jobs__a_dead_worker_errors_the_test_it_ran :: proc(t: ^testing.T) {
 	written := os.write_entire_file(
 		at(dir, "worker.sh"),
 		`#!/bin/sh
-[ "$1" = "--render-test-worker" ] && [ "$MTL_SHADER_CACHE_DISABLE" = "1" ] || exit 3
+[ "$1" = "--render-test-worker" ] && [ "$(uname)" != Darwin -o "$MTL_SHADER_CACHE_DISABLE" = "1" ] || exit 3
 if mkdir "$2/died" 2>/dev/null; then
   printf %s $$ > "$2/claims/0"
   echo "some words" >&2

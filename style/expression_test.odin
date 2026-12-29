@@ -99,6 +99,9 @@ expect_golden_result :: proc(
 	err: Evaluation_Error,
 	what, document: string,
 ) {
+	if lacks_locale_services(evaluation_error_message(err)) {
+		return
+	}
 	if message, failed := serde_json.value_index(result, "error").(string); failed {
 		testing.expectf(t, evaluation_error_message(err) == message, "%s of %s: %q", what, document, err)
 		return
@@ -106,7 +109,7 @@ expect_golden_result :: proc(
 	text := stringify(value, context.temp_allocator)
 	testing.expectf(
 		t,
-		err == nil && text == golden_text(result, "value"),
+		err == nil && testkit.golden_text(text, golden_text(result, "value")),
 		"%s of %s: %s, %q",
 		what,
 		document,
@@ -166,17 +169,20 @@ expect_golden_row :: proc(t: ^testing.T, functions: ^Functions, row: serde_json.
 		e, ok = parsing_context_parse_expression(&ctx, &convertible, nil)
 	}
 	defer support.arc_release(e)
+	reported := parsing_context_combined_errors(&ctx, context.temp_allocator)
+	if lacks_locale_services(reported) {
+		return
+	}
 	if errors, failed := serde_json.value_index(row, "errors").(string); failed {
-		reported := parsing_context_combined_errors(&ctx, context.temp_allocator)
 		testing.expectf(t, !ok && reported == errors, "%s: %q, want %q", name, reported, errors)
 		return
 	}
-	if !testing.expectf(t, ok, "%s: %s", name, parsing_context_combined_errors(&ctx, context.temp_allocator)) {
+	if !testing.expectf(t, ok, "%s: %s", name, reported) {
 		return
 	}
 
 	debug := golden_debug(&e.expr)
-	testing.expectf(t, debug == golden_text(row, "debug"), "%s: %s", name, debug)
+	testing.expectf(t, testkit.golden_text(debug, golden_text(row, "debug")), "%s: %s", name, debug)
 	ty := expr_ty(&e.expr)
 	defer type_destroy(&ty)
 	testing.expectf(t, type_to_string(&ty, context.temp_allocator) == golden_text(row, "type"), "%s: type", name)
@@ -196,7 +202,7 @@ expect_golden_row :: proc(t: ^testing.T, functions: ^Functions, row: serde_json.
 	hasher := support.hasher_make()
 	expr_hash_structure(&e.expr, &hasher)
 	hash := fmt.tprintf("%016x", support.hasher_finish(&hasher))
-	testing.expectf(t, hash == golden_text(row, "hash"), "%s: hash", name)
+	testing.expectf(t, testkit.golden_text(hash, golden_text(row, "hash"), hashes = true), "%s: hash", name)
 
 	outputs := expr_possible_outputs(&e.expr)
 	defer {
@@ -217,8 +223,10 @@ expect_golden_row :: proc(t: ^testing.T, functions: ^Functions, row: serde_json.
 	}
 	testing.expectf(
 		t,
-		serde_json.to_string(texts, context.temp_allocator) ==
-		serde_json.to_string(serde_json.value_index(row, "outputs"), context.temp_allocator),
+		testkit.golden_text(
+			serde_json.to_string(texts, context.temp_allocator),
+			serde_json.to_string(serde_json.value_index(row, "outputs"), context.temp_allocator),
+		),
 		"%s: possible outputs",
 		name,
 	)

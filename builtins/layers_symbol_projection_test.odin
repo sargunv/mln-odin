@@ -249,7 +249,7 @@ golden_vec2 :: proc(line: ^Golden_Line) -> [2]f32 {
 // Expects `actual` to be the next number bit for bit, any NaN for a NaN.
 expect_golden_f32 :: proc(t: ^testing.T, line: ^Golden_Line, actual: f32, what: string, loc := #caller_location) {
 	expected := golden_f32(line)
-	same := transmute(u32)actual == transmute(u32)expected || (actual != actual && expected != expected)
+	same := testkit.golden_float(actual, expected) || (actual != actual && expected != expected)
 	testing.expectf(t, same, "%s: %v (%x), expected %v", what, actual, transmute(u32)actual, expected, loc = loc)
 }
 
@@ -267,7 +267,7 @@ expect_golden_matrix :: proc(
 ) {
 	for x in glam.d_mat4_to_cols_array(actual) {
 		expected := golden_f64(line)
-		same := transmute(u64)x == transmute(u64)expected || (x != x && expected != expected)
+		same := testkit.golden_float(x, expected) || (x != x && expected != expected)
 		testing.expectf(t, same, "%s: %v, expected %v", what, x, expected, loc = loc)
 	}
 }

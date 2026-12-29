@@ -1,3 +1,4 @@
+#+build darwin, linux, freebsd, openbsd, netbsd
 package mln_support_testkit
 
 // A process that can start no thread, for a test of what the library does then.
@@ -18,19 +19,20 @@ Exhausted_Threads :: struct {
 @(private = "file")
 RLIMIT_NPROC :: posix.Resource(6)
 
-// Keeps this process from starting a thread until `threads_restore`. As it
-// holds for the whole process, the test runs in a child of its own.
+// Keeps this process from starting a thread until `threads_restore`; false where
+// the system has no limit to reach, as `require_service` is. As it holds for the
+// whole process, the test runs in a child of its own.
 //
 // macOS limits the threads of a process, so it takes them all. Linux limits
 // those of the user, and others need them, so there it lowers the process's own
 // limit, which does nothing to a process of root.
-threads_exhaust :: proc(t: ^testing.T, self: ^Exhausted_Threads, loc := #caller_location) {
+threads_exhaust :: proc(t: ^testing.T, self: ^Exhausted_Threads, loc := #caller_location) -> bool {
 	when ODIN_OS == .Linux {
 		got := posix.getrlimit(RLIMIT_NPROC, &self.limit)
 		none := posix.rlimit {
 			rlim_max = self.limit.rlim_max,
 		}
-		testing.expect(t, got == .OK && posix.setrlimit(RLIMIT_NPROC, &none) == .OK, "the limit of threads", loc)
+		testing.expect(t, got == .OK && posix.setrlimit(RLIMIT_NPROC, &none) == .OK, "the limit of threads", loc = loc)
 	}
 	sync.mutex_lock(&self.gate)
 	attr: posix.pthread_attr_t
@@ -51,6 +53,7 @@ threads_exhaust :: proc(t: ^testing.T, self: ^Exhausted_Threads, loc := #caller_
 		}
 	}
 	testing.expect_value(t, refused, posix.Errno.EAGAIN, loc)
+	return true
 }
 
 // Lets the process start threads again.

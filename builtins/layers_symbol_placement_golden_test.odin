@@ -269,7 +269,7 @@ frame :: proc(
 		hash.fnv64a(self.text.buf[:]),
 	)
 	golden, _ := support.lines_next(self.golden)
-	testing.expectf(self.t, line == golden, "%s\nnot %s", line, golden, loc = loc)
+	testing.expectf(self.t, testkit.golden_text(line, golden, hashes = true), "%s\nnot %s", line, golden, loc = loc)
 	if directory := os.get_env("PORT_PLACEMENT_TEXT", context.temp_allocator); directory != "" {
 		file, _ := strings.replace_all(name, " ", "_", context.temp_allocator)
 		_ = os.write_entire_file(fmt.tprintf("%s/%s.txt", directory, file), self.text.buf[:])

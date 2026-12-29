@@ -768,6 +768,9 @@ port__view__frames_draw_until_everything_loaded_and_then_read_back :: proc(t: ^t
 @(test)
 port__view__a_fetch_answers_with_the_text_or_the_reason_for_none :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	view: View
 	defer view_destroy(&view)
 	if !view_open(t, &view) {

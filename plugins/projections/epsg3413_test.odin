@@ -129,7 +129,7 @@ golden_f64 :: proc(field: string) -> f64 {
 // every NaN.
 golden_equal :: proc(value: f64, field: string) -> bool {
 	expected := golden_f64(field)
-	return transmute(u64)value == transmute(u64)expected || value != value && expected != expected
+	return testkit.golden_float(value, expected) || value != value && expected != expected
 }
 
 // The lines of testdata/projections.txt, in temp memory. Fails the test, and

@@ -136,11 +136,14 @@ when FEATURE_SYSTEM_FONTS {
 	@(private)
 	Finder :: Core_Text
 
+	// Whether `finder_make` has a font matcher on this system.
+	HAS_FONT_MATCHER :: ODIN_OS == .Darwin
+
 	// The platform's font matcher; `ok` is false where it has none. Made in
 	// `allocator`; the process's `System` keeps it for good.
 	@(private, require_results)
 	finder_make :: proc(allocator := context.allocator) -> (finder: Finder, ok: bool) {
-		when ODIN_OS == .Darwin {
+		when HAS_FONT_MATCHER {
 			return core_text_default(allocator), true
 		} else {
 			return

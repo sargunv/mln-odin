@@ -850,9 +850,9 @@ expect_golden :: proc(
 		case bool:
 			same = is_bool && contains == result
 		case u64:
-			same = is_number && number == f64(result)
+			same = is_number && testkit.golden_float(number, f64(result))
 		case f64:
-			same = is_number && number == result
+			same = is_number && testkit.golden_float(number, result)
 		case nil:
 			// Infinity, which JSON can't write.
 			same = is_number && number == INFINITE_DISTANCE

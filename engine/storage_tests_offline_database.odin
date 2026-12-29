@@ -2308,8 +2308,13 @@ when HAS_CACHE_DATABASE {
 			defer offline_database_destroy(&db)
 			error, is_io := offline_database_reset_database(&db).(Database_Error_Io)
 			testing.expect(t, is_io)
-			testing.expect_value(t, error.code, i32(posix.Errno.EPERM))
-			want := fmt.tprintf("Could not delete file %s: Operation not permitted", path.path)
+			// What unlinking a directory gives.
+			code, reason := posix.Errno.EPERM, "Operation not permitted"
+			when ODIN_OS == .Linux {
+				code, reason = .EISDIR, "Is a directory"
+			}
+			testing.expect_value(t, error.code, i32(code))
+			want := fmt.tprintf("Could not delete file %s: %s", path.path, reason)
 			testing.expect_value(t, error.message, want)
 		}
 		{

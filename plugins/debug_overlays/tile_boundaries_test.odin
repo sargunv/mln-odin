@@ -245,7 +245,8 @@ replay_check :: proc(t: ^testing.T, r: ^Replay, loc := #caller_location) -> (ok:
 		wanted := r.lines[r.next] if r.next < len(r.lines) else "<nothing>"
 		if !testing.expectf(
 			t,
-			strings.trim_prefix(wanted, "> ") == line && strings.has_prefix(wanted, "> "),
+			testkit.golden_text(line, strings.trim_prefix(wanted, "> "), hashes = true) &&
+			strings.has_prefix(wanted, "> "),
 			"%s:%d (step %d after line %d):\n  Rust: %s\n  Odin: > %s",
 			r.name,
 			r.next + 1,

@@ -4,12 +4,12 @@ package mln_engine
 
 import "core:slice"
 import "core:strings"
-import "core:sync"
 import "core:testing"
 
 import mln_gfx "mln:gfx"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 SIZE :: mln_gfx.Size{4, 2}
 
@@ -281,7 +281,7 @@ port__draw__fake_gpu__compile_jobs_run_or_drop_after_the_fake :: proc(t: ^testin
 	job, received, _ := support.receiver_try_recv(ran)
 	defer fake_gpu_job_destroy(&job)
 	testing.expect(t, received && mln_gfx.shader_key_equal(&job.key, &key))
-	testing.expect_value(t, job.thread_id, sync.current_thread_id())
+	testing.expect_value(t, job.thread_id, platform.thread_current_id())
 	_, again, disconnected := support.receiver_try_recv(ran)
 	testing.expect(t, !again && !disconnected)
 

@@ -207,7 +207,7 @@ check_golden :: proc(t: ^testing.T, op: string) {
 			testing.expectf(t, false, "line %d: cannot read %s input %s", i + 1, cols[0], cols[2])
 			return
 		}
-		if got != cols[3] {
+		if !testkit.golden_text(got, cols[3]) {
 			failures += 1
 			if failures <= 10 {
 				testing.expectf(

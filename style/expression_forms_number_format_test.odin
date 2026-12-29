@@ -29,6 +29,9 @@ expression__forms__number_format__tests__decimals_round_half_to_even_within_the_
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	testing.expect_value(t, format(t, 123_456.789, "en-US", "", nil, nil), "123,456.789")
 	testing.expect_value(t, format(t, 987_654_321.234_567, "en-US", "", 15, 20), "987,654,321.234567000000000")
 	testing.expect_value(t, format(t, 987_654_321.234_567, "en-US", "", 2, 4), "987,654,321.2346")
@@ -43,6 +46,9 @@ expression__forms__number_format__tests__decimals_round_half_to_even_within_the_
 @(test)
 expression__forms__number_format__tests__decimals_follow_the_locale :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	testing.expect_value(t, format(t, 1234.5, "de-DE", "", nil, nil), "1.234,5")
 	testing.expect_value(t, format(t, 1_234_567.5, "fr-FR", "", nil, nil), "1\u202f234\u202f567,5")
 	testing.expect_value(t, format(t, 1_234_567.5, "hi-IN", "", nil, nil), "12,34,567.5")
@@ -53,6 +59,9 @@ expression__forms__number_format__tests__decimals_follow_the_locale :: proc(t: ^
 @(test)
 expression__forms__number_format__tests__currencies_take_their_digits_and_the_locale_pattern :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	testing.expect_value(t, format(t, 123_456.789, "en-US", "JPY", nil, nil), "¥123,457")
 	testing.expect_value(t, format(t, 123_456.789, "en-US", "EUR", nil, nil), "€123,456.79")
 	testing.expect_value(t, format(t, 1234.5, "de-DE", "EUR", nil, nil), "1.234,50\u00a0€")
@@ -73,6 +82,9 @@ expression__forms__number_format__tests__currencies_take_their_digits_and_the_lo
 @(test)
 expression__forms__number_format__tests__non_finite_numbers_have_no_digits :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	testing.expect_value(t, format(t, math.nan_f64(), "en-US", "", nil, nil), "NaN")
 	testing.expect_value(t, format(t, math.inf_f64(1), "en-US", "", nil, nil), "∞")
 	testing.expect_value(t, format(t, math.inf_f64(-1), "en-US", "", nil, nil), "-∞")
@@ -96,6 +108,9 @@ format_unit :: proc(
 @(test)
 expression__forms__number_format__tests__units_take_the_locale_short_pattern :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	testing.expect_value(t, format_unit(t, 1234.567, "en-US", "meter", nil, nil), "1,234.567 m")
 	testing.expect_value(t, format_unit(t, 1234.567, "de-DE", "kilometer", nil, nil), "1.234,567 km")
 	testing.expect_value(t, format_unit(t, 1.0, "en-US", "hour", 2, nil), "1.00 hr")
@@ -107,6 +122,9 @@ expression__forms__number_format__tests__units_take_the_locale_short_pattern :: 
 @(test)
 expression__forms__number_format__tests__percent_is_already_a_percentage :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	testing.expect_value(t, format_unit(t, 0.5, "en-US", "percent", nil, nil), "0.5%")
 	testing.expect_value(t, format_unit(t, 1234.567, "en-US", "percent", nil, nil), "1,234.567%")
 	testing.expect_value(t, format_unit(t, 1234.567, "fr-FR", "percent", nil, 1), "1\u202f234,6\u00a0%")
@@ -175,6 +193,9 @@ expression__forms__number_format__tests__fraction_digit_limits_are_whole_numbers
 @(test)
 expression__forms__number_format__tests__a_hundred_fraction_digits_format :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	formatted := format(t, 0.5, "en-US", "", 100, 100)
 	testing.expect_value(
 		t,
@@ -188,6 +209,9 @@ expression__forms__number_format__tests__a_hundred_fraction_digits_format :: pro
 @(test)
 expression__forms__number_format__tests__fraction_digit_limits_out_of_range_fail_to_evaluate :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	// Whether the expression with `options` evaluates. Takes ownership of
 	// `options`. The test fails when it doesn't parse.
 	evaluate :: proc(t: ^testing.T, options: serde_json.Value) -> (evaluated: bool) {

@@ -225,7 +225,7 @@ error_text :: proc(err: mln_style.Error) -> string {
 expect_hash :: proc(t: ^testing.T, h: Hash, fnv: u64, count: int, loc := #caller_location) {
 	testing.expectf(
 		t,
-		h == Hash{fnv, count},
+		testkit.golden_hash(h.fnv, fnv) && h.count == count,
 		"got %#16x of %d, not %#16x of %d",
 		h.fnv,
 		h.count,

@@ -49,7 +49,7 @@ parse_bits :: proc(fields: []string, out: []f64) -> bool {
 }
 
 same_bits :: proc(a, b: f64) -> bool {
-	return transmute(u64)a == transmute(u64)b
+	return testkit.golden_float(a, b)
 }
 
 // Replays every row of testdata/cases.tsv through this package and compares the

@@ -7,10 +7,12 @@
 package mln_tools_expression_test_tests_corpus_test
 
 import "core:fmt"
+import "core:log"
 import "core:slice"
 import "core:strings"
 import "core:testing"
 
+import mln_style "mln:style"
 import "mln:support/testkit"
 import expression_test "mln:tools/expression_test"
 
@@ -55,6 +57,19 @@ expression_corpus :: proc(t: ^testing.T) {
 	)
 	for id in check.newly_passing {
 		fmt.printfln("now passing (remove from expected_failures.txt): %s", id)
+	}
+	if !mln_style.HAS_LOCALE_SERVICES {
+		// Those that need the system's locale data, which the library has none of.
+		kept := 0
+		for regression in check.regressions {
+			if strings.contains(regression.test.text, "locale services are unsupported") {
+				log.infof("skipping %s: no locale services on this system", regression.test.id)
+			} else {
+				check.regressions[kept] = regression
+				kept += 1
+			}
+		}
+		resize(&check.regressions, kept)
 	}
 	for regression in check.regressions {
 		unexpected := strings.join(regression.unexpected[:], ", ", context.temp_allocator)

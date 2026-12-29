@@ -6,7 +6,6 @@ import "base:runtime"
 import "core:fmt"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
@@ -297,8 +296,7 @@ port__logging__a_queued_handler_gets_a_crash_in_dispatch :: proc(t: ^testing.T) 
 }
 
 // A severity of the async mask reaches the handler on the thread that logged it
-// while no thread can start, and on the log thread from when one can. In a child,
-// which takes every thread that the system lets a process have.
+// while no thread can start, and on the log thread from when one can.
 @(test)
 port__logging__a_record_is_delivered_at_once_while_the_log_thread_cannot_start :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -317,34 +315,13 @@ port__logging__a_record_is_delivered_at_once_while_the_log_thread_cannot_start :
 	handler_ := handler(probe)
 	testing.expect_value(t, set(&handler_), mln_status.OK)
 
-	gate: sync.Mutex
-	sync.mutex_lock(&gate)
-	threads := make([dynamic]posix.pthread_t)
-	defer delete(threads)
-	attr: posix.pthread_attr_t
-	posix.pthread_attr_init(&attr)
-	defer posix.pthread_attr_destroy(&attr)
-	SMALLEST_STACK :: 16 * 1024
-	posix.pthread_attr_setstacksize(&attr, SMALLEST_STACK)
-	refused: posix.Errno
-	for refused == .NONE {
-		thread_: posix.pthread_t
-		refused = posix.pthread_create(&thread_, &attr, proc "c" (gate: rawptr) -> rawptr {
-				sync.mutex_lock((^sync.Mutex)(gate))
-				sync.mutex_unlock((^sync.Mutex)(gate))
-				return nil
-			}, &gate)
-		if refused == .NONE {
-			append(&threads, thread_)
-		}
+	exhausted: testkit.Exhausted_Threads
+	if !testkit.threads_exhaust(t, &exhausted) {
+		return
 	}
-	testing.expect_value(t, refused, posix.Errno.EAGAIN)
 	support.log_event(.Warn, "mln_engine::general", "no thread: one")
 	records := probe_records(probe)
-	sync.mutex_unlock(&gate)
-	for thread_ in threads {
-		posix.pthread_join(thread_, nil)
-	}
+	testkit.threads_restore(&exhausted)
 	if testing.expect_value(t, len(records), 1) {
 		testing.expect_value(t, records[0].message, "no thread: one")
 		testing.expect_value(t, records[0].thread, sync.current_thread_id())

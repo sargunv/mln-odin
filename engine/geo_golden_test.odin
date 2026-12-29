@@ -123,7 +123,14 @@ hash_frustum :: proc(h: ^Hash, f: ^Frustum) {
 }
 
 expect_hash :: proc(t: ^testing.T, h, expected: Hash, loc := #caller_location) {
-	testing.expect_value(t, h.fnv, expected.fnv, loc)
+	testing.expectf(
+		t,
+		testkit.golden_hash(h.fnv, expected.fnv),
+		"got %#16x, not %#16x",
+		h.fnv,
+		expected.fnv,
+		loc = loc,
+	)
 	testing.expect_value(t, h.counts, expected.counts, loc)
 }
 

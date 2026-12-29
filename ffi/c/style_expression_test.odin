@@ -3,6 +3,7 @@
 package mln_ffi_c
 
 import "core:fmt"
+import "core:log"
 import "core:mem"
 import "core:os"
 import "core:strconv"
@@ -307,6 +308,10 @@ port__style_expression__answers_as_the_rust_api :: proc(t: ^testing.T) {
 		)
 		result := string(out[:length]) if status_ == .OK else string(cstring(&diagnostic.message[0]))
 		got = answer(status_, result)
+		if !mln_style.HAS_LOCALE_SERVICES && strings.contains(got, "locale services are unsupported") {
+			log.info("skipping a result: no locale services on this system")
+			continue
+		}
 		testing.expectf(t, got == evaluated, "%s: evaluate: got %s, expected %s", name, got, evaluated)
 	}
 	testing.expect_value(t, count, strings.count(string(golden), "case "))

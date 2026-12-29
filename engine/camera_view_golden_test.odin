@@ -296,7 +296,14 @@ expect_views :: proc(t: ^testing.T, expected: [Group]Hash, projection: proc(r: ^
 		hash_converter(&h[.Converter], &view, place, near, world, pixel, wrap_mode)
 	}
 	for hash, group in h {
-		testing.expectf(t, hash == expected[group], "%v: got %#16x, not %#16x", group, hash, expected[group])
+		testing.expectf(
+			t,
+			testkit.golden_hash(hash, expected[group]),
+			"%v: got %#16x, not %#16x",
+			group,
+			hash,
+			expected[group],
+		)
 	}
 }
 

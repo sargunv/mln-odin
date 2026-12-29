@@ -11,6 +11,9 @@ package mln_tools_bench
 
 import "core:fmt"
 import "core:os"
+@(require) import "core:strconv"
+@(require) import "core:strings"
+@(require) import "core:sys/linux"
 @(require) import "core:sys/posix"
 
 import "mln:support"
@@ -59,6 +62,15 @@ flock :: proc(file: ^os.File, exclusive, wait: bool) -> os.Error {
 			return os.Platform_Error(posix.errno())
 		}
 		return nil
+	} else when ODIN_OS == .Linux {
+		operation: linux.FLock_Op = {.EX} if exclusive else {.SH}
+		if !wait {
+			operation += {.NB}
+		}
+		if errno := linux.flock(linux.Fd(os.fd(file)), operation); errno != .NONE {
+			return os.Platform_Error(errno)
+		}
+		return nil
 	} else {
 		return .Unsupported
 	}
@@ -71,6 +83,12 @@ load_average :: proc() -> (average: f64, ok: bool) {
 	when ODIN_OS == .Darwin {
 		if darwin.getloadavg(&average, 1) == 1 {
 			return average, true
+		}
+	} else when ODIN_OS == .Linux {
+		// `0.52 0.58 0.59 2/1138 27104`: over one, five and fifteen minutes.
+		if text, err := os.read_entire_file("/proc/loadavg", context.temp_allocator); err == nil {
+			first, _, _ := strings.partition(string(text), " ")
+			return strconv.parse_f64(first)
 		}
 	}
 	return 0, false

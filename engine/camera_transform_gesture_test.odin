@@ -911,7 +911,7 @@ expect_gestures :: proc(t: ^testing.T, expected: [Operation]Hash, kind: World, c
 		}
 	}
 	for hash, op in h {
-		testing.expectf(t, hash == expected[op], "%v: got %#16x, not %#16x", op, hash, expected[op])
+		testing.expectf(t, testkit.golden_hash(hash, expected[op]), "%v: got %#16x, not %#16x", op, hash, expected[op])
 	}
 }
 

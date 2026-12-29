@@ -1033,13 +1033,19 @@ expect_golden_row :: proc(t: ^testing.T, functions: ^Functions, scenes: serde_js
 		testing.expectf(t, !ok && errors == want, "%s: %q, want %q", name, errors, want)
 		return
 	}
-	if !testing.expectf(t, ok, "%s: %s", name, errors) {
+	if lacks_locale_services(errors) || !testing.expectf(t, ok, "%s: %s", name, errors) {
 		return
 	}
 
 	debug := strings.builder_make(context.temp_allocator)
 	expr_debug_format(&debug, &e.expr)
-	testing.expectf(t, strings.to_string(debug) == golden_text(row, "debug"), "%s: %s", name, strings.to_string(debug))
+	testing.expectf(
+		t,
+		testkit.golden_text(strings.to_string(debug), golden_text(row, "debug")),
+		"%s: %s",
+		name,
+		strings.to_string(debug),
+	)
 	ty := expr_ty(&e.expr, context.temp_allocator)
 	testing.expectf(t, type_to_string(&ty, context.temp_allocator) == golden_text(row, "type"), "%s: type", name)
 	dependencies := strings.builder_make(context.temp_allocator)
@@ -1053,8 +1059,27 @@ expect_golden_row :: proc(t: ^testing.T, functions: ^Functions, scenes: serde_js
 	}
 	for scene, i in scenes {
 		by_value, by_type := golden_evaluate(&e.expr, scene)
-		testing.expectf(t, by_value == evaluated[i], "%s in scene %d: %s, want %s", name, i, by_value, evaluated[i])
-		testing.expectf(t, by_type == typed[i], "%s in scene %d, typed: %s, want %s", name, i, by_type, typed[i])
+		if lacks_locale_services(by_value) {
+			continue
+		}
+		testing.expectf(
+			t,
+			testkit.golden_text(by_value, evaluated[i]),
+			"%s in scene %d: %s, want %s",
+			name,
+			i,
+			by_value,
+			evaluated[i],
+		)
+		testing.expectf(
+			t,
+			testkit.golden_text(by_type, typed[i]),
+			"%s in scene %d, typed: %s, want %s",
+			name,
+			i,
+			by_type,
+			typed[i],
+		)
 	}
 
 	// A NaN literal equals nothing.
@@ -1138,7 +1163,9 @@ port__expression__functions__an_undefined_remainder_is_the_c_librarys_nan :: pro
 	defer support.arc_release(e)
 	value, is_literal := expr_literal_value(&e.expr).(f64)
 	testing.expect(t, is_literal)
-	testing.expect_value(t, transmute(u64)value, 0x7ff8_0000_0000_0000)
+	// x86 gives the sign bit to the NaN of an undefined operation.
+	bits: u64 = 0xfff8_0000_0000_0000 when ODIN_ARCH == .amd64 else 0x7ff8_0000_0000_0000
+	testing.expect_value(t, transmute(u64)value, bits)
 }
 
 // A host function's name is collected wherever the call stands, once.

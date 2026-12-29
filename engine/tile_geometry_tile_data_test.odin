@@ -495,7 +495,7 @@ each_case :: proc(t: ^testing.T, kind: string, least: int, check: proc(w: ^Words
 		inputs, results, _ := support.split_once(inputs_and_results, " | ")
 		w := Words{t, line, inputs}
 		got := check(&w)
-		testing.expectf(t, got == results, "%s:\n  got %s", line, got)
+		testing.expectf(t, testkit.golden_text(got, results), "%s:\n  got %s", line, got)
 		count += 1
 	}
 	testing.expectf(t, count >= least, "%d cases", count)

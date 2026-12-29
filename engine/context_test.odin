@@ -387,6 +387,9 @@ expect_style :: proc(
 @(test)
 port__context__requests_use_the_options_and_the_transform :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server, server_err := httpmock.mock_server_start()
 	if !testing.expectf(t, server_err == nil, "the mock server: %v", server_err) {

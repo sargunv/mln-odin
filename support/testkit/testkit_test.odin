@@ -64,7 +64,13 @@ when ODIN_OS == .Darwin {
 		if !ok {
 			return
 		}
-		testing.expectf(t, run.exited && run.exit_code == 0, "the child exited with %d:\n%s", run.exit_code, run.output)
+		testing.expectf(
+			t,
+			run.exited && run.exit_code == 0,
+			"the child exited with %d:\n%s",
+			run.exit_code,
+			run.output,
+		)
 		expect_output(t, run, "skipped: no Metal device")
 		expect_output(t, run, "The test was successful.")
 	}
@@ -77,7 +83,13 @@ when ODIN_OS == .Darwin {
 		if !ok {
 			return
 		}
-		testing.expectf(t, run.exited && run.exit_code == 1, "the child exited with %d:\n%s", run.exit_code, run.output)
+		testing.expectf(
+			t,
+			run.exited && run.exit_code == 1,
+			"the child exited with %d:\n%s",
+			run.exit_code,
+			run.output,
+		)
 		expect_output(t, run, "no Metal device, and MLN_REQUIRE_METAL is set")
 		expect_output(t, run, "The test failed.")
 	}

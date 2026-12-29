@@ -832,7 +832,7 @@ expect_paths :: proc(t: ^testing.T, group: Group, expected: [Operation]Hash) {
 		run_path(t, group, &r, &h)
 	}
 	for hash, op in h {
-		testing.expectf(t, hash == expected[op], "%v: got %#16x, not %#16x", op, hash, expected[op])
+		testing.expectf(t, testkit.golden_hash(hash, expected[op]), "%v: got %#16x, not %#16x", op, hash, expected[op])
 	}
 }
 
@@ -987,7 +987,7 @@ port__camera_motion__turns_of_the_globe_match_rust :: proc(t: ^testing.T) {
 			path_shift_longitude(&path, 360.0 * f64(rng_below(&r, 3) - 1))
 		}
 	}
-	testing.expectf(t, h == 0xc3ba8c7ff9277dc6, "got %#16x", h)
+	testing.expectf(t, testkit.golden_hash(h, 0xc3ba8c7ff9277dc6), "got %#16x", h)
 }
 
 // What the random commands don't reach

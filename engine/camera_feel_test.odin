@@ -315,7 +315,7 @@ hash_decay :: proc(h: ^Hash, decay: Momentum_Decay) {
 }
 
 expect_hash :: proc(t: ^testing.T, h, expected: Hash, loc := #caller_location) {
-	testing.expectf(t, h == expected, "%x, not %x as in Rust", u64(h), u64(expected), loc = loc)
+	testing.expectf(t, testkit.golden_hash(h, expected), "%x, not %x as in Rust", u64(h), u64(expected), loc = loc)
 }
 
 @(test)

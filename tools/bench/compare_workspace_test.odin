@@ -389,6 +389,11 @@ expect_comparison :: proc(
 @(test)
 port__compare_workspace__a_comparison_builds_and_runs_both_sides :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	// The layout probe is only for a system that counts instructions.
+	_, counted := instruction_counter()
+	if !testkit.require_service(t, counted, "an instruction counter") {
+		return
+	}
 	if !testkit.in_child_run() {
 		// Its working directory is the repository, and its machine-wide lock is in
 		// a home of its own.

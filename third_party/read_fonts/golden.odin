@@ -266,7 +266,7 @@ golden_expect :: proc(t: ^testing.T, rel: string, actual: string, loc := #caller
 	}
 	defer delete(want_bytes)
 	want := string(want_bytes)
-	if want == actual {
+	if testkit.golden_text(actual, want, hashes = true, loc = loc) {
 		return true
 	}
 	want_rest, got_rest := want, actual
@@ -277,7 +277,7 @@ golden_expect :: proc(t: ^testing.T, rel: string, actual: string, loc := #caller
 		if !w_ok && !g_ok {
 			break
 		}
-		if w_ok != g_ok || w != g {
+		if w_ok != g_ok || !testkit.golden_text(g, w, hashes = true, loc = loc) {
 			testing.expectf(
 				t,
 				false,

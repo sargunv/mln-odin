@@ -387,7 +387,7 @@ expect_golden_bucket :: proc(t: ^testing.T, bucket: ^Symbol_Bucket, case_, id: s
 	)
 	length := fmt.tprint(len(w.bytes))
 	testing.expectf(t, length == first, "%s, %s: %s bytes, not %s", case_, id, length, first)
-	testing.expectf(t, fnv(w.bytes[:]) == hash_, "%s, %s: other bytes", case_, id)
+	testing.expectf(t, testkit.golden_hash(fnv(w.bytes[:]), hash_), "%s, %s: other bytes", case_, id)
 }
 
 when mln_engine.FEATURE_BENCH {

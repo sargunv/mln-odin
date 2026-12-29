@@ -300,6 +300,9 @@ expect_done :: proc(
 @(test)
 port__render__worker__a_barrier_wakes_for_the_update_of_the_demand_it_ends :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_METAL, "the Metal backend") {
+		return
+	}
 	// The runtime's thread frees its memory after the runtime is gone.
 	context.allocator = support.process_allocator()
 

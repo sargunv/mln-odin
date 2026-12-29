@@ -80,7 +80,7 @@ golden_line :: proc(g: ^Golden, format: string, args: ..any) {
 	g.number += 1
 	expected, ok := support.lines_next(&g.rest)
 	found := fmt.tprintf(format, ..args)
-	if (!ok || expected != found) && g.mismatches < 10 {
+	if (!ok || !testkit.golden_text(found, expected, hashes = true)) && g.mismatches < 10 {
 		g.mismatches += 1
 		testing.expectf(g.t, false, "line %d: expected %q, found %q", g.number, expected, found)
 	}

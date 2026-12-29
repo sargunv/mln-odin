@@ -11,6 +11,7 @@ import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // The text of the error with which the Metal backend's device fails on a
 // machine that has none (crates/backends/metal/src/device.rs).
@@ -625,7 +626,7 @@ port__render__session__an_abandon_is_refused_with_the_reason :: proc(t: ^testing
 	testkit.begin(t)
 	shared := bare_session()
 	defer support.arc_release(shared)
-	sync.atomic_store_explicit(&shared.thread, sync.current_thread_id(), .Seq_Cst)
+	sync.atomic_store_explicit(&shared.thread, platform.thread_current_id(), .Seq_Cst)
 	refused :: proc(
 		t: ^testing.T,
 		shared: ^Session_Shared,
@@ -677,7 +678,7 @@ port__render__session__an_abandon_counts_what_it_keeps :: proc(t: ^testing.T) {
 		shared := bare_session()
 		defer support.arc_release(shared)
 		shared.driver = .Caller_Thread
-		sync.atomic_store_explicit(&shared.thread, sync.current_thread_id() + (0 if c.on_driver else 1), .Seq_Cst)
+		sync.atomic_store_explicit(&shared.thread, platform.thread_current_id() + (0 if c.on_driver else 1), .Seq_Cst)
 		shared.state.graphics_objects = 5
 		shared.state.abandon_keeps_graphics = c.abandon_keeps_graphics
 		shared.state.driver_work_wake = counting_wake(&wake)

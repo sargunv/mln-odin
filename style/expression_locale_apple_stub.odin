@@ -7,6 +7,9 @@ import "mln:support"
 // There are no locale services off Apple platforms, so making a collator and
 // formatting a number fail.
 
+// Whether this system's locale data makes collators and formats numbers.
+HAS_LOCALE_SERVICES :: false
+
 // The error the stub returns.
 @(private = "file")
 UNSUPPORTED :: "locale services are unsupported on this platform"

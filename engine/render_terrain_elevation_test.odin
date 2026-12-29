@@ -658,7 +658,7 @@ hash_range :: proc(h: ^Hash, low, high: f64, ok: bool) {
 }
 
 expect_hash :: proc(t: ^testing.T, name: string, got, expected: Hash, loc := #caller_location) {
-	testing.expectf(t, got == expected, "%s: got %#16x, not %#16x", name, got, expected, loc = loc)
+	testing.expectf(t, testkit.golden_hash(got, expected), "%s: got %#16x, not %#16x", name, got, expected, loc = loc)
 }
 
 // The part of a DEM tile that a `Drawn_Dem` holds.

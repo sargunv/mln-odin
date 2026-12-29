@@ -181,7 +181,7 @@ port__tile_store__tile_lod__golden :: proc(t: ^testing.T) {
 
 // Equal bit for bit, every NaN equal to every NaN.
 expect_bits :: proc(t: ^testing.T, row: int, what: string, found, expected: f64) {
-	same := transmute(u64)found == transmute(u64)expected || (found != found && expected != expected)
+	same := testkit.golden_float(found, expected) || (found != found && expected != expected)
 	testing.expectf(t, same, "row %d, %s: %v, not %v", row, what, found, expected)
 }
 
@@ -223,5 +223,5 @@ port__tile_store__tile_lod__random_views_match_rust :: proc(t: ^testing.T) {
 		latitude_offset := number(&r, -2.0, 2.0)
 		hash(&h, tile_zoom_function_zoom_for_sphere(&f, distance, cos_incidence, latitude_offset))
 	}
-	testing.expectf(t, h == 0x3d969d4e387afd01, "got %#16x", h)
+	testing.expectf(t, testkit.golden_hash(h, 0x3d969d4e387afd01), "got %#16x", h)
 }

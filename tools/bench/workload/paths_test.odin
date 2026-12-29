@@ -74,7 +74,15 @@ port__paths__cameras_match_rust :: proc(t: ^testing.T) {
 			bits(options.bearing),
 			bits(options.pitch),
 		)
-		testing.expectf(t, actual == expected, "%s frame %d: %s, Rust %s", path_text, frame, actual, expected)
+		testing.expectf(
+			t,
+			testkit.golden_text(actual, expected),
+			"%s frame %d: %s, Rust %s",
+			path_text,
+			frame,
+			actual,
+			expected,
+		)
 		options.center, options.zoom, options.bearing, options.pitch = nil, nil, nil, nil
 		testing.expect(t, options == {}, path_text)
 		checked += 1

@@ -582,7 +582,7 @@ port__source__render_image_source__quads_match_rust :: proc(t: ^testing.T) {
 		}
 	}
 	testing.expect_value(t, blended, 1892)
-	testing.expectf(t, h == 0x025b3043bfa98464, "got %#16x", h)
+	testing.expectf(t, testkit.golden_hash(h, 0x025b3043bfa98464), "got %#16x", h)
 }
 
 // The corners `corners`, places in the identity's world square from the top left

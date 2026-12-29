@@ -1345,7 +1345,7 @@ port__map__map__camera_fits_match_rusts :: proc(t: ^testing.T) {
 	count := 0
 	for expected in support.lines_next(&rest) {
 		line := fitted_line(strings.split(expected, "\t", context.temp_allocator))
-		testing.expectf(t, line == expected, "case %v:\n%s\nnot\n%s", count, line, expected)
+		testing.expectf(t, testkit.golden_text(line, expected), "case %v:\n%s\nnot\n%s", count, line, expected)
 		count += 1
 	}
 	testing.expect(t, count > 0)
@@ -1668,7 +1668,7 @@ port__map__map__camera_scripts_match_rusts :: proc(t: ^testing.T) {
 		apply_op(&replay, words[0], &values, &out)
 		put_state(&replay, &out)
 		answer, more := support.lines_next(&answers)
-		if !more || strings.to_string(out) != answer {
+		if !more || !testkit.golden_text(strings.to_string(out), answer, tolerance = 1e-6) {
 			testing.expectf(t, false, "line %v, %s:\n%s\nnot\n%s", count + 1, line, strings.to_string(out), answer)
 			return
 		}

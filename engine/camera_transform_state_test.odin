@@ -2491,7 +2491,7 @@ expect_states :: proc(t: ^testing.T, expected: [Operation]Hash, count: int, fixe
 		}
 	}
 	for hash, op in h {
-		testing.expectf(t, hash == expected[op], "%v: got %#16x, not %#16x", op, hash, expected[op])
+		testing.expectf(t, testkit.golden_hash(hash, expected[op]), "%v: got %#16x, not %#16x", op, hash, expected[op])
 	}
 }
 

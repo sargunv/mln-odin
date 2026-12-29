@@ -310,7 +310,15 @@ replay :: proc(t: ^testing.T, kind: string, compute: proc(b: ^strings.Builder, i
 		b := strings.builder_make(context.temp_allocator)
 		compute(&b, strings.fields(inputs, context.temp_allocator))
 		odin_ := strings.trim_prefix(strings.to_string(b), " ")
-		testing.expectf(t, odin_ == rust, "%s%s:\n  Rust: %s\n  Odin: %s", kind, inputs, rust, odin_)
+		testing.expectf(
+			t,
+			testkit.golden_text(odin_, rust),
+			"%s%s:\n  Rust: %s\n  Odin: %s",
+			kind,
+			inputs,
+			rust,
+			odin_,
+		)
 	}
 	testing.expectf(t, ran > 10, "%d lines of %s", ran, kind)
 }

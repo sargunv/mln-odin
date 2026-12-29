@@ -155,7 +155,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				} else {
 					hits += 1
 					far, _ := support.parse_f64(expected)
-					testing.expectf(t, at && distance_ == far, "case %d, query %d: %v, not %v", case_, query, met, far)
+					testing.expectf(
+						t,
+						at && testkit.golden_float(distance_, far),
+						"case %d, query %d: %v, not %v",
+						case_,
+						query,
+						met,
+						far,
+					)
 				}
 			}
 		}

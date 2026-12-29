@@ -317,6 +317,9 @@ when HAS_CACHE_DATABASE {
 	@(test)
 	offline__tests__database_file_source__a_region_lives_from_creation_to_deletion :: proc(t: ^testing.T) {
 		testkit.begin(t)
+		if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+			return
+		}
 		path := temp_path("cache.db")
 		defer temp_path_destroy(&path)
 		source := database_file_source(&path)
@@ -479,6 +482,9 @@ when HAS_CACHE_DATABASE {
 	@(test)
 	offline__tests__database_file_source__a_download_refreshes_an_invalidated_region :: proc(t: ^testing.T) {
 		testkit.begin(t)
+		if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+			return
+		}
 		path := temp_path("cache.db")
 		defer temp_path_destroy(&path)
 		source := database_file_source(&path)

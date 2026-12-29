@@ -96,7 +96,7 @@ next_point :: proc(r: ^Row) -> Int_Point {
 }
 
 same_bits :: proc(a, b: f64) -> bool {
-	return transmute(u64)a == transmute(u64)b
+	return testkit.golden_float(a, b)
 }
 
 // Mismatch bookkeeping of one replay.

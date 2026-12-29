@@ -86,6 +86,9 @@ expression__tests__parse__constant_expressions_fold_to_literals :: proc(t: ^test
 @(test)
 expression__tests__parse__every_operands_errors_are_reported_and_no_others :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	unknown :: `Unknown expression "nope". If you wanted a literal array, use ["literal", [...]].`
 	not_a_number :: "Expected number but found string instead."
 	Reported :: struct {

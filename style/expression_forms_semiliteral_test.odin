@@ -147,6 +147,9 @@ expect_result :: proc(
 	err: Evaluation_Error,
 	what, name: string,
 ) {
+	if lacks_locale_services(evaluation_error_message(err)) {
+		return
+	}
 	list, _ := results.(serde_json.Array)
 	result := list[0] if len(list) == 1 else list[i]
 	if message, failed := serde_json.value_index(result, "error").(string); failed {
@@ -165,7 +168,7 @@ expect_result :: proc(
 	text := stringify(value, context.temp_allocator)
 	testing.expectf(
 		t,
-		err == nil && text == golden_text(result, "value"),
+		err == nil && testkit.golden_text(text, golden_text(result, "value")),
 		"%s of %s for state %d: %s (%q), want %s",
 		what,
 		name,
@@ -197,7 +200,13 @@ expect_row :: proc(t: ^testing.T, functions: ^Functions, states: []Feature_State
 
 	b := strings.builder_make(context.temp_allocator)
 	expr_debug_format(&b, &e.expr)
-	testing.expectf(t, strings.to_string(b) == golden_text(row, "debug"), "%s: %s", name, strings.to_string(b))
+	testing.expectf(
+		t,
+		testkit.golden_text(strings.to_string(b), golden_text(row, "debug")),
+		"%s: %s",
+		name,
+		strings.to_string(b),
+	)
 	ty := expr_ty(&e.expr, context.temp_allocator)
 	testing.expectf(t, type_to_string(&ty, context.temp_allocator) == golden_text(row, "type"), "%s: type", name)
 	strings.builder_reset(&b)
@@ -250,7 +259,7 @@ expect_row :: proc(t: ^testing.T, functions: ^Functions, states: []Feature_State
 	)
 	strings.builder_reset(&b)
 	expr_debug_format(&b, &read.expr)
-	testing.expectf(t, strings.to_string(b) == golden_text(row, "debug"), "%s: its wire copy", name)
+	testing.expectf(t, testkit.golden_text(strings.to_string(b), golden_text(row, "debug")), "%s: its wire copy", name)
 
 	images := sorted_set_make(string, nil)
 	defer sorted_set_destroy(&images)
@@ -376,7 +385,7 @@ expect_curve :: proc(t: ^testing.T, functions: ^Functions, row: serde_json.Value
 expect_member :: proc(t: ^testing.T, row: serde_json.Value, member: string, value: serde_json.Value, name: string) {
 	text := serde_json.to_string(value, context.temp_allocator)
 	expected := serde_json.to_string(serde_json.value_index(row, member), context.temp_allocator)
-	testing.expectf(t, text == expected, "%s: %s: %s, want %s", name, member, text, expected)
+	testing.expectf(t, testkit.golden_text(text, expected), "%s: %s: %s, want %s", name, member, text, expected)
 }
 
 // What the forms parse to, their errors, what they evaluate to against

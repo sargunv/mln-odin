@@ -348,7 +348,7 @@ check_golden :: proc(t: ^testing.T, cases: ..string) {
 		hash := fmt.tprintf("%016x", fnv(made))
 		testing.expectf(
 			t,
-			fmt.tprint(count) == fields[2] && hash == fields[3],
+			fmt.tprint(count) == fields[2] && testkit.golden_text(hash, fields[3], hashes = true),
 			"%s: %d features, hash %s\n%s",
 			row,
 			count,

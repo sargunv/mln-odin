@@ -321,7 +321,14 @@ expect_answers :: proc(
 		ask(&r, &h, projection(&r))
 	}
 	for hash, question in h {
-		testing.expectf(t, hash == expected[question], "%v: got %#16x, not %#16x", question, hash, expected[question])
+		testing.expectf(
+			t,
+			testkit.golden_hash(hash, expected[question]),
+			"%v: got %#16x, not %#16x",
+			question,
+			hash,
+			expected[question],
+		)
 	}
 }
 

@@ -1272,7 +1272,12 @@ port__camera__commands_move_the_camera_as_they_say :: proc(t: ^testing.T) {
 		camera = current_camera(map_)
 		testkit.expect_relative_eq(t, camera.center.latitude, -4.4826057905562467e-05, epsilon = 1e-12)
 		testkit.expect_relative_eq(t, camera.center.longitude, 50.001044826057893, epsilon = 1e-12)
-		testkit.expect_relative_eq(t, camera.zoom, 12.817909818689678, epsilon = 1e-12)
+		testkit.expect_relative_eq(
+			t,
+			camera.zoom,
+			12.817909818689678,
+			epsilon = 1e-12 when testkit.GOLDEN_BITS else 1e-9,
+		)
 		testkit.expect_relative_eq(t, camera.bearing, 30.0, epsilon = 1e-9)
 		testkit.expect_relative_eq(t, camera.pitch, 35.0, epsilon = 1e-9)
 		testing.expect_value(t, camera.focus, mln_focus{x = 0.25, y = 0.5})

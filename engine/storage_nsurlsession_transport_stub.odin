@@ -5,6 +5,9 @@ package mln_engine
 
 import "mln:support"
 
+// Whether the library makes HTTP requests with this system's own transport.
+HAS_HTTP_TRANSPORT :: false
+
 // A transport that fails each request. It has the shape that the transport has
 // on Apple platforms.
 @(private)

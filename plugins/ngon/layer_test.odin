@@ -252,7 +252,7 @@ replay :: proc(t: ^testing.T, kind: string) {
 				rust := strings.trim_prefix(lines[start + j], "> ") if start + j < i else "<nothing>"
 				if !testing.expectf(
 					t,
-					line_ == rust,
+					testkit.golden_text(line_, rust),
 					"%s %d, line %d:\n  Rust: %s\n  Odin: %s",
 					kind,
 					seed,
@@ -283,7 +283,7 @@ replay :: proc(t: ^testing.T, kind: string) {
 			}
 			testing.expectf(
 				t,
-				lines[start] == fmt.tprintf("> %d %016x", total, hash_),
+				testkit.golden_text(fmt.tprintf("> %d %016x", total, hash_), lines[start], hashes = true),
 				"%s %d %d: %d %016x, Rust %s (testdata/README.md says how to see Rust's lines)",
 				kind,
 				seed,

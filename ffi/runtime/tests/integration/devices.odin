@@ -148,6 +148,9 @@ devices__sessions_of_two_maps_share_each_kind_of_device :: proc(t: ^testing.T) {
 @(test)
 devices__a_device_names_its_gpu_by_index :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_METAL, "the Metal backend") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	past :: proc(index: int) -> mln_engine.Device_Options {
 		options := mln_engine.DEVICE_OPTIONS_DEFAULT

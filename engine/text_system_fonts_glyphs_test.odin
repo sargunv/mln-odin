@@ -303,6 +303,9 @@ when FEATURE_SYSTEM_FONTS {
 	@(test)
 	port__text__system_fonts__glyphs__a_mark_no_font_draws_goes_with_its_character :: proc(t: ^testing.T) {
 		testkit.begin(t)
+		if !testkit.require_service(t, HAS_FONT_MATCHER, "a font matcher") {
+			return
+		}
 		chooser := system_fonts_create()
 		defer font_chooser_release(chooser)
 		names := stack({"No Such Font", " ", "Helvetica Bold"})

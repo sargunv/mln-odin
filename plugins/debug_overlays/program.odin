@@ -70,7 +70,8 @@ void main() {
 `
 
 @(private = "file")
-MSL :: `
+MSL ::
+	`
 struct FragmentStage {
     float4 position [[position, invariant]];
     float4 color;
@@ -78,10 +79,10 @@ struct FragmentStage {
 
 FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_VERTEX_BINDINGS) {
     // ` +
-		"`" +
-		`units_to_pixels` +
-		"`" +
-		` is half the view's size in logical pixels, its y
+	"`" +
+	`units_to_pixels` +
+	"`" +
+	` is half the view's size in logical pixels, its y
     // negated: down the view is down clip space.
     return {
         .position = float4(vertx.pos / paintParams.units_to_pixels + float2(-1.0, 1.0), 0.0, 1.0),

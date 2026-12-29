@@ -3032,8 +3032,7 @@ port__worker__worker_codec__transport__thread_instances_replace :: proc(t: ^test
 }
 
 // An instance whose thread can't start is reported and lost: its lane takes no
-// jobs, and a frame sent to it goes nowhere. The test takes every thread that its
-// process may have, so it runs in a process of its own.
+// jobs, and a frame sent to it goes nowhere.
 @(test)
 port__worker__worker_codec__transport__a_thread_that_cannot_start_loses_its_lane :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -3044,29 +3043,11 @@ port__worker__worker_codec__transport__a_thread_that_cannot_start_loses_its_lane
 		}
 		return
 	}
-	// Threads that wait for the gate, until no more start.
-	gate: sync.Mutex
-	sync.mutex_lock(&gate)
-	threads := make([dynamic]posix.pthread_t)
-	defer delete(threads)
-	defer {
-		sync.mutex_unlock(&gate)
-		for thread in threads {
-			posix.pthread_join(thread, nil)
-		}
+	exhausted: testkit.Exhausted_Threads
+	if !testkit.threads_exhaust(t, &exhausted) {
+		return
 	}
-	for {
-		thread: posix.pthread_t
-		err := posix.pthread_create(&thread, nil, proc "c" (gate: rawptr) -> rawptr {
-				sync.mutex_lock((^sync.Mutex)(gate))
-				sync.mutex_unlock((^sync.Mutex)(gate))
-				return nil
-			}, &gate)
-		if err != .NONE {
-			break
-		}
-		append(&threads, thread)
-	}
+	defer testkit.threads_restore(&exhausted)
 
 	logs := log_capture_make()
 	defer log_capture_destroy(&logs)
@@ -3088,7 +3069,10 @@ port__worker__worker_codec__transport__a_thread_that_cannot_start_loses_its_lane
 			&logs,
 			.Error,
 			LOG_TARGET_GENERAL,
-			"A tile worker's thread didn't start instance=0 error=Resource temporarily unavailable (os error 35)",
+			fmt.tprintf(
+				"A tile worker's thread didn't start instance=0 error=Resource temporarily unavailable (os error %d)",
+				i32(posix.Errno.EAGAIN),
+			),
 		),
 		2,
 	)

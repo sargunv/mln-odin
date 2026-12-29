@@ -402,7 +402,7 @@ port__color__css__random_strings_match_rust :: proc(t: ^testing.T) {
 		runtime.free_all(context.temp_allocator)
 	}
 	testing.expect_value(t, colors, 65059)
-	testing.expect_value(t, hash_, 0x1a67fcb449fa3b58)
+	testing.expectf(t, testkit.golden_hash(hash_, 0x1a67fcb449fa3b58), "0x%x", hash_)
 }
 
 rng_channel :: proc(state: ^u64) -> f32 {
@@ -460,7 +460,13 @@ port__color__random_colors_match_rust :: proc(t: ^testing.T) {
 		.Oklab = 0x5a87feb2d462cb81,
 	}
 	for hash_, space in hashes {
-		testing.expectf(t, hash_ == expected[space], "%s: 0x%x", color_space_debug_names[space], hash_)
+		testing.expectf(
+			t,
+			testkit.golden_hash(hash_, expected[space]),
+			"%s: 0x%x",
+			color_space_debug_names[space],
+			hash_,
+		)
 	}
 
 	hash_ := FNV_OFFSET
@@ -489,7 +495,7 @@ port__color__random_colors_match_rust :: proc(t: ^testing.T) {
 		}
 		runtime.free_all(context.temp_allocator)
 	}
-	testing.expect_value(t, hash_, 0xa60908dd0aab31ff)
+	testing.expectf(t, testkit.golden_hash(hash_, 0xa60908dd0aab31ff), "0x%x", hash_)
 }
 
 // Bit for bit: blends of random numbers and locations, and interpolation
@@ -520,7 +526,7 @@ port__interpolate__random_values_match_rust :: proc(t: ^testing.T) {
 		)
 		fnv_f64(&hash_, factor)
 	}
-	testing.expect_value(t, hash_, 0x3b2c5907dd39d1e0)
+	testing.expectf(t, testkit.golden_hash(hash_, 0x3b2c5907dd39d1e0), "0x%x", hash_)
 }
 
 // Every named color, and random strings of hex digits.

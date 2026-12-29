@@ -11,6 +11,7 @@ import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // A callback that sends the result, whose error becomes a copy from the
 // process's allocator, to `tx`. Takes ownership of `tx`.
@@ -162,7 +163,7 @@ runtime__tests__releasing_core_sessions_runs_on_the_runtimes_thread_and_clears_s
 		barrier_err := map_render_barrier(
 			&map_,
 			reply_callback(support.task_make(tx, proc(tx: ^support.Sender(int), _: Reply_Result(struct {})) {
-						assert(support.sender_send(tx^, sync.current_thread_id()))
+						assert(support.sender_send(tx^, platform.thread_current_id()))
 					}, proc(tx: ^support.Sender(int)) {
 						support.sender_destroy(tx)
 					})),

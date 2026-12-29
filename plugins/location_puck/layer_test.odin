@@ -213,7 +213,8 @@ said :: proc(r: ^Replay, format: string, args: ..any) {
 		return
 	}
 	line := fmt.tprintf(format, ..args)
-	if r.next == len(r.lines) || r.lines[r.next] != line {
+	// The host answers with f64s that it has rounded to an f32's bits.
+	if r.next == len(r.lines) || !testkit.golden_text(line, r.lines[r.next], 1e-6) {
 		differ(r, line)
 		return
 	}

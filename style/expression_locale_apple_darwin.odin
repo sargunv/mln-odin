@@ -28,6 +28,9 @@ import "mln:support"
 // (`support.autorelease_scope()`): expressions are evaluated on threads that
 // have none, and Foundation hands its locales and strings back through one.
 
+// Whether this system's locale data makes collators and formats numbers.
+HAS_LOCALE_SERVICES :: true
+
 // A copy of `text`. Strong (+1): the caller releases it.
 @(private = "file")
 string_from_str :: proc(text: string) -> ^NS.String {

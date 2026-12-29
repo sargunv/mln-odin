@@ -48,7 +48,9 @@ when ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET != .Android {
 	}
 } else {
 	@(private = "file")
-	strerror_r :: posix.strerror_r
+	strerror_r :: proc "contextless" (code: posix.Errno, buffer: [^]u8, length: uint) -> posix.Errno {
+		return posix.strerror_r(code, buffer, length)
+	}
 }
 
 // Writes the C library's text for `code` to `b`: `No such file or directory` for

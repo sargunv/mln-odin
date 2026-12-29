@@ -2,7 +2,7 @@
 #+private file
 package mln_examples_common
 
-import "core:slice"
+@(require) import "core:slice" // feature: metal
 import "core:strings"
 import "core:testing"
 @(require) import mln_mtl "mln:backends/metal" // feature: metal

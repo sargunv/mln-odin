@@ -262,6 +262,9 @@ routed_destroy :: proc(resource_provider: ^mln_engine.Resource_Provider) {
 @(test)
 actor__resources__a_provider_passes_through_or_leaves_what_it_doesnt_serve :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server()
 	defer httpmock.mock_server_destroy(server)
@@ -442,6 +445,9 @@ headers_of :: proc(headers: [][2]string) -> mln_engine.Http_Headers {
 @(test)
 actor__resources__a_resource_transform_rewrites_adds_headers_or_fails_requests :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server()
 	defer httpmock.mock_server_destroy(server)
@@ -508,6 +514,9 @@ actor__resources__a_resource_transform_rewrites_adds_headers_or_fails_requests :
 @(test)
 actor__resources__runtime_user_agent_is_validated_and_sent :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	for bad in ([?]string{"", "   ", "bad\r\nagent", "café/1.0"}) {
 		options := mln_engine.Context_Options {
@@ -562,6 +571,9 @@ when mln_runtime.HAS_CACHE_DATABASE || mln_runtime.HAS_MEMORY_CACHE {
 	@(test)
 	actor__resources__cache_operations_reach_the_cache_that_maps_load_through :: proc(t: ^testing.T) {
 		testkit.begin(t)
+		if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+			return
+		}
 		context.allocator = support.process_allocator()
 		server := start_server()
 		defer httpmock.mock_server_destroy(server)
@@ -621,6 +633,9 @@ region_count :: proc(runtime_: ^mln_runtime.Runtime, loc := #caller_location) ->
 @(test)
 actor__resources__cache_settings_sent_before_the_first_map_reach_its_requests :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server()
 	defer httpmock.mock_server_destroy(server)
@@ -847,6 +862,9 @@ actor__resources__a_merge_takes_only_a_readable_database_file :: proc(t: ^testin
 @(test)
 actor__resources__an_offline_region_downloads_and_reports_its_progress :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server()
 	defer httpmock.mock_server_destroy(server)

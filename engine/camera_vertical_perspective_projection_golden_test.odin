@@ -277,7 +277,14 @@ expect_views :: proc(t: ^testing.T, expected: [Function]Hash, projection: proc(r
 		hash_cameras(&h, &view, &given, &r)
 	}
 	for hash, function in h {
-		testing.expectf(t, hash == expected[function], "%v: got %#16x, not %#16x", function, hash, expected[function])
+		testing.expectf(
+			t,
+			testkit.golden_hash(hash, expected[function]),
+			"%v: got %#16x, not %#16x",
+			function,
+			hash,
+			expected[function],
+		)
 	}
 }
 
@@ -522,7 +529,7 @@ port__camera_vertical_perspective_projection__edges_match_rust :: proc(t: ^testi
 	expect_bits :: proc(t: ^testing.T, value: f64, bits_: u64, loc := #caller_location) {
 		testing.expectf(
 			t,
-			transmute(u64)value == bits_,
+			testkit.golden_float(value, transmute(f64)bits_),
 			"%v (%#x), not %#x",
 			value,
 			transmute(u64)value,

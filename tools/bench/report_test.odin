@@ -199,7 +199,9 @@ port__runner__a_process_reports_its_run_or_how_it_failed :: proc(t: ^testing.T) 
 	}
 	for failure in ([]Failure{{"fails", "fails failed (exit status: 3)"}, {"killed", "killed failed (signal: 9 (SIGKILL))"}, {"aborts", "aborts failed (signal: 6 (SIGABRT))"}, {"garbage", "garbage's report: invalid type: integer `3`, expected a string at line 1 column 13"}, {"binary", "binary's report: stream did not contain valid UTF-8"}}) {
 		_, failed := run_in_process(binary, failure.scenario, "an image")
-		testing.expect_value(t, failed, failure.error)
+		// Whether a signal dumps core is a setting of the system.
+		dumped, _ := strings.replace(failed.? or_else "", " (core dumped)", "", 1)
+		testing.expect_value(t, dumped, failure.error)
 	}
 	_, missing := run_in_process("/no/such binary", "fine", nil)
 	testing.expect_value(t, missing, "/no/such binary: No such file or directory (os error 2)")

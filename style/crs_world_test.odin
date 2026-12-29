@@ -680,7 +680,7 @@ port__crs__mappings_convert_as_rust :: proc(t: ^testing.T) {
 		section, _ := strconv.parse_int(fields[0])
 		hash, _ := strconv.parse_u64_of_base(fields[2], 16)
 		found := g.hashes[{section, fields[1]}]
-		testing.expectf(t, found == hash, "section %d, %s: %016x", section, fields[1], found)
+		testing.expectf(t, testkit.golden_hash(found, hash), "section %d, %s: %016x", section, fields[1], found)
 	}
 	testing.expect_value(t, rows, len(g.hashes))
 }

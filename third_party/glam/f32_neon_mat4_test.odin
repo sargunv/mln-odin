@@ -103,7 +103,7 @@ tokens_match :: proc(expected, got: []string) -> bool {
 		return false
 	}
 	for e, i in expected {
-		if e == got[i] {
+		if testkit.golden_text(got[i], e) {
 			continue
 		}
 		a, a_ok := strconv.parse_u64_of_base(e, 16)

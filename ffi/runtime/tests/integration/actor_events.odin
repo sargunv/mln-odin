@@ -299,6 +299,9 @@ actor__events__a_style_that_fails_to_parse_fails_its_load_and_keeps_the_style ::
 @(test)
 actor__events__a_style_url_loads_and_names_the_style :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server, server_err := httpmock.mock_server_start()
 	testing.expect(t, server_err == nil)

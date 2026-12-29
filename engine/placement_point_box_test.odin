@@ -271,7 +271,14 @@ boxes_match_rust :: proc(
 		}
 	}
 	for hash, group in h {
-		testing.expectf(t, hash == expected[group], "%v: %#016x, not %#016x", group, u64(hash), u64(expected[group]))
+		testing.expectf(
+			t,
+			testkit.golden_hash(hash, expected[group]),
+			"%v: %#016x, not %#016x",
+			group,
+			u64(hash),
+			u64(expected[group]),
+		)
 	}
 }
 

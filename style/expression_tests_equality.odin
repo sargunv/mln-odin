@@ -80,6 +80,9 @@ check :: proc(name: string) -> Maybe(string) {
 @(test)
 expression__tests__equality__expressions_equal_only_what_they_parse_alike :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+		return
+	}
 	entries, read_err := os.read_all_directory_by_path(fixtures(), context.temp_allocator)
 	if !testing.expect_value(t, read_err, nil) {
 		return

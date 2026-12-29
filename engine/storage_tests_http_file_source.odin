@@ -134,6 +134,9 @@ load_with :: proc(
 @(test)
 storage__tests__http_file_source__a_status_becomes_data_no_content_or_an_error :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	Case :: struct {
 		status:   int,
@@ -230,6 +233,9 @@ held_start :: proc(http_transport: ^Http_Transport, request: Transfer_Request) {
 @(test)
 storage__tests__http_file_source__a_dropped_request_is_not_answered :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	// A request's name, and the answer it got.
 	Answered :: struct {
 		url:      string,
@@ -299,6 +305,9 @@ storage__tests__http_file_source__a_dropped_request_is_not_answered :: proc(t: ^
 @(test)
 storage__tests__http_file_source__a_range_request_returns_its_bytes :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server(t)
 	if server == nil {
@@ -408,6 +417,9 @@ raw_server_join :: proc(t: ^testing.T, self: ^Raw_Server, loc := #caller_locatio
 @(test)
 storage__tests__http_file_source__a_200_to_a_range_request_fails_before_reading_the_body :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server: Raw_Server
 	started := raw_server_start(
@@ -470,6 +482,9 @@ storage__tests__http_file_source__a_200_to_a_range_request_fails_before_reading_
 @(test)
 storage__tests__http_file_source__a_response_takes_its_validators_and_expiry_from_its_headers :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server(t)
 	if server == nil {
@@ -512,6 +527,9 @@ token := [?]Http_Headers_Header{{TOKEN_HEADER, TOKEN_VALUE}}
 @(test)
 storage__tests__http_file_source__a_request_sends_the_hosts_headers :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server(t)
 	if server == nil {
@@ -549,6 +567,9 @@ storage__tests__http_file_source__a_request_sends_the_hosts_headers :: proc(t: ^
 @(test)
 storage__tests__http_file_source__a_redirect_keeps_headers_only_within_the_origin :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	other := start_server(t)
 	if other == nil {
@@ -609,6 +630,9 @@ storage__tests__http_file_source__a_tile_accepts_its_format_past_a_redirect_that
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	other := start_server(t)
 	if other == nil {
@@ -649,6 +673,9 @@ storage__tests__http_file_source__a_tile_accepts_its_format_past_a_redirect_that
 @(test)
 storage__tests__http_file_source__a_hosts_accept_replaces_a_tiles :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server(t)
 	if server == nil {
@@ -675,6 +702,9 @@ storage__tests__http_file_source__a_hosts_accept_replaces_a_tiles :: proc(t: ^te
 @(test)
 storage__tests__http_file_source__a_hosts_accept_is_not_leaked_across_a_cross_origin_redirect :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	other := start_server(t)
 	if other == nil {
@@ -741,6 +771,9 @@ storage__tests__http_file_source__a_tile_served_as_the_other_vector_format_warns
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	// What the watch captures.
 	Captures :: struct {
@@ -797,6 +830,9 @@ storage__tests__http_file_source__user_agent_defaults_follow_redirects_and_the_h
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	other := start_server(t)
 	if other == nil {
@@ -879,6 +915,9 @@ storage__tests__http_file_source__origins_compare_scheme_host_and_effective_port
 @(test)
 storage__tests__http_file_source__unavailable_and_request_timeout_are_retried :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server(t)
 	if server == nil {
@@ -922,6 +961,9 @@ storage__tests__http_file_source__unavailable_and_request_timeout_are_retried ::
 @(test)
 storage__tests__http_file_source__a_request_with_a_prior_copy_is_conditional :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	modified := Timestamp(1_420_070_400)
 	server := start_server(t)
@@ -984,6 +1026,9 @@ storage__tests__http_file_source__a_request_with_a_prior_copy_is_conditional :: 
 @(test)
 storage__tests__http_file_source__a_refused_connection_is_a_connection_error :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	// Port 1 is reserved, and nothing listens on it: a freed ephemeral
 	// port could be taken by another test's server before the dial.
@@ -1027,6 +1072,9 @@ start_raw :: proc(
 @(test)
 port__storage__tests__http_file_source__a_dropped_request_closes_its_connection :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server: Raw_Server
 	started := raw_server_start(
@@ -1073,6 +1121,9 @@ port__storage__tests__http_file_source__a_dropped_request_closes_its_connection 
 @(test)
 port__storage__tests__http_file_source__a_dropped_transport_finishes_its_transfers :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server: Raw_Server
 	started := raw_server_start(t, &server, proc(self: ^Raw_Server) {
@@ -1111,6 +1162,9 @@ port__storage__tests__http_file_source__a_dropped_transport_finishes_its_transfe
 @(test)
 port__storage__tests__http_file_source__a_large_body_arrives_whole :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := start_server(t)
 	if server == nil {
@@ -1146,6 +1200,9 @@ port__storage__tests__http_file_source__a_large_body_arrives_whole :: proc(t: ^t
 @(test)
 port__storage__tests__http_file_source__a_url_that_doesnt_parse_fails :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	transport_ := transport()
 	defer http_transport_release(transport_)
@@ -1163,6 +1220,9 @@ port__storage__tests__http_file_source__a_url_that_doesnt_parse_fails :: proc(t:
 @(test)
 port__storage__tests__http_file_source__an_answer_has_temp_memory_of_its_own :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	Own_Temp :: struct {
 		own: bool,

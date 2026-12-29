@@ -375,7 +375,7 @@ port__geo__random_points_match_rust :: proc(t: ^testing.T) {
 		fnv_lat_lng(&hash_, tile.ne)
 		fnv_lat_lng(&hash_, lat_lng_bounds_center(&tile))
 	}
-	testing.expect_value(t, hash_, 0x9d22d7b13a5d99ce)
+	testing.expectf(t, testkit.golden_hash(hash_, 0x9d22d7b13a5d99ce), "0x%x", hash_)
 
 	hash_ = FNV_OFFSET
 	max_lons := [4]f64{180.0, 720.0, 1e6, 1e300}
@@ -414,7 +414,7 @@ port__geo__random_points_match_rust :: proc(t: ^testing.T) {
 		fnv_u64(&hash_, u64(lat_lng_bounds_contains(&bounds, c)))
 		fnv_u64(&hash_, u64(lat_lng_bounds_contains_with_mode(&bounds, c, .Wrapped)))
 	}
-	testing.expect_value(t, hash_, 0xdc54e7a084916a6f)
+	testing.expectf(t, testkit.golden_hash(hash_, 0xdc54e7a084916a6f), "0x%x", hash_)
 
 	hash_ = FNV_OFFSET
 	inf := math.inf_f64(1)

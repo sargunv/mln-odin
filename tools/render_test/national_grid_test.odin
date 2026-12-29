@@ -222,7 +222,7 @@ port__national_grid__golden :: proc(t: ^testing.T) {
 			testing.expectf(t, false, "unknown row: %s", line)
 		}
 		for value, i in actual {
-			testing.expectf(t, transmute(u64)value == transmute(u64)expected[i], "%s: got %v", line, actual)
+			testing.expectf(t, testkit.golden_float(value, expected[i]), "%s: got %v", line, actual)
 		}
 	}
 	testing.expect_value(t, len(rows), 10)

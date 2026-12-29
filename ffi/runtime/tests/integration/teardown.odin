@@ -168,6 +168,9 @@ load_style :: proc(map_: ^mln_runtime.Map, server: ^httpmock.Mock_Server, loc :=
 @(test)
 teardown__dropping_a_runtime_waits_for_its_threads :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := style_server()
 	defer httpmock.mock_server_destroy(server)
@@ -192,6 +195,9 @@ teardown__dropping_a_runtime_waits_for_its_threads :: proc(t: ^testing.T) {
 @(test)
 teardown__dropping_a_runtime_waits_for_its_network_thread_that_a_request_holds :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
+		return
+	}
 	context.allocator = support.process_allocator()
 	server := style_server()
 	defer httpmock.mock_server_destroy(server)

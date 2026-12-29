@@ -117,7 +117,7 @@ tokens_match :: proc(expected, got: []string) -> bool {
 		return false
 	}
 	for e, i in expected {
-		if e == got[i] {
+		if testkit.golden_text(got[i], e) {
 			continue
 		}
 		if !(len(e) == len(got[i]) && is_nan_token(e) && is_nan_token(got[i])) {

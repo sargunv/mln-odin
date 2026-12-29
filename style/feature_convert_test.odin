@@ -403,8 +403,8 @@ port__feature__convert__random_geometries_match_rust :: proc(t: ^testing.T) {
 	}
 	testing.expectf(t, areas == 0xac27b67320879c3a, "areas: 0x%x", areas)
 	testing.expectf(t, classified == 0x612174bc60cc0db4, "classified: 0x%x", classified)
-	testing.expectf(t, worlds == 0xa60a2e68a0795ba6, "worlds: 0x%x", worlds)
-	testing.expectf(t, lat_lngs == 0xbf825e41b0efe718, "lat_lngs: 0x%x", lat_lngs)
-	testing.expectf(t, tiles == 0xf6ad2fbe5805e162, "tiles: 0x%x", tiles)
+	testing.expectf(t, testkit.golden_hash(worlds, 0xa60a2e68a0795ba6), "worlds: 0x%x", worlds)
+	testing.expectf(t, testkit.golden_hash(lat_lngs, 0xbf825e41b0efe718), "lat_lngs: 0x%x", lat_lngs)
+	testing.expectf(t, testkit.golden_hash(tiles, 0xf6ad2fbe5805e162), "tiles: 0x%x", tiles)
 	testing.expectf(t, collections == 0x10209261e3a8aee5, "collections: 0x%x", collections)
 }
