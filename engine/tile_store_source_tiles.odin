@@ -1,6 +1,7 @@
 package mln_engine
 
 import "base:runtime"
+import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:time"
@@ -15,6 +16,15 @@ import "mln:support"
 // How many times the tiles in view the cache keeps, at least.
 @(private = "file")
 VIEWS_CACHED :: 3
+
+// The most views that the cache of a pitched one holds as it turns, which a
+// narrow viewport would raise without end.
+@(private = "file")
+MAX_ORBIT_WEDGES :: 20.0
+
+// The most tiles that the cache keeps for the size of the cover.
+@(private = "file")
+MAX_VIEW_CACHE_SIZE :: 256
 
 // The coarsest zoom a source can start at and still have its whole first
 // level kept loaded on the globe: four tiles, no more than a view's prefetch
@@ -202,6 +212,11 @@ Source_Tiles :: struct {
 	// Stamps the tiles that enter the cache.
 	cache_clock:                  u64,
 	cache_size:                   int,
+	// The largest cache that the cover asked for since the view was last level, so
+	// that a cover that gets smaller as the view turns or tilts back doesn't
+	// evict the tiles of the views around it. 0 while the view is level, and
+	// after the tiles or the cached ones were let go to save memory.
+	pitched_cache_high_water:     int,
 	// Number of tiles currently in `Place_Cached`.
 	cached_count:                 int,
 	// Whether the active world wraps horizontally across the antimeridian.
@@ -1116,6 +1131,25 @@ source_tiles_apply_cover :: proc(
 	}
 }
 
+// How many tiles the cache keeps for a cover of `tiles` tiles in `view`. A pitched
+// view sees far along a wedge as wide as its field of view, and turned all the way
+// around it passes over a ring of them.
+@(private = "file", require_results)
+source_tiles_view_cache_size :: proc(view: ^View, tiles: int) -> int {
+	views := f64(VIEWS_CACHED)
+	size := view_size(view)
+	pitch_factor := 1.0 - math.cos(abs(view_pitch(view)))
+	if pitch_factor > 0.0 && size.width > 0 && size.height > 0 {
+		aspect := f64(size.width) / f64(size.height)
+		horizontal_fov := 2.0 * support.atan(support.tan(view_fov(view) * 0.5) * aspect)
+		if horizontal_fov > 0.0 {
+			wedges := clamp(math.TAU / horizontal_fov, VIEWS_CACHED, MAX_ORBIT_WEDGES)
+			views += pitch_factor * (wedges - VIEWS_CACHED) * 0.75
+		}
+	}
+	return min(support.saturating_cast(int, support.ceil(f64(tiles) * views)), MAX_VIEW_CACHE_SIZE)
+}
+
 @(private = "file")
 source_tiles_reconcile_cache_and_stale_tiles :: proc(
 	self: ^Source_Tiles,
@@ -1129,18 +1163,26 @@ source_tiles_reconcile_cache_and_stale_tiles :: proc(
 	tile_size := update.cover.tile_size
 	if self.cache_enabled {
 		size := view_size(parameters.view)
+		// One more tile on each axis, as a view seldom starts at a tile's edge.
+		width_tiles := f64(size.width) / f64(tile_size) + 1.0
+		height_tiles := f64(size.height) / f64(tile_size) + 1.0
 		conservative_cache_size := support.saturating_cast(
 			int,
-			support.max_num(f64(size.width) / f64(tile_size), 1.0) *
-			support.max_num(f64(size.height) / f64(tile_size), 1.0) *
-			(parameters.max_zoom - parameters.min_zoom + 1.0) *
-			0.5,
+			width_tiles * height_tiles * (parameters.max_zoom - parameters.min_zoom + 1.0) * 0.5,
 		)
-		// A tilted view holds more tiles than its size suggests, and as it
-		// turns it passes over more again.
-		view_cache_size := (len(desired.ideal) + len(update.terrain_reads) + len(update.aux_reads)) * VIEWS_CACHED
+		view_cache_size := source_tiles_view_cache_size(
+			parameters.view,
+			len(desired.ideal) + len(update.terrain_reads) + len(update.aux_reads),
+		)
+		if view_pitch(parameters.view) != 0.0 {
+			self.pitched_cache_high_water = max(self.pitched_cache_high_water, view_cache_size)
+			view_cache_size = self.pitched_cache_high_water
+		} else {
+			self.pitched_cache_high_water = 0
+		}
 		source_tiles_cache_set_size(self, max(conservative_cache_size, view_cache_size), ctx)
 	} else {
+		self.pitched_cache_high_water = 0
 		source_tiles_cache_set_size(self, 0, ctx)
 	}
 
@@ -1737,6 +1779,7 @@ source_tiles_clear_all :: proc(self: ^Source_Tiles, ctx: ^Store_Context) {
 	self.info.data_version += 1
 	source_info_clear_height_ranges(&self.info)
 	self.max_content_elevation = 0.0
+	self.pitched_cache_high_water = 0
 	self.cached_count = 0
 	mln_style.sorted_map_clear(&self.rendered)
 	clear(&self.occluders)

@@ -1221,6 +1221,7 @@ tile_store_reduce_memory_use :: proc(self: ^Tile_Store) {
 	// no stable one.
 	for key in self.order {
 		source := (&self.sources[key]) or_continue
+		source.pitched_cache_high_water = 0
 		source_tiles_cache_clear(source, &self.ctx)
 	}
 }

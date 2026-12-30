@@ -2378,8 +2378,8 @@ port__tile_store__source_tiles__the_cache_lets_go_of_the_oldest :: proc(t: ^test
 	given := GIVEN_UPDATE
 	given.max_zoom = 15.0
 	update_cover(&frames, given)
-	testing.expect(t, source.cache_size == 8, "half of 16 zooms' worth of one tile")
-	given.max_zoom = 1.0
+	testing.expect(t, source.cache_size == 32, "half of 16 zooms' worth of two tiles by two")
+	given.max_zoom = 0.0
 	update_cover(&frames, given)
 	testing.expect(t, source.cache_size == 3, "three views of one tile")
 

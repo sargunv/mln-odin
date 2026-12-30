@@ -5,9 +5,12 @@ package mln_engine
 // How long a source keeps the tiles the view leaves, what they show when they
 // come back, and how raster tiles fade between zoom levels.
 
+import "core:math"
 import "core:slice"
+import "core:sync"
 import "core:testing"
 import "core:time"
+import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
 
@@ -329,6 +332,88 @@ source__tests__retention__zooming_back_out_fades_to_the_parents_again :: proc(t:
 		id, fade := fading.id, fading.fade
 		testing.expectf(t, fade.fade_in == (id.canonical.z == 2), "%v: %v", id, fade)
 	}
+}
+
+// A portrait phone's view that zooms in from zoom 10.5 to 15.5 keeps the tiles it
+// started from, so that it zooms back out without loading them again.
+@(test)
+source__tests__retention__a_portrait_zoom_cycle_retains_tiles_without_eviction :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	defer support.run_thread_destructors()
+	frames := frames_make("mercator", {384, 763}, 0)
+	defer frames_destroy(&frames)
+	frames.latitude = 37.788
+	frames.prefetch_zoom_delta = 4
+	frames_load(&frames, -122.4075, 10.5)
+	tiles := make([dynamic]Data_Tile_ID, context.temp_allocator)
+	it := source_tiles_cover(frames_pyramid(&frames))
+	for tile in source_tiles_cover_next(&it) {
+		if tile.id.canonical.z == 10 {
+			append(&tiles, tile.id)
+		}
+	}
+	testing.expect(t, len(tiles) != 0)
+
+	for step in 1 ..= 10 {
+		frames_load(&frames, -122.4075, 10.5 + 0.5 * f64(step))
+	}
+	requests := sync.atomic_load_explicit(&frames.requests.requests, .Seq_Cst)
+	frames_update(&frames, -122.4075, 10.5)
+	for id in tiles {
+		tile := source_tiles_tile(frames_pyramid(&frames), id)
+		testing.expectf(t, tile != nil && tile_is_renderable(tile), "%v stays through the zoom", id)
+	}
+	testing.expect_value(t, sync.atomic_load_explicit(&frames.requests.requests, .Seq_Cst), requests)
+}
+
+// A narrow view that turns all the way around at a steep pitch keeps the tiles of
+// each bearing, even as its pitch goes back to 60 degrees.
+@(test)
+source__tests__retention__a_portrait_pitched_orbit_retains_tiles_across_360_degrees :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	defer support.run_thread_destructors()
+	frames := frames_make("mercator", {384, 763}, 0)
+	defer frames_destroy(&frames)
+	frames.zoom_tolerance = 0.0
+	limits := frames.test.transform.state.limits
+	limits.max_pitch = 85.0
+	limits_err := transform_set_limits(&frames.test.transform, limits)
+	testing.expect(t, limits_err == nil)
+	center, err := mln_style.lat_lng_make(37.788, -122.4075)
+	testing.expect(t, err == nil)
+
+	load_pose :: proc(t: ^testing.T, frames: ^Frames, center: mln_style.Lat_Lng, bearing, pitch: f64) {
+		transform_jump_to(
+			&frames.test.transform,
+			&Camera_Options{center = center, zoom = 16.0, bearing = bearing, pitch = pitch},
+		)
+		unit: struct{}
+		for _ in 0 ..< 100 {
+			frames_update_rendering(frames, true)
+			stub_file_source_respond_to_all(frames.file_source)
+			for queue_run_once(&frames.test.run_loop, &unit) {}
+			testing.expect(t, task_group_wait(&frames.test.thread_pool))
+			for queue_run_once(&frames.test.run_loop, &unit) {}
+			update(&frames.store)
+			if source_tiles_is_loaded(frames_pyramid(frames)) {
+				return
+			}
+		}
+		testing.fail_now(t, "the pose didn't settle")
+	}
+
+	// From 60 degrees up to 77 and back down.
+	orbit :: proc(t: ^testing.T, frames: ^Frames, center: mln_style.Lat_Lng) {
+		for step in 0 ..< 16 {
+			at := f64(step) / 16.0
+			load_pose(t, frames, center, at * 360.0, 60.0 + 17.0 * math.sin(math.PI * at))
+		}
+	}
+	orbit(t, &frames, center)
+	// The same poses again load nothing.
+	requests := sync.atomic_load_explicit(&frames.requests.requests, .Seq_Cst)
+	orbit(t, &frames, center)
+	testing.expect_value(t, sync.atomic_load_explicit(&frames.requests.requests, .Seq_Cst), requests)
 }
 
 // A raster tile that a parent covers fades out to it for as long as the parent

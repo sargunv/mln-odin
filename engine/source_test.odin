@@ -338,6 +338,8 @@ Frames :: struct {
 	placement_commits:   u64,
 	// The time of the next update.
 	time:                Maybe(time.Tick),
+	// The zoom tolerance of the next updates' covers; nil for the default.
+	zoom_tolerance:      Maybe(f64),
 }
 
 @(private)
@@ -466,6 +468,9 @@ frames_update_rendering :: proc(self: ^Frames, needs_rendering: bool) {
 	parameters.prefetch_zoom_delta = self.prefetch_zoom_delta
 	parameters.placement_commits = self.placement_commits
 	parameters.time = self.time
+	if tolerance, ok := self.zoom_tolerance.?; ok {
+		parameters.tile_lod_zoom_tolerance = tolerance
+	}
 	render_source_update(
 		&self.render_source,
 		&self.store,
