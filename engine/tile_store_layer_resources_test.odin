@@ -2457,8 +2457,8 @@ set_missing :: proc(frames: ^Frames, id: Data_Tile_ID, lowest_zoom: u8) {
 }
 
 // A missing tile without a stand-in keeps the coarser tile that stands in for its
-// neighbours off its area: by clipping, and by the coarser tile's mask in a
-// source that can lack tiles.
+// neighbours off its area, by clipping and by the coarser tile's mask, whether or
+// not its source says that it can lack tiles.
 @(test)
 port__tile_store__source_tiles__a_missing_tile_stays_uncovered :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -2483,21 +2483,15 @@ port__tile_store__source_tiles__a_missing_tile_stays_uncovered :: proc(t: ^testi
 	}
 	expected := []Unwrapped_Tile_ID{Unwrapped_Tile_ID{0, missing.canonical}}
 
-	source.info.sparse = false
-	frames_update(&frames, 0.0, 1.0)
-	testing.expectf(t, slice.equal(source.clip_occluders[:], expected), "%v", source.clip_occluders)
-	mask := parent_mask(source)
-	if !testing.expect(t, mask != nil, "the parent stands in") do return
-	_, whole := mask.(Tile_Mask_Whole)
-	testing.expect(t, whole, "a source with every tile needs no masks")
-
-	source.info.sparse = true
-	frames_update(&frames, 0.0, 1.0)
-	testing.expect(t, slice.equal(source.clip_occluders[:], expected))
-	mask = parent_mask(source)
-	if !testing.expect(t, mask != nil) do return
-	parts, split := mask.([dynamic]mln_style.Canonical_Tile_ID)
-	testing.expectf(t, split && len(parts) == 3 && !slice.contains(parts[:], missing.canonical), "%v", mask)
+	for sparse in ([2]bool{false, true}) {
+		source.info.sparse = sparse
+		frames_update(&frames, 0.0, 1.0)
+		testing.expectf(t, slice.equal(source.clip_occluders[:], expected), "%v", source.clip_occluders)
+		mask := parent_mask(source)
+		if !testing.expect(t, mask != nil, "the parent stands in") do return
+		parts, split := mask.([dynamic]mln_style.Canonical_Tile_ID)
+		testing.expectf(t, split && len(parts) == 3 && !slice.contains(parts[:], missing.canonical), "%v", mask)
+	}
 }
 
 // An empty raster tile keeps the coarser one that stands in for its neighbours

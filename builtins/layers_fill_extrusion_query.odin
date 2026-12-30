@@ -3,6 +3,7 @@ package mln_builtins
 @(require) import "base:runtime" // feature: layer-fill-extrusion
 import "core:math"
 import "core:math/linalg"
+@(require) import "core:slice" // feature: layer-fill-extrusion
 import mln_engine "mln:engine"
 @(require) import mln_style "mln:style" // feature: layer-fill-extrusion
 import "mln:support"
@@ -15,8 +16,21 @@ import glam "mln:third_party/glam"
 // bottom left, and how far from the camera.
 @(private = "file")
 Shown :: struct {
+	// Its tile position before translation.
+	tile:     [2]f64,
 	at:       [2]f32,
 	distance: f64,
+}
+
+// The query, and the parts of the tile that draw. Stack-built; never stored.
+@(private = "file")
+Sight :: struct {
+	query:     [][2]f32, // Borrowed: valid until the query returns.
+	mask:      ^mln_engine.Tile_Mask, // Borrowed: valid until the query returns.
+	// The buffers that testing a face reuses, in temp memory.
+	clipped:   [dynamic]Shown,
+	scratch:   [dynamic]Shown,
+	positions: [dynamic][2]f32,
 }
 
 // How a feature's extrusions stand. Stack-built; never stored.
@@ -98,6 +112,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		point := ([2]f64)(p) + ([2]f64)(extrusion.offset)
 		projected := mln_engine.tile_projector_project(region.projector, &point, elevation)
 		return {
+			tile = ([2]f64)(p),
 			at = {
 				(f32(projected.point.x) + 1.0) * f32(size.width) * 0.5,
 				(f32(projected.point.y) + 1.0) * f32(size.height) * 0.5,
@@ -106,20 +121,43 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		}
 	}
 
-	// How far from the camera `query` meets `face`, if it does.
 	@(private = "file", require_results)
-	meets_face :: proc(query: [][2]f32, face: []Shown) -> (distance_: f64, ok: bool) {
-		positions: [4][2]f32 // A triangle's or a wall's.
-		for p, i in face {
-			positions[i] = p.at
-		}
-		if !mln_engine.polygons_intersect(query, positions[:len(face)]) {
-			return
-		}
-		return distance(query, face), true
+	shown_lerp :: proc(a, b: Shown, t: f64) -> Shown {
+		distance := a.distance + (b.distance - a.distance) * t
+		at := linalg.lerp(([2]f64)(a.at) * a.distance, ([2]f64)(b.at) * b.distance, t) / distance
+		return {tile = linalg.lerp(a.tile, b.tile, t), at = ([2]f32)(at), distance = distance}
 	}
 
-	// The distance from the camera of the nearest face that `query` meets of
+	// How far from the camera the query meets `face`, a roof triangle or a wall,
+	// where the tile still draws it: infinite if it doesn't.
+	@(private = "file", require_results)
+	face_distance :: proc(sight: ^Sight, face: []Shown) -> f64 {
+		intersect :: proc(sight: ^Sight, face: []Shown) -> f64 {
+			clear(&sight.positions)
+			for p in face {
+				append(&sight.positions, p.at)
+			}
+			if len(face) >= 3 && mln_engine.polygons_intersect(sight.query, sight.positions[:]) {
+				return distance(sight.query, face)
+			}
+			return math.INF_F64
+		}
+		if mln_engine.tile_mask_is_whole(sight.mask) {
+			return intersect(sight, face)
+		}
+		nearest := f64(math.INF_F64)
+		for part in mln_engine.tile_mask_parts(sight.mask) {
+			clear(&sight.clipped)
+			append(&sight.clipped, ..face)
+			tile_bounds_clip(tile_bounds_of(part), &sight.clipped, &sight.scratch, proc(p: Shown, axis: int) -> f64 {
+					return p.tile[axis]
+				}, shown_lerp)
+			nearest = support.min_num(nearest, intersect(sight, sight.clipped[:]))
+		}
+		return nearest
+	}
+
+	// The distance from the camera of the nearest face that the query meets of
 	// the polygon's roof, which isn't flat, and of the walls that rise to it
 	// from `base` meters above its `ground`: infinite if it meets none. `ok` is false if
 	// the roof is flat.
@@ -127,7 +165,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	hit_pitched :: proc(
 		region: ^mln_engine.Query_Region,
 		extrusion: ^Extrusion,
-		query: [][2]f32,
+		sight: ^Sight,
 		polygon: ^mln_style.Tile_Feature_Geometry_Collection,
 		centroid: [2]i16,
 		ground, base: f64,
@@ -162,9 +200,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				vertex := roof.vertices[index]
 				face[i] = show(region, extrusion, vertex.at, elevation_at(ridge, roof_height, vertex.fraction))
 			}
-			if distance_, met := meets_face(query, face[:]); met {
-				nearest = support.min_num(nearest, distance_)
-			}
+			nearest = support.min_num(nearest, face_distance(sight, face[:]))
 		}
 		rings := roof_rings(roof)
 		for ring, rises in roof_rings_next(&rings) {
@@ -179,9 +215,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 					show(region, extrusion, b, ground + base),
 					show(region, extrusion, a, ground + base),
 				}
-				if distance_, met := meets_face(query, face[:]); met {
-					nearest = support.min_num(nearest, distance_)
-				}
+				nearest = support.min_num(nearest, face_distance(sight, face[:]))
 			}
 		}
 		return nearest, true
@@ -203,6 +237,9 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		geometry: ^mln_style.Tile_Feature_Geometry_Collection,
 		extrusion: ^Extrusion,
 	) -> mln_engine.Hit {
+		if mln_engine.tile_mask_is_empty(region.mask) {
+			return mln_engine.Hit_Miss{}
+		}
 		// Frees the polygons and the faces, of which a query meets many features.
 		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
 		// A single feature may group buildings across the entire tile. Only
@@ -231,6 +268,14 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			query[i] = {f32(p.x), f32(size.height) - f32(p.y)}
 		}
 
+		sight := Sight {
+			query     = query,
+			mask      = region.mask,
+			clipped   = make([dynamic]Shown, context.temp_allocator),
+			scratch   = make([dynamic]Shown, context.temp_allocator),
+			positions = make([dynamic][2]f32, context.temp_allocator),
+		}
+
 		tessellator := shared_tessellator_take()
 		defer shared_tessellator_put(&tessellator)
 		nearest := f64(math.INF_F64)
@@ -241,27 +286,41 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			height := extrusion.height
 			// A roof that isn't flat: the triangles of its surface, and the
 			// walls that rise to it.
-			if distance_, ok := hit_pitched(region, extrusion, query, &polygon, centroid, ground, base, &tessellator);
+			if distance_, ok := hit_pitched(region, extrusion, &sight, &polygon, centroid, ground, base, &tessellator);
 			   ok {
 				nearest = support.min_num(nearest, distance_)
 				continue
 			}
 			bottoms := make([][]Shown, len(polygon.rings), context.temp_allocator)
 			tops := make([][]Shown, len(polygon.rings), context.temp_allocator)
-			roof := make([][][2]f32, len(polygon.rings), context.temp_allocator)
 			for ring, r in polygon.rings {
 				bottoms[r] = make([]Shown, len(ring), context.temp_allocator)
 				tops[r] = make([]Shown, len(ring), context.temp_allocator)
-				roof[r] = make([][2]f32, len(ring), context.temp_allocator)
 				for p, i in ring {
 					bottoms[r][i] = show(region, extrusion, p, ground + base)
 					tops[r][i] = show(region, extrusion, p, ground + height)
-					roof[r][i] = tops[r][i].at
 				}
 			}
 
-			if meets_roof(query, roof) && len(tops) != 0 {
-				nearest = support.min_num(nearest, distance(query, tops[0]))
+			if mln_engine.tile_mask_is_whole(region.mask) {
+				roof := make([][][2]f32, len(tops), context.temp_allocator)
+				for top, r in tops {
+					roof[r] = make([][2]f32, len(top), context.temp_allocator)
+					for p, i in top {
+						roof[r][i] = p.at
+					}
+				}
+				if meets_roof(query, roof) && len(tops) != 0 {
+					nearest = support.min_num(nearest, distance(query, tops[0]))
+				}
+			} else {
+				// Clip the roof's triangles, not the footprint. A cut across
+				// a courtyard can split the roof and never creates a wall.
+				top := slice.concatenate(tops, context.temp_allocator)
+				for triangle in tessellator_triangulate(&tessellator, polygon.rings[:]) {
+					face := [3]Shown{top[triangle[0]], top[triangle[1]], top[triangle[2]]}
+					nearest = support.min_num(nearest, face_distance(&sight, face[:]))
+				}
 			}
 			for ring, r in polygon.rings {
 				bottom, top := bottoms[r], tops[r]
@@ -271,9 +330,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 						continue
 					}
 					face := [4]Shown{top[i], top[j], bottom[j], bottom[i]}
-					if distance_, met := meets_face(query, face[:]); met {
-						nearest = support.min_num(nearest, distance_)
-					}
+					nearest = support.min_num(nearest, face_distance(&sight, face[:]))
 				}
 			}
 		}

@@ -129,11 +129,11 @@ stroke_project :: proc(self: ^Stroke, at: Line_Position, vertex: Line_Layout_Ver
 // How far from the camera `v` is, if the stroke draws there and it shows.
 @(private = "file", require_results)
 stroke_point :: proc(self: ^Stroke, v: Stroke_Vertex) -> (distance: f64, ok: bool) {
-	if linalg.length2(v.normal) > 1.0 + 1e-8 || !stroke_bounds_contains(TILE_BOUNDS, v.center) {
+	if linalg.length2(v.normal) > 1.0 + 1e-8 || !tile_bounds_contains(TILE_BOUNDS, v.center) {
 		return
 	}
 	for part in mln_engine.tile_mask_parts(self.region.mask) {
-		if stroke_bounds_contains(stroke_part(self, part), v.position.xy) {
+		if tile_bounds_contains(stroke_part(self, part), v.position.xy) {
 			return v.distance, stroke_visible(self, v.position, v.distance)
 		}
 	}
@@ -146,22 +146,20 @@ stroke_point :: proc(self: ^Stroke, v: Stroke_Vertex) -> (distance: f64, ok: boo
 // stroke at a shared edge. Only a world boundary or a finer tile can
 // cut off the extruded part of that stroke.
 @(private = "file", require_results)
-stroke_part :: proc(self: ^Stroke, part: mln_style.Canonical_Tile_ID) -> Stroke_Bounds {
+stroke_part :: proc(self: ^Stroke, part: mln_style.Canonical_Tile_ID) -> Tile_Bounds {
 	tile := self.region.tile_id.canonical
 	wraps := mln_style.world_mapping_wraps(mln_engine.view_world(self.region.view))
-	side := f64(mln_style.EXTENT) / f64(u64(1) << part.z)
-	low := [2]f64{f64(part.x), f64(part.y)} * side
-	high := low + side
+	bounds := tile_bounds_of(part)
 	for index, axis in ([2]u32{tile.x, tile.y}) {
 		wrap := axis == 0 && wraps
-		if low[axis] == 0.0 && (wrap || index > 0) {
-			low[axis] = math.NEG_INF_F64
+		if bounds.low[axis] == 0.0 && (wrap || index > 0) {
+			bounds.low[axis] = math.NEG_INF_F64
 		}
-		if high[axis] == f64(mln_style.EXTENT) && (wrap || u64(index) + 1 < u64(1) << tile.z) {
-			high[axis] = math.INF_F64
+		if bounds.high[axis] == f64(mln_style.EXTENT) && (wrap || u64(index) + 1 < u64(1) << tile.z) {
+			bounds.high[axis] = math.INF_F64
 		}
 	}
-	return {low, high}
+	return bounds
 }
 
 @(private = "file", require_results)
@@ -185,8 +183,18 @@ stroke_distance :: proc(self: ^Stroke, triangle: [3]Stroke_Vertex, query: [][2]f
 	for v in triangle {
 		append(&self.polygon, v)
 	}
-	stroke_clip_to_bounds(self, &self.polygon, TILE_BOUNDS, .Center)
-	stroke_clip(self, &self.polygon, {of = .Distance, sign = 1.0, limit = self.region.near_distance})
+	tile_bounds_clip(TILE_BOUNDS, &self.polygon, &self.clipped, proc(v: Stroke_Vertex, axis: int) -> f64 {
+			return v.center[axis]
+		}, stroke_vertex_lerp)
+	clip_face(
+		&self.polygon,
+		&self.clipped,
+		{sign = 1.0, limit = self.region.near_distance},
+		proc(v: Stroke_Vertex, _: int) -> f64 {
+			return v.distance
+		},
+		stroke_vertex_lerp,
+	)
 	if len(self.polygon) < 3 {
 		return
 	}
@@ -195,7 +203,15 @@ stroke_distance :: proc(self: ^Stroke, triangle: [3]Stroke_Vertex, query: [][2]f
 	for part in mln_engine.tile_mask_parts(self.region.mask) {
 		clear(&self.drawn)
 		append(&self.drawn, ..self.polygon[:])
-		stroke_clip_to_bounds(self, &self.drawn, stroke_part(self, part), .Position)
+		tile_bounds_clip(
+			stroke_part(self, part),
+			&self.drawn,
+			&self.clipped,
+			proc(v: Stroke_Vertex, axis: int) -> f64 {
+				return v.position[axis]
+			},
+			stroke_vertex_lerp,
+		)
 		if len(self.drawn) >= 3 && stroke_overlaps(self, triangle, self.drawn[:], query) {
 			hit = true
 			break
@@ -296,111 +312,6 @@ stroke_clip_segment :: proc(
 	from := stroke_vertex_at(triangle, linalg.lerp(a, b, start)) or_return
 	to := stroke_vertex_at(triangle, linalg.lerp(a, b, end)) or_return
 	return stroke_vertices_inside_cap(from, to)
-}
-
-@(private = "file")
-Stroke_Bounds :: struct {
-	low:  [2]f64,
-	high: [2]f64,
-}
-
-@(private = "file")
-TILE_BOUNDS :: Stroke_Bounds {
-	high = {f64(mln_style.EXTENT), f64(mln_style.EXTENT)},
-}
-
-@(private = "file", require_results)
-stroke_bounds_contains :: proc(self: Stroke_Bounds, p: [2]f64) -> bool {
-	at := p + 1e-8
-	return at.x >= self.low.x && at.y >= self.low.y && at.x < self.high.x && at.y < self.high.y
-}
-
-// What a clip compares of a vertex.
-@(private = "file")
-Clip_Of :: enum {
-	Center,
-	Position,
-	Distance,
-}
-
-// The side of a plane that a clip keeps: where `sign` times the vertex's value
-// past `limit`, on the `axis` where it has two, isn't negative.
-@(private = "file")
-Clip_Side :: struct {
-	of:    Clip_Of,
-	axis:  int,
-	sign:  f64,
-	limit: f64,
-}
-
-@(private = "file", require_results)
-clip_side :: proc(self: Clip_Side, v: Stroke_Vertex) -> f64 {
-	value: f64
-	switch self.of {
-	case .Center:
-		value = v.center[self.axis]
-	case .Position:
-		value = v.position[self.axis]
-	case .Distance:
-		value = v.distance
-	}
-	return self.sign * (value - self.limit)
-}
-
-// Clips `polygon`, by the `of` of its vertices, to `bounds`.
-@(private = "file")
-stroke_clip_to_bounds :: proc(self: ^Stroke, polygon: ^[dynamic]Stroke_Vertex, bounds: Stroke_Bounds, of: Clip_Of) {
-	for axis in 0 ..< 2 {
-		if !math.is_inf(bounds.low[axis]) {
-			stroke_clip(self, polygon, {of = of, axis = axis, sign = 1.0, limit = bounds.low[axis]})
-		}
-		if !math.is_inf(bounds.high[axis]) {
-			side := Clip_Side {
-				of    = of,
-				axis  = axis,
-				sign  = -1.0,
-				limit = bounds.high[axis],
-			}
-			// What only touches the far edge belongs to the next tile.
-			past := true
-			for v in polygon {
-				past &&= clip_side(side, v) <= 0.0
-			}
-			if past {
-				clear(polygon)
-				return
-			}
-			stroke_clip(self, polygon, side)
-		}
-	}
-}
-
-// Clip an area query's triangle before the perspective divide.
-@(private = "file")
-stroke_clip :: proc(self: ^Stroke, polygon: ^[dynamic]Stroke_Vertex, side: Clip_Side) {
-	if len(polygon) == 0 {
-		return
-	}
-	inside := true
-	for v in polygon {
-		inside &&= clip_side(side, v) >= 0.0
-	}
-	if inside {
-		return
-	}
-	clear(&self.clipped)
-	a := polygon[len(polygon) - 1]
-	for b in polygon {
-		from, to := clip_side(side, a), clip_side(side, b)
-		if (from >= 0.0) != (to >= 0.0) {
-			append(&self.clipped, stroke_vertex_lerp(a, b, from / (from - to)))
-		}
-		if to >= 0.0 {
-			append(&self.clipped, b)
-		}
-		a = b
-	}
-	polygon^, self.clipped = self.clipped, polygon^
 }
 
 // Where `region`'s query meets the lines of `geometry`, which has heights, as a

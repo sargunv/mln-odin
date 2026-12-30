@@ -412,3 +412,68 @@ tile_loading__a_polygon_adds_heat_once_while_its_tiles_load :: proc(t: ^testing.
 	testing.expect_value(t, after, before)
 	testing.expect_value(t, after, during)
 }
+
+// A tile that has loaded replaces its part of the extrusions of the tile above
+// it, though it has none itself and its siblings still load.
+@(test)
+tile_loading__a_loaded_child_replaces_parent_extrusions_while_its_siblings_load :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	map_ := display_make(still_options_default())
+	defer display_destroy(&map_)
+	holding := holding_create(mln_wire.shared_bytes_create(read_bytes("test/fixtures/map/globe_tile_masks/ocean.mvt")))
+	defer support.arc_release(holding)
+	holding_install(&map_.context_, holding, proc(env: rawptr, request: mln_rs.Resource_Request) {
+		holding := (^^Holding)(env)^
+		request := request
+		id, ok := request.resource.tile_data.?
+		assert(ok)
+		if id.z == 0 {
+			_ = mln_engine.resource_request_respond(request, mln_engine.response_ok(support.arc_clone(holding.tile)))
+		} else if id.z == 1 && id.x == 0 && id.y == 0 {
+			_ = mln_engine.resource_request_respond(request, point_tile())
+		} else {
+			sync.guard(&holding.mutex)
+			append(&holding.held, request)
+		}
+	})
+	still_map_load_json(
+		&map_,
+		`{
+        "version": 8,
+        "sources": {"a": {"type": "vector", "tiles": ["a/{z}/{x}/{y}"]}},
+        "layers": [{"id":"volume","type":"fill-extrusion","source":"a","source-layer":"water",
+            "paint":{"fill-extrusion-height":100}}]
+    }`,
+	)
+	still_map_jump(&map_, zoom(0.5))
+	render_frame_statuses_destroy(display_settle(&map_))
+	since := display_event_count(&map_)
+	still_map_jump(&map_, zoom(1.1))
+	frames := display_frames_until(&map_, since, proc(events: []mln_engine.Map_Event) -> bool {
+		for event in events {
+			action := event.(mln_engine.Map_Event_Tile_Action) or_continue
+			if action.op == .End_Parse && action.id.canonical.z == 1 {
+				return true
+			}
+		}
+		return false
+	})
+	render_frame_statuses_destroy(frames)
+	display_frame_destroy(display_frame(&map_, .Force))
+	image := still_map_image(&map_)
+	defer mln_style.bitmap_image_destroy(&image)
+	testing.expect_value(t, pixel(&image, 64, 64).a, 0)
+	testing.expect_value(t, pixel(&image, 192, 64).a, 255)
+
+	requests: [dynamic]mln_rs.Resource_Request
+	if sync.guard(&holding.mutex) {
+		requests = holding.held
+		holding.held = make([dynamic]mln_rs.Resource_Request)
+	}
+	defer delete(requests)
+	for request in requests {
+		expect_ok(mln_engine.resource_request_respond(request, no_content()))
+	}
+	render_frame_statuses_destroy(display_settle(&map_))
+}

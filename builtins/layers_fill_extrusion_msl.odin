@@ -254,6 +254,9 @@ float4 shade(float4 color, const float2 light, const float opacity, const float 
 
 struct FragmentStage {
     float4 position [[position, invariant]];
+#ifdef PARTIAL_TILE
+    float2 tile_at;
+#endif
     half4 color;
 #if defined(ELEVATION_COLOR)
     float elevation;
@@ -313,6 +316,9 @@ FragmentStage plain_stage(const float4 position, const float4 color, const float
                           device const FillExtrusionPropsUBO& props) {
     FragmentStage out;
     out.position = position;
+#ifdef PARTIAL_TILE
+    out.tile_at = (pos - drawable.tile_part.xy) * drawable.tile_part.zw;
+#endif
 #if defined(ELEVATION_COLOR)
     out.color = half4(0.0);
     out.elevation = elevation;
@@ -409,6 +415,10 @@ float4 elevation_color(texture2d<float, access::read> colors, const float elevat
 #endif
 
 fragment FragmentOutput fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
+#ifdef PARTIAL_TILE` +
+	TILE_COVERAGE_CLIP_MSL +
+	`
+#endif
 #if defined(SHADOWS)
     float shadow_weight = 0.0;
     if (in.shadow_coord.w > 0.0) {
@@ -648,6 +658,9 @@ msl_fill_extrusion_pattern_instanced := mln_gfx.Msl_Source {
 
 struct FragmentStage {
     float4 position [[position, invariant]];
+#ifdef PARTIAL_TILE
+    float2 tile_at;
+#endif
     float4 lighting;
     float2 pos_a;
     float2 pos_b;
@@ -805,6 +818,9 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 
     return {
         .position       = position,
+#ifdef PARTIAL_TILE
+        .tile_at        = (at - drawable.tile_part.xy) * drawable.tile_part.zw,
+#endif
         .lighting       = lighting,
         .pos_a          = get_pattern_pos(drawable.pixel_coord_upper, drawable.pixel_coord_lower, fromScale * display_size_a, tileZoomRatio, pos),
         .pos_b          = get_pattern_pos(drawable.pixel_coord_upper, drawable.pixel_coord_lower, toScale * display_size_b, tileZoomRatio, pos),
@@ -830,6 +846,8 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 }
 
 fragment FragmentOutput fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
+#ifdef PARTIAL_TILE` + TILE_COVERAGE_CLIP_MSL + `
+#endif
     device const FillExtrusionTilePropsUBO& tileProps = tilePropsVector[uboIndex];
 
 #if defined(HAS_UNIFORM_u_pattern_from)
@@ -893,6 +911,9 @@ msl_fill_extrusion_pattern := mln_gfx.Msl_Source {
 
 struct FragmentStage {
     float4 position [[position, invariant]];
+#ifdef PARTIAL_TILE
+    float2 tile_at;
+#endif
     float4 lighting;
     float2 pos_a;
     float2 pos_b;
@@ -1021,6 +1042,9 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 
     return {
         .position       = position,
+#ifdef PARTIAL_TILE
+        .tile_at        = (pos - drawable.tile_part.xy) * drawable.tile_part.zw,
+#endif
         .lighting       = lighting,
 #if !defined(HAS_UNIFORM_u_pattern_from)
         .pattern_from   = pattern_from,
@@ -1043,6 +1067,8 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 }
 
 fragment FragmentOutput fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
+#ifdef PARTIAL_TILE` + TILE_COVERAGE_CLIP_MSL + `
+#endif
     device const FillExtrusionTilePropsUBO& tileProps = tilePropsVector[uboIndex];
 
 #if defined(HAS_UNIFORM_u_pattern_from)
@@ -1189,6 +1215,9 @@ msl_fill_extrusion_ground_occlusion := mln_gfx.Msl_Source {
 
 struct FragmentStage {
     float4 position [[position]];
+#ifdef PARTIAL_TILE
+    float2 tile_at;
+#endif
 #if !defined(OCCLUSION_RESOLVE)
     float2 from_wall;
     float2 wall [[flat]];
@@ -1197,12 +1226,7 @@ struct FragmentStage {
 
 FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_VERTEX_BINDINGS) {
     device const FillExtrusionDrawableUBO& drawable = drawableVector[uboIndex];
-    FragmentStage out;
-    out.position = float4(0.0);
-#if !defined(OCCLUSION_RESOLVE)
-    out.from_wall = float2(0.0);
-    out.wall = float2(0.0);
-#endif
+    FragmentStage out = {};
 
     // An instance that ends a ring has no wall.
     if ((uint(vertx.decimals_ed.x) & 1u) != 0u) {
@@ -1244,6 +1268,9 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
     const float side = 2.0 * float(vertx.pos.y) - 1.0;
     const float reach = drawable.ground_occlusion_radius.y;
     const float2 at = mix(p1, p2, end) + (along * (2.0 * end - 1.0) + float2(-along.y, along.x) * side) * reach;
+#ifdef PARTIAL_TILE
+    out.tile_at = (at - drawable.tile_part.xy) * drawable.tile_part.zw;
+#endif
     out.position = projectTileFor3D(at, 0.0, projectionVector[uboIndex]);
 
 #if !defined(OCCLUSION_RESOLVE)
@@ -1256,6 +1283,8 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 }
 
 half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
+#ifdef PARTIAL_TILE` + TILE_COVERAGE_CLIP_MSL + `
+#endif
 #if defined(OCCLUSION_RESOLVE)
     const float occluded = ground_occlusion.sample(ground_occlusion_sampler, in.position.xy / paintParams.world_size).r;
     return half4(0.0, 0.0, 0.0, occluded);

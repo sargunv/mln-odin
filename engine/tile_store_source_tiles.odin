@@ -1226,10 +1226,18 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 				}
 			}
 		}
-		// Elevated geometry cannot use a ground-plane stencil. Like
-		// sparse fallbacks, it needs the uncovered parts in tile space.
-		if !self.info.sparse && len(self.info.height_ranges) == 0 {
-			return
+		// A finer tile can replace part of a fallback on any source,
+		// even while ordinary tiles load. At one zoom with no empty
+		// descendants, every tile still has its initial whole mask.
+		if len(self.clip_occluders) == 0 {
+			ids := mln_style.sorted_map_keys(&self.rendered)
+			same_zoom := true
+			for &id in ids {
+				same_zoom &&= id.canonical.z == ids[0].canonical.z
+			}
+			if same_zoom {
+				return
+			}
 		}
 	}
 	// Every rendered tile that draws, every shown empty tile (204),

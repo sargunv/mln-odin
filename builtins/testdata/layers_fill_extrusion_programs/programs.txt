@@ -1,6 +1,6 @@
 PROGRAM FillExtrusionShader
 buffer 2 false drawableVector vertex All
- storage 96 FillExtrusionDrawableUBO 96
+ storage 112 FillExtrusionDrawableUBO 112
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -16,6 +16,7 @@ buffer 2 false drawableVector vertex All
   ground_occlusion_radius vec2 56
   shadow_flat vec4 64
   shadow_globe vec4 80
+  tile_part vec4 96
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -60,15 +61,17 @@ property height
 property opacity
 property roof_height
 property roof_color
+define PARTIAL_TILE
 define ELEVATION_COLOR
 define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
+source define PARTIAL_TILE
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 15655 85de20c537c29132
+msl vertexMain fragmentMain true 15987 2518d3b231da008b
 PROGRAM FillExtrusionInstancedShader
 buffer 2 false drawableVector vertex All
- storage 96 FillExtrusionDrawableUBO 96
+ storage 112 FillExtrusionDrawableUBO 112
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -84,6 +87,7 @@ buffer 2 false drawableVector vertex All
   ground_occlusion_radius vec2 56
   shadow_flat vec4 64
   shadow_globe vec4 80
+  tile_part vec4 96
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -129,15 +133,17 @@ property color
 property height
 property opacity
 property roof_height
+define PARTIAL_TILE
 define ELEVATION_COLOR
 define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
+source define PARTIAL_TILE
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 15915 e0e9dda09a596c85
+msl vertexMain fragmentMain true 16247 deb5140797d1a7ea
 PROGRAM FillExtrusionWallShader
 buffer 2 false drawableVector vertex All
- storage 96 FillExtrusionDrawableUBO 96
+ storage 112 FillExtrusionDrawableUBO 112
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -153,6 +159,7 @@ buffer 2 false drawableVector vertex All
   ground_occlusion_radius vec2 56
   shadow_flat vec4 64
   shadow_globe vec4 80
+  tile_part vec4 96
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -198,15 +205,17 @@ property color
 property height
 property opacity
 property roof_height
+define PARTIAL_TILE
 define ELEVATION_COLOR
 define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
+source define PARTIAL_TILE
 source define WALL_OCCLUSION
 no msl
 PROGRAM FillExtrusionPulledShader
 buffer 2 false drawableVector vertex All
- storage 96 FillExtrusionDrawableUBO 96
+ storage 112 FillExtrusionDrawableUBO 112
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -222,6 +231,7 @@ buffer 2 false drawableVector vertex All
   ground_occlusion_radius vec2 56
   shadow_flat vec4 64
   shadow_globe vec4 80
+  tile_part vec4 96
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -260,14 +270,16 @@ property base
 property color
 property height
 property opacity
+define PARTIAL_TILE
 define ELEVATION_COLOR
 define WALL_OCCLUSION
 define SHADOWS
+source define PARTIAL_TILE
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 17625 77252e10e2bae148
+msl vertexMain fragmentMain true 17957 285ef9107e1a2f17
 PROGRAM FillExtrusionPatternShader
 buffer 2 false drawableVector vertex All
- storage 96 FillExtrusionDrawableUBO 96
+ storage 112 FillExtrusionDrawableUBO 112
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -283,6 +295,7 @@ buffer 2 false drawableVector vertex All
   ground_occlusion_radius vec2 56
   shadow_flat vec4 64
   shadow_globe vec4 80
+  tile_part vec4 96
 buffer 5 false tilePropsVector both All
  storage 48 FillExtrusionTilePropsUBO 48
   pattern_from vec4 0
@@ -336,14 +349,16 @@ property pattern_from
 property pattern_to
 property pattern_pixel_ratio
 property roof_height
+define PARTIAL_TILE
 define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
+source define PARTIAL_TILE
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 13529 87690f930ae69387
+msl vertexMain fragmentMain true 13869 9545d855df956823
 PROGRAM FillExtrusionPatternInstancedShader
 buffer 2 false drawableVector vertex All
- storage 96 FillExtrusionDrawableUBO 96
+ storage 112 FillExtrusionDrawableUBO 112
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -359,6 +374,7 @@ buffer 2 false drawableVector vertex All
   ground_occlusion_radius vec2 56
   shadow_flat vec4 64
   shadow_globe vec4 80
+  tile_part vec4 96
 buffer 5 false tilePropsVector both All
  storage 48 FillExtrusionTilePropsUBO 48
   pattern_from vec4 0
@@ -415,14 +431,16 @@ property pattern_from
 property pattern_to
 property pattern_pixel_ratio
 property roof_height
+define PARTIAL_TILE
 define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
+source define PARTIAL_TILE
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 14934 a4e0b45b57b005c2
+msl vertexMain fragmentMain true 15273 8b3ddfdc9b3d29bf
 PROGRAM FillExtrusionPatternWallShader
 buffer 2 false drawableVector vertex All
- storage 96 FillExtrusionDrawableUBO 96
+ storage 112 FillExtrusionDrawableUBO 112
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -438,6 +456,7 @@ buffer 2 false drawableVector vertex All
   ground_occlusion_radius vec2 56
   shadow_flat vec4 64
   shadow_globe vec4 80
+  tile_part vec4 96
 buffer 5 false tilePropsVector both All
  storage 48 FillExtrusionTilePropsUBO 48
   pattern_from vec4 0
@@ -494,14 +513,16 @@ property pattern_from
 property pattern_to
 property pattern_pixel_ratio
 property roof_height
+define PARTIAL_TILE
 define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
+source define PARTIAL_TILE
 source define WALL_OCCLUSION
 no msl
 PROGRAM FillExtrusionGroundOcclusionShader
 buffer 2 false drawableVector vertex All
- storage 96 FillExtrusionDrawableUBO 96
+ storage 112 FillExtrusionDrawableUBO 112
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -517,6 +538,7 @@ buffer 2 false drawableVector vertex All
   ground_occlusion_radius vec2 56
   shadow_flat vec4 64
   shadow_globe vec4 80
+  tile_part vec4 96
 buffer 6 false props vertex All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -554,5 +576,7 @@ texture ground_occlusion filtered fragment Defined(OCCLUSION_RESOLVE)
 property base
 property height
 property opacity
+define PARTIAL_TILE
 define OCCLUSION_RESOLVE
-msl vertexMain fragmentMain true 3173 a2516c0176869a57
+source define PARTIAL_TILE
+msl vertexMain fragmentMain true 3377 3f8aa33590e47e6b

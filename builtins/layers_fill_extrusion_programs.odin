@@ -25,9 +25,15 @@ fill_extrusion_props := mln_gfx.program_buffer_uniform(&fill_extrusion_props_ubo
 @(private)
 WALL_OCCLUSION_DEFINE :: "WALL_OCCLUSION"
 
+// The define of the variants that draw one part of a tile alone. Only partial
+// fallbacks need a fragment discard: whole tiles can use early depth rejection
+// even when other tiles of the layer are clipped.
+@(private)
+PARTIAL_TILE_DEFINE :: "PARTIAL_TILE"
+
 // The defines that the roofs' and walls' text tests.
 @(private = "file", rodata)
-fill_extrusion_defines := [?]string{WALL_OCCLUSION_DEFINE}
+fill_extrusion_defines := [?]string{PARTIAL_TILE_DEFINE, WALL_OCCLUSION_DEFINE}
 
 // The define of the variant of `programs_fill_extrusion_ground_occlusion` that
 // darkens the frame by what the other drew into the layer's target.
@@ -64,9 +70,14 @@ GROUND_OCCLUSION :: mln_gfx.Program_Texture {
 	variants = OCCLUSION_RESOLVE_DEFINE,
 }
 
+// The defines that the ground occlusion's text tests.
+@(private = "file", rodata)
+fill_extrusion_ground_occlusion_defines := [?]string{PARTIAL_TILE_DEFINE}
+
 // The defines of the programs that color their roofs or walls.
 @(private = "file", rodata)
 fill_extrusion_color_defines := [?]string {
+	PARTIAL_TILE_DEFINE,
 	ELEVATION_COLOR_DEFINE,
 	PITCHED_ROOFS_DEFINE,
 	WALL_OCCLUSION_DEFINE,
@@ -75,15 +86,29 @@ fill_extrusion_color_defines := [?]string {
 
 // The defines of the pulled walls, which draw only under flat roofs.
 @(private = "file", rodata)
-fill_extrusion_pulled_defines := [?]string{ELEVATION_COLOR_DEFINE, WALL_OCCLUSION_DEFINE, mln_engine.SHADOWS_DEFINE}
+fill_extrusion_pulled_defines := [?]string {
+	PARTIAL_TILE_DEFINE,
+	ELEVATION_COLOR_DEFINE,
+	WALL_OCCLUSION_DEFINE,
+	mln_engine.SHADOWS_DEFINE,
+}
 
 // The defines of the pattern programs, which don't color by elevation.
 @(private = "file", rodata)
-fill_extrusion_pattern_defines := [?]string{PITCHED_ROOFS_DEFINE, WALL_OCCLUSION_DEFINE, mln_engine.SHADOWS_DEFINE}
+fill_extrusion_pattern_defines := [?]string {
+	PARTIAL_TILE_DEFINE,
+	PITCHED_ROOFS_DEFINE,
+	WALL_OCCLUSION_DEFINE,
+	mln_engine.SHADOWS_DEFINE,
+}
 
 // The defines of the variants.
 // `port__layers__fill_extrusion__programs__const_asserts` looks them up in the
 // programs.
+
+// The define of the variants that draw one part of a tile alone.
+@(private)
+PARTIAL_TILE :: mln_gfx.Define(PARTIAL_TILE_DEFINE)
 
 // The define of the variants that color by elevation.
 @(private)
@@ -532,7 +557,7 @@ programs_fill_extrusion_ground_occlusion := mln_gfx.Program {
 	},
 	textures            = []mln_gfx.Program_Texture{GROUND_OCCLUSION},
 	properties          = []mln_gfx.Property{"base", "height", "opacity"},
-	defines             = []string{OCCLUSION_RESOLVE_DEFINE},
+	defines             = []string{PARTIAL_TILE_DEFINE, OCCLUSION_RESOLVE_DEFINE},
 	sources             = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion_ground_occlusion,
 		msl = &msl_fill_extrusion_ground_occlusion,
@@ -540,5 +565,6 @@ programs_fill_extrusion_ground_occlusion := mln_gfx.Program {
 		glsl = &glsl_fill_extrusion_ground_occlusion,
 		glsl_es = &glsl_fill_extrusion_ground_occlusion_es,
 		spirv = #load("spirv/FillExtrusionGroundOcclusionShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = fill_extrusion_ground_occlusion_defines[:],
 	),
 }

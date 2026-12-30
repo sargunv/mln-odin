@@ -877,13 +877,13 @@ watched 0-3 252-255 7936-7939 8188-8191
 0 write_buffer b5 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b6
 0 write_buffer b6 0 208 0a3fca754de00d4a -> ok
-0 create_buffer "test" Storage 96 -> b7
-0 write_buffer b7 0 96 0243cfa845185aa5 -> ok
+0 create_buffer "test" Storage 112 -> b7
+0 write_buffer b7 0 112 a4ca53d582377be5 -> ok
 0 create_buffer "test" Storage 48 -> b8
 0 write_buffer b8 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b9
 0 write_buffer b9 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh1 block0=b5+0..176 block4=b6+0..208 block2=b7+0..96 block5=b8+0..48 block6=b9+0..208 -> bg1
+0 create_bindings "fill extrusion layer" sh1 block0=b5+0..176 block4=b6+0..208 block2=b7+0..112 block5=b8+0..48 block6=b9+0..208 -> bg1
 0 create_buffer "test" Vertex 16 -> b10
 0 write_buffer b10 0 16 cf7bba439df01885 -> ok
 0 create_buffer "test" Vertex 24 -> b11
@@ -920,13 +920,13 @@ watched 0-0 3-3 124-124 127-131 252-255 3840-3840 3843-3843 3964-3964 3967-3971 
 0 write_buffer b5 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b6
 0 write_buffer b6 0 208 0a3fca754de00d4a -> ok
-0 create_buffer "test" Storage 96 -> b7
-0 write_buffer b7 0 96 0243cfa845185aa5 -> ok
+0 create_buffer "test" Storage 112 -> b7
+0 write_buffer b7 0 112 a4ca53d582377be5 -> ok
 0 create_buffer "test" Storage 48 -> b8
 0 write_buffer b8 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b9
 0 write_buffer b9 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh1 block0=b5+0..176 block4=b6+0..208 block2=b7+0..96 block5=b8+0..48 block6=b9+0..208 -> bg1
+0 create_bindings "fill extrusion layer" sh1 block0=b5+0..176 block4=b6+0..208 block2=b7+0..112 block5=b8+0..48 block6=b9+0..208 -> bg1
 0 create_buffer "test" Vertex 144 -> b10
 0 write_buffer b10 0 144 87a8ab4658a05c75 -> ok
 0 create_buffer "test" Index 24 -> b11
@@ -959,13 +959,13 @@ watched 0-8191
 0 write_buffer b17 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b18
 0 write_buffer b18 0 208 0a3fca754de00d4a -> ok
-0 create_buffer "test" Storage 96 -> b19
-0 write_buffer b19 0 96 0243cfa845185aa5 -> ok
+0 create_buffer "test" Storage 112 -> b19
+0 write_buffer b19 0 112 a4ca53d582377be5 -> ok
 0 create_buffer "test" Storage 48 -> b20
 0 write_buffer b20 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b21
 0 write_buffer b21 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh3 block0=b17+0..176 block4=b18+0..208 block2=b19+0..96 block5=b20+0..48 block6=b21+0..208 -> bg3
+0 create_bindings "fill extrusion layer" sh3 block0=b17+0..176 block4=b18+0..208 block2=b19+0..112 block5=b20+0..48 block6=b21+0..208 -> bg3
 0 create_buffer "test" Vertex 16 -> b22
 0 write_buffer b22 0 16 cf7bba439df01885 -> ok
 0 create_buffer "test" Vertex 24 -> b23
@@ -1004,13 +1004,13 @@ watched 0-8191
 0 write_buffer b6 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b7
 0 write_buffer b7 0 208 0a3fca754de00d4a -> ok
-0 create_buffer "test" Storage 96 -> b8
-0 write_buffer b8 0 96 0243cfa845185aa5 -> ok
+0 create_buffer "test" Storage 112 -> b8
+0 write_buffer b8 0 112 a4ca53d582377be5 -> ok
 0 create_buffer "test" Storage 48 -> b9
 0 write_buffer b9 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b10
 0 write_buffer b10 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh1 block0=b6+0..176 block4=b7+0..208 block2=b8+0..96 block5=b9+0..48 block6=b10+0..208 vertices7=b0+0..24 -> bg1
+0 create_bindings "fill extrusion layer" sh1 block0=b6+0..176 block4=b7+0..208 block2=b8+0..112 block5=b9+0..48 block6=b10+0..208 vertices7=b0+0..24 -> bg1
 0 create_buffer "test" Index 24 -> b11
 0 write_buffer b11 0 24 e87a1ee93b4465d5 -> ok
 0 create_pipeline sh1 vertex_buffers: [], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None, sample_count: 1 } } -> p1
@@ -1041,13 +1041,13 @@ watched 0-8191
 0 write_buffer b17 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b18
 0 write_buffer b18 0 208 0a3fca754de00d4a -> ok
-0 create_buffer "test" Storage 96 -> b19
-0 write_buffer b19 0 96 0243cfa845185aa5 -> ok
+0 create_buffer "test" Storage 112 -> b19
+0 write_buffer b19 0 112 a4ca53d582377be5 -> ok
 0 create_buffer "test" Storage 48 -> b20
 0 write_buffer b20 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b21
 0 write_buffer b21 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh3 block0=b17+0..176 block4=b18+0..208 block2=b19+0..96 block5=b20+0..48 block6=b21+0..208 -> bg3
+0 create_bindings "fill extrusion layer" sh3 block0=b17+0..176 block4=b18+0..208 block2=b19+0..112 block5=b20+0..48 block6=b21+0..208 -> bg3
 0 create_buffer "test" Vertex 16 -> b22
 0 write_buffer b22 0 16 cf7bba439df01885 -> ok
 0 create_buffer "test" Vertex 24 -> b23

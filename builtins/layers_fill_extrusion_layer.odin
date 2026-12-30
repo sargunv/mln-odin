@@ -1336,9 +1336,12 @@ render_fill_extrusion_layer_prepare :: proc(
 				cached.shadow_map_id = shadow_map_id
 			}
 		}
+		mask := &tile.tile.mask
+		clip := !mln_engine.tile_mask_is_whole(mask)
 		// A drape holds the ground, not what stands on it.
 		if !in_drape {
 			for &draw_ in cached.draws {
+				mln_engine.objects_mesh_set_shader_define(&draw_.mesh, res, PARTIAL_TILE, clip)
 				mln_engine.objects_mesh_set_cull_face_mode(&draw_.mesh, res, cull_face_mode)
 				if cached.opaque {
 					mln_engine.objects_mesh_set_color_mode(&draw_.mesh, res, extrusion_color_mode(tile_opaque))
@@ -1366,18 +1369,20 @@ render_fill_extrusion_layer_prepare :: proc(
 					&projection,
 					frame_draw,
 					&uniforms,
+					mask,
 					has_pattern,
 					res,
 				)
 			}
 		}
-		if !in_drape && shadow != nil {
+		if !in_drape && shadow != nil && !mln_engine.tile_mask_is_empty(mask) {
 			caster_proj := mln_engine.frame_shadow_caster_projection(
 				shadow,
 				mln_engine.overscaled_tile_id_to_unwrapped(tile_id),
 				uniforms.transform,
 			)
 			for &caster in cached.shadow_casters {
+				mln_engine.objects_mesh_set_shader_define(&caster.mesh, res, PARTIAL_TILE, clip)
 				if atlases, ok := &caster.atlases.?; ok {
 					atlas_binding_bind(atlases, &caster.mesh, res, cx.frame)
 				}
@@ -1394,6 +1399,7 @@ render_fill_extrusion_layer_prepare :: proc(
 					&caster_proj,
 					caster_draw,
 					&uniforms,
+					mask,
 					has_pattern,
 					res,
 				)
@@ -1437,38 +1443,44 @@ render_fill_extrusion_layer_prepare :: proc(
 			cached.ground = draws
 		}
 		tile_ground := (&cached.ground.?) or_continue
-		projection := uniforms.projection_zero
+		mln_engine.objects_mesh_set_shader_define(&tile_ground.occluded, res, PARTIAL_TILE, clip)
+		mln_engine.objects_mesh_set_shader_define(&tile_ground.resolve, res, PARTIAL_TILE, clip)
 		into_target := mln_engine.DRAW_DEFAULT
 		into_target.depth = mln_engine.Depth_Off{}
-		mln_engine.group_push_at(
-			mln_engine.draws_target(out, &target),
-			&tile_ground.occluded,
-			tile_id,
-			&projection,
-			into_target,
-			{&fill_extrusion_drawable_ubo_block},
-			uniforms.drawable,
-		)
-		occluded = true
 		// The quads lie in the ground's plane, as the roof of an
 		// extrusion without a height does: nearer by the setback, they
 		// draw over it as over the ground. A drape has that plane alone.
 		setback := 0.0 if in_drape else -mln_engine.SCENE_DEPTH_SETBACK
-		projection = extrusion_tile_uniforms_projection(&uniforms, setback, cx.frame)
+		projection := extrusion_tile_uniforms_projection(&uniforms, setback, cx.frame)
 		onto_frame := mln_engine.Draw {
 			order = (GROUND_OCCLUSION_PRIORITY << 56) + mln_engine.objects_mesh_seq(&tile_ground.resolve),
 			depth = mln_engine.Depth_Volume{mask = .Read_Only},
 			clip = true,
 		}
-		mln_engine.group_push_at(
-			&out.main,
-			&tile_ground.resolve,
-			tile_id,
-			&projection,
-			onto_frame,
-			{&fill_extrusion_drawable_ubo_block},
-			uniforms.drawable,
-		)
+		layouts := []^mln_gfx.Block{&fill_extrusion_drawable_ubo_block}
+		for part in mln_engine.tile_mask_parts(mask) {
+			drawable := uniforms.drawable
+			drawable.tile_part = tile_part_of(part)
+			mln_engine.group_push_at(
+				mln_engine.draws_target(out, &target),
+				&tile_ground.occluded,
+				tile_id,
+				&uniforms.projection_zero,
+				into_target,
+				layouts,
+				drawable,
+			)
+			mln_engine.group_push_at(
+				&out.main,
+				&tile_ground.resolve,
+				tile_id,
+				&projection,
+				onto_frame,
+				layouts,
+				drawable,
+			)
+			occluded = true
+		}
 	}
 
 	light, state := cx.frame.light, cx.frame.view
@@ -2203,8 +2215,9 @@ Extrusion_Pattern_Blocks :: struct {
 }
 
 // Pushes `draw` of the extrusions' `mesh`, or its shadow caster's, into `group`
-// with the blocks of its program: a pattern's draw also reads the tile's
-// patterns.
+// with the blocks of its program, for each part of `mask`: a pattern's draw also
+// reads the tile's patterns. A whole tile keeps its buffered walls and roofs, and
+// only a fallback that finer tiles share cuts its mesh into disjoint parts.
 @(private = "file")
 push_extrusion_draw :: proc(
 	group: ^mln_engine.Group,
@@ -2213,19 +2226,24 @@ push_extrusion_draw :: proc(
 	projection: ^mln_gfx.Projection_UBO,
 	draw: mln_engine.Draw,
 	uniforms: ^Extrusion_Tile_Uniforms,
+	mask: ^mln_engine.Tile_Mask,
 	has_pattern: bool,
 	res: ^mln_engine.Resources,
 ) {
+	blocks := Extrusion_Pattern_Blocks {
+		drawable = uniforms.drawable,
+	}
 	if has_pattern {
-		blocks := Extrusion_Pattern_Blocks {
-			drawable   = uniforms.drawable,
-			tile_props = extrusion_tile_uniforms_tile_props(uniforms, mesh, res),
+		blocks.tile_props = extrusion_tile_uniforms_tile_props(uniforms, mesh, res)
+	}
+	layouts := []^mln_gfx.Block{&fill_extrusion_drawable_ubo_block, &fill_extrusion_tile_props_ubo_block}
+	for part in mln_engine.tile_mask_parts(mask) {
+		blocks.drawable.tile_part = tile_part_of(part)
+		if has_pattern {
+			mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, blocks)
+		} else {
+			mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts[:1], blocks.drawable)
 		}
-		layouts := []^mln_gfx.Block{&fill_extrusion_drawable_ubo_block, &fill_extrusion_tile_props_ubo_block}
-		mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, blocks)
-	} else {
-		layouts := []^mln_gfx.Block{&fill_extrusion_drawable_ubo_block}
-		mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, uniforms.drawable)
 	}
 }
 

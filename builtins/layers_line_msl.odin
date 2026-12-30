@@ -19,14 +19,11 @@ LINE_CONSTANTS :: `
 
 // Depth needs paint and coverage only. Shade surviving color fragments.
 @(private = "file")
-FINISH_RAISED_LINE :: `
-#if defined(LINE_HEIGHT)
-    // Stencil masks lie on the ground. Test the ribbon in tile space
-    // instead, shifting both edges by 0.01 pixel to break ties at seams.
-    const float2 tile_at = in.tile_at + fwidth(in.tile_at) * 0.01;
-    if (any(tile_at < 0.0) || any(tile_at >= 8192.0)) {
-        discard_fragment();
-    }
+FINISH_RAISED_LINE ::
+	`
+#if defined(LINE_HEIGHT)` +
+	TILE_COVERAGE_CLIP_MSL +
+	`
     // Depth is binary. Keep opaque paint inside the half-coverage
     // contour, including dash edges.
     if (props.depth_only != 0u) {

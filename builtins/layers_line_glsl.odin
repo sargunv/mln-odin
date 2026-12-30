@@ -71,14 +71,11 @@ LINE_CONSTANTS :: `
 
 // Depth needs paint and coverage only. Shade surviving color fragments.
 @(private = "file")
-FINISH_RAISED_LINE :: `
-#ifdef LINE_HEIGHT
-    // Stencil masks lie on the ground. Test the ribbon in tile space
-    // instead, shifting both edges by 0.01 pixel to break ties at seams.
-    highp vec2 tile_at = v_tile_at + fwidth(v_tile_at) * 0.01;
-    if (any(lessThan(tile_at, vec2(0.0))) || any(greaterThanEqual(tile_at, vec2(8192.0)))) {
-        discard;
-    }
+FINISH_RAISED_LINE ::
+	`
+#ifdef LINE_HEIGHT` +
+	TILE_COVERAGE_CLIP_GLSL +
+	`
     // Depth is binary. Keep opaque paint inside the half-coverage
     // contour, including dash edges.
     if (props.depth_only != 0u) {

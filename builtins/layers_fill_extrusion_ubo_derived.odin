@@ -20,6 +20,7 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, ground_occlusion_radius) % 8 == 0, "FillExtrusionDrawableUBO::ground_occlusion_radius is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, shadow_flat) % 16 == 0, "FillExtrusionDrawableUBO::shadow_flat is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, shadow_globe) % 16 == 0, "FillExtrusionDrawableUBO::shadow_globe is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Extrusion_Drawable_UBO, tile_part) % 16 == 0, "FillExtrusionDrawableUBO::tile_part is at an offset that the shading languages don't align it to")
 #assert(size_of(Fill_Extrusion_Drawable_UBO) % 16 == 0, "FillExtrusionDrawableUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Fill_Extrusion_Drawable_UBO), "FillExtrusionDrawableUBO has padding: name the gap's members `pad*`")
 
@@ -44,6 +45,7 @@ fill_extrusion_drawable_ubo_block := mln_gfx.Block {
 		{name = "ground_occlusion_radius", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, ground_occlusion_radius))},
 		{name = "shadow_flat", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, shadow_flat))},
 		{name = "shadow_globe", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, shadow_globe))},
+		{name = "tile_part", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, tile_part))},
 	},
 }
 

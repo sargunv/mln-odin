@@ -174,12 +174,8 @@ line_blocks_push :: proc(
 	mask: ^mln_engine.Tile_Mask,
 ) {
 	blocks := self
-	// A fallback can share its extent with several loaded children. The mesh
-	// stays, and each draw clips to one disjoint uncovered part.
 	for part in mln_engine.tile_mask_parts(mask) {
-		scale := f32(u64(1) << part.z)
-		size := f32(mln_style.EXTENT) / scale
-		tile_part := [4]f32{f32(part.x) * size, f32(part.y) * size, scale, scale}
+		tile_part := tile_part_of(part)
 		switch &b in blocks {
 		case Line_Drawable_UBO:
 			b.tile_part = tile_part

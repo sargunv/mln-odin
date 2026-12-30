@@ -6,14 +6,11 @@ import mln_gfx "mln:gfx"
 
 // Depth needs paint and coverage only. Shade surviving color fragments.
 @(private = "file")
-FINISH_RAISED_LINE :: `
-#ifdef LINE_HEIGHT
-    // Stencil masks lie on the ground. Test the ribbon in tile space
-    // instead, shifting both edges by 0.01 pixel to break ties at seams.
-    float2 tile_at = input.tile_at + fwidth(input.tile_at) * 0.01;
-    if (any(tile_at < 0.0) || any(tile_at >= 8192.0)) {
-        discard;
-    }
+FINISH_RAISED_LINE ::
+	`
+#ifdef LINE_HEIGHT` +
+	TILE_COVERAGE_CLIP_HLSL +
+	`
     // Depth is binary. Keep opaque paint inside the half-coverage
     // contour, including dash edges.
     if (props.depth_only != 0u) {

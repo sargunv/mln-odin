@@ -135,11 +135,13 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 					x := next_f64(&words)
 					append(&screen, mln_engine.Screen_Coordinate{x, next_f64(&words)})
 				}
+				mask := mln_engine.Tile_Mask(mln_engine.Tile_Mask_Whole{})
 				region := mln_engine.Query_Region {
 					screen               = screen[:],
 					view                 = view,
 					projector            = &projector,
 					tile_id              = tile,
+					mask                 = &mask,
 					pixels_to_tile_units = 1.0,
 					ground               = ground,
 				}
