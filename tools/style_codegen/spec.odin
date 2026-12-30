@@ -260,6 +260,27 @@ load :: proc(text: string) -> (spec: serde_json.Value, err: Maybe(string)) {
 		roof_orientation,
 	) or_return
 
+	line_pitch_alignment := serde_json.json_object(
+		{"type", "enum"},
+		{
+			"values",
+			serde_json.json_object(
+				{"map", serde_json.json_object({"doc", "The width of the line follows the map plane."})},
+				{
+					"viewport",
+					serde_json.json_object(
+						{"doc", "The width of the line follows the screen normal to its projected path."},
+					),
+				},
+			),
+		},
+		{"default", "map"},
+		{"doc", "Orientation of lines with source heights. Other lines stay aligned to the map."},
+		{"expression", serde_json.json_object({"interpolated", false}, {"parameters", serde_json.json_array("zoom")})},
+		{"property-type", "data-constant"},
+	)
+	set_property(&spec, "layout_line", "org.maplibre.mlnrs:line-pitch-alignment", line_pitch_alignment) or_return
+
 	ground_lighting_mix := lighting_mix(
 		"Default lighting mix applied to draped ground layers (0 = unlit, 1 = fully lit by ambient and directional light).",
 		u64(0),

@@ -69,7 +69,7 @@ point_center :: proc(a1: [2]i16) -> [2]i16 {
 
 // Inclusive tile-unit bounds of a set of sampled points: the least x and y,
 // then the greatest; zeros for no points.
-@(private, require_results)
+@(require_results)
 point_bounds :: proc(points: [][2]i16) -> [2][2]i16 {
 	if len(points) == 0 {
 		return {}

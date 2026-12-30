@@ -63,12 +63,14 @@ pattern_layout_spec_sorted :: proc {
 
 vertex_buffer_len :: proc {
 	dynamic_len,
-	line_buffers_len,
+	line_map_buffers_len,
+	line_viewport_buffers_len,
 	with_arcs_len,
 }
 
 vertex_buffer_push_copy :: proc {
 	dynamic_push_copy,
-	line_buffers_push_copy,
+	line_map_buffers_push_copy,
+	line_viewport_buffers_push_copy,
 	with_arcs_push_copy,
 }

@@ -105,7 +105,7 @@ layers__line__bucket__tests__a_line_bucket_with_a_clipped_line_has_progress_for_
 			add_feature(&bucket, &feature)
 		}
 		testing.expectf(t, slice.equal(bucket.clips[:], rows), "%v: %v", clips, bucket.clips)
-		progress := 0 if len(rows) == 0 else mln_engine.geometry_list_len(&bucket.vertices)
+		progress := 0 if len(rows) == 0 else line_bucket_vertex_count(&bucket)
 		testing.expectf(t, mln_engine.geometry_list_len(&bucket.progress) == progress, "%v", clips)
 	}
 }
@@ -144,7 +144,7 @@ layers__line__bucket__tests__static_heights_move_to_the_tiles_shared_geometry ::
 			defer mln_engine.bucket_geometry_destroy(&geometry)
 			up := mln_engine.upload_geometry(&geometry, res)
 			line_bucket_upload(bucket, &up)
-			positions := &bucket.heights.vertices
+			positions := &map_mesh(bucket).positions
 			testing.expect(t, mln_engine.geometry_list_is_moved(positions))
 			heights, derived := mln_engine.derived_vertices(&geometry, positions)
 			defer mln_engine.vertex_buffer_destroy(&heights)
@@ -273,7 +273,7 @@ layers__line__bucket__tests__a_query_reaches_the_lines_offset_farthest_either_wa
 			&line_binders_type,
 			mln_engine.Populate_Context {
 				feature = &feature.geometry_tile_feature,
-				length = mln_engine.geometry_list_len(&bucket.vertices),
+				length = line_bucket_vertex_count(&bucket),
 				index = index,
 				pattern_positions = &positions,
 				pattern_dependencies = nil,
@@ -307,10 +307,10 @@ port__layers__line__bucket__progress_follows_the_vertices_of_its_lines :: proc(t
 			insert_double(&feature, "mapbox_clip_end", part[1])
 		}
 		add_feature(&bucket, &feature)
-		ends[i] = mln_engine.geometry_list_len(&bucket.vertices)
+		ends[i] = line_bucket_vertex_count(&bucket)
 	}
 	testing.expect_value(t, len(bucket.clips), 2)
-	vertices := mln_engine.geometry_list_data(&bucket.vertices)
+	vertices := mln_engine.geometry_list_data(&map_mesh(&bucket).vertices)
 	progress := mln_engine.geometry_list_data(&bucket.progress)
 	if !testing.expect_value(t, len(progress), len(vertices)) {
 		return
@@ -338,7 +338,7 @@ port__layers__line__bucket__progress_follows_the_vertices_of_its_lines :: proc(t
 			up := mln_engine.upload_geometry(&geometry, res)
 			line_bucket_upload(bucket, &up)
 		}, &bucket)
-	testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.vertices))
+	testing.expect(t, mln_engine.geometry_list_is_moved(&map_mesh(&bucket).vertices))
 	testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.progress))
 }
 
@@ -391,10 +391,17 @@ port__layers__line__bucket__lines_mesh_by_their_layout_their_type_and_their_tile
 				round_limit = 1.05,
 				overscaling = 4,
 			}
-			add_line(&vertices, &progress, &{indexes = &indexes, segments = &segments}, &scratch, line[:], &options)
+			add_line(
+				Line_Output_Map{vertices = &vertices},
+				&progress,
+				&{indexes = &indexes, segments = &segments},
+				&scratch,
+				line[:],
+				&options,
+			)
 			testing.expectf(
 				t,
-				slice.equal(mln_engine.geometry_list_data(&bucket.vertices), vertices[:]) &&
+				slice.equal(mln_engine.geometry_list_data(&map_mesh(&bucket).vertices), vertices[:]) &&
 				slice.equal(mln_engine.geometry_list_data(&bucket.triangles), indexes[:]) &&
 				slice.equal(bucket.segments[:], segments[:]),
 				"%v, split: %v",
@@ -517,7 +524,7 @@ port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^te
 			&line_binders_type,
 			mln_engine.Populate_Context {
 				feature = &feature.geometry_tile_feature,
-				length = mln_engine.geometry_list_len(&bucket.vertices),
+				length = line_bucket_vertex_count(&bucket),
 				index = index,
 				pattern_positions = &positions,
 				pattern_dependencies = nil,
@@ -533,8 +540,8 @@ port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^te
 	testing.expect_value(t, line_bucket_type.height_range(&bucket), mln_style.Range(f32){min = 0.0, max = 5.0})
 	testing.expect_value(
 		t,
-		mln_engine.geometry_list_len(&bucket.heights.vertices),
-		mln_engine.geometry_list_len(&bucket.vertices),
+		mln_engine.geometry_list_len(&map_mesh(&bucket).positions),
+		line_bucket_vertex_count(&bucket),
 	)
 
 	// The vertices of each feature hold its round pattern, one below the other
@@ -542,7 +549,7 @@ port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^te
 	binders := mln_engine.layer_binders_get(&bucket.paint_property_binders, "line")
 	base := &binders.line_dasharray.paint_property_binder_base
 	buffer := &binders.interleaved_vertex_buffer
-	vertex_count := mln_engine.geometry_list_len(&bucket.vertices)
+	vertex_count := line_bucket_vertex_count(&bucket)
 	testing.expect_value(t, mln_engine.paint_property_binder_base_binder_vertex_count(base, buffer), vertex_count)
 	format, offset, bound := mln_engine.paint_property_binder_base_attribute(base, buffer, 0)
 	testing.expect(t, bound && format == .Float4 && offset == 0)
@@ -591,6 +598,80 @@ port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^te
 		testing.expectf(t, !partial_ok, "%d of %d bytes", length, len(written))
 		length += 1 if length < 1000 || len(written) - length < 1000 else 997
 	}
+}
+
+// The mesh of a bucket whose lines lie in the map plane. Borrowed: valid while
+// the bucket is.
+map_mesh :: proc(bucket: ^Line_Bucket) -> ^Line_Mesh_Map {
+	mesh, _ := &bucket.mesh.(Line_Mesh_Map)
+	return mesh
+}
+
+// The raised lines of a viewport-aligned layout share the heights of a corner,
+// which the bucket keeps where the ground can move and derives where it can't.
+@(test)
+port__layers__line__bucket__a_bucket_facing_the_viewport_derives_heights_and_reads_back :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	bucket := empty_line_bucket()
+	bucket.layout.line_pitch_alignment = mln_style.Alignment_Type.Viewport
+	defer line_bucket_destroy(&bucket)
+	line := collection({{{10, 20}, {30, 40}, {50, 40}}})
+	defer mln_style.tile_feature_geometry_collection_destroy(&line)
+	heights_err := mln_style.tile_feature_geometry_collection_set_heights(
+		&line,
+		{mode = .Absolute, meters = slice.clone_to_dynamic([]f32{10.0, 20.0, 5.0})},
+	)
+	testing.expect(t, heights_err == nil)
+	feature := test_feature_make(.Line_String, &line)
+	defer test_feature_destroy(&feature)
+	add_feature(&bucket, &feature)
+	mesh, viewport := &bucket.mesh.(Line_Mesh_Viewport)
+	if !testing.expect(t, viewport) {
+		return
+	}
+	corners := mln_engine.geometry_list_data(&mesh.corners)
+	if !testing.expect_value(t, len(corners), 3) {
+		return
+	}
+	testing.expect_value(t, int(corners[2].end), line_bucket_vertex_count(&bucket))
+	heights := viewport_heights(corners, nil)
+	defer delete(heights)
+	testing.expect_value(t, len(heights), line_bucket_vertex_count(&bucket))
+	testing.expect_value(t, heights[0].meters, [3]f32{10.0, 10.0, 20.0})
+	testing.expect_value(t, heights[corners[1].end - 1].meters, [3]f32{10.0, 20.0, 5.0})
+	testing.expect_value(t, heights[len(heights) - 1].meters, [3]f32{20.0, 5.0, 5.0})
+
+	written := bucket_bytes(t, &bucket)
+	defer delete(written, context.allocator)
+	r := mln_wire.Reader {
+		bytes = written,
+	}
+	read, ok := line_bucket_read(&r)
+	defer line_bucket_destroy(&read)
+	if !testing.expect(t, ok) {
+		return
+	}
+	testing.expect_value(t, len(r.bytes), 0)
+	written_again := bucket_bytes(t, &read)
+	defer delete(written_again, context.allocator)
+	testing.expect(t, slice.equal(written, written_again), "a bucket that was read")
+	clone := line_bucket_clone(&bucket)
+	defer line_bucket_destroy(&clone)
+	of_clone := bucket_bytes(t, &clone)
+	defer delete(of_clone, context.allocator)
+	testing.expect(t, slice.equal(written, of_clone), "a clone")
+
+	with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources, bucket: ^Line_Bucket) {
+			geometry := mln_engine.bucket_geometry_default()
+			defer mln_engine.bucket_geometry_destroy(&geometry)
+			up := mln_engine.upload_geometry(&geometry, res)
+			line_bucket_upload(bucket, &up)
+			mesh, _ := &bucket.mesh.(Line_Mesh_Viewport)
+			testing.expect(t, mln_engine.geometry_list_is_moved(&mesh.corners))
+			heights, derived := mln_engine.derived_vertices(&geometry, &mesh.corners)
+			defer mln_engine.vertex_buffer_destroy(&heights)
+			testing.expect(t, derived)
+		}, &bucket)
 }
 
 // Whether the images, next rows and entries are equal.

@@ -13,11 +13,16 @@ import serde_json "mln:third_party/serde_json"
 @(test)
 layers__line__mesh__tests__subdivision_interpolates_z_at_tile_edges_and_keeps_climbs :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	positions: [dynamic]Line_Position
-	defer delete(positions)
-	raised_positions(&positions, {{-10, 20}, {10, 20}, {10, 20}}, {-5.0, 15.0, 60.0}, 2, false)
+	centers: [dynamic]Line_Center
+	defer delete(centers)
+	raised_positions(&centers, {{-10, 20}, {10, 20}, {10, 20}}, {-5.0, 15.0, 60.0}, 2, false)
 	expected := []Line_Position{{{-10, 20}, -5.0}, {{0, 20}, 5.0}, {{10, 20}, 15.0}, {{10, 20}, 60.0}}
-	testing.expectf(t, slice.equal(positions[:], expected), "%v", positions)
+	positions := slice.mapper(
+		centers[:],
+		proc(center: Line_Center) -> Line_Position {return center.at},
+		context.temp_allocator,
+	)
+	testing.expectf(t, slice.equal(positions, expected), "%v", positions)
 }
 
 @(test)
@@ -105,9 +110,9 @@ mesh_add_line :: proc(
 		meters          = meters,
 		units_per_meter = units_per_meter,
 		granularity     = 1,
-		vertices        = &self.positions,
 	}
-	return add_line(&self.vertices, &self.progress, &triangles, &self.scratch, line, options, elevation)
+	output := Line_Output_Map{&self.vertices, &self.positions}
+	return add_line(output, &self.progress, &triangles, &self.scratch, line, options, elevation)
 }
 
 // Where the shader moves the vertices of `line` on `side` for an offset
@@ -128,7 +133,7 @@ offset_vertices :: proc(line: [][2]i16, offset: f64, side: Vertex_Side) -> [][2]
 	scratch := line_scratch_default()
 	defer line_scratch_destroy(&scratch)
 	options := LINE_OPTIONS_DEFAULT
-	add_line(&vertices, &progress, &triangles, &scratch, line, &options)
+	add_line(Line_Output_Map{vertices = &vertices}, &progress, &triangles, &scratch, line, &options)
 	// The right vertices' offsets are the opposite of the left ones'.
 	sign: f64 = 1.0 if side == .Left else -1.0
 	moved := make([dynamic][2]f64, context.temp_allocator)
@@ -143,8 +148,22 @@ offset_vertices :: proc(line: [][2]i16, offset: f64, side: Vertex_Side) -> [][2]
 }
 
 @(test)
-layers__line__mesh__tests__a_clipped_line_too_large_for_a_segment_keeps_its_progress :: proc(t: ^testing.T) {
+layers__line__mesh__tests__a_clipped_line_too_large_for_a_segment_keeps_its_heights_and_progress__case_1_map :: proc(
+	t: ^testing.T,
+) {
 	testkit.begin(t)
+	expect_large_line(t, false)
+}
+
+@(test)
+layers__line__mesh__tests__a_clipped_line_too_large_for_a_segment_keeps_its_heights_and_progress__case_2_viewport :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	expect_large_line(t, true)
+}
+
+expect_large_line :: proc(t: ^testing.T, viewport: bool) {
 	// A line of 64,000 points out along y = 0 and back along y = 1000,
 	// two vertices each: more than a segment draws, so later segments
 	// draw copies of its vertices.
@@ -169,13 +188,56 @@ layers__line__mesh__tests__a_clipped_line_too_large_for_a_segment_keeps_its_prog
 		end   = 0.5,
 		row   = 5,
 	}
-	mesh_add_line(&mesh, line[:], &options, meters[:], 1.0)
+	facing: [dynamic]Viewport_Vertex
+	defer delete(facing)
+	corners: [dynamic]Viewport_Corner
+	defer delete(corners)
+	output: Line_Output = Line_Output_Map{&mesh.vertices, &mesh.positions}
+	if viewport {
+		output = Line_Output_Viewport{&facing, &corners}
+	}
+	triangles := Indexed {
+		indexes  = &mesh.indexes,
+		segments = &mesh.segments,
+	}
+	elevation := Line_Elevation {
+		meters          = meters[:],
+		units_per_meter = 1.0,
+		granularity     = 1,
+	}
+	add_line(output, &mesh.progress, &triangles, &mesh.scratch, line[:], &options, elevation)
 	testing.expect(t, len(mesh.segments) > 1)
-	if !testing.expect_value(t, len(mesh.positions), len(mesh.vertices)) {
+	// The position, doubled, and flags of each vertex.
+	vertices: [dynamic][2]i16
+	defer delete(vertices)
+	if viewport {
+		for corner in corners {
+			before, at, after := corner.points[0], corner.points[1], corner.points[2]
+			for vertex in facing[len(mesh.positions):corner.end] {
+				if !testing.expect_value(t, vertex.neighbors, [2][2]i16{before.xy, after.xy}) {
+					return
+				}
+				append(&mesh.positions, at)
+			}
+			for p in ([]Line_Position{before, after}) {
+				if !testing.expect_value(t, p.z, f32(p.xy.x) + f32(p.xy.y)) {
+					return
+				}
+			}
+		}
+		for vertex in facing {
+			append(&vertices, vertex.pos_normal)
+		}
+	} else {
+		for vertex in mesh.vertices {
+			append(&vertices, vertex.a1)
+		}
+	}
+	if !testing.expect_value(t, len(mesh.positions), len(vertices)) {
 		return
 	}
-	for vertex, i in mesh.vertices {
-		xy := [2]i16{vertex.a1[0] >> 1, vertex.a1[1] >> 1}
+	for vertex, i in vertices {
+		xy := [2]i16{vertex.x >> 1, vertex.y >> 1}
 		if !testing.expect_value(t, mesh.positions[i], Line_Position{xy, f32(xy.x) + f32(xy.y)}) {
 			return
 		}
@@ -191,11 +253,11 @@ layers__line__mesh__tests__a_clipped_line_too_large_for_a_segment_keeps_its_prog
 		}
 		return 31_999.0 + y
 	}
-	if !testing.expect_value(t, len(mesh.progress), len(mesh.vertices)) {
+	if !testing.expect_value(t, len(mesh.progress), len(vertices)) {
 		return
 	}
-	for vertex, i in mesh.vertices {
-		x, y := f64(vertex.a1[0] >> 1), f64(vertex.a1[1] >> 1)
+	for vertex, i in vertices {
+		x, y := f64(vertex.x >> 1), f64(vertex.y >> 1)
 		along, row := mesh.progress[i].a1[0], mesh.progress[i].a1[1]
 		if !testing.expectf(t, abs(f64(along) - distance(x, y) / 64_998.0) < 1e-6, "%v %v %v", x, y, along) {
 			return
@@ -243,7 +305,7 @@ layers__line__mesh__tests__the_distance_along_a_line_starts_over_before_it_wraps
 		options.closed = c.closed
 		scratch := line_scratch_default()
 		defer line_scratch_destroy(&scratch)
-		add_line(&vertices, &progress, &triangles, &scratch, line[:], &options)
+		add_line(Line_Output_Map{vertices = &vertices}, &progress, &triangles, &scratch, line[:], &options)
 
 		// The position and distance of the left vertex before.
 		last_at: [2]f64
@@ -412,7 +474,7 @@ replay_add_line :: proc(
 		indexes  = &indexes,
 		segments = &segments,
 	}
-	add_line(&vertices, &progress, &triangles, scratch, line[:], &options)
+	add_line(Line_Output_Map{vertices = &vertices}, &progress, &triangles, scratch, line[:], &options)
 
 	expected_vertices := replay_array(replay_member(output, "vertices"))
 	expected_progress := replay_array(replay_member(output, "progress"))

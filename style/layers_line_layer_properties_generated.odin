@@ -7,11 +7,12 @@ import "base:intrinsics"
 // The layout properties of a line layer.
 // derive(PropertySet(layout))
 Line_Layout_Properties :: struct($S: Stage = .Unevaluated) {
-	line_cap:         intrinsics.type_field_type(Of(Line_Cap_Type), STAGE[S]) `property:"data_driven,interpolated=false" default:".Butt"`,
-	line_join:        intrinsics.type_field_type(Of(Line_Join_Type), STAGE[S]) `property:"data_driven,interpolated=false" default:".Miter"`,
-	line_miter_limit: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"2.0"`,
-	line_round_limit: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"1.05"`,
-	line_sort_key:    intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=false" default:"0.0"`,
+	line_cap:             intrinsics.type_field_type(Of(Line_Cap_Type), STAGE[S]) `property:"data_driven,interpolated=false" default:".Butt"`,
+	line_join:            intrinsics.type_field_type(Of(Line_Join_Type), STAGE[S]) `property:"data_driven,interpolated=false" default:".Miter"`,
+	line_miter_limit:     intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"2.0"`,
+	line_round_limit:     intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"1.05"`,
+	line_sort_key:        intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=false" default:"0.0"`,
+	line_pitch_alignment: intrinsics.type_field_type(Of(Alignment_Type), STAGE[S]) `property:"name=org.maplibre.mlnrs:line-pitch-alignment,interpolated=false" default:".Map"`,
 }
 
 // The paint properties of a line layer.

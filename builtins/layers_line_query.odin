@@ -104,26 +104,115 @@ Stroke :: struct {
 	clipped:    [dynamic]Stroke_Vertex, // Owned.
 }
 
+// The height in meters at which the stroke draws `at`.
 @(private = "file", require_results)
-stroke_project :: proc(self: ^Stroke, at: Line_Position, vertex: Line_Layout_Vertex) -> Stroke_Vertex {
+stroke_height :: proc(self: ^Stroke, at: Line_Position) -> f64 {
+	ground := mln_engine.query_region_ground_height(self.region, at.xy) if self.relative else 0.0
+	return ground + f64(at.z)
+}
+
+// Where the tile position `point` at `height` shows, in pixels, and how far from
+// the camera it is.
+@(private = "file", require_results)
+stroke_projected :: proc(self: ^Stroke, point: [2]f64, height: f64) -> (screen: [2]f64, distance: f64) {
+	drawn := point + self.translate
+	shown := mln_engine.tile_projector_project_as_drawn(self.region.projector, &drawn, height)
+	return (shown.point + 1.0) * 0.5 * self.size, shown.signed_distance_from_camera
+}
+
+@(private = "file", require_results)
+stroke_map_vertex :: proc(self: ^Stroke, at: Line_Position, vertex: Line_Layout_Vertex, height: f64) -> Stroke_Vertex {
 	center := ([2]f64)(at.xy)
 	scale :=
 		mln_engine.tile_projector_line_scale_at(self.region.projector, &center) * f64(self.region.pixels_to_tile_units)
-	normal := [2]f64{f64(vertex.a1.x & 1), f64((vertex.a1.y & 1) * 2 - 1)}
+	normal := stroke_normal(vertex.a1)
 	extrude := [2]f64{f64(vertex.a2.x) - 128.0, f64(vertex.a2.y) - 128.0}
 	offset := ([2]f64)(vertex.a3)
 	point := center + (extrude * self.half_width - offset * self.offset * normal.y) * (scale / 63.0)
-	ground := mln_engine.query_region_ground_height(self.region, at.xy) if self.relative else 0.0
-	height := ground + f64(at.z)
-	drawn := point + self.translate
-	shown := mln_engine.tile_projector_project_as_drawn(self.region.projector, &drawn, height)
+	screen, distance := stroke_projected(self, point, height)
 	return {
 		position = {point.x, point.y, height},
 		center = center,
 		normal = normal,
-		screen = (shown.point + 1.0) * 0.5 * self.size,
-		distance = shown.signed_distance_from_camera,
+		screen = screen,
+		distance = distance,
 	}
+}
+
+// Adds `vertices`, those of the corner in the middle of `points`, to `shown`.
+@(private = "file")
+stroke_facing_corner :: proc(
+	self: ^Stroke,
+	points: [3]Line_Position,
+	vertices: []Viewport_Vertex,
+	shown: ^[dynamic]Stroke_Vertex,
+) {
+	tangent :: proc(self: ^Stroke, at, p: Line_Position, screen: [2]f64, w: f64) -> [2]f64 {
+		if p == at {
+			return {}
+		}
+		pixels, distance := stroke_projected(self, ([2]f64)(p.xy), stroke_height(self, p))
+		return (pixels - screen) * Y_DOWN * (distance / w)
+	}
+	Y_DOWN :: [2]f64{1.0, -1.0}
+
+	at := points[1]
+	center := ([2]f64)(at.xy)
+	height := stroke_height(self, at)
+	screen, w := stroke_projected(self, center, height)
+	// Form the tangents in pixels with Y down, before the perspective divide.
+	back := tangent(self, at, points[0], screen, w)
+	forward := tangent(self, at, points[2], screen, w)
+	pixels_per_width := mln_engine.view_camera_to_center_distance(self.region.view) / w
+	for vertex in vertices {
+		normal := stroke_normal(vertex.pos_normal)
+		side := -normal.y
+		threshold, along, turn := f64(vertex.join[1]), f64(vertex.join[2]), f64(vertex.join[3])
+		right := facing_right(-back, forward, side, turn / 63.0, threshold / 65534.0)
+		cap_ := -mln_engine.perp(right) * (along - 1.0)
+		delta := right * (side * self.half_width + self.offset) + cap_ * self.half_width
+		append(
+			shown,
+			Stroke_Vertex {
+				position = {center.x, center.y, height},
+				center = center,
+				normal = normal,
+				screen = screen + delta * Y_DOWN * pixels_per_width,
+				distance = w,
+			},
+		)
+	}
+}
+
+// A vertex's coordinates across and along the stroke, from the low bits of its
+// position.
+@(private = "file", require_results)
+stroke_normal :: proc(pos: [2]i16) -> [2]f64 {
+	return {f64(pos.x & 1), f64((pos.y & 1) * 2 - 1)}
+}
+
+// The direction to the right of a corner between the tangents `incoming` and
+// `outgoing`, either of which may be none, on its `side`: the miter of the two
+// where the cosine of half its angle is `threshold` at least, and otherwise the
+// right of the direction `turn` of the way from one to the other.
+@(private = "file", require_results)
+facing_right :: proc(incoming, outgoing: [2]f64, side, turn, threshold: f64) -> [2]f64 {
+	incoming, outgoing := incoming, outgoing
+	if linalg.length(outgoing) <= 1e-4 {
+		outgoing = incoming if linalg.length(incoming) > 1e-4 else {1.0, 0.0}
+	}
+	if linalg.length(incoming) <= 1e-4 {
+		incoming = outgoing
+	}
+	a, b := linalg.normalize(incoming), linalg.normalize(outgoing)
+	cos_, sin_ := linalg.dot(a, b), linalg.cross(a, b)
+	half := math.sqrt(support.max_num(0.5 + 0.5 * cos_, 0.0))
+	min_cos := 0.5 if sin_ * side > 0.0 else threshold
+	if half < min_cos {
+		s, c := math.sincos(support.atan2(sin_, cos_) * turn)
+		return mln_engine.perp([2]f64{c * a.x - s * a.y, s * a.x + c * a.y})
+	}
+	return mln_engine.perp((a + b) / support.max_num(2.0 * half * half, 1e-6))
 }
 
 // How far from the camera `v` is, if the stroke draws there and it shows.
@@ -333,6 +422,8 @@ raised_line_hit :: proc(
 		return mln_engine.Hit_Miss{}
 	}
 	bucket, heights := data.bucket, geometry.heights
+	raised, _ := bucket.heights.?
+	_, viewport := bucket.mesh.(Line_Mesh_Viewport)
 	tile := mln_engine.overscaled_tile_id_to_unwrapped(region.tile_id)
 	view := region.view
 	paint := &values.evaluated.paint
@@ -381,6 +472,8 @@ raised_line_hit :: proc(
 	vertices := make([dynamic]Line_Layout_Vertex, context.temp_allocator)
 	progress := make([dynamic]Line_Progress_Vertex, context.temp_allocator)
 	shown := make([dynamic]Stroke_Vertex, context.temp_allocator)
+	facing := make([dynamic]Viewport_Vertex, context.temp_allocator)
+	corners := make([dynamic]Viewport_Corner, context.temp_allocator)
 	scratch := line_scratch_default(context.temp_allocator)
 	meters := heights.meters[:]
 	nearest := math.INF_F64
@@ -393,14 +486,31 @@ raised_line_hit :: proc(
 		clear(&shown)
 		elevation := Line_Elevation {
 			meters          = meters[:len(line)],
-			units_per_meter = bucket.heights.units_per_meter,
+			units_per_meter = raised.units_per_meter,
 			granularity     = granularity,
-			vertices        = &positions,
 		}
 		meters = meters[len(line):]
-		add_line(&vertices, &progress, nil, &scratch, line[:], &options, elevation)
-		for at, i in positions {
-			append(&shown, stroke_project(&stroke, at, vertices[i]))
+		if viewport {
+			clear(&facing)
+			clear(&corners)
+			output := Line_Output_Viewport{&facing, &corners}
+			add_line(output, &progress, nil, &scratch, line[:], &options, elevation)
+			reserve(&shown, len(facing))
+			for corner in corners {
+				stroke_facing_corner(&stroke, corner.points, facing[len(shown):corner.end], &shown)
+			}
+		} else {
+			output := Line_Output_Map{&vertices, &positions}
+			add_line(output, &progress, nil, &scratch, line[:], &options, elevation)
+			reserve(&shown, len(vertices))
+			// The vertices of a corner share its height.
+			height: f64
+			for at, i in positions {
+				if i == 0 || at != positions[i - 1] {
+					height = stroke_height(&stroke, at)
+				}
+				append(&shown, stroke_map_vertex(&stroke, at, vertices[i], height))
+			}
 		}
 		for indices in scratch.triangles {
 			triangle := [3]Stroke_Vertex{shown[indices[0]], shown[indices[1]], shown[indices[2]]}

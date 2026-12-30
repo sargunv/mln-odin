@@ -311,23 +311,82 @@ dash_array_binder_attribute :: proc(
 	return .Float4, u32(vertex_offset), true
 }
 
-// A source layer supplies one height mode per tile. Its positions stay
-// on the CPU for ground sampling, in the same order as the layout vertices.
-//
-// Free it with `line_heights_destroy`.
+// The heights of a source layer, which supplies one mode of them per tile.
 // derive(Wire)
 @(private)
 Line_Heights :: struct {
 	mode:            mln_style.Height_Mode,
 	units_per_meter: f64,
-	vertices:        mln_engine.Geometry_List(Line_Position), // Owned.
 	range:           mln_style.Range(f32),
 }
 
+// The vertices of a bucket's lines. The positions that the ground is sampled at
+// stay on the CPU: one for each vertex in the map plane, and a corner for the
+// vertices that share it where they face the viewport.
+//
+// Free it with `line_mesh_destroy`.
+// derive(Wire)
 @(private)
-line_heights_destroy :: proc(self: ^Line_Heights) {
-	mln_engine.geometry_list_destroy(&self.vertices)
+Line_Mesh :: union #no_nil {
+	Line_Mesh_Map,
+	Line_Mesh_Viewport,
+}
+
+@(private)
+Line_Mesh_Map :: struct {
+	vertices:  mln_engine.Geometry_List(Line_Layout_Vertex), // Owned.
+	// As many as the vertices of raised lines, and none of flat ones.
+	positions: mln_engine.Geometry_List(Line_Position), // Owned.
+}
+
+@(private)
+Line_Mesh_Viewport :: struct {
+	vertices: mln_engine.Geometry_List(Viewport_Vertex), // Owned.
+	corners:  mln_engine.Geometry_List(Viewport_Corner), // Owned.
+}
+
+// A copy whose geometry keeps its identities. Returns memory from `allocator`;
+// free it with `line_mesh_destroy`.
+@(private, require_results)
+line_mesh_clone :: proc(self: ^Line_Mesh, allocator := context.allocator) -> Line_Mesh {
+	switch &mesh in self {
+	case Line_Mesh_Map:
+		return Line_Mesh_Map {
+			vertices = mln_engine.geometry_list_clone(&mesh.vertices, allocator),
+			positions = mln_engine.geometry_list_clone(&mesh.positions, allocator),
+		}
+	case Line_Mesh_Viewport:
+		return Line_Mesh_Viewport {
+			vertices = mln_engine.geometry_list_clone(&mesh.vertices, allocator),
+			corners = mln_engine.geometry_list_clone(&mesh.corners, allocator),
+		}
+	}
+	return {}
+}
+
+@(private)
+line_mesh_destroy :: proc(self: ^Line_Mesh) {
+	switch &mesh in self {
+	case Line_Mesh_Map:
+		mln_engine.geometry_list_destroy(&mesh.vertices)
+		mln_engine.geometry_list_destroy(&mesh.positions)
+	case Line_Mesh_Viewport:
+		mln_engine.geometry_list_destroy(&mesh.vertices)
+		mln_engine.geometry_list_destroy(&mesh.corners)
+	}
 	self^ = {}
+}
+
+// How many vertices it has.
+@(private, require_results)
+line_mesh_len :: proc(self: ^Line_Mesh) -> int {
+	switch &mesh in self {
+	case Line_Mesh_Map:
+		return mln_engine.geometry_list_len(&mesh.vertices)
+	case Line_Mesh_Viewport:
+		return mln_engine.geometry_list_len(&mesh.vertices)
+	}
+	return 0
 }
 
 // Free it with `line_bucket_destroy`. `line_bucket_write` and
@@ -335,9 +394,9 @@ line_heights_destroy :: proc(self: ^Line_Heights) {
 @(private)
 Line_Bucket :: struct {
 	layout:                  mln_style.Line_Layout_Properties(.Possibly_Evaluated), // Owned, from `allocator`.
-	vertices:                mln_engine.Geometry_List(Line_Layout_Vertex), // Owned.
-	heights:                 ^Line_Heights, // Owned, from `allocator`; nil for flat lines.
-	// A vertex for each of `vertices` once a line is clipped, and none
+	mesh:                    Line_Mesh, // Owned.
+	heights:                 Maybe(Line_Heights), // nil for flat lines.
+	// A vertex for each of the mesh's once a line is clipped, and none
 	// before: zeros for the vertices of a line that isn't.
 	progress:                mln_engine.Geometry_List(Line_Progress_Vertex), // Owned.
 	// The parts of their whole lines that the clipped lines are, from and
@@ -360,15 +419,10 @@ Line_Bucket :: struct {
 // free it with `line_bucket_destroy`.
 @(private, require_results)
 line_bucket_clone :: proc(self: ^Line_Bucket, allocator := context.allocator) -> Line_Bucket {
-	heights: ^Line_Heights
-	if self.heights != nil {
-		heights = new_clone(self.heights^, allocator)
-		heights.vertices = mln_engine.geometry_list_clone(&self.heights.vertices, allocator)
-	}
 	return {
 		layout = mln_style.line_layout_properties_clone(&self.layout, allocator),
-		vertices = mln_engine.geometry_list_clone(&self.vertices, allocator),
-		heights = heights,
+		mesh = line_mesh_clone(&self.mesh, allocator),
+		heights = self.heights,
 		progress = mln_engine.geometry_list_clone(&self.progress, allocator),
 		clips = slice.clone_to_dynamic(self.clips[:], allocator),
 		max_clip_length = self.max_clip_length,
@@ -390,11 +444,7 @@ line_bucket_clone :: proc(self: ^Line_Bucket, allocator := context.allocator) ->
 line_bucket_destroy :: proc(self: ^Line_Bucket) {
 	allocator := self.allocator if self.allocator.procedure != nil else context.allocator
 	mln_style.line_layout_properties_destroy(&self.layout, allocator)
-	mln_engine.geometry_list_destroy(&self.vertices)
-	if self.heights != nil {
-		line_heights_destroy(self.heights)
-		free(self.heights, allocator)
-	}
+	line_mesh_destroy(&self.mesh)
 	mln_engine.geometry_list_destroy(&self.progress)
 	delete(self.clips)
 	mln_engine.geometry_list_destroy(&self.triangles)
@@ -407,11 +457,11 @@ line_bucket_destroy :: proc(self: ^Line_Bucket) {
 @(private)
 line_bucket_write :: proc(self: ^Line_Bucket, w: ^mln_wire.Writer) {
 	mln_style.line_layout_properties_write(&self.layout, w)
-	mln_engine.geometry_list_write(&self.vertices, w)
-	has_heights := self.heights != nil
+	line_mesh_write(&self.mesh, w)
+	heights, has_heights := &self.heights.?
 	mln_wire.bool_write(&has_heights, w)
 	if has_heights {
-		line_heights_write(self.heights, w)
+		line_heights_write(heights, w)
 	}
 	mln_engine.geometry_list_write(&self.progress, w)
 	mln_wire.write_varint(w, u64(len(self.clips)))
@@ -438,9 +488,9 @@ line_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Line_Bucket, ok: bool) 
 	read: {
 		value.allocator = context.allocator
 		value.layout = mln_style.line_layout_properties_read(type_of(value.layout), r) or_break read
-		value.vertices = mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
+		value.mesh = line_mesh_read(Line_Mesh, r) or_break read
 		if mln_wire.bool_read(bool, r) or_break read {
-			value.heights = new_clone(line_heights_read(Line_Heights, r) or_break read)
+			value.heights = line_heights_read(Line_Heights, r) or_break read
 		}
 		value.progress = mln_engine.geometry_list_read(type_of(value.progress), r) or_break read
 		clips_len := mln_wire.reader_length(r) or_break read
@@ -490,7 +540,10 @@ line_bucket_make :: proc(
 	}
 	return {
 		layout = layout,
-		vertices = mln_engine.geometry_list_default(Line_Layout_Vertex, allocator),
+		mesh = Line_Mesh_Map {
+			vertices = mln_engine.geometry_list_default(Line_Layout_Vertex, allocator),
+			positions = mln_engine.geometry_list_default(Line_Position, allocator),
+		},
 		progress = mln_engine.geometry_list_default(Line_Progress_Vertex, allocator),
 		clips = make([dynamic][2]f64, allocator),
 		triangles = mln_engine.geometry_list_default(u16, allocator),
@@ -545,6 +598,12 @@ line_bucket_query_radius :: proc(self: ^Line_Bucket, layer: ^mln_engine.Evaluate
 	return line_width / 2.0 + abs(offset) + linalg.length(translate)
 }
 
+// How many vertices the bucket's lines have.
+@(private, require_results)
+line_bucket_vertex_count :: proc(self: ^Line_Bucket) -> int {
+	return line_mesh_len(&self.mesh)
+}
+
 // Whether the bucket has anything to draw.
 @(private, require_results)
 line_bucket_has_data :: proc(self: ^Line_Bucket) -> bool {
@@ -570,16 +629,20 @@ line_bucket_add_geometry :: proc(
 		meters: []f32
 		if lines.heights != nil {
 			if self.heights == nil {
-				self.heights = new_clone(
-					Line_Heights {
-						mode = lines.heights.mode,
-						units_per_meter = tile_units_per_ground_meter(world, canonical^),
-						vertices = mln_engine.geometry_list_default(Line_Position, self.allocator),
-					},
-					self.allocator,
-				)
+				if mln_style.evaluated_uniform(&self.layout.line_pitch_alignment) == .Viewport {
+					line_mesh_destroy(&self.mesh)
+					self.mesh = Line_Mesh_Viewport {
+						vertices = mln_engine.geometry_list_default(Viewport_Vertex, self.allocator),
+						corners  = mln_engine.geometry_list_default(Viewport_Corner, self.allocator),
+					}
+				}
+				self.heights = Line_Heights {
+					mode            = lines.heights.mode,
+					units_per_meter = tile_units_per_ground_meter(world, canonical^),
+				}
 			}
-			mln_style.heights_extend_range(lines.heights, &self.heights.range)
+			raised, _ := &self.heights.?
+			mln_style.heights_extend_range(lines.heights, &raised.range)
 			meters = lines.heights.meters[:]
 		}
 		closed := mln_style.geometry_tile_feature_feature_type(feature) == .Polygon
@@ -590,16 +653,11 @@ line_bucket_add_geometry :: proc(
 		feature_options: Maybe(Line_Options)
 		for &whole_line in lines.rings {
 			elevation: Maybe(Line_Elevation)
-			if lines.heights != nil && len(whole_line) <= len(meters) {
+			if raised, ok := self.heights.?; ok && lines.heights != nil && len(whole_line) <= len(meters) {
 				elevation = Line_Elevation {
 					meters          = meters[:len(whole_line)],
-					units_per_meter = self.heights.units_per_meter,
-					granularity     = line_pieces(
-						self.heights.mode,
-						granularity,
-						self.subdivision_granularity.terrain > 1,
-					),
-					vertices        = mln_engine.geometry_list_values(&self.heights.vertices),
+					units_per_meter = raised.units_per_meter,
+					granularity     = line_pieces(raised.mode, granularity, self.subdivision_granularity.terrain > 1),
 				}
 				meters = meters[len(whole_line):]
 			}
@@ -621,19 +679,31 @@ line_bucket_add_geometry :: proc(
 			if clip, ok := options.clip.?; ok {
 				options.clip = line_bucket_add_clip(self, clip)
 			}
-			vertices := mln_engine.geometry_list_values(&self.vertices)
 			progress := mln_engine.geometry_list_values(&self.progress)
 			if options.clip != nil {
-				grow_progress(progress, len(vertices))
+				grow_progress(progress, line_mesh_len(&self.mesh))
 			}
 			triangles := Indexed {
 				indexes  = mln_engine.geometry_list_values(&self.triangles),
 				segments = &self.segments,
 			}
-			length := add_line(vertices, progress, &triangles, &tessellator.line, line, &options, elevation)
+			output: Line_Output
+			switch &mesh in self.mesh {
+			case Line_Mesh_Map:
+				output = Line_Output_Map {
+					vertices  = mln_engine.geometry_list_values(&mesh.vertices),
+					positions = mln_engine.geometry_list_values(&mesh.positions) if elevation != nil else nil,
+				}
+			case Line_Mesh_Viewport:
+				output = Line_Output_Viewport {
+					vertices = mln_engine.geometry_list_values(&mesh.vertices),
+					corners  = mln_engine.geometry_list_values(&mesh.corners),
+				}
+			}
+			length := add_line(output, progress, &triangles, &tessellator.line, line, &options, elevation)
 			self.max_clip_length = support.max_num(self.max_clip_length, length)
 			if len(progress) != 0 {
-				grow_progress(progress, len(vertices))
+				grow_progress(progress, line_mesh_len(&self.mesh))
 			}
 		}
 	}
@@ -737,7 +807,10 @@ warn_invalid_geometry :: proc() {
 line_bucket_type := mln_engine.Bucket_Type(Line_Bucket) {
 	upload = line_bucket_upload,
 	height_range = proc(self: ^Line_Bucket) -> Maybe(mln_style.Range(f32)) {
-		return self.heights.range if self.heights != nil else nil
+		if heights, ok := self.heights.?; ok {
+			return heights.range
+		}
+		return nil
 	},
 	clone = proc(self: ^Line_Bucket) -> Line_Bucket {return line_bucket_clone(self)},
 	destroy = line_bucket_destroy,
@@ -747,19 +820,33 @@ line_bucket_type := mln_engine.Bucket_Type(Line_Bucket) {
 
 @(private)
 line_bucket_upload :: proc(self: ^Line_Bucket, up: ^mln_engine.Upload) {
-	if self.heights != nil &&
-	   mln_engine.upload_caps(up) != nil &&
-	   (self.heights.mode != .Ground || self.subdivision_granularity.terrain <= 1) {
-		mln_engine.upload_derive(up, &self.heights.vertices, proc(vertices: []Line_Position) -> [dynamic]f32 {
-			meters := make([dynamic]f32, len(vertices))
-			for vertex, i in vertices {
-				meters[i] = vertex.z
-			}
-			return meters
-		})
-		mln_engine.geometry_list_discard(&self.heights.vertices)
+	heights, raised := self.heights.?
+	fixed :=
+		raised &&
+		mln_engine.upload_caps(up) != nil &&
+		(heights.mode != .Ground || self.subdivision_granularity.terrain <= 1)
+	switch &mesh in self.mesh {
+	case Line_Mesh_Map:
+		if fixed {
+			mln_engine.upload_derive(up, &mesh.positions, proc(points: []Line_Position) -> [dynamic]f32 {
+				meters := make([dynamic]f32, len(points))
+				for point, i in points {
+					meters[i] = point.z
+				}
+				return meters
+			})
+			mln_engine.geometry_list_discard(&mesh.positions)
+		}
+		mln_engine.upload_list(up, &mesh.vertices)
+	case Line_Mesh_Viewport:
+		if fixed {
+			mln_engine.upload_derive(up, &mesh.corners, proc(corners: []Viewport_Corner) -> [dynamic]Viewport_Heights {
+				return viewport_heights(corners, nil)
+			})
+			mln_engine.geometry_list_discard(&mesh.corners)
+		}
+		mln_engine.upload_list(up, &mesh.vertices)
 	}
-	mln_engine.upload_list(up, &self.vertices)
 	if len(self.clips) != 0 {
 		mln_engine.upload_list(up, &self.progress)
 	}

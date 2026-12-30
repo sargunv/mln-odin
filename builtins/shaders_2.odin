@@ -29,7 +29,7 @@ program_list_push :: proc "contextless" (list: ^Program_List($N), program: ^mln_
 }
 
 @(private = "file")
-program_list: Program_List(34)
+program_list: Program_List(37)
 
 // The programs the enabled built-in layer types draw with.
 //
@@ -55,8 +55,11 @@ programs :: proc "contextless" () -> []^mln_gfx.Program {
 		}
 		when FEATURE_LAYER_LINE {
 			program_list_push(&program_list, &programs_line)
+			program_list_push(&program_list, &programs_line_viewport)
 			program_list_push(&program_list, &programs_line_pattern)
+			program_list_push(&program_list, &programs_line_pattern_viewport)
 			program_list_push(&program_list, &programs_line_sdf)
+			program_list_push(&program_list, &programs_line_sdf_viewport)
 		}
 		when FEATURE_LAYER_RASTER {
 			program_list_push(&program_list, &programs_raster)

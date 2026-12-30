@@ -703,7 +703,7 @@ line_layout_spec_add_feature :: proc(
 		&cx.parameters.world,
 		tessellator,
 	)
-	length := mln_engine.geometry_list_len(&bucket.vertices)
+	length := line_bucket_vertex_count(bucket)
 	mln_engine.build_cx_populate(
 		cx,
 		&bucket.paint_property_binders,

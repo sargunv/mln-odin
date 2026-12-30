@@ -55,6 +55,7 @@ SPEC_TABLES :: [12]Spec_Tables_Entry {
 			{name = "line-miter-limit", scope = .Layout, data_driven = true, interpolated = true},
 			{name = "line-round-limit", scope = .Layout, data_driven = true, interpolated = true},
 			{name = "line-sort-key", scope = .Layout, data_driven = true},
+			{name = "org.maplibre.mlnrs:line-pitch-alignment", scope = .Layout},
 		},
 	},
 	{

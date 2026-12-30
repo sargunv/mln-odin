@@ -4,6 +4,7 @@ import "base:intrinsics"
 import "base:runtime"
 import "core:math"
 import "core:math/linalg"
+import "core:slice"
 import "core:strings"
 import "core:sync"
 import mln_engine "mln:engine"
@@ -29,6 +30,105 @@ when ODIN_TEST {
 	LINE_LAYER_LINE_RAMP_SLOT :: LINE_RAMP_SLOT
 	@(private)
 	LINE_LAYER_SDF_RAMP_SLOT :: SDF_RAMP_SLOT
+}
+
+// The heights in meters of a viewport vertex: of the points before, at and after
+// its corner.
+@(private)
+Viewport_Heights :: struct {
+	meters: [3]f32,
+}
+
+// The vertex's attributes, for `mln_engine.vertex_binding_of`.
+@(private = "file", rodata)
+viewport_heights_attributes := [?]mln_engine.Vertex_Attribute {
+	{name = "heights", format = .Float3, offset = u32(offset_of(Viewport_Heights, meters))},
+}
+
+// The heights of the vertices of `corners`, over the ground of `sampler`, or over
+// none if it is nil. Returns memory from `allocator`; free it with `delete`.
+@(private, require_results)
+viewport_heights :: proc(
+	corners: []Viewport_Corner,
+	sampler: ^mln_engine.Tile_Ground_Sampler,
+	allocator := context.allocator,
+) -> [dynamic]Viewport_Heights {
+	Sample :: struct {
+		xy: [2]i16,
+		z:  f32,
+	}
+	count := int(corners[len(corners) - 1].end) if len(corners) != 0 else 0
+	samples := make([dynamic]Viewport_Heights, count, allocator)
+	// The last two samples become the incoming segment of the next
+	// corner. Key by XY so vertical runs also share ground heights.
+	recent: [2]Maybe(Sample)
+	at := 0
+	for corner in corners {
+		heights: Viewport_Heights
+		for point, i in corner.points {
+			ground: f32
+			if sampler != nil {
+				if sample, ok := recent[0].?; ok && sample.xy == point.xy {
+					ground = sample.z
+				} else if sample, ok = recent[1].?; ok && sample.xy == point.xy {
+					ground = sample.z
+				} else {
+					ground = mln_engine.tile_ground_sampler_height(sampler, point.xy)
+				}
+				recent = {recent[1], Sample{point.xy, ground}}
+			}
+			heights.meters[i] = point.z + ground
+		}
+		slice.fill(samples[at:corner.end], heights)
+		at = int(corner.end)
+	}
+	return samples
+}
+
+// The heights of the mesh's vertices over `ground` in the tile `tile`, where
+// `cache`, the tile's, doesn't have them. The caller owns the binding.
+@(private = "file", require_results)
+line_mesh_on_ground :: proc(
+	self: ^Line_Mesh,
+	cache: ^mln_engine.Ground_Heights,
+	res: ^mln_engine.Resources,
+	ground: ^mln_engine.Frame_Ground,
+	tile: mln_engine.Unwrapped_Tile_ID,
+) -> (
+	binding: mln_engine.Vertex_Binding,
+	ok: bool,
+) {
+	if mln_engine.ground_heights_is_valid_for(cache, ground, tile) {
+		return
+	}
+	switch &mesh in self {
+	case Line_Mesh_Map:
+		positions := mln_engine.geometry_list_data(&mesh.positions)
+		points := make([][2]i16, len(positions), context.temp_allocator)
+		offsets := make([]f32, len(positions), context.temp_allocator)
+		for position, i in positions {
+			points[i], offsets[i] = position.xy, position.z
+		}
+		buffer := mln_engine.ground_heights_write_with_offsets(cache, res, ground, tile, points, offsets) or_return
+		defer mln_engine.vertex_buffer_destroy(&buffer)
+		return mln_engine.height_binding(&buffer, "height"), true
+	case Line_Mesh_Viewport:
+		corners := mln_engine.geometry_list_data(&mesh.corners)
+		points := make([][2]i16, len(corners), context.temp_allocator)
+		for corner, i in corners {
+			points[i] = corner.points[1].xy
+		}
+		bounds := mln_engine.point_bounds(points)
+		tile_ground := mln_engine.frame_ground_tile(ground, tile)
+		sampler := mln_engine.tile_ground_sampler(&tile_ground, bounds, context.temp_allocator)
+		defer mln_engine.tile_ground_sampler_destroy(&sampler)
+		samples := viewport_heights(corners, &sampler, context.temp_allocator)
+		heights := slice.reinterpret([]f32, samples[:])
+		buffer := mln_engine.ground_heights_write_for(cache, res, ground, tile, bounds, heights) or_return
+		defer mln_engine.vertex_buffer_destroy(&buffer)
+		return mln_engine.vertex_binding_of(Viewport_Heights, &buffer, viewport_heights_attributes[:]), true
+	}
+	return
 }
 
 // What a line draws: its shader and the uniforms it reads.
@@ -99,41 +199,6 @@ writes_depth :: proc(cx: ^mln_engine.Tile_Cx(mln_style.Line)) -> bool {
 		mln_style.evaluated_uniform(&paint.line_layer_opacity) >= 1.0 &&
 		mln_style.evaluated_uniform(&paint.line_layer_blend) == .Normal \
 	)
-}
-
-// Has the meshes of the tile `tile` read `heights` over `ground`, where `cache`,
-// the tile's, doesn't have them.
-@(private = "file")
-line_tile_stand :: proc(
-	self: ^Line_Tile,
-	cache: ^mln_engine.Ground_Heights,
-	res: ^mln_engine.Resources,
-	ground: ^mln_engine.Frame_Ground,
-	tile: mln_engine.Overscaled_Tile_ID,
-	heights: ^Line_Heights,
-) {
-	unwrapped := mln_engine.overscaled_tile_id_to_unwrapped(tile)
-	if mln_engine.ground_heights_is_valid_for(cache, ground, unwrapped) {
-		return
-	}
-	positions := mln_engine.geometry_list_data(&heights.vertices)
-	points := make([][2]i16, len(positions), context.temp_allocator)
-	offsets := make([]f32, len(positions), context.temp_allocator)
-	for position, i in positions {
-		points[i], offsets[i] = position.xy, position.z
-	}
-	buffer, written := mln_engine.ground_heights_write_with_offsets(cache, res, ground, unwrapped, points, offsets)
-	if !written {
-		return
-	}
-	defer mln_engine.vertex_buffer_destroy(&buffer)
-	binding := mln_engine.height_binding(&buffer, "height")
-	defer mln_engine.vertex_binding_destroy(&binding)
-	for mesh in line_tile_meshes(self) {
-		if mesh != nil {
-			mln_engine.objects_mesh_bind_vertices(mesh, res, &binding)
-		}
-	}
 }
 
 // The blocks of a draw, of the program of its line type.
@@ -515,10 +580,24 @@ render_line_layer_shaders :: proc(self: ^Render_Line_Layer, cx: ^mln_engine.Shad
 	has_dasharray := !has_pattern && dashes(paint)
 	gradient := &transitioning.line_gradient.value
 	has_gradient := !mln_style.color_ramp_property_value_is_undefined(gradient)
-	line_type, program := line_program(has_dasharray, has_pattern, has_gradient)
+	line_type := line_type_make(has_dasharray, has_pattern, has_gradient)
 	raised := cx.base.raised
-	key := line_key(&cx.res, program, line_type, line_binders_uniforms(paint), cx.projection, raised)
-	mln_engine.shaders_cx_add(cx, key)
+	shapes: bit_set[Line_Shape]
+	alignment := mln_style.property_value_as_constant(&cx.values.style.layout.line_pitch_alignment)
+	switch {
+	case !raised:
+		shapes = {.Flat}
+	case alignment == nil:
+		shapes = {.Map, .Viewport}
+	case alignment^ == .Viewport:
+		shapes = {.Viewport}
+	case:
+		shapes = {.Map}
+	}
+	for shape in shapes {
+		key := line_key(&cx.res, line_type, line_binders_uniforms(paint), cx.projection, shape)
+		mln_engine.shaders_cx_add(cx, key)
+	}
 	if !raised && !shader_tile_clip(&cx.res.context_.caps, cx.projection) {
 		mln_engine.shaders_cx_add_clip_masks(cx)
 	}
@@ -620,8 +699,16 @@ render_line_layer_prepare :: proc(
 
 		changes, cached := mln_engine.tile_map_take_changes(cx.tiles, mln_engine.frame_tile_id(tile)) or_continue
 		res := &cx.res
-		if cache, stands := &cached.ground.?; stands && cx.frame.ground != nil && bucket.heights != nil {
-			line_tile_stand(cached, cache, res, cx.frame.ground, tile_id, bucket.heights)
+		if cache, stands := &cached.ground.?; stands && cx.frame.ground != nil {
+			unwrapped := mln_engine.overscaled_tile_id_to_unwrapped(tile_id)
+			if binding, moved := line_mesh_on_ground(&bucket.mesh, cache, res, cx.frame.ground, unwrapped); moved {
+				defer mln_engine.vertex_binding_destroy(&binding)
+				for mesh in line_tile_meshes(cached) {
+					if mesh != nil {
+						mln_engine.objects_mesh_bind_vertices(mesh, res, &binding)
+					}
+				}
+			}
 		}
 		mln_engine.objects_mesh_set_shader_define(&cached.mesh, res, LINE_PROGRAMS_TILE_CLIP, tile_clip)
 		refresh := Refresh{binders, &render_data.contents.bucket_geometry, evaluated}
@@ -807,48 +894,58 @@ render_line_layer_hit :: proc(
 	)
 }
 
-// The line type and program of a layer's lines, dashed with
-// `has_dasharray`, with `has_pattern` and with `has_gradient`. `program` is
-// Borrowed: static.
+// The line type of a layer's lines, dashed with `has_dasharray`, with
+// `has_pattern` and with `has_gradient`.
 @(private = "file", require_results)
-line_program :: proc(
-	has_dasharray, has_pattern, has_gradient: bool,
-) -> (
-	line_type: Line_Type,
-	program: ^mln_gfx.Program,
-) {
+line_type_make :: proc(has_dasharray, has_pattern, has_gradient: bool) -> Line_Type {
 	switch {
 	case has_dasharray && has_gradient:
-		return .Gradient_Sdf, &programs_line_sdf
+		return .Gradient_Sdf
 	case has_dasharray:
-		return .Sdf, &programs_line_sdf
+		return .Sdf
 	case has_pattern:
-		return .Pattern, &programs_line_pattern
+		return .Pattern
 	case has_gradient:
-		return .Gradient, &programs_line
+		return .Gradient
 	}
-	return .Simple, &programs_line
+	return .Simple
 }
 
-// The key of the lines' shader of `program` and `line_type`, which reads
-// `uniforms`, in `projection`, at the lines' heights if `raised`. Free it with `mln_gfx.shader_key_destroy`, or
+// The vertex layout and projection used by a line draw.
+@(private = "file")
+Line_Shape :: enum {
+	Flat,
+	Map,
+	Viewport,
+}
+
+// The key of the shader of lines of `line_type` and `shape`, which reads
+// `uniforms`, in `projection`. Free it with `mln_gfx.shader_key_destroy`, or
 // hand it on.
 @(private = "file", require_results)
 line_key :: proc(
 	res: ^mln_engine.Resources,
-	program: ^mln_gfx.Program,
 	line_type: Line_Type,
 	uniforms: mln_engine.Uniforms,
 	projection: mln_gfx.Projection_Variant,
-	raised: bool,
+	shape: Line_Shape,
 ) -> mln_gfx.Shader_Key {
+	program: ^mln_gfx.Program
+	switch line_type {
+	case .Sdf, .Gradient_Sdf:
+		program = &programs_line_sdf_viewport if shape == .Viewport else &programs_line_sdf
+	case .Pattern:
+		program = &programs_line_pattern_viewport if shape == .Viewport else &programs_line_pattern
+	case .Simple, .Gradient:
+		program = &programs_line_viewport if shape == .Viewport else &programs_line
+	}
 	// Vertex heights already include any ground displacement.
 	variant := mln_gfx.projection_variant_make(mln_gfx.projection_variant_is_globe(projection), false)
 	key := mln_engine.resources_shader_key(res, program, uniforms, variant)
 	if line_type == .Gradient || line_type == .Gradient_Sdf {
 		key = mln_gfx.shader_key_with_define(key, LINE_GRADIENT)
 	}
-	if raised {
+	if shape != .Flat {
 		key = mln_gfx.shader_key_with_define(key, LINE_HEIGHT)
 	} else if shader_tile_clip(&res.context_.caps, variant) {
 		key = mln_gfx.shader_key_with_define(key, LINE_PROGRAMS_TILE_CLIP)
@@ -900,7 +997,7 @@ render_line_layer_build_tile :: proc(
 	}
 	gradient_value := &cx.values.transitioning.line_gradient.value
 	has_gradient := !mln_style.color_ramp_property_value_is_undefined(gradient_value)
-	line_type, program := line_program(has_dasharray, has_pattern, has_gradient)
+	line_type := line_type_make(has_dasharray, has_pattern, has_gradient)
 
 	atlases: Maybe(Atlas_Binding)
 	defer if binding, held := &atlases.?; held {
@@ -925,7 +1022,14 @@ render_line_layer_build_tile :: proc(
 		desc.textures[LINE_RAMP_SLOT] = render_line_layer_color_ramp_texture(self, res, cx.values, bucket) or_return
 	case .Simple:
 	}
-	desc.shader = line_key(res, program, line_type, paint.uniforms, cx.base.projection_variant, cx.base.raised)
+	shape: Line_Shape
+	switch _ in bucket.mesh {
+	case Line_Mesh_Viewport:
+		shape = .Viewport
+	case Line_Mesh_Map:
+		shape = .Map if cx.base.raised else .Flat
+	}
+	desc.shader = line_key(res, line_type, paint.uniforms, cx.base.projection_variant, shape)
 	if binding, held := &atlases.?; held {
 		// A pattern binds the atlas's texture and no other.
 		desc.textures = atlas_binding_textures(binding, &desc.shader)
@@ -941,44 +1045,70 @@ render_line_layer_build_tile :: proc(
 	}
 	// A change of terrain projection retires the tile. Without terrain
 	// both modes can bind the source heights for the life of the mesh.
-	ground: Maybe(mln_engine.Ground_Heights)
-	heights_moved := bucket.heights != nil && mln_engine.geometry_list_is_moved(&bucket.heights.vertices)
-	if cx.frame.ground != nil && bucket.heights != nil && bucket.heights.mode == .Ground && !heights_moved {
-		ground = mln_engine.Ground_Heights{}
+	bucket_heights, has_heights := bucket.heights.?
+	terrain := cx.frame.ground != nil && has_heights && bucket_heights.mode == .Ground
+	// Whether the terrain moves the heights, which `line_mesh_on_ground` binds.
+	dynamic_: bool
+	height: Maybe(mln_engine.Vertex_Binding)
+	defer if binding, held := &height.?; held {
+		mln_engine.vertex_binding_destroy(binding)
 	}
-	fixed_heights := cx.base.raised && ground == nil
-	heights: mln_engine.Vertex_Buffer
-	defer mln_engine.vertex_buffer_destroy(&heights)
-	if fixed_heights {
-		if heights_moved {
-			heights = mln_engine.derived_vertices(geometry, &bucket.heights.vertices) or_return
-		} else {
-			// Older tiles can remain visible while the source switches to
-			// raised geometry. Draw their 2D positions at zero.
-			meters := make([]f32, mln_engine.geometry_list_len(&bucket.vertices), context.temp_allocator)
-			if bucket.heights != nil {
-				for position, i in mln_engine.geometry_list_data(&bucket.heights.vertices) {
-					meters[i] = position.z
+	desc.vertices = make([dynamic]mln_engine.Vertex_Binding, 0, 4)
+	switch &mesh in bucket.mesh {
+	case Line_Mesh_Map:
+		vertices := mln_engine.bucket_vertices(geometry, &mesh.vertices) or_return
+		defer mln_engine.vertex_buffer_destroy(&vertices)
+		append(
+			&desc.vertices,
+			mln_engine.vertex_binding_of(Line_Layout_Vertex, &vertices, line_layout_vertex_attributes[:]),
+		)
+		moved := mln_engine.geometry_list_is_moved(&mesh.positions)
+		dynamic_ = terrain && !moved
+		if cx.base.raised && !dynamic_ {
+			heights: mln_engine.Vertex_Buffer
+			if has_heights && moved {
+				heights = mln_engine.derived_vertices(geometry, &mesh.positions) or_return
+			} else {
+				// Older flat tiles can remain visible while a source becomes
+				// raised, at zero.
+				meters := make([]f32, mln_engine.geometry_list_len(&mesh.vertices), context.temp_allocator)
+				if has_heights {
+					for position, i in mln_engine.geometry_list_data(&mesh.positions) {
+						meters[i] = position.z
+					}
 				}
+				heights = mln_engine.resources_vertices(res, meters)
 			}
-			heights = mln_engine.resources_vertices(res, meters)
+			defer mln_engine.vertex_buffer_destroy(&heights)
+			height = mln_engine.height_binding(&heights, "height")
+		}
+	case Line_Mesh_Viewport:
+		vertices := mln_engine.bucket_vertices(geometry, &mesh.vertices) or_return
+		defer mln_engine.vertex_buffer_destroy(&vertices)
+		append(&desc.vertices, mln_engine.vertex_binding_of(Viewport_Vertex, &vertices, viewport_vertex_attributes[:]))
+		moved := mln_engine.geometry_list_is_moved(&mesh.corners)
+		dynamic_ = terrain && !moved
+		if !dynamic_ {
+			heights: mln_engine.Vertex_Buffer
+			if moved {
+				heights = mln_engine.derived_vertices(geometry, &mesh.corners) or_return
+			} else {
+				corners := mln_engine.geometry_list_data(&mesh.corners)
+				heights = mln_engine.resources_vertices(res, viewport_heights(corners, nil, context.temp_allocator)[:])
+			}
+			defer mln_engine.vertex_buffer_destroy(&heights)
+			height = mln_engine.vertex_binding_of(Viewport_Heights, &heights, viewport_heights_attributes[:])
 		}
 	}
-	vertices := mln_engine.bucket_vertices(geometry, &bucket.vertices) or_return
-	defer mln_engine.vertex_buffer_destroy(&vertices)
-	desc.vertices = make([dynamic]mln_engine.Vertex_Binding, 0, 4)
-	append(
-		&desc.vertices,
-		mln_engine.vertex_binding_of(Line_Layout_Vertex, &vertices, line_layout_vertex_attributes[:]),
-	)
 	if gradient {
 		append(
 			&desc.vertices,
 			mln_engine.vertex_binding_of(Line_Progress_Vertex, &progress, line_progress_vertex_attributes[:]),
 		)
 	}
-	if fixed_heights {
-		append(&desc.vertices, mln_engine.height_binding(&heights, "height"))
+	if binding, held := height.?; held {
+		append(&desc.vertices, binding)
+		height = nil
 	}
 	if binding, held := paint.vertices.?; held {
 		append(&desc.vertices, binding)
@@ -989,7 +1119,7 @@ render_line_layer_build_tile :: proc(
 	desc.color_mode = mln_gfx.COLOR_MODE_ALPHA_BLENDED if blended else mln_gfx.COLOR_MODE_UNBLENDED
 	desc.cull_face_mode = mln_gfx.CULL_FACE_MODE_DISABLED
 	desc.mode = mln_gfx.DRAW_MODE_TRIANGLES
-	desc.vertex_count = 0 if len(bucket.segments) == 0 else mln_engine.geometry_list_len(&bucket.vertices)
+	desc.vertex_count = 0 if len(bucket.segments) == 0 else line_mesh_len(&bucket.mesh)
 	desc.ranges = make([dynamic]mln_engine.Draw_Range, 0, len(bucket.segments))
 	for &segment in bucket.segments {
 		append(&desc.ranges, segment_base_range(&segment))
@@ -1005,7 +1135,7 @@ render_line_layer_build_tile :: proc(
 	line_tile = {
 		mesh               = mesh,
 		depth              = depth,
-		ground             = ground,
+		ground             = mln_engine.Ground_Heights{} if dynamic_ else nil,
 		atlases            = atlases,
 		line_type          = line_type,
 		passes             = passes,

@@ -4,49 +4,46 @@ package mln_builtins
 
 import mln_gfx "mln:gfx"
 
-// Depth needs paint and coverage only. Shade surviving color fragments.
 @(private = "file")
-FINISH_RAISED_LINE ::
-	`
-#ifdef LINE_HEIGHT` +
-	TILE_COVERAGE_CLIP_HLSL +
-	`
-    // Depth is binary. Keep opaque paint inside the half-coverage
-    // contour, including dash edges.
-    if (props.depth_only != 0u) {
-        if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
-            discard;
-        }
-        return float4(0.0, 0.0, 0.0, 0.0);
-    }
+LINE_SHARED :: `
+struct Varyings {
+    float4 position : SV_Position;
+    float2 normal : TEXCOORD0;
+    float2 width2 : TEXCOORD1;
+    float gamma_scale : TEXCOORD2;
+#ifdef LINE_GRADIENT
+    float2 uv : TEXCOORD3;
+#elif !defined(HAS_UNIFORM_u_color)
+    float4 color : TEXCOORD3;
+#endif
+#if !defined(HAS_UNIFORM_u_blur)
+    float blur : TEXCOORD4;
+#endif
+#if !defined(HAS_UNIFORM_u_opacity)
+    float opacity : TEXCOORD5;
 #endif
 #ifdef PROJECTION_GLOBE
-    float ndotl = mln_globe_ndotl(input.globe_normal);
-#else
-    float ndotl = paintParams.light_ambient.w;
+    float tile_x : TEXCOORD6;
+    float3 globe_normal : TEXCOORD7;
 #endif
-    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
 #ifdef LINE_HEIGHT
-    drawn *= props.raised_opacity;
+    float2 tile_at : TEXCOORD8;
 #endif
-    return drawn;
-}
+};
 `
 
-// Projects a point of a line, moved off the line by its width.
 @(private = "file")
-PROJECT_LINE :: `
+PROJECT_LINE_HEAD :: `
 // The maximum allowed miter limit is 2.0 at the moment. The extrude normal is stored
 // in a byte (-128..127). We scale regular normals up to length 63, but there are also
 // 'special' normals that have a bigger length (of up to 126 in this case).
 #define LINE_NORMAL_SCALE (1.0 / 63.0)
 
-void project_line(VertexInput input, inout Varyings output, float gapwidth, float offset, float width) {
+float project_line(VertexInput input, inout Varyings output, float gapwidth, float offset, float width) {
     // the distance over which the line edge fades out.
     // Retina devices need a smaller distance to avoid aliasing.
     float ANTIALIASING = 1.0 / paintParams.pixel_ratio / 2.0;
 
-    float2 a_extrude = float2(input.a_data.xy) - 128.0;
     float2 pos_normal = float2(input.a_pos_normal);
     float2 pos = floor(pos_normal * 0.5);
 
@@ -62,6 +59,14 @@ void project_line(VertexInput input, inout Varyings output, float gapwidth, floa
     float inset = gapwidth + (gapwidth > 0.0 ? ANTIALIASING : 0.0);
     float outset = gapwidth + halfwidth * (gapwidth > 0.0 ? 2.0 : 1.0) + (halfwidth == 0.0 ? 0.0 : ANTIALIASING);
 
+`
+
+// Where a vertex of a line in the map plane goes, and how far along the line it is.
+@(private = "file")
+LINE_GEOMETRY_MAP :: `
+    float2 a_extrude = float2(input.a_data.xy) - 128.0;
+    float linesofar = (floor(float(input.a_data.z) * 0.25) + float(input.a_data.w) * 64.0) * 2.0;
+    float farther = 0.0;
     // Scale the extrusion vector down to a normal and then up by the line width
     // of this vertex.
     float2 dist = outset * a_extrude * LINE_NORMAL_SCALE;
@@ -93,6 +98,10 @@ void project_line(VertexInput input, inout Varyings output, float gapwidth, floa
     output.position = applyLayerDepth(mul(MLN_PROJECTION.matrix, float4(pos + offset2 / ratio, 0.0, 1.0)) + projected_extrude);
 #endif
 #endif
+`
+
+@(private = "file")
+PROJECT_LINE_TAIL :: `
 #ifdef LINE_HEIGHT
     output.tile_at = (extrudedPos - drawableVector[ubo_index].tile_part.xy) * drawableVector[ubo_index].tile_part.zw;
 #ifdef PROJECTION_GLOBE
@@ -106,40 +115,16 @@ void project_line(VertexInput input, inout Varyings output, float gapwidth, floa
     output.gamma_scale = extrude_length_without_perspective / extrude_length_with_perspective;
 
     output.width2 = float2(outset, inset);
+    return linesofar + farther;
 }
 `
 
-@(private, rodata)
-hlsl_line := mln_gfx.Hlsl_Source {
-	shared   = `
-struct Varyings {
-    float4 position : SV_Position;
-    float2 normal : TEXCOORD0;
-    float2 width2 : TEXCOORD1;
-    float gamma_scale : TEXCOORD2;
-#ifdef LINE_GRADIENT
-    float2 uv : TEXCOORD3;
-#elif !defined(HAS_UNIFORM_u_color)
-    float4 color : TEXCOORD3;
-#endif
-#if !defined(HAS_UNIFORM_u_blur)
-    float blur : TEXCOORD4;
-#endif
-#if !defined(HAS_UNIFORM_u_opacity)
-    float opacity : TEXCOORD5;
-#endif
-#ifdef PROJECTION_GLOBE
-    float tile_x : TEXCOORD6;
-    float3 globe_normal : TEXCOORD7;
-#endif
-#ifdef LINE_HEIGHT
-    float2 tile_at : TEXCOORD8;
-#endif
-};
-`,
-	vertex   = []string {
-		PROJECT_LINE,
-		`
+// Where a vertex goes, with the values that its fragments' coverage reads.
+@(private = "file")
+PROJECT_LINE_MAP :: PROJECT_LINE_HEAD + LINE_GEOMETRY_MAP + PROJECT_LINE_TAIL
+
+@(private = "file")
+LINE_VERTEX :: `
 Varyings main(VertexInput input) {
     Varyings output = (Varyings)0;
 #ifdef LINE_GRADIENT
@@ -178,10 +163,10 @@ Varyings main(VertexInput input) {
     project_line(input, output, gapwidth, offset, width);
     return output;
 }
-`,
-	},
-	fragment = []string {
-		`
+`
+
+@(private = "file")
+LINE_FRAGMENT :: `
 float4 main(Varyings input) : SV_Target {
 #ifdef PROJECTION_GLOBE
     if (clippedAtAntimeridian(input.tile_x)) {
@@ -218,14 +203,114 @@ float4 main(Varyings input) : SV_Target {
     float blur2 = (blur + 1.0 / paintParams.pixel_ratio) * input.gamma_scale;
     float alpha = clamp(min(dist - (input.width2.y - blur2), input.width2.x - dist) / blur2, 0.0, 1.0);
 
-`,
-		FINISH_RAISED_LINE,
-	},
+`
+
+// Depth needs paint and coverage only. Shade surviving color fragments.
+@(private = "file")
+FINISH_RAISED_LINE ::
+	`
+#ifdef LINE_HEIGHT` +
+	TILE_COVERAGE_CLIP_HLSL +
+	`
+    // Depth is binary. Keep opaque paint inside the half-coverage
+    // contour, including dash edges.
+    if (props.depth_only != 0u) {
+        if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
+            discard;
+        }
+        return float4(0.0, 0.0, 0.0, 0.0);
+    }
+#endif
+#ifdef PROJECTION_GLOBE
+    float ndotl = mln_globe_ndotl(input.globe_normal);
+#else
+    float ndotl = paintParams.light_ambient.w;
+#endif
+    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
+#ifdef LINE_HEIGHT
+    drawn *= props.raised_opacity;
+#endif
+    return drawn;
 }
+`
 
 @(private, rodata)
-hlsl_line_pattern := mln_gfx.Hlsl_Source {
-	shared   = `
+hlsl_line := mln_gfx.Hlsl_Source {
+	shared   = LINE_SHARED,
+	vertex   = []string{PROJECT_LINE_MAP, LINE_VERTEX},
+	fragment = []string{LINE_FRAGMENT, FINISH_RAISED_LINE},
+}
+
+// What a line that faces the viewport joins its corners with.
+@(private = "file")
+LINE_HELPERS_VIEWPORT :: `
+// Project the incoming and outgoing tangents before choosing a join.
+// Homogeneous differences preserve direction across the camera plane.
+float3 line_right(float4 at, float4 before, float4 after, float2 units, float side, float turn, float min_cos, float2 lengths, float focal) {
+    // Which way a point moves, however far it goes, even from behind the camera.
+    float2 arrives = (at.xy * before.w - before.xy * at.w) * units;
+    float2 leaves = (after.xy * at.w - at.xy * after.w) * units;
+    float shortest = 1e-4 * at.w * at.w;
+    if (length(leaves) <= shortest) {
+        leaves = length(arrives) > shortest ? arrives : float2(1.0, 0.0);
+    }
+    if (length(arrives) <= shortest) {
+        arrives = leaves;
+    }
+    float2 per_pixel = lengths * focal * at.w / max(float2(length(arrives), length(leaves)), float2(shortest, shortest));
+    arrives = normalize(arrives);
+    leaves = normalize(leaves);
+    float cos_angle = dot(arrives, leaves);
+    float cos_half_angle = sqrt(max(0.5 + 0.5 * cos_angle, 0.0));
+    float2 way = (arrives + leaves) / max(2.0 * cos_half_angle * cos_half_angle, 1e-6);
+    float sin_angle = arrives.x * leaves.y - arrives.y * leaves.x;
+    if (cos_half_angle < (sin_angle * side > 0.0 ? 0.5 : min_cos)) {
+        float angle = atan2(sin_angle, cos_angle) * turn;
+        way = float2(arrives.x * cos(angle) - arrives.y * sin(angle), arrives.x * sin(angle) + arrives.y * cos(angle));
+    }
+    float2 right = float2(-way.y, way.x);
+    float along = lerp(dot(right, arrives) * per_pixel.x, dot(right, leaves) * per_pixel.y, turn);
+    return float3(right, along);
+}
+`
+
+// The same of a line that faces the viewport.
+@(private = "file")
+LINE_GEOMETRY_VIEWPORT :: `
+    float linesofar = float(input.a_join_data.x) * 2.0;
+    float4 center = projectTileFor3D(pos, input.a_heights.y);
+    float4 before = projectTileFor3D(float2(input.a_neighbors.xy), input.a_heights.x);
+    float4 after = projectTileFor3D(float2(input.a_neighbors.zw), input.a_heights.z);
+    float turn = float(input.a_join_data.w) / 63.0;
+    float threshold = float(input.a_join_data.y) / 65534.0;
+    float2 lengths = input.a_lengths;
+    float3 sideways = line_right(center, before, after, paintParams.units_to_pixels, -normal.y, turn, threshold, lengths, paintParams.camera_to_center_distance);
+    float2 right = sideways.xy;
+    // Correct the distance at a miter so dashes end across the stroke.
+    float farther = (-normal.y * outset - offset) * sideways.z;
+    float2 dist = outset * (-normal.y * right + float2(right.y, -right.x) * (float(input.a_join_data.z) - 1.0));
+    float2 to_clip = paintParams.camera_to_center_distance / paintParams.units_to_pixels;
+    float4 projected_extrude = float4(dist * to_clip, 0.0, 0.0);
+    output.position = center + float4(-offset * right * to_clip, 0.0, 0.0) + projected_extrude;
+    float2 extrudedPos = pos;
+#ifdef PROJECTION_GLOBE
+    output.tile_x = antimeridianClipX(pos);
+    output.globe_normal = globeSurfaceNormal(pos, float2(0.0, 0.0));
+#endif
+`
+
+@(private = "file")
+PROJECT_LINE_VIEWPORT :: LINE_HELPERS_VIEWPORT + PROJECT_LINE_HEAD + LINE_GEOMETRY_VIEWPORT + PROJECT_LINE_TAIL
+
+@(private, rodata)
+hlsl_line_viewport := mln_gfx.Hlsl_Source {
+	shared   = LINE_SHARED,
+	vertex   = []string{PROJECT_LINE_VIEWPORT, LINE_VERTEX},
+	fragment = []string{LINE_FRAGMENT, FINISH_RAISED_LINE},
+}
+
+@(private = "file")
+LINE_PATTERN_SHARED :: `
 struct Varyings {
     float4 position : SV_Position;
     float2 normal : TEXCOORD0;
@@ -255,10 +340,10 @@ struct Varyings {
     float2 tile_at : TEXCOORD11;
 #endif
 };
-`,
-	vertex   = []string {
-		PROJECT_LINE,
-		`
+`
+
+@(private = "file")
+LINE_PATTERN_VERTEX :: `
 Varyings main(VertexInput input) {
     Varyings output = (Varyings)0;
 #ifndef HAS_UNIFORM_u_blur
@@ -298,18 +383,13 @@ Varyings main(VertexInput input) {
     output.floorwidth = unpack_mix_float(input.a_width, drawableVector[ubo_index].floorwidth_t);
 #endif
 
-    const float LINE_DISTANCE_SCALE = 2.0;
-
-    float4 data = float4(input.a_data);
-
-    project_line(input, output, gapwidth, offset, width);
-    output.linesofar = (floor(data.z / 4.0) + data.w * 64.0) * LINE_DISTANCE_SCALE;
+    output.linesofar = project_line(input, output, gapwidth, offset, width);
     return output;
 }
-`,
-	},
-	fragment = []string {
-		`
+`
+
+@(private = "file")
+LINE_PATTERN_FRAGMENT :: `
 float4 main(Varyings input) : SV_Target {
 #ifdef PROJECTION_GLOBE
     if (clippedAtAntimeridian(input.tile_x)) {
@@ -398,14 +478,24 @@ float4 main(Varyings input) : SV_Target {
 
     float4 color = lerp(color_a, color_b, fade);
 
-`,
-		FINISH_RAISED_LINE,
-	},
+`
+
+@(private, rodata)
+hlsl_line_pattern := mln_gfx.Hlsl_Source {
+	shared   = LINE_PATTERN_SHARED,
+	vertex   = []string{PROJECT_LINE_MAP, LINE_PATTERN_VERTEX},
+	fragment = []string{LINE_PATTERN_FRAGMENT, FINISH_RAISED_LINE},
 }
 
 @(private, rodata)
-hlsl_line_sdf := mln_gfx.Hlsl_Source {
-	shared   = `
+hlsl_line_pattern_viewport := mln_gfx.Hlsl_Source {
+	shared   = LINE_PATTERN_SHARED,
+	vertex   = []string{PROJECT_LINE_VIEWPORT, LINE_PATTERN_VERTEX},
+	fragment = []string{LINE_PATTERN_FRAGMENT, FINISH_RAISED_LINE},
+}
+
+@(private = "file")
+LINE_SDF_SHARED :: `
 struct Varyings {
     float4 position : SV_Position;
     float2 normal : TEXCOORD0;
@@ -438,10 +528,10 @@ struct Varyings {
     float2 tile_at : TEXCOORD12;
 #endif
 };
-`,
-	vertex   = []string {
-		PROJECT_LINE,
-		`
+`
+
+@(private = "file")
+LINE_SDF_VERTEX :: `
 Varyings main(VertexInput input) {
     Varyings output = (Varyings)0;
 #ifdef LINE_GRADIENT
@@ -484,12 +574,7 @@ Varyings main(VertexInput input) {
     float gapwidth = props.gapwidth / 2.0;
 #endif
 
-    const float LINE_DISTANCE_SCALE = 2.0;
-
-    float4 data = float4(input.a_data);
-    float linesofar = (floor(data.z / 4.0) + data.w * 64.0) * LINE_DISTANCE_SCALE;
-
-    project_line(input, output, gapwidth, offset, width);
+    float linesofar = project_line(input, output, gapwidth, offset, width);
 
 #ifdef HAS_UNIFORM_u_dasharray
     float2 patternscale_a = drawableVector[ubo_index].patternscale_a;
@@ -509,10 +594,11 @@ Varyings main(VertexInput input) {
     output.tex_b = float2(linesofar * patternscale_b.x / floorwidth, output.normal.y * patternscale_b.y + tex_y_b);
     return output;
 }
-`,
-	},
-	fragment = []string {
-		`
+`
+
+@(private = "file")
+LINE_SDF_FRAGMENT ::
+	`
 float4 main(Varyings input) : SV_Target {
 #ifdef PROJECTION_GLOBE
     if (clippedAtAntimeridian(input.tile_x)) {
@@ -550,9 +636,16 @@ float4 main(Varyings input) : SV_Target {
     float dist = length(input.normal) * input.width2.x;
 
     // Calculate the antialiasing fade factor. This is either when fading in the
-` +
-		"    // line in case of an offset line (`input.width2.y`) or when fading out (`input.width2.x`)\n" +
-		`    float blur2 = (blur + 1.0 / paintParams.pixel_ratio) * input.gamma_scale;
+    // line in case of an offset line (` +
+	"`" +
+	`input.width2.y` +
+	"`" +
+	`) or when fading out (` +
+	"`" +
+	`input.width2.x` +
+	"`" +
+	`)
+    float blur2 = (blur + 1.0 / paintParams.pixel_ratio) * input.gamma_scale;
 
     float fade = tilePropsVector[ubo_index].mix;
     // A crossfade at 0 or 1 shows one pattern, so skip the other.
@@ -573,7 +666,18 @@ float4 main(Varyings input) : SV_Target {
     float alpha = clamp(min(dist - (input.width2.y - blur2), input.width2.x - dist) / blur2, 0.0, 1.0) *
                   smoothstep(0.5 - sdfgamma / floorwidth, 0.5 + sdfgamma / floorwidth, sdfdist);
 
-`,
-		FINISH_RAISED_LINE,
-	},
+`
+
+@(private, rodata)
+hlsl_line_sdf := mln_gfx.Hlsl_Source {
+	shared   = LINE_SDF_SHARED,
+	vertex   = []string{PROJECT_LINE_MAP, LINE_SDF_VERTEX},
+	fragment = []string{LINE_SDF_FRAGMENT, FINISH_RAISED_LINE},
+}
+
+@(private, rodata)
+hlsl_line_sdf_viewport := mln_gfx.Hlsl_Source {
+	shared   = LINE_SDF_SHARED,
+	vertex   = []string{PROJECT_LINE_VIEWPORT, LINE_SDF_VERTEX},
+	fragment = []string{LINE_SDF_FRAGMENT, FINISH_RAISED_LINE},
 }

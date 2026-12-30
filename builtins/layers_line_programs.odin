@@ -18,6 +18,10 @@ line_gradient_defines := [?]string{"TILE_CLIP", LINE_GRADIENT_DEFINE, LINE_HEIGH
 @(private = "file", rodata)
 line_pattern_defines := [?]string{"TILE_CLIP", LINE_HEIGHT_DEFINE}
 
+// The defines that the programs of lines that face the viewport always set.
+@(private = "file", rodata)
+line_viewport_source_defines := [?]string{LINE_HEIGHT_DEFINE}
+
 // The define of the line programs' variants that clip to their tile.
 //
 // `port__layers__line__programs__const_asserts` checks it, and the two below,
@@ -100,6 +104,39 @@ LINE_HEIGHTS :: mln_gfx.Attribute {
 	name     = "height",
 	format   = .Float,
 	variants = LINE_HEIGHT_DEFINE,
+}
+
+// The distance along the line of a vertex that faces the viewport, and how its
+// corner joins (`Viewport_Vertex`).
+@(private = "file")
+LINE_JOIN :: mln_gfx.Attribute {
+	name     = "join_data",
+	format   = .U_Short4,
+	variants = mln_gfx.Variants_All{},
+}
+
+// The points before and after a corner.
+@(private = "file")
+LINE_NEIGHBORS :: mln_gfx.Attribute {
+	name     = "neighbors",
+	format   = .Short4,
+	variants = mln_gfx.Variants_All{},
+}
+
+// How far those points are.
+@(private = "file")
+LINE_LENGTHS :: mln_gfx.Attribute {
+	name     = "lengths",
+	format   = .Float2,
+	variants = mln_gfx.Variants_All{},
+}
+
+// The heights in meters of the points before, at and after a corner.
+@(private = "file")
+LINE_VIEWPORT_HEIGHTS :: mln_gfx.Attribute {
+	name     = "heights",
+	format   = .Float3,
+	variants = mln_gfx.Variants_All{},
 }
 
 @(private = "file")
@@ -206,6 +243,41 @@ programs_line := mln_gfx.Program {
 	),
 }
 
+// The same of lines that face the viewport. Not written after start.
+programs_line_viewport := mln_gfx.Program {
+	name             = "LineViewportShader",
+	buffers          = []mln_gfx.Program_Buffer{line_drawable(&line_drawable_ubo_block), line_props},
+	paint_params     = mln_gfx.Stages.Both,
+	projection       = .Per_Draw,
+	clip_layer_depth = true,
+	attributes       = []mln_gfx.Attribute {
+		LINE_POS_NORMAL,
+		LINE_JOIN,
+		LINE_NEIGHBORS,
+		LINE_LENGTHS,
+		LINE_COLOR,
+		LINE_PROGRESS,
+		LINE_BLUR,
+		LINE_OPACITY,
+		LINE_GAP_WIDTH,
+		LINE_OFFSET,
+		LINE_WIDTH,
+		LINE_VIEWPORT_HEIGHTS,
+	},
+	textures         = []mln_gfx.Program_Texture{LINE_COLOR_RAMP},
+	properties       = []mln_gfx.Property{"color", "blur", "opacity", "gapwidth", "offset", "width"},
+	defines          = line_gradient_defines[:],
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_line_viewport,
+		msl = &msl_line_viewport,
+		hlsl = &hlsl_line_viewport,
+		glsl = &glsl_line_viewport,
+		glsl_es = &glsl_line_viewport_es,
+		spirv = #load("spirv/LineViewportShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = line_viewport_source_defines[:],
+	),
+}
+
 // Not written after start.
 programs_line_pattern := mln_gfx.Program {
 	name             = "LinePatternShader",
@@ -248,6 +320,53 @@ programs_line_pattern := mln_gfx.Program {
 		glsl = &glsl_line_pattern,
 		glsl_es = &glsl_line_pattern_es,
 		spirv = #load("spirv/LinePatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
+}
+
+// The same of lines that face the viewport. Not written after start.
+programs_line_pattern_viewport := mln_gfx.Program {
+	name             = "LinePatternViewportShader",
+	buffers          = []mln_gfx.Program_Buffer {
+		line_drawable(&line_pattern_drawable_ubo_block),
+		line_tile_props(&line_pattern_tile_props_ubo_block),
+		line_props,
+	},
+	paint_params     = mln_gfx.Stages.Both,
+	projection       = .Per_Draw,
+	clip_layer_depth = true,
+	attributes       = []mln_gfx.Attribute {
+		LINE_POS_NORMAL,
+		LINE_JOIN,
+		LINE_NEIGHBORS,
+		LINE_LENGTHS,
+		LINE_BLUR,
+		LINE_OPACITY,
+		LINE_GAP_WIDTH,
+		LINE_OFFSET,
+		LINE_WIDTH,
+		LINE_PATTERN_FROM,
+		LINE_PATTERN_TO,
+		LINE_VIEWPORT_HEIGHTS,
+	},
+	textures         = []mln_gfx.Program_Texture{IMAGE},
+	properties       = []mln_gfx.Property {
+		"blur",
+		"opacity",
+		"gapwidth",
+		"offset",
+		"width",
+		"pattern_from",
+		"pattern_to",
+	},
+	defines          = line_pattern_defines[:],
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_line_pattern_viewport,
+		msl = &msl_line_pattern_viewport,
+		hlsl = &hlsl_line_pattern_viewport,
+		glsl = &glsl_line_pattern_viewport,
+		glsl_es = &glsl_line_pattern_viewport_es,
+		spirv = #load("spirv/LinePatternViewportShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = line_viewport_source_defines[:],
 	),
 }
 
@@ -296,5 +415,55 @@ programs_line_sdf := mln_gfx.Program {
 		glsl = &glsl_line_sdf,
 		glsl_es = &glsl_line_sdf_es,
 		spirv = #load("spirv/LineSDFShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
+}
+
+// The same of lines that face the viewport. Not written after start.
+programs_line_sdf_viewport := mln_gfx.Program {
+	name             = "LineSDFViewportShader",
+	buffers          = []mln_gfx.Program_Buffer {
+		line_drawable(&line_sdf_drawable_ubo_block),
+		line_tile_props(&line_sdf_tile_props_ubo_block),
+		line_props,
+	},
+	paint_params     = mln_gfx.Stages.Both,
+	projection       = .Per_Draw,
+	clip_layer_depth = true,
+	attributes       = []mln_gfx.Attribute {
+		LINE_POS_NORMAL,
+		LINE_JOIN,
+		LINE_NEIGHBORS,
+		LINE_LENGTHS,
+		LINE_COLOR,
+		LINE_PROGRESS,
+		LINE_BLUR,
+		LINE_OPACITY,
+		LINE_GAP_WIDTH,
+		LINE_OFFSET,
+		LINE_WIDTH,
+		LINE_FLOOR_WIDTH,
+		LINE_DASHARRAY,
+		LINE_VIEWPORT_HEIGHTS,
+	},
+	textures         = []mln_gfx.Program_Texture{IMAGE, LINE_COLOR_RAMP},
+	properties       = []mln_gfx.Property {
+		"color",
+		"blur",
+		"opacity",
+		"gapwidth",
+		"offset",
+		"width",
+		"floorwidth",
+		"dasharray",
+	},
+	defines          = line_gradient_defines[:],
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_line_sdf_viewport,
+		msl = &msl_line_sdf_viewport,
+		hlsl = &hlsl_line_sdf_viewport,
+		glsl = &glsl_line_sdf_viewport,
+		glsl_es = &glsl_line_sdf_viewport_es,
+		spirv = #load("spirv/LineSDFViewportShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = line_viewport_source_defines[:],
 	),
 }

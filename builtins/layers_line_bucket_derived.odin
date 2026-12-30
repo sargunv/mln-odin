@@ -288,19 +288,55 @@ per_feature_dashes_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, o
 line_heights_write :: proc(self: ^Line_Heights, w: ^mln_wire.Writer) {
 	mln_style.style_enum_write(&self.mode, w)
 	mln_wire.f64_write(&self.units_per_meter, w)
-	mln_engine.geometry_list_write(&self.vertices, w)
 	mln_style.range_write(&self.range, w)
 }
 
 @(private)
 line_heights_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Line_Heights {
+	value.mode = mln_style.style_enum_read(type_of(value.mode), r) or_return
+	value.units_per_meter = mln_wire.f64_read(type_of(value.units_per_meter), r) or_return
+	value.range = mln_style.range_read(type_of(value.range), r) or_return
+	return value, true
+}
+
+@(private)
+line_mesh_write :: proc(self: ^Line_Mesh, w: ^mln_wire.Writer) {
+	switch &v in self {
+	case Line_Mesh_Map:
+		mln_wire.write_tag(w, 0)
+		mln_engine.geometry_list_write(&v.vertices, w)
+		mln_engine.geometry_list_write(&v.positions, w)
+	case Line_Mesh_Viewport:
+		mln_wire.write_tag(w, 1)
+		mln_engine.geometry_list_write(&v.vertices, w)
+		mln_engine.geometry_list_write(&v.corners, w)
+	}
+}
+
+@(private)
+line_mesh_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Line_Mesh {
 	read: {
-		value.mode = mln_style.style_enum_read(type_of(value.mode), r) or_break read
-		value.units_per_meter = mln_wire.f64_read(type_of(value.units_per_meter), r) or_break read
-		value.vertices = mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
-		value.range = mln_style.range_read(type_of(value.range), r) or_break read
+		switch mln_wire.reader_tag(r) or_break read {
+		case 0:
+			variant: Line_Mesh_Map
+			value = variant
+			if v, is := &value.(Line_Mesh_Map); is {
+				v.vertices = mln_engine.geometry_list_read(type_of(v.vertices), r) or_break read
+				v.positions = mln_engine.geometry_list_read(type_of(v.positions), r) or_break read
+			}
+		case 1:
+			variant: Line_Mesh_Viewport
+			value = variant
+			if v, is := &value.(Line_Mesh_Viewport); is {
+				v.vertices = mln_engine.geometry_list_read(type_of(v.vertices), r) or_break read
+				v.corners = mln_engine.geometry_list_read(type_of(v.corners), r) or_break read
+			}
+		case:
+			mln_wire.reader_fail_tag(r)
+			break read
+		}
 		return value, true
 	}
-	line_heights_destroy(&value)
+	line_mesh_destroy(&value)
 	return {}, false
 }

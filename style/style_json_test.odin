@@ -155,6 +155,23 @@ style__json__tests__proposed_roof_shapes_require_opt_in_for_constants_and_featur
 }
 
 @(test)
+style__json__tests__line_pitch_alignment_needs_the_experimental_style :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	ALIGNMENT :: "org.maplibre.mlnrs:line-pitch-alignment"
+	layer := `{"id":"flight","type":"line","source":"points",
+        "layout":{"org.maplibre.mlnrs:line-pitch-alignment":"viewport"}}`
+	with_dots := style_with_dots(t)
+	defer style_destroy(&with_dots)
+	assert_fails(t, style_add_layer_json(&with_dots, layer, nil), .Invalid_Argument, "experimental")
+
+	experimental := style_make(style_registry_experimental_builtins())
+	defer style_destroy(&experimental)
+	style_add_source_json(&experimental, "points", EMPTY_GEOJSON_SOURCE)
+	expect_ok(t, style_add_layer_json(&experimental, layer, nil))
+	testing.expect_value(t, property(t, &experimental, "flight", ALIGNMENT), Maybe(string)(`"viewport"`))
+}
+
+@(test)
 style__json__tests__roof_orientation_is_skipped_on_load_and_refused_on_edit_by_default :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	DIRECTION :: "fill-extrusion-roof-direction"

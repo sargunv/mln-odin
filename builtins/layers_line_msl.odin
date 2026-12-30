@@ -15,95 +15,11 @@ LINE_CONSTANTS :: `
 // in a byte (-128..127). We scale regular normals up to length 63, but there are also
 // "special" normals that have a bigger length (of up to 126 in this case).
 #define LINE_NORMAL_SCALE (1.0 / (127 / 2))
-`
 
-// Depth needs paint and coverage only. Shade surviving color fragments.
-@(private = "file")
-FINISH_RAISED_LINE ::
-	`
-#if defined(LINE_HEIGHT)` +
-	TILE_COVERAGE_CLIP_MSL +
-	`
-    // Depth is binary. Keep opaque paint inside the half-coverage
-    // contour, including dash edges.
-    if (props.depth_only != 0u) {
-        if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
-            discard_fragment();
-        }
-        return half4(0.0);
-    }
-#endif
-#if defined(PROJECTION_GLOBE)
-    const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
-#else
-    const float ndotl = paintParams.light_ambient.w;
-#endif
-    float4 drawn = mln_fog_at(mln_light(float4(color * (alpha * opacity)), ndotl, props.lighting_mix, paintParams), in.position.w, in.position.xy, paintParams);
-#if defined(LINE_HEIGHT)
-    drawn *= props.raised_opacity;
-#endif
-    return half4(drawn);
-}
 `
 
 @(private = "file")
-PROJECT_LINE :: `
-    const float2 pos = floor(float2(vertx.pos_normal) * 0.5);
-
-    // x is 1 if it's a round cap, 0 otherwise
-    // y is 1 if the normal points up, and -1 if it points down
-    // We store these in the least significant bit of a_pos_normal
-    const float2 normal = float2(vertx.pos_normal) - 2.0 * pos;
-    const float2 v_normal = float2(normal.x, normal.y * 2.0 - 1.0);
-
-    const float halfwidth = width / 2.0;
-    const float inset = gapwidth + (gapwidth > 0.0 ? ANTIALIASING : 0.0);
-    const float outset = gapwidth + halfwidth * (gapwidth > 0.0 ? 2.0 : 1.0) + (halfwidth == 0.0 ? 0.0 : ANTIALIASING);
-
-    // Scale the extrusion vector down to a normal and then up by the line width of this vertex.
-    const float2 dist = outset * a_extrude * LINE_NORMAL_SCALE;
-
-    // Offset the line to the side: along the miter vector of a join, which
-    // every vertex of the join shares, and the vertex's normal elsewhere.
-    const float2 offset2 = offset * float2(vertx.offset_normal) * LINE_NORMAL_SCALE * v_normal.y;
-
-#if defined(PROJECTION_GLOBE)
-    const float adjustedThickness = projectLineThickness(pos.y, projectionVector[uboIndex]);
-    const float2 extrudedPos = pos + (offset2 + dist) / drawable.ratio * adjustedThickness;
-#if defined(LINE_HEIGHT)
-    const float4 projected_no_extrude = projectTileFor3D(pos + offset2 / drawable.ratio * adjustedThickness, vertx.height, projectionVector[uboIndex]);
-    const float4 position = projectTileFor3D(extrudedPos, vertx.height, projectionVector[uboIndex]);
-#else
-    const float4 projected_no_extrude = projectTile(pos + offset2 / drawable.ratio * adjustedThickness, projectionVector[uboIndex]);
-    const float4 position = projectTile(extrudedPos, projectionVector[uboIndex]);
-#endif
-    const float4 projected_extrude = position - projected_no_extrude;
-#else
-    device const ProjectionUBO& projection = projectionVector[uboIndex];
-    const float4 projected_extrude = projection.matrix * float4(dist / drawable.ratio, 0.0, 0.0);
-#if defined(LINE_HEIGHT)
-    const float2 extrudedPos = pos + (offset2 + dist) / drawable.ratio;
-    const float4 position = projection.matrix * float4(pos + offset2 / drawable.ratio, vertx.height, 1.0) + projected_extrude;
-#else
-    const float4 position = applyLayerDepth(projection.matrix * float4(pos + offset2 / drawable.ratio, 0.0, 1.0) + projected_extrude, projection);
-#endif
-#endif
-
-#if defined(LINE_HEIGHT) && defined(PROJECTION_GLOBE)
-    const float4 clip_position = float4(position.xy, min(position.z, position.w * 0.999999), position.w);
-#else
-    const float4 clip_position = position;
-#endif
-    // calculate how much the perspective view squishes or stretches the extrude
-    const float extrude_length_without_perspective = length(dist);
-    const float extrude_length_with_perspective = length(projected_extrude.xy / position.w * paintParams.units_to_pixels);
-`
-
-@(private, rodata)
-msl_line_pattern := mln_gfx.Msl_Source {
-	vertex_main_function   = "vertexMain",
-	fragment_main_function = "fragmentMain",
-	source                 = LINE_CONSTANTS + `
+LINE_PATTERN_HEAD :: `
 
 struct FragmentStage {
     float4 position [[position, invariant]];
@@ -165,10 +81,80 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
     // the distance over which the line edge fades out.
     // Retina devices need a smaller distance to avoid aliasing.
     const float ANTIALIASING = 1.0 / paintParams.pixel_ratio / 2.0;
-    const float LINE_DISTANCE_SCALE = 2.0;
 
-    const float2 a_extrude = float2(vertx.data.xy) - 128.0;
-    const float linesofar = (floor(vertx.data.z / 4.0) + vertx.data.w * 64.0) * LINE_DISTANCE_SCALE;` + PROJECT_LINE + `
+`
+
+@(private = "file")
+PROJECT_LINE_HEAD :: `
+    const float2 pos = floor(float2(vertx.pos_normal) * 0.5);
+
+    // x is 1 if it's a round cap, 0 otherwise
+    // y is 1 if the normal points up, and -1 if it points down
+    // We store these in the least significant bit of a_pos_normal
+    const float2 normal = float2(vertx.pos_normal) - 2.0 * pos;
+    const float2 v_normal = float2(normal.x, normal.y * 2.0 - 1.0);
+
+    const float halfwidth = width / 2.0;
+    const float inset = gapwidth + (gapwidth > 0.0 ? ANTIALIASING : 0.0);
+    const float outset = gapwidth + halfwidth * (gapwidth > 0.0 ? 2.0 : 1.0) + (halfwidth == 0.0 ? 0.0 : ANTIALIASING);
+
+`
+
+// Where a vertex of a line in the map plane goes, and how far along the line it is.
+@(private = "file")
+LINE_GEOMETRY_MAP :: `
+    float2 a_extrude = float2(vertx.data.xy) - 128.0;
+    float linesofar = (floor(float(vertx.data.z) * 0.25) + float(vertx.data.w) * 64.0) * 2.0;
+    const float farther = 0.0;
+    // Scale the extrusion vector down to a normal and then up by the line width of this vertex.
+    const float2 dist = outset * a_extrude * LINE_NORMAL_SCALE;
+
+    // Offset the line to the side: along the miter vector of a join, which
+    // every vertex of the join shares, and the vertex's normal elsewhere.
+    const float2 offset2 = offset * float2(vertx.offset_normal) * LINE_NORMAL_SCALE * v_normal.y;
+
+#if defined(PROJECTION_GLOBE)
+    const float adjustedThickness = projectLineThickness(pos.y, projectionVector[uboIndex]);
+    const float2 extrudedPos = pos + (offset2 + dist) / drawable.ratio * adjustedThickness;
+#if defined(LINE_HEIGHT)
+    const float4 projected_no_extrude = projectTileFor3D(pos + offset2 / drawable.ratio * adjustedThickness, vertx.height, projectionVector[uboIndex]);
+    const float4 position = projectTileFor3D(extrudedPos, vertx.height, projectionVector[uboIndex]);
+#else
+    const float4 projected_no_extrude = projectTile(pos + offset2 / drawable.ratio * adjustedThickness, projectionVector[uboIndex]);
+    const float4 position = projectTile(extrudedPos, projectionVector[uboIndex]);
+#endif
+    const float4 projected_extrude = position - projected_no_extrude;
+#else
+    device const ProjectionUBO& projection = projectionVector[uboIndex];
+    const float4 projected_extrude = projection.matrix * float4(dist / drawable.ratio, 0.0, 0.0);
+#if defined(LINE_HEIGHT)
+    const float2 extrudedPos = pos + (offset2 + dist) / drawable.ratio;
+    const float4 position = projection.matrix * float4(pos + offset2 / drawable.ratio, vertx.height, 1.0) + projected_extrude;
+#else
+    const float4 position = applyLayerDepth(projection.matrix * float4(pos + offset2 / drawable.ratio, 0.0, 1.0) + projected_extrude, projection);
+#endif
+#endif
+
+`
+
+@(private = "file")
+PROJECT_LINE_TAIL :: `
+#if defined(LINE_HEIGHT) && defined(PROJECTION_GLOBE)
+    const float4 clip_position = float4(position.xy, min(position.z, position.w * 0.999999), position.w);
+#else
+    const float4 clip_position = position;
+#endif
+    // calculate how much the perspective view squishes or stretches the extrude
+    const float extrude_length_without_perspective = length(dist);
+    const float extrude_length_with_perspective = length(projected_extrude.xy / position.w * paintParams.units_to_pixels);
+`
+
+// Where a vertex goes, with the values that its fragments' coverage reads.
+@(private = "file")
+PROJECT_LINE_MAP :: PROJECT_LINE_HEAD + LINE_GEOMETRY_MAP + PROJECT_LINE_TAIL
+
+@(private = "file")
+LINE_PATTERN_TAIL :: `
     return {
         .position     = clip_position,
 #if defined(PROJECTION_GLOBE)
@@ -181,7 +167,7 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
         .width2       = float2(outset, inset),
         .normal       = half2(v_normal),
         .gamma_scale  = half(extrude_length_without_perspective / extrude_length_with_perspective),
-        .linesofar    = linesofar,
+        .linesofar    = linesofar + farther,
 
 #if !defined(HAS_UNIFORM_u_blur)
         .blur         = half(unpack_mix_float(vertx.blur, drawable.blur_t)),
@@ -290,15 +276,113 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 
     const float4 color = mix(color_a, color_b, tileProps.fade);
 
-` + FINISH_RAISED_LINE,
+`
+
+// Depth needs paint and coverage only. Shade surviving color fragments.
+@(private = "file")
+FINISH_RAISED_LINE ::
+	`
+#if defined(LINE_HEIGHT)` +
+	TILE_COVERAGE_CLIP_MSL +
+	`
+    // Depth is binary. Keep opaque paint inside the half-coverage
+    // contour, including dash edges.
+    if (props.depth_only != 0u) {
+        if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
+            discard_fragment();
+        }
+        return half4(0.0);
+    }
+#endif
+#if defined(PROJECTION_GLOBE)
+    const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
+#else
+    const float ndotl = paintParams.light_ambient.w;
+#endif
+    float4 drawn = mln_fog_at(mln_light(float4(color * (alpha * opacity)), ndotl, props.lighting_mix, paintParams), in.position.w, in.position.xy, paintParams);
+#if defined(LINE_HEIGHT)
+    drawn *= props.raised_opacity;
+#endif
+    return half4(drawn);
+}
+`
+
+@(private, rodata)
+msl_line_pattern := mln_gfx.Msl_Source {
+	vertex_main_function   = "vertexMain",
+	fragment_main_function = "fragmentMain",
+	source                 = LINE_CONSTANTS + LINE_PATTERN_HEAD + PROJECT_LINE_MAP + LINE_PATTERN_TAIL + FINISH_RAISED_LINE,
 	fast_math              = true,
 }
 
+// What a line that faces the viewport joins its corners with.
+@(private = "file")
+LINE_HELPERS_VIEWPORT :: `
+// Project the incoming and outgoing tangents before choosing a join.
+// Homogeneous differences preserve direction across the camera plane.
+inline float3 line_right(float4 at, float4 before, float4 after, float2 units, float side, float turn, float min_cos, float2 lengths, float focal) {
+    // Which way a point moves, however far it goes, even from behind the camera.
+    float2 arrives = (at.xy * before.w - before.xy * at.w) * units;
+    float2 leaves = (after.xy * at.w - at.xy * after.w) * units;
+    float shortest = 1e-4 * at.w * at.w;
+    if (length(leaves) <= shortest) {
+        leaves = length(arrives) > shortest ? arrives : float2(1.0, 0.0);
+    }
+    if (length(arrives) <= shortest) {
+        arrives = leaves;
+    }
+    float2 per_pixel = lengths * focal * at.w / max(float2(length(arrives), length(leaves)), float2(shortest, shortest));
+    arrives = normalize(arrives);
+    leaves = normalize(leaves);
+    float cos_angle = dot(arrives, leaves);
+    float cos_half_angle = sqrt(max(0.5 + 0.5 * cos_angle, 0.0));
+    float2 way = (arrives + leaves) / max(2.0 * cos_half_angle * cos_half_angle, 1e-6);
+    float sin_angle = arrives.x * leaves.y - arrives.y * leaves.x;
+    if (cos_half_angle < (sin_angle * side > 0.0 ? 0.5 : min_cos)) {
+        float angle = atan2(sin_angle, cos_angle) * turn;
+        way = float2(arrives.x * cos(angle) - arrives.y * sin(angle), arrives.x * sin(angle) + arrives.y * cos(angle));
+    }
+    float2 right = float2(-way.y, way.x);
+    float along = mix(dot(right, arrives) * per_pixel.x, dot(right, leaves) * per_pixel.y, turn);
+    return float3(right, along);
+}
+`
+
+// The same of a line that faces the viewport.
+@(private = "file")
+LINE_GEOMETRY_VIEWPORT :: `
+    float linesofar = float(vertx.join_data.x) * 2.0;
+    const float4 center = projectTileFor3D(pos, vertx.heights.y, projectionVector[uboIndex]);
+    const float4 before = projectTileFor3D(float2(vertx.neighbors.xy), vertx.heights.x, projectionVector[uboIndex]);
+    const float4 after = projectTileFor3D(float2(vertx.neighbors.zw), vertx.heights.z, projectionVector[uboIndex]);
+    const float2 units_to_pixels = float2(paintParams.units_to_pixels);
+    const float turn = float(vertx.join_data.w) / 63.0;
+    const float threshold = float(vertx.join_data.y) / 65534.0;
+    const float2 lengths = vertx.lengths;
+    const float3 sideways = line_right(center, before, after, units_to_pixels, -v_normal.y, turn, threshold, lengths, paintParams.camera_to_center_distance);
+    const float2 right = sideways.xy;
+    // Correct the distance at a miter so dashes end across the stroke.
+    const float farther = (-v_normal.y * outset - offset) * sideways.z;
+    const float2 dist = outset * (-v_normal.y * right + float2(right.y, -right.x) * (float(vertx.join_data.z) - 1.0));
+    const float2 to_clip = paintParams.camera_to_center_distance / units_to_pixels;
+    const float4 projected_extrude = float4(dist * to_clip, 0.0, 0.0);
+    const float4 position = center + float4(-offset * right * to_clip, 0.0, 0.0) + projected_extrude;
+    const float2 extrudedPos = pos;
+`
+
+@(private = "file")
+PROJECT_LINE_VIEWPORT :: PROJECT_LINE_HEAD + LINE_GEOMETRY_VIEWPORT + PROJECT_LINE_TAIL
+
 @(private, rodata)
-msl_line_sdf := mln_gfx.Msl_Source {
+msl_line_pattern_viewport := mln_gfx.Msl_Source {
 	vertex_main_function   = "vertexMain",
 	fragment_main_function = "fragmentMain",
-	source                 = LINE_CONSTANTS + `
+	source                 = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_PATTERN_HEAD + PROJECT_LINE_VIEWPORT + LINE_PATTERN_TAIL + FINISH_RAISED_LINE,
+	fast_math              = true,
+}
+
+@(private = "file")
+LINE_SDF_HEAD :: `
 
 struct FragmentStage {
     float4 position [[position, invariant]];
@@ -365,10 +449,12 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
     // the distance over which the line edge fades out.
     // Retina devices need a smaller distance to avoid aliasing.
     const float ANTIALIASING = 1.0 / paintParams.pixel_ratio / 2.0;
-    const float LINE_DISTANCE_SCALE = 2.0;
 
-    const float2 a_extrude = float2(vertx.data.xy) - 128.0;
-    float linesofar = (floor(float(vertx.data.z) / 4.0) + float(vertx.data.w) * 64.0) * LINE_DISTANCE_SCALE;` + PROJECT_LINE + `
+`
+
+@(private = "file")
+LINE_SDF_TAIL ::
+	`
 #if defined(HAS_UNIFORM_u_dasharray)
     const float2 patternscale_a = drawable.patternscale_a;
     const float2 patternscale_b = drawable.patternscale_b;
@@ -394,8 +480,8 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
         .width2       = float2(outset, inset),
         .normal       = v_normal,
         .gamma_scale  = half(extrude_length_without_perspective / extrude_length_with_perspective),
-        .tex_a        = float2(linesofar * patternscale_a.x / floorwidth, v_normal.y * patternscale_a.y + tex_y_a),
-        .tex_b        = float2(linesofar * patternscale_b.x / floorwidth, v_normal.y * patternscale_b.y + tex_y_b),
+        .tex_a        = float2((linesofar + farther) * patternscale_a.x / floorwidth, v_normal.y * patternscale_a.y + tex_y_a),
+        .tex_b        = float2((linesofar + farther) * patternscale_b.x / floorwidth, v_normal.y * patternscale_b.y + tex_y_b),
 
 #if defined(LINE_GRADIENT)
         // Along the row of the tile's color ramp that covers the clipped line.
@@ -458,7 +544,15 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
     const float dist = length(in.normal) * in.width2.x;
 
     // Calculate the antialiasing fade factor. This is either when fading in the
-    // line in case of an offset line (` + "`" + `v_width2.y` + "`" + `) or when fading out (` + "`" + `v_width2.x` + "`" + `)
+    // line in case of an offset line (` +
+	"`" +
+	`v_width2.y` +
+	"`" +
+	`) or when fading out (` +
+	"`" +
+	`v_width2.x` +
+	"`" +
+	`)
     const float blur2 = (blur + 1.0 / paintParams.pixel_ratio) * in.gamma_scale;
 
     // A crossfade at 0 or 1 shows one pattern, so skip the other.
@@ -479,15 +573,26 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
     const float alpha = clamp(min(dist - (in.width2.y - blur2), in.width2.x - dist) / blur2, 0.0, 1.0) *
                         smoothstep(0.5 - sdfgamma / floorwidth, 0.5 + sdfgamma / floorwidth, sdfdist);
 
-` + FINISH_RAISED_LINE,
+`
+
+@(private, rodata)
+msl_line_sdf := mln_gfx.Msl_Source {
+	vertex_main_function   = "vertexMain",
+	fragment_main_function = "fragmentMain",
+	source                 = LINE_CONSTANTS + LINE_SDF_HEAD + PROJECT_LINE_MAP + LINE_SDF_TAIL + FINISH_RAISED_LINE,
 	fast_math              = true,
 }
 
 @(private, rodata)
-msl_line := mln_gfx.Msl_Source {
+msl_line_sdf_viewport := mln_gfx.Msl_Source {
 	vertex_main_function   = "vertexMain",
 	fragment_main_function = "fragmentMain",
-	source                 = LINE_CONSTANTS + `
+	source                 = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_SDF_HEAD + PROJECT_LINE_VIEWPORT + LINE_SDF_TAIL + FINISH_RAISED_LINE,
+	fast_math              = true,
+}
+
+@(private = "file")
+LINE_HEAD :: `
 
 struct FragmentStage {
     float4 position [[position, invariant]];
@@ -541,7 +646,10 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
     // Retina devices need a smaller distance to avoid aliasing.
     const float ANTIALIASING = 1.0 / paintParams.pixel_ratio / 2.0;
 
-    const float2 a_extrude = float2(vertx.data.xy) - 128.0;` + PROJECT_LINE + `
+`
+
+@(private = "file")
+LINE_TAIL :: `
     return {
         .position    = clip_position,
 #if defined(PROJECTION_GLOBE)
@@ -605,6 +713,20 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
     const float blur2 = (blur + 1.0 / paintParams.pixel_ratio) * in.gamma_scale;
     const float alpha = clamp(min(dist - (in.width2.y - blur2), in.width2.x - dist) / blur2, 0.0, 1.0);
 
-` + FINISH_RAISED_LINE,
+`
+
+@(private, rodata)
+msl_line := mln_gfx.Msl_Source {
+	vertex_main_function   = "vertexMain",
+	fragment_main_function = "fragmentMain",
+	source                 = LINE_CONSTANTS + LINE_HEAD + PROJECT_LINE_MAP + LINE_TAIL + FINISH_RAISED_LINE,
+	fast_math              = true,
+}
+
+@(private, rodata)
+msl_line_viewport := mln_gfx.Msl_Source {
+	vertex_main_function   = "vertexMain",
+	fragment_main_function = "fragmentMain",
+	source                 = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_HEAD + PROJECT_LINE_VIEWPORT + LINE_TAIL + FINISH_RAISED_LINE,
 	fast_math              = true,
 }

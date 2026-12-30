@@ -18,6 +18,9 @@ LINE_LAYOUT_PROPERTIES_DEFAULT_LINE_ROUND_LIMIT: f32 : 1.05
 // The default of `line-sort-key`.
 LINE_LAYOUT_PROPERTIES_DEFAULT_LINE_SORT_KEY: f32 : 0.0
 
+// The default of `org.maplibre.mlnrs:line-pitch-alignment`.
+LINE_LAYOUT_PROPERTIES_DEFAULT_LINE_PITCH_ALIGNMENT: Alignment_Type : .Map
+
 // Evaluates each property at a zoom.
 line_layout_properties_evaluate :: proc(self: ^Line_Layout_Properties(.Unevaluated), parameters: ^Property_Evaluation_Parameters) -> (out: Line_Layout_Properties(.Possibly_Evaluated)) {
 	out.line_cap = property_value_evaluate(&self.line_cap, .Plain, parameters, LINE_LAYOUT_PROPERTIES_DEFAULT_LINE_CAP)
@@ -25,6 +28,7 @@ line_layout_properties_evaluate :: proc(self: ^Line_Layout_Properties(.Unevaluat
 	out.line_miter_limit = property_value_evaluate(&self.line_miter_limit, .Plain, parameters, LINE_LAYOUT_PROPERTIES_DEFAULT_LINE_MITER_LIMIT)
 	out.line_round_limit = property_value_evaluate(&self.line_round_limit, .Plain, parameters, LINE_LAYOUT_PROPERTIES_DEFAULT_LINE_ROUND_LIMIT)
 	out.line_sort_key = property_value_evaluate(&self.line_sort_key, .Plain, parameters, LINE_LAYOUT_PROPERTIES_DEFAULT_LINE_SORT_KEY)
+	out.line_pitch_alignment = property_value_evaluate(&self.line_pitch_alignment, .Plain, parameters, LINE_LAYOUT_PROPERTIES_DEFAULT_LINE_PITCH_ALIGNMENT)
 	return
 }
 
@@ -36,12 +40,14 @@ line_layout_properties_dependencies :: proc(self: ^Line_Layout_Properties($S)) -
 		deps |= property_value_dependencies(&self.line_miter_limit)
 		deps |= property_value_dependencies(&self.line_round_limit)
 		deps |= property_value_dependencies(&self.line_sort_key)
+		deps |= property_value_dependencies(&self.line_pitch_alignment)
 	} else {
 		deps |= evaluated_dependencies(&self.line_cap)
 		deps |= evaluated_dependencies(&self.line_join)
 		deps |= evaluated_dependencies(&self.line_miter_limit)
 		deps |= evaluated_dependencies(&self.line_round_limit)
 		deps |= evaluated_dependencies(&self.line_sort_key)
+		deps |= evaluated_dependencies(&self.line_pitch_alignment)
 	}
 	return
 }
@@ -64,6 +70,9 @@ line_layout_properties_collect_global_state_refs :: proc(self: ^Line_Layout_Prop
 		if property_refs := property_value_global_state_refs(&self.line_sort_key); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_global_state_refs(&self.line_pitch_alignment); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_global_state_refs(&self.line_cap); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -78,6 +87,9 @@ line_layout_properties_collect_global_state_refs :: proc(self: ^Line_Layout_Prop
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.line_sort_key); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_global_state_refs(&self.line_pitch_alignment); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	}
@@ -101,6 +113,9 @@ line_layout_properties_collect_host_function_refs :: proc(self: ^Line_Layout_Pro
 		if property_refs := property_value_host_function_refs(&self.line_sort_key); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_host_function_refs(&self.line_pitch_alignment); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_host_function_refs(&self.line_cap); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -117,6 +132,9 @@ line_layout_properties_collect_host_function_refs :: proc(self: ^Line_Layout_Pro
 		if property_refs := evaluated_host_function_refs(&self.line_sort_key); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := evaluated_host_function_refs(&self.line_pitch_alignment); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	}
 }
 
@@ -129,8 +147,9 @@ line_layout_properties_table := Set_Table {
 		{name = "line-miter-limit", scope = .Layout, data_driven = true, interpolated = true},
 		{name = "line-round-limit", scope = .Layout, data_driven = true, interpolated = true},
 		{name = "line-sort-key", scope = .Layout, data_driven = true},
+		{name = "org.maplibre.mlnrs:line-pitch-alignment", scope = .Layout},
 	},
-	by_name = {0, 1, 2, 3, 4},
+	by_name = {0, 1, 2, 3, 4, 5},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -151,6 +170,8 @@ line_layout_properties_field :: proc(self: ^Line_Layout_Properties(.Unevaluated)
 		field = as_style_value_field(&self.line_round_limit)
 	case 4:
 		field = as_style_value_field(&self.line_sort_key)
+	case 5:
+		field = as_style_value_field(&self.line_pitch_alignment)
 	case:
 		return
 	}
@@ -165,12 +186,14 @@ line_layout_properties_write :: proc(self: ^Line_Layout_Properties($S), w: ^mln_
 		property_value_write(&self.line_miter_limit, w)
 		property_value_write(&self.line_round_limit, w)
 		property_value_write(&self.line_sort_key, w)
+		property_value_write(&self.line_pitch_alignment, w)
 	} else {
 		evaluated_write(&self.line_cap, w)
 		evaluated_write(&self.line_join, w)
 		evaluated_write(&self.line_miter_limit, w)
 		evaluated_write(&self.line_round_limit, w)
 		evaluated_write(&self.line_sort_key, w)
+		evaluated_write(&self.line_pitch_alignment, w)
 	}
 }
 
@@ -182,12 +205,14 @@ line_layout_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: 
 			value.line_miter_limit = property_value_read(type_of(value.line_miter_limit), r) or_break read
 			value.line_round_limit = property_value_read(type_of(value.line_round_limit), r) or_break read
 			value.line_sort_key = property_value_read(type_of(value.line_sort_key), r) or_break read
+			value.line_pitch_alignment = property_value_read(type_of(value.line_pitch_alignment), r) or_break read
 		} else {
 			value.line_cap = evaluated_read(type_of(value.line_cap), r) or_break read
 			value.line_join = evaluated_read(type_of(value.line_join), r) or_break read
 			value.line_miter_limit = evaluated_read(type_of(value.line_miter_limit), r) or_break read
 			value.line_round_limit = evaluated_read(type_of(value.line_round_limit), r) or_break read
 			value.line_sort_key = evaluated_read(type_of(value.line_sort_key), r) or_break read
+			value.line_pitch_alignment = evaluated_read(type_of(value.line_pitch_alignment), r) or_break read
 		}
 		return value, true
 	}
@@ -203,12 +228,14 @@ line_layout_properties_clone :: proc(self: ^Line_Layout_Properties($S), allocato
 		out.line_miter_limit = property_value_clone(&self.line_miter_limit, allocator)
 		out.line_round_limit = property_value_clone(&self.line_round_limit, allocator)
 		out.line_sort_key = property_value_clone(&self.line_sort_key, allocator)
+		out.line_pitch_alignment = property_value_clone(&self.line_pitch_alignment, allocator)
 	} else {
 		out.line_cap = evaluated_clone(&self.line_cap, allocator)
 		out.line_join = evaluated_clone(&self.line_join, allocator)
 		out.line_miter_limit = evaluated_clone(&self.line_miter_limit, allocator)
 		out.line_round_limit = evaluated_clone(&self.line_round_limit, allocator)
 		out.line_sort_key = evaluated_clone(&self.line_sort_key, allocator)
+		out.line_pitch_alignment = evaluated_clone(&self.line_pitch_alignment, allocator)
 	}
 	return
 }
@@ -221,12 +248,14 @@ line_layout_properties_destroy :: proc(self: ^Line_Layout_Properties($S), alloca
 		property_value_destroy(&self.line_miter_limit, allocator)
 		property_value_destroy(&self.line_round_limit, allocator)
 		property_value_destroy(&self.line_sort_key, allocator)
+		property_value_destroy(&self.line_pitch_alignment, allocator)
 	} else {
 		evaluated_destroy(&self.line_cap, allocator)
 		evaluated_destroy(&self.line_join, allocator)
 		evaluated_destroy(&self.line_miter_limit, allocator)
 		evaluated_destroy(&self.line_round_limit, allocator)
 		evaluated_destroy(&self.line_sort_key, allocator)
+		evaluated_destroy(&self.line_pitch_alignment, allocator)
 	}
 }
 

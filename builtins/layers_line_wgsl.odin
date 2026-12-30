@@ -4,115 +4,15 @@ package mln_builtins
 
 import mln_gfx "mln:gfx"
 
+// The line programs' `LINE_NORMAL_SCALE`.
 @(private = "file")
 LINE_CONSTANTS :: `
 const LINE_NORMAL_SCALE: f32 = 1.0 / 63.0;  // 1.0 / (127 / 2)
+
 `
 
 @(private = "file")
-PROJECT_LINE :: `
-    let ratio = max(drawable.ratio, 1e-6);
-    let dist = outset * a_extrude * LINE_NORMAL_SCALE;
-
-    // Offset the line to the side: along the miter vector of a join, which
-    // every vertex of the join shares, and the vertex's normal elsewhere.
-    let offset2 = offset * vec2<f32>(in.offset_normal) * LINE_NORMAL_SCALE * v_normal.y;
-
-#ifdef PROJECTION_GLOBE
-    let projection = projectionVector[globalIndex.value];
-    let adjustedThickness = projectLineThickness(pos.y, projection);
-    let extrudedPos = pos + (offset2 + dist) / ratio * adjustedThickness;
-#ifdef LINE_HEIGHT
-    let projected_no_extrude = projectTileFor3D(pos + offset2 / ratio * adjustedThickness, in.height, projection);
-    let position_globe = projectTileFor3D(extrudedPos, in.height, projection);
-#else
-    let projected_no_extrude = projectTile(pos + offset2 / ratio * adjustedThickness, projection);
-    let position_globe = projectTile(extrudedPos, projection);
-#endif
-    out.v_tile_x = antimeridianClipX(extrudedPos, projection);
-    out.v_globe_normal = globeSurfaceNormal(extrudedPos, vec2<f32>(0.0, 0.0), projection);
-    let projected_extrude = position_globe - projected_no_extrude;
-    let position = position_globe;
-#else
-    let projection = projectionVector[globalIndex.value];
-    let projected_extrude = projection.matrix * vec4<f32>(dist / ratio, 0.0, 0.0);
-    let projected_offset = projection.matrix * vec4<f32>(offset2 / ratio, 0.0, 0.0);
-#ifdef LINE_HEIGHT
-    let extrudedPos = pos + (offset2 + dist) / ratio;
-    let position = projection.matrix * vec4<f32>(pos, in.height, 1.0) + projected_offset + projected_extrude;
-#else
-    let position = applyLayerDepth(projection.matrix * vec4<f32>(pos, 0.0, 1.0) + projected_offset + projected_extrude, projection);
-#endif
-#ifdef TILE_CLIP
-    let d = (offset2 + dist) / ratio + projection.translate;
-    out.v_tile_clip = vec4<f32>(pos.x + d.x, (8192.0 - pos.x) - d.x, pos.y + d.y, (8192.0 - pos.y) - d.y);
-#endif
-#endif
-
-#ifdef LINE_HEIGHT
-    out.v_tile_at = (extrudedPos - drawable.tile_part.xy) * drawable.tile_part.zw;
-#ifdef PROJECTION_GLOBE
-    // A high orbit may be visible beyond the horizon's far plane.
-    let clip_position = vec4<f32>(position.xy, min(position.z, position.w * 0.999999), position.w);
-#else
-    let clip_position = position;
-#endif
-#else
-    let clip_position = position;
-#endif
-
-    // Calculate gamma scale
-    let extrude_length_without_perspective = length(dist);
-    let extrude_length_with_perspective = length(projected_extrude.xy / position.w * paintParams.units_to_pixels);
-    let gamma_scale = extrude_length_without_perspective / max(extrude_length_with_perspective, 1e-6);
-`
-
-// Depth needs paint and coverage only. Shade surviving color fragments.
-@(private = "file")
-FINISH_RAISED_LINE ::
-	`
-#ifdef LINE_HEIGHT` +
-	TILE_COVERAGE_CLIP_WGSL +
-	`
-    // Depth is binary. Keep opaque paint inside the half-coverage
-    // contour, including dash edges.
-    if (props.depth_only != 0u) {
-        if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
-            discard;
-        }
-        return vec4<f32>(0.0);
-    }
-#endif
-#ifdef PROJECTION_GLOBE
-    let ndotl = mln_globe_ndotl(in.v_globe_normal);
-#else
-    let ndotl = paintParams.light_ambient.w;
-#endif
-    let drawn = mln_fog_at(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), in.position.w, in.position.xy);
-#ifdef LINE_HEIGHT
-    return drawn * props.raised_opacity;
-#else
-    return drawn;
-#endif
-`
-
-@(private = "file")
-CLIP_LINE_TO_TILE :: `
-#ifdef TILE_CLIP
-    // Shift the half-open tile box [0, 8192) by 0.01 px via fwidth so pixel
-    // centers on a tile seam land on the right/bottom tile rather than both
-    // tiles discarding on f32 interpolation noise.
-    let tile_clip_eps = fwidth(in.v_tile_clip) * 0.01;
-    if (in.v_tile_clip.x < -tile_clip_eps.x || in.v_tile_clip.y <= tile_clip_eps.y
-        || in.v_tile_clip.z < -tile_clip_eps.z || in.v_tile_clip.w <= tile_clip_eps.w) {
-        discard;
-    }
-#endif
-`
-
-@(private, rodata)
-wgsl_line_pattern := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + `
+LINE_PATTERN_VERTEX_HEAD :: `
 struct VertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) v_width2: vec2<f32>,
@@ -154,10 +54,6 @@ fn main(in: VertexInput) -> VertexOutput {
     let drawable = drawableVector[index];
 
     let antialiasing = 0.5 / paintParams.pixel_ratio;
-    let lineDistanceScale = 2.0;
-
-    let a_extrude = vec2<f32>(f32(in.data.x), f32(in.data.y)) - 128.0;
-    let v_linesofar = (floor(f32(in.data.z) * 0.25) + f32(in.data.w) * 64.0) * lineDistanceScale;
 
     let raw_pos = vec2<f32>(f32(in.pos_normal.x), f32(in.pos_normal.y));
     let pos = floor(raw_pos * 0.5);
@@ -197,17 +93,96 @@ fn main(in: VertexInput) -> VertexOutput {
     let halfwidth = width * 0.5;
     let inset = gapwidth + select(0.0, antialiasing, gapwidth > 0.0);
     let outset = gapwidth + halfwidth * select(1.0, 2.0, gapwidth > 0.0) + select(0.0, antialiasing, halfwidth != 0.0);
-` + PROJECT_LINE + `
+`
+
+@(private = "file")
+PROJECT_LINE_HEAD :: `
+    let ratio = max(drawable.ratio, 1e-6);
+`
+
+// Where a vertex of a line in the map plane goes, and how far along the line it is.
+@(private = "file")
+LINE_GEOMETRY_MAP :: `
+    let a_extrude = vec2<f32>(in.data.xy) - 128.0;
+    let v_linesofar = (floor(f32(in.data.z) * 0.25) + f32(in.data.w) * 64.0) * 2.0;
+    let farther = 0.0;
+    let dist = outset * a_extrude * LINE_NORMAL_SCALE;
+
+    // Offset the line to the side: along the miter vector of a join, which
+    // every vertex of the join shares, and the vertex's normal elsewhere.
+    let offset2 = offset * vec2<f32>(in.offset_normal) * LINE_NORMAL_SCALE * v_normal.y;
+
+#ifdef PROJECTION_GLOBE
+    let projection = projectionVector[globalIndex.value];
+    let adjustedThickness = projectLineThickness(pos.y, projection);
+    let extrudedPos = pos + (offset2 + dist) / ratio * adjustedThickness;
+#ifdef LINE_HEIGHT
+    let projected_no_extrude = projectTileFor3D(pos + offset2 / ratio * adjustedThickness, in.height, projection);
+    let position_globe = projectTileFor3D(extrudedPos, in.height, projection);
+#else
+    let projected_no_extrude = projectTile(pos + offset2 / ratio * adjustedThickness, projection);
+    let position_globe = projectTile(extrudedPos, projection);
+#endif
+    out.v_tile_x = antimeridianClipX(extrudedPos, projection);
+    out.v_globe_normal = globeSurfaceNormal(extrudedPos, vec2<f32>(0.0, 0.0), projection);
+    let projected_extrude = position_globe - projected_no_extrude;
+    let position = position_globe;
+#else
+    let projection = projectionVector[globalIndex.value];
+    let projected_extrude = projection.matrix * vec4<f32>(dist / ratio, 0.0, 0.0);
+    let projected_offset = projection.matrix * vec4<f32>(offset2 / ratio, 0.0, 0.0);
+#ifdef LINE_HEIGHT
+    let extrudedPos = pos + (offset2 + dist) / ratio;
+    let position = projection.matrix * vec4<f32>(pos, in.height, 1.0) + projected_offset + projected_extrude;
+#else
+    let position = applyLayerDepth(projection.matrix * vec4<f32>(pos, 0.0, 1.0) + projected_offset + projected_extrude, projection);
+#endif
+#ifdef TILE_CLIP
+    let d = (offset2 + dist) / ratio + projection.translate;
+    out.v_tile_clip = vec4<f32>(pos.x + d.x, (8192.0 - pos.x) - d.x, pos.y + d.y, (8192.0 - pos.y) - d.y);
+#endif
+#endif
+
+`
+
+@(private = "file")
+PROJECT_LINE_TAIL :: `
+#ifdef LINE_HEIGHT
+    out.v_tile_at = (extrudedPos - drawable.tile_part.xy) * drawable.tile_part.zw;
+#ifdef PROJECTION_GLOBE
+    // A high orbit may be visible beyond the horizon's far plane.
+    let clip_position = vec4<f32>(position.xy, min(position.z, position.w * 0.999999), position.w);
+#else
+    let clip_position = position;
+#endif
+#else
+    let clip_position = position;
+#endif
+
+    // Calculate gamma scale
+    let extrude_length_without_perspective = length(dist);
+    let extrude_length_with_perspective = length(projected_extrude.xy / position.w * paintParams.units_to_pixels);
+    let gamma_scale = extrude_length_without_perspective / max(extrude_length_with_perspective, 1e-6);
+`
+
+// Where a vertex goes, with the values that its fragments' coverage reads.
+@(private = "file")
+PROJECT_LINE_MAP :: PROJECT_LINE_HEAD + LINE_GEOMETRY_MAP + PROJECT_LINE_TAIL
+
+@(private = "file")
+LINE_PATTERN_VERTEX_TAIL :: `
     out.position = clip_position;
     out.v_width2 = vec2<f32>(outset, inset);
     out.v_normal = v_normal;
     out.v_gamma_scale = gamma_scale;
-    out.v_linesofar = v_linesofar;
+    out.v_linesofar = v_linesofar + farther;
 
     return out;
 }
-`,
-	fragment = `
+`
+
+@(private = "file")
+LINE_PATTERN_FRAGMENT :: `
 struct FragmentInput {
     @builtin(position) position: vec4<f32>,
     @location(0) v_width2: vec2<f32>,
@@ -328,13 +303,128 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 
     let color = mix(color_a, color_b, tileProps.fade);
 
-#ifndef PROJECTION_GLOBE` + CLIP_LINE_TO_TILE + `#endif
-` + FINISH_RAISED_LINE + "}\n",
-}
+#ifndef PROJECTION_GLOBE`
+
+// Discards what is outside the tile, under `TILE_CLIP`.
+@(private = "file")
+CLIP_LINE_TO_TILE :: `
+#ifdef TILE_CLIP
+    // Shift the half-open tile box [0, 8192) by 0.01 px via fwidth so pixel
+    // centers on a tile seam land on the right/bottom tile rather than both
+    // tiles discarding on f32 interpolation noise.
+    let tile_clip_eps = fwidth(in.v_tile_clip) * 0.01;
+    if (in.v_tile_clip.x < -tile_clip_eps.x || in.v_tile_clip.y <= tile_clip_eps.y
+        || in.v_tile_clip.z < -tile_clip_eps.z || in.v_tile_clip.w <= tile_clip_eps.w) {
+        discard;
+    }
+#endif
+`
+
+// Depth needs paint and coverage only. Shade surviving color fragments.
+@(private = "file")
+FINISH_RAISED_LINE ::
+	`
+#ifdef LINE_HEIGHT` +
+	TILE_COVERAGE_CLIP_WGSL +
+	`
+    // Depth is binary. Keep opaque paint inside the half-coverage
+    // contour, including dash edges.
+    if (props.depth_only != 0u) {
+        if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
+            discard;
+        }
+        return vec4<f32>(0.0);
+    }
+#endif
+#ifdef PROJECTION_GLOBE
+    let ndotl = mln_globe_ndotl(in.v_globe_normal);
+#else
+    let ndotl = paintParams.light_ambient.w;
+#endif
+    let drawn = mln_fog_at(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), in.position.w, in.position.xy);
+#ifdef LINE_HEIGHT
+    return drawn * props.raised_opacity;
+#else
+    return drawn;
+#endif
+`
 
 @(private, rodata)
-wgsl_line_sdf := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + `
+wgsl_line_pattern := mln_gfx.Wgsl_Source {
+	vertex   = LINE_CONSTANTS + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_PATTERN_VERTEX_TAIL,
+	fragment = LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+}
+
+// What a line that faces the viewport joins its corners with.
+@(private = "file")
+LINE_HELPERS_VIEWPORT :: `
+// Project the incoming and outgoing tangents before choosing a join.
+// Homogeneous differences preserve direction across the camera plane.
+fn line_right(at: vec4<f32>, before: vec4<f32>, after: vec4<f32>, units: vec2<f32>, side: f32, turn: f32, min_cos: f32, lengths: vec2<f32>, focal: f32) -> vec3<f32> {
+    // Which way a point moves, however far it goes, even from behind the camera.
+    var arrives = (at.xy * before.w - before.xy * at.w) * units;
+    var leaves = (after.xy * at.w - at.xy * after.w) * units;
+    let shortest = 1e-4 * at.w * at.w;
+    if (length(leaves) <= shortest) {
+        leaves = select(vec2<f32>(1.0, 0.0), arrives, length(arrives) > shortest);
+    }
+    if (length(arrives) <= shortest) {
+        arrives = leaves;
+    }
+    let per_pixel = lengths * focal * at.w / max(vec2<f32>(length(arrives), length(leaves)), vec2<f32>(shortest));
+    arrives = normalize(arrives);
+    leaves = normalize(leaves);
+    let cos_angle = dot(arrives, leaves);
+    let cos_half_angle = sqrt(max(0.5 + 0.5 * cos_angle, 0.0));
+    var way = (arrives + leaves) / max(2.0 * cos_half_angle * cos_half_angle, 1e-6);
+    let sin_angle = arrives.x * leaves.y - arrives.y * leaves.x;
+    if (cos_half_angle < select(min_cos, 0.5, sin_angle * side > 0.0)) {
+        let angle = atan2(sin_angle, cos_angle) * turn;
+        way = vec2<f32>(arrives.x * cos(angle) - arrives.y * sin(angle), arrives.x * sin(angle) + arrives.y * cos(angle));
+    }
+    let right = vec2<f32>(-way.y, way.x);
+    let along = mix(dot(right, arrives) * per_pixel.x, dot(right, leaves) * per_pixel.y, turn);
+    return vec3<f32>(right, along);
+}
+`
+
+// The same of a line that faces the viewport.
+@(private = "file")
+LINE_GEOMETRY_VIEWPORT :: `
+    let v_linesofar = f32(in.join_data.x) * 2.0;
+    let projection = projectionVector[globalIndex.value];
+    let center = projectTileFor3D(pos, in.heights.y, projection);
+    let before = projectTileFor3D(vec2<f32>(in.neighbors.xy), in.heights.x, projection);
+    let after = projectTileFor3D(vec2<f32>(in.neighbors.zw), in.heights.z, projection);
+    let turn = f32(in.join_data.w) / 63.0;
+    let threshold = f32(in.join_data.y) / 65534.0;
+    let lengths = in.lengths;
+    let sideways = line_right(center, before, after, paintParams.units_to_pixels, -v_normal.y, turn, threshold, lengths, paintParams.camera_to_center_distance);
+    let right = sideways.xy;
+    // Correct the distance at a miter so dashes end across the stroke.
+    let farther = (-v_normal.y * outset - offset) * sideways.z;
+    let dist = outset * (-v_normal.y * right + vec2<f32>(right.y, -right.x) * (f32(in.join_data.z) - 1.0));
+    let to_clip = paintParams.camera_to_center_distance / paintParams.units_to_pixels;
+    let projected_extrude = vec4<f32>(dist * to_clip, 0.0, 0.0);
+    let position = center + vec4<f32>(-offset * right * to_clip, 0.0, 0.0) + projected_extrude;
+    let extrudedPos = pos;
+#ifdef PROJECTION_GLOBE
+    out.v_tile_x = antimeridianClipX(pos, projection);
+    out.v_globe_normal = globeSurfaceNormal(pos, vec2<f32>(0.0, 0.0), projection);
+#endif
+`
+
+@(private = "file")
+PROJECT_LINE_VIEWPORT :: PROJECT_LINE_HEAD + LINE_GEOMETRY_VIEWPORT + PROJECT_LINE_TAIL
+
+@(private, rodata)
+wgsl_line_pattern_viewport := mln_gfx.Wgsl_Source {
+	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_PATTERN_VERTEX_TAIL,
+	fragment = LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+}
+
+@(private = "file")
+LINE_SDF_VERTEX_HEAD :: `
 struct VertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) v_width2: vec2<f32>,
@@ -381,11 +471,8 @@ fn main(in: VertexInput) -> VertexOutput {
     let drawable = drawableVector[index];
 
     // Constants
-    let LINE_DISTANCE_SCALE = 2.0;
 
     // Unpack vertex data
-    let a_extrude = vec2<f32>(f32(in.data.x), f32(in.data.y)) - 128.0;
-    let v_linesofar = (floor(f32(in.data.z) * 0.25) + f32(in.data.w) * 64.0) * LINE_DISTANCE_SCALE;
 
     // Unpack position and normal
     let pos = floor(vec2<f32>(f32(in.pos_normal.x), f32(in.pos_normal.y)) * 0.5);
@@ -437,7 +524,10 @@ fn main(in: VertexInput) -> VertexOutput {
     let outset = gapwidth + halfwidth * select(1.0, 2.0, gapwidth > 0.0) +
                  select(0.0, antialiasing, halfwidth != 0.0);
 
-    // Scale the extrusion vector` + PROJECT_LINE + `
+    // Scale the extrusion vector`
+
+@(private = "file")
+LINE_SDF_VERTEX_TAIL :: `
     // Calculate texture coordinates
     var patternscale_a = drawable.patternscale_a;
     var patternscale_b = drawable.patternscale_b;
@@ -452,11 +542,11 @@ fn main(in: VertexInput) -> VertexOutput {
     out.v_dash_width = in.dasharray.z;
 #endif
     let tex_a = vec2<f32>(
-        v_linesofar * patternscale_a.x / floorwidth,
+        (v_linesofar + farther) * patternscale_a.x / floorwidth,
         v_normal.y * patternscale_a.y + tex_y_a
     );
     let tex_b = vec2<f32>(
-        v_linesofar * patternscale_b.x / floorwidth,
+        (v_linesofar + farther) * patternscale_b.x / floorwidth,
         v_normal.y * patternscale_b.y + tex_y_b
     );
 
@@ -469,8 +559,10 @@ fn main(in: VertexInput) -> VertexOutput {
 
     return out;
 }
-`,
-	fragment = `
+`
+
+@(private = "file")
+LINE_SDF_FRAGMENT :: `
 struct FragmentInput {
     @builtin(position) position: vec4<f32>,
     @location(0) v_width2: vec2<f32>,
@@ -570,13 +662,22 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #endif
 #endif
 
-#ifndef PROJECTION_GLOBE` + CLIP_LINE_TO_TILE + `#endif
-` + FINISH_RAISED_LINE + "}\n",
+#ifndef PROJECTION_GLOBE`
+
+@(private, rodata)
+wgsl_line_sdf := mln_gfx.Wgsl_Source {
+	vertex   = LINE_CONSTANTS + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_SDF_VERTEX_TAIL,
+	fragment = LINE_SDF_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 
 @(private, rodata)
-wgsl_line := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + `
+wgsl_line_sdf_viewport := mln_gfx.Wgsl_Source {
+	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_SDF_VERTEX_TAIL,
+	fragment = LINE_SDF_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+}
+
+@(private = "file")
+LINE_VERTEX_HEAD :: `
 struct VertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) v_width2: vec2<f32>,
@@ -616,7 +717,6 @@ fn main(in: VertexInput) -> VertexOutput {
     let antialiasing = 0.5 / pixel_ratio;
 
     // Unpack vertex data
-    let a_extrude = vec2<f32>(f32(in.data.x), f32(in.data.y)) - 128.0;
     let raw_pos = vec2<f32>(f32(in.pos_normal.x), f32(in.pos_normal.y));
     let pos = floor(raw_pos * 0.5);
     let normal = raw_pos - 2.0 * pos;
@@ -658,7 +758,10 @@ fn main(in: VertexInput) -> VertexOutput {
     let outset = gapwidth + halfwidth * select(1.0, 2.0, gapwidth > 0.0) +
                  select(0.0, antialiasing, halfwidth != 0.0);
 
-    // Scale the extrusion vector down to a normal and then up by the line width` + PROJECT_LINE + `
+    // Scale the extrusion vector down to a normal and then up by the line width`
+
+@(private = "file")
+LINE_VERTEX_TAIL :: `
     out.position = clip_position;
     out.v_width2 = vec2<f32>(outset, inset);
     out.v_normal = v_normal;
@@ -666,8 +769,10 @@ fn main(in: VertexInput) -> VertexOutput {
 
     return out;
 }
-`,
-	fragment = `
+`
+
+@(private = "file")
+LINE_FRAGMENT :: `
 struct FragmentInput {
     @builtin(position) position: vec4<f32>,
     @location(0) v_width2: vec2<f32>,
@@ -736,6 +841,16 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #endif
 #endif
 
-#ifndef PROJECTION_GLOBE` + CLIP_LINE_TO_TILE + `#endif
-` + FINISH_RAISED_LINE + "}\n",
+#ifndef PROJECTION_GLOBE`
+
+@(private, rodata)
+wgsl_line := mln_gfx.Wgsl_Source {
+	vertex   = LINE_CONSTANTS + LINE_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_VERTEX_TAIL,
+	fragment = LINE_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+}
+
+@(private, rodata)
+wgsl_line_viewport := mln_gfx.Wgsl_Source {
+	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_VERTEX_TAIL,
+	fragment = LINE_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
