@@ -20,7 +20,7 @@ arrow	27=34 314=120	ok 66 90 3 0 0 49fa972ab791fee7
 arrow	2505=34 144=44	err InvalidArgument: glTF object missing 'POSITION'
 arrow	2384=57	ok 66 90 3 0 0 58de4b7bf6422302
 arrow	301=123	ok 66 78 3 0 0 95652ed2cc9bc6ef
-arrow	520=49 951=128	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 932
+arrow	520=49 951=128	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 931
 arrow	731=44 1024=32	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 717
 arrow	1369=91	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 1350
 arrow	2192=1 2780=1	ok 66 90 3 0 0 bd22904641d32c01
@@ -30,25 +30,25 @@ arrow	666=34	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 
 arrow	716=123 502=32	err InvalidArgument: glTF object missing 'byteLength'
 arrow	1141=34 17=49	err InvalidArgument: first GLB chunk must be JSON
 arrow	248=34	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 230
-arrow	1482=128	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 1463
-arrow	345=255	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 326
+arrow	1482=128	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 1462
+arrow	345=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 325
 arrow	568=57	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `]` at line 1 column 549
-arrow	1544=128 1435=57	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `}` at line 1 column 1525
+arrow	1544=128 1435=57	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 1524
 arrow	1025=46	ok 66 90 3 0 0 a7acf50aee74ec5b
 arrow	1591=57	err InvalidArgument: invalid glTF JSON chunk: EOF while parsing a string at line 1 column 1576
 arrow	1577=123	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 1558
 arrow	201=45	err InvalidArgument: glTF primitive missing 'attributes'
 arrow	381=91 738=120	ok 66 90 3 0 0 c22a1f307cb81591
 arrow	198=120	err InvalidArgument: glTF primitive missing 'attributes'
-arrow	488=255 1285=0	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 469
+arrow	488=255 1285=0	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 468
 arrow	1521=45 1208=32	err InvalidArgument: invalid glTF JSON chunk: invalid number at line 1 column 1503
-arrow	489=128	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 470
+arrow	489=128	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 469
 arrow	467=34 590=57	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `]` at line 1 column 448
 arrow	428=46	ok 66 90 3 0 0 aabf696157b56d84
 arrow	2517=91 713=48	err InvalidArgument: glTF object missing 'byteLength'
 arrow	27=120 269=91	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 12
 arrow	835=45	err InvalidArgument: glTF primitive index 52429 out of bounds for 18 vertices
-arrow	1077=255 324=45	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `}` at line 1 column 305
+arrow	1077=255 324=45	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 1057
 arrow	1046=255 12=255	err InvalidArgument: GLB chunk extends past end of file
 arrow	10=34 370=32	err InvalidArgument: invalid GLB declared length 2231592 for 3368 byte input
 arrow	12=255	err InvalidArgument: GLB chunk extends past end of file
@@ -76,13 +76,13 @@ named-box	947=34 1461=44	err InvalidArgument: invalid glTF JSON chunk: expected 
 named-box	1113=32 1617=91	err InvalidArgument: glTF object missing 'byteLength'
 named-box	1975=91	err InvalidArgument: invalid glTF JSON chunk: invalid number at line 1 column 1956
 named-box	1703=44	ok 72 108 4 0 4 0c1d14bc32dab958
-named-box	188=128 508=255	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 169
+named-box	188=128 508=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 168
 named-box	1711=49 2683=57	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `}` at line 1 column 1693
 named-box	1237=123 1212=44	err InvalidArgument: glTF object missing 'buffer'
 named-box	2105=45	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 2086
 named-box	1603=57 2342=57	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 1592
 named-box	21=48 3099=44	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 2
-named-box	1960=255 3959=123	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 1941
+named-box	1960=255 3959=123	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 1940
 named-box	1145=123	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 1126
 named-box	753=46	ok 72 108 4 0 4 520185ba755ef89a
 named-box	28=1	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 9
@@ -104,9 +104,9 @@ named-box	1519=123 703=49	err InvalidArgument: invalid glTF JSON chunk: key must
 named-box	13=123	err InvalidArgument: GLB chunk extends past end of file
 named-box	1721=1	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 1702
 named-box	1022=34 918=34	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 900
-named-box	2468=255 1440=128	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 1421
+named-box	2468=255 1440=128	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 1420
 named-box	1064=0	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `}` at line 1 column 1045
-named-box	828=128 635=46	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 809
+named-box	828=128 635=46	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 808
 named-box	2060=1	err InvalidArgument: invalid glTF JSON chunk: expected value at line 1 column 2041
 named-box	23=123 972=49	err InvalidArgument: glTF missing 'asset' object
 named-box	1715=49 2545=120	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 2526
@@ -126,17 +126,17 @@ quantized-pyramid		ok 18 18 1 0 0 8044c0bf79bd9566
 quantized-pyramid	331=32	err InvalidArgument: accessor references invalid bufferView 0
 quantized-pyramid	7=91 459=128	err InvalidArgument: unsupported GLB version 1526726658 (expected 2)
 quantized-pyramid	302=120	err InvalidArgument: bufferView[0] references unsupported or missing buffer[0]
-quantized-pyramid	525=128 194=32	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `]` at line 1 column 176
+quantized-pyramid	525=128 194=32	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 505
 quantized-pyramid	643=32 195=57	err InvalidArgument: glTF object missing 'count'
 quantized-pyramid	545=255 8=48	err InvalidArgument: GLB chunk extends past end of file
 quantized-pyramid	261=34 20=48	err InvalidArgument: invalid glTF JSON chunk: trailing characters at line 1 column 2
-quantized-pyramid	143=255	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 124
-quantized-pyramid	452=128 281=120	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 262
-quantized-pyramid	479=91 249=128	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 230
+quantized-pyramid	143=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 123
+quantized-pyramid	452=128 281=120	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 432
+quantized-pyramid	479=91 249=128	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 229
 quantized-pyramid	6=120	err InvalidArgument: unsupported GLB version 7864322 (expected 2)
 quantized-pyramid	9=45	err InvalidArgument: invalid GLB declared length 11588 for 836 byte input
-quantized-pyramid	364=34 27=255	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 8
-quantized-pyramid	24=255 698=34	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 5
+quantized-pyramid	364=34 27=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 7
+quantized-pyramid	24=255 698=34	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 4
 quantized-pyramid	759=57	ok 18 18 1 0 0 9da93cfb6a9afc5e
 quantized-pyramid	562=45 559=44	err InvalidArgument: glTF object missing 'count'
 quantized-pyramid	168=34 463=32	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `]` at line 1 column 149
@@ -146,7 +146,7 @@ quantized-pyramid	197=57	ok 18 18 1 0 0 77e83d7b8c1e1d76
 quantized-pyramid	55=0 604=91	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 36
 quantized-pyramid	99=32 81=46	ok 18 18 1 0 0 8044c0bf79bd9566
 quantized-pyramid	398=45	err InvalidArgument: invalid glTF JSON chunk: invalid number at line 1 column 380
-quantized-pyramid	23=255 719=57	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 4
+quantized-pyramid	23=255 719=57	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 3
 quantized-pyramid	504=123	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 486
 quantized-pyramid	599=1	err InvalidArgument: invalid glTF JSON chunk: expected value at line 1 column 580
 quantized-pyramid	498=49	err InvalidArgument: accessor index 0 out of bounds
@@ -160,14 +160,14 @@ quantized-pyramid	675=49 639=57	err InvalidArgument: invalid glTF JSON chunk: ex
 quantized-pyramid	423=1 164=49	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 154
 quantized-pyramid	587=1 690=57	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 568
 quantized-pyramid	275=45 314=1	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 295
-quantized-pyramid	598=128 225=32	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `]` at line 1 column 219
-quantized-pyramid	690=255	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 671
+quantized-pyramid	598=128 225=32	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 578
+quantized-pyramid	690=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 670
 quantized-pyramid	92=45 18=123	err InvalidArgument: first GLB chunk must be JSON
 quantized-pyramid	1=1 553=128	err InvalidArgument: invalid GLB magic (expected 'glTF')
-quantized-pyramid	526=255 702=48	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 507
+quantized-pyramid	526=255 702=48	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 506
 quantized-pyramid	288=32 710=120	err InvalidArgument: invalid glTF JSON chunk: expected value at line 1 column 691
 quantized-pyramid	466=57	err InvalidArgument: glTF primitive index 32769 out of bounds for 5 vertices
-quantized-pyramid	309=128 826=255	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 290
+quantized-pyramid	309=128 826=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 289
 quantized-pyramid	299=49 21=48	err InvalidArgument: invalid glTF JSON chunk: key must be a string at line 1 column 2
 quantized-pyramid	2=45 705=46	err InvalidArgument: invalid GLB magic (expected 'glTF')
 quantized-pyramid	150=0 142=1	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 123
@@ -176,7 +176,7 @@ quantized-pyramid	7=120 17=255	err InvalidArgument: unsupported GLB version 2013
 quantized-pyramid	66=128 17=0	err InvalidArgument: first GLB chunk must be JSON
 quantized-pyramid	571=32	err InvalidArgument: accessor[0] missing type
 quantized-pyramid	23=48	err InvalidArgument: glTF missing 'asset' object
-quantized-pyramid	208=0 604=128	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 189
+quantized-pyramid	208=0 604=128	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 584
 quantized-pyramid	298=0	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 279
 quantized-pyramid	328=91	err InvalidArgument: accessor references invalid bufferView 0
 quantized-pyramid	339=255 19=46	err InvalidArgument: first GLB chunk must be JSON
@@ -200,8 +200,8 @@ textured-cube	726=123	err InvalidArgument: invalid glTF JSON chunk: expected `,`
 textured-cube	12=48 544=1	err InvalidArgument: GLB chunk extends past end of file
 textured-cube	491=1 228=48	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 472
 textured-cube	24=91 122=0	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 103
-textured-cube	25=255 64=0	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 6
-textured-cube	281=34 442=255	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `}` at line 1 column 262
+textured-cube	25=255 64=0	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 5
+textured-cube	281=34 442=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 422
 textured-cube	879=44	ok 24 36 1 1 0 15b484fd8a4f30ae
 textured-cube	279=46	err InvalidArgument: invalid glTF JSON chunk: invalid number at line 1 column 261
 textured-cube	5=34	err InvalidArgument: unsupported GLB version 8706 (expected 2)
@@ -219,7 +219,7 @@ textured-cube	23=1 528=46	err InvalidArgument: invalid glTF JSON chunk: control 
 textured-cube	248=32	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 230
 textured-cube	357=49	ok 24 36 1 1 0 7c47a4c35014fc2e
 textured-cube	824=57	err InvalidArgument: accessor[1] missing componentType
-textured-cube	72=128	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 53
+textured-cube	72=128	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 52
 textured-cube	7=57	err InvalidArgument: unsupported GLB version 956301314 (expected 2)
 textured-cube	1461=32	ok 24 36 1 1 0 041518c8c3c8814e
 textured-cube	144=45 403=0	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 384
@@ -227,20 +227,20 @@ textured-cube	11=44	err InvalidArgument: invalid GLB declared length 738199488 f
 textured-cube	142=32 462=44	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `}` at line 1 column 134
 textured-cube	540=1 368=123	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `}` at line 1 column 349
 textured-cube	12=0	err InvalidArgument: GLB chunk extends past end of file
-textured-cube	957=255	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 938
+textured-cube	957=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 937
 textured-cube	588=45	err InvalidArgument: invalid glTF JSON chunk: invalid number at line 1 column 570
 textured-cube	545=91 658=49	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 646
 textured-cube	200=48	ok 24 36 1 0 0 15db3916d2e755fe
 textured-cube	35=57	err InvalidArgument: glTF missing 'asset.version' string
 textured-cube	757=0	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `}` at line 1 column 738
-textured-cube	804=255	err InvalidArgument: invalid glTF JSON chunk: expected `,` or `]` at line 1 column 785
+textured-cube	804=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 784
 textured-cube	158=0	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 139
 textured-cube	241=34	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 223
 textured-cube	950=1	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 931
 textured-cube	786=120	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 767
 textured-cube	376=123 975=57	err InvalidArgument: invalid glTF JSON chunk: expected `:` at line 1 column 357
 textured-cube	221=1	err InvalidArgument: invalid glTF JSON chunk: control character (\u0000-\u001F) found while parsing a string at line 1 column 202
-textured-cube	678=0 24=255	err InvalidArgument: invalid glTF JSON chunk: invalid unicode code point at line 1 column 5
+textured-cube	678=0 24=255	err InvalidArgument: invalid glTF JSON chunk: invalid utf-8 sequence of 1 bytes from index 4
 textured-cube	224=123 10=128	err InvalidArgument: invalid GLB declared length 8390592 for 1984 byte input
 textured-cube	19=120	err InvalidArgument: first GLB chunk must be JSON
 textured-cube	941=49	ok 24 36 1 1 0 5a3386727ff19f6e

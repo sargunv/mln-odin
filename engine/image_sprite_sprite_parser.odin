@@ -317,7 +317,10 @@ parse_sprite :: proc(
 	images: [dynamic]^mln_style.Style_Image,
 	err: mln_style.Error,
 ) {
-	doc, json_err := serde_json.from_slice(json_, allocator)
+	if utf8_err, ok := support.utf8_validate(json_); !ok {
+		return nil, mln_style.error_failedf("Failed to parse JSON: %s", support.utf8_error_text(utf8_err))
+	}
+	doc, json_err := serde_json.from_str(string(json_), allocator)
 	defer serde_json.value_destroy(&doc, allocator)
 	if json_err != nil {
 		return nil, mln_style.error_failedf("Failed to parse JSON: %s", serde_json.error_text(json_err))

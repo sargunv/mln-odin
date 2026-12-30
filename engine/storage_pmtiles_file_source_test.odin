@@ -705,6 +705,10 @@ port__storage__pmtiles_file_source__a_broken_archive_says_what_is_wrong :: proc(
 			message = "PMTiles metadata range overflows",
 		},
 		{metadata = "[]", message = "Error parsing PMTiles metadata: not a JSON object"},
+		{
+			metadata = "{\"a\xff",
+			message = "Error parsing PMTiles metadata: invalid utf-8 sequence of 1 bytes from index 3",
+		},
 		{metadata = "{", message = "Error parsing PMTiles metadata: EOF while parsing an object at line 1 column 1"},
 		{
 			change = proc(header: ^pmtiles.Header) {header.internal_compression = .Brotli},

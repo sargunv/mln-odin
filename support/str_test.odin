@@ -64,9 +64,7 @@ port__str__validates_utf8_as_rust_does :: proc(t: ^testing.T) {
 	b := strings.builder_make(context.temp_allocator)
 	utf8_error_format(&b, {3, 2})
 	testing.expect_value(t, strings.to_string(b), "invalid utf-8 sequence of 2 bytes from index 3")
-	strings.builder_reset(&b)
-	utf8_error_format(&b, {5, 0})
-	testing.expect_value(t, strings.to_string(b), "incomplete utf-8 byte sequence from index 5")
+	testing.expect_value(t, utf8_error_text({5, 0}), "incomplete utf-8 byte sequence from index 5")
 }
 
 @(test)

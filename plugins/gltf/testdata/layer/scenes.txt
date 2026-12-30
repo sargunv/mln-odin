@@ -278,15 +278,15 @@
 > add_buffer 4 4d25767f9dce13f5
 > ok
 < decode 1000 60
-> 319 b46211fb30e438c7
+> 319 7438de3e63898b93
 < decode 2000 60
-> 358 a3bf19b5c6cbd553
+> 358 6c874ba505c0b07e
 < decode 3000 60
-> 331 49f5ef228ad4ce2f
+> 331 96106c3d199a8ac8
 < decode 4000 60
-> 344 12a8fcb373bc1fa9
+> 344 d7d0a67cecd76e5b
 < decode 5000 60
-> 342 be538658124d1113
+> 342 f211c21ccecc6e9a
 < build 1
 > mode 1
 > feature_count 4

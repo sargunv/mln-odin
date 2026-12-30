@@ -271,7 +271,10 @@ tileset_source_options_tileset_with_tilejson :: proc(
 	tileset: Tileset,
 	err: Maybe(string),
 ) {
-	value, json_err := serde_json.from_slice(tilejson, allocator)
+	if utf8_err, ok := support.utf8_validate(tilejson); !ok {
+		return {}, support.utf8_error_text(utf8_err)
+	}
+	value, json_err := serde_json.from_str(string(tilejson), allocator)
 	if json_err != nil {
 		return {}, serde_json.error_text(json_err)
 	}

@@ -225,7 +225,10 @@ parse_glb :: proc(bytes_: []u8, allocator := context.allocator) -> (model: Decod
 	if !has_json {
 		return {}, mln_plugin.error_invalid_argument("GLB missing JSON chunk")
 	}
-	doc, json_err := serde_json.from_slice(json_bytes, allocator)
+	if utf8_err, ok := support.utf8_validate(json_bytes); !ok {
+		return {}, mln_plugin.error_invalid_argumentf("invalid glTF JSON chunk: %s", support.utf8_error_text(utf8_err))
+	}
+	doc, json_err := serde_json.from_str(string(json_bytes), allocator)
 	defer serde_json.value_destroy(&doc, allocator)
 	if json_err != nil {
 		return {}, mln_plugin.error_invalid_argumentf("invalid glTF JSON chunk: %s", serde_json.error_text(json_err))

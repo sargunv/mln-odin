@@ -483,9 +483,9 @@ port__sources__geojson__describes_a_source_from_what_it_fetched_or_the_style_giv
 	testing.expectf(t, err == nil, "%v", err)
 	testing.expect(t, data != nil && geo_json_data_clusters(data) != nil)
 	geo_json_data_release(data)
-	// Not JSON, not GeoJSON, a position of one number, and a line, which can't
+	// Not UTF-8, not JSON, not GeoJSON, a position of one number, and a line, which can't
 	// cluster: each logs why and describes an empty source.
-	for text in ([?]string{`{"type":`, `{"type":"Nothing"}`, `{"type":"Point","coordinates":[1]}`, `{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"a":"b"},"id":"c","geometry":` + LINE + `}]}`}) {
+	for text in ([?]string{"{\"type\":\"Point\",\"coordinates\":[1,2],\"a\":\"\xff\"}", `{"type":`, `{"type":"Nothing"}`, `{"type":"Point","coordinates":[1]}`, `{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"a":"b"},"id":"c","geometry":` + LINE + `}]}`}) {
 		data, err = describe(&fetched.options, text)
 		testing.expectf(t, data == nil && err == nil, "%s: %v, %v", text, data, err)
 	}

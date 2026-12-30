@@ -32,6 +32,14 @@ utf8_error_format :: proc(b: ^strings.Builder, err: Utf8_Error) {
 	}
 }
 
+// What `utf8_error_format` writes. Returns memory from `allocator`.
+@(require_results)
+utf8_error_text :: proc(err: Utf8_Error, allocator := context.temp_allocator) -> string {
+	b := strings.builder_make(allocator)
+	utf8_error_format(&b, err)
+	return strings.to_string(b)
+}
+
 // The position of the first NUL in bytes meant for a C string.
 Nul_Error :: distinct int
 

@@ -272,6 +272,19 @@ image__sprite__tests__invalid_json_fails_to_parse :: proc(t: ^testing.T) {
 }
 
 @(test)
+port__image__sprite__json_that_is_not_utf8_fails_to_parse :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	sheet := emerald(t)
+	defer mln_style.bitmap_image_destroy(&sheet)
+	images, err := parse_sprite("default", &sheet, transmute([]u8)string("{ \"\xff"))
+	defer destroy_images(images)
+	if testing.expect(t, err != nil) {
+		expected := "Failed to parse JSON: invalid utf-8 sequence of 1 bytes from index 3"
+		testing.expect_value(t, error_text(err), expected)
+	}
+}
+
+@(test)
 image__sprite__tests__a_member_of_the_wrong_kind_is_left_out_with_a_warning :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	sheet := emerald(t)

@@ -844,7 +844,14 @@ runner_finish_metadata :: proc(self: ^Runner, header: ^pmtiles.Header, data: []u
 	}
 	metadata: serde_json.Object
 	if len(data) != 0 {
-		parsed, err := serde_json.from_slice(data, temp)
+		if err, ok := support.utf8_validate(data); !ok {
+			message := strings.concatenate(
+				{"Error parsing PMTiles metadata: ", support.utf8_error_text(err, temp)},
+				temp,
+			)
+			return Next_Finish(err_response(message, allocator))
+		}
+		parsed, err := serde_json.from_str(string(data), temp)
 		if err != nil {
 			message := strings.builder_make(temp)
 			strings.write_string(&message, "Error parsing PMTiles metadata: ")

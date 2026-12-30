@@ -738,6 +738,10 @@ build_geojson :: proc(
 	world: ^mln_style.World_Mapping,
 	allocator := context.allocator,
 ) -> ^Geo_JSON_Data {
+	if err, ok := support.utf8_validate(data); !ok {
+		support.log_event(.Error, PARSE_STYLE, "Failed to parse GeoJSON data", {"error", support.utf8_error_text(err)})
+		return nil
+	}
 	geojson_, err := geojson.geo_json_from_json_str(string(data), allocator)
 	if err != nil {
 		support.log_event(.Error, PARSE_STYLE, "Failed to parse GeoJSON data", {"error", serde_json.error_text(err)})

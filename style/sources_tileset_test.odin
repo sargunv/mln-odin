@@ -287,6 +287,7 @@ sources__tileset__tests__a_tilejson_that_isnt_one_gives_no_tileset :: proc(t: ^t
 	}
 	cases := [?]Case {
 		{"CORRUPTED", "expected value at line 1 column 1"},
+		{"{\"name\": \"\xff\"}", "invalid utf-8 sequence of 1 bytes from index 10"},
 		{`{"minzoom": 4}`, "source must have tiles"},
 		{`{"tiles": "tiles"}`, "invalid tiles"},
 	}
