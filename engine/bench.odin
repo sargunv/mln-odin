@@ -831,10 +831,11 @@ when FEATURE_BENCH {
 	) {
 		glyphs := glyph_map_default(allocator)
 		defer mln_style.sorted_map_destroy(&glyphs)
-		for &font_stack, i in dependencies.glyphs.glyphs.keys {
-			ids := &dependencies.glyphs.glyphs.values[i]
+		for stack, i in dependencies.glyphs.glyphs.keys {
+			request := &dependencies.glyphs.glyphs.values[i]
+			ids := &request.ids
 			font_glyphs := mln_style.entry_or_insert(
-				mln_style.sorted_map_entry(&glyphs, font_stack_hash(&font_stack)),
+				mln_style.sorted_map_entry(&glyphs, stack),
 				glyphs_default(allocator),
 			)
 			ranges := mln_style.sorted_set_make(Glyph_Range, nil, glyph_range_cmp, context.temp_allocator)
@@ -843,7 +844,7 @@ when FEATURE_BENCH {
 			}
 			for range in ranges.items {
 				url :=
-					resource_glyphs(mln_style.style_glyph_url(style), &font_stack, {range.first, range.second}, context.temp_allocator).url
+					resource_glyphs(mln_style.style_glyph_url(style), &request.fonts, {range.first, range.second}, context.temp_allocator).url
 				bytes_, loaded := load(url, allocator, load_data)
 				if !loaded {
 					continue

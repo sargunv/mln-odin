@@ -468,6 +468,7 @@ feature_loop_format :: proc(
 					char_types[start],
 					ft.text_language,
 					color_scale,
+					upright,
 					false,
 				)
 				start = i
@@ -483,16 +484,16 @@ feature_loop_format :: proc(
 				char_types[start],
 				ft.text_language,
 				color_scale,
+				upright,
 				true,
 			)
 		}
 	}
 
-	allows_vertical := mln_engine.tagged_string_allows_vertical_writing_mode(&formatted_text)
 	// A label that font faces shape and that may be laid out
 	// vertically also shapes its font sections' runs for that
 	// layout: the runs that stand upright top to bottom.
-	if may_be_vertical && mln_engine.tagged_string_has_font_sections(&formatted_text) && allows_vertical {
+	if upright && mln_engine.tagged_string_has_font_sections(&formatted_text) {
 		upright_ := mln_engine.upright_characters(
 			formatted_text.styled_text.text[:],
 			this.allow_vertical_placement,
@@ -520,61 +521,12 @@ feature_loop_format :: proc(
 		}
 		ft.vertical_text = new_clone(Vertical_Text(upright_), ft.allocator)
 	}
-
-	// Collect the glyphs of each run of characters in one
-	// section, looking up the run's font stack once.
-	verticalizes := allows_vertical && (along_line || this.allow_vertical_placement)
-	styled := &formatted_text.styled_text
-	for start := 0; start < len(styled.styles); {
-		style := styled.styles[start]
-		end := start + 1
-		for end < len(styled.styles) && styled.styles[end] == style {
-			end += 1
-		}
-		run := styled.text[start:end]
-		start = end
-		section := mln_engine.section_options(&formatted_text.sections[:][style])
-		if section == nil {
-			continue
-		}
-		if section.font == mln_engine.Glyph_Font_Font_PBF {
-			// Glyph PBFs have no glyphs beyond the BMP.
-			ids := make([dynamic]mln_engine.Glyph_ID, 0, len(run), context.temp_allocator)
-			for c in run {
-				if id, ok := mln_engine.glyph_id_from_char(c); ok {
-					append(&ids, id)
-				}
-				if verticalizes {
-					punctuation := mln_style.verticalize_punctuation(c) or_continue
-					if id, ok := mln_engine.glyph_id_from_char(punctuation); ok {
-						append(&ids, id)
-					}
-				}
-			}
-			mln_engine.glyph_dependencies_record_pbf_glyphs(
-				cx.parameters.glyph_dependencies,
-				&section.font_stack,
-				section.color_scale,
-				ids[:],
-			)
-		} else {
-			// A face's glyph 0 stands for its font file; the
-			// device's fonts have none to load.
-			file := [1]mln_engine.Glyph_ID{{code = 0, font = section.font}}
-			mln_engine.glyph_dependencies_record_pbf_glyphs(
-				cx.parameters.glyph_dependencies,
-				&section.font_stack,
-				0,
-				file[:] if section.font != mln_engine.GLYPH_FONT_SYSTEM else nil,
-			)
-			this.has_font_text = true
-		}
-	}
 	return formatted_text
 }
 
 // Adds `run`, characters of `section` that `font` draws, to `formatted_text`,
-// and asks for their shaping in `language` if a font face draws them.
+// and asks for their glyphs in `language`, with those that vertical text takes
+// if `upright`, or for their shaping if a font face draws them.
 @(private = "file")
 feature_loop_add_run :: proc(
 	self: ^Feature_Loop,
@@ -585,6 +537,7 @@ feature_loop_add_run :: proc(
 	font: mln_engine.Glyph_Font,
 	language: Maybe(string),
 	color_scale: u8,
+	upright: bool,
 	key_section: bool,
 ) {
 	run := run
@@ -600,16 +553,33 @@ feature_loop_add_run :: proc(
 	options.key_section = key_section
 	options.vertical_align = section.vertical_align.? or_else .Bottom
 	options.color_scale = color_scale
-	mln_engine.tagged_string_add_text_section(formatted_text, run, options)
-	if font != mln_engine.Glyph_Font_Font_PBF {
-		glyph_dependencies_add_shape(
-			self.cx.parameters.glyph_dependencies,
-			font_stack,
-			{font, .Horizontal, language},
-			color_scale,
-			run,
-		)
+	dependencies := self.cx.parameters.glyph_dependencies
+	if font == mln_engine.Glyph_Font_Font_PBF {
+		// Glyph PBFs have no glyphs beyond the BMP.
+		ids := make([dynamic]mln_engine.Glyph_ID, 0, len(run), context.temp_allocator)
+		for c in run {
+			if id, ok := mln_engine.glyph_id_from_char(c); ok {
+				append(&ids, id)
+			}
+			if upright {
+				punctuation := mln_style.verticalize_punctuation(c) or_continue
+				if id, ok := mln_engine.glyph_id_from_char(punctuation); ok {
+					append(&ids, id)
+				}
+			}
+		}
+		mln_engine.glyph_dependencies_record_section_glyphs(dependencies, &options, language, ids[:])
+	} else {
+		self.self.has_font_text = true
+		// Glyph 0 stands for the font file. Device fonts are chosen later for
+		// each cluster.
+		if font != mln_engine.GLYPH_FONT_SYSTEM {
+			file := [1]mln_engine.Glyph_ID{{code = 0, font = font}}
+			mln_engine.glyph_dependencies_record_section_glyphs(dependencies, &options, nil, file[:])
+		}
+		glyph_dependencies_add_shape(dependencies, font_stack, {font, .Horizontal, language}, color_scale, run)
 	}
+	mln_engine.tagged_string_add_text_section(formatted_text, run, options)
 }
 
 // Whether a character of `formatted`'s text stands upright in vertical text.

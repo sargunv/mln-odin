@@ -494,9 +494,10 @@ fixture_load :: proc(self: ^Fixture, font_stack: string, c_: rune) -> ^Glyph {
 	dependencies_ := glyph_dependencies_default()
 	add_glyphs(&dependencies_, stack_of(font_stack), gid(c_))
 	answer := fixture_answered(self, dependencies_)
-	resolved_glyphs_destroy(&answer)
-	stack := stack_of(font_stack, context.temp_allocator)
-	return glyph_store_glyph(fixture_glyphs(self), &stack, gid(c_))
+	defer resolved_glyphs_destroy(&answer)
+	found, ok := mln_style.sorted_map_index(glyphs_of_stack(&answer, font_stack), gid(c_))
+	fmt.assertf(ok && found^ != nil, "fixture glyph")
+	return support.arc_clone(found^)
 }
 
 Fixture_Glyph_Events_Result :: struct {
@@ -573,11 +574,9 @@ gid :: proc(c_: rune) -> Glyph_ID {
 // Puts `ids` of `font_stack`, which it takes ownership of, into
 // `dependencies_.glyphs`.
 add_glyphs :: proc(dependencies_: ^Glyph_Dependencies, font_stack: Font_Stack, ids: ..Glyph_ID) {
-	glyph_ids := glyph_i_ds_default()
-	for id in ids {
-		mln_style.sorted_map_insert(&glyph_ids, id, 0)
-	}
-	mln_style.sorted_map_insert(&dependencies_.glyphs, font_stack, glyph_ids)
+	font_stack := font_stack
+	defer font_stack_destroy(&font_stack)
+	glyph_dependencies_record_pbf_glyphs(dependencies_, &font_stack, 0, ids)
 }
 
 // Puts `texts` for `font`, shaped in `orientation`, of `font_stack` into
@@ -1361,7 +1360,7 @@ text__glyph_store__tests__a_font_face_waits_for_the_engine :: proc(t: ^testing.T
 	if !testing.expect(t, found != nil, "the shaped glyph") {
 		return
 	}
-	testing.expect_value(t, found.metrics, stub_metrics(found.id))
+	testing.expect_value(t, found.metrics.advance, 5)
 
 	// A later wait is answered at once.
 	fixture_request(&fixture, font_face_dependencies())
@@ -1787,8 +1786,12 @@ letter_shaper_glyph_of :: proc(shaper: ^Font_Face_Shaper, c_: rune) -> (glyph: G
 	return {code = u16(c_), font = self.font}, true
 }
 
+// Its advance is the glyph's code: the store may give the drawn glyph the
+// character's code point as its id.
 letter_shaper_rasterize :: proc(_: ^Font_Face_Shaper, glyph_id: Glyph_ID, allocator: runtime.Allocator) -> Glyph {
-	return stub_glyph(glyph_id, allocator)
+	raster := stub_glyph(glyph_id, allocator)
+	raster.metrics.advance = u32(glyph_id.code)
+	return raster
 }
 
 // A store on `engine` that draws from `fonts`, with a synchronous file
@@ -1982,7 +1985,7 @@ text__glyph_store__tests__a_glyph_waits_for_its_device_font_then_draws_from_it :
 	defer resolved_glyphs_destroy(&answer)
 	found := expect_glyph(&answer, 'a', "the device's glyph")
 	testing.expect_value(t, found.id, gid('a'))
-	testing.expect_value(t, found.metrics, stub_metrics(gid('a')))
+	testing.expect_value(t, found.metrics.advance, u32('a'))
 	range := glyph_range(Glyph_ID{code = 0, font = device_type("font")})
 	events := fixture_glyph_events(&fixture)
 	testing.expectf(
@@ -2192,10 +2195,8 @@ text__glyph_store__tests__a_wait_is_answered_from_the_url_set_while_it_waited ::
 	expect_ranges(t, fixture_ranges(&fixture, "loaded"), {pbf_range()})
 }
 
-// A device glyph is the glyph its font maps the character to, as a PBF's
-// is, even where shaping the character alone splits it.
 @(test)
-text__glyph_store__tests__a_device_glyph_is_its_fonts_glyph_of_the_character :: proc(t: ^testing.T) {
+text__glyph_store__tests__a_device_glyph_keeps_its_nominal_form_when_shaping_splits_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	defer support.run_thread_destructors()
 	fonts := device_fonts_create(proc(_: rune) -> (font: string, ok: bool) {return "arabic", true})
@@ -2204,10 +2205,11 @@ text__glyph_store__tests__a_device_glyph_is_its_fonts_glyph_of_the_character :: 
 	defer support.arc_release(engine)
 	defer fixture_destroy(&fixture)
 	glyph_store_set_url(fixture_glyphs(&fixture), "")
+	glyph_store_set_language(fixture_glyphs(&fixture), "ar")
 	answer := fixture_answered(&fixture, dependencies({'\u0628'}))
 	defer resolved_glyphs_destroy(&answer)
 	found := expect_glyph(&answer, '\u0628', "the device's glyph")
-	testing.expect_value(t, found.metrics, stub_metrics(gid('\u0628')))
+	testing.expect_value(t, found.metrics.advance, 0x0628)
 }
 
 @(test)
@@ -2768,10 +2770,54 @@ text__glyph_store__tests__changing_language_re_rasterizes_local_glyphs_and_prese
 	}
 }
 
-// Changing the store's language keeps cached fallback-face glyphs while
-// retrying glyphs the rasterizer previously lacked.
+// The labels of each language share the glyphs of glyph PBFs, whose bitmaps have
+// no forms, and draw their own local ones, whatever the store's language is.
 @(test)
-text__glyph_store__tests__changing_language_preserves_fallback_face_glyphs_and_retries_missing_local_glyphs :: proc(
+text__glyph_store__tests__label_languages_share_pbf_glyphs_and_cache_separate_local_forms :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	fixture := fixture_make(local(language_rasterizer_create()), .Asynchronous)
+	defer fixture_destroy(&fixture)
+	fixture_respond(&fixture, serve(GLYPHS))
+	glyph_store_set_url(fixture_glyphs(&fixture), GLYPHS)
+	stack := test_stack(context.temp_allocator)
+	wanted := dependencies({'a', '中'})
+	for language in ([2]string{"ja", "zh-Hant"}) {
+		section := section_options_make(1.0, test_stack(), Glyph_Font_Font_PBF, nil)
+		defer section_options_destroy(&section)
+		glyph_dependencies_record_section_glyphs(&wanted, &section, language, {gid('a'), gid('中')})
+		testing.expect_value(t, section.font_stack_hash, glyph_stack_hash(&stack, language))
+	}
+	first := fixture_answered(&fixture, glyph_dependencies_clone(&wanted))
+	defer resolved_glyphs_destroy(&first)
+	pbf := expect_glyph(&first, 'a', "PBF 'a'")
+	glyph_store_set_language(fixture_glyphs(&fixture), "fr")
+	second := fixture_answered(&fixture, wanted)
+	defer resolved_glyphs_destroy(&second)
+	testing.expect_value(t, expect_glyph(&second, '中', "local '中'").metrics.advance, 27)
+	Case :: struct {
+		language: string,
+		advance:  u32,
+	}
+	for case_ in ([]Case{{"ja", 25}, {"zh-Hant", 26}}) {
+		key := glyph_stack_hash(&stack, case_.language)
+		of_key :: proc(answer: ^Resolved_Glyphs, key: Font_Stack_Hash, c_: rune) -> ^Glyph {
+			glyphs, _ := mln_style.sorted_map_index(&answer.glyphs, key)
+			found, ok := mln_style.sorted_map_index(glyphs, gid(c_))
+			return found^ if ok else nil
+		}
+		drawn_ := of_key(&first, key, '中')
+		if !testing.expect(t, drawn_ != nil, case_.language) {
+			continue
+		}
+		testing.expect_value(t, drawn_.metrics.advance, case_.advance)
+		testing.expect(t, drawn_ == of_key(&second, key, '中'), case_.language)
+		testing.expect(t, pbf == of_key(&second, key, 'a'), case_.language)
+	}
+	testing.expect_value(t, fixture_requests(&fixture), 1)
+}
+
+@(test)
+text__glyph_store__tests__changing_language_updates_fallback_forms_and_retries_missing_local_glyphs :: proc(
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
@@ -2838,17 +2884,48 @@ text__glyph_store__tests__changing_language_preserves_fallback_face_glyphs_and_r
 
 	first := fixture_answered(&fixture, dependencies({'中', 'テ'}))
 	defer resolved_glyphs_destroy(&first)
-	face_glyph := expect_glyph(&first, '中', "fallback face '中'")
+	testing.expect_value(t, expect_glyph(&first, '中', "fallback face '中'").metrics.advance, u32('中'))
 	testing.expect(t, glyph(&first, 'テ') == nil)
 
 	glyph_store_set_language(fixture_glyphs(&fixture), "ja")
 	second := fixture_answered(&fixture, dependencies({'中', 'テ'}))
 	defer resolved_glyphs_destroy(&second)
-	testing.expect(t, face_glyph == expect_glyph(&second, '中', "fallback face '中' preserved"))
+	testing.expect_value(t, expect_glyph(&second, '中', "fallback face '中'").metrics.advance, u32('中') + 0x10)
 	testing.expect_value(t, expect_glyph(&second, 'テ', "rasterized 'テ' under ja").metrics.advance, 25)
 	sync.mutex_guard(&rasterizer.mutex)
 	calls := rasterizer.calls[:]
 	testing.expectf(t, slice.equal(calls, []Call{{gid('テ'), nil}, {gid('テ'), "ja"}}), "%v", calls)
+}
+
+// Labels in too many languages empty the cache of their local forms, once the
+// wait that asks for them is answered; the forms of the store's language stay.
+@(test)
+port__text__glyph_store__the_local_forms_of_label_languages_are_bounded :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	fixture := fixture_make(local(language_rasterizer_create()), .Asynchronous)
+	defer fixture_destroy(&fixture)
+	wanted := dependencies({'中'})
+	ids := make([]Glyph_ID, 8191, context.temp_allocator)
+	for &id, i in ids {
+		id.code = 0x4E00 + u16(i)
+	}
+	stack := test_stack(context.temp_allocator)
+	// One more form than fits.
+	for asked, i in ([2][]Glyph_ID{ids, ids[:2]}) {
+		section := section_options_make(1.0, test_stack(), Glyph_Font_Font_PBF, nil)
+		defer section_options_destroy(&section)
+		language := [2]string{"ja", "zh-Hant"}
+		glyph_dependencies_record_section_glyphs(&wanted, &section, language[i], asked)
+	}
+	answer := fixture_answered(&fixture, wanted)
+	defer resolved_glyphs_destroy(&answer)
+	glyphs, _ := mln_style.sorted_map_index(&answer.glyphs, glyph_stack_hash(&stack, "ja"))
+	if testing.expect(t, glyphs != nil) && testing.expect_value(t, mln_style.sorted_map_len(glyphs), len(ids)) {
+		last, _ := mln_style.sorted_map_index(glyphs, ids[len(ids) - 1])
+		testing.expect(t, last^ != nil && last^.metrics.advance == 25)
+	}
+	languages := mln_style.sorted_map_values(&fixture_glyphs(&fixture).entries)[0].local.keys
+	testing.expectf(t, len(languages) == 1 && languages[0] == nil, "%v", languages)
 }
 
 // A range still loading holds its request open, so whatever drops the range
@@ -2900,7 +2977,7 @@ port__text__glyph_store__what_drops_a_loading_range_cancels_its_request :: proc(
 // counts that its caches keep, and the hash of each group of scripts is the one
 // that the oracle printed.
 
-SCRIPT_GROUPS :: [4]u64{0x75f17ef393d3f3c8, 0xe786c11c27a98be3, 0xbe979b9fb56e8e53, 0xd0bc5e6f3c3696fb}
+SCRIPT_GROUPS :: [4]u64{0xc3fb32dcfae63958, 0xa9e144d675a7d185, 0xa8e3c215ca719928, 0x11957bd8029f9ccf}
 
 SCRIPTS_PER_GROUP :: 400
 
@@ -3390,6 +3467,26 @@ script_stack :: proc(index: int, allocator := context.allocator) -> Font_Stack {
 	return stack
 }
 
+// Asks for `ids`, which it takes ownership of, of the stack `index` in
+// `language`.
+script_ask :: proc(deps: ^Glyph_Dependencies, index: int, language: Maybe(string), ids: Glyph_I_Ds) {
+	fonts := script_stack(index)
+	key := glyph_stack_hash(&fonts, language)
+	request := Glyph_Request{fonts, maybe_string_clone(language, context.allocator), ids}
+	mln_style.sorted_map_insert(&deps.glyphs, key, request)
+}
+
+script_language :: proc(r: ^Script_Rng) -> Maybe(string) {
+	languages := [4]Maybe(string){nil, nil, "ja", "zh"}
+	return languages[rng_below(r, 4)]
+}
+
+// The caller owns the key.
+script_key :: proc(font: Glyph_Font, orientation: Text_Orientation, language: Maybe(string)) -> Shape_Requests_Key {
+	key := Shape_Requests_Key{font, orientation, language}
+	return shape_requests_key_clone(&key)
+}
+
 script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 	deps := glyph_dependencies_default()
 	if rng_below(r, 60) == 0 {
@@ -3413,7 +3510,8 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 		characters := [3]rune{'a', '中', 'テ'}
 		ids := glyph_i_ds_default()
 		mln_style.sorted_map_insert(&ids, glyph_id_from_char(characters[rng_below(r, 3)]) or_else {}, 0)
-		mln_style.sorted_map_insert(&deps.glyphs, script_stack(index), ids)
+		language := script_language(r)
+		script_ask(&deps, index, language, ids)
 		if rng_below(r, 2) == 0 {
 			fonts := [2]Glyph_Font{GLYPH_FONT_SYSTEM, 200}
 			font := fonts[rng_below(r, 2)]
@@ -3425,13 +3523,16 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 			texts := shape_requests_texts_default()
 			mln_style.sorted_map_insert(&texts, text, 0)
 			types := shape_requests_stack_default()
-			mln_style.sorted_map_insert(&types, Shape_Requests_Key{font, .Horizontal, nil}, texts)
+			mln_style.sorted_map_insert(&types, script_key(font, .Horizontal, language), texts)
 			mln_style.sorted_map_insert(&deps.shapes, script_stack(index), types)
 		}
 		return deps
 	}
 	for index in 0 ..< 3 {
-		if rng_below(r, 2) == 0 {
+		for language in ([3]Maybe(string){nil, "ja", "zh"}) {
+			if rng_below(r, 2 if language == nil else 6) != 0 {
+				continue
+			}
 			ids := glyph_i_ds_default()
 			for c_ in script_alphabet {
 				if rng_below(r, 4) == 0 {
@@ -3446,7 +3547,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 					mln_style.sorted_map_insert(&ids, Glyph_ID{code = 3, font = id}, 0)
 				}
 			}
-			mln_style.sorted_map_insert(&deps.glyphs, script_stack(index), ids)
+			script_ask(&deps, index, language, ids)
 		}
 		types := shape_requests_stack_default()
 		for font in ([4]Glyph_Font{GLYPH_FONT_SYSTEM, 200, 201, 203}) {
@@ -3464,7 +3565,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 					}
 					mln_style.sorted_map_insert(&texts, text, 0)
 				}
-				mln_style.sorted_map_insert(&types, Shape_Requests_Key{font, orientation, nil}, texts)
+				mln_style.sorted_map_insert(&types, script_key(font, orientation, script_language(r)), texts)
 			}
 		}
 		if mln_style.sorted_map_is_empty(&types) {
@@ -3509,9 +3610,12 @@ script_font_faces :: proc(r: ^Script_Rng) -> ^Shared_Font_Faces {
 
 // Mixes in what a wait asks for, so that a script that strays shows it.
 mix_dependencies :: proc(log_: ^Script_Log, deps: ^Glyph_Dependencies) {
-	for &stack, i in deps.glyphs.keys {
-		mix_stack(log_, &stack)
-		for id in mln_style.sorted_map_keys(&deps.glyphs.values[i]) {
+	for hash, i in deps.glyphs.keys {
+		request := &deps.glyphs.values[i]
+		mix(log_, u64(hash))
+		mix_stack(log_, &request.fonts)
+		mix_language(log_, request.language)
+		for id in mln_style.sorted_map_keys(&request.ids) {
 			mix_id(log_, id)
 		}
 	}
@@ -3520,6 +3624,7 @@ mix_dependencies :: proc(log_: ^Script_Log, deps: ^Glyph_Dependencies) {
 		types := mln_style.sorted_map_iter(&deps.shapes.values[i])
 		for key, texts in mln_style.sorted_map_iter_next(&types) {
 			mix(log_, u64(u16(key.font)) | u64(key.orientation) << 16)
+			mix_language(log_, key.language)
 			for text in mln_style.sorted_map_keys(texts) {
 				mix_chars(log_, text[:])
 			}
@@ -3548,6 +3653,7 @@ mix_resolved :: proc(log_: ^Script_Log, resolved: ^Resolved_Glyphs) {
 		types := mln_style.sorted_map_iter(&resolved.shaping.values[i])
 		for key, texts in mln_style.sorted_map_iter_next(&types) {
 			mix(log_, u64(u16(key.font)) | u64(key.orientation) << 16)
+			mix_language(log_, key.language)
 			it := mln_style.sorted_map_iter(texts)
 			for text, shaped in mln_style.sorted_map_iter_next(&it) {
 				mix_chars(log_, text[:])
@@ -3881,7 +3987,7 @@ port__text__glyph_store__a_stand_in_answers_the_waits_that_overlap :: proc(t: ^t
 	ids := glyph_i_ds_default()
 	glyph_id := glyph_id_from_char('中') or_else {}
 	mln_style.sorted_map_insert(&ids, glyph_id, 0)
-	mln_style.sorted_map_insert(&deps.glyphs, script_stack(0), ids)
+	script_ask(&deps, 0, nil, ids)
 	waits: [2]Glyph_Wait
 	for &wait in waits {
 		wait = glyph_wait_default()

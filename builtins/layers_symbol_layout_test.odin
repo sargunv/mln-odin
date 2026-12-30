@@ -600,11 +600,11 @@ when mln_engine.FEATURE_BENCH {
 	) {
 		stack := slice.clone_to_dynamic([]string{"Test"}, context.temp_allocator)
 		id, _ := mln_engine.glyph_id_from_char(c_)
-		glyphs, has_stack := mln_style.sorted_map_get(&dependencies.glyphs, stack)
+		request, has_stack := mln_style.sorted_map_get(&dependencies.glyphs, mln_engine.font_stack_hash(&stack))
 		if !testing.expect(t, has_stack, "the font stack's glyphs", loc = loc) {
 			return
 		}
-		mask, has_glyph := mln_style.sorted_map_get(glyphs, id)
+		mask, has_glyph := mln_style.sorted_map_get(&request.ids, id)
 		testing.expectf(t, has_glyph && mask^ == scales, "%v: %v", c_, mask^ if has_glyph else 0, loc = loc)
 	}
 

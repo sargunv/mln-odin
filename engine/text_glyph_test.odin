@@ -162,12 +162,16 @@ port__text__glyph__dependencies_cross_the_wire :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	dependencies := glyph_dependencies_default()
 	defer glyph_dependencies_destroy(&dependencies)
-	ids := glyph_i_ds_default()
-	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 7, font = GLYPH_FONT_SYSTEM}, 0)
-	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 'b'}, 0)
-	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 'a'}, 0)
-	mln_style.sorted_map_insert(&dependencies.glyphs, font_stack_of("Noto Sans", "Arial"), ids)
-	mln_style.sorted_map_insert(&dependencies.glyphs, font_stack_of("Arial"), glyph_i_ds_default())
+	fonts, arial := font_stack_of("Noto Sans", "Arial"), font_stack_of("Arial")
+	defer font_stack_destroy(&fonts)
+	defer font_stack_destroy(&arial)
+	section := section_options_make(1.0, font_stack_clone(&fonts), Glyph_Font_Font_PBF, nil)
+	defer section_options_destroy(&section)
+	section.color_scale = 2
+	glyph_dependencies_record_section_glyphs(&dependencies, &section, "ja", {{code = 'b'}, {code = 'a'}})
+	glyph_dependencies_record_pbf_glyphs(&dependencies, &fonts, 0, {{code = 7, font = GLYPH_FONT_SYSTEM}})
+	glyph_dependencies_record_pbf_glyphs(&dependencies, &arial, 0, nil)
+	testing.expect_value(t, mln_style.sorted_map_len(&dependencies.glyphs), 3)
 	texts := shape_requests_texts_default()
 	mln_style.sorted_map_insert(&texts, runes("\u1780\u17d2"), 0)
 	mln_style.sorted_map_insert(&texts, runes("ab"), 0)
@@ -193,8 +197,12 @@ port__text__glyph__dependencies_cross_the_wire :: proc(t: ^testing.T) {
 	testing.expect(t, ok)
 	testing.expect_value(t, len(r.bytes), 0)
 	testing.expect(t, glyph_dependencies_equal(&dependencies, &read))
-	// A list of one name comes before a longer one that starts otherwise.
-	testing.expect_value(t, mln_style.sorted_map_keys(&read.glyphs)[0][0], "Arial")
+	request, found := mln_style.sorted_map_index(&read.glyphs, section.font_stack_hash)
+	if testing.expect(t, found) {
+		testing.expect_value(t, request.language, Maybe(string)("ja"))
+		testing.expect(t, font_stack_equal(&request.fonts, &fonts))
+		testing.expect_value(t, mln_style.sorted_map_values(&request.ids)[0], 2)
+	}
 
 	expect_truncated_reads_fail(t, bytes_[:], proc(r: ^mln_wire.Reader) -> bool {
 		value, ok := glyph_dependencies_read(Glyph_Dependencies, r)

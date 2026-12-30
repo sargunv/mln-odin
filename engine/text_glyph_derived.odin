@@ -166,15 +166,49 @@ shape_requests_key_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, o
 	return {}, false
 }
 
+glyph_request_write :: proc(self: ^Glyph_Request, w: ^mln_wire.Writer) {
+	font_stack_write(&self.fonts, w)
+	if p0, has0 := &self.language.?; has0 {
+		mln_wire.writer_push(w, 1)
+		mln_wire.string_write(p0, w)
+	} else {
+		mln_wire.writer_push(w, 0)
+	}
+	glyph_i_ds_write(&self.ids, w)
+}
+
+glyph_request_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Request {
+	read: {
+		value = glyph_request_default()
+		value.fonts = font_stack_read(type_of(value.fonts), r) or_break read
+		switch mln_wire.reader_byte(r) or_break read {
+		case 0:
+		case 1:
+			p0: intrinsics.type_variant_type_of(type_of(value.language), 0)
+			value.language = p0
+			if q0, has0 := &value.language.?; has0 {
+				q0^ = mln_wire.string_read(type_of(q0^), r) or_break read
+			}
+		case:
+			mln_wire.reader_fail(r, "invalid option")
+			break read
+		}
+		value.ids = glyph_i_ds_read(type_of(value.ids), r) or_break read
+		return value, true
+	}
+	glyph_request_destroy(&value)
+	return {}, false
+}
+
 glyph_dependencies_write :: proc(self: ^Glyph_Dependencies, w: ^mln_wire.Writer) {
-	glyph_dependencies_glyphs_write(&self.glyphs, w)
+	glyph_requests_write(&self.glyphs, w)
 	shape_requests_write(&self.shapes, w)
 }
 
 glyph_dependencies_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Dependencies {
 	read: {
 		value = glyph_dependencies_default()
-		value.glyphs = glyph_dependencies_glyphs_read(type_of(value.glyphs), r) or_break read
+		value.glyphs = glyph_requests_read(type_of(value.glyphs), r) or_break read
 		value.shapes = shape_requests_read(type_of(value.shapes), r) or_break read
 		return value, true
 	}

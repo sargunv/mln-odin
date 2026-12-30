@@ -9,6 +9,7 @@ import "core:slice"
 import "core:strings"
 import "core:sync"
 import "core:testing"
+import mln_builtins "mln:builtins"
 import mln_engine "mln:engine"
 import mln_rs "mln:facade"
 import mln_style "mln:style"
@@ -255,6 +256,66 @@ font_faces__a_feature_state_change_while_the_font_loads_reaches_the_first_label 
 		testing.expect(t, !failed, "the style loads")
 	}
 	testing.expect_value(t, still_map_image_center(&map_), [4]u8{0, 255, 0, 255})
+}
+
+@(test)
+font_faces__individual_fallback_glyphs_use_each_labels_language :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	builder := mln_engine.registry_builder_make()
+	expect_ok(mln_builtins.register_builtins(&builder))
+	mln_engine.registry_builder_enable_experimental_style(&builder)
+	options := still_options_default()
+	options.registry = mln_engine.registry_builder_build(builder)
+	options.map_ = mln_engine.MAP_OPTIONS_DEFAULT
+	options.map_.system_fonts = false
+	options.map_.local_ideographs = false
+	options.map_.text_language = strings.clone("sr")
+	map_ := still_map_make(options)
+	defer still_map_destroy(&map_)
+	requests := serve(&map_.context_, {
+		call = proc(env: rawptr, resource: ^mln_engine.Resource) -> mln_engine.Response {
+			return mln_engine.response_no_content()
+		},
+	})
+	defer support.arc_release(requests)
+	serbian := mln_engine.font_face_with_data(
+		mln_engine.font_face_fallback("serbian", slice.clone_to_dynamic([]mln_style.Font_Face_Range{{0x400, 0x4FF}})),
+		mln_engine.font_data_from_dynamic(slice.clone_to_dynamic(SERBIAN_FORMS)),
+	)
+	faces := make(mln_engine.Font_Faces)
+	append(&faces, serbian)
+	mln_engine.map_set_fallback_font_face_list(&map_.map_, faces)
+	still_map_load_json(
+		&map_,
+		`{
+        "version": 8,
+        "glyphs": "local://{fontstack}/{range}.pbf",
+        "sources": {"points": {"type": "geojson", "data": {"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": {"lang": "ru"}, "geometry": {"type": "Point", "coordinates": [-45, 0]}},
+            {"type": "Feature", "properties": {"lang": ""}, "geometry": {"type": "Point", "coordinates": [45, 0]}}
+        ]}}},
+        "layers": [{"id": "label", "type": "symbol", "source": "points", "layout": {
+            "text-field": "б", "text-font": ["Any Font"], "text-size": 96,
+            "org.maplibre.mlnrs:text-language": ["get", "lang"]
+        }}]
+    }`,
+	)
+	image := still_map_render(&map_)
+	defer mln_style.bitmap_image_destroy(&image)
+	testing.expect_value(t, requests_count(requests, .Glyphs), 1)
+	WIDTH :: 256 * 4
+	HALF :: WIDTH / 2
+	left, right, differ: bool
+	for y := 0; y + WIDTH <= len(image.data); y += WIDTH {
+		row := image.data[y:][:WIDTH]
+		left ||= draws_text(row[:HALF])
+		right ||= draws_text(row[HALF:])
+		differ ||= !slice.equal(row[:HALF], row[HALF:])
+	}
+	testing.expect(t, left, "the Russian label draws")
+	testing.expect(t, right, "the label in the map's language draws")
+	testing.expect(t, differ, "each label draws its language's form")
 }
 
 // The tests above pass as well with a check that always holds.

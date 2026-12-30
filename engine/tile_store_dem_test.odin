@@ -520,10 +520,8 @@ port__tile_store__contents__trimmed_keeps_what_the_dependencies_name :: proc(t: 
 	)
 	glyph_page.lease, image_page.lease = {}, {}
 
-	ids := glyph_i_ds_default()
-	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 66}, 0)
-	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 67}, 0) // Not among the resolved.
-	mln_style.sorted_map_insert(&deps.glyphs.glyphs, font_stack_clone(&font_stack), ids)
+	// The second is not among the resolved.
+	glyph_dependencies_record_pbf_glyphs(&deps.glyphs, &font_stack, 0, {{code = 66}, {code = 67}})
 	deps.images[strings.clone("a")] = .Icon
 	deps.images[strings.clone("gone")] = .Icon
 
@@ -1445,9 +1443,7 @@ port__tile_store__contents__trimmed_cuts_each_kind :: proc(t: ^testing.T) {
 	// thing of each other kind.
 	deps := dependencies_default()
 	defer dependencies_destroy(&deps)
-	ids := glyph_i_ds_default()
-	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 1}, 0)
-	_, _ = mln_style.sorted_map_insert(&deps.glyphs.glyphs, font_stack_clone(&font), ids)
+	glyph_dependencies_record_pbf_glyphs(&deps.glyphs, &font, 0, {{code = 1}})
 	texts := shape_requests_texts_default()
 	mln_style.sorted_map_insert(&texts, text_of('x'), 0)
 	mln_style.sorted_map_insert(&texts, text_of('z'), 0) // Not among the resolved.

@@ -148,12 +148,12 @@ layer__tile_layout__tests__discover_records_what_the_layouts_need :: proc(t: ^te
 	glyphs := &discovered.dependencies.glyphs.glyphs
 	stack := slice.clone_to_dynamic([]string{"Test"}, context.temp_allocator)
 	stacks := mln_style.sorted_map_keys(glyphs)
-	testing.expect(t, len(stacks) == 1 && font_stack_equal(&stacks[0], &stack))
-	glyph_ids, has_ids := mln_style.sorted_map_index(glyphs, stack)
+	testing.expect(t, len(stacks) == 1 && stacks[0] == font_stack_hash(&stack))
+	request, has_ids := mln_style.sorted_map_index(glyphs, font_stack_hash(&stack))
 	if testing.expect(t, has_ids) {
 		testing.expect(
 			t,
-			slice.equal(mln_style.sorted_map_keys(glyph_ids), []Glyph_ID{{code = u16('a')}, {code = u16('b')}}),
+			slice.equal(mln_style.sorted_map_keys(&request.ids), []Glyph_ID{{code = u16('a')}, {code = u16('b')}}),
 		)
 	}
 	Image :: struct {
@@ -333,9 +333,7 @@ layer__tile_layout__tests__dependencies_are_satisfied_once_each_is_answered :: p
 	dependencies := dependencies_default()
 	defer dependencies_destroy(&dependencies)
 	{
-		glyph_ids := glyph_i_ds_default()
-		mln_style.sorted_map_insert(&glyph_ids, a, 0)
-		mln_style.sorted_map_insert(&dependencies.glyphs.glyphs, font_stack_clone(&stack), glyph_ids)
+		glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &stack, 0, {a})
 		texts := shape_requests_texts_default()
 		mln_style.sorted_map_insert(&texts, dynamic_rune_clone(&text), 0)
 		requests := shape_requests_stack_default()
@@ -490,9 +488,7 @@ port__layer__tile_layout__dependencies_and_resolved_cross_the_wire :: proc(t: ^t
 	stack := slice.clone_to_dynamic([]string{"Test"}, context.temp_allocator)
 	dependencies := dependencies_default()
 	defer dependencies_destroy(&dependencies)
-	glyph_ids := glyph_i_ds_default()
-	mln_style.sorted_map_insert(&glyph_ids, Glyph_ID{code = u16('a')}, 0)
-	mln_style.sorted_map_insert(&dependencies.glyphs.glyphs, font_stack_clone(&stack), glyph_ids)
+	glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &stack, 0, {{code = u16('a')}})
 	for id in ([3]string{"stripes", "dots", "marker"}) {
 		dependencies.images[strings.clone(id)] = .Pattern if id == "stripes" else .Icon
 		mln_style.sorted_set_insert(&dependencies.unavailable_images, strings.clone(id))

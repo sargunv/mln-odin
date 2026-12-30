@@ -239,12 +239,12 @@ answer :: proc(t: ^testing.T, dependencies: ^Dependencies, loc := #caller_locati
 	}
 	glyph_map := glyph_map_default()
 	defer mln_style.sorted_map_destroy(&glyph_map)
-	for &font_stack, i in dependencies.glyphs.glyphs.keys {
+	for stack, i in dependencies.glyphs.glyphs.keys {
 		font_glyphs := mln_style.entry_or_insert_with(
-			mln_style.sorted_map_entry(&glyph_map, font_stack_hash(&font_stack)),
+			mln_style.sorted_map_entry(&glyph_map, stack),
 			proc() -> Glyphs {return glyphs_default()},
 		)
-		for glyph_id in mln_style.sorted_map_keys(&dependencies.glyphs.glyphs.values[i]) {
+		for glyph_id in mln_style.sorted_map_keys(&dependencies.glyphs.glyphs.values[i].ids) {
 			glyph: ^Glyph
 			for &candidate in glyphs {
 				if candidate.id == glyph_id {
@@ -1154,14 +1154,14 @@ worker__worker_codec__tests__answers_cross_without_pixels :: proc(t: ^testing.T)
 	testkit.begin(t)
 	map_ := map_codec_make(registry())
 	defer map_codec_destroy(&map_)
-	ids := glyph_i_ds_default()
-	for code in 0 ..< 256 {
-		mln_style.sorted_map_insert(&ids, Glyph_ID{code = u16(code)}, 0)
+	ids: [256]Glyph_ID
+	for &id, code in ids {
+		id.code = u16(code)
 	}
-	font_stack := slice.clone_to_dynamic([]string{strings.clone("Open Sans Regular")})
+	font_stack := slice.clone_to_dynamic([]string{"Open Sans Regular"}, context.temp_allocator)
 	dependencies := dependencies_default()
 	defer dependencies_destroy(&dependencies)
-	mln_style.sorted_map_insert(&dependencies.glyphs.glyphs, font_stack, ids)
+	glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &font_stack, 0, ids[:])
 	dependencies.images[strings.clone("interstate_1")] = .Icon
 	style_ := style_of(t, {LABELS})
 	defer support.arc_release(style_)

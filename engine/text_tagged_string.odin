@@ -54,10 +54,22 @@ Font_Stack_Hash :: u64
 // `support.Hasher`. Every thread and worker of one build computes the same key.
 @(require_results)
 font_stack_hash :: proc(font_stack: ^Font_Stack) -> Font_Stack_Hash {
+	return glyph_stack_hash(font_stack, nil)
+}
+
+// The key of `font_stack`'s glyphs in `language`, nil for the map's:
+// `font_stack_hash` of the stack without one. The ids of glyphs drawn
+// individually are code points, which don't tell the forms of different
+// languages apart.
+@(require_results)
+glyph_stack_hash :: proc(font_stack: ^Font_Stack, language: Maybe(string)) -> Font_Stack_Hash {
 	hasher := support.hasher_make()
 	support.hasher_write_u64(&hasher, u64(len(font_stack)))
 	for font in font_stack {
 		support.hasher_write_string(&hasher, font)
+	}
+	if text, ok := language.?; ok {
+		support.hasher_write_string(&hasher, text)
 	}
 	return support.hasher_finish(&hasher)
 }

@@ -606,9 +606,8 @@ answer_trimmed :: proc(
 	// What this answer keeps of `resolved`.
 	kept := resolved_default(allocator)
 	defer resolved_destroy(&kept)
-	for &font_stack, i in deps.glyphs.glyphs.keys {
-		stack := font_stack_hash(&font_stack)
-		ids := &deps.glyphs.glyphs.values[i]
+	for stack, i in deps.glyphs.glyphs.keys {
+		ids := &deps.glyphs.glyphs.values[i].ids
 		for id, k in ids.keys {
 			keep_glyph(&kept.glyphs, &resolved.glyphs, stack, id, ids.values[k], allocator)
 		}

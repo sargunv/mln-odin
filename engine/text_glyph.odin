@@ -1331,8 +1331,14 @@ shape_requests_key_cmp :: proc(a, b: Shape_Requests_Key) -> slice.Ordering {
 	if ordering := slice.cmp(a.orientation, b.orientation); ordering != .Equal {
 		return ordering
 	}
-	a_language, a_has := a.language.?
-	b_language, b_has := b.language.?
+	return language_cmp(a.language, b.language)
+}
+
+// Orders languages, BCP 47 tags: nil, for the map's, before any other.
+@(private, require_results)
+language_cmp :: proc(a, b: Maybe(string)) -> slice.Ordering {
+	a_language, a_has := a.?
+	b_language, b_has := b.?
 	if a_has != b_has {
 		return .Less if b_has else .Greater
 	}
@@ -1680,51 +1686,84 @@ shape_results_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 	return results, true
 }
 
-// The glyphs and the shapings of text that a layout asks for: the
-// glyphs of each font stack, by id, and the texts each font face of each
-// font stack shapes, each with the scales it needs color glyphs at.
+// The glyphs that a layout asks for, one by one, of a font stack in a language.
+// Free it with `glyph_request_destroy`.
+// derive(Wire)
+Glyph_Request :: struct {
+	fonts:    Font_Stack `wire:"with=font_stack"`, // Owned.
+	// A BCP 47 tag; nil for the map's language.
+	language: Maybe(string), // Owned.
+	// Each with the scales it is needed at, if it is a color glyph.
+	ids:      Glyph_I_Ds `wire:"with=glyph_i_ds"`, // Owned.
+}
+
+// No glyphs, of no fonts. Returns memory from `allocator`; free it with
+// `glyph_request_destroy`.
+@(private, require_results)
+glyph_request_default :: proc(allocator := context.allocator) -> Glyph_Request {
+	return {fonts = make(Font_Stack, allocator), ids = glyph_i_ds_default(allocator)}
+}
+
+// Returns memory from `allocator`; free it with `glyph_request_destroy`.
+@(private, require_results)
+glyph_request_clone :: proc(self: ^Glyph_Request, allocator := context.allocator) -> Glyph_Request {
+	return {
+		fonts = font_stack_clone(&self.fonts, allocator),
+		language = maybe_string_clone(self.language, allocator),
+		ids = mln_style.sorted_map_clone(&self.ids, nil, nil, allocator),
+	}
+}
+
+// Frees the fonts, the language, which `context.allocator` allocated, and the
+// ids.
+@(private)
+glyph_request_destroy :: proc(self: ^Glyph_Request) {
+	font_stack_destroy(&self.fonts)
+	maybe_string_destroy(self.language, context.allocator)
+	mln_style.sorted_map_destroy(&self.ids)
+	self^ = {}
+}
+
+@(private, require_results)
+glyph_request_equal :: proc(a, b: ^Glyph_Request) -> bool {
+	font_stack_equal(&a.fonts, &b.fonts) or_return
+	(a.language == b.language) or_return
+	return mln_style.sorted_map_equal(&a.ids, &b.ids)
+}
+
+// The glyphs that a layout asks for, by the `glyph_stack_hash` of their fonts
+// and language.
+Glyph_Requests :: mln_style.Sorted_Map(Font_Stack_Hash, Glyph_Request)
+
+// The glyphs and the shapings of text that a layout asks for: the glyphs that
+// are drawn one by one, and the texts each font face of each font stack shapes,
+// each with the scales it needs color glyphs at.
 //
-// Make one with `glyph_dependencies_default`, a stack's glyphs with
-// `glyph_i_ds_default`; free it with `glyph_dependencies_destroy`.
+// Make one with `glyph_dependencies_default`; free it with
+// `glyph_dependencies_destroy`.
 // derive(Wire)
 Glyph_Dependencies :: struct {
-	glyphs: mln_style.Sorted_Map(Font_Stack, Glyph_I_Ds) `wire:"with=glyph_dependencies_glyphs"`, // Owned.
+	glyphs: Glyph_Requests `wire:"with=glyph_requests"`, // Owned.
 	shapes: Shape_Requests `wire:"with=shape_requests"`, // Owned.
 }
 
-// Two empty maps that own their font stacks. Returns memory from `allocator`;
-// free it with `glyph_dependencies_destroy`.
+// Two empty maps that own what they hold. Returns memory from `allocator`; free
+// it with `glyph_dependencies_destroy`.
 @(require_results)
 glyph_dependencies_default :: proc(allocator := context.allocator) -> Glyph_Dependencies {
-	return {glyphs = glyph_dependencies_glyphs_default(allocator), shapes = shape_requests_default(allocator)}
+	return {glyphs = glyph_requests_default(allocator), shapes = shape_requests_default(allocator)}
 }
 
 @(private = "file", require_results)
-glyph_dependencies_glyphs_default :: proc(
-	allocator := context.allocator,
-) -> mln_style.Sorted_Map(Font_Stack, Glyph_I_Ds) {
-	return mln_style.sorted_map_make(
-		Font_Stack,
-		Glyph_I_Ds,
-		font_stack_destroy,
-		proc(ids: ^Glyph_I_Ds) {mln_style.sorted_map_destroy(ids)},
-		font_stack_cmp,
-		allocator,
-	)
+glyph_requests_default :: proc(allocator := context.allocator) -> Glyph_Requests {
+	return mln_style.sorted_map_make(Font_Stack_Hash, Glyph_Request, nil, glyph_request_destroy, nil, allocator)
 }
 
 // Returns memory from `allocator`; free it with `glyph_dependencies_destroy`.
 @(require_results)
 glyph_dependencies_clone :: proc(self: ^Glyph_Dependencies, allocator := context.allocator) -> Glyph_Dependencies {
 	return {
-		glyphs = mln_style.sorted_map_clone(
-			&self.glyphs,
-			font_stack_clone,
-			proc(ids: ^Glyph_I_Ds, allocator: runtime.Allocator) -> Glyph_I_Ds {
-				return mln_style.sorted_map_clone(ids, nil, nil, allocator)
-			},
-			allocator,
-		),
+		glyphs = mln_style.sorted_map_clone(&self.glyphs, nil, glyph_request_clone, allocator),
 		shapes = mln_style.sorted_map_clone(&self.shapes, font_stack_clone, shape_requests_stack_clone, allocator),
 	}
 }
@@ -1737,42 +1776,89 @@ glyph_dependencies_destroy :: proc(self: ^Glyph_Dependencies) {
 
 @(require_results)
 glyph_dependencies_equal :: proc(a, b: ^Glyph_Dependencies) -> bool {
-	mln_style.sorted_map_equal(
-		&a.glyphs,
-		&b.glyphs,
-		proc(a, b: ^Glyph_I_Ds) -> bool {return mln_style.sorted_map_equal(a, b)},
-	) or_return
+	mln_style.sorted_map_equal(&a.glyphs, &b.glyphs, glyph_request_equal) or_return
 	return mln_style.sorted_map_equal(&a.shapes, &b.shapes, shape_requests_stack_equal)
 }
 
-// Asks for the glyphs `ids` of `font_stack` at `scale`, next to the scales
-// already asked for. Copies what it keeps, into the map's allocator.
+// Asks for the glyphs `ids` of `section`, and keys the section by the glyphs
+// asked for. `language` is nil for the map's; only glyphs that are drawn one by
+// one need it, as shaping gives each localized form an id of its own. Copies
+// what it keeps, into the map's allocator.
+glyph_dependencies_record_section_glyphs :: proc(
+	self: ^Glyph_Dependencies,
+	section: ^Section_Options,
+	language: Maybe(string),
+	ids: []Glyph_ID,
+) {
+	if section.font != Glyph_Font_Font_PBF {
+		record_glyphs(self, section.font_stack_hash, &section.font_stack, nil, 0, ids)
+		return
+	}
+	if language != nil {
+		section.font_stack_hash = glyph_stack_hash(&section.font_stack, language)
+	}
+	record_glyphs(self, section.font_stack_hash, &section.font_stack, language, section.color_scale, ids)
+}
+
+// Asks for the glyphs `ids` of `font_stack` in the map's language at `scale`,
+// next to the scales already asked for. Copies what it keeps, into the map's
+// allocator.
 glyph_dependencies_record_pbf_glyphs :: proc(
 	self: ^Glyph_Dependencies,
 	font_stack: ^Font_Stack,
 	scale: u8,
 	ids: []Glyph_ID,
 ) {
-	glyphs, found := mln_style.sorted_map_get(&self.glyphs, font_stack^)
+	record_glyphs(self, font_stack_hash(font_stack), font_stack, nil, scale, ids)
+}
+
+@(private = "file")
+record_glyphs :: proc(
+	self: ^Glyph_Dependencies,
+	key: Font_Stack_Hash,
+	font_stack: ^Font_Stack,
+	language: Maybe(string),
+	scale: u8,
+	ids: []Glyph_ID,
+) {
+	request, found := mln_style.sorted_map_get(&self.glyphs, key)
 	if !found {
 		allocator := self.glyphs.allocator
-		glyphs = mln_style.entry_or_insert(
-			mln_style.sorted_map_entry(&self.glyphs, font_stack_clone(font_stack, allocator)),
-			glyph_i_ds_default(allocator),
+		request = mln_style.entry_or_insert(
+			mln_style.sorted_map_entry(&self.glyphs, key),
+			Glyph_Request {
+				fonts = font_stack_clone(font_stack, allocator),
+				language = maybe_string_clone(language, allocator),
+				ids = glyph_i_ds_default(allocator),
+			},
 		)
 	}
 	for id in ids {
-		mln_style.entry_or_insert(mln_style.sorted_map_entry(glyphs, id), 0)^ |= scale
+		mln_style.entry_or_insert(mln_style.sorted_map_entry(&request.ids, id), 0)^ |= scale
 	}
 }
 
-@(private = "file")
-glyph_i_ds_write :: proc(ids: ^Glyph_I_Ds, w: ^mln_wire.Writer) {
-	entries_write(ids, w, glyph_id_write, mln_wire.u8_write)
+// The writer of a field tagged `wire:"with=font_stack"`.
+@(private)
+font_stack_write :: proc(self: ^Font_Stack, w: ^mln_wire.Writer) {
+	font_stack_names_write(self, w)
 }
 
-@(private = "file")
-glyph_i_ds_read :: proc(r: ^mln_wire.Reader) -> (value: Glyph_I_Ds, ok: bool) {
+// Reads what `font_stack_write` wrote into memory from `context.allocator`.
+@(private)
+font_stack_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Font_Stack {
+	return font_stack_names_read(r)
+}
+
+// The writer of a field tagged `wire:"with=glyph_i_ds"`.
+@(private)
+glyph_i_ds_write :: proc(self: ^Glyph_I_Ds, w: ^mln_wire.Writer) {
+	entries_write(self, w, glyph_id_write, mln_wire.u8_write)
+}
+
+// Reads what `glyph_i_ds_write` wrote into a map from `context.allocator`.
+@(private)
+glyph_i_ds_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_I_Ds {
 	ids := glyph_i_ds_default()
 	if !entries_read(&ids, r, glyph_positions_id_read, scales_read) {
 		mln_style.sorted_map_destroy(&ids)
@@ -1781,29 +1867,26 @@ glyph_i_ds_read :: proc(r: ^mln_wire.Reader) -> (value: Glyph_I_Ds, ok: bool) {
 	return ids, true
 }
 
-// The writer of a field tagged `wire:"with=glyph_dependencies_glyphs"`.
+// The writer of a field tagged `wire:"with=glyph_requests"`.
 @(private)
-glyph_dependencies_glyphs_write :: proc(self: ^mln_style.Sorted_Map(Font_Stack, Glyph_I_Ds), w: ^mln_wire.Writer) {
-	entries_write(self, w, font_stack_names_write, glyph_i_ds_write)
+glyph_requests_write :: proc(self: ^Glyph_Requests, w: ^mln_wire.Writer) {
+	entries_write(self, w, mln_wire.u64_write, glyph_request_write)
 }
 
-// Reads what `glyph_dependencies_glyphs_write` wrote into a map from
-// `context.allocator`.
+// Reads what `glyph_requests_write` wrote into a map from `context.allocator`.
 @(private)
-glyph_dependencies_glyphs_read :: proc(
-	$T: typeid,
-	r: ^mln_wire.Reader,
-) -> (
-	value: T,
-	ok: bool,
-) where T ==
-	mln_style.Sorted_Map(Font_Stack, Glyph_I_Ds) {
-	glyphs := glyph_dependencies_glyphs_default()
-	if !entries_read(&glyphs, r, font_stack_names_read, glyph_i_ds_read) {
-		mln_style.sorted_map_destroy(&glyphs)
+glyph_requests_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Requests {
+	requests := glyph_requests_default()
+	if !entries_read(&requests, r, font_stack_hash_read, glyph_request_read_value) {
+		mln_style.sorted_map_destroy(&requests)
 		return
 	}
-	return glyphs, true
+	return requests, true
+}
+
+@(private = "file")
+glyph_request_read_value :: proc(r: ^mln_wire.Reader) -> (request: Glyph_Request, ok: bool) {
+	return glyph_request_read(Glyph_Request, r)
 }
 
 // Where a glyph is in an atlas, and its metrics. A glyph without a bitmap

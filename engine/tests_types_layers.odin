@@ -471,22 +471,17 @@ symbol_need :: proc(cx: ^Layout_Cx(mln_style.Symbol), feature: ^mln_style.Geomet
 			}
 			continue
 		}
-		glyphs := &cx.parameters.glyph_dependencies.glyphs
 		names := &font_stack
 		if own, ok := &section.font_stack.?; ok {
 			names = own
 		}
-		stack := font_stack_clone(names, glyphs.allocator)
-		ids := mln_style.entry_or_insert_with(
-			mln_style.sorted_map_entry(glyphs, stack),
-			proc(data: ^runtime.Allocator) -> Glyph_I_Ds {return glyph_i_ds_default(data^)},
-			&glyphs.allocator,
-		)
+		ids := make([dynamic]Glyph_ID, context.temp_allocator)
 		for c in section.text {
 			if id, covered := glyph_id_from_char(c); covered {
-				mln_style.sorted_map_insert(ids, id, 0)
+				append(&ids, id)
 			}
 		}
+		glyph_dependencies_record_pbf_glyphs(cx.parameters.glyph_dependencies, names, 0, ids[:])
 	}
 	icon := mln_style.evaluated_evaluate(&layout.icon_image, &context_, context.temp_allocator)
 	if !mln_style.expression_image_is_empty(&icon) {

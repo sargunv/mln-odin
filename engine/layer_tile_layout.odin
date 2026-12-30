@@ -282,9 +282,9 @@ dependencies_layer_resources_read :: proc(
 // Whether each glyph has a position or is known missing.
 @(private = "file", require_results)
 glyphs_satisfied :: proc(self: ^Glyph_Dependencies, resolved: ^Resolved) -> bool {
-	for &font_stack, i in self.glyphs.keys {
-		positions := glyph_positions_for_stack(&resolved.glyphs, font_stack_hash(&font_stack))
-		ids := &self.glyphs.values[i]
+	for stack, i in self.glyphs.keys {
+		positions := glyph_positions_for_stack(&resolved.glyphs, stack)
+		ids := &self.glyphs.values[i].ids
 		for id, k in ids.keys {
 			stack_glyphs_has_glyph(positions, id, ids.values[k]) or_return
 		}
