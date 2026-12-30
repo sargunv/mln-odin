@@ -10,17 +10,38 @@ import mln_wire "mln:wire"
 // The per-point instances are stored in a `Geometry_List`, which a worker fills
 // and the bucket's upload moves into the context's stores, which its draws read.
 
-// derive(PaintPropertyBinders(mln_style.Circle_Paint_Properties(.Possibly_Evaluated)))
+// Colors come first so neither of their two components can straddle a texel.
+//
+// derive(PaintPropertyBinders(mln_style.Circle_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Circle_Binders :: struct {
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
-	circle_blur:               mln_engine.Paint_Property_Binder(f32) `attributes:"blur"`,
 	circle_color:              mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
+	circle_stroke_color:       mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"stroke_color"`,
+	circle_blur:               mln_engine.Paint_Property_Binder(f32) `attributes:"blur"`,
 	circle_opacity:            mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
 	circle_radius:             mln_engine.Paint_Property_Binder(f32) `attributes:"radius"`,
-	circle_stroke_color:       mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"stroke_color"`,
 	circle_stroke_opacity:     mln_engine.Paint_Property_Binder(f32) `attributes:"stroke_opacity"`,
 	circle_stroke_width:       mln_engine.Paint_Property_Binder(f32) `attributes:"stroke_width"`,
+}
+
+// Stride in texels and offsets in units of one scalar property. Seven data-driven
+// fields plus padding need at most twelve units with one stop and ten with two.
+@(private, require_results)
+circle_binders_row_layout :: proc(self: ^Circle_Binders) -> u32 {
+	return rows_layout(
+		&self.interleaved_vertex_buffer,
+		circle_binders_source_rows(self),
+		[?]Row_Field {
+			{&self.circle_color.paint_property_binder_base, 0},
+			{&self.circle_stroke_color.paint_property_binder_base, 0},
+			{&self.circle_blur.paint_property_binder_base, 0},
+			{&self.circle_opacity.paint_property_binder_base, 0},
+			{&self.circle_radius.paint_property_binder_base, 0},
+			{&self.circle_stroke_opacity.paint_property_binder_base, 0},
+			{&self.circle_stroke_width.paint_property_binder_base, 0},
+		},
+	)
 }
 
 // Per-point instance data: the circle's center in tile coordinates.
@@ -60,6 +81,9 @@ Circle_Bucket :: struct {
 	// frame orders across its tiles.
 	segments:               [dynamic]Circle_Segment, // Owned.
 	paint_property_binders: mln_engine.Layer_Binders(Circle_Binders), // Owned.
+	// The row of each point's feature in the layers' paint, empty where no
+	// layer's differs by feature.
+	features:               mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex), // Owned.
 }
 
 // A copy whose geometry keeps its identities. Returns memory from `allocator`;
@@ -75,6 +99,7 @@ circle_bucket_clone :: proc(self: ^Circle_Bucket, allocator := context.allocator
 			circle_binders_type.clone,
 			allocator,
 		),
+		features = mln_engine.geometry_list_clone(&self.features, allocator),
 	}
 }
 
@@ -91,6 +116,7 @@ circle_bucket_default :: proc(allocator := context.allocator) -> Circle_Bucket {
 			circle_binders_type.destroy,
 			allocator,
 		),
+		features = mln_engine.geometry_list_default(mln_engine.Feature_Row_Vertex, allocator),
 	}
 }
 
@@ -100,10 +126,12 @@ circle_bucket_destroy :: proc(self: ^Circle_Bucket) {
 	delete(self.centers)
 	delete(self.segments)
 	mln_engine.layer_binders_destroy(&self.paint_property_binders)
+	mln_engine.geometry_list_destroy(&self.features)
 	self^ = {}
 }
 
-// Writes the vertices, the segments and the binders, without the centers.
+// Writes the vertices, the segments, the binders and the rows of the points'
+// features, without the centers.
 @(private = "file")
 circle_bucket_write :: proc(self: ^Circle_Bucket, w: ^mln_wire.Writer) {
 	mln_engine.geometry_list_write(&self.vertices, w)
@@ -112,6 +140,7 @@ circle_bucket_write :: proc(self: ^Circle_Bucket, w: ^mln_wire.Writer) {
 		circle_segment_write(&segment, w)
 	}
 	mln_engine.layer_binders_write(&self.paint_property_binders, w, &circle_binders_type)
+	mln_engine.geometry_list_write(&self.features, w)
 }
 
 // Reads what `circle_bucket_write` wrote, into memory from `context.allocator`,
@@ -131,6 +160,9 @@ circle_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Circle_Bucket, ok: bo
 		binders := mln_engine.layer_binders_read(r, &circle_binders_type) or_break read
 		mln_engine.layer_binders_destroy(&value.paint_property_binders)
 		value.paint_property_binders = binders
+		features := mln_engine.geometry_list_read(type_of(value.features), r) or_break read
+		mln_engine.geometry_list_destroy(&value.features)
+		value.features = features
 		return value, true
 	}
 	circle_bucket_destroy(&value)
@@ -181,5 +213,8 @@ circle_bucket_upload :: proc(self: ^Circle_Bucket, up: ^mln_engine.Upload) {
 		}
 	}
 	mln_engine.upload_list(up, &self.vertices)
-	mln_engine.upload_binders(up, &self.paint_property_binders, &circle_binders_type)
+	if !mln_engine.geometry_list_is_empty(&self.features) {
+		mln_engine.upload_list(up, &self.features)
+	}
+	mln_engine.upload_rows(up, &self.paint_property_binders, &circle_binders_type)
 }

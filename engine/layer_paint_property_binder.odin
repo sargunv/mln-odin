@@ -21,10 +21,14 @@ import mln_wire "mln:wire"
 // passed in, in the vertices' in-memory layout (native-endian floats and
 // u16s), so the buffer is the GPU vertex data as it uploads.
 
-// The vertices of a feature, from `start` up to `end`.
+// The vertices of a feature, from `start` up to `end`. Its section comes from
+// the allocator of the `Feature_Vertex_Ranges` that holds it.
 // derive(Wire)
 @(private)
 Feature_Vertex_Range :: struct {
+	// A formatted section's overrides, which also apply when feature state
+	// changes.
+	section:       ^mln_style.Expression_Value `wire:"with=optional_section"`, // Owned; may be nil.
 	feature_index: int,
 	start:         int,
 	end:           int,
@@ -57,7 +61,11 @@ feature_vertex_ranges_clone :: proc(
 		ranges    = make(map[string][dynamic]Feature_Vertex_Range, map_slots(len(self.ranges)), allocator),
 	}
 	for id, positions in self.ranges {
-		clone.ranges[strings.clone(id, allocator)] = slice.clone_to_dynamic(positions[:], allocator)
+		copied := slice.clone_to_dynamic(positions[:], allocator)
+		for &position in copied {
+			position.section = optional_section_clone(position.section, allocator)
+		}
+		clone.ranges[strings.clone(id, allocator)] = copied
 	}
 	return clone
 }
@@ -71,10 +79,94 @@ feature_vertex_ranges_destroy :: proc(self: ^Feature_Vertex_Ranges, allocator :=
 	mln_style.world_mapping_destroy(&self.world)
 	for id, positions in self.ranges {
 		delete(id, allocator)
-		delete(positions)
+		feature_vertex_positions_destroy(positions, allocator)
 	}
 	delete(self.ranges)
 	self^ = {}
+}
+
+// Frees `positions`, and their sections, which came from `allocator`.
+@(private = "file")
+feature_vertex_positions_destroy :: proc(positions: [dynamic]Feature_Vertex_Range, allocator := context.allocator) {
+	for position in positions {
+		optional_section_destroy(position.section, allocator)
+	}
+	delete(positions)
+}
+
+// A copy of a range's `section`, in a new box from `allocator`. Nil is allowed.
+@(private = "file")
+optional_section_clone :: proc(
+	self: ^mln_style.Expression_Value,
+	allocator := context.allocator,
+) -> ^mln_style.Expression_Value {
+	return new_clone(mln_style.expression_value_clone(self, allocator), allocator) if self != nil else nil
+}
+
+// Destroys a range's `section`, whose value and box came from `allocator`. Nil is
+// allowed.
+@(private = "file")
+optional_section_destroy :: proc(self: ^mln_style.Expression_Value, allocator := context.allocator) {
+	if self != nil {
+		mln_style.expression_value_destroy(self, allocator)
+		free(self, allocator)
+	}
+}
+
+// Writes a range's `section`: 0 for nil, else 1 and the value. The tag
+// `wire:"with=optional_section"` names this proc and the next.
+@(private)
+optional_section_write :: proc(self: ^^mln_style.Expression_Value, w: ^mln_wire.Writer) {
+	if self^ != nil {
+		mln_wire.writer_push(w, 1)
+		mln_style.expression_value_write(self^, w)
+	} else {
+		mln_wire.writer_push(w, 0)
+	}
+}
+
+// Reads what `optional_section_write` wrote, into a box from
+// `context.allocator`, or nil.
+@(private)
+optional_section_read :: proc(
+	$T: typeid,
+	r: ^mln_wire.Reader,
+) -> (
+	value: T,
+	ok: bool,
+) where T ==
+	^mln_style.Expression_Value {
+	switch mln_wire.reader_byte(r) or_return {
+	case 0:
+		return nil, true
+	case 1:
+		section := mln_style.expression_value_read(mln_style.Expression_Value, r) or_return
+		return new_clone(section), true
+	case:
+		mln_wire.reader_fail(r, "invalid option")
+	}
+	return nil, false
+}
+
+// The section to keep of `section`, or nil for one that overrides nothing.
+// Returns memory from `allocator`; free it with `optional_section_destroy`.
+@(private = "file")
+kept_section :: proc(
+	section: ^mln_style.Expression_Value,
+	allocator := context.allocator,
+) -> ^mln_style.Expression_Value {
+	if section == nil {
+		return nil
+	}
+	#partial switch options in section {
+	case mln_style.Expression_Value_Null:
+		return nil
+	case ^mln_style.Object_Type:
+		if mln_style.sorted_map_len(options) == 0 {
+			return nil
+		}
+	}
+	return optional_section_clone(section, allocator)
 }
 
 // Records the vertices from `start` to `cx.length` of `cx.feature`, to evaluate
@@ -111,7 +203,15 @@ feature_vertex_ranges_record :: proc(
 		map_^.ranges[id] = make([dynamic]Feature_Vertex_Range, allocator)
 		positions = &map_^.ranges[id]
 	}
-	append(positions, Feature_Vertex_Range{feature_index = cx.index, start = start, end = cx.length})
+	append(
+		positions,
+		Feature_Vertex_Range {
+			section = kept_section(cx.formatted_section, allocator),
+			feature_index = cx.index,
+			start = start,
+			end = cx.length,
+		},
+	)
 }
 
 // Writes the entries of `Feature_Vertex_Ranges.ranges` in id order, as
@@ -146,7 +246,7 @@ feature_vertex_positions_read :: proc(r: ^mln_wire.Reader) -> (positions: [dynam
 	len_ := mln_wire.reader_length(r) or_return
 	ranges := make([dynamic]Feature_Vertex_Range, 0, len_)
 	defer if !ok {
-		delete(ranges)
+		feature_vertex_positions_destroy(ranges)
 	}
 	for _ in 0 ..< len_ {
 		append(&ranges, feature_vertex_range_read(Feature_Vertex_Range, r) or_return)
@@ -181,7 +281,7 @@ feature_vertex_ranges_ranges_read :: proc(
 		}
 		if old, found := &ranges.ranges[id]; found {
 			delete(id)
-			delete(old^)
+			feature_vertex_positions_destroy(old^)
 			old^ = positions
 		} else {
 			ranges.ranges[id] = positions
@@ -243,9 +343,9 @@ optional_feature_vertex_ranges_destroy :: proc(self: ^Feature_Vertex_Ranges, all
 	free(self, allocator)
 }
 
-// The data-driven attribute values of all the binders of one
-// `derive(PaintPropertyBinders(..))` struct, one interleaved vertex per layout
-// vertex.
+// Interleaved paint values for a `derive(PaintPropertyBinders(..))` struct's
+// binders. A layout writes one record per vertex or, for indexed paint, one per
+// feature.
 //
 // Make one with `interleaved_vertex_buffer_default`, since the vector of the
 // zero value has no identity, and free it with
@@ -803,10 +903,11 @@ paint_property_binder_kind_update :: proc(
 			}
 			defer tile_data_feature_destroy(&feature)
 			inputs := mln_style.Evaluation_Context {
-				feature       = &feature.geometry_tile_feature,
-				feature_state = feature_.state,
-				canonical     = &map_.canonical,
-				world         = &map_.world,
+				feature           = &feature.geometry_tile_feature,
+				feature_state     = feature_.state,
+				formatted_section = pos.section,
+				canonical         = &map_.canonical,
+				world             = &map_.world,
 			}
 			vertices := support.Range(int){pos.start, pos.end}
 			if range, composite := zoom.?; composite {
@@ -881,6 +982,51 @@ paint_property_binder_make :: proc(
 	}
 }
 
+// Places a property in a feature row: the values that change with the feature
+// alone, or at two zoom stops. A row that is `source_only`, as no property of it
+// changes with the zoom too, omits the unused second zoom stop of every field. A
+// constant takes no place.
+paint_property_binder_set_row_field :: proc(
+	self: ^Paint_Property_Binder($T),
+	buffer: ^Interleaved_Vertex_Buffer,
+	source_only: bool,
+) {
+	stops: int
+	vertex_data: ^Interleaved_Vertex_Data
+	switch &v in self.kind {
+	case Paint_Property_Binder_Kind_Constant(T):
+		return
+	case Paint_Property_Binder_Kind_Source_Function(T):
+		stops, vertex_data = 1 if source_only else 2, &v.vertex_data
+	case Paint_Property_Binder_Kind_Composite_Function(T):
+		stops, vertex_data = 2, &v.vertex_data
+	}
+	size := stops * binder_value_dimensions(T) * size_of(f32)
+	new_vertex_offset := interleaved_vertex_buffer_extend_vertex_format(buffer, size, align_of(f32))
+	if _, uninitialized := vertex_data.(Interleaved_Vertex_Data_Uninitialized); uninitialized {
+		vertex_data^ = Interleaved_Vertex_Data_Interleaved {
+			offset = new_vertex_offset,
+		}
+	}
+}
+
+// Reserves both stops even for uniform fields so a shader can read a whole row
+// at fixed offsets without per-draw layout information.
+paint_property_binder_set_fixed_row_field :: proc(
+	self: ^Paint_Property_Binder($T),
+	buffer: ^Interleaved_Vertex_Buffer,
+) {
+	if _, constant := self.kind.(Paint_Property_Binder_Kind_Constant(T)); constant {
+		interleaved_vertex_buffer_extend_vertex_format(
+			buffer,
+			2 * binder_value_dimensions(T) * size_of(f32),
+			align_of(f32),
+		)
+	} else {
+		paint_property_binder_set_row_field(self, buffer, false)
+	}
+}
+
 @(private)
 paint_property_binder_vertex_count :: proc(
 	self: ^Paint_Property_Binder($T),
@@ -890,7 +1036,8 @@ paint_property_binder_vertex_count :: proc(
 	return buffer.vertex_count if placed else 0
 }
 
-@(private)
+// Whether the binder interpolates values at two zoom stops.
+@(require_results)
 paint_property_binder_is_interpolated :: proc(self: ^Paint_Property_Binder($T)) -> bool {
 	_, composite := self.kind.(Paint_Property_Binder_Kind_Composite_Function(T))
 	return composite
@@ -1269,10 +1416,10 @@ cross_faded_paint_property_binder_kind_vertex_offset :: proc(
 	return
 }
 
-// The binder of a `*-pattern` property. A feature's vertex holds its image's
-// place in the atlas, four `u16`s that both the from and the to attributes
-// read, then the image's pixel ratio, an `f32`, which a third attribute reads
-// where the layer's shaders size the pattern by it.
+// The binder of a `*-pattern` property. Both cross-fade endpoints read the same
+// atlas rectangle and pixel ratio. Vertex attributes store the rectangle in four
+// `u16`s. A feature row uses four floats so a texture fetch preserves every
+// coordinate exactly.
 //
 // `T` is `mln_style.Expression_Image`. Free it with
 // `cross_faded_paint_property_binder_destroy`.
@@ -1280,6 +1427,7 @@ cross_faded_paint_property_binder_kind_vertex_offset :: proc(
 Cross_Faded_Paint_Property_Binder :: struct($T: typeid) {
 	paint_property_binder_base: Paint_Property_Binder_Base `wire:"skip"`, // set by `cross_faded_paint_property_binder_default`
 	kind:                       Cross_Faded_Paint_Property_Binder_Kind(T), // Owned.
+	rows:                       bool, // whether `buffer` holds feature rows
 	allocator:                  runtime.Allocator, // the kind's
 }
 
@@ -1305,6 +1453,7 @@ cross_faded_paint_property_binder_clone :: proc(
 	return {
 		paint_property_binder_base = self.paint_property_binder_base,
 		kind = cross_faded_paint_property_binder_kind_clone(&self.kind, allocator),
+		rows = self.rows,
 		allocator = allocator,
 	}
 }
@@ -1373,6 +1522,31 @@ cross_faded_paint_property_binder_make :: proc(
 	}
 }
 
+// Whether the image expression depends on zoom.
+@(require_results)
+cross_faded_paint_property_binder_is_interpolated :: proc(self: ^Cross_Faded_Paint_Property_Binder($T)) -> bool {
+	composite, ok := &self.kind.(Cross_Faded_Paint_Property_Binder_Kind_Composite(T))
+	return ok && !composite.expression.base.is_zoom_constant
+}
+
+// Places the pattern in a feature row: a whole texel for the rectangle followed
+// by one scalar for its pixel ratio. A constant takes no place.
+cross_faded_paint_property_binder_set_row_field :: proc(
+	self: ^Cross_Faded_Paint_Property_Binder($T),
+	buffer: ^Interleaved_Vertex_Buffer,
+	source_only: bool,
+) {
+	composite, ok := &self.kind.(Cross_Faded_Paint_Property_Binder_Kind_Composite(T))
+	if !ok {
+		return
+	}
+	self.rows = true
+	size := ROW_ALIGNMENT + (1 if source_only else 2) * size_of(f32)
+	composite.vertex_data = Interleaved_Vertex_Data_Interleaved {
+		offset = interleaved_vertex_buffer_extend_vertex_format(buffer, size, ROW_ALIGNMENT),
+	}
+}
+
 // Adds the binder's vertex data to the vertex format; only the composite
 // binder has any.
 @(private = "file")
@@ -1432,7 +1606,9 @@ cross_faded_paint_property_binder_populate :: proc(
 	if !placed {
 		return
 	}
-	vertex: [PATTERN_VERTEX_SIZE]u8
+	// The default empty pattern has no entry in the atlas.
+	rect: [4]u16
+	ratio: f32 = 1.0
 	if dependencies := cx.pattern_dependencies; dependencies != nil && dependencies.mid != "" {
 		// Only the middle pattern reaches the GPU, but a feature needs all
 		// three.
@@ -1441,19 +1617,16 @@ cross_faded_paint_property_binder_populate :: proc(
 		if !has_mid || dependencies.min not_in positions || dependencies.max not_in positions {
 			return
 		}
-		vertex = pattern_vertex(image_position_tlbr(image_mid), image_mid.pixel_ratio)
-	} else {
-		// Unlike other properties with expressions that evaluate to
-		// null, the default value for `*-pattern` properties is an
-		// empty string and will not have a valid entry in the
-		// pattern positions. We still need to populate the attribute
-		// buffers to avoid crashes when we try to draw the layer
-		// because we don't know at draw time if all features were
-		// evaluated to valid pattern dependencies.
-		vertex = pattern_vertex({}, 1.0)
+		rect, ratio = image_position_tlbr(image_mid), image_mid.pixel_ratio
 	}
 	vertices := support.Range(int){composite.populated_count, cx.length}
-	interleaved_vertex_buffer_fill(buffer, vertices, interleaved.offset, vertex[:])
+	if self.rows {
+		row := [5]f32{f32(rect[0]), f32(rect[1]), f32(rect[2]), f32(rect[3]), ratio}
+		interleaved_vertex_buffer_fill(buffer, vertices, interleaved.offset, slice.to_bytes(row[:]))
+	} else {
+		vertex := pattern_vertex(rect, ratio)
+		interleaved_vertex_buffer_fill(buffer, vertices, interleaved.offset, vertex[:])
+	}
 	composite.populated_count = max(composite.populated_count, cx.length)
 }
 
@@ -1490,8 +1663,11 @@ cross_faded_paint_property_binder_attribute :: proc(
 	vertex_offset := cross_faded_paint_property_binder_kind_vertex_offset(&self.kind) or_return
 	switch index {
 	case 0, 1:
-		return .U_Short4, u32(vertex_offset), true
+		return .Float4 if self.rows else .U_Short4, u32(vertex_offset), true
 	case:
+		if self.rows {
+			return .Float, u32(vertex_offset + ROW_ALIGNMENT), true
+		}
 		return .Float, u32(vertex_offset + PATTERN_PIXEL_RATIO_OFFSET), true
 	}
 }
@@ -1895,7 +2071,7 @@ Paint_Binders_Type :: struct($B, $P: typeid) {
 	// The binders of `paint` in a tile at `zoom`, whose memory is from
 	// `context.allocator`.
 	new:                      proc(paint: ^P, zoom: f32) -> B `debug:"new"`,
-	// The values, one interleaved vertex per vertex of the bucket. Borrowed:
+	// The interleaved values in the order the layout populated them. Borrowed:
 	// valid while the binders live.
 	vertices:                 proc(self: ^B) -> ^Interleaved_Vertex_Buffer,
 	// Writes the values of `cx.feature`, the feature at `cx.index` of the tile

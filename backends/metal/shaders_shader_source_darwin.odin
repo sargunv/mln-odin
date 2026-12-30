@@ -12,7 +12,7 @@ import mln_gfx "mln:gfx"
 
 // The MSL that `program`'s library compiles from, whose MSL `source` is:
 // `HEADER`, the structs of the blocks `program` reads, `PRELUDE`, its
-// vertex stage's input, and the source with the parameters of what each
+// vertex stage's input, the program's vertex helpers, and the source with the parameters of what each
 // stage reads in place of the stage's placeholder. Fails where the source
 // doesn't name the placeholder of each of its main functions once, or where
 // the program declares what MSL can't read.
@@ -55,7 +55,8 @@ compose :: proc(
 	fog := mln_gfx.program_fragment_reads_paint_params(program) ? FOG : ""
 	declared := blocks(program, context.temp_allocator) or_return
 	input := vertex_input(program, context.temp_allocator)
-	return strings.concatenate({HEADER, declared, PRELUDE, fog, input, text_}, allocator), nil
+	helpers := program.sources.vertex_prelude.msl
+	return strings.concatenate({HEADER, declared, PRELUDE, fog, input, helpers, text_}, allocator), nil
 }
 
 // The buffer index of `program`'s first vertex buffer, past the indexes of

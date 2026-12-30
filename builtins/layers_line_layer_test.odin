@@ -90,6 +90,14 @@ port__layers__line__layer__const_asserts :: proc(t: ^testing.T) {
 	sdf_shadow, has_sdf_shadow := mln_gfx.program_texture_slot(&programs_line_sdf, "shadow_map")
 	testing.expect(t, has_sdf_shadow, "the SDF program has no shadow_map")
 	testing.expect_value(t, LINE_LAYER_SDF_SHADOW_SLOT, sdf_shadow)
+	for programs in ([][2]^mln_gfx.Program{{&programs_line, &programs_line_buffer}, {&programs_line_viewport, &programs_line_viewport_buffer}, {&programs_line_pattern, &programs_line_pattern_buffer}, {&programs_line_pattern_viewport, &programs_line_pattern_viewport_buffer}, {&programs_line_sdf, &programs_line_sdf_buffer}, {&programs_line_sdf_viewport, &programs_line_sdf_viewport_buffer}}) {
+		rows, has_rows := mln_gfx.program_texture_slot(programs[0], "feature_rows")
+		testing.expect(t, has_rows, "the program has no feature_rows")
+		testing.expect_value(t, LINE_ROW_TEXTURE, rows)
+		buffer, has_buffer := mln_gfx.program_vertices_binding(programs[1], "featureRows")
+		testing.expect(t, has_buffer, "the program has no featureRows")
+		testing.expect_value(t, LINE_ROW_BUFFER, buffer)
+	}
 }
 
 // The defines that the layer sets are the programs'.
@@ -108,6 +116,11 @@ port__layers__line__programs__const_asserts :: proc(t: ^testing.T) {
 	shadows, has_shadows := mln_gfx.program_define(&programs_line, "SHADOWS")
 	testing.expect(t, has_shadows, "the program has no SHADOWS")
 	testing.expect_value(t, LINE_SHADOWS, shadows)
+	for program in ([]^mln_gfx.Program{&programs_line, &programs_line_pattern, &programs_line_sdf}) {
+		source, has_source := mln_gfx.program_define(program, SOURCE_ROWS_DEFINE)
+		testing.expect(t, has_source, "the program has no SOURCE_ROWS")
+		testing.expect_value(t, SOURCE_ROWS, source)
+	}
 }
 
 // The buffers that the programs' initializers make through the generic procs and

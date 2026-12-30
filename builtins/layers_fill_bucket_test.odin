@@ -88,8 +88,9 @@ data_driven_fill_bucket :: proc(t: ^testing.T, fill_color: string, loc := #calle
 	canonical := mln_style.canonical_tile_id_make(0, 0, 0)
 	tessellator := tessellator_default()
 	defer tessellator_destroy(&tessellator)
-	fill_bucket_add_geometry(&bucket, &polygon, canonical, &tessellator)
-	length := mln_engine.geometry_list_len(&bucket.vertices)
+	length, has_row := fill_bucket_add_geometry(&bucket, &polygon, canonical, &tessellator)
+	testing.expect(t, has_row, "a row for the feature", loc = loc)
+	fill_bucket_finish(&bucket)
 	positions: mln_engine.Image_Positions
 	world: mln_style.World_Mapping
 	null: mln_style.Expression_Value = mln_style.Expression_Value_Null{}
@@ -141,7 +142,7 @@ layers__fill__bucket__tests__a_fill_bucket_frees_its_cpu_geometry_once_uploaded 
 		bucket = data_driven_fill_bucket(t, `["to-color", ["get", "c"]]`),
 	}
 	defer fill_bucket_destroy(&captures.bucket)
-	captures.vertex_count = mln_engine.geometry_list_len(&captures.bucket.vertices)
+	captures.vertex_count = mln_engine.geometry_list_len(&captures.bucket.row_vertices)
 	captures.index_count = mln_engine.geometry_list_len(&captures.bucket.triangles)
 	testing.expect(t, captures.vertex_count > 0 && captures.index_count > 0)
 
@@ -154,17 +155,17 @@ layers__fill__bucket__tests__a_fill_bucket_frees_its_cpu_geometry_once_uploaded 
 			geometry := mln_engine.bucket_geometry_default()
 			defer mln_engine.bucket_geometry_destroy(&geometry)
 			upload(bucket, &geometry, res)
-			vertices, vertices_moved := mln_engine.bucket_vertices(&geometry, &bucket.vertices)
+			vertices, vertices_moved := mln_engine.bucket_vertices(&geometry, &bucket.row_vertices)
 			if !testing.expect(t, vertices_moved, "moved") {
 				return
 			}
 			defer mln_engine.vertex_buffer_destroy(&vertices)
 			testing.expect(
 				t,
-				mln_engine.geometry_list_is_moved(&bucket.vertices) &&
-				len(mln_engine.geometry_list_data(&bucket.vertices)) == 0,
+				mln_engine.geometry_list_is_moved(&bucket.row_vertices) &&
+				len(mln_engine.geometry_list_data(&bucket.row_vertices)) == 0,
 			)
-			testing.expect_value(t, mln_engine.geometry_list_len(&bucket.vertices), captures.vertex_count)
+			testing.expect_value(t, mln_engine.geometry_list_len(&bucket.row_vertices), captures.vertex_count)
 			testing.expect_value(t, vertices.count, captures.vertex_count)
 
 			triangles, triangles_moved := mln_engine.bucket_indexes(&geometry, &bucket.triangles)
@@ -181,7 +182,7 @@ layers__fill__bucket__tests__a_fill_bucket_frees_its_cpu_geometry_once_uploaded 
 
 			// A second draw over the same bucket shares the stored handles without
 			// reading the freed bucket vectors.
-			vertices_again, vertices_again_ok := mln_engine.bucket_vertices(&geometry, &bucket.vertices)
+			vertices_again, vertices_again_ok := mln_engine.bucket_vertices(&geometry, &bucket.row_vertices)
 			defer mln_engine.vertex_buffer_destroy(&vertices_again)
 			testing.expect(t, vertices_again_ok && mln_engine.vertex_buffer_equal(&vertices_again, &vertices))
 			triangles_again, triangles_again_ok := mln_engine.bucket_indexes(&geometry, &bucket.triangles)
@@ -195,12 +196,12 @@ layers__fill__bucket__tests__a_fill_bucket_frees_its_cpu_geometry_once_uploaded 
 			}
 			testing.expect(t, !fill_binders_type.depends_on_feature_state(binders))
 			buffer := &binders.interleaved_vertex_buffer
-			paint, paint_moved := mln_engine.paint_vertices(res, &geometry, buffer, false)
-			if !testing.expect(t, paint_moved, "moved") {
+			rows, rows_moved := mln_engine.feature_rows_upload(res, &geometry, buffer, false)
+			if !testing.expect(t, rows_moved, "moved") {
 				return
 			}
-			defer mln_engine.vertex_buffer_destroy(&paint)
-			testing.expect(t, paint.count > 0)
+			defer mln_engine.feature_rows_destroy(&rows)
+			testing.expect_value(t, mln_engine.geometry_list_len(&buffer.shared_vertex_vector), 16)
 			testing.expect(
 				t,
 				mln_engine.geometry_list_is_moved(&buffer.shared_vertex_vector) &&
@@ -236,7 +237,7 @@ layers__fill__bucket__tests__a_fill_bucket_frees_its_outlines_and_stores_the_kin
 			testing.expect(t, len(mln_engine.geometry_list_data(&bucket.basic_lines)) == 0)
 			testing.expect_value(t, len(bucket.basic_line_segments), captures.segments)
 			if quads {
-				ends, derived := mln_engine.derived_vertices(&geometry, &bucket.vertices)
+				ends, derived := mln_engine.derived_vertices(&geometry, &bucket.row_vertices)
 				defer mln_engine.vertex_buffer_destroy(&ends)
 				testing.expect(t, derived)
 			} else {
@@ -256,7 +257,7 @@ layers__fill__bucket__tests__a_fill_bucket_without_outlines_builds_no_outline_ge
 	defer mln_style.tile_feature_geometry_collection_destroy(&polygon)
 	tessellator := tessellator_default()
 	defer tessellator_destroy(&tessellator)
-	fill_bucket_add_geometry(&bucket, &polygon, mln_style.canonical_tile_id_make(0, 0, 0), &tessellator)
+	_, _ = fill_bucket_add_geometry(&bucket, &polygon, mln_style.canonical_tile_id_make(0, 0, 0), &tessellator)
 	testing.expect(t, fill_bucket_has_data(&bucket))
 	testing.expect(t, mln_engine.geometry_list_is_empty(&bucket.basic_lines))
 	testing.expect_value(t, len(bucket.basic_line_segments), 0)
@@ -281,14 +282,13 @@ layers__fill__bucket__tests__a_fill_bucket_keeps_the_paint_data_that_feature_sta
 			}
 			testing.expect(t, fill_binders_type.depends_on_feature_state(binders))
 			buffer := &binders.interleaved_vertex_buffer
-			paint, copied := mln_engine.paint_vertices(res, &geometry, buffer, true)
+			rows, copied := mln_engine.feature_rows_upload(res, &geometry, buffer, true)
 			if !testing.expect(t, copied, "a copy") {
 				return
 			}
-			defer mln_engine.vertex_buffer_destroy(&paint)
-			testing.expect(t, paint.count > 0)
+			defer mln_engine.feature_rows_destroy(&rows)
 			testing.expect(t, !mln_engine.geometry_list_is_moved(&buffer.shared_vertex_vector))
-			testing.expect_value(t, len(mln_engine.geometry_list_data(&buffer.shared_vertex_vector)), paint.count)
+			testing.expect_value(t, len(mln_engine.geometry_list_data(&buffer.shared_vertex_vector)), 16)
 		}, &bucket)
 }
 
@@ -498,8 +498,8 @@ when mln_engine.FEATURE_BENCH {
 		if !testing.expect(t, fill != nil, "a fill bucket") {
 			return
 		}
-		for vertex in mln_engine.geometry_list_data(&fill.vertices) {
-			append(&order, int(vertex.a1.x / 100))
+		for vertex in mln_engine.geometry_list_data(&fill.row_vertices) {
+			append(&order, int(vertex.pos.x / 100))
 		}
 		testing.expectf(t, slice.equal(slice.unique(order[:]), []int{2, 3, 1}), "%v", order)
 		testing.expect(t, fill.needs_outlines && !fill.rounds_corners)

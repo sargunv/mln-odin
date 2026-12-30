@@ -61,6 +61,15 @@ tile_distances :: proc(
 	return distances
 }
 
+// Different sections of a feature can share paint if their overrides agree. The
+// straight color bits keep even out-of-gamut colors distinct.
+@(private = "file")
+Text_Paint_Key :: struct {
+	feature:   int,
+	has_color: bool,
+	color:     [4]u32,
+}
+
 // Adds laid-out symbols' quads to a bucket's buffers, as runs. Stack-built;
 // never stored.
 @(private = "file")
@@ -73,6 +82,11 @@ Bucket_Writer :: struct {
 	icon_size:                ^Symbol_Size_Binder, // Borrowed: valid while the bucket is built.
 	// The text's paint varies by section, so binders take each section's.
 	section_overrides:        bool,
+	// Repeated anchors and alternative placements share the same paint. RGBA and
+	// SDF icons share one set of rows across both vertex buffers. nil where no
+	// layer's paint differs by feature. The caller frees both.
+	icon_rows:                Maybe(map[int]u32),
+	text_rows:                Maybe(map[Text_Paint_Key]u32),
 	allow_vertical_placement: bool,
 	canonical:                ^mln_style.Canonical_Tile_ID, // Borrowed: valid while the bucket is built.
 	world:                    ^mln_style.World_Mapping, // Borrowed: valid while the bucket is built.
@@ -115,12 +129,15 @@ Text_Writer :: struct {
 	base:         Run_Info,
 	// The sections of the run being added.
 	sections:     []mln_engine.Section, // Borrowed: valid while the text is added.
-	// The section of the last quad added; nil before the first.
-	section:      ^mln_engine.Section, // Borrowed: valid while the text is added.
+	// The index of the section that the run's last quad was added for, nil
+	// without one, and its row; not `has_last` before the first.
+	has_last:     bool,
+	last:         Maybe(int),
+	last_row:     u32,
 }
 
-// Writes the text's paint values up to the buffer's vertex `length`, in
-// `section`, or without one (nil).
+// Writes the text's paint values as the last of `length` rows, in `section`, or
+// without one (nil).
 @(private = "file")
 text_writer_populate_section :: proc(self: ^Text_Writer, section: ^mln_engine.Section, length: int) {
 	object := section_options_to_object(section) if section != nil else mln_style.object_type_make()
@@ -151,23 +168,48 @@ text_writer_add :: proc(
 	writing_modes: Writing_Mode,
 ) -> u32 {
 	self.sections = sections
+	self.has_last = false
 	info := run_info_in(&self.base, self.writer.allow_vertical_placement, writing_modes)
 	return add_run(self.writer.text, &info, quads, self)
 }
 
-// Moves on to the section of index `section_index`, that of the next quad:
-// writes the paint values of the section before it up to the buffer's vertex
-// `length`.
-@(private = "file")
-text_writer_enter_section :: proc(self: ^Text_Writer, section_index: int, length: int) {
-	if !self.writer.section_overrides || section_index >= len(self.sections) {
-		return
+// The row of the text's paint for the next quad, of the section of index
+// `section_index`, whose values it writes where no quad had them before. Not ok
+// where no layer's paint differs by feature.
+@(private = "file", require_results)
+text_writer_row :: proc(self: ^Text_Writer, section_index: int) -> (row: u32, ok: bool) {
+	rows := (&self.writer.text_rows.?) or_return
+	index: Maybe(int)
+	if self.writer.section_overrides {
+		index = section_index
 	}
-	current := &self.sections[section_index]
-	if self.section != nil && self.section != current {
-		text_writer_populate_section(self, self.section, length)
+	if self.has_last && self.last == index {
+		return self.last_row, true
 	}
-	self.section = current
+	section: ^mln_engine.Section
+	if self.writer.section_overrides && section_index < len(self.sections) {
+		section = &self.sections[section_index]
+	}
+	key := Text_Paint_Key {
+		feature = self.index,
+	}
+	if section != nil {
+		if options := mln_engine.section_options(section); options != nil {
+			if color, has_color := options.text_color.?; has_color {
+				key.has_color = true
+				key.color = transmute([4]u32)mln_style.color_straight_rgba(color)
+			}
+		}
+	}
+	seen: bool
+	row, seen = rows[key]
+	if !seen {
+		row = u32(len(rows))
+		rows[key] = row
+		text_writer_populate_section(self, section, int(row) + 1)
+	}
+	self.has_last, self.last, self.last_row = true, index, row
+	return row, true
 }
 
 // Adds the runs of `laid_out`, a symbol of `feature`, whose sizes and paint
@@ -215,19 +257,31 @@ bucket_writer_add :: proc(
 		} else {
 			icon.vertical_run = nil
 		}
-		positions: mln_engine.Image_Positions
-		null: mln_style.Expression_Value
-		cx := mln_engine.Populate_Context {
-			feature           = tile_feature,
-			length            = mln_engine.geometry_list_len(&buffer.attribute_data),
-			index             = symbol.data_feature_index,
-			pattern_positions = &positions,
-			canonical         = self.canonical,
-			world             = self.world,
-			formatted_section = &null,
-		}
-		for &binders in mln_style.sorted_map_values(self.paint_properties) {
-			symbol_icon_binders_populate(&binders.icon_binders, &cx)
+		vertices := mln_engine.geometry_list_len(&buffer.attribute_data)
+		if rows, has_rows := &self.icon_rows.?; has_rows && vertices > mln_engine.geometry_list_len(&buffer.features) {
+			row, seen := rows[symbol.data_feature_index]
+			if !seen {
+				row = u32(len(rows))
+				rows[symbol.data_feature_index] = row
+				positions: mln_engine.Image_Positions
+				null: mln_style.Expression_Value
+				cx := mln_engine.Populate_Context {
+					feature           = tile_feature,
+					length            = int(row) + 1,
+					index             = symbol.data_feature_index,
+					pattern_positions = &positions,
+					canonical         = self.canonical,
+					world             = self.world,
+					formatted_section = &null,
+				}
+				for &binders in mln_style.sorted_map_values(self.paint_properties) {
+					symbol_icon_binders_populate(&binders.icon_binders, &cx)
+				}
+			}
+			features := mln_engine.geometry_list_values(&buffer.features)
+			for _ in len(features) ..< vertices {
+				append(features, mln_engine.Feature_Row_Vertex{row})
+			}
 		}
 	}
 
@@ -284,11 +338,6 @@ bucket_writer_add :: proc(
 		if len(quads.vertical) != 0 {
 			text.runs.vertical = text_writer_add(&writer, quads.vertical[:], vertical_sections, .Vertical)
 		}
-		section := writer.section
-		if section == nil && len(sections) != 0 {
-			section = &sections[0]
-		}
-		text_writer_populate_section(&writer, section, mln_engine.geometry_list_len(&buffer.attribute_data))
 	}
 	return symbol
 }
@@ -303,7 +352,12 @@ add_run :: proc(buffer: ^Buffer, run: ^Run_Info, quads: []Symbol_Quad, text: ^Te
 	min_center, max_center := math.INF_F32, math.NEG_INF_F32
 	for &quad in quads {
 		if text != nil {
-			text_writer_enter_section(text, quad.section_index, mln_engine.geometry_list_len(&buffer.attribute_data))
+			if row, ok := text_writer_row(text, quad.section_index); ok {
+				features := mln_engine.geometry_list_values(&buffer.features)
+				for _ in 0 ..< 4 {
+					append(features, mln_engine.Feature_Row_Vertex{row})
+				}
+			}
 		}
 		index := add_quad(buffer, run, &quad)
 		if start_index == nil {
@@ -423,7 +477,19 @@ symbol_layout_build_bucket :: proc(
 	sort_key_ranges := self.sort_key_ranges
 	self.sort_key_ranges = make([dynamic]Sort_Key_Range)
 	bucket = symbol_bucket_make(style, flags, make([dynamic]Symbol_Instance), pools, sort_key_ranges)
+	icon_rows: Maybe(map[int]u32)
+	text_rows: Maybe(map[Text_Paint_Key]u32)
+	for &paint in mln_style.sorted_map_values(&bucket.paint_properties) {
+		if icon_rows == nil && paint.icon_binders.interleaved_vertex_buffer.stride != 0 {
+			icon_rows = make(map[int]u32)
+		}
+		if text_rows == nil && paint.text_binders.interleaved_vertex_buffer.stride != 0 {
+			text_rows = make(map[Text_Paint_Key]u32)
+		}
+	}
 	writer := Bucket_Writer {
+		icon_rows                = icon_rows,
+		text_rows                = text_rows,
 		text                     = &bucket.text,
 		icon                     = &bucket.icon,
 		sdf_icon                 = &bucket.sdf_icon,
@@ -434,6 +500,14 @@ symbol_layout_build_bucket :: proc(
 		allow_vertical_placement = self.allow_vertical_placement,
 		canonical                = canonical,
 		world                    = world,
+	}
+	defer {
+		if rows, ok := writer.icon_rows.?; ok {
+			delete(rows)
+		}
+		if rows, ok := writer.text_rows.?; ok {
+			delete(rows)
+		}
 	}
 	symbols := &bucket.symbol_instances
 	reserve(symbols, len(self.symbols))

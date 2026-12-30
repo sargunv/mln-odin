@@ -516,6 +516,14 @@ evaluated_expression :: proc(self: ^Evaluated($T)) -> ^Property_Expression(T) {
 	return &per_feature.expression if ok else nil
 }
 
+// Whether the value doesn't change with the zoom: it is the same for every
+// feature, or its expression doesn't read the zoom.
+@(require_results)
+evaluated_is_zoom_constant :: proc(self: ^Evaluated($T)) -> bool {
+	expression := evaluated_expression(self)
+	return expression == nil || expression.base.is_zoom_constant
+}
+
 @(require_results)
 evaluated_dependencies :: proc(self: ^Evaluated($T)) -> Dependencies {
 	expression := evaluated_expression(self)

@@ -8,6 +8,7 @@ import "core:testing"
 
 import mln_mtl "mln:backends/metal"
 import mln_builtins "mln:builtins"
+import mln_gfx "mln:gfx"
 import "mln:support/testkit"
 
 @(test)
@@ -38,6 +39,11 @@ shaders__declarations__tests__a_stage_takes_what_it_reads :: proc(t: ^testing.T)
 		", device const CircleDrawableUBO* drawableVector [[buffer(2)]]\n" +
 		", device const ProjectionUBO* projectionVector [[buffer(4)]]\n" +
 		", device const CircleEvaluatedPropsUBO& props [[buffer(5)]]\n" +
+		"#if !defined(HAS_UNIFORM_u_color) || !defined(HAS_UNIFORM_u_radius) || !defined(HAS_UNIFORM_u_blur) || " +
+		"!defined(HAS_UNIFORM_u_opacity) || !defined(HAS_UNIFORM_u_stroke_color) || " +
+		"!defined(HAS_UNIFORM_u_stroke_width) || !defined(HAS_UNIFORM_u_stroke_opacity)\n" +
+		", texture2d<float, access::read> feature_rows [[texture(0)]]\n" +
+		"#endif\n" +
 		"#if defined(TERRAIN)\n" +
 		", texture2d<float, access::read> ground_depth [[texture(1)]]\n" +
 		"#endif\n",
@@ -51,18 +57,24 @@ shaders__declarations__tests__a_stage_takes_what_it_reads :: proc(t: ^testing.T)
 }
 
 @(test)
-shaders__declarations__tests__a_variant_reads_a_property_per_vertex_where_it_has_no_uniform :: proc(t: ^testing.T) {
+shaders__declarations__tests__a_variant_reads_the_feature_index_only_for_data_driven_paint :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	input := mln_mtl.testing_vertex_input(&mln_builtins.programs_circle, context.temp_allocator)
 	testing.expectf(t, strings.contains(input, "    float2 extrude [[attribute(0)]];\n"), "%s", input)
 	testing.expectf(t, strings.contains(input, "    short2 pos [[attribute(1)]];\n"), "%s", input)
-	testing.expect(
-		t,
-		strings.contains(input, "#if !defined(HAS_UNIFORM_u_color)\n    float4 color [[attribute(2)]];\n#endif\n"),
+	guard := mln_gfx.program_variant_condition(
+		&mln_builtins.programs_circle,
+		mln_gfx.Variants_Per_Vertex{},
+		context.temp_allocator,
 	)
+	feature := strings.concatenate(
+		{guard.? or_else "", "\n    uint feature [[attribute(2)]];\n#endif\n"},
+		context.temp_allocator,
+	)
+	testing.expect(t, guard != nil && strings.contains(input, feature))
 	testing.expect(
 		t,
-		strings.contains(input, "#if defined(TERRAIN)\n    float ground_height [[attribute(9)]];\n#endif\n"),
+		strings.contains(input, "#if defined(TERRAIN)\n    float ground_height [[attribute(3)]];\n#endif\n"),
 	)
 }
 
@@ -74,7 +86,7 @@ shaders__declarations__tests__a_pulled_program_reads_its_vertices_as_words :: pr
 	testing.expectf(t, strings.contains(vertex, ", device const uint* wallVertices [[buffer(7)]]\n"), "%s", vertex)
 	paint ::
 		"#if !defined(HAS_UNIFORM_u_base) || !defined(HAS_UNIFORM_u_color) || !defined(HAS_UNIFORM_u_height) || !defined(HAS_UNIFORM_u_opacity)\n" +
-		", device const float* wallPaint [[buffer(8)]]\n#endif\n"
+		", device const float4* featureRows [[buffer(8)]]\n#endif\n"
 	testing.expectf(t, strings.contains(vertex, paint), "%s", vertex)
 	testing.expect_value(t, mln_mtl.testing_vertex_input(pulled, context.temp_allocator), "")
 }

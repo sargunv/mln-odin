@@ -18,7 +18,7 @@ import "mln:support/testkit"
 
 // A tile's fill, without a pattern, of one triangle, built `opaque` or
 // not, reading `color` and `opacity` from uniforms (`uniform_paint`) or
-// per-vertex attributes. Free it with `fill_tile_destroy`.
+// feature rows. Free it with `fill_tile_destroy`.
 fill_tile :: proc(res: ^mln_engine.Resources, uniform_paint: bool, opaque: bool) -> Fill_Tile {
 	shader := mln_engine.resources_shader_key(res, &programs_fill, mln_engine.Uniforms{}, .Mercator)
 	geometry := Fill_Geometry {
@@ -167,7 +167,7 @@ when mln_engine.FEATURE_BENCH {
 					)
 				}
 
-				// A tile with per-vertex paint attributes stays translucent even
+				// A tile with feature rows stays translucent even
 				// while the frame's uniform values are opaque.
 				data_driven := fill_tile(res, false, false)
 				defer fill_tile_destroy(&data_driven)
@@ -185,48 +185,6 @@ when mln_engine.FEATURE_BENCH {
 	}
 }
 
-// The pulled outlines' shader finds a vertex's paint values where the
-// paint attributes read them.
-@(test)
-layers__fill__layer__tests__the_paint_layout_of_pulled_outlines_is_the_paint_attributes :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	with_resources(
-		t,
-		proc(t: ^testing.T, res: ^mln_engine.Resources) {
-			testing.expectf(
-				t,
-				outline_paint_layout(nil) == 0,
-				"every property a uniform: got %v",
-				outline_paint_layout(nil),
-			)
-
-			// A vertex's fill color, its opacity, then its outline color.
-			paint := mln_engine.resources_vertices(res, [][5]f32{{}})
-			defer mln_engine.vertex_buffer_destroy(&paint)
-			attributes := make([dynamic]mln_engine.Vertex_Attribute)
-			append(
-				&attributes,
-				mln_engine.Vertex_Attribute{name = "color", format = .Float2, offset = 0},
-				mln_engine.Vertex_Attribute{name = "opacity", format = .Float, offset = 8},
-				mln_engine.Vertex_Attribute{name = "outline_color", format = .Float2, offset = 12},
-			)
-			// Five words a vertex: the outline color at 3, the opacity at 2.
-			binding := mln_engine.vertex_binding_make(&paint, 20, attributes)
-			defer mln_engine.vertex_binding_destroy(&binding)
-			testing.expect_value(t, outline_paint_layout(&binding), 0x0002_0305)
-
-			// An interpolated outline color alone.
-			interpolated := mln_engine.resources_vertices(res, [][4]f32{{}})
-			defer mln_engine.vertex_buffer_destroy(&interpolated)
-			outline_color := make([dynamic]mln_engine.Vertex_Attribute)
-			append(&outline_color, mln_engine.Vertex_Attribute{name = "outline_color", format = .Float4, offset = 0})
-			outline_binding := mln_engine.vertex_binding_make(&interpolated, 16, outline_color)
-			defer mln_engine.vertex_binding_destroy(&outline_binding)
-			testing.expect_value(t, outline_paint_layout(&outline_binding), 4)
-		},
-	)
-}
-
 // The layer's constant ids and slot are the ones its programs give.
 @(test)
 port__layers__fill__layer__const_asserts :: proc(t: ^testing.T) {
@@ -237,44 +195,33 @@ port__layers__fill__layer__const_asserts :: proc(t: ^testing.T) {
 	ends, has_ends := mln_gfx.program_vertices_binding(&programs_fill_outline_pulled, "outlineEnds")
 	testing.expect(t, has_ends, "the program has no outlineEnds")
 	testing.expect_value(t, OUTLINE_ENDS_ID, ends)
-	paint, has_paint := mln_gfx.program_vertices_binding(&programs_fill_outline_pulled, "outlinePaint")
-	testing.expect(t, has_paint, "the program has no outlinePaint")
-	testing.expect_value(t, OUTLINE_PAINT_ID, paint)
+	pulled, has_pulled := mln_gfx.program_vertices_binding(&programs_fill_outline_pulled, "featureRows")
+	testing.expect(t, has_pulled, "the program has no featureRows")
+	testing.expect_value(t, FILL_PULLED_ROWS, pulled)
+	buffer, has_buffer := mln_gfx.program_vertices_binding(&programs_fill_buffer, "featureRows")
+	testing.expect(t, has_buffer, "the program has no featureRows")
+	testing.expect_value(t, FILL_ROW_BUFFER, buffer)
+	rows, has_rows := mln_gfx.program_texture_slot(&programs_fill, "feature_rows")
+	testing.expect(t, has_rows, "the program has no feature_rows")
+	testing.expect_value(t, FILL_ROW_TEXTURE, rows)
 	slot, has_image := mln_gfx.program_texture_slot(&programs_fill_pattern, "image")
 	testing.expect(t, has_image, "the program has no image")
 	testing.expect_value(t, FILL_LAYER_IMAGE_SLOT, slot)
 }
 
-// The define is one of each of the fill programs'.
+// The defines are those of each of the fill programs.
 @(test)
 port__layers__fill__programs__const_asserts :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	define, ok := mln_gfx.program_define(&programs_fill, "TILE_CLIP")
 	testing.expect(t, ok, "the program has no TILE_CLIP")
 	testing.expect_value(t, FILL_PROGRAMS_TILE_CLIP, define)
-}
-
-// The outlines' shader reads nothing of paint values that hold neither the
-// outline color nor the opacity, and finds one of the two without the other.
-@(test)
-port__layers__fill__layer__the_paint_layout_of_pulled_outlines_skips_what_they_do_not_read :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources) {
-		paint := mln_engine.resources_vertices(res, [][3]f32{{}})
-		defer mln_engine.vertex_buffer_destroy(&paint)
-
-		unread := make([dynamic]mln_engine.Vertex_Attribute)
-		append(&unread, mln_engine.Vertex_Attribute{name = "color", format = .Float2, offset = 4})
-		unread_binding := mln_engine.vertex_binding_make(&paint, 12, unread)
-		defer mln_engine.vertex_binding_destroy(&unread_binding)
-		testing.expect_value(t, outline_paint_layout(&unread_binding), 0)
-
-		opacity := make([dynamic]mln_engine.Vertex_Attribute)
-		append(&opacity, mln_engine.Vertex_Attribute{name = "opacity", format = .Float, offset = 8})
-		opacity_binding := mln_engine.vertex_binding_make(&paint, 12, opacity)
-		defer mln_engine.vertex_binding_destroy(&opacity_binding)
-		testing.expect_value(t, outline_paint_layout(&opacity_binding), 0x0002_0003)
-	})
+	source, has_source := mln_gfx.program_define(&programs_fill, SOURCE_ROWS_DEFINE)
+	testing.expect(t, has_source, "the program has no SOURCE_ROWS")
+	testing.expect_value(t, SOURCE_ROWS, source)
+	rounded, has_rounded := mln_gfx.program_define(&programs_fill, "ROUNDED_CORNERS")
+	testing.expect(t, has_rounded, "the program has no ROUNDED_CORNERS")
+	testing.expect_value(t, FILL_ROUNDED_CORNERS, rounded)
 }
 
 // Only a device whose lines are narrower than an outline draws quads, and one

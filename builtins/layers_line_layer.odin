@@ -12,8 +12,13 @@ import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
 
-// The slots of the programs' textures that the draws bind.
+// The binding of the `featureRows` of the programs that read the rows of paint
+// from a buffer, and the slots of the programs' textures that the draws bind.
 // `port__layers__line__layer__const_asserts` checks them against the programs.
+@(private)
+LINE_ROW_BUFFER :: mln_gfx.FIRST_VERTICES_ID
+@(private)
+LINE_ROW_TEXTURE :: mln_gfx.Texture_Slot(3)
 @(private = "file")
 IMAGE_SLOT :: mln_gfx.Texture_Slot(0)
 @(private = "file")
@@ -177,6 +182,9 @@ Line_Tile :: struct {
 	shadow_map:         Maybe(u64),
 	// Only ground-relative lines over terrain need a dynamic height buffer.
 	ground:             Maybe(mln_engine.Ground_Heights), // Owned.
+	// The features' paint, where the draws read any.
+	rows:               Maybe(mln_engine.Feature_Rows), // Owned.
+	row_layout:         u32,
 	// Gives the mesh of a pattern the texture of the tile's icon atlas
 	// before each frame draws it.
 	atlases:            Maybe(Atlas_Binding), // Owned.
@@ -199,6 +207,9 @@ line_tile_destroy :: proc(self: ^Line_Tile) {
 	}
 	if ground, ok := &self.ground.?; ok {
 		mln_engine.ground_heights_destroy(ground)
+	}
+	if rows, ok := &self.rows.?; ok {
+		mln_engine.feature_rows_destroy(rows)
 	}
 	if atlases, ok := &self.atlases.?; ok {
 		atlas_binding_destroy(atlases)
@@ -329,12 +340,11 @@ whole_mask := mln_engine.Tile_Mask(mln_engine.Tile_Mask_Whole{})
 // length.
 @(private = "file")
 Sdf_Patterns :: struct {
-	patternscale_a: [2]f32,
-	patternscale_b: [2]f32,
-	tex_y_a:        f32,
-	tex_y_b:        f32,
-	atlas_height:   f32,
-	sdfgamma:       f32,
+	patternscale_a:          [2]f32,
+	patternscale_b:          [2]f32,
+	tex_y_a_or_atlas_height: f32,
+	tex_y_b:                 f32,
+	sdfgamma:                f32,
 }
 
 // The ends of a bucket's dashes. A dash pattern is shared by the whole
@@ -663,7 +673,14 @@ render_line_layer_shaders :: proc(self: ^Render_Line_Layer, cx: ^mln_engine.Shad
 		shapes = {.Map}
 	}
 	for shape in shapes {
-		key := line_key(&cx.res, line_type, line_binders_uniforms(paint), cx.projection, shape)
+		key := line_key(
+			&cx.res,
+			line_type,
+			line_binders_uniforms(paint),
+			line_binders_source_rows_for(paint),
+			cx.projection,
+			shape,
+		)
 		mln_engine.shaders_cx_add(cx, key)
 	}
 	if !raised && !shader_tile_clip(&cx.res.context_.caps, cx.projection) {
@@ -717,12 +734,6 @@ render_line_layer_prepare :: proc(
 	render_tiles: []mln_engine.Frame_Tile(Line_Input),
 	out: ^mln_engine.Draws,
 ) {
-	Refresh :: struct {
-		binders:   ^Line_Binders, // Borrowed: valid until the call returns.
-		geometry:  ^mln_engine.Bucket_Geometry, // Likewise.
-		evaluated: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated), // Likewise.
-	}
-
 	line_atlas_upload(&self.dashes, &cx.res)
 	paint := &cx.values.evaluated.paint
 	raised := cx.base.raised
@@ -761,7 +772,6 @@ render_line_layer_prepare :: proc(
 		if binders == nil {
 			continue
 		}
-		evaluated := &render_data.layer.paint
 
 		changes, cached := mln_engine.tile_map_take_changes(cx.tiles, mln_engine.frame_tile_id(tile)) or_continue
 		res := &cx.res
@@ -780,30 +790,10 @@ render_line_layer_prepare :: proc(
 			mln_engine.objects_mesh_set_shader_define(&cached.mesh, res, LINE_PROGRAMS_TILE_CLIP, tile_clip)
 		}
 		line_tile_receive(cached, res, &shadow.map_ if shadow != nil else nil)
-		refresh := Refresh{binders, &render_data.contents.bucket_geometry, evaluated}
-		for mesh in line_tile_meshes(cached) {
-			if mesh == nil {
-				continue
+		if changes.paint && line_binders_depends_on_feature_state(binders) {
+			if rows, ok := &cached.rows.?; ok {
+				mln_engine.feature_rows_update(rows, res, &binders.interleaved_vertex_buffer)
 			}
-			mln_engine.refresh_paint_attributes(
-				mesh,
-				res,
-				changes,
-				proc(
-					res: ^mln_engine.Resources,
-					refresh: ^Refresh,
-				) -> (
-					vertices: mln_engine.Vertex_Binding,
-					ok: bool,
-				) {
-					paint := line_binders_bind_paint(refresh.binders, res, refresh.geometry, refresh.evaluated)
-					vertices, ok = paint.vertices.?
-					paint.vertices = nil
-					mln_engine.paint_attributes_destroy(&paint)
-					return
-				},
-				&refresh,
-			)
 		}
 		uniform_tile := Line_Uniform_Tile {
 			tile_id = mln_engine.overscaled_tile_id_to_unwrapped(tile_id),
@@ -1030,28 +1020,38 @@ Line_Shape :: enum {
 }
 
 // The key of the shader of lines of `line_type` and `shape`, which reads
-// `uniforms`, in `projection`. Free it with `mln_gfx.shader_key_destroy`, or
+// `uniforms` and rows of paint that are `source_only` or not, in `projection`. Free it with `mln_gfx.shader_key_destroy`, or
 // hand it on.
 @(private = "file", require_results)
 line_key :: proc(
 	res: ^mln_engine.Resources,
 	line_type: Line_Type,
 	uniforms: mln_engine.Uniforms,
+	source_only: bool,
 	projection: mln_gfx.Projection_Variant,
 	shape: Line_Shape,
 ) -> mln_gfx.Shader_Key {
-	program: ^mln_gfx.Program
+	// A program and its viewport one, which read the rows from a texture, then
+	// those that read them from a buffer.
+	programs: [2][2]^mln_gfx.Program
 	switch line_type {
 	case .Sdf, .Gradient_Sdf:
-		program = &programs_line_sdf_viewport if shape == .Viewport else &programs_line_sdf
+		programs = {
+			{&programs_line_sdf, &programs_line_sdf_viewport},
+			{&programs_line_sdf_buffer, &programs_line_sdf_viewport_buffer},
+		}
 	case .Pattern:
-		program = &programs_line_pattern_viewport if shape == .Viewport else &programs_line_pattern
+		programs = {
+			{&programs_line_pattern, &programs_line_pattern_viewport},
+			{&programs_line_pattern_buffer, &programs_line_pattern_viewport_buffer},
+		}
 	case .Simple, .Gradient:
-		program = &programs_line_viewport if shape == .Viewport else &programs_line
+		programs = {{&programs_line, &programs_line_viewport}, {&programs_line_buffer, &programs_line_viewport_buffer}}
 	}
+	program := programs[int(res.context_.caps.binds_vertex_buffers)][int(shape == .Viewport)]
 	// Vertex heights already include any ground displacement.
 	variant := mln_gfx.projection_variant_make(mln_gfx.projection_variant_is_globe(projection), false)
-	key := mln_engine.resources_shader_key(res, program, uniforms, variant)
+	key := rows_shader(mln_engine.resources_shader_key(res, program, uniforms, variant), source_only)
 	if line_type == .Gradient || line_type == .Gradient_Sdf {
 		key = mln_gfx.shader_key_with_define(key, LINE_GRADIENT)
 	}
@@ -1092,8 +1092,7 @@ render_line_layer_build_tile :: proc(
 	// A camera-facing ribbon has no fixed footprint under the light.
 	_, map_mesh := bucket.mesh.(Line_Mesh_Map)
 	map_aligned := cx.base.raised && bucket.heights != nil && map_mesh
-	paint := line_binders_bind_paint(binders, res, geometry, evaluated)
-	defer mln_engine.paint_attributes_destroy(&paint)
+	uniforms := line_binders_row_uniforms(binders, evaluated)
 	// What is made of the mesh so far, which a return without one drops.
 	desc: mln_engine.Mesh_Desc
 	defer mln_engine.mesh_desc_destroy(&desc)
@@ -1142,9 +1141,15 @@ render_line_layer_build_tile :: proc(
 	case Line_Mesh_Map:
 		shape = .Map if cx.base.raised else .Flat
 	}
-	desc.shader = line_key(res, line_type, paint.uniforms, cx.base.projection_variant, shape)
+	desc.shader = line_key(
+		res,
+		line_type,
+		uniforms,
+		line_binders_source_rows(binders),
+		cx.base.projection_variant,
+		shape,
+	)
 	if binding, held := &atlases.?; held {
-		// A pattern binds the atlas's texture and no other.
 		desc.textures = atlas_binding_textures(binding, &desc.shader)
 	}
 
@@ -1232,9 +1237,28 @@ render_line_layer_build_tile :: proc(
 		append(&desc.vertices, binding)
 		height = nil
 	}
-	if binding, held := paint.vertices.?; held {
-		append(&desc.vertices, binding)
-		paint.vertices = nil
+	// Destroyed on every path that doesn't give them to the tile.
+	rows: Maybe(mln_engine.Feature_Rows)
+	defer if uploaded, held := &rows.?; held {
+		mln_engine.feature_rows_destroy(uploaded)
+	}
+	if mln_gfx.shader_key_includes(&desc.shader, mln_gfx.Variants_Per_Vertex{}) {
+		features := mln_engine.bucket_vertices(geometry, &bucket.features) or_return
+		defer mln_engine.vertex_buffer_destroy(&features)
+		append(
+			&desc.vertices,
+			mln_engine.vertex_binding_of(
+				mln_engine.Feature_Row_Vertex,
+				&features,
+				mln_engine.feature_row_vertex_attributes[:],
+			),
+		)
+		rows = mln_engine.feature_rows_upload(
+			res,
+			geometry,
+			&binders.interleaved_vertex_buffer,
+			line_binders_depends_on_feature_state(binders),
+		) or_return
 	}
 	desc.indexes = mln_engine.bucket_indexes(geometry, &bucket.triangles) or_return
 	blended := passes == {.Translucent}
@@ -1254,18 +1278,26 @@ render_line_layer_build_tile :: proc(
 	}
 	mesh := mln_engine.resources_mesh(res, desc)
 	desc = {}
+	if uploaded, held := &rows.?; held {
+		mln_engine.feature_rows_bind(uploaded, res, &mesh, LINE_ROW_BUFFER, LINE_ROW_TEXTURE)
+		if depth_mesh, writes := &depth.?; writes {
+			mln_engine.feature_rows_bind(uploaded, res, depth_mesh, LINE_ROW_BUFFER, LINE_ROW_TEXTURE)
+		}
+	}
 	line_tile = {
 		mesh               = mesh,
 		depth              = depth,
 		map_aligned        = map_aligned,
 		ground             = mln_engine.Ground_Heights{} if dynamic_ else nil,
+		rows               = rows,
+		row_layout         = line_binders_row_layout(binders, has_pattern),
 		atlases            = atlases,
 		line_type          = line_type,
 		passes             = passes,
 		dash_cap           = dash_pattern_cap(bucket),
 		color_ramp_version = self.color_ramp_version if gradient else nil,
 	}
-	atlases = nil
+	atlases, rows = nil, nil
 	return line_tile, true
 }
 
@@ -1355,6 +1387,7 @@ render_line_layer_uniforms :: proc(
 			offset_t     = mln_engine.paint_property_binder_interpolation_factor(&binders.line_offset, zoom),
 			width_t      = mln_engine.paint_property_binder_interpolation_factor(&binders.line_width, zoom),
 			ramp_height  = ramp_height,
+			row_layout   = cached.row_layout,
 		}
 	case .Pattern:
 		texture_size: mln_gfx.Size
@@ -1377,6 +1410,7 @@ render_line_layer_uniforms :: proc(
 			pattern_from_t = pattern_from_t,
 			pattern_to_t   = pattern_to_t,
 			floorwidth_t   = mln_engine.paint_property_binder_interpolation_factor(&binders.line_floor_width, zoom),
+			row_layout     = cached.row_layout,
 		}
 		pattern := mln_style.evaluated_faded(&evaluated.line_pattern)
 		tlbr :: proc(tile_bucket: mln_engine.Layer_Bucket(mln_style.Line, Line_Bucket), id: string) -> [4]f32 {
@@ -1412,10 +1446,10 @@ render_line_layer_uniforms :: proc(
 			atlas_size := atlas.image.size
 			min_scale := support.min_num(crossfade.from_scale, crossfade.to_scale)
 			sdf = {
-				patternscale_a = {tile_ratio(tile_id, crossfade.from_scale, int_zoom), 0.0},
-				patternscale_b = {tile_ratio(tile_id, crossfade.to_scale, int_zoom), 0.0},
-				atlas_height   = f32(atlas_size.height),
-				sdfgamma       = f32(atlas_size.width) / (min_scale * 256.0 * frame.pixel_ratio) / 2.0,
+				patternscale_a          = {tile_ratio(tile_id, crossfade.from_scale, int_zoom), 0.0},
+				patternscale_b          = {tile_ratio(tile_id, crossfade.to_scale, int_zoom), 0.0},
+				tex_y_a_or_atlas_height = f32(atlas_size.height),
+				sdfgamma                = f32(atlas_size.width) / (min_scale * 256.0 * frame.pixel_ratio) / 2.0,
 			}
 		} else {
 			dasharray := mln_style.evaluated_faded(&evaluated.line_dasharray)
@@ -1440,31 +1474,43 @@ render_line_layer_uniforms :: proc(
 			min_width := width_b if width_b < width_a else width_a
 			texture_width := f32(dash_pattern.size.width)
 			sdf = {
-				patternscale_a = {tile_ratio(tile_id, width_a, int_zoom), -pos_a.height / 2.0},
-				patternscale_b = {tile_ratio(tile_id, width_b, int_zoom), -pos_b.height / 2.0},
-				tex_y_a        = pos_a.y,
-				tex_y_b        = pos_b.y,
-				sdfgamma       = texture_width / (min_width * 256.0 * frame.pixel_ratio) / 2.0,
+				patternscale_a          = {tile_ratio(tile_id, width_a, int_zoom), -pos_a.height / 2.0},
+				patternscale_b          = {tile_ratio(tile_id, width_b, int_zoom), -pos_b.height / 2.0},
+				tex_y_a_or_atlas_height = pos_a.y,
+				tex_y_b                 = pos_b.y,
+				sdfgamma                = texture_width / (min_width * 256.0 * frame.pixel_ratio) / 2.0,
 			}
 		}
 
 		drawable := Line_SDF_Drawable_UBO {
-			shadow_flat    = receiver.flat,
-			shadow_globe   = receiver.globe,
-			patternscale_a = sdf.patternscale_a,
-			patternscale_b = sdf.patternscale_b,
-			tex_y_a        = sdf.tex_y_a,
-			tex_y_b        = sdf.tex_y_b,
-			ratio          = ratio,
-			color_t        = mln_engine.paint_property_binder_interpolation_factor(&binders.line_color, zoom),
-			blur_t         = mln_engine.paint_property_binder_interpolation_factor(&binders.line_blur, zoom),
-			opacity_t      = mln_engine.paint_property_binder_interpolation_factor(&binders.line_opacity, zoom),
-			gapwidth_t     = mln_engine.paint_property_binder_interpolation_factor(&binders.line_gap_width, zoom),
-			offset_t       = mln_engine.paint_property_binder_interpolation_factor(&binders.line_offset, zoom),
-			width_t        = mln_engine.paint_property_binder_interpolation_factor(&binders.line_width, zoom),
-			floorwidth_t   = mln_engine.paint_property_binder_interpolation_factor(&binders.line_floor_width, zoom),
-			atlas_height   = sdf.atlas_height,
-			ramp_height    = ramp_height,
+			shadow_flat             = receiver.flat,
+			shadow_globe            = receiver.globe,
+			patternscale_a          = sdf.patternscale_a,
+			patternscale_b          = sdf.patternscale_b,
+			tex_y_a_or_atlas_height = sdf.tex_y_a_or_atlas_height,
+			tex_y_b                 = sdf.tex_y_b,
+			ratio                   = ratio,
+			color_t                 = mln_engine.paint_property_binder_interpolation_factor(&binders.line_color, zoom),
+			blur_t                  = mln_engine.paint_property_binder_interpolation_factor(&binders.line_blur, zoom),
+			opacity_t               = mln_engine.paint_property_binder_interpolation_factor(
+				&binders.line_opacity,
+				zoom,
+			),
+			gapwidth_t              = mln_engine.paint_property_binder_interpolation_factor(
+				&binders.line_gap_width,
+				zoom,
+			),
+			offset_t                = mln_engine.paint_property_binder_interpolation_factor(
+				&binders.line_offset,
+				zoom,
+			),
+			width_t                 = mln_engine.paint_property_binder_interpolation_factor(&binders.line_width, zoom),
+			floorwidth_t            = mln_engine.paint_property_binder_interpolation_factor(
+				&binders.line_floor_width,
+				zoom,
+			),
+			row_layout              = cached.row_layout,
+			ramp_height             = ramp_height,
 		}
 		tile_props := Line_SDF_Tile_Props_UBO {
 			sdfgamma = sdf.sdfgamma,

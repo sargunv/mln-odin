@@ -183,7 +183,12 @@ parameters :: proc(program: ^mln_gfx.Program, stage: mln_gfx.Stage, allocator :=
 		case mln_gfx.Buffer_Kind_Storage:
 			line = fmt.tprintf(", device const %s* %s [[buffer(%d)]]\n", kind.block.name, name, id)
 		case mln_gfx.Vertex_Word:
-			word := "uint" if kind == .Uint else "float"
+			words := [mln_gfx.Vertex_Word]string {
+				.Uint   = "uint",
+				.Float  = "float",
+				.Float4 = "float4",
+			}
+			word := words[kind]
 			line = fmt.tprintf(", device const %s* %s [[buffer(%d)]]\n", word, name, id)
 		}
 		mln_gfx.write_conditional(

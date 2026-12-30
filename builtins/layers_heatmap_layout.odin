@@ -93,6 +93,9 @@ heatmap_layout_build :: proc(
 		),
 	}
 	defer shape_groups_destroy(&groups)
+	for &layer in built.paint_property_binders.layers {
+		groups.indexed ||= layer.binders.interleaved_vertex_buffer.stride != 0
+	}
 
 	for i in self.features {
 		if feature_err := heatmap_layout_build_feature(&built, &groups, cx, &source_layer, i); feature_err != nil {
@@ -124,6 +127,12 @@ Shape_Groups :: struct {
 	terrain:    u32,
 	line:       u32,
 	fill:       u32,
+	// Whether a layer's paint differs by feature.
+	indexed:    bool,
+	// How many features have a row in the paint of the points, lines and polygons.
+	points:     int,
+	line_rows:  int,
+	polygons:   int,
 	lines:      Maybe(Shape_Bucket), // Owned.
 	fills:      Maybe(Shape_Bucket), // Owned.
 	edges:      Maybe(Shape_Bucket), // Owned.
@@ -144,16 +153,40 @@ shape_groups_destroy :: proc(self: ^Shape_Groups) {
 // The shapes of `group`, which it makes, of `shape`, if there are none.
 // Borrowed: valid while `group` is.
 @(private = "file", require_results)
-shape_group :: proc(
-	group: ^Maybe(Shape_Bucket),
-	shape: Shape,
-	cx: ^mln_engine.Build_Cx(mln_style.Heatmap),
-) -> ^Shape_Bucket {
+shape_group :: proc(group: ^Maybe(Shape_Bucket), shape: Shape) -> ^Shape_Bucket {
 	if group^ == nil {
-		group^ = shape_bucket_make(shape, mln_engine.build_cx_binders(cx, &heatmap_binders_type))
+		group^ = shape_bucket_make(shape)
 	}
 	shapes, _ := &group.?
 	return shapes
+}
+
+// Replaces `binders`, those of no layer, with those of the layers of `cx`.
+@(private = "file")
+make_binders :: proc(
+	binders: ^mln_engine.Layer_Binders(Heatmap_Binders),
+	cx: ^mln_engine.Build_Cx(mln_style.Heatmap),
+) {
+	mln_engine.layer_binders_destroy(binders)
+	binders^ = mln_engine.build_cx_binders(cx, &heatmap_binders_type)
+}
+
+// Gives the vertices or instances after those of `features`, `count` in all, the
+// row `row`. Whether there were any.
+@(private = "file")
+add_row :: proc(
+	features: ^mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex),
+	count: int,
+	row: int,
+) -> (
+	added: bool,
+) {
+	values := mln_engine.geometry_list_values(features)
+	for len(values) < count {
+		append(values, mln_engine.Feature_Row_Vertex{row = u32(row)})
+		added = true
+	}
+	return added
 }
 
 // Adds the heat of the feature at `i` of `source_layer` to `bucket` and
@@ -188,55 +221,58 @@ heatmap_layout_build_feature :: proc(
 	feature := &data_feature.geometry_tile_feature
 	kind := mln_style.geometry_tile_feature_feature_type(feature)
 	if groups.mode == .Point || kind == .Point {
-		prev := mln_engine.geometry_list_len(&bucket.vertices)
 		heatmap_bucket_add_points(bucket, geometry)
-		if vertices := mln_engine.geometry_list_len(&bucket.vertices); vertices > prev {
-			mln_engine.build_cx_populate(
-				cx,
-				&bucket.paint_property_binders,
-				&heatmap_binders_type,
-				i,
-				feature,
-				vertices,
-				nil,
-				nil,
-			)
+		vertices := mln_engine.geometry_list_len(&bucket.vertices)
+		if groups.indexed && add_row(&bucket.features, vertices, groups.points) {
+			groups.points += 1
+			populate(cx, &bucket.paint_property_binders, i, feature, groups.points)
 		}
 	} else if groups.mode == .Polygon && kind == .Polygon {
-		fills := shape_group(&groups.fills, .Fill, cx)
-		edges := shape_group(&groups.edges, .Boundary, cx)
-		folds := shape_group(&groups.folds, .Fold, cx) if groups.terrain > 1 else nil
-		prev_fills := mln_engine.geometry_list_len(&fills.instances)
-		prev_edges := mln_engine.geometry_list_len(&edges.instances)
-		prev_folds := mln_engine.geometry_list_len(&folds.instances) if folds != nil else 0
+		if groups.fills == nil {
+			make_binders(&bucket.polygons, cx)
+		}
+		fills := shape_group(&groups.fills, .Fill)
+		edges := shape_group(&groups.edges, .Boundary)
+		folds := shape_group(&groups.folds, .Fold) if groups.terrain > 1 else nil
 		shape_bucket_add_polygons(fills, edges, folds, geometry, groups.fill, groups.clip)
-		populate_group(cx, fills, prev_fills, i, feature)
-		populate_group(cx, edges, prev_edges, i, feature)
-		if folds != nil {
-			populate_group(cx, folds, prev_folds, i, feature)
+		added := false
+		if groups.indexed {
+			for group in ([?]^Shape_Bucket{fills, edges, folds}) {
+				if group != nil {
+					instances := mln_engine.geometry_list_len(&group.instances)
+					added = add_row(&group.features, instances, groups.polygons) || added
+				}
+			}
+		}
+		if added {
+			groups.polygons += 1
+			populate(cx, &bucket.polygons, i, feature, groups.polygons)
 		}
 	} else {
-		lines := shape_group(&groups.lines, .Line, cx)
-		prev := mln_engine.geometry_list_len(&lines.instances)
+		if groups.lines == nil {
+			make_binders(&bucket.lines, cx)
+		}
+		lines := shape_group(&groups.lines, .Line)
 		shape_bucket_add_lines(lines, geometry, kind == .Polygon, groups.line, groups.clip, groups.south_edge)
-		populate_group(cx, lines, prev, i, feature)
+		instances := mln_engine.geometry_list_len(&lines.instances)
+		if groups.indexed && add_row(&lines.features, instances, groups.line_rows) {
+			groups.line_rows += 1
+			populate(cx, &bucket.lines, i, feature, groups.line_rows)
+		}
 	}
 	mln_engine.build_cx_index(cx, i, geometry)
 	return nil
 }
 
-// Writes the paint values of `feature`, the feature at `i`, for the instances
-// of `group` after the first `prev`, if it added any.
+// Writes the paint values of `feature`, the feature at `i`, as the last of the
+// `rows` rows of `binders`.
 @(private = "file")
-populate_group :: proc(
+populate :: proc(
 	cx: ^mln_engine.Build_Cx(mln_style.Heatmap),
-	group: ^Shape_Bucket,
-	prev: int,
+	binders: ^mln_engine.Layer_Binders(Heatmap_Binders),
 	i: int,
 	feature: ^mln_style.Geometry_Tile_Feature,
+	rows: int,
 ) {
-	instances := mln_engine.geometry_list_len(&group.instances)
-	if instances > prev {
-		mln_engine.build_cx_populate(cx, &group.binders, &heatmap_binders_type, i, feature, instances, nil, nil)
-	}
+	mln_engine.build_cx_populate(cx, binders, &heatmap_binders_type, i, feature, rows, nil, nil)
 }

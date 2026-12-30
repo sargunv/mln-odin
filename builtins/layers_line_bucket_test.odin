@@ -106,7 +106,7 @@ layers__line__bucket__tests__a_line_bucket_with_a_clipped_line_has_progress_for_
 			add_feature(&bucket, &feature)
 		}
 		testing.expectf(t, slice.equal(bucket.clips[:], rows), "%v: %v", clips, bucket.clips)
-		progress := 0 if len(rows) == 0 else line_bucket_vertex_count(&bucket)
+		progress := 0 if len(rows) == 0 else line_mesh_len(&bucket.mesh)
 		testing.expectf(t, mln_engine.geometry_list_len(&bucket.progress) == progress, "%v", clips)
 	}
 }
@@ -269,12 +269,14 @@ layers__line__bucket__tests__a_query_reaches_the_lines_offset_farthest_either_wa
 		defer test_feature_destroy(&feature)
 		insert_double(&feature, "offset", offset)
 		add_feature(&bucket, &feature)
+		length, has_row := line_bucket_finish_feature(&bucket)
+		testing.expect(t, has_row, "a row for the feature")
 		mln_engine.layer_binders_populate(
 			&bucket.paint_property_binders,
 			&line_binders_type,
 			mln_engine.Populate_Context {
 				feature = &feature.geometry_tile_feature,
-				length = line_bucket_vertex_count(&bucket),
+				length = length,
 				index = index,
 				pattern_positions = &positions,
 				pattern_dependencies = nil,
@@ -308,7 +310,7 @@ port__layers__line__bucket__progress_follows_the_vertices_of_its_lines :: proc(t
 			insert_double(&feature, "mapbox_clip_end", part[1])
 		}
 		add_feature(&bucket, &feature)
-		ends[i] = line_bucket_vertex_count(&bucket)
+		ends[i] = line_mesh_len(&bucket.mesh)
 	}
 	testing.expect_value(t, len(bucket.clips), 2)
 	vertices := mln_engine.geometry_list_data(&map_mesh(&bucket).vertices)
@@ -522,12 +524,14 @@ port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^te
 		insert_double(&feature, "mapbox_clip_end", f64(index + 1) / 2.0)
 		mln_style.sorted_map_insert(&feature.properties, strings.clone("dashes", feature.properties.allocator), dashes)
 		add_feature(&bucket, &feature)
+		length, has_row := line_bucket_finish_feature(&bucket)
+		testing.expect(t, has_row, "a row for the feature")
 		mln_engine.layer_binders_populate(
 			&bucket.paint_property_binders,
 			&line_binders_type,
 			mln_engine.Populate_Context {
 				feature = &feature.geometry_tile_feature,
-				length = line_bucket_vertex_count(&bucket),
+				length = length,
 				index = index,
 				pattern_positions = &positions,
 				pattern_dependencies = nil,
@@ -541,24 +545,19 @@ port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^te
 	testing.expect_value(t, bucket.overscaling, 4)
 	testing.expect_value(t, bucket.max_clip_length, 100.0)
 	testing.expect_value(t, line_bucket_type.height_range(&bucket), mln_style.Range(f32){min = 0.0, max = 5.0})
-	testing.expect_value(
-		t,
-		mln_engine.geometry_list_len(&map_mesh(&bucket).positions),
-		line_bucket_vertex_count(&bucket),
-	)
+	testing.expect_value(t, mln_engine.geometry_list_len(&map_mesh(&bucket).positions), line_mesh_len(&bucket.mesh))
 
-	// The vertices of each feature hold its round pattern, one below the other
+	// The row of each feature holds its round pattern, one below the other
 	// under the atlas's solid row.
 	binders := mln_engine.layer_binders_get(&bucket.paint_property_binders, "line")
 	base := &binders.line_dasharray.paint_property_binder_base
 	buffer := &binders.interleaved_vertex_buffer
-	vertex_count := line_bucket_vertex_count(&bucket)
-	testing.expect_value(t, mln_engine.paint_property_binder_base_binder_vertex_count(base, buffer), vertex_count)
+	testing.expect_value(t, mln_engine.paint_property_binder_base_binder_vertex_count(base, buffer), 2)
 	format, offset, bound := mln_engine.paint_property_binder_base_attribute(base, buffer, 0)
 	testing.expect(t, bound && format == .Float4 && offset == 0)
 	testing.expect_value(t, buffer.stride, 16)
 	values := slice.reinterpret([]f32, mln_engine.geometry_list_data(&buffer.shared_vertex_vector))
-	testing.expect_value(t, len(values), 4 * vertex_count)
+	testing.expect_value(t, len(values), 8)
 	testing.expect(t, slice.equal(values[:4], []f32{8.0, 14.0, 3.0, 0.0}))
 	testing.expect(t, slice.equal(values[len(values) - 4:], []f32{23.0, 14.0, 7.0, 0.0}))
 
@@ -636,10 +635,10 @@ port__layers__line__bucket__a_bucket_facing_the_viewport_derives_heights_and_rea
 	if !testing.expect_value(t, len(corners), 3) {
 		return
 	}
-	testing.expect_value(t, int(corners[2].end), line_bucket_vertex_count(&bucket))
+	testing.expect_value(t, int(corners[2].end), line_mesh_len(&bucket.mesh))
 	heights := viewport_heights(corners, nil)
 	defer delete(heights)
-	testing.expect_value(t, len(heights), line_bucket_vertex_count(&bucket))
+	testing.expect_value(t, len(heights), line_mesh_len(&bucket.mesh))
 	testing.expect_value(t, heights[0].meters, [3]f32{10.0, 10.0, 20.0})
 	testing.expect_value(t, heights[corners[1].end - 1].meters, [3]f32{10.0, 20.0, 5.0})
 	testing.expect_value(t, heights[len(heights) - 1].meters, [3]f32{20.0, 5.0, 5.0})

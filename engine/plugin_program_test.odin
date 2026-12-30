@@ -1319,10 +1319,10 @@ port__plugin__layer__convert__draw_modes_and_slots_reject_what_no_backend_takes 
 	)
 	points := to_draw_mode(mln_plugin.Draw_Mode_Points(math.nan_f32()))
 	testing.expect_value(t, points, mln_gfx.Draw_Mode{kind = .Points, size = 1.0})
-	slot, slot_err := to_texture_slot(mln_plugin.Texture_Slot(2))
-	testing.expect(t, slot_err == nil && slot == mln_gfx.Texture_Slot(2))
-	_, slot_err = to_texture_slot(mln_plugin.Texture_Slot(3))
-	testing.expect_value(t, error_message(slot_err), "texture slot 3 exceeds maximum (3)")
+	slot, slot_err := to_texture_slot(mln_plugin.Texture_Slot(3))
+	testing.expect(t, slot_err == nil && slot == mln_gfx.Texture_Slot(3))
+	_, slot_err = to_texture_slot(mln_plugin.Texture_Slot(4))
+	testing.expect_value(t, error_message(slot_err), "texture slot 4 exceeds maximum (4)")
 	testing.expect(t, validate_vertex_bytes(make([]u8, 12, context.temp_allocator), 3, 4) == nil)
 	testing.expect_value(
 		t,

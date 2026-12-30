@@ -12,8 +12,8 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Symbol_Drawable_UBO, is_text_prop) % 4 == 0, "SymbolDrawableUBO::is_text_prop is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Drawable_UBO, rotate_symbol) % 4 == 0, "SymbolDrawableUBO::rotate_symbol is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Drawable_UBO, pitch_with_map) % 4 == 0, "SymbolDrawableUBO::pitch_with_map is at an offset that the shading languages don't align it to")
-#assert(offset_of(Symbol_Drawable_UBO, is_size_zoom_constant) % 4 == 0, "SymbolDrawableUBO::is_size_zoom_constant is at an offset that the shading languages don't align it to")
-#assert(offset_of(Symbol_Drawable_UBO, is_size_feature_constant) % 4 == 0, "SymbolDrawableUBO::is_size_feature_constant is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Drawable_UBO, size_stops) % 4 == 0, "SymbolDrawableUBO::size_stops is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Drawable_UBO, row_layout) % 4 == 0, "SymbolDrawableUBO::row_layout is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Drawable_UBO, is_offset) % 4 == 0, "SymbolDrawableUBO::is_offset is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Drawable_UBO, size_t) % 4 == 0, "SymbolDrawableUBO::size_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Drawable_UBO, size) % 4 == 0, "SymbolDrawableUBO::size is at an offset that the shading languages don't align it to")
@@ -44,8 +44,8 @@ symbol_drawable_ubo_block := mln_gfx.Block {
 		{name = "is_text_prop", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Symbol_Drawable_UBO, is_text_prop))},
 		{name = "rotate_symbol", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Symbol_Drawable_UBO, rotate_symbol))},
 		{name = "pitch_with_map", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Symbol_Drawable_UBO, pitch_with_map))},
-		{name = "is_size_zoom_constant", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Symbol_Drawable_UBO, is_size_zoom_constant))},
-		{name = "is_size_feature_constant", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Symbol_Drawable_UBO, is_size_feature_constant))},
+		{name = "size_stops", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Symbol_Drawable_UBO, size_stops))},
+		{name = "row_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Symbol_Drawable_UBO, row_layout))},
 		{name = "is_offset", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Symbol_Drawable_UBO, is_offset))},
 		{name = "size_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Drawable_UBO, size_t))},
 		{name = "size", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Drawable_UBO, size))},

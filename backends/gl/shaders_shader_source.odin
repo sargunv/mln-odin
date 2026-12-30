@@ -95,8 +95,13 @@ compose :: proc(
 			extension = EXTERNAL_EXTENSION
 		}
 	}
+	vertex := stage == .Vertex ? program.sources.vertex_prelude.glsl : ""
 	fog := stage == .Fragment && mln_gfx.program_fragment_reads_paint_params(program) ? mln_gfx.GLSL_FOG : ""
-	return strings.concatenate({header, extension, engine, prefix, helpers, declarations, fog, main_}, allocator), nil
+	return strings.concatenate(
+			{header, extension, engine, prefix, helpers, declarations, vertex, fog, main_},
+			allocator,
+		),
+		nil
 }
 
 // For each texture of the program of `key`, whether the variant samples it as

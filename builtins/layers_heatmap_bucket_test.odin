@@ -133,6 +133,15 @@ bucket_of :: proc(layer: ^mln_engine.Evaluated_Layer(mln_style.Heatmap)) -> Heat
 	return bucket
 }
 
+// Replaces `binders` with those of `layer` alone.
+bind :: proc(
+	binders: ^mln_engine.Layer_Binders(Heatmap_Binders),
+	layer: ^mln_engine.Evaluated_Layer(mln_style.Heatmap),
+) {
+	mln_engine.layer_binders_destroy(binders)
+	binders^ = binders_of(layer)
+}
+
 // Checks both radii that `heatmap_bucket_min_radius_by_kind` returns.
 expect_radii :: proc(
 	t: ^testing.T,
@@ -151,13 +160,14 @@ layers__heatmap__bucket__tests__query_radius_uses_the_largest_radius_across_poin
 	defer support.arc_release(layer)
 	bucket := bucket_of(layer)
 	defer heatmap_bucket_destroy(&bucket)
-	lines := shape_bucket_make(.Line, binders_of(layer))
-	populate_radius(&bucket.paint_property_binders, 0, .Point, 24.0, 4)
-	populate_radius(&lines.binders, 1, .Line_String, 48.0, 1)
+	bind(&bucket.lines, layer)
+	lines := shape_bucket_make(.Line)
+	populate_radius(&bucket.paint_property_binders, 0, .Point, 24.0, 1)
+	populate_radius(&bucket.lines, 1, .Line_String, 48.0, 1)
 	append(&bucket.shapes, lines)
 	testing.expect_value(t, heatmap_bucket_query_radius(&bucket, layer), 48.0)
 
-	populate_radius(&bucket.paint_property_binders, 2, .Point, 1e9, 4)
+	populate_radius(&bucket.paint_property_binders, 2, .Point, 1e9, 2)
 	testing.expect_value(t, heatmap_bucket_query_radius(&bucket, layer), MAX_HEATMAP_RADIUS)
 }
 
@@ -174,10 +184,7 @@ port__layers__heatmap__bucket__query_radius_floors_a_shapes_radius_at_one :: pro
 	bucket := heatmap_bucket_default()
 	defer heatmap_bucket_destroy(&bucket)
 	testing.expect_value(t, heatmap_bucket_query_radius(&bucket, &layer), 0.5)
-	append(
-		&bucket.shapes,
-		shape_bucket_make(.Line, mln_engine.layer_binders_default(Heatmap_Binders, heatmap_binders_type.destroy)),
-	)
+	append(&bucket.shapes, shape_bucket_make(.Line))
 	testing.expect_value(t, heatmap_bucket_query_radius(&bucket, &layer), 1.0)
 }
 
@@ -193,22 +200,23 @@ layers__heatmap__bucket__tests__min_radius_by_kind_separates_point_line_and_poly
 	point := collection({{{100, 100}}})
 	defer mln_style.tile_feature_geometry_collection_destroy(&point)
 	heatmap_bucket_add_points(&bucket, &point)
-	populate_radius(&bucket.paint_property_binders, 0, .Point, 24.0, mln_engine.geometry_list_len(&bucket.vertices))
+	populate_radius(&bucket.paint_property_binders, 0, .Point, 24.0, 1)
 
-	lines := shape_bucket_make(.Line, binders_of(layer))
+	lines := shape_bucket_make(.Line)
 	line := collection({{{100, 100}, {200, 200}}})
 	defer mln_style.tile_feature_geometry_collection_destroy(&line)
 	shape_bucket_add_lines(&lines, &line, false, 1, true, false)
-	populate_radius(&lines.binders, 1, .Line_String, 6.0, mln_engine.geometry_list_len(&lines.instances))
+	bind(&bucket.lines, layer)
+	populate_radius(&bucket.lines, 1, .Line_String, 6.0, 1)
 	append(&bucket.shapes, lines)
 
-	fills := shape_bucket_make(.Fill, binders_of(layer))
-	edges := shape_bucket_make(.Boundary, binders_of(layer))
+	bind(&bucket.polygons, layer)
+	fills := shape_bucket_make(.Fill)
+	edges := shape_bucket_make(.Boundary)
 	polygon := collection({{{100, 100}, {200, 100}, {200, 200}, {100, 200}, {100, 100}}})
 	defer mln_style.tile_feature_geometry_collection_destroy(&polygon)
 	shape_bucket_add_polygons(&fills, &edges, nil, &polygon, 1, true)
-	populate_radius(&fills.binders, 2, .Polygon, 10.0, mln_engine.geometry_list_len(&fills.instances))
-	populate_radius(&edges.binders, 2, .Polygon, 10.0, mln_engine.geometry_list_len(&edges.instances))
+	populate_radius(&bucket.polygons, 2, .Polygon, 10.0, 1)
 	append(&bucket.shapes, fills)
 	append(&bucket.shapes, edges)
 
@@ -229,16 +237,18 @@ layers__heatmap__bucket__tests__min_radius_by_kind_floors_shape_radius_at_one_an
 	// Empty point vertices: its binder should not contribute.
 	populate_radius(&bucket.paint_property_binders, 0, .Point, 0.25, 0)
 
-	lines := shape_bucket_make(.Line, binders_of(layer))
+	lines := shape_bucket_make(.Line)
 	line := collection({{{100, 100}, {200, 200}}})
 	defer mln_style.tile_feature_geometry_collection_destroy(&line)
 	shape_bucket_add_lines(&lines, &line, false, 1, true, false)
-	populate_radius(&lines.binders, 1, .Line_String, 0.25, mln_engine.geometry_list_len(&lines.instances))
+	bind(&bucket.lines, layer)
+	populate_radius(&bucket.lines, 1, .Line_String, 0.25, 1)
 	append(&bucket.shapes, lines)
 
 	// An empty shape bucket must also be ignored.
-	empty_shape := shape_bucket_make(.Fill, binders_of(layer))
-	populate_radius(&empty_shape.binders, 2, .Polygon, 0.1, 0)
+	bind(&bucket.polygons, layer)
+	empty_shape := shape_bucket_make(.Fill)
+	populate_radius(&bucket.polygons, 2, .Polygon, 0.1, 0)
 	append(&bucket.shapes, empty_shape)
 
 	id := layer.style.id
@@ -257,13 +267,7 @@ layers__heatmap__bucket__tests__min_radius_by_kind_is_none_for_constant_binder_w
 	point := collection({{{100, 100}}})
 	defer mln_style.tile_feature_geometry_collection_destroy(&point)
 	heatmap_bucket_add_points(&constant_bucket, &point)
-	populate_radius(
-		&constant_bucket.paint_property_binders,
-		0,
-		.Point,
-		12.0,
-		mln_engine.geometry_list_len(&constant_bucket.vertices),
-	)
+	populate_radius(&constant_bucket.paint_property_binders, 0, .Point, 12.0, 1)
 	constant_id := constant_layer.style.id
 	expect_radii(t, heatmap_bucket_min_radius_by_kind(&constant_bucket, constant_id, nil), nil, nil)
 	expect_radii(t, heatmap_bucket_min_radius_by_kind(&constant_bucket, constant_id, 12.0), 12.0, nil)
@@ -276,13 +280,7 @@ layers__heatmap__bucket__tests__min_radius_by_kind_is_none_for_constant_binder_w
 	composite_bucket := bucket_of(composite_layer)
 	defer heatmap_bucket_destroy(&composite_bucket)
 	heatmap_bucket_add_points(&composite_bucket, &point)
-	populate_radius(
-		&composite_bucket.paint_property_binders,
-		0,
-		.Point,
-		5.0,
-		mln_engine.geometry_list_len(&composite_bucket.vertices),
-	)
+	populate_radius(&composite_bucket.paint_property_binders, 0, .Point, 5.0, 1)
 	composite_id := composite_layer.style.id
 	expect_radii(t, heatmap_bucket_min_radius_by_kind(&composite_bucket, composite_id, nil), 5.0, nil)
 }
@@ -307,9 +305,16 @@ triangle_bucket :: proc() -> Heatmap_Bucket {
 		return mln_engine.Layer_Binders(Heatmap_Binders){layers = layers, destroy_p = heatmap_binders_type.destroy}
 	}
 	bucket := heatmap_bucket_default()
-	fills := shape_bucket_make(.Fill, binders_of_heat())
-	edges := shape_bucket_make(.Boundary, binders_of_heat())
+	mln_engine.layer_binders_destroy(&bucket.polygons)
+	bucket.polygons = binders_of_heat()
+	fills := shape_bucket_make(.Fill)
+	edges := shape_bucket_make(.Boundary)
 	shape_bucket_triangle(&fills, &edges, {{0, 0}, {8192, 0}, {0, 8192}})
+	for group in ([2]^Shape_Bucket{&fills, &edges}) {
+		for _ in mln_engine.geometry_list_data(&group.instances) {
+			append(mln_engine.geometry_list_values(&group.features), mln_engine.Feature_Row_Vertex{row = 7})
+		}
+	}
 	for instance in mln_engine.geometry_list_data(&fills.instances) {
 		append(&fills.positions, instance.a, instance.b, instance.c)
 	}
@@ -319,6 +324,11 @@ triangle_bucket :: proc() -> Heatmap_Bucket {
 		mln_engine.geometry_list_values(&bucket.vertices),
 		Heatmap_Layout_Vertex{a1 = {1, 2}},
 		Heatmap_Layout_Vertex{a1 = {3, 4}},
+	)
+	append(
+		mln_engine.geometry_list_values(&bucket.features),
+		mln_engine.Feature_Row_Vertex{row = 1},
+		mln_engine.Feature_Row_Vertex{row = 1},
 	)
 	return bucket
 }
@@ -340,12 +350,15 @@ port__layers__heatmap__bucket__crosses_the_wire_and_clones_whole :: proc(t: ^tes
 		testing.expect_value(t, len(a.segments), 1, loc)
 		testing.expect_value(t, a.segments[0], b.segments[0], loc)
 		testing.expect_value(t, len(a.paint_property_binders.layers), 0, loc)
+		testing.expect_value(t, len(a.lines.layers), 0, loc)
+		testing.expect(t, mln_engine.layer_binders_get(&a.polygons, "heat") != nil, loc = loc)
+		testing.expect(t, mln_engine.geometry_list_equal(&a.features, &b.features), loc = loc)
 		if !testing.expect_value(t, len(a.shapes), len(b.shapes), loc) do return
 		for &shape, i in a.shapes {
 			testing.expect_value(t, shape.shape, b.shapes[i].shape, loc)
 			testing.expect(t, mln_engine.geometry_list_equal(&shape.instances, &b.shapes[i].instances), loc = loc)
 			testing.expect(t, mln_engine.geometry_list_equal(&shape.neighbors, &b.shapes[i].neighbors), loc = loc)
-			testing.expect(t, mln_engine.layer_binders_get(&shape.binders, "heat") != nil, loc = loc)
+			testing.expect(t, mln_engine.geometry_list_equal(&shape.features, &b.shapes[i].features), loc = loc)
 		}
 	}
 	clone := heatmap_bucket_clone(&bucket)
@@ -384,9 +397,7 @@ port__layers__heatmap__mask__cuts_a_fill_to_the_parts_of_the_mask :: proc(t: ^te
 		append(&parts, part)
 		mask := mln_engine.Tile_Mask(parts)
 		defer mln_engine.tile_mask_destroy(&mask)
-		masked, ok := heatmap_bucket_masked(bucket, "heat", &mask)
-		testing.expect(t, ok)
-		return masked
+		return heatmap_bucket_masked(bucket, &mask)
 	}
 	// The part's square is all in the triangle, which meets its corner.
 	square := masked_by(t, &bucket, mln_style.canonical_tile_id_make(1, 0, 0))
@@ -408,7 +419,13 @@ port__layers__heatmap__mask__cuts_a_fill_to_the_parts_of_the_mask :: proc(t: ^te
 		mln_engine.geometry_list_len(&square.shapes[1].instances),
 		3 * mln_engine.geometry_list_len(&square.shapes[0].instances),
 	)
-	testing.expect(t, mln_engine.layer_binders_get(&square.shapes[0].binders, "heat") != nil)
+	for &shape in square.shapes {
+		rows := mln_engine.geometry_list_data(&shape.features)
+		testing.expect_value(t, len(rows), mln_engine.geometry_list_len(&shape.instances))
+		for feature in rows {
+			testing.expect_value(t, feature.row, 7)
+		}
+	}
 
 	// The triangle only touches the part across its long edge.
 	empty := masked_by(t, &bucket, mln_style.canonical_tile_id_make(1, 1, 1))
@@ -420,8 +437,8 @@ port__layers__heatmap__mask__cuts_a_fill_to_the_parts_of_the_mask :: proc(t: ^te
 }
 
 // The upload keeps the centers of the points and the corners of the instances,
-// with their neighbors where there are some, and the paint where a sparse
-// parent can be cut; the next one moves nothing and keeps them.
+// with their neighbors where there are some, and the features' rows where a sparse
+// parent can be cut, but never their paint; the next one moves nothing and keeps them.
 @(test)
 port__layers__heatmap__bucket__an_upload_keeps_what_masks_and_terrain_read :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -440,6 +457,9 @@ port__layers__heatmap__bucket__an_upload_keeps_what_masks_and_terrain_read :: pr
 		// The two vertices that the bucket starts with are no quad.
 		ordered_remove(mln_engine.geometry_list_values(&bucket.vertices), 0)
 		ordered_remove(mln_engine.geometry_list_values(&bucket.vertices), 0)
+		for _ in 0 ..< 6 {
+			append(mln_engine.geometry_list_values(&bucket.features), mln_engine.Feature_Row_Vertex{row = 1})
+		}
 		clear(&bucket.shapes[0].positions)
 		append(
 			mln_engine.geometry_list_values(&bucket.shapes[1].neighbors),
@@ -447,8 +467,9 @@ port__layers__heatmap__bucket__an_upload_keeps_what_masks_and_terrain_read :: pr
 			Neighbor{{3, 4}},
 			Neighbor{{5, 6}},
 		)
-		for &shape in bucket.shapes {
-			paint := &mln_engine.layer_binders_get(&shape.binders, "heat").interleaved_vertex_buffer
+		paint := &mln_engine.layer_binders_get(&bucket.polygons, "heat").interleaved_vertex_buffer
+		paint.stride = mln_engine.ROW_ALIGNMENT
+		for _ in 0 ..< mln_engine.ROW_ALIGNMENT {
 			append(mln_engine.geometry_list_values(&paint.shared_vertex_vector), 7)
 		}
 		Env :: struct {
@@ -490,9 +511,10 @@ port__layers__heatmap__bucket__an_upload_keeps_what_masks_and_terrain_read :: pr
 		)
 		for &shape in bucket.shapes {
 			testing.expect(t, mln_engine.geometry_list_is_moved(&shape.instances))
-			paint := &mln_engine.layer_binders_get(&shape.binders, "heat").interleaved_vertex_buffer
-			testing.expect_value(t, mln_engine.geometry_list_is_moved(&paint.shared_vertex_vector), !sparse)
+			testing.expect_value(t, mln_engine.geometry_list_is_moved(&shape.features), !sparse)
 		}
+		testing.expect_value(t, mln_engine.geometry_list_is_moved(&bucket.features), !sparse)
+		testing.expect(t, mln_engine.geometry_list_is_moved(&paint.shared_vertex_vector))
 	}
 }
 
@@ -506,10 +528,7 @@ port__layers__heatmap__shape__each_shape_draws_its_part_of_the_template :: proc(
 	}
 	cases := [?]Case{{.Fill, {{0, 3}}}, {.Boundary, {{3, 24}}}, {.Fold, {{3, 24}}}, {.Line, {{27, 6}, {33, 120}}}}
 	for c in cases {
-		bucket := shape_bucket_make(
-			c.shape,
-			mln_engine.layer_binders_default(Heatmap_Binders, heatmap_binders_type.destroy),
-		)
+		bucket := shape_bucket_make(c.shape)
 		defer shape_bucket_destroy(&bucket)
 		shape_bucket_segment(&bucket, {{0, 0}, {1, 0}})
 		shape_bucket_segment(&bucket, {{1, 0}, {1, 1}})
@@ -635,11 +654,7 @@ random_lines :: proc(state: ^u64) -> mln_style.Tile_Feature_Geometry_Collection 
 	return lines
 }
 
-no_binders :: proc() -> mln_engine.Layer_Binders(Heatmap_Binders) {
-	return mln_engine.layer_binders_default(Heatmap_Binders, heatmap_binders_type.destroy)
-}
-
-// Binders of the layer `heat` whose `count` vertices hold 6 random bytes each.
+// Binders of the layer `heat` whose `count` rows hold 6 random bytes each.
 random_binders :: proc(state: ^u64, count: int) -> mln_engine.Layer_Binders(Heatmap_Binders) {
 	evaluated := mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated) {
 		heatmap_radius = f32(12.0),
@@ -668,8 +683,8 @@ hashed_instances :: proc(bucket: ^Shape_Bucket) -> Hashed {
 	return {len(instances), hash_of(instances)}
 }
 
-// How many vertices or instances, the hash of their bytes and that of their
-// paint's.
+// How many vertices or instances, the hash of their bytes and that of the bytes of
+// each one's paint.
 Painted :: struct {
 	count: int,
 	hash:  u64,
@@ -681,29 +696,59 @@ Painted_Shape :: struct {
 	instances: Painted,
 }
 
+// `items` with what their rows, `features`, hold in `binders`: the bytes of each of
+// `fields`, a place in the row and a size. Without `fields`, both stops of the
+// radius, then the weight's.
 painted :: proc(
 	t: ^testing.T,
 	items: []$T,
+	features: ^mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex),
 	binders: ^mln_engine.Layer_Binders(Heatmap_Binders),
+	fields: [][2]int,
 	loc := #caller_location,
 ) -> Painted {
 	heat := mln_engine.layer_binders_get(binders, "heat")
 	if !testing.expect(t, heat != nil, loc = loc) do return {}
 	buffer := &heat.interleaved_vertex_buffer
-	testing.expect_value(t, buffer.vertex_count, len(items), loc)
-	return {len(items), hash_of(items), hash_of(mln_engine.geometry_list_data(&buffer.shared_vertex_vector))}
+	fields := fields
+	stops: [2][2]int
+	if len(fields) == 0 {
+		numbers := [2]^mln_engine.Paint_Property_Binder(f32){&heat.heatmap_radius, &heat.heatmap_weight}
+		for number, i in numbers {
+			base := &number.paint_property_binder_base
+			_, offset, ok := mln_engine.paint_property_binder_base_attribute(base, buffer, 0)
+			testing.expect(t, ok, loc = loc)
+			stops[i] = {int(offset), 2 * size_of(f32)}
+		}
+		fields = stops[:]
+	}
+	rows := mln_engine.geometry_list_data(&buffer.shared_vertex_vector)
+	bytes := make([dynamic]u8, context.temp_allocator)
+	testing.expect_value(t, mln_engine.geometry_list_len(features), len(items), loc)
+	for feature in mln_engine.geometry_list_data(features) {
+		row := rows[int(feature.row) * buffer.stride:][:buffer.stride]
+		for field in fields {
+			append(&bytes, ..row[field[0]:][:field[1]])
+		}
+	}
+	return {len(items), hash_of(items), hash_of(bytes[:])}
 }
 
+// Expects `shapes` with the paint of `paint`, as `painted` reads it.
 expect_painted_shapes :: proc(
 	t: ^testing.T,
 	shapes: []Shape_Bucket,
+	paint: ^Heatmap_Bucket,
+	fields: [][2]int,
 	expected: []Painted_Shape,
 	loc := #caller_location,
 ) {
 	if !testing.expect_value(t, len(shapes), len(expected), loc) do return
 	for &shape, i in shapes {
 		testing.expect_value(t, shape.shape, expected[i].shape, loc)
-		instances := painted(t, mln_engine.geometry_list_data(&shape.instances), &shape.binders, loc)
+		binders := heatmap_bucket_shape_paint(paint, shape.shape)
+		items := mln_engine.geometry_list_data(&shape.instances)
+		instances := painted(t, items, &shape.features, binders, fields, loc)
 		testing.expect_value(t, instances, expected[i].instances, loc)
 	}
 }
@@ -762,7 +807,7 @@ port__layers__heatmap__shape__lines_match_rust :: proc(t: ^testing.T) {
 	}
 	for c in cases {
 		random := u64(2)
-		group := shape_bucket_make(.Line, no_binders())
+		group := shape_bucket_make(.Line)
 		defer shape_bucket_destroy(&group)
 		for _ in 0 ..< 60 {
 			lines := random_lines(&random)
@@ -899,11 +944,11 @@ port__layers__heatmap__shape__polygons_match_rust :: proc(t: ^testing.T) {
 	}
 	for c in cases {
 		random := u64(3)
-		fills := shape_bucket_make(.Fill, no_binders())
+		fills := shape_bucket_make(.Fill)
 		defer shape_bucket_destroy(&fills)
-		edges := shape_bucket_make(.Boundary, no_binders())
+		edges := shape_bucket_make(.Boundary)
 		defer shape_bucket_destroy(&edges)
-		folds := shape_bucket_make(.Fold, no_binders())
+		folds := shape_bucket_make(.Fold)
 		defer shape_bucket_destroy(&folds)
 		for _ in 0 ..< 40 {
 			polygons := random_polygons(&random)
@@ -969,11 +1014,15 @@ port__layers__heatmap__mask__points_and_shapes_match_rust :: proc(t: ^testing.T)
 	for i := 0; i < len(vertices); i += 4 {
 		append(&bucket.centers, mln_engine.point_center(vertices[i].a1))
 	}
-	mln_engine.layer_binders_destroy(&bucket.paint_property_binders)
-	bucket.paint_property_binders = random_binders(&random, len(vertices))
-	fills := shape_bucket_make(.Fill, no_binders())
-	edges := shape_bucket_make(.Boundary, no_binders())
-	lined := shape_bucket_make(.Line, no_binders())
+	for i in 0 ..< len(vertices) {
+		append(mln_engine.geometry_list_values(&bucket.features), mln_engine.Feature_Row_Vertex{row = u32(i / 4)})
+	}
+	// The oracle draws the paint of every vertex and instance.
+	unread := random_binders(&random, len(vertices))
+	mln_engine.layer_binders_destroy(&unread)
+	fills := shape_bucket_make(.Fill)
+	edges := shape_bucket_make(.Boundary)
+	lined := shape_bucket_make(.Line)
 	for _ in 0 ..< 12 {
 		polygons := random_polygons(&random)
 		defer mln_style.tile_feature_geometry_collection_destroy(&polygons)
@@ -983,7 +1032,7 @@ port__layers__heatmap__mask__points_and_shapes_match_rust :: proc(t: ^testing.T)
 		shape_bucket_add_lines(&lined, &lines, false, 1, false, false)
 	}
 	// Its strips cancel inside the mask's parts, so a mask leaves it out.
-	folds := shape_bucket_make(.Fold, no_binders())
+	folds := shape_bucket_make(.Fold)
 	for instance in mln_engine.geometry_list_data(&fills.instances) {
 		append(mln_engine.geometry_list_values(&folds.instances), instance)
 	}
@@ -992,19 +1041,29 @@ port__layers__heatmap__mask__points_and_shapes_match_rust :: proc(t: ^testing.T)
 		for instance in mln_engine.geometry_list_data(&group.instances) {
 			append(&group.positions, instance.a, instance.b, instance.c)
 		}
-		mln_engine.layer_binders_destroy(&group.binders)
-		group.binders = random_binders(&random, mln_engine.geometry_list_len(&group.instances))
+		instances := mln_engine.geometry_list_len(&group.instances)
+		for i in 0 ..< instances {
+			append(mln_engine.geometry_list_values(&group.features), mln_engine.Feature_Row_Vertex{row = u32(i)})
+		}
+		drawn := random_binders(&random, instances)
+		// The mask makes its boundaries anew, with the fills' paint.
+		if group.shape == .Fill || group.shape == .Line {
+			paint := heatmap_bucket_shape_paint(&bucket, group.shape)
+			mln_engine.layer_binders_destroy(paint)
+			paint^, drawn = drawn, {}
+		}
+		mln_engine.layer_binders_destroy(&drawn)
 	}
 
 	Case :: struct {
 		parts:  []mln_style.Canonical_Tile_ID,
-		points: Painted,
+		points: Hashed,
 		shapes: []Painted_Shape,
 	}
 	cases := [?]Case {
 		{
 			parts = {{z = 1, x = 0, y = 0}},
-			points = {416, 0xc76e22a273bddf75, 0x7105d89d0433a3e2},
+			points = {416, 0xc76e22a273bddf75},
 			shapes = {
 				{.Fill, {113, 0x811a753cf4e38faf, 0x14057f7bc73dc2ef}},
 				{.Boundary, {339, 0x3a593dbb7ab20d07, 0x889fd2bbd7d3cc8f}},
@@ -1013,7 +1072,7 @@ port__layers__heatmap__mask__points_and_shapes_match_rust :: proc(t: ^testing.T)
 		},
 		{
 			parts = {{z = 1, x = 1, y = 0}, {z = 2, x = 1, y = 3}},
-			points = {484, 0xbe728fa4b7f27cc9, 0x5e445e396a473b0a},
+			points = {484, 0xbe728fa4b7f27cc9},
 			shapes = {
 				{.Fill, {110, 0xe3e0c19deed861ad, 0xecc0f6f8025c1d70}},
 				{.Boundary, {330, 0xf62762397a0a85cd, 0xb378f3d95ce5792c}},
@@ -1022,51 +1081,43 @@ port__layers__heatmap__mask__points_and_shapes_match_rust :: proc(t: ^testing.T)
 		},
 		{
 			parts = {{z = 2, x = 0, y = 0}, {z = 3, x = 4, y = 4}, {z = 3, x = 7, y = 7}, {z = 4, x = 1, y = 9}},
-			points = {192, 0x347c2d727d9dd2e5, 0x053ef6ee3249d5b6},
+			points = {192, 0x347c2d727d9dd2e5},
 			shapes = {
 				{.Fill, {107, 0xd66ac5f5707aa30c, 0xd1819a94ff89288f}},
 				{.Boundary, {321, 0x69951025917fc3b4, 0x7fb420d9a0481a73}},
 				{.Line, {6, 0xffc8538c2222afa9, 0x7e6ee7334add2cec}},
 			},
 		},
-		{parts = {{z = 14, x = 1, y = 1}}, points = {4, 0xcf7bba439df01885, 0x8be7571a58efd392}},
+		{parts = {{z = 14, x = 1, y = 1}}, points = {4, 0xcf7bba439df01885}},
 		{
 			parts = {{z = 0, x = 0, y = 0}},
-			points = {1568, 0xe03c7901c947b9a5, 0x2da5d6cae7b8f593},
+			points = {1568, 0xe03c7901c947b9a5},
 			shapes = {
 				{.Fill, {257, 0x7732cfa812fab6e6, 0xaaf28737d6e7b80d}},
 				{.Boundary, {771, 0x0781db70c82d7be6, 0xe8964e35de15e04d}},
 				{.Line, {19, 0xbc431b6334bb9b65, 0x72be46d28467822b}},
 			},
 		},
-		{parts = {}, points = {0, 0xcbf29ce484222325, 0xcbf29ce484222325}},
+		{parts = {}, points = {0, 0xcbf29ce484222325}},
 	}
 	for c in cases {
 		parts := make([dynamic]mln_style.Canonical_Tile_ID)
 		append(&parts, ..c.parts)
 		mask := mln_engine.tile_mask_from_parts(parts)
 		defer mln_engine.tile_mask_destroy(&mask)
-		masked, ok := heatmap_bucket_masked(&bucket, "heat", &mask)
+		masked := heatmap_bucket_masked(&bucket, &mask)
 		defer heatmap_bucket_destroy(&masked)
-		if !testing.expect(t, ok) do continue
-		kept := painted(t, mln_engine.geometry_list_data(&masked.vertices), &masked.paint_property_binders)
-		testing.expect_value(t, kept, c.points)
-		expect_painted_shapes(t, masked.shapes[:], c.shapes)
-
-		// No layer `cold`: the shapes and the points need its paint.
-		cold, cold_ok := heatmap_bucket_masked(&bucket, "cold", &mask)
-		defer heatmap_bucket_destroy(&cold)
-		testing.expect(t, cold_ok)
-		testing.expect_value(t, len(cold.shapes), 0)
-		testing.expect(t, mln_engine.geometry_list_is_empty(&cold.vertices))
+		kept := mln_engine.geometry_list_data(&masked.vertices)
+		testing.expect_value(t, Hashed{len(kept), hash_of(kept)}, c.points)
+		rows := mln_engine.geometry_list_data(&masked.features)
+		if testing.expect_value(t, len(rows), len(kept)) {
+			for feature, i in rows {
+				// Each point's row is that of the point it was.
+				testing.expect_value(t, kept[i], vertices[4 * int(feature.row) + i % 4])
+			}
+		}
+		expect_painted_shapes(t, masked.shapes[:], &bucket, {{0, 6}}, c.shapes)
 	}
-
-	// Paint that moved out is no longer there to copy.
-	whole: mln_engine.Tile_Mask
-	heat := mln_engine.layer_binders_get(&bucket.shapes[2].binders, "heat")
-	clear(mln_engine.geometry_list_values(&heat.interleaved_vertex_buffer.shared_vertex_vector))
-	_, ok := heatmap_bucket_masked(&bucket, "heat", &whole)
-	testing.expect(t, !ok)
 }
 
 // Sixty features in turn of points, lines and a polygon with a hole, with the
@@ -1141,13 +1192,10 @@ random_features :: proc(state: ^u64) -> [dynamic]mln_engine.Geo_Json_Feature {
 @(test)
 port__layers__heatmap__mask__a_point_is_in_one_part :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	random := u64(6)
 	centers := [][2]i16{{0, 0}, {4095, 4095}, {4096, 0}, {0, 4096}, {4096, 4096}, {8191, 8191}}
 	bucket := heatmap_bucket_default()
 	defer heatmap_bucket_destroy(&bucket)
 	append(&bucket.centers, ..centers)
-	mln_engine.layer_binders_destroy(&bucket.paint_property_binders)
-	bucket.paint_property_binders = random_binders(&random, 4 * len(centers))
 	kept := [2][2]int{{2, 1}, {1, 2}} // By the part's x, then its y.
 	for column, x in kept {
 		for count, y in column {
@@ -1155,9 +1203,8 @@ port__layers__heatmap__mask__a_point_is_in_one_part :: proc(t: ^testing.T) {
 			append(&parts, mln_style.Canonical_Tile_ID{z = 1, x = u32(x), y = u32(y)})
 			mask := mln_engine.tile_mask_from_parts(parts)
 			defer mln_engine.tile_mask_destroy(&mask)
-			masked, ok := heatmap_bucket_masked(&bucket, "heat", &mask)
+			masked := heatmap_bucket_masked(&bucket, &mask)
 			defer heatmap_bucket_destroy(&masked)
-			testing.expect(t, ok)
 			testing.expect_value(t, mln_engine.geometry_list_len(&masked.vertices), 4 * count)
 		}
 	}
@@ -1170,9 +1217,9 @@ port__layers__heatmap__shape__polygons_keep_500_holes_and_their_order :: proc(t:
 	testkit.begin(t)
 	// The polygons tessellate with the thread's shared tessellator.
 	defer support.run_thread_destructors()
-	fills := shape_bucket_make(.Fill, no_binders())
+	fills := shape_bucket_make(.Fill)
 	defer shape_bucket_destroy(&fills)
-	edges := shape_bucket_make(.Boundary, no_binders())
+	edges := shape_bucket_make(.Boundary)
 	defer shape_bucket_destroy(&edges)
 	rings := mln_style.tile_feature_geometry_collection_make()
 	defer mln_style.tile_feature_geometry_collection_destroy(&rings)
@@ -1457,8 +1504,8 @@ when mln_engine.FEATURE_BENCH {
 		seen: [2][3]Hashed
 		for map_mode, i in ([2]mln_engine.Map_Mode{.Continuous, .Tile}) {
 			clip := map_mode == .Continuous
-			fills, edges := shape_bucket_make(.Fill, no_binders()), shape_bucket_make(.Boundary, no_binders())
-			lines := shape_bucket_make(.Line, no_binders())
+			fills, edges := shape_bucket_make(.Fill), shape_bucket_make(.Boundary)
+			lines := shape_bucket_make(.Line)
 			defer shape_bucket_destroy(&fills)
 			defer shape_bucket_destroy(&edges)
 			defer shape_bucket_destroy(&lines)
@@ -1562,9 +1609,15 @@ when mln_engine.FEATURE_BENCH {
 			if !ok do return
 			bucket := mln_engine.laid_out_bucket(&laid_out, Heatmap_Bucket, "heat")
 			if !testing.expect(t, bucket != nil, "heatmap bucket") do return
-			points := painted(t, mln_engine.geometry_list_data(&bucket.vertices), &bucket.paint_property_binders)
+			points := painted(
+				t,
+				mln_engine.geometry_list_data(&bucket.vertices),
+				&bucket.features,
+				&bucket.paint_property_binders,
+				{},
+			)
 			testing.expect_value(t, points, c.points)
-			expect_painted_shapes(t, bucket.shapes[:], c.shapes)
+			expect_painted_shapes(t, bucket.shapes[:], bucket, {}, c.shapes)
 		}
 	}
 }

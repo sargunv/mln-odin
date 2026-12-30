@@ -36,7 +36,22 @@ outline_ends :: proc(
 	segments: []Segment_Base,
 	allocator := context.allocator,
 ) -> [dynamic]T {
-	ends := slice.clone_to_dynamic(values, allocator)
+	return mapped_outline_ends(values, lines, segments, proc(value: T) -> T {return value}, allocator)
+}
+
+// `outline_ends` of what `$map_` makes of each value.
+@(private, require_results)
+mapped_outline_ends :: proc(
+	values: []$T,
+	lines: []u16,
+	segments: []Segment_Base,
+	$map_: proc(value: T) -> $U,
+	allocator := context.allocator,
+) -> [dynamic]U {
+	ends := make([dynamic]U, 0, len(values), allocator)
+	for value in values {
+		append(&ends, map_(value))
+	}
 	for segment in segments {
 		start, end := segment.index_offset, segment.index_offset + segment.index_length
 		if start < 0 || start > end || end > len(lines) {
@@ -47,7 +62,7 @@ outline_ends :: proc(
 			from := segment.vertex_offset + int(slice_[i])
 			to := segment.vertex_offset + int(slice_[i + 1])
 			if from < len(ends) && to < len(values) {
-				ends[from] = values[to]
+				ends[from] = map_(values[to])
 			}
 		}
 	}

@@ -1547,23 +1547,29 @@ when FEATURE_GPU_CONFORMANCE {
 		return draw(pipeline, bindings, geometry, 6), nil
 	}
 
-	// Checks that a pipeline reads its attributes from whichever vertex buffer
-	// slots their layouts put them in: the fill shader's position, color and
-	// opacity, each in a slot of its own, and then the position and opacity
-	// interleaved in one slot and the color in another, with the arcs of
-	// corners that don't round in a slot of their own. Both cover the target
-	// in the color. Returns the error of a call that should succeed, or of a
-	// check that doesn't hold.
+	// Checks that a pipeline reads a fill's position, feature index and arc from
+	// separate vertex buffers or with the position and index interleaved. The
+	// second feature row colors the quad red. Returns the error of a call that
+	// should succeed, or of a check that doesn't hold.
 	vertex_layouts :: proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error {
 		frame := solid(gpu, .Rgba8_Unorm, {0.0, 0.0, 0.0, 0.0}) or_return
 		defer solid_destroy(&frame)
 		program := &programs_fill
-		shader := shader_of(gpu, program) or_return
+		key := mln_gfx.Shader_Key {
+			program = program,
+		}
+		key = mln_gfx.shader_key_with_define(key, FILL_ROUNDED_CORNERS)
+		key = mln_gfx.shader_key_with_define(key, SOURCE_ROWS)
+		defer mln_gfx.shader_key_destroy(&key)
+		shader := mln_gfx.gpu_create_shader(gpu, &key) or_return
 		projection_ubo := [1]mln_gfx.Projection_UBO{{matrix_ = tile_matrix(1.0)}}
 		// One element of the buffer of the layer's draws, as large as any of
 		// its programs' blocks.
 		drawable: [size_of(Fill_Drawable_Union_UBO)]u8
-		fill: Fill_Drawable_UBO
+		// Each row is four floats, with packed color at zero and opacity at two.
+		fill := Fill_Drawable_UBO {
+			row_layout = 1 | (2 << 12),
+		}
 		copy(drawable[:size_of(Fill_Drawable_UBO)], mem.ptr_to_bytes(&fill))
 		props_ubo := Fill_Evaluated_Props_UBO {
 			opacity = 1.0,
@@ -1574,12 +1580,35 @@ when FEATURE_GPU_CONFORMANCE {
 		projection_buffer := buffer(gpu, .Storage, projection) or_return
 		drawable_buffer := buffer(gpu, .Storage, drawable[:]) or_return
 		props_buffer := buffer(gpu, .Uniform, props) or_return
+		size := mln_gfx.Size {
+			width  = 2,
+			height = 1,
+		}
+		texture := mln_gfx.gpu_create_texture(
+			gpu,
+			&{label = "fill paint", size = size, format = .Rgba32_Float, usage = {sampled = true}, sample_count = 1},
+		) or_return
+		rows := [2][4]f32{{}, {65280.0, 255.0, 1.0, 0.0}}
+		mln_gfx.gpu_write_texture(
+			gpu,
+			texture,
+			mln_gfx.texture_region_whole(size),
+			slice.reinterpret([]u8, rows[:]),
+		) or_return
+		sampler_state := mln_gfx.SAMPLER_STATE_DEFAULT
+		sampler_state.filter = .Nearest
+		sampler := mln_gfx.gpu_create_sampler(gpu, sampler_state) or_return
 		bindings := mln_gfx.gpu_create_bindings(
 			gpu,
 			&{
 				label = "fill layer",
 				shader = shader,
 				entries = {
+					mln_gfx.Bind_Group_Entry_Texture {
+						slot = texture_slot_of(program, "feature_rows") or_return,
+						texture = texture,
+						sampler = sampler,
+					},
 					paint,
 					whole(mln_gfx.PROJECTION_ID, projection_buffer, projection),
 					whole(buffer_id_of(program, "drawableVector") or_return, drawable_buffer, drawable[:]),
@@ -1588,48 +1617,39 @@ when FEATURE_GPU_CONFORMANCE {
 			},
 		) or_return
 
-		// Opaque red twice, packed two channels a float, and full opacity
-		// twice, each pair mixed at t = 0.
-		color := [4]f32{65280.0, 255.0, 65280.0, 255.0}
-		opacity := [2]f32{1.0, 1.0}
 		e := support.saturating_cast(i16, EXTENT)
 		positions := [4][2]i16{{0, 0}, {e, 0}, {0, e}, {e, e}}
-		color_data := [4][4]f32{color, color, color, color}
-		colors := buffer(gpu, .Vertex, slice.reinterpret([]u8, color_data[:])) or_return
-		opacity_data := [4][2]f32{opacity, opacity, opacity, opacity}
-		opacities := buffer(gpu, .Vertex, slice.reinterpret([]u8, opacity_data[:])) or_return
+		feature_data := [4]u32{1, 1, 1, 1}
+		features := buffer(gpu, .Vertex, slice.reinterpret([]u8, feature_data[:])) or_return
 		arc_data: [4][4]i16
 		arcs := buffer(gpu, .Vertex, slice.reinterpret([]u8, arc_data[:])) or_return
-		interleaved_data := make([dynamic]u8, 0, 4 * 12, context.temp_allocator)
+		interleaved_data := make([dynamic]u8, 0, 4 * 8, context.temp_allocator)
 		for &position in positions {
 			append(&interleaved_data, ..slice.reinterpret([]u8, position[:]))
-			append(&interleaved_data, ..slice.reinterpret([]u8, opacity[:]))
+			append(&interleaved_data, ..slice.reinterpret([]u8, feature_data[:1]))
 		}
 		interleaved := buffer(gpu, .Vertex, interleaved_data[:]) or_return
 
 		pos := attribute_of(program, "pos", .Short2, 0)
-		color_layout := layout_of(16, .Vertex, {attribute_of(program, "color", .Float4, 0)})
-		arc_layout := layout_of(8, .Vertex, {attribute_of(program, "arc", .Short4, 0)})
+		arc := layout_of(8, .Vertex, {attribute_of(program, "arc", .Short4, 0)})
 		Case :: struct {
 			layouts: []mln_gfx.Vertex_Buffer_Layout,
 			buffers: []mln_gfx.Buffer_Id,
 		}
-		opacity_at_4 := attribute_of(program, "opacity", .Float2, 4)
 		cases := [2]Case {
 			// Each attribute in a slot of its own.
 			{
 				layouts = {
 					layout_of(4, .Vertex, {pos}),
-					layout_of(8, .Vertex, {attribute_of(program, "opacity", .Float2, 0)}),
-					color_layout,
-					arc_layout,
+					layout_of(4, .Vertex, {attribute_of(program, "feature", .U_Int, 0)}),
+					arc,
 				},
-				buffers = {frame.quad, opacities, colors, arcs},
+				buffers = {frame.quad, features, arcs},
 			},
-			// The position and opacity interleaved in one.
+			// The position and feature index interleaved in one.
 			{
-				layouts = {layout_of(12, .Vertex, {pos, opacity_at_4}), color_layout, arc_layout},
-				buffers = {interleaved, colors, arcs},
+				layouts = {layout_of(8, .Vertex, {pos, attribute_of(program, "feature", .U_Int, 4)}), arc},
+				buffers = {interleaved, arcs},
 			},
 		}
 		for c in cases {
@@ -1694,13 +1714,7 @@ when FEATURE_GPU_CONFORMANCE {
 		defer if err != nil {
 			solid_destroy(&frame)
 		}
-		uniforms := mln_gfx.property_set_of(program, proc(property: ^mln_gfx.Property) -> bool {
-			switch property^ {
-			case "color", "base", "height", "opacity":
-				return true
-			}
-			return false
-		})
+		uniforms := mln_gfx.property_set_of(program, proc(property: ^mln_gfx.Property) -> bool {return true})
 		key := mln_gfx.Shader_Key {
 			program  = program,
 			uniforms = uniforms,

@@ -1953,6 +1953,32 @@ port__derive_gen__binders_bind_a_layer_s_paint_values :: proc(t: ^testing.T) {
 }
 
 @(test)
+port__derive_gen__binders_make_feature_rows_of_whole_texels :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	properties := circle_evaluated()
+	defer mln_style.circle_paint_properties_destroy(&properties)
+	rows := mln_builtins.circle_row_binders_make(&properties, 10)
+	defer mln_builtins.circle_row_binders_destroy(&rows)
+	// The stand-in's radius is composite, so each field has two stops.
+	testing.expect(t, !mln_builtins.circle_row_binders_source_rows(&rows))
+	testing.expect_value(t, rows.interleaved_vertex_buffer.stride, 48)
+	testing.expect_value(t, rows.circle_radius.offset, 32)
+	fixed := mln_builtins.circle_fixed_row_binders_make(&properties, 10)
+	defer mln_builtins.circle_fixed_row_binders_destroy(&fixed)
+	// The constant blur keeps its place.
+	testing.expect_value(t, fixed.interleaved_vertex_buffer.stride, 16)
+	testing.expect_value(t, fixed.circle_blur.offset, 8)
+
+	cx := mln_engine.Populate_Context {
+		length = 1,
+	}
+	mln_builtins.circle_fixed_row_binders_populate(&fixed, &cx)
+	uniforms := mln_builtins.circle_fixed_row_binders_row_uniforms(&fixed, &properties)
+	defer delete(uniforms.names)
+	testing.expect(t, len(uniforms.names) == 1 && uniforms.names[0] == "blur")
+}
+
+@(test)
 port__derive_gen__a_uniform_block_has_its_members_at_their_offsets :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// block.rs's `a_block_has_its_members_at_their_offsets`.

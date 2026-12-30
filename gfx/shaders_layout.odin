@@ -92,11 +92,12 @@ DRAWABLE_UNIFORM_COUNT :: BUFFER_IDS - int(VERTEX_DRAW_ID)
 // `FIRST_VERTICES_ID`.
 DRAWABLE_VERTEX_COUNT :: VERTICES_SLOTS
 
-// The textures of the image set: the bindings from 0.
+// The number of texture slots in the image set.
 IMAGE_TEXTURE_COUNT :: MAX_TEXTURES
-// The binding of the image set's first sampler (`samplerBindingStartId` in the
-// GLSL).
-IMAGE_SAMPLER_START :: MAX_TEXTURES
+// The binding of the image set's first sampler. The first three textures bind
+// from 0 and their samplers after them, as compiled plugin shaders have them.
+// Each further texture and its sampler follow those six bindings as a pair.
+IMAGE_SAMPLER_START :: 3
 
 // A contiguous run of buffer ids with the same type of descriptor.
 @(private = "file")
@@ -160,14 +161,14 @@ buffer_binding :: proc(buffer: Program_Buffer) -> (set: Descriptor_Set_Type, bin
 // The binding in the image set of the program's texture at `slot`.
 @(require_results)
 image_texture_binding :: proc(slot: Texture_Slot) -> u32 {
-	return u32(slot)
+	return u32(slot) if slot < IMAGE_SAMPLER_START else 2 * u32(slot)
 }
 
 // The binding in the image set of the sampler of the program's texture at
 // `slot`.
 @(require_results)
 image_sampler_binding :: proc(slot: Texture_Slot) -> u32 {
-	return IMAGE_SAMPLER_START + u32(slot)
+	return IMAGE_SAMPLER_START + u32(slot) if slot < IMAGE_SAMPLER_START else 2 * u32(slot) + 1
 }
 
 // The size of the push constants of the general pipeline layout: the draw's
@@ -199,10 +200,13 @@ resource_at :: proc(set, binding: u32) -> (type: Descriptor_Set_Type, resource: 
 		id := descriptor_set_type_buffer_id(type, binding) or_return
 		return type, id, true
 	}
-	if binding < IMAGE_SAMPLER_START {
-		return type, Resource_Texture(binding), true
-	} else if binding < IMAGE_SAMPLER_START + MAX_TEXTURES {
-		return type, Resource_Sampler(binding - IMAGE_SAMPLER_START), true
+	for i in 0 ..< MAX_TEXTURES {
+		slot := Texture_Slot(i)
+		if image_texture_binding(slot) == binding {
+			return type, Resource_Texture(slot), true
+		} else if image_sampler_binding(slot) == binding {
+			return type, Resource_Sampler(slot), true
+		}
 	}
 	return {}, {}, false
 }

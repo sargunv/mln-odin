@@ -55,6 +55,9 @@ fingerprint :: proc(program: ^mln_gfx.Program) -> (stamp: [sha2.DIGEST_SIZE_256]
 	for property in program.properties {
 		name(&digest, string(property))
 	}
+	if mln_gfx.spirv_has_uniform_variant(program) {
+		sha2.update(&digest, transmute([]u8)string("uniform variant"))
+	}
 	sha2.final(&digest, stamp[:])
 	return stamp, nil
 }
@@ -74,7 +77,9 @@ variants :: proc(
 	if len(switches) > mln_gfx.DEFINE_CAPACITY {
 		return nil, "too many variant defines"
 	}
-	made := make([dynamic]mln_gfx.Shader_Key, 0, len(projections) << uint(len(switches)), allocator)
+	uniform := mln_gfx.spirv_has_uniform_variant(program)
+	pairs := (len(projections) << uint(len(switches))) * (2 if uniform else 1)
+	made := make([dynamic]mln_gfx.Shader_Key, 0, pairs, allocator)
 	for bits in 0 ..< 1 << uint(len(switches)) {
 		for projection in projections {
 			key := mln_gfx.program_variant_key(program, nil, projection)
@@ -88,6 +93,14 @@ variants :: proc(
 					support.destroy_list(&made, mln_gfx.shader_key_destroy)
 					return nil, invalid_define_text(invalid)
 				}
+			}
+			if uniform {
+				all := mln_gfx.shader_key_clone(&key)
+				all.uniforms = mln_gfx.property_set_of(
+					program,
+					proc(property: ^mln_gfx.Property) -> bool {return true},
+				)
+				append(&made, all)
 			}
 			append(&made, key)
 		}

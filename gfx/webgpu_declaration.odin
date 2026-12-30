@@ -109,7 +109,12 @@ webgpu_declaration_make :: proc(
 			webgpu_structs_add(&structs, b.block, b.stride) or_return
 			kind, space, ty = .Storage, "storage, read", fmt.tprintf("array<%s>", b.block.name)
 		case Vertex_Word:
-			kind, space, ty = .Storage, "storage, read", "array<u32>" if b == .Uint else "array<f32>"
+			words := [Vertex_Word]string {
+				.Uint   = "array<u32>",
+				.Float  = "array<f32>",
+				.Float4 = "array<vec4<f32>>",
+			}
+			kind, space, ty = .Storage, "storage, read", words[b]
 		}
 		binding := u32(buffer_binding_index(buffer.id))
 		fmt.sbprintf(

@@ -122,7 +122,9 @@ tests__dxil_test__only_the_pulled_and_sdf_symbol_programs_read_the_draw_offsets 
 		reads :=
 			strings.contains(program.name, "Pulled") ||
 			program.name == "SymbolSDFShader" ||
-			program.name == "SymbolTextAndIconShader"
+			program.name == "SymbolTextAndIconShader" ||
+			program.name == "SymbolSDFBufferShader" ||
+			program.name == "SymbolTextAndIconBufferShader"
 		for projection in mln_builtins.projection_variants(program) {
 			for uniforms in ([2][]mln_gfx.Property{nil, program.properties}) {
 				runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()

@@ -160,6 +160,29 @@ upload_binders :: proc(self: ^Upload, binders: ^Layer_Binders($P), binders_type:
 	}
 }
 
+// Names `binders`, one row per feature, padded to a whole number of RGBA texels,
+// which the bucket's draws read (`feature_rows_upload`). Rows that feature state
+// rewrites stay with the bucket.
+upload_rows :: proc(self: ^Upload, binders: ^Layer_Binders($P), binders_type: ^Paint_Binders_Type(P, $V)) {
+	for &layer in binders.layers {
+		upload_paint_rows(self, layer.id, &layer.binders, binders_type)
+	}
+}
+
+// Names the rows of a single paint set, such as a symbol layer's icons, as
+// `upload_rows` names each layer's.
+upload_paint_rows :: proc(self: ^Upload, layer_id: string, binders: ^$P, binders_type: ^Paint_Binders_Type(P, $V)) {
+	if geometry, ok := &self.kind.(Geometry_Upload); ok && !geometry.context_.caps.binds_vertex_buffers {
+		geometry_upload_move_rows(
+			geometry,
+			binders_type.vertices(binders),
+			binders_type.depends_on_feature_state(binders),
+		)
+	} else {
+		upload_paint(self, layer_id, binders, binders_type)
+	}
+}
+
 // Names `binders`, the layer `layer_id`'s, as `upload_binders` names each
 // layer's, for a bucket that keeps a layer's binders its own way.
 upload_paint :: proc(self: ^Upload, layer_id: string, binders: ^$P, binders_type: ^Paint_Binders_Type(P, $V)) {

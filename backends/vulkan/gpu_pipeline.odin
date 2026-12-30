@@ -84,7 +84,7 @@ vulkan_gpu_load_shader :: proc(
 			bind(&shader, .Drawable_Image, mln_gfx.image_sampler_binding(slot), sampler, 0)
 		}
 	}
-	if len(program.properties) > 0 {
+	if mln_gfx.spirv_specializes_paint(key) {
 		shader.uniforms = mln_gfx.shader_key_uniform_mask(key)
 		locations := mln_gfx.program_locations(program)
 		for location, _, attribute in mln_gfx.program_locations_next(&locations) {

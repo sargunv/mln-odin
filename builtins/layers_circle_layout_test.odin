@@ -220,6 +220,75 @@ when mln_engine.FEATURE_BENCH {
 		expect_order(t, order_in_tile(t, registry_, &style, 2, 1, 0), {0, 2, 1})
 	}
 
+	@(test)
+	layers__circle__layout__tests__a_multipoint_stores_one_paint_row_with_only_the_zoom_stops_it_needs :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		registry_ := registry()
+		defer support.arc_release(registry_)
+		style, err := mln_style.style_from_json(
+			registry_.style,
+			`{
+            "version": 8,
+            "sources": {"source": {"type": "vector", "tiles": ["tiles"]}},
+            "layers": [
+                {"id": "source", "type": "circle", "source": "source",
+                 "paint": {"circle-color": ["get", "color"], "circle-radius": ["get", "radius"]}},
+                {"id": "composite", "type": "circle", "source": "source",
+                 "paint": {"circle-color": ["get", "color"], "circle-radius":
+                    ["interpolate", ["linear"], ["zoom"], 0, ["get", "radius"], 1, 10]}},
+                {"id": "uniform", "type": "circle", "source": "source"}
+            ]
+        }`,
+		)
+		expect_ok(t, err, "the style")
+		defer mln_style.style_destroy(&style)
+		properties := mln_style.value_object_make(context.allocator)
+		mln_style.sorted_map_insert(&properties, strings.clone("radius"), mln_style.Feature_Value(4.0))
+		mln_style.sorted_map_insert(&properties, strings.clone("color"), mln_style.Feature_Value(strings.clone("red")))
+		features := make([dynamic]mln_engine.Geo_Json_Feature)
+		append(
+			&features,
+			mln_engine.Geo_Json_Feature {
+				geometry = geo_types.multi_point_from_dynamic([][2]i16{{100, 100}, {200, 200}}),
+				properties = mln_style.shared_property_map_create(properties),
+				id = mln_style.Identifier_Null{},
+				destroy_p = mln_style.shared_property_map_release,
+			},
+		)
+		data := mln_engine.Tile_Tile_Data(mln_engine.shared_geo_json_features_create(features))
+		defer mln_engine.tile_tile_data_destroy(&data)
+		layout, layout_err := mln_engine.tile_layout_make(
+			registry_,
+			&style,
+			"source",
+			every_layer,
+			0,
+			0,
+			0,
+			&data,
+			load_nothing,
+			t,
+		)
+		expect_ok(t, layout_err, "a layout")
+		defer mln_engine.tile_layout_destroy(&layout)
+		laid_out, run_err := mln_engine.tile_layout_run(&layout, mln_engine.tile_tile_data_clone(&data))
+		expect_ok(t, run_err, "the layout's buckets")
+		defer mln_engine.laid_out_destroy(&laid_out)
+		bytes_of :: proc(t: ^testing.T, laid_out: ^mln_engine.Laid_Out, layer: string) -> int {
+			bucket := mln_engine.laid_out_bucket(laid_out, Circle_Bucket, layer)
+			if bucket == nil {
+				testing.fail_now(t, "a circle bucket")
+			}
+			binders := mln_engine.layer_binders_get(&bucket.paint_property_binders, layer)
+			return mln_engine.geometry_list_len(&binders.interleaved_vertex_buffer.shared_vertex_vector)
+		}
+		testing.expect_value(t, bytes_of(t, &laid_out, "uniform"), 0)
+		testing.expect_value(t, bytes_of(t, &laid_out, "source"), 16)
+		testing.expect_value(t, bytes_of(t, &laid_out, "composite"), 32)
+	}
+
 	// A map of many tiles draws a point in the tile that holds it alone: its left
 	// and top edges are the tile's, its right and bottom ones the next tiles'.
 	@(test)
@@ -347,6 +416,15 @@ port__layers__circle__const_asserts :: proc(t: ^testing.T) {
 	slot, ok := mln_gfx.program_texture_slot(&programs_circle, "ground_depth")
 	testing.expect(t, ok, "the program has no ground_depth")
 	testing.expect_value(t, CIRCLE_GROUND_DEPTH_SLOT, slot)
+	rows, has_rows := mln_gfx.program_texture_slot(&programs_circle, "feature_rows")
+	testing.expect(t, has_rows, "the program has no feature_rows")
+	testing.expect_value(t, CIRCLE_ROW_TEXTURE, rows)
+	buffer, has_buffer := mln_gfx.program_vertices_binding(&programs_circle_buffer, "featureRows")
+	testing.expect(t, has_buffer, "the program has no featureRows")
+	testing.expect_value(t, CIRCLE_ROW_BUFFER, buffer)
+	source, has_source := mln_gfx.program_define(&programs_circle, SOURCE_ROWS_DEFINE)
+	testing.expect(t, has_source, "the program has no SOURCE_ROWS")
+	testing.expect_value(t, SOURCE_ROWS, source)
 }
 
 // The bucket's write, read, clone and destroy are written by hand: what crosses
@@ -361,6 +439,8 @@ port__layers__circle__bucket__crosses_the_wire_and_clones :: proc(t: ^testing.T)
 		for vertex, i in mln_engine.geometry_list_data(&want.vertices) {
 			testing.expect_value(t, vertices[i], vertex)
 		}
+		features := mln_engine.geometry_list_data(&got.features)
+		testing.expect(t, slice.equal(features, mln_engine.geometry_list_data(&want.features)))
 		testing.expect_value(t, len(got.segments), len(want.segments))
 		for segment, i in want.segments {
 			testing.expect_value(t, got.segments[i], segment)
@@ -373,6 +453,7 @@ port__layers__circle__bucket__crosses_the_wire_and_clones :: proc(t: ^testing.T)
 	defer circle_bucket_destroy(&bucket)
 	vertices := mln_engine.geometry_list_values(&bucket.vertices)
 	append(vertices, Circle_Layout_Vertex{{2, 4}}, Circle_Layout_Vertex{{3, 4}}, Circle_Layout_Vertex{{-2, 9}})
+	append(mln_engine.geometry_list_values(&bucket.features), mln_engine.Feature_Row_Vertex{row = 7})
 	append(&bucket.centers, [2]i16{1, 2})
 	append(&bucket.segments, Circle_Segment{instance_count = 1, sort_key = 2.5})
 	append(&bucket.segments, Circle_Segment{first_instance = 1, instance_count = 2, sort_key = -1.0})

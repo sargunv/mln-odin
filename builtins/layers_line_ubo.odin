@@ -25,6 +25,10 @@ Line_Drawable_UBO :: struct #align (16) {
 	width_t:      f32,
 	// The rows of the tile's color ramp, under a gradient.
 	ramp_height:  f32,
+	row_layout:   u32,
+	pad1:         f32,
+	pad2:         f32,
+	pad3:         f32,
 }
 
 //
@@ -48,7 +52,7 @@ Line_Pattern_Drawable_UBO :: struct #align (16) {
 	pattern_from_t: f32,
 	pattern_to_t:   f32,
 	floorwidth_t:   f32,
-	pad1:           f32,
+	row_layout:     u32,
 	pad2:           f32,
 	pad3:           f32,
 }
@@ -71,28 +75,27 @@ Line_Pattern_Tile_Props_UBO :: struct #align (16) {
 // derive(UniformBlock)
 Line_SDF_Drawable_UBO :: struct #align (16) {
 	// Origin and XY scale mapping the visible part to a full tile.
-	tile_part:      [4]f32,
-	shadow_flat:    [4]f32,
-	shadow_globe:   [4]f32,
-	patternscale_a: [2]f32,
-	patternscale_b: [2]f32,
-	tex_y_a:        f32,
-	tex_y_b:        f32,
-	ratio:          f32,
+	tile_part:               [4]f32,
+	shadow_flat:             [4]f32,
+	shadow_globe:            [4]f32,
+	patternscale_a:          [2]f32,
+	patternscale_b:          [2]f32,
+	// A uniform pattern's center or the atlas height for per-feature patterns.
+	tex_y_a_or_atlas_height: f32,
+	tex_y_b:                 f32,
+	ratio:                   f32,
 
 	// Interpolations
-	color_t:        f32,
-	blur_t:         f32,
-	opacity_t:      f32,
-	gapwidth_t:     f32,
-	offset_t:       f32,
-	width_t:        f32,
-	floorwidth_t:   f32,
-	// The height of the bucket's dash atlas, where the dash array differs
-	// by feature: the shaders then read the patterns from an attribute.
-	atlas_height:   f32,
+	color_t:                 f32,
+	blur_t:                  f32,
+	opacity_t:               f32,
+	gapwidth_t:              f32,
+	offset_t:                f32,
+	width_t:                 f32,
+	floorwidth_t:            f32,
+	row_layout:              u32,
 	// The rows of the tile's color ramp, under dashes over a gradient.
-	ramp_height:    f32,
+	ramp_height:             f32,
 }
 
 // The line SDF shader's per-tile uniform block.

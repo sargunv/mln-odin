@@ -8,18 +8,27 @@ import mln_style "mln:style"
 import "mln:support"
 
 // The ids of the buffers that the draws bind, `outlineVertices` and on of
-// `programs_fill_outline_pulled`. `port__layers__fill__layer__const_asserts`
-// checks them and the slot below against the programs.
+// `programs_fill_outline_pulled`, and those that read the rows of paint.
+// `port__layers__fill__layer__const_asserts` checks them and the slots below
+// against the programs.
 @(private)
 OUTLINE_VERTICES_ID :: mln_gfx.FIRST_VERTICES_ID + mln_gfx.Vertices_Binding(0)
 @(private)
 OUTLINE_ENDS_ID :: mln_gfx.FIRST_VERTICES_ID + mln_gfx.Vertices_Binding(1)
+// `featureRows` of `programs_fill_outline_pulled`.
 @(private)
-OUTLINE_PAINT_ID :: mln_gfx.FIRST_VERTICES_ID + mln_gfx.Vertices_Binding(2)
+FILL_PULLED_ROWS :: mln_gfx.FIRST_VERTICES_ID + mln_gfx.Vertices_Binding(2)
+// `featureRows` of the programs that read rows from a buffer.
+@(private)
+FILL_ROW_BUFFER :: mln_gfx.FIRST_VERTICES_ID
+
+// The slot of the `feature_rows` texture of the programs that read rows from it.
+@(private)
+FILL_ROW_TEXTURE :: mln_gfx.Texture_Slot(0)
 
 // The slot of the patterns' `image` texture, which the draws bind.
 @(private = "file")
-IMAGE_SLOT :: mln_gfx.Texture_Slot(0)
+IMAGE_SLOT :: mln_gfx.Texture_Slot(1)
 
 when ODIN_TEST {
 	// The fill's `IMAGE_SLOT`, which other layer types' files have too, for the
@@ -79,101 +88,76 @@ outlines_of :: proc(res: ^mln_engine.Resources, pattern: bool, rounds_corners: b
 }
 
 // The programs of a layer's fills and outlines, with a `pattern` or not,
-// whose outlines draw as `outlines` say. Both Borrowed: static.
+// whose outlines draw as `outlines` say, and which read the rows of paint from
+// `buffers` or a texture. Both Borrowed: static.
 @(private = "file", require_results)
-fill_programs :: proc(pattern: bool, outlines: Outlines) -> (fill, outline: ^mln_gfx.Program) {
+fill_programs :: proc(pattern: bool, outlines: Outlines, buffers: bool) -> (fill, outline: ^mln_gfx.Program) {
 	if pattern {
+		fill = &programs_fill_pattern_buffer if buffers else &programs_fill_pattern
 		switch outlines {
 		case .Lines:
-			return &programs_fill_pattern, &programs_fill_outline_pattern
+			outline = &programs_fill_outline_pattern_buffer if buffers else &programs_fill_outline_pattern
 		case .Instanced, .Pulled:
-			return &programs_fill_pattern, &programs_fill_outline_pattern_instanced
+			outline =
+				&programs_fill_outline_pattern_instanced_buffer if buffers else &programs_fill_outline_pattern_instanced
 		}
-		return nil, nil
+		return fill, outline
 	}
+	fill = &programs_fill_buffer if buffers else &programs_fill
 	switch outlines {
 	case .Lines:
-		return &programs_fill, &programs_fill_outline
+		outline = &programs_fill_outline_buffer if buffers else &programs_fill_outline
 	case .Instanced:
-		return &programs_fill, &programs_fill_outline_instanced
+		outline = &programs_fill_outline_instanced_buffer if buffers else &programs_fill_outline_instanced
 	case .Pulled:
-		return &programs_fill, &programs_fill_outline_pulled
+		outline = &programs_fill_outline_pulled
 	}
-	return nil, nil
+	return fill, outline
 }
 
-// `uniforms`, the paint properties the draws read from uniforms, with the
-// arcs where the bucket doesn't round the corners: the variant that reads
-// them "from their uniforms" binds none, and leaves the vertices where
-// they are.
-@(private = "file", require_results)
-corner_uniforms :: proc(uniforms: mln_engine.Uniforms, rounds_corners: bool) -> mln_engine.Uniforms {
-	uniforms := uniforms
-	if !rounds_corners {
-		for arcs in ([?]string{"arc", "outline_pos_arc", "outline_end_arc"}) {
-			mln_engine.uniforms_insert(&uniforms, arcs)
-		}
-	}
-	return uniforms
+// What picks the variants of a layer's or a tile's shaders.
+@(private = "file")
+Fill_Shaders :: struct {
+	// The paint properties the draws read from uniforms.
+	uniforms:       mln_engine.Uniforms,
+	// Whether the rows of paint hold one stop per field.
+	source_only:    bool,
+	rounds_corners: bool,
+	projection:     mln_gfx.Projection_Variant,
 }
 
-// The key of the fills' shader of `program`, which reads `uniforms`, in
-// `projection`. Free it with `mln_gfx.shader_key_destroy`, or hand it on.
+// The key of the shader of `program`, whose draws draw as `lines` or not. Free
+// it with `mln_gfx.shader_key_destroy`, or hand it on.
 @(private = "file", require_results)
-fill_key :: proc(
+fill_shaders_key :: proc(
+	self: ^Fill_Shaders,
 	res: ^mln_engine.Resources,
 	program: ^mln_gfx.Program,
-	uniforms: mln_engine.Uniforms,
-	projection: mln_gfx.Projection_Variant,
-) -> mln_gfx.Shader_Key {
-	key := mln_engine.resources_shader_key(res, program, uniforms, projection)
-	if shader_tile_clip(&res.context_.caps, projection) {
-		return mln_gfx.shader_key_with_define(key, FILL_PROGRAMS_TILE_CLIP)
-	}
-	return key
-}
-
-// The key of the outlines' shader of `program`, as `fill_key` makes the
-// fills': outlines that draw as `lines` clip against the stencil.
-@(private = "file", require_results)
-outline_key :: proc(
-	res: ^mln_engine.Resources,
-	program: ^mln_gfx.Program,
-	uniforms: mln_engine.Uniforms,
-	projection: mln_gfx.Projection_Variant,
 	lines: bool,
 ) -> mln_gfx.Shader_Key {
-	if lines {
-		return mln_engine.resources_shader_key(res, program, uniforms, projection)
+	key := rows_shader(mln_engine.resources_shader_key(res, program, self.uniforms, self.projection), self.source_only)
+	if self.rounds_corners {
+		key = mln_gfx.shader_key_with_define(key, FILL_ROUNDED_CORNERS)
 	}
-	return fill_key(res, program, uniforms, projection)
-}
-
-// Where the shader of the pulled outlines finds a vertex's paint values in the
-// vertices that `paint`, the paint attributes (nil for none), reads
-// (`Fill_Outline_Drawable_UBO.paint_layout`).
-@(private, require_results)
-outline_paint_layout :: proc(paint: ^mln_engine.Vertex_Binding) -> u32 {
-	color, opacity := "outline_color", "opacity"
-	attribute :: proc(paint: ^mln_engine.Vertex_Binding, name: string) -> ^mln_engine.Vertex_Attribute {
-		return mln_engine.vertex_binding_attribute(paint, name) if paint != nil else nil
+	// A hardware line knows only its centerline and clips against the stencil.
+	if !lines && shader_tile_clip(&res.context_.caps, self.projection) {
+		key = mln_gfx.shader_key_with_define(key, FILL_PROGRAMS_TILE_CLIP)
 	}
-	words :: proc(bytes_: u32) -> u32 {
-		return (bytes_ / 4) & 0xff
-	}
-	offset :: proc(paint: ^mln_engine.Vertex_Binding, name: string) -> u32 {
-		attribute := attribute(paint, name)
-		return words(attribute.offset) if attribute != nil else 0
-	}
-	reads := attribute(paint, color) != nil || attribute(paint, opacity) != nil
-	stride := words(paint.stride) if paint != nil && reads else 0
-	return stride | offset(paint, color) << 8 | offset(paint, opacity) << 16
+	return key
 }
 
 // The attributes of an instanced outline's ends, which read the bucket's
 // vertices and outline ends.
 @(private = "file", rodata)
 outline_pos_attributes := [?]mln_engine.Vertex_Attribute{{name = "outline_pos", format = .Short2}}
+
+// The attributes of a segment's start in a bucket whose vertices name their
+// features' rows.
+@(private = "file", rodata)
+outline_row_pos_attributes := [?]mln_engine.Vertex_Attribute {
+	{name = "outline_pos", format = .Short2},
+	{name = "feature", format = .U_Int, offset = u32(offset_of(Fill_Row_Vertex, feature))},
+}
 
 @(private = "file", rodata)
 outline_end_attributes := [?]mln_engine.Vertex_Attribute{{name = "outline_end", format = .Short2}}
@@ -209,15 +193,12 @@ fill_color_mode :: proc(opaque: bool) -> mln_gfx.Color_Mode {
 // A draw the layer keeps of a tile. Free it with `fill_draw_destroy`.
 @(private)
 Fill_Draw :: struct {
-	mesh:         mln_engine.Objects_Mesh, // Owned.
+	mesh:      mln_engine.Objects_Mesh, // Owned.
 	// The sub-layer of the layer's depth the draw is at.
-	sub_layer:    mln_engine.Sub_Layer,
-	depth:        mln_gfx.Depth_Mask_Type,
-	// Of a pulled outline, where its shader finds a vertex's paint values
-	// (`Fill_Outline_Drawable_UBO.paint_layout`).
-	paint_layout: Maybe(u32),
+	sub_layer: mln_engine.Sub_Layer,
+	depth:     mln_gfx.Depth_Mask_Type,
 	// Gives the mesh its pattern's atlas before each frame draws it.
-	atlases:      Maybe(Atlas_Binding), // Owned.
+	atlases:   Maybe(Atlas_Binding), // Owned.
 }
 
 @(private = "file")
@@ -298,10 +279,15 @@ fill_geometry_destroy :: proc(self: ^Fill_Geometry) {
 // built for the tile's bucket. Free it with `fill_tile_destroy`.
 @(private)
 Fill_Tile :: struct {
+	// The features' paint, where a draw reads any.
+	rows:                  Maybe(mln_engine.Feature_Rows), // Owned.
+	// `fill_binders_row_layout`, and whether the bucket's vertices name their
+	// rows (`Fill_Outline_Drawable_UBO.row_layout`).
+	row_layout:            u32,
 	// Whether the draws fill with the layer's pattern.
 	pattern:               bool,
 	// Whether the cached fill mesh reads `color` and `opacity` from the
-	// frame's uniforms rather than per-vertex attributes.
+	// frame's uniforms rather than feature rows.
 	uniform_paint:         bool,
 	// Whether the fill draws opaque (`fills_opaque`): unblended and
 	// writing depth, in the opaque pass where its layer draws there.
@@ -321,6 +307,9 @@ Fill_Tile :: struct {
 
 @(private)
 fill_tile_destroy :: proc(self: ^Fill_Tile) {
+	if rows, ok := &self.rows.?; ok {
+		mln_engine.feature_rows_destroy(rows)
+	}
 	if fill, ok := &self.fill.?; ok {
 		fill_draw_destroy(fill)
 	}
@@ -483,47 +472,6 @@ Tile_Builder :: struct {
 	opaque:                bool,
 }
 
-// A handle of the paint values' vertices, which the caller owns, or nil where
-// they have none.
-@(private = "file", require_results)
-paint_buffer :: proc(paint_attributes: ^mln_engine.Paint_Attributes) -> Maybe(mln_engine.Vertex_Buffer) {
-	if buffer := mln_engine.paint_attributes_buffer(paint_attributes); buffer != nil {
-		return mln_engine.vertex_buffer_clone(buffer)
-	}
-	return nil
-}
-
-// Gives `draw`, a pulled outline, the buffers its shader reads, and returns it.
-// Takes ownership of `draw`: where the bucket's upload kept no such buffer, it
-// is destroyed and the result is nil.
-@(private = "file", require_results)
-tile_builder_read_pulled :: proc(
-	draw: ^Fill_Draw,
-	res: ^mln_engine.Resources,
-	bucket: ^Fill_Bucket,
-	geometry: ^mln_engine.Bucket_Geometry,
-	paint_attributes: ^mln_engine.Paint_Attributes,
-) -> Maybe(Fill_Draw) {
-	vertices, has_vertices := mln_engine.bucket_vertices(geometry, &bucket.vertices)
-	if !has_vertices {
-		fill_draw_destroy(draw)
-		return nil
-	}
-	mln_engine.objects_mesh_read_as_storage(&draw.mesh, res, OUTLINE_VERTICES_ID, vertices)
-	ends, has_ends := mln_engine.derived_vertices(geometry, &bucket.vertices)
-	if !has_ends {
-		fill_draw_destroy(draw)
-		return nil
-	}
-	mln_engine.objects_mesh_read_as_storage(&draw.mesh, res, OUTLINE_ENDS_ID, ends)
-	mln_engine.objects_mesh_read_as_storage(&draw.mesh, res, OUTLINE_PAINT_ID, paint_buffer(paint_attributes))
-	attributes, _ := &paint_attributes.vertices.?
-	draw.paint_layout = outline_paint_layout(attributes)
-	pulled := draw^
-	draw^ = {}
-	return pulled
-}
-
 // The draws of `tile`'s `bucket`, laid out with `evaluated`, if it has
 // any to draw. Free them with `fill_tile_destroy`.
 @(private = "file", require_results)
@@ -535,33 +483,44 @@ tile_builder_build :: proc(
 	evaluated: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated),
 ) -> Maybe(Fill_Tile) {
 	bucket, geometry := tile_bucket.bucket, &tile_bucket.contents.bucket_geometry
-	paint_attributes := fill_binders_bind_paint(binders, res, geometry, evaluated)
-	defer mln_engine.paint_attributes_destroy(&paint_attributes)
-	uniforms := corner_uniforms(paint_attributes.uniforms, bucket.rounds_corners)
-
-	fill_vertex_count := mln_engine.geometry_list_len(&bucket.vertices)
-	vertices := make([dynamic]mln_engine.Vertex_Binding, 0, 3)
+	uniforms := fill_binders_row_uniforms(binders, evaluated)
+	shaders := Fill_Shaders {
+		uniforms       = uniforms,
+		source_only    = fill_binders_source_rows(binders),
+		rounds_corners = bucket.rounds_corners,
+		projection     = self.projection_variant,
+	}
+	// The vertices, and how their buffer reads as the fills' attributes.
+	indexed := !mln_engine.geometry_list_is_empty(&bucket.row_vertices)
+	positions: mln_engine.Vertex_Buffer
+	defer mln_engine.vertex_buffer_destroy(&positions)
+	has_positions: bool
+	if indexed {
+		positions, has_positions = mln_engine.bucket_vertices(geometry, &bucket.row_vertices)
+	} else {
+		positions, has_positions = mln_engine.bucket_vertices(geometry, &bucket.vertices)
+	}
+	if !has_positions {
+		return nil
+	}
+	fill_vertex_count := positions.count
+	vertices := make([dynamic]mln_engine.Vertex_Binding, 0, 2)
 	defer vertices_destroy(&vertices)
-	{
-		arcs: mln_engine.Vertex_Buffer
-		has_arcs: bool
-		if bucket.rounds_corners {
-			arcs, has_arcs = mln_engine.bucket_vertices(geometry, &bucket.arcs)
+	if indexed {
+		append(&vertices, mln_engine.vertex_binding_of(Fill_Row_Vertex, &positions, fill_row_vertex_attributes[:]))
+	} else {
+		append(
+			&vertices,
+			mln_engine.vertex_binding_of(Fill_Layout_Vertex, &positions, fill_layout_vertex_attributes[:]),
+		)
+	}
+	if bucket.rounds_corners {
+		arcs, has_arcs := mln_engine.bucket_vertices(geometry, &bucket.arcs)
+		if !has_arcs {
+			return nil
 		}
 		defer mln_engine.vertex_buffer_destroy(&arcs)
-		if buffer, kept := mln_engine.bucket_vertices(geometry, &bucket.vertices); kept {
-			defer mln_engine.vertex_buffer_destroy(&buffer)
-			append(
-				&vertices,
-				mln_engine.vertex_binding_of(Fill_Layout_Vertex, &buffer, fill_layout_vertex_attributes[:]),
-			)
-		}
-		if has_arcs {
-			append(&vertices, mln_engine.vertex_binding_of(Fill_Arc_Vertex, &arcs, fill_arc_vertex_attributes[:]))
-		}
-		if binding, ok := &paint_attributes.vertices.?; ok {
-			append(&vertices, mln_engine.vertex_binding_clone(binding))
-		}
+		append(&vertices, mln_engine.vertex_binding_of(Fill_Arc_Vertex, &arcs, fill_arc_vertex_attributes[:]))
 	}
 
 	// The outline draws in the fill color unless it has one of its own,
@@ -572,18 +531,31 @@ tile_builder_build :: proc(
 	color_mode := mln_gfx.COLOR_MODE_ALPHA_BLENDED
 	hardware_line_outline := self.pulled_indexes == nil && self.outline_quad == nil
 	// The keys are zeroed where a draw takes them over.
-	fill_shader := fill_key(res, self.fill_program, uniforms, self.projection_variant)
+	fill_shader := fill_shaders_key(&shaders, res, self.fill_program, false)
 	defer mln_gfx.shader_key_destroy(&fill_shader)
 	outline_shader: mln_gfx.Shader_Key
 	defer mln_gfx.shader_key_destroy(&outline_shader)
 	if do_outline {
-		outline_shader = outline_key(
+		outline_shader = fill_shaders_key(&shaders, res, self.outline_program, hardware_line_outline)
+	}
+	fill_rows := mln_gfx.shader_key_includes(&fill_shader, mln_gfx.Variants_Per_Vertex{})
+	outline_rows := do_outline && mln_gfx.shader_key_includes(&outline_shader, mln_gfx.Variants_Per_Vertex{})
+	// Destroyed on every path that doesn't give them to the tile.
+	rows: Maybe(mln_engine.Feature_Rows)
+	defer if uploaded, ok := &rows.?; ok {
+		mln_engine.feature_rows_destroy(uploaded)
+	}
+	if fill_rows || outline_rows {
+		uploaded, has_rows := mln_engine.feature_rows_upload(
 			res,
-			self.outline_program,
-			uniforms,
-			self.projection_variant,
-			hardware_line_outline,
+			geometry,
+			&binders.interleaved_vertex_buffer,
+			fill_binders_depends_on_feature_state(binders),
 		)
+		if !has_rows {
+			return nil
+		}
+		rows = uploaded
 	}
 
 	uniform_paint :=
@@ -634,7 +606,19 @@ tile_builder_build :: proc(
 	// outline end.
 	outline: Maybe(Fill_Draw)
 	if do_outline && len(bucket.basic_line_segments) != 0 {
-		if self.pulled_indexes != nil {
+		ends: mln_engine.Vertex_Buffer
+		defer mln_engine.vertex_buffer_destroy(&ends)
+		has_ends: bool
+		if !hardware_line_outline {
+			if indexed {
+				ends, has_ends = mln_engine.derived_vertices(geometry, &bucket.row_vertices)
+			} else {
+				ends, has_ends = mln_engine.derived_vertices(geometry, &bucket.vertices)
+			}
+		}
+		if !hardware_line_outline && !has_ends {
+			// The bucket's upload kept no ends to draw the quads to.
+		} else if self.pulled_indexes != nil {
 			quad_geometry := Fill_Geometry {
 				vertex_count = 4 * fill_vertex_count,
 				mode         = mln_gfx.DRAW_MODE_TRIANGLES,
@@ -651,21 +635,28 @@ tile_builder_build :: proc(
 				atlases,
 			)
 			outline_shader = {}
-			outline = tile_builder_read_pulled(&draw, res, bucket, geometry, &paint_attributes)
+			mln_engine.objects_mesh_read_as_storage(
+				&draw.mesh,
+				res,
+				OUTLINE_VERTICES_ID,
+				mln_engine.vertex_buffer_clone(&positions),
+			)
+			mln_engine.objects_mesh_read_as_storage(
+				&draw.mesh,
+				res,
+				OUTLINE_ENDS_ID,
+				mln_engine.vertex_buffer_clone(&ends),
+			)
+			outline = draw
 		} else if quad := self.outline_quad; quad != nil {
-			instances := make([dynamic]mln_engine.Vertex_Binding, 0, 5)
-			if binding, ok := &paint_attributes.vertices.?; ok {
-				append(&instances, mln_engine.vertex_binding_clone(binding))
-			}
-			stride := u32(size_of(Fill_Layout_Vertex))
-			if buffer, kept := mln_engine.bucket_vertices(geometry, &bucket.vertices); kept {
-				defer mln_engine.vertex_buffer_destroy(&buffer)
-				append(&instances, mln_engine.vertex_binding_make(&buffer, stride, outline_pos_attributes[:]))
-			}
-			if ends, kept := mln_engine.derived_vertices(geometry, &bucket.vertices); kept {
-				defer mln_engine.vertex_buffer_destroy(&ends)
-				append(&instances, mln_engine.vertex_binding_make(&ends, stride, outline_end_attributes[:]))
-			}
+			instances := make([dynamic]mln_engine.Vertex_Binding, 0, 4)
+			stride := u32(size_of(Fill_Row_Vertex)) if indexed else u32(size_of(Fill_Layout_Vertex))
+			start := outline_row_pos_attributes[:] if indexed else outline_pos_attributes[:]
+			append(&instances, mln_engine.vertex_binding_make(&positions, stride, start))
+			append(
+				&instances,
+				mln_engine.vertex_binding_make(&ends, u32(size_of(Fill_Layout_Vertex)), outline_end_attributes[:]),
+			)
 			if bucket.rounds_corners {
 				arc_stride := u32(size_of(Fill_Arc_Vertex))
 				if arcs, kept := mln_engine.bucket_vertices(geometry, &bucket.arcs); kept {
@@ -737,7 +728,20 @@ tile_builder_build :: proc(
 	if fill == nil && outline == nil {
 		return nil
 	}
+	if uploaded, ok := &rows.?; ok {
+		if draw, drawn := &fill.?; drawn && fill_rows {
+			mln_engine.feature_rows_bind(uploaded, res, &draw.mesh, FILL_ROW_BUFFER, FILL_ROW_TEXTURE)
+		}
+		if draw, drawn := &outline.?; drawn && outline_rows {
+			buffer := FILL_PULLED_ROWS if self.pulled_indexes != nil else FILL_ROW_BUFFER
+			mln_engine.feature_rows_bind(uploaded, res, &draw.mesh, buffer, FILL_ROW_TEXTURE)
+		}
+	}
+	kept_rows := rows
+	rows = nil
 	return Fill_Tile {
+		rows = kept_rows,
+		row_layout = fill_binders_row_layout(binders) | u32(indexed) << 31,
 		pattern = self.pattern,
 		uniform_paint = uniform_paint,
 		opaque = opaque,
@@ -780,6 +784,7 @@ Fill_Tile_Uniforms :: struct {
 	corner_distance: f32,
 	opacity_t:       f32,
 	binders:         ^Fill_Binders, // Borrowed: valid until the frame ends.
+	row_layout:      u32,
 	// Of a layer with a pattern.
 	pattern:         Maybe(Fill_Blocks_Pattern),
 }
@@ -793,7 +798,7 @@ fill_tile_uniforms_make :: proc(
 	tile_id: mln_engine.Unwrapped_Tile_ID,
 	bucket: mln_engine.Layer_Bucket(mln_style.Fill, Fill_Bucket),
 	binders: ^Fill_Binders,
-	pattern: bool,
+	cached: ^Fill_Tile,
 	frame: ^mln_engine.Layer_Frame,
 ) -> Fill_Tile_Uniforms {
 	evaluated := &layer.paint
@@ -814,7 +819,7 @@ fill_tile_uniforms_make :: proc(
 	// Without a layer type that draws patterns, a build has no
 	// `pattern_pixel_coord`.
 	when FEATURE_LAYER_FILL {
-		if pattern {
+		if cached.pattern {
 			// Where the tile is in pixels at the nearest integer zoom, which the
 			// pattern is laid out over.
 			int_zoom := mln_engine.view_integer_zoom(frame.view)
@@ -833,6 +838,7 @@ fill_tile_uniforms_make :: proc(
 				opacity_t         = opacity_t,
 				color_t           = mln_engine.paint_property_binder_interpolation_factor(&binders.fill_color, zoom),
 				corner_distance   = corner_distance,
+				row_layout        = cached.row_layout,
 			}
 			faded := mln_style.evaluated_faded(&evaluated.fill_pattern)
 			tlbr :: proc(bucket: mln_engine.Layer_Bucket(mln_style.Fill, Fill_Bucket), id: string) -> [4]f32 {
@@ -869,6 +875,7 @@ fill_tile_uniforms_make :: proc(
 		corner_distance = corner_distance,
 		opacity_t = opacity_t,
 		binders = binders,
+		row_layout = cached.row_layout,
 		pattern = pattern_blocks,
 	}
 }
@@ -906,7 +913,7 @@ fill_tile_uniforms_blocks :: proc(
 				self.zoom,
 			),
 			opacity_t       = self.opacity_t,
-			paint_layout    = draw.paint_layout.? or_else 0,
+			row_layout      = self.row_layout,
 			corner_distance = self.corner_distance,
 		}
 	} else {
@@ -917,6 +924,7 @@ fill_tile_uniforms_blocks :: proc(
 			),
 			opacity_t       = self.opacity_t,
 			corner_distance = self.corner_distance,
+			row_layout      = self.row_layout,
 		}
 	}
 	return blocks, true
@@ -1042,17 +1050,22 @@ render_fill_layer_shaders :: proc(self: ^Render_Fill_Layer, cx: ^mln_engine.Shad
 	pattern := !mln_style.transitioning_value_is_undefined(&transitioning.fill_pattern)
 	rounds_corners := mln_style.rounds_corners(cx.values.style)
 	outlines := outlines_of(&cx.res, pattern, rounds_corners)
-	fill_program, outline_program := fill_programs(pattern, outlines)
-	uniforms := corner_uniforms(fill_binders_uniforms(paint), rounds_corners)
+	fill_program, outline_program := fill_programs(pattern, outlines, cx.res.context_.caps.binds_vertex_buffers)
+	shaders := Fill_Shaders {
+		uniforms       = fill_binders_uniforms(paint),
+		source_only    = fill_binders_source_rows_for(paint),
+		rounds_corners = rounds_corners,
+		projection     = cx.projection,
+	}
 	outline_is_fill_color := mln_style.transitioning_value_is_undefined(&transitioning.fill_outline_color)
 	do_outline := mln_style.evaluated_uniform(&paint.fill_antialias) && (!pattern || outline_is_fill_color)
-	mln_engine.shaders_cx_add(cx, fill_key(&cx.res, fill_program, uniforms, cx.projection))
+	mln_engine.shaders_cx_add(cx, fill_shaders_key(&shaders, &cx.res, fill_program, false))
 	lines := outlines == .Lines
 	if !shader_tile_clip(&cx.res.context_.caps, cx.projection) || (do_outline && lines) {
 		mln_engine.shaders_cx_add_clip_masks(cx)
 	}
 	if do_outline {
-		mln_engine.shaders_cx_add(cx, outline_key(&cx.res, outline_program, uniforms, cx.projection, lines))
+		mln_engine.shaders_cx_add(cx, fill_shaders_key(&shaders, &cx.res, outline_program, lines))
 	}
 	if composite_of_paint(paint) != nil {
 		mln_engine.shaders_cx_add_composite(cx)
@@ -1086,7 +1099,7 @@ render_fill_layer_tile :: proc(
 	outlines := outlines_of(&cx.res, pattern, render_data.bucket.rounds_corners)
 	// The outlines draw as lines, or as quads on a device that draws no
 	// `LINE_WIDTH` lines and rasterizes on the GPU.
-	fill_program, outline_program := fill_programs(pattern, outlines)
+	fill_program, outline_program := fill_programs(pattern, outlines, cx.res.context_.caps.binds_vertex_buffers)
 
 	if outlines == .Instanced && self.outline_quad == nil {
 		self.outline_quad = outline_quad_make(&cx.res)
@@ -1154,31 +1167,13 @@ render_fill_layer_prepare :: proc(
 			continue
 		}
 		changes, cached := mln_engine.tile_map_take_changes(cx.tiles, mln_engine.frame_tile_id(tile)) or_continue
-		evaluated := &render_data.layer.paint
 		res := &cx.res
 		// The fill turns opaque or translucent with the frame's values
 		// when the mesh reads color and opacity from uniforms.
 		fill_tile_update_opaque(cached, res, &layer.paint)
-		geometry := &render_data.contents.bucket_geometry
-		if changes.paint {
-			// The vertices of the paint values, and how the draws read
-			// them: the fill and the outline share one buffer.
-			paint_attributes := fill_binders_bind_paint(binders, res, geometry, evaluated)
-			defer mln_engine.paint_attributes_destroy(&paint_attributes)
-			attributes, _ := &paint_attributes.vertices.?
-			if fill, ok := &cached.fill.?; ok && attributes != nil {
-				mln_engine.objects_mesh_set_paint(&fill.mesh, res, attributes)
-			}
-			if outline, ok := &cached.outline.?; ok {
-				if outline.paint_layout != nil {
-					// A pulled outline has no attributes: it reads the
-					// paint values' vertices themselves.
-					paint := paint_buffer(&paint_attributes)
-					mln_engine.objects_mesh_read_as_storage(&outline.mesh, res, OUTLINE_PAINT_ID, paint)
-					outline.paint_layout = outline_paint_layout(attributes)
-				} else if attributes != nil {
-					mln_engine.objects_mesh_set_paint(&outline.mesh, res, attributes)
-				}
+		if changes.paint && fill_binders_depends_on_feature_state(binders) {
+			if rows, ok := &cached.rows.?; ok {
+				mln_engine.feature_rows_update(rows, res, &binders.interleaved_vertex_buffer)
 			}
 		}
 
@@ -1188,7 +1183,7 @@ render_fill_layer_prepare :: proc(
 			mln_engine.overscaled_tile_id_to_unwrapped(tile_id),
 			render_data,
 			binders,
-			cached.pattern,
+			cached,
 			cx.frame,
 		)
 		tile_draws := [?]Tile_Draw {

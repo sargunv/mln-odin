@@ -8,7 +8,7 @@ feature 100 9 height i12 base i0 rank d1 opacity d0.25 direction i-30 color shsl
 feature 14 9 height d30.5 base i-7 rank i1 opacity d0.25 direction i-30 color sred shape sgambrel orientation sacross pattern s 2 2 15 7728 8369 7638 8706 7441 8711 7080 8555 7144 8338 7127 8025 7053 7864 7393 7857 7603 7823 7698 7901 8162 7708 8055 8052 8367 8207 7883 8325 7728 8369 9 7560 7341 7575 7360 7708 7250 7821 7387 7688 7497 7703 7515 7854 7390 7712 7217 7560 7341 1 5 1846 2710 956 2999 1246 2027 1834 2502 1846 2710
 feature 12 8 height d0 base i2 rank d1 opacity d1 direction i90 shape smansard orientation sacross pattern srgb 2 1 6 6180 2752 5666 2602 5335 2404 5636 1863 6025 2208 6180 2752 1 9 5248 5852 5648 5852 5648 6230 5605 6230 5605 5895 5291 5895 5291 6230 5248 6230 5248 5852
 feature null 7 height i3 base i14 rank i-1 opacity d0 color sred shape sgambrel pattern smissing 1 1 8 8095 5164 8055 5151 8012 5184 7973 5114 8010 5092 8023 5058 8072 5108 8095 5164
-bucket l0 1327 ce327c55a7951f8c 12.5 0 0 0 0 0 0
+bucket l0 1330 3da5b5e47a5011bd 12.5 0 0 0 0 0 0
 case 1 extrusion/constant 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-color":"#a35","fill-extrusion-height":12.5}}]}
 feature 228 6 base d-7 rank i1 opacity d0.25 direction i0 shape smansard pattern ssdf 1 1 9 2868 1071 3268 1071 3268 1207 3044 1207 3044 1436 2908 1436 2908 1207 2868 1207 2868 1071
@@ -16,7 +16,7 @@ feature 101 8 base d0 rank d-1 opacity d0.25 direction u90 color sblue shape sga
 feature 144 9 height d7.25 base d2 rank i2 opacity u1 direction u90 color sblue shape smansard orientation salong pattern ssdf 1 1 7 1281 4721 1308 4668 1324 4676 1313 4698 1340 4712 1324 4743 1281 4721
 feature null 8 height d-4 base d5.5 rank u1 opacity u1 direction u200 color sblue shape sgabled orientation salong 1 1 6 8239 7905 8235 7962 8162 7961 8156 7939 8217 7866 8239 7905
 feature 235 9 height d7.25 base d0 rank u1 opacity d0.25 direction d359.5 color shsl(120,60%,40%) shape shipped orientation sacross pattern smissing 1 1 5 5127 2112 5067 2112 5067 2090 5127 2091 5127 2112
-bucket l0 576 dca58adadea2cc39 12.5 0 0 0 0 0 0
+bucket l0 579 13efbd2416f56921 12.5 0 0 0 0 0 0
 case 2 extrusion/constant 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-color":"#a35","fill-extrusion-height":12.5}}]}
 feature null 9 height i0 base d-7 rank d3.5 opacity d0.25 direction d90 color srgba(9,200,30,0.3) shape shipped orientation salong pattern srgb 1 1 9 6535 4490 7335 4490 7335 5102 7173 5102 7173 4652 6697 4652 6697 5102 6535 5102 6535 4490
@@ -27,19 +27,19 @@ feature null 9 height u3 base d-7 rank i0 opacity d0.25 direction i200 color srg
 feature 227 8 height d3 base i14 opacity d1 direction i0 color s#12345678 shape sdome orientation salong pattern srgb 2 1 6 7514 3032 7514 3032 6751 3274 6674 3030 7437 2789 7514 3032 1 14 8252 2446 8241 2469 8226 2492 8201 2493 8174 2495 8151 2480 8139 2455 8142 2429 8160 2413 8180 2389 8202 2397 8230 2402 8250 2420 8252 2446
 feature 15 9 height d7.25 base d14 rank d3.5 opacity u1 direction u90 color shsl(120,60%,40%) shape shalf_hipped orientation salong pattern ssdf 1 1 15 3776 5275 4661 5578 4217 6047 3758 5996 3295 6210 2873 6359 2387 6406 2446 5552 2601 5156 2469 4671 2561 4186 3177 4427 3548 4430 4143 4414 3776 5275
 feature 3 9 height d7.25 base d0 rank d-1 opacity i1 direction u200 color snonsense shape sround orientation salong pattern srgb 1 1 12 4470 951 4460 975 4421 959 4404 968 4400 955 4372 949 4372 914 4394 889 4417 920 4445 907 4439 937 4470 951
-bucket l0 1272 fd7220810fd5dfc2 12.5 0 0 0 0 0 0
+bucket l0 1275 829ce53640e3a6fb 12.5 0 0 0 0 0 0
 case 3 extrusion/constant 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-color":"#a35","fill-extrusion-height":12.5}}]}
 feature 189 8 height d180 base d-7 rank d1 opacity d0.25 direction i90 color sblue shape sflat pattern smissing 1 1 9 562 1996 592 1597 724 1607 711 1778 973 1798 963 1930 701 1910 694 2006 562 1996
 feature 110 8 height u0 base d14 rank d3.5 opacity d1 direction i0 color s#12345678 orientation salong pattern smissing 1 1 9 6835 830 5611 1697 4949 762 5243 554 5697 1194 6332 744 5879 104 6173 -105 6835 830
-bucket l0 362 42d5825448234911 12.5 0 0 0 0 0 0
+bucket l0 365 6781eba51363623f 12.5 0 0 0 0 0 0
 case 4 extrusion/by-feature 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["get","color"]}}]}
 feature null 9 height i180 base i0 rank i1 opacity d0 direction d-30 color s#12345678 shape sgambrel orientation salong pattern s 1 1 7 8042 7512 8192 7512 8192 7541 8104 7541 8104 7655 8042 7655 8042 7512
 feature 6 9 height d7.25 base u0 rank d-1 opacity u0 direction d90 color shsl(120,60%,40%) shape shalf_hipped orientation salong pattern smissing 1 2 5 -500 6428 -440 6428 -440 6447 -500 6447 -500 6428 9 -497 6439 -495 6439 -495 6433 -490 6433 -490 6439 -488 6439 -488 6431 -497 6431 -497 6439
 feature 72 9 height d30.5 base d5.5 rank d-1 opacity i1 direction i90 color shsl(120,60%,40%) shape sgambrel orientation salong pattern srgb 1 2 5 2390 3991 2105 2518 2700 2403 2984 3876 2390 3991 7 2625 3869 2599 3733 2496 3753 2479 3668 2407 3682 2449 3903 2625 3869
 feature 104 8 height i-4 base d0 opacity d0.25 direction d45 color sblue shape sround orientation salong pattern srgb 1 2 6 7471 1011 7420 1068 7353 1031 7363 951 7441 939 7471 1011 9 7343 950 7348 950 7348 940 7359 940 7359 950 7365 950 7365 935 7343 935 7343 950
-bucket l0 1712 145a08fc29f2cbab 180 0 0 0 0 0 0
+bucket l0 810 3d6f90137cc6d9d5 180 0 0 0 0 0 0
 case 5 extrusion/by-feature 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["get","color"]}}]}
 feature 249 6 height u3 rank i-1 direction i45 color snonsense orientation sacross pattern ssdf 1 2 7 6692 3331 6932 1850 7088 1876 6960 2668 8144 2859 8032 3548 6692 3331 5 6870 3284 6906 3062 6814 3047 6778 3269 6870 3284
@@ -50,7 +50,7 @@ feature 158 7 base i0 rank u1 opacity d1 direction d200 color sred orientation s
 feature 182 9 height i3 base d-7 rank u2 opacity d0.25 direction i45 color s#12345678 shape sround orientation sacross pattern smissing 1 2 14 2400 40 2404 52 2385 55 2376 62 2373 51 2357 53 2353 43 2369 35 2367 18 2375 21 2385 22 2388 31 2408 31 2400 40 9 2352 19 2355 19 2355 14 2358 14 2358 19 2361 19 2361 11 2352 11 2352 19
 feature 204 9 height d30.5 base d5.5 rank d1 opacity d1 direction d0 color sred shape sgambrel orientation sacross pattern ssdf 1 1 9 -64 801 -4 801 -4 813 -28 813 -28 858 -40 858 -40 813 -64 813 -64 801
 feature 123 9 height i3 base d5.5 rank u1 opacity u0 direction d-30 color shsl(120,60%,40%) shape sgabled orientation salong pattern smissing 2 2 7 5651 7532 6051 7532 6051 7612 5826 7612 5826 7842 5651 7842 5651 7532 9 5671 7612 5690 7612 5690 7571 5712 7571 5712 7612 5731 7612 5731 7552 5671 7552 5671 7612 2 9 4239 1042 4389 1042 4389 1070 4338 1070 4338 1151 4311 1151 4311 1070 4239 1070 4239 1042 9 4247 1054 4256 1054 4256 1068 4261 1068 4261 1054 4269 1054 4269 1050 4247 1050 4247 1054
-bucket l0 5380 fd231bde75a758ef 61 -7 0 0 0 0 0
+bucket l0 2274 f5c35723f5ced07f 61 -7 0 0 0 0 0
 case 6 extrusion/by-feature 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["get","color"]}}]}
 feature 248 8 height d-4 base d5.5 rank i0 opacity d0.25 color sred shape sgambrel orientation salong pattern srgb 1 1 9 5441 4404 5334 4458 5322 4435 5356 4418 5316 4338 5339 4327 5379 4406 5429 4381 5441 4404
@@ -61,7 +61,7 @@ feature 210 9 height d-4 base d5.5 rank i0 opacity d0.25 direction u200 color sr
 feature 143 9 height i61 base d0 rank d3.5 opacity i1 direction d-30 color sblue shape sdome orientation salong pattern ssdf 1 1 6 7302 2095 7302 2095 10302 2095 10302 3125 7302 3125 7302 2095
 feature 250 8 height u3 base d-7 rank d3.5 opacity d0 direction u0 color sblue shape sgambrel pattern ssdf 2 1 7 7355 6219 6787 5656 6946 5496 7196 5744 7466 5472 7784 5787 7355 6219 2 7 753 5138 873 5138 873 5177 811 5177 811 5254 753 5254 753 5138 7 759 5157 768 5157 768 5150 777 5150 777 5144 759 5144 759 5157
 feature 88 6 height d7.25 base d-7 rank d0 direction i200 shape ssaltbox orientation salong 2 1 7 969 4699 -727 2224 -141 1823 429 2654 1686 1792 2812 3436 969 4699 1 10 0 7973 0 7973 800 7973 800 8711 582 8711 582 8191 218 8191 218 8711 0 8711 0 7973
-bucket l0 5203 4d7bea37f3313b1a 180 -7 0 0 0 0 0
+bucket l0 2226 ace4fd73b6fcd27a 180 -7 0 0 0 0 0
 case 7 extrusion/by-feature 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["get","color"]}}]}
 feature null 9 height i61 base i2 rank d-1 opacity d0.25 direction i200 color snonsense shape sdome orientation salong pattern ssdf 1 1 6 8223 -67 8071 90 7922 11 7947 -214 8141 -238 8223 -67
@@ -70,7 +70,7 @@ feature 55 8 height u3 base i0 rank d2 opacity d0.25 direction d200 color sblue 
 feature 86 9 height d0 base d0 rank i0 opacity d0.25 direction u90 color srgba(9,200,30,0.3) shape sflat orientation sacross pattern srgb 1 2 8 0 7756 0 7756 -153 8126 -214 8100 -126 7887 -367 7787 -302 7631 0 7756 6 -51 7757 -51 7757 -74 7812 -49 7822 -26 7767 -51 7757
 feature 149 8 height d30.5 base i2 opacity d0 direction i200 color shsl(120,60%,40%) shape sskillion orientation sacross pattern ssdf 2 1 6 2658 3282 2624 3283 2618 3251 2645 3233 2668 3256 2658 3282 2 8 8143 1957 8048 1954 7931 2001 7851 1930 7925 1815 7986 1764 8100 1834 8143 1957 9 7812 1713 7822 1713 7822 1750 7840 1750 7840 1713 7872 1713 7872 1695 7812 1695 7812 1713
 feature null 8 height i3 base d-7 rank u1 opacity d0.25 direction u90 color snonsense shape spyramidal orientation sacross 1 2 5 6004 2910 6064 2910 6064 2936 6004 2936 6004 2910 10 6007 2916 6007 2916 6008 2916 6008 2920 6011 2920 6011 2916 6016 2916 6016 2913 6007 2913 6007 2916
-bucket l0 4736 3ed008bb86696200 180 -7 0 0 0 0 0
+bucket l0 1922 79482bfa0900816f 180 -7 0 0 0 0 0
 case 8 extrusion/by-feature 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["get","color"]}}]}
 feature null 8 base d-7 rank d1 opacity u0 direction i90 color sblue shape smansard orientation salong pattern srgb 1 2 9 5487 7019 5887 7019 5887 7140 5746 7140 5746 7369 5625 7369 5625 7140 5487 7140 5487 7019 5 5507 7064 5567 7064 5567 7039 5507 7039 5507 7064
@@ -80,13 +80,13 @@ feature null 8 height d0 base d5.5 rank d-1 opacity d0.25 direction d45 shape sd
 feature 135 8 height i12 base u2 rank u0 opacity d0 color shsl(120,60%,40%) shape smansard orientation sacross pattern smissing 1 1 9 951 4133 -172 3139 699 2155 871 2307 152 3119 931 3809 1650 2997 1822 3149 951 4133
 feature 63 8 height i0 base i-7 rank d-1 opacity u0 direction d-30 color srgba(9,200,30,0.3) shape sgambrel orientation salong 2 1 5 1777 1349 3277 1349 3277 1894 1777 1894 1777 1349 1 10 7027 5699 7027 5699 7069 5741 7060 5751 7037 5729 7017 5749 7008 5739 7028 5719 7017 5709 7027 5699
 feature 208 8 height i0 base d0 rank d1 opacity u0 direction u0 shape spyramidal orientation sacross pattern ssdf 2 1 9 8106 538 8256 538 8256 587 8205 587 8205 648 8156 648 8156 587 8106 587 8106 538 1 16 4905 5976 4905 5976 4986 5961 5069 5969 5149 6000 5191 6074 5170 6156 5144 6229 5089 6288 5016 6300 4947 6297 4870 6257 4824 6198 4813 6117 4851 6041 4905 5976
-bucket l0 8232 3cd1f29b2fab224e 61 -7 0 0 0 0 0
+bucket l0 3137 18f089433e2fc55d 61 -7 0 0 0 0 0
 case 9 extrusion/by-feature 3 3 0 7
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["get","color"]}}]}
 feature 76 9 height d7.25 base d5.5 rank i1 opacity d1 direction d-30 color s#12345678 shape shalf_hipped orientation salong pattern smissing 1 2 13 105 5328 92 5340 73 5350 56 5343 34 5344 38 5316 25 5311 39 5299 48 5268 69 5267 90 5262 91 5301 105 5328 5 6 5265 24 5265 24 5258 6 5258 6 5265
 feature 101 8 height d7.25 rank d3.5 opacity d1 direction i0 color snonsense shape sgabled orientation sacross pattern smissing 1 1 5 1057 1896 964 2009 892 1802 1000 1842 1057 1896
 feature null 9 height d30.5 base i0 rank d3.5 opacity d1 direction d-30 color s#12345678 shape sround orientation sacross pattern ssdf 2 2 9 -64 4790 56 4790 56 4820 19 4820 19 4877 -11 4877 -11 4820 -64 4820 -64 4790 9 -58 4798 -50 4798 -50 4813 -48 4813 -48 4798 -40 4798 -40 4796 -58 4796 -58 4798 1 9 1587 2210 1614 2327 1585 2334 1570 2269 1487 2288 1481 2259 1563 2240 1558 2217 1587 2210
-bucket l0 5103 6bd508f9ac93320b 30.5 0 0 0 0 0 0
+bucket l0 1989 bdef12099e74abee 30.5 0 0 0 0 0 0
 case 10 extrusion/by-feature 5 5 31 12
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["get","color"]}}]}
 feature 238 9 height d7.25 base u14 rank u0 opacity d1 direction d0 color srgba(9,200,30,0.3) shape sgambrel orientation sacross pattern ssdf 1 1 5 7865 5472 8145 6221 7883 6319 7603 5570 7865 5472
@@ -95,7 +95,7 @@ feature 119 8 height d7.25 base d0 rank u1 opacity d0.25 color sblue shape sroun
 feature 7 8 height d7.25 base i-7 rank d2 opacity i0 direction d200 shape ssaltbox orientation sacross pattern ssdf 1 2 14 162 4550 138 4569 134 4668 87 4671 67 4578 -33 4597 -43 4535 -25 4476 23 4428 75 4478 136 4422 179 4427 172 4509 162 4550 5 -49 4408 -4 4408 -4 4394 -49 4394 -49 4408
 feature null 8 base i-7 rank d2 opacity u0 direction u0 color sred shape sgabled orientation salong pattern ssdf 1 1 9 4125 3567 4925 3567 4925 4325 4781 4325 4781 3711 4269 3711 4269 4325 4125 4325 4125 3567
 feature 122 7 base i2 rank d3.5 opacity d0.25 color srgba(9,200,30,0.3) shape sskillion orientation salong pattern ssdf 1 2 12 3522 7799 3456 7819 3449 7906 3344 7900 3312 7827 3268 7785 3297 7712 3341 7662 3410 7663 3495 7692 3461 7736 3522 7799 9 3273 7663 3288 7664 3291 7636 3305 7637 3302 7665 3318 7666 3321 7623 3277 7619 3273 7663
-bucket l0 9881 e67717e52352ea6a 30.5 -7 0 0 0 0 0
+bucket l0 3734 288364f8bdcd00f7 30.5 -7 0 0 0 0 0
 case 11 extrusion/by-feature 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["get","color"]}}]}
 feature null 8 height d180 base d-7 rank u1 opacity d0.25 direction i45 color sblue shape shalf_hipped orientation sacross 1 1 10 2588 3740 2588 3740 2626 3757 2663 3802 2637 3852 2592 3873 2541 3863 2521 3815 2542 3767 2588 3740
@@ -106,20 +106,20 @@ feature null 9 height i-4 base d5.5 rank d-1 opacity u1 direction d359.5 color s
 feature 243 8 height u0 rank d3.5 opacity u1 direction d-30 color s#12345678 shape sgambrel orientation salong pattern ssdf 1 1 10 -64 6081 -64 6081 1436 6081 1436 7387 996 7387 996 6521 376 6521 376 7387 -64 7387 -64 6081
 feature null 8 base d5.5 rank d2 opacity d0.25 direction u45 color srgba(9,200,30,0.3) shape sgambrel orientation sacross pattern smissing 1 1 9 7247 2256 7493 2571 7402 2643 7287 2495 7103 2639 7032 2547 7216 2404 7156 2327 7247 2256
 feature 159 7 base d-7 rank d3.5 direction i-30 color s#12345678 shape sgabled orientation sacross pattern ssdf 1 1 10 -500 985 -500 985 -440 985 -440 993 -475 993 -475 1042 -483 1042 -483 993 -500 993 -500 985
-bucket l0 6618 9ec76b68771ab7ba 180 -7 0 0 0 0 0
+bucket l0 2587 9361493736cd01b7 180 -7 0 0 0 0 0
 case 12 extrusion/by-zoom-and-feature 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["linear"],["zoom"],0,["get","height"],16,["*",3,["get","height"]]],"fill-extrusion-color":["interpolate",["linear"],["zoom"],3,"red",18,["get","color"]]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-base":["feature-state","lift"],"fill-extrusion-height":["step",["zoom"],["get","height"],14.5,40]}}]}
 feature 66 9 height d61 base u0 rank d-1 opacity i0 direction d45 color s#12345678 shape sgambrel orientation sacross pattern smissing 1 1 9 -64 7272 -4 7272 -4 7292 -30 7292 -30 7330 -50 7330 -50 7292 -64 7292 -64 7272
 feature 101 7 base i0 rank d2 opacity u1 color sblue shape sgabled orientation salong pattern ssdf 1 1 9 4715 3124 4359 3306 4208 3010 4249 2989 4379 3244 4654 3104 4524 2849 4564 2828 4715 3124
-bucket l0 679 9f74956fee00ffdc 175.375 0 0 0 0.3000002 0.75 1
-bucket l1 544 e92e424ce8f8844d 61 0 0 0 0 0 0
+bucket l0 533 fd02424f78b9a1ef 0 0 0 0 0.3000002 0.75 1
+bucket l1 448 80c5e66c85cd5a8e 40 0 0 0 0 0 0
 case 13 extrusion/by-zoom-and-feature 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["linear"],["zoom"],0,["get","height"],16,["*",3,["get","height"]]],"fill-extrusion-color":["interpolate",["linear"],["zoom"],3,"red",18,["get","color"]]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-base":["feature-state","lift"],"fill-extrusion-height":["step",["zoom"],["get","height"],14.5,40]}}]}
 feature 142 8 height d7.25 base d5.5 rank u2 opacity d0.25 direction d200 shape shipped orientation salong pattern ssdf 1 1 7 7742 5675 8142 5675 8142 5793 7916 5793 7916 6036 7742 6036 7742 5675
 feature 140 8 height u61 base d-7 rank i-1 opacity u0 color shsl(120,60%,40%) shape sgabled orientation sacross pattern srgb 1 1 7 7792 7809 8192 7809 8192 7887 8012 7887 8012 8150 7792 8150 7792 7809
 feature 243 9 height d-4 base d0 rank d1 opacity d1 direction u45 color sblue shape sgabled orientation salong pattern smissing 1 1 9 698 229 754 206 770 246 762 249 749 218 709 234 722 265 714 268 698 229
-bucket l0 1186 c5b2f1337032dc32 183 0 0 0 0.29999924 0.75 1
-bucket l1 948 a0533933a101e982 40 0 0 0 0 0 0
+bucket l0 824 83b153d05eccda5a 183 0 0 0 0.29999924 0.75 1
+bucket l1 725 3e5683df08c87504 40 0 0 0 0 0 0
 case 14 extrusion/by-zoom-and-feature 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["linear"],["zoom"],0,["get","height"],16,["*",3,["get","height"]]],"fill-extrusion-color":["interpolate",["linear"],["zoom"],3,"red",18,["get","color"]]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-base":["feature-state","lift"],"fill-extrusion-height":["step",["zoom"],["get","height"],14.5,40]}}]}
 feature 23 9 height d7.25 base u14 rank d0 opacity u1 direction d90 color srgba(9,200,30,0.3) shape shipped orientation sacross pattern s 2 1 7 6596 1969 6896 1969 6896 2022 6771 2022 6771 2233 6596 2233 6596 1969 1 8 7540 9376 7540 9376 6899 9911 5566 9439 5356 8315 6623 8293 7383 8190 7540 9376
@@ -131,29 +131,29 @@ feature 66 8 height i-4 base d0 rank d-1 opacity d0.25 color shsl(120,60%,40%) s
 feature 95 8 height d12 base u2 rank i0 direction d45 color s#12345678 shape shalf_hipped orientation salong pattern srgb 2 1 7 2698 2574 5698 2574 5698 3120 4725 3120 4725 4812 2698 4812 2698 2574 1 10 6893 7082 6867 7113 6830 7128 6803 7113 6776 7078 6793 7046 6817 7018 6854 7018 6878 7051 6893 7082
 feature 129 9 height d7.25 base i0 rank i-1 opacity u1 direction i-30 color snonsense shape sgabled orientation sacross pattern srgb 2 1 9 6642 7123 5850 7239 5838 7156 6114 7116 6043 6631 6126 6619 6197 7104 6630 7040 6642 7123 1 9 375 6478 1045 6915 651 7520 567 7465 907 6944 404 6616 64 7137 -19 7083 375 6478
 feature null 8 height u0 rank i-1 opacity i1 direction i200 color snonsense shape ssaltbox orientation salong pattern ssdf 2 1 9 6371 4350 7171 4350 7171 4625 6765 4625 6765 5005 6491 5005 6491 4625 6371 4625 6371 4350 1 6 8452 4238 6543 5133 6340 3939 6947 2376 8169 3138 8452 4238
-bucket l0 5174 95e402ee511bdf51 202.5 0 0 0 0.3 0.75 1
-bucket l1 4081 fbc09bc84c545a86 180 0 0 0 0 0 0
+bucket l0 2804 726a2f0160fc2fcf 202.5 0 0 0 0.3 0.75 1
+bucket l1 2638 62df2e98789d9a1a 180 0 0 0 0 0 0
 case 15 extrusion/by-zoom-and-feature 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["linear"],["zoom"],0,["get","height"],16,["*",3,["get","height"]]],"fill-extrusion-color":["interpolate",["linear"],["zoom"],3,"red",18,["get","color"]]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-base":["feature-state","lift"],"fill-extrusion-height":["step",["zoom"],["get","height"],14.5,40]}}]}
 feature 18 9 height u61 base i0 rank d2 opacity d0.25 direction d0 color sred shape sround orientation sacross pattern smissing 1 1 7 5182 1482 5177 1632 5132 1631 5134 1560 5036 1557 5038 1478 5182 1482
 feature 249 7 height d30.5 rank u1 opacity d0.25 direction d359.5 color s#12345678 shape shipped pattern srgb 1 2 12 7438 8070 7438 8070 7330 8088 7316 8221 7237 8119 7202 8115 7148 8030 7191 8003 7241 7942 7288 7949 7371 7959 7438 8070 5 7064 7938 7123 7928 7118 7900 7059 7910 7064 7938
-bucket l0 1201 1485d59ed6d455ca 175.375 0 0 0 0.3000002 0.75 1
-bucket l1 946 38266ef0e472f62f 61 0 0 0 0 0 0
+bucket l0 787 4634a97ef16dba94 175.375 0 0 0 0.3000002 0.75 1
+bucket l1 694 02353ab4c7339018 61 0 0 0 0 0 0
 case 16 extrusion/pattern 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-pattern":["image",["get","pattern"]]}}]}
 feature null 9 height i-4 base d5.5 rank d3.5 opacity d0.25 direction d-30 color sred shape sflat orientation sacross pattern s 1 1 5 4327 6076 4177 6074 4178 6008 4328 6010 4327 6076
 feature null 8 base d5.5 rank d-1 opacity d0.25 direction d45 color srgba(9,200,30,0.3) shape sdome orientation salong pattern ssdf 1 2 5 -500 6515 937 6086 1122 6704 -315 7134 -500 6515 9 -360 6721 -312 6707 -345 6599 -225 6563 -192 6671 -144 6657 -191 6501 -407 6565 -360 6721
-bucket l0 1023 03032b00ce3d2a41 5.5 0 0 0 0 0 0
+bucket l0 633 a34b795333123bff 5.5 0 0 0 0 0 0
 case 17 extrusion/pattern 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-pattern":["image",["get","pattern"]]}}]}
 feature 140 8 height d30.5 base u14 rank d3.5 opacity d1 direction i200 color s#12345678 orientation salong pattern ssdf 1 1 8 5587 1159 5496 1220 5379 1069 5438 952 5529 959 5596 999 5658 1098 5587 1159
 feature 61 9 height d180 base d14 rank i1 opacity i0 direction u0 color snonsense shape sgabled orientation sacross pattern ssdf 1 1 9 3796 5188 4196 5188 4196 5298 4067 5298 4067 5539 3956 5539 3956 5298 3796 5298 3796 5188
-bucket l0 933 7aec33b0fd90e741 180 0 0 0 0 0 0
+bucket l0 591 6419d1a33b1af545 180 0 0 0 0 0 0
 case 18 extrusion/pattern 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-pattern":["image",["get","pattern"]]}}]}
 feature 204 7 height i-4 rank d3.5 opacity u1 color shsl(120,60%,40%) shape sskillion orientation salong pattern s 1 2 7 7892 2043 8192 2043 8192 2086 8055 2086 8055 2319 7892 2319 7892 2043 8 7907 2093 7907 2093 7936 2093 7936 2068 7952 2068 7952 2058 7907 2058 7907 2093
 feature null 9 height d7.25 base u0 rank d2 opacity d0.25 direction d359.5 color sred shape sgabled orientation salong pattern smissing 1 1 9 6015 3097 5903 3053 5945 2947 5977 2960 5947 3034 5996 3053 6025 2979 6057 2991 6015 3097
-bucket l0 1227 556a4c9d3a6968b2 7.25 0 0 0 0 0 0
+bucket l0 717 65443b4c2a6d35ca 7.25 0 0 0 0 0 0
 case 19 extrusion/pattern 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-pattern":["image",["get","pattern"]]}}]}
 feature 221 7 height d12 rank i1 direction d200 color shsl(120,60%,40%) shape sgabled orientation sacross pattern ssdf 1 1 7 7521 2250 6946 1788 7082 1219 7503 949 8118 1347 7913 1681 7521 2250
@@ -161,14 +161,14 @@ feature 232 8 height d-4 base d2 rank d-1 opacity d1 direction d45 shape shipped
 feature 42 7 height i-4 base i14 opacity i0 direction d359.5 color sred shape sgabled orientation sacross 1 2 9 149 621 299 621 299 639 222 639 222 763 204 763 204 639 149 639 149 621 5 157 640 179 640 179 629 157 629 157 640
 feature 218 9 height d3 base i0 rank u2 opacity d1 direction d-30 color s#12345678 shape sgabled orientation salong pattern s 1 1 9 726 3470 786 3470 786 3516 774 3516 774 3482 738 3482 738 3516 726 3516 726 3470
 feature 147 8 height d7.25 base d5.5 rank u1 opacity d0.25 direction u200 shape spyramidal orientation sacross pattern s 1 2 6 1099 2156 1099 2156 1159 2156 1159 2180 1099 2180 1099 2156 9 1102 2166 1103 2166 1103 2160 1110 2160 1110 2166 1111 2166 1111 2159 1102 2159 1102 2166
-bucket l0 2443 cd3c19a4930dea61 14 0 0 0 0 0 0
+bucket l0 1310 eb93a39fe878ade9 14 0 0 0 0 0 0
 case 20 extrusion/rounded 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-rounded-corner-distance":2.5},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature null 9 height d7.25 base i0 rank d1 opacity d1 direction d-30 color s#12345678 shape sgabled orientation salong pattern s 1 1 9 7861 4761 7969 5146 7597 5251 7570 5154 7845 5077 7791 4885 7516 4962 7489 4865 7861 4761
 feature null 7 height d7.25 rank d3.5 direction i90 color snonsense shape sgabled orientation sacross pattern ssdf 1 2 12 3588 7603 3576 7593 3573 7579 3574 7562 3587 7554 3601 7550 3615 7559 3625 7573 3624 7588 3615 7598 3603 7604 3588 7603 9 3631 7563 3630 7564 3625 7562 3624 7564 3629 7566 3627 7571 3630 7572 3633 7564 3631 7563
 feature 66 8 base i2 rank d1 opacity u1 direction i0 color snonsense shape sdome orientation salong pattern srgb 2 1 11 3483 8034 3469 8036 3455 8039 3445 8039 3436 8037 3441 8020 3439 8010 3452 8004 3459 8012 3469 8014 3483 8034 2 9 8106 1899 8044 1762 8072 1750 8108 1830 8196 1791 8208 1819 8121 1858 8134 1886 8106 1899 9 8126 1882 8124 1877 8112 1882 8107 1871 8118 1866 8116 1861 8100 1869 8110 1889 8126 1882
 feature 109 9 height i12 base d5.5 rank i0 opacity d1 direction u200 color shsl(120,60%,40%) shape shipped orientation salong pattern ssdf 1 1 5 183 386 241 370 247 390 189 407 183 386
-bucket l0 6202 6f2ca3af6ae79caa 12 0 0 0 0 0 0
+bucket l0 3819 95f5d6d5d8f8bbc7 12 0 0 0 0 0 0
 case 21 extrusion/rounded 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-rounded-corner-distance":2.5},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 200 8 height u3 base d0 rank d3.5 opacity i1 color snonsense shape ssaltbox orientation salong pattern s 1 1 7 0 6006 22 6405 -112 6413 -124 6198 -388 6212 -398 6028 0 6006
@@ -179,7 +179,7 @@ feature null 7 height d61 base u2 rank u1 opacity d0.25 shape shalf_hipped orien
 feature null 9 height u3 base d5.5 rank i0 opacity d0.25 direction d45 color sred shape smansard orientation salong pattern ssdf 1 1 10 2533 6940 2533 6940 4033 6940 4033 8122 3712 8122 3712 7261 2854 7261 2854 8122 2533 8122 2533 6940
 feature 202 8 height i12 base i0 rank d3.5 opacity d0.25 direction i45 color shsl(120,60%,40%) orientation sacross pattern ssdf 1 1 15 5557 8492 5417 8742 5176 8969 4913 9041 4627 9076 4373 8932 4148 8713 4194 8413 4212 8076 4408 7900 4695 7727 5014 7736 5286 7864 5411 8144 5557 8492
 feature 211 9 height d7.25 base u0 rank d3.5 opacity d0 direction i45 color shsl(120,60%,40%) shape shipped orientation sacross pattern smissing 1 1 5 -521 6985 -538 6949 -510 6944 -504 6981 -521 6985
-bucket l0 9050 0b7c2cc3116a7012 61 0 0 0 0 0 0
+bucket l0 5527 58116bb032ddd90c 61 0 0 0 0 0 0
 case 22 extrusion/rounded 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-rounded-corner-distance":2.5},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature null 9 height i61 base u14 rank d-1 opacity d0.25 direction u0 color snonsense shape sskillion orientation salong pattern smissing 1 1 7 5582 2537 8177 4042 7745 4787 6361 3984 5708 5109 4498 4407 5582 2537
@@ -188,7 +188,7 @@ feature 236 7 base d5.5 rank i1 opacity d0 direction i0 color shsl(120,60%,40%) 
 feature null 9 height d7.25 base i0 rank d3.5 opacity d0.25 direction d359.5 color snonsense shape shalf_hipped orientation salong pattern ssdf 2 1 10 8136 3669 8136 3669 8256 3669 8256 3775 8241 3775 8241 3684 8151 3684 8151 3775 8136 3775 8136 3669 2 5 7148 4151 6970 4392 6869 4318 7047 4077 7148 4151 9 7095 4130 7090 4136 7116 4156 7099 4180 7072 4160 7068 4166 7100 4190 7127 4154 7095 4130
 feature 73 9 height u180 base d14 rank d-1 opacity i1 direction d359.5 color srgba(9,200,30,0.3) shape sskillion orientation sacross pattern smissing 1 1 8 -12 1809 -39 1834 -45 1787 -41 1753 -7 1741 -1 1786 24 1828 -12 1809
 feature 121 9 height d-4 base d14 rank d-1 opacity i1 direction d200 color snonsense shape ssaltbox orientation sacross pattern ssdf 1 1 8 5988 7231 5988 7231 6234 7059 6292 7142 6172 7226 6278 7378 6152 7466 5988 7231
-bucket l0 1954 22a5a67d05e1b90f 180 0 0 0 0 0 0
+bucket l0 1320 60ab92cc52c3a9ce 180 0 0 0 0 0 0
 case 23 extrusion/rounded 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-rounded-corner-distance":2.5},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 6 8 height u61 rank d0 opacity u1 direction i-30 color s#12345678 shape sgabled orientation sacross pattern srgb 1 1 9 506 2635 2006 2635 2006 3895 1602 3895 1602 3039 910 3039 910 3895 506 3895 506 2635
@@ -197,13 +197,13 @@ feature 6 7 base i0 opacity d0.25 direction u0 color snonsense shape sgabled ori
 feature 146 9 height d-4 base d-7 rank d3.5 opacity d0.25 direction i0 color snonsense shape ssaltbox orientation sacross pattern smissing 1 1 9 4352 3597 4412 3597 4412 3652 4393 3652 4393 3616 4371 3616 4371 3652 4352 3652 4352 3597
 feature 10 9 height u12 base u0 rank d3.5 opacity d1 direction u0 color shsl(120,60%,40%) shape spyramidal orientation salong pattern ssdf 2 1 15 7391 7451 7270 7745 7090 7930 6876 8134 6520 8121 6287 7940 6029 7721 6111 7395 6150 7133 6318 6898 6623 6794 6922 6728 7221 6890 7325 7158 7391 7451 1 14 3260 3851 3260 3851 3246 3845 3238 3833 3234 3818 3240 3805 3254 3799 3267 3795 3279 3801 3290 3810 3290 3827 3288 3840 3275 3849 3260 3851
 feature 129 9 height u61 base i14 rank d1 opacity d0 direction u90 color sred shape sgambrel orientation sacross pattern smissing 1 1 9 -500 3497 -440 3489 -439 3501 -468 3505 -462 3550 -474 3551 -480 3506 -499 3509 -500 3497
-bucket l0 7765 e8dfc6ff0c4e3595 61 -7 0 0 0 0 0
+bucket l0 4786 156dcd896234a7f1 61 -7 0 0 0 0 0
 case 24 extrusion/rounded 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-rounded-corner-distance":2.5},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature null 8 height i61 rank u1 opacity d0.25 direction d200 color snonsense shape sgambrel orientation sacross pattern ssdf 2 1 9 3054 3013 3078 3068 3031 3088 3025 3075 3058 3060 3046 3033 3013 3047 3007 3033 3054 3013 1 10 8106 1368 8106 1368 8256 1368 8256 1515 8219 1515 8219 1405 8143 1405 8143 1515 8106 1515 8106 1368
 feature 82 9 height d0 base d5.5 rank i1 opacity d0.25 direction i-30 color srgba(9,200,30,0.3) shape shalf_hipped orientation salong pattern srgb 1 1 7 2814 3115 2665 3128 2662 3094 2716 3089 2708 3000 2803 2992 2814 3115
 feature 237 9 height u180 base u14 rank d3.5 opacity d1 direction u0 color sblue shape sflat orientation salong pattern ssdf 1 2 6 8106 6707 8106 6707 8256 6707 8256 6779 8106 6779 8106 6707 6 8114 6725 8114 6725 8136 6725 8136 6715 8114 6715 8114 6725
-bucket l0 6081 ba303b1fb97898ba 180 0 0 0 0 0 0
+bucket l0 3526 11a0b842862c3f1a 180 0 0 0 0 0 0
 case 25 extrusion/rounded 3 3 0 7
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-rounded-corner-distance":2.5},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 53 9 height i-4 base d0 rank i2 opacity u0 direction u200 color sred shape shipped orientation sacross pattern srgb 1 1 5 2000 4405 1912 4324 1946 4286 2034 4368 2000 4405
@@ -211,18 +211,18 @@ feature null 9 height d61 base i0 rank d1 opacity d0 direction d-30 color shsl(1
 feature 248 9 height d7.25 base d0 rank i1 opacity u1 direction i90 color sblue shape sround orientation salong pattern s 2 1 9 6591 7753 6711 7753 6711 7784 6666 7784 6666 7869 6634 7869 6634 7784 6591 7784 6591 7753 1 5 7716 1640 8079 927 8421 1102 8057 1814 7716 1640
 feature null 8 height d61 base d5.5 rank d-1 opacity d0.25 direction d359.5 color shsl(120,60%,40%) orientation salong pattern smissing 1 1 9 4832 2613 5632 2613 5632 3206 5429 3206 5429 2816 5035 2816 5035 3206 4832 3206 4832 2613
 feature 113 8 height d3 base u0 rank i1 opacity d0.25 direction u45 shape sgabled orientation salong pattern smissing 1 1 5 5462 439 5582 439 5582 483 5462 483 5462 439
-bucket l0 3811 ec54e738cf3e1457 61 0 0 0 0 0 0
+bucket l0 2332 e7d50943e50614e7 61 0 0 0 0 0 0
 case 26 extrusion/rounded 5 5 31 12
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-rounded-corner-distance":2.5},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 96 9 height i61 base i2 rank u2 opacity d0.25 direction i200 color sred shape sdome orientation salong pattern s 2 1 6 0 7000 0 7000 215 7209 148 7278 -67 7069 0 7000 1 9 -64 8111 736 8111 736 8235 469 8235 469 8906 345 8906 345 8235 -64 8235 -64 8111
 feature 205 8 height i-4 rank i1 opacity d0.25 direction i90 color shsl(120,60%,40%) shape sround orientation sacross pattern s 1 1 9 4159 4529 4459 4529 4459 4561 4311 4561 4311 4813 4279 4813 4279 4561 4159 4561 4159 4529
 feature 242 9 height d30.5 base i-7 rank d1 opacity u0 direction i200 color snonsense shape sdome orientation sacross pattern smissing 1 1 9 -64 902 718 735 761 934 468 997 545 1358 346 1401 268 1040 -21 1102 -64 902
-bucket l0 2821 3aba56413e1d9705 61 -7 0 0 0 0 0
+bucket l0 1743 7dfd55684f5ddb7c 61 -7 0 0 0 0 0
 case 27 extrusion/rounded 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-rounded-corner-distance":2.5},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 244 9 height d7.25 base i14 rank d-1 opacity d0.25 direction i0 color snonsense shape shipped orientation salong pattern smissing 1 1 6 8042 1314 8042 1314 8192 1314 8192 1384 8042 1384 8042 1314
 feature 9 8 height d30.5 base i0 opacity d0.25 direction d45 color s#12345678 shape sskillion orientation sacross pattern smissing 1 1 9 6724 1627 6784 1627 6784 1644 6759 1644 6759 1686 6743 1686 6743 1644 6724 1644 6724 1627
-bucket l0 2678 8c48c0e232355250 30.5 0 0 0 0 0 0
+bucket l0 1608 35b8be27aaed27d7 30.5 0 0 0 0 0 0
 case 28 extrusion/roofs 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-roof-direction":["get","direction"],"org.maplibre.mlnrs:fill-extrusion-roof-orientation":["get","orientation"]},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-roof-color":["get","color"],"fill-extrusion-roof-height":["get","base"]}}]}
 feature 96 9 height d0 base u0 rank i1 opacity u0 direction d-30 color shsl(120,60%,40%) shape smansard orientation sacross pattern smissing 1 1 6 1069 6632 1069 6632 1127 6615 1134 6640 1076 6657 1069 6632
@@ -231,21 +231,21 @@ feature 160 8 height u3 base d5.5 rank d0 opacity u1 color s#12345678 shape ship
 feature 4 8 height u180 base i0 rank d3.5 opacity d0.25 direction i45 color shsl(120,60%,40%) shape shipped orientation salong 1 2 9 6313 7200 4916 7747 4497 6675 4867 6530 5142 7231 5797 6974 5523 6273 5894 6128 6313 7200 9 6151 6991 6128 7000 6184 7144 6020 7208 5964 7064 5941 7073 6006 7239 6216 7157 6151 6991
 feature 176 9 height i61 base i2 rank d-1 opacity u1 direction d-30 color sred shape sdome orientation salong pattern smissing 1 1 5 5733 535 5883 535 5883 589 5733 589 5733 535
 feature 165 7 height d12 base i14 rank d-1 color snonsense shape sgabled orientation salong pattern s 1 1 12 8029 7224 7988 7309 7923 7369 7818 7386 7713 7341 7683 7243 7700 7145 7735 7056 7837 7020 7938 7053 8005 7110 8029 7224
-bucket l0 22102 7393118b35bcf7f3 180 0 0 0 0 0 0
+bucket l0 9084 865cd6a818024e80 180 0 0 0 0 0 0
 case 29 extrusion/roofs 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-roof-direction":["get","direction"],"org.maplibre.mlnrs:fill-extrusion-roof-orientation":["get","orientation"]},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-roof-color":["get","color"],"fill-extrusion-roof-height":["get","base"]}}]}
 feature 48 7 height d7.25 rank d3.5 opacity d0.25 direction u0 color s#12345678 orientation sacross pattern srgb 1 1 12 798 6583 788 6607 746 6604 706 6625 676 6602 704 6572 694 6547 725 6540 727 6503 756 6533 761 6553 798 6583
 feature 213 8 height i12 base i-7 rank d3.5 opacity i0 direction i200 color srgba(9,200,30,0.3) shape sdome pattern srgb 1 1 5 2545 7963 1750 8031 1687 7588 2269 7378 2545 7963
 feature 125 8 height i180 base u2 rank i2 opacity d1 direction d45 shape sflat orientation sacross pattern smissing 1 1 9 6902 7865 6843 7875 6835 7831 6846 7829 6852 7862 6889 7856 6883 7823 6895 7821 6902 7865
 feature 229 9 height u180 base i2 rank i2 opacity d1 direction i-30 color snonsense shape spyramidal orientation salong pattern ssdf 2 2 8 5500 4924 5637 4970 5656 5115 5528 5126 5395 5182 5417 5017 5430 4901 5500 4924 7 5404 5215 5399 5187 5359 5194 5353 5163 5347 5164 5357 5223 5404 5215 1 8 3937 3008 3937 3008 4087 3008 4087 3040 4011 3040 4011 3151 3937 3151 3937 3008
-bucket l0 10688 68e839823d39ac82 180 -7 0 0 0 0 0
+bucket l0 4590 f387598caa6e2878 180 -7 0 0 0 0 0
 case 30 extrusion/roofs 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-roof-direction":["get","direction"],"org.maplibre.mlnrs:fill-extrusion-roof-orientation":["get","orientation"]},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-roof-color":["get","color"],"fill-extrusion-roof-height":["get","base"]}}]}
 feature 193 9 height d12 base d2 rank d3.5 opacity d0.25 direction d359.5 color shsl(120,60%,40%) shape sdome orientation sacross pattern srgb 2 1 5 7549 850 7353 1077 7266 1002 7462 775 7549 850 2 5 198 2141 498 2151 494 2269 194 2259 198 2141 5 212 2179 257 2180 257 2158 212 2156 212 2179
 feature null 9 height d-4 base d-7 rank u1 opacity d0.25 direction u0 color sblue shape sround orientation salong pattern smissing 1 2 9 2992 3110 3516 3715 3047 4121 2864 3909 3121 3686 2964 3505 2707 3727 2523 3516 2992 3110 10 2974 3179 2974 3179 3003 3212 2931 3274 2943 3288 3015 3226 3052 3269 3067 3257 2988 3166 2974 3179
 feature 162 9 height i-4 base d-7 rank d-1 opacity i1 direction i0 color sblue shape sflat orientation sacross pattern srgb 2 1 9 0 1517 -2889 2324 -3131 1460 -1468 996 -1835 -315 -971 -556 -605 755 -241 653 0 1517 1 9 4416 1006 4117 1033 4090 738 4134 734 4157 986 4368 966 4345 715 4389 711 4416 1006
 feature 132 8 height d-4 base d2 rank u0 opacity i1 direction d-30 color snonsense orientation sacross pattern ssdf 1 1 9 2291 570 2144 832 1905 698 1942 632 2116 730 2189 599 2015 501 2052 436 2291 570
-bucket l0 25545 b31a98863b418cf4 12 -7 0 0 0 0 0
+bucket l0 10698 40a20c30449103af 12 -7 0 0 0 0 0
 case 31 extrusion/roofs 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-roof-direction":["get","direction"],"org.maplibre.mlnrs:fill-extrusion-roof-orientation":["get","orientation"]},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-roof-color":["get","color"],"fill-extrusion-roof-height":["get","base"]}}]}
 feature 4 6 height i12 base i0 rank i2 opacity d0.25 direction d-30 shape sround 1 1 5 5567 1143 5627 1143 5627 1167 5567 1167 5567 1143
@@ -257,7 +257,7 @@ feature 22 8 height d61 base d-7 rank d3.5 opacity d0.25 color sblue shape ssalt
 feature 54 8 height d30.5 base u14 rank d0 opacity u0 direction i90 shape sdome orientation sacross pattern srgb 2 1 6 9012 4805 8593 5376 7859 4966 7954 4117 8660 4082 9012 4805 1 9 -64 8049 1436 8049 1436 9383 1278 9383 1278 8207 94 8207 94 9383 -64 9383 -64 8049
 feature null 9 height d12 base d5.5 rank d1 opacity d0.25 direction u45 color srgba(9,200,30,0.3) shape spyramidal orientation sacross pattern s 1 2 10 -64 3985 -64 3985 1436 3985 1436 4294 656 4294 656 5098 346 5098 346 4294 -64 4294 -64 3985 5 11 4143 236 4143 236 4060 11 4060 11 4143
 feature 33 7 height d-4 base i0 rank u2 direction i45 color shsl(120,60%,40%) shape sskillion orientation salong 1 1 4 5096 2735 5082 2760 5068 2719 5096 2735
-bucket l0 44784 175c13f1e0206aa2 180 -7 0 0 0 0 0
+bucket l0 18289 be3e1670ac49b435 180 -7 0 0 0 0 0
 case 32 extrusion/roofs 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-roof-direction":["get","direction"],"org.maplibre.mlnrs:fill-extrusion-roof-orientation":["get","orientation"]},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature null 8 base d-7 rank i1 opacity d0.25 direction d359.5 color shsl(120,60%,40%) shape ssaltbox orientation sacross pattern smissing 1 2 5 5529 5244 6197 3901 6606 4104 5938 5447 5529 5244 9 5808 5299 5839 5235 5725 5178 5762 5105 5876 5161 5908 5097 5730 5009 5630 5210 5808 5299
@@ -269,23 +269,23 @@ feature 110 8 height d3 base i0 rank i1 opacity u0 direction u0 shape sskillion 
 feature null 9 height i3 base i0 rank i1 opacity d0.25 direction d-30 color srgba(9,200,30,0.3) shape spyramidal orientation salong pattern srgb 1 2 9 7394 1937 7454 1937 7454 1980 7442 1980 7442 1949 7406 1949 7406 1980 7394 1980 7394 1937 7 7397 1947 7402 1947 7402 1941 7406 1941 7406 1940 7397 1940 7397 1947
 feature null 8 height d30.5 rank d3.5 opacity u0 direction d0 color s#12345678 shape sdome orientation salong pattern s 2 1 9 8106 6660 8243 6599 8261 6638 8183 6673 8212 6739 8173 6757 8143 6691 8124 6700 8106 6660 2 10 4279 4324 4279 4324 4237 4281 4247 4272 4264 4289 4285 4268 4295 4277 4273 4299 4289 4314 4279 4324 7 4285 4314 4281 4310 4277 4314 4275 4311 4273 4313 4279 4320 4285 4314
 feature 16 9 height u61 base u0 rank u1 opacity i0 direction i-30 color srgba(9,200,30,0.3) shape spyramidal orientation salong pattern ssdf 1 1 14 6422 6142 6381 6226 6316 6283 6241 6333 6172 6291 6096 6243 6052 6172 6077 6094 6112 6011 6176 5973 6261 5959 6344 6001 6401 6068 6422 6142
-bucket l0 38628 ace7c22eace80e49 180 -7 0 0 0 0 0
+bucket l0 26157 dc62d59cc049a2ed 61 -7 0 0 0 0 0
 case 33 extrusion/roofs 3 3 0 7
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-roof-direction":["get","direction"],"org.maplibre.mlnrs:fill-extrusion-roof-orientation":["get","orientation"]},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature null 6 height u180 rank u1 opacity d0.25 direction i45 color sred shape shipped 1 1 5 6498 2112 6721 1344 7033 1434 6810 2203 6498 2112
 feature 185 9 height i3 base i0 rank d0 opacity u0 direction d359.5 color sblue shape sround orientation sacross pattern s 1 1 9 2960 6200 3080 6200 3080 6228 3036 6228 3036 6305 3008 6305 3008 6228 2960 6228 2960 6200
 feature 232 9 height d-4 base i-7 rank d3.5 opacity d0 direction u200 color sred shape sround orientation salong pattern s 1 1 9 7892 4277 8192 4277 8192 4545 8093 4545 8093 4376 7991 4376 7991 4545 7892 4545 7892 4277
 feature null 9 height u61 base i0 rank u2 opacity u1 direction d359.5 color sred shape sflat orientation salong pattern ssdf 1 2 13 6870 1905 6870 1905 6851 1926 6833 1948 6802 1954 6773 1943 6755 1910 6764 1884 6775 1857 6806 1841 6839 1850 6859 1869 6870 1905 9 6757 1859 6760 1859 6760 1848 6772 1848 6772 1859 6775 1859 6775 1845 6757 1845 6757 1859
-bucket l0 12185 1dff33f390a9ffb4 180 -7 0 0 0 0 0
+bucket l0 8170 73272e1975e90446 180 -7 0 0 0 0 0
 case 34 extrusion/roofs 5 5 31 12
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-roof-direction":["get","direction"],"org.maplibre.mlnrs:fill-extrusion-roof-orientation":["get","orientation"]},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature null 9 height u3 base d-7 rank u2 opacity i0 direction u200 color srgba(9,200,30,0.3) shape shalf_hipped orientation sacross pattern srgb 1 1 9 2049 6620 2023 7420 1750 7411 1763 7006 1413 6995 1422 6722 1772 6733 1776 6611 2049 6620
 feature null 9 height d30.5 base d14 rank u2 opacity i1 direction d-30 color snonsense shape sgabled orientation sacross pattern smissing 1 1 5 2452 5668 2515 6466 2148 6495 2085 5697 2452 5668
-bucket l0 2365 f12cad8c985d8798 30.5 -7 0 0 0 0 0
+bucket l0 1679 bbd13939d9db0206 30.5 -7 0 0 0 0 0
 case 35 extrusion/roofs 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-roof-direction":["get","direction"],"org.maplibre.mlnrs:fill-extrusion-roof-orientation":["get","orientation"]},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 188 9 height d30.5 base d0 rank i0 opacity u1 direction d-30 color s#12345678 shape sskillion orientation sacross pattern smissing 1 2 5 8132 2138 8192 2138 8192 2165 8132 2165 8132 2138 7 8135 2149 8141 2149 8141 2143 8144 2143 8144 2141 8135 2141 8135 2149
-bucket l0 1035 211e0c4b0583de66 30.5 0 0 0 0 0 0
+bucket l0 789 28dfbae45d7fea31 30.5 0 0 0 0 0 0
 case 36 extrusion/roofs-by-feature-only 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-rounded-corner-distance":3},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 159 8 height u12 base d0 rank d1 direction i45 color srgba(9,200,30,0.3) shape sflat orientation salong pattern s 1 1 6 -500 1831 -500 1831 -100 1831 -100 2002 -500 2002 -500 1831
@@ -294,7 +294,7 @@ feature 237 9 height u0 base i0 rank d3.5 opacity d0.25 direction d90 color sblu
 feature 144 9 height d7.25 base d0 rank d3.5 opacity d0.25 direction d0 color sred shape spyramidal orientation salong pattern ssdf 1 1 15 3333 4324 3622 4408 3644 4629 3946 4854 3517 4930 3494 5227 3349 5385 3189 5301 2913 5260 2877 5072 2715 4848 2964 4691 2937 4386 3031 4360 3333 4324
 feature 117 9 height d12 base d-7 rank d3.5 opacity d0.25 direction d359.5 color sred shape ssaltbox orientation salong pattern ssdf 1 2 4 5399 2533 4457 2484 4996 1610 5399 2533 6 4262 1384 4262 1384 4487 1384 4487 1300 4262 1300 4262 1384
 feature 188 9 height d61 base u14 rank d2 opacity d0.25 direction d-30 color snonsense shape sflat orientation salong pattern ssdf 1 1 9 3395 3892 3795 3892 3795 3956 3556 3956 3556 4255 3492 4255 3492 3956 3395 3956 3395 3892
-bucket l0 5892 7f0efb5a2f511334 61 -7 0 0 0 0 0
+bucket l0 4017 c7e9a6f1de22e7cc 61 -7 0 0 0 0 0
 case 37 extrusion/roofs-by-feature-only 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-rounded-corner-distance":3},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 117 9 height i-4 base d2 rank d3.5 opacity u1 direction u45 color srgba(9,200,30,0.3) shape sgambrel orientation salong pattern smissing 1 2 9 2081 1911 1695 1807 1783 1476 1826 1487 1749 1776 2050 1857 2127 1568 2170 1579 2081 1911 9 2070 1875 2053 1871 2064 1831 2053 1828 2042 1868 2012 1860 2009 1871 2067 1887 2070 1875
@@ -304,7 +304,7 @@ feature null 8 height d7.25 base u0 rank u1 direction i-30 color srgba(9,200,30,
 feature 143 9 height u12 base u2 rank i0 opacity d0.25 direction d45 color sblue shape sgabled orientation sacross pattern srgb 1 1 6 7423 331 7423 331 7439 182 7495 188 7479 337 7423 331
 feature 197 9 height d12 base u0 rank i2 opacity u0 direction d-30 color srgba(9,200,30,0.3) shape shipped orientation sacross pattern ssdf 1 1 7 72 3249 157 3640 84 3656 57 3527 -181 3579 -238 3316 72 3249
 feature 196 9 height u0 base i-7 rank i1 opacity d0.25 direction d200 color snonsense shape spyramidal orientation sacross pattern srgb 2 2 9 5694 1720 6094 1720 6094 1856 5928 1856 5928 2109 5792 2109 5792 1856 5694 1856 5694 1720 7 5714 1796 5744 1796 5744 1752 5774 1752 5774 1740 5714 1740 5714 1796 1 5 7856 4138 8256 4138 8256 4290 7856 4290 7856 4138
-bucket l0 11648 ccae40b73feac679 30.5 -7 0 0 0 0 0
+bucket l0 7861 bcd690644c5013fe 30.5 -7 0 0 0 0 0
 case 38 extrusion/roofs-by-feature-only 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-rounded-corner-distance":3},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 161 8 height i61 base u2 rank d3.5 opacity u1 direction i-30 shape shipped orientation sacross pattern s 1 2 9 7956 6772 8256 6772 8256 6982 8212 6982 8212 6816 8000 6816 8000 6982 7956 6982 7956 6772 9 7971 6830 7978 6830 7978 6794 8009 6794 8009 6830 8016 6830 8016 6787 7971 6787 7971 6830
@@ -313,7 +313,7 @@ feature 118 8 height u61 base u14 rank i-1 direction u200 color sred shape sdome
 feature 199 9 height u0 base d14 rank d1 opacity u0 direction d45 color sred shape smansard orientation sacross pattern s 1 1 7 3374 2124 6335 1641 6385 1946 5140 2149 5467 4153 3751 4433 3374 2124
 feature 10 9 height d30.5 base d14 rank d-1 opacity i0 direction d-30 color snonsense shape ssaltbox orientation salong pattern ssdf 1 1 8 767 5796 767 5796 673 6114 472 6190 209 6265 235 5917 475 5684 767 5796
 feature 210 7 rank d0 opacity u0 direction i45 color sred shape sskillion orientation salong pattern ssdf 1 1 9 5537 7821 4832 10737 4029 10543 4380 9092 3123 8788 3317 7985 4574 8289 4734 7627 5537 7821
-bucket l0 19474 e684214a32065e9e 61 0 0 0 0 0 0
+bucket l0 13199 8731f197c692792d 61 0 0 0 0 0 0
 case 39 extrusion/roofs-by-feature-only 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":["get","shape"],"fill-extrusion-rounded-corner-distance":3},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 153 8 height u61 rank i0 opacity d0.25 direction i90 color snonsense shape sgabled orientation sacross pattern s 1 1 5 1523 6442 1493 6458 1471 6426 1497 6404 1523 6442
@@ -321,7 +321,7 @@ feature 242 7 height d7.25 base i0 rank u1 opacity d0 direction u45 color sblue 
 feature null 9 height u12 base d-7 rank d3.5 opacity i1 direction i-30 color sblue shape sround orientation salong pattern ssdf 2 1 5 -91 2643 -52 2641 -48 2676 -89 2675 -91 2643 2 9 3790 7990 5290 7990 5290 9281 5011 9281 5011 8269 4069 8269 4069 9281 3790 9281 3790 7990 9 3865 8263 3925 8263 3925 8125 4030 8125 4030 8263 4090 8263 4090 8065 3865 8065 3865 8263
 feature 208 9 height i12 base i-7 rank i1 opacity d0.25 direction d359.5 color shsl(120,60%,40%) shape shalf_hipped orientation sacross pattern smissing 1 1 13 -102 2466 -130 2445 -145 2412 -158 2380 -133 2350 -110 2329 -70 2333 -36 2342 -25 2376 -21 2410 -40 2444 -70 2455 -102 2466
 feature 85 6 height i12 base i0 direction d359.5 color sblue orientation salong pattern s 1 2 15 968 6421 963 6410 970 6399 976 6391 984 6381 999 6380 1007 6387 1018 6395 1020 6408 1015 6419 1012 6430 1000 6432 989 6432 975 6431 968 6421 9 1029 6417 1026 6419 1023 6413 1022 6413 1025 6419 1021 6421 1022 6423 1030 6418 1029 6417
-bucket l0 25073 ede9d3ca1543c5c9 61 -7 0 0 0 0 0
+bucket l0 16798 3be5e8abbe353aae 61 -7 0 0 0 0 0
 case 40 extrusion/roof-of-one-shape 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":"hipped","org.maplibre.mlnrs:fill-extrusion-roof-orientation":"across"},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature null 8 base i0 rank d1 opacity i1 direction u45 color srgba(9,200,30,0.3) shape sdome orientation sacross pattern srgb 1 1 7 7220 76 8720 76 8720 531 8124 531 8124 1565 7220 1565 7220 76
@@ -329,11 +329,11 @@ feature 243 8 base d5.5 rank d0 opacity d0 direction d-30 color snonsense shape 
 feature 100 7 height d7.25 base d0 rank d1 color sred shape sskillion orientation sacross pattern srgb 2 1 13 1272 1463 1266 1499 1237 1517 1203 1532 1174 1522 1147 1494 1141 1461 1146 1424 1177 1402 1210 1401 1248 1403 1264 1438 1272 1463 1 5 3583 1774 5083 1774 5083 2480 3583 2480 3583 1774
 feature 57 9 height i3 base d2 rank u1 opacity u0 direction d-30 color s#12345678 shape sflat orientation salong pattern ssdf 1 1 10 1894 1497 1894 1497 2461 1741 2615 2089 2482 2377 2218 2503 1830 2590 1944 2240 1927 1981 1894 1497
 feature 19 7 height u180 base i0 opacity i0 direction i200 color shsl(120,60%,40%) orientation sacross pattern ssdf 2 1 6 4847 1449 4847 1449 4997 1449 4997 1523 4847 1523 4847 1449 1 9 6391 3068 6299 2949 6413 2861 6436 2891 6353 2956 6398 3014 6481 2950 6505 2980 6391 3068
-bucket l0 10820 f96052980db9b46a 180 0 0 0 0 0 0
+bucket l0 7229 631ece9c25d10c4e 180 0 0 0 0 0 0
 case 41 extrusion/roof-of-one-shape 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":"hipped","org.maplibre.mlnrs:fill-extrusion-roof-orientation":"across"},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 66 9 height i-4 base u0 rank u0 opacity i1 direction u45 color sblue shape sskillion orientation sacross pattern smissing 1 1 9 3525 574 3677 944 3604 974 3525 782 3257 892 3227 819 3494 708 3452 604 3525 574
-bucket l0 1711 404ffafd1bc11daf 0 0 0 0 0 0 0
+bucket l0 1213 65ddb4706d0c7146 0 0 0 0 0 0 0
 case 42 extrusion/roof-of-one-shape 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":"hipped","org.maplibre.mlnrs:fill-extrusion-roof-orientation":"across"},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature 207 8 height u61 base u2 rank i-1 opacity i0 direction i45 color srgba(9,200,30,0.3) orientation salong pattern smissing 1 1 5 1227 6370 2027 6370 2027 6622 1227 6622 1227 6370
@@ -344,19 +344,19 @@ feature null 8 height d-4 base u0 rank u0 opacity d0.25 direction d-30 color sno
 feature 31 9 height d-4 base i14 rank d0 opacity d0 direction d45 color srgba(9,200,30,0.3) shape spyramidal orientation sacross pattern ssdf 1 1 13 3676 2533 3676 2533 4445 2850 4148 3549 4276 3726 4643 4618 3744 4195 3184 4849 3087 3934 2873 3620 2892 2878 3335 2674 3676 2533
 feature null 8 height i-4 rank i1 opacity d0 direction d200 color sblue shape sflat orientation sacross pattern s 2 1 15 4707 3454 4885 3817 4648 3999 4283 4335 3707 4643 3545 4080 3008 3695 3123 3075 3795 3096 3784 2825 3998 2064 4372 2775 4823 2829 4913 3074 4707 3454 1 7 4333 -1219 5148 -1091 4908 62 4180 402 3546 165 3826 -890 4333 -1219
 feature 151 7 height u61 rank i2 opacity i0 color srgba(9,200,30,0.3) shape ssaltbox orientation sacross pattern ssdf 1 2 9 587 2862 298 2943 239 2733 302 2715 343 2863 507 2817 466 2670 528 2652 587 2862 5 563 2833 520 2845 525 2864 569 2852 563 2833
-bucket l0 16138 9a5183b141396d45 180 0 0 0 0 0 0
+bucket l0 10760 db3f3593217491d6 180 0 0 0 0 0 0
 case 43 extrusion/roof-of-one-shape 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{"fill-extrusion-roof-shape":"hipped","org.maplibre.mlnrs:fill-extrusion-roof-orientation":"across"},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}}]}
 feature null 7 height i-4 rank i0 opacity d1 direction d200 color sblue shape sgambrel pattern ssdf 2 1 11 1764 7858 1725 7767 1728 7643 1778 7561 1903 7550 1991 7583 2062 7666 2040 7772 1986 7881 1889 7895 1764 7858 1 9 7543 1154 7856 905 8061 1162 7986 1222 7841 1040 7678 1169 7823 1352 7748 1411 7543 1154
 feature 59 8 height d30.5 base d2 rank d2 opacity d1 direction d359.5 color snonsense shape sgambrel orientation salong 2 1 5 8196 2039 8201 1979 8228 1982 8222 2041 8196 2039 2 8 3264 2337 3264 2337 3324 2337 3324 2350 3300 2350 3300 2384 3264 2384 3264 2337 5 3267 2343 3276 2343 3276 2340 3267 2340 3267 2343
-bucket l0 5769 4dc161ef83cef0b2 30.5 0 0 0 0 0 0
+bucket l0 3882 951cd9e020a6e39f 30.5 0 0 0 0 0 0
 case 44 extrusion/occluded 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-ambient-occlusion-wall-intensity":0.4,"fill-extrusion-height":9}}]}
 feature 117 9 height i0 base u0 rank d3.5 opacity i1 direction i0 color s#12345678 shape sskillion orientation sacross pattern srgb 1 1 12 1812 3064 1812 3064 1812 3058 1803 3052 1812 3045 1820 3039 1830 3031 1843 3042 1842 3057 1831 3072 1828 3081 1812 3064
 feature 185 9 height u0 base d2 rank d-1 opacity u1 direction u90 color sred shape smansard orientation salong pattern srgb 1 1 6 5204 1034 5204 1034 5264 1034 5264 1058 5204 1058 5204 1034
 feature 141 7 height i3 rank i0 opacity d0 direction u45 color s#12345678 shape shipped orientation sacross 1 1 7 5559 5845 5959 5845 5959 5941 5769 5941 5769 6157 5559 6157 5559 5845
-bucket l0 908 204a5c821fd26edf 3 0 0 0 0 0 0
-bucket l1 435 5e2b8d1dd1224da5 9 0 0 0 0 0 0
+bucket l0 658 c376681a0159d893 3 0 0 0 0 0 0
+bucket l1 438 8ec90bdfbff521fc 9 0 0 0 0 0 0
 case 45 extrusion/occluded 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-ambient-occlusion-wall-intensity":0.4,"fill-extrusion-height":9}}]}
 feature 35 8 height i0 base u2 rank d1 direction i45 color sred shape sround orientation salong pattern ssdf 1 1 9 5267 7441 5327 7437 5328 7454 5305 7455 5307 7482 5290 7483 5289 7456 5268 7458 5267 7441
@@ -366,8 +366,8 @@ feature 127 8 height d-4 base d2 rank i-1 opacity d1 direction i45 color sblue o
 feature 30 7 base d2 rank u1 direction u0 color shsl(120,60%,40%) shape spyramidal orientation salong pattern ssdf 2 2 16 1345 7941 1345 7941 1345 7971 1327 7995 1304 8014 1280 8027 1249 8017 1224 8002 1211 7978 1214 7950 1219 7916 1237 7896 1271 7892 1297 7900 1327 7910 1345 7941 5 1193 7926 1214 7919 1211 7910 1189 7917 1193 7926 2 7 3290 5429 3350 5422 3352 5441 3326 5445 3330 5478 3296 5482 3290 5429 10 3293 5433 3293 5433 3296 5432 3297 5439 3298 5438 3297 5432 3302 5431 3302 5431 3293 5432 3293 5433
 feature 122 8 height d30.5 base d5.5 rank u0 opacity i0 direction i-30 color snonsense shape ssaltbox orientation salong 1 1 9 -64 2589 86 2589 86 2627 12 2627 12 2730 -26 2730 -26 2627 -64 2627 -64 2589
 feature null 9 height d30.5 base d0 rank d3.5 opacity d0 direction d359.5 color sred shape sgambrel orientation sacross pattern srgb 2 1 10 1778 2849 1778 2849 1643 2914 1629 2885 1693 2854 1657 2780 1686 2766 1722 2841 1764 2820 1778 2849 2 7 654 7329 714 7329 714 7349 684 7349 684 7371 654 7371 654 7329 9 657 7339 659 7339 659 7334 664 7334 664 7339 666 7339 666 7332 657 7332 657 7339
-bucket l0 3261 350d5be3308297c0 30.5 0 0 0 0 0 0
-bucket l1 1476 c8e9451cb2f489c6 9 0 0 0 0 0 0
+bucket l0 2091 9c010d925a5c2137 30.5 0 0 0 0 0 0
+bucket l1 1479 e3dbe4fb7f8e2c03 9 0 0 0 0 0 0
 case 46 extrusion/occluded 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-ambient-occlusion-wall-intensity":0.4,"fill-extrusion-height":9}}]}
 feature 63 9 height i-4 base d0 rank d0 opacity d0.25 direction d359.5 color srgba(9,200,30,0.3) shape shipped orientation sacross pattern s 1 1 4 4064 4897 3449 5113 3593 4548 4064 4897
@@ -377,28 +377,28 @@ feature 45 9 height u61 base d5.5 rank d0 opacity i1 direction i-30 color srgba(
 feature null 8 base i0 rank d-1 opacity i1 direction d359.5 color srgba(9,200,30,0.3) shape sdome orientation sacross pattern srgb 1 1 7 766 4490 1066 4490 1066 4579 902 4579 902 4751 766 4751 766 4490
 feature 71 9 height d-4 base d-7 rank d2 opacity d1 direction u90 color srgba(9,200,30,0.3) shape shalf_hipped orientation sacross pattern srgb 1 1 10 5283 6421 5283 6421 2601 7766 2154 6873 3537 6179 3035 5177 3927 4729 4430 5732 4835 5528 5283 6421
 feature null 8 height d-4 rank d2 opacity d0.25 direction i90 color s#12345678 shape sdome orientation sacross pattern srgb 1 1 12 7836 3650 7825 3684 7801 3703 7768 3701 7745 3686 7726 3660 7736 3632 7747 3604 7777 3596 7808 3602 7828 3623 7836 3650
-bucket l0 2573 05fc7d42caa319be 180 -7 0 0 0 0 0
-bucket l1 1172 7d6efcaf855987e2 9 0 0 0 0 0 0
+bucket l0 1691 e43afee95f51bb36 180 -7 0 0 0 0 0
+bucket l1 1175 a4a4d730cb1e2057 9 0 0 0 0 0 0
 case 47 extrusion/occluded 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-ambient-occlusion-wall-intensity":0.4,"fill-extrusion-height":9}}]}
 feature 91 9 height u61 base d5.5 rank u2 opacity d0 direction i0 color snonsense shape sgambrel orientation salong pattern srgb 1 1 7 425 4767 825 4767 825 4865 636 4865 636 5141 425 5141 425 4767
 feature 95 9 height u0 base d0 rank d-1 opacity d0.25 direction u0 color srgba(9,200,30,0.3) shape sgabled orientation salong pattern ssdf 1 1 7 2404 6813 2443 6858 2437 6864 2419 6843 2387 6871 2366 6846 2404 6813
 feature 234 9 height i0 base d-7 rank d-1 opacity i1 direction d359.5 color snonsense shape sround orientation sacross pattern s 2 2 9 6344 2574 6344 2704 6161 2695 6124 2726 6015 2631 5998 2536 6125 2456 6256 2553 6344 2574 9 5926 2562 5945 2553 5967 2595 5976 2591 5954 2548 5980 2535 5975 2526 5922 2553 5926 2562 1 9 7150 6581 7210 6581 7210 6639 7191 6639 7191 6600 7169 6600 7169 6639 7150 6639 7150 6581
-bucket l0 1333 b426f94cfe284d5e 61 -7 0 0 0 0 0
-bucket l1 604 eff6059424bc4f18 9 0 0 0 0 0 0
+bucket l0 891 9f432710e997ad89 61 -7 0 0 0 0 0
+bucket l1 607 fceb13eccd5ac543 9 0 0 0 0 0 0
 case 48 elevation/one-run 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,"blue",7.3,"lime",20,"red"]}}]}
 feature null 9 height i-4 base u2 rank i2 opacity d0 direction d-30 color sred shape sgabled orientation salong pattern ssdf 1 1 9 2240 4268 2466 3938 2783 4155 2738 4220 2487 4048 2350 4247 2601 4420 2557 4485 2240 4268
 feature null 8 base d-7 rank i0 opacity u0 direction d-30 color s#12345678 shape shalf_hipped orientation sacross pattern smissing 1 1 9 1402 4379 2902 4356 2909 4794 2116 4806 2132 5793 1694 5800 1679 4812 1409 4817 1402 4379
 feature 243 7 height i0 base d2 rank d2 color srgba(9,200,30,0.3) shape sgabled orientation salong pattern s 2 1 5 6326 5374 6752 3936 7323 4105 6897 5543 6326 5374 1 9 3458 7287 3518 7287 3518 7345 3510 7345 3510 7295 3466 7295 3466 7345 3458 7345 3458 7287
-bucket l0 1514 dc9acdd4b6c08c15 2 -7 0 0 0 0 0
+bucket l0 924 e95ff0361c02e8de 2 -7 0 0 0 0 0
 case 49 elevation/one-run 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,"blue",7.3,"lime",20,"red"]}}]}
 feature 249 8 height i61 base i2 opacity u0 direction d359.5 color sblue shape sgambrel orientation sacross pattern ssdf 2 1 5 -64 6784 -447 6668 -400 6514 -17 6630 -64 6784 1 10 5503 1776 5503 1776 5903 1776 5903 2115 5799 2115 5799 1880 5607 1880 5607 2115 5503 2115 5503 1776
 feature 180 8 height i0 base d5.5 rank u1 opacity u1 direction d200 color snonsense shape sflat pattern ssdf 1 1 5 6331 5380 6481 5380 6481 5443 6331 5443 6331 5380
 feature 176 8 height d3 base i0 rank d3.5 opacity d0.25 direction d45 color srgba(9,200,30,0.3) shape spyramidal pattern srgb 1 2 7 2313 2231 2274 2185 2287 2174 2304 2195 2333 2170 2355 2195 2313 2231 9 2319 2222 2318 2220 2314 2224 2310 2220 2315 2216 2314 2215 2308 2220 2313 2227 2319 2222
 feature 242 6 height d7.25 base i0 rank i-1 opacity u0 direction u200 pattern ssdf 1 1 15 -451 7571 -456 7580 -461 7593 -471 7599 -474 7582 -478 7578 -495 7575 -493 7564 -488 7557 -483 7551 -472 7561 -459 7551 -463 7563 -457 7568 -451 7571
-bucket l0 3443 6f6de7a6f406e429 61 0 0 0 0 0 0
+bucket l0 2873 6e3b8cd50505cb70 61 0 0 0 0 0 0
 case 50 elevation/one-run 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,"blue",7.3,"lime",20,"red"]}}]}
 feature 211 9 height u61 base i0 rank d0 opacity d0 direction i-30 color srgba(9,200,30,0.3) shape sgambrel orientation salong pattern smissing 1 1 7 2908 2386 2908 2386 3928 2741 5213 3140 4170 3765 2994 4002 2908 2386
@@ -410,7 +410,7 @@ feature 135 7 base d-7 rank u1 opacity d0 direction d200 color sblue orientation
 feature 2 8 height d-4 base d5.5 rank d3.5 opacity d1 direction d90 shape spyramidal orientation salong pattern ssdf 1 1 13 2639 6480 2658 6511 2633 6527 2613 6502 2578 6517 2582 6487 2592 6476 2585 6444 2610 6455 2620 6443 2632 6460 2667 6465 2639 6480
 feature 220 8 height d7.25 rank u1 opacity u1 direction d-30 color s#12345678 shape sgambrel orientation salong pattern smissing 1 1 10 3582 4422 3546 4436 3531 4441 3507 4452 3494 4421 3508 4397 3524 4389 3556 4371 3570 4405 3582 4422
 feature null 8 height i180 base i0 rank d3.5 opacity i1 direction u45 shape sflat orientation sacross pattern s 1 1 5 -64 5344 236 5344 236 5478 -64 5478 -64 5344
-bucket l0 8499 21a5894f01a40116 180 -7 0 0 0 0 0
+bucket l0 7326 c8da6e027d0905a5 180 -7 0 0 0 0 0
 case 51 elevation/one-run 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,"blue",7.3,"lime",20,"red"]}}]}
 feature 221 9 height d0 base u0 rank d3.5 opacity i1 direction d0 color shsl(120,60%,40%) shape smansard orientation salong pattern srgb 1 2 9 -64 2115 -4 2122 -11 2180 -32 2177 -28 2141 -46 2138 -50 2175 -71 2172 -64 2115 9 -62 2127 -61 2127 -61 2119 -54 2120 -54 2128 -53 2128 -52 2119 -61 2118 -62 2127
@@ -419,21 +419,21 @@ feature 203 7 base d-7 rank d0 opacity i1 direction d0 color shsl(120,60%,40%) s
 feature 38 9 height i12 base d5.5 rank d3.5 opacity u1 direction d359.5 color sblue shape ssaltbox orientation sacross pattern ssdf 2 1 12 8214 7481 8262 7579 8251 7674 8169 7731 8086 7791 7987 7742 7898 7694 7910 7572 7943 7496 8031 7441 8128 7408 8214 7481 2 14 7776 2775 8015 3136 7695 3126 7585 3430 7264 3157 6846 3090 7243 2754 7068 2534 7261 2437 7437 2521 7553 2437 7887 2431 8181 2445 7776 2775 5 6831 2164 7056 2164 7056 2069 6831 2069 6831 2164
 feature 9 8 height i61 base u2 rank i-1 opacity d1 direction i200 color srgba(9,200,30,0.3) orientation sacross pattern smissing 1 1 6 29 4193 29 4193 429 4193 429 4346 29 4346 29 4193
 feature 17 9 height d30.5 base u0 rank u2 opacity i1 direction d0 color snonsense shape smansard orientation sacross pattern s 1 1 9 4731 4488 4889 2996 5365 3047 5315 3516 6029 3591 5979 4067 5265 3991 5207 4538 4731 4488
-bucket l0 4895 68fd3d9e02dd61bb 61 -7 0 0 0 0 0
+bucket l0 3557 aff33f2545484795 61 -7 0 0 0 0 0
 case 52 elevation/steps 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["step",["elevation"],"blue",3.1,"lime",3.2,"white",9.99,"red",22,"black"]}}]}
 feature 210 8 height d-4 base u0 rank u1 opacity d0.25 direction d0 color sred orientation salong pattern srgb 1 1 12 7123 4102 7081 4111 7047 4120 7019 4090 7003 4054 7011 4020 7041 3993 7071 3984 7108 4003 7126 4029 7136 4063 7123 4102
 feature 230 7 height d7.25 base d-7 rank d0 direction d359.5 color shsl(120,60%,40%) shape sdome pattern srgb 1 1 7 1479 3306 1539 3306 1539 3323 1519 3323 1519 3359 1479 3359 1479 3306
 feature 222 8 height u0 base d5.5 opacity d0.25 direction i0 color snonsense shape sgabled orientation salong pattern ssdf 1 1 7 1232 5892 1027 6235 907 6164 1017 5979 889 5902 984 5744 1232 5892
 feature 217 8 height i61 base d5.5 rank i1 opacity d0.25 direction d359.5 color sred orientation sacross pattern srgb 1 1 14 4090 3539 4068 3207 4394 3436 4544 3456 4865 3308 4789 3717 4620 3826 4756 4038 4556 4086 4384 4153 4038 4318 3903 4032 3937 3788 4090 3539
-bucket l0 3815 08f77fd02c17124e 61 -7 0 0 0 0 0
+bucket l0 3081 28282dd22020a966 61 -7 0 0 0 0 0
 case 53 elevation/steps 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["step",["elevation"],"blue",3.1,"lime",3.2,"white",9.99,"red",22,"black"]}}]}
 feature 174 8 height u3 base d5.5 rank u2 opacity i0 direction d200 color s#12345678 orientation salong pattern ssdf 1 1 5 743 6134 769 6188 752 6196 726 6142 743 6134
 feature 247 8 height i61 base i-7 rank u2 direction i-30 color shsl(120,60%,40%) shape sgabled orientation sacross pattern ssdf 1 1 7 5082 531 5142 531 5142 540 5108 540 5108 589 5082 589 5082 531
 feature null 8 height d180 base d0 rank d-1 opacity u0 color shsl(120,60%,40%) shape sflat orientation salong pattern ssdf 1 2 5 2160 1129 2109 1161 2095 1138 2146 1107 2160 1129 5 2154 1124 2146 1129 2148 1133 2156 1128 2154 1124
 feature null 8 height d7.25 base u0 rank u0 opacity d0.25 direction d359.5 color shsl(120,60%,40%) orientation salong pattern srgb 2 1 9 2691 4808 2841 4808 2841 4920 2792 4920 2792 4857 2740 4857 2740 4920 2691 4920 2691 4808 1 9 1018 4767 2504 4563 2656 5668 2375 5707 2262 4882 1337 5009 1450 5834 1169 5872 1018 4767
-bucket l0 7616 1c890ce9dd1112df 180 -7 0 0 0 0 0
+bucket l0 6882 514e1797f72e2f3d 180 -7 0 0 0 0 0
 case 54 elevation/steps 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["step",["elevation"],"blue",3.1,"lime",3.2,"white",9.99,"red",22,"black"]}}]}
 feature 136 7 height u12 base d5.5 rank d1 color srgba(9,200,30,0.3) shape shipped orientation sacross pattern ssdf 1 1 5 2918 6855 2285 7344 2122 7133 2755 6644 2918 6855
@@ -442,11 +442,11 @@ feature 52 9 height i180 base i-7 rank u1 opacity u1 direction i200 color s#1234
 feature 234 9 height u3 base d5.5 rank d3.5 opacity u0 direction i90 color shsl(120,60%,40%) shape shipped orientation salong pattern srgb 1 1 5 4177 5634 3793 6336 3496 6174 3880 5472 4177 5634
 feature 155 8 height d-4 base d2 rank u1 direction i90 color snonsense shape sskillion orientation salong pattern srgb 1 1 10 967 1603 1107 1729 1294 1942 1106 2132 931 1950 795 1924 663 1914 759 1658 790 1535 967 1603
 feature 144 8 height d30.5 base u2 rank d0 direction d-30 color sblue shape sdome orientation sacross pattern srgb 1 1 10 -83 83 -52 73 -17 87 1 127 -6 165 -43 177 -80 175 -108 150 -102 114 -83 83
-bucket l0 7780 1f6807a9f0c086ad 180 -7 0 0 0 0 0
+bucket l0 6978 54032c38963605b7 180 -7 0 0 0 0 0
 case 55 elevation/steps 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["step",["elevation"],"blue",3.1,"lime",3.2,"white",9.99,"red",22,"black"]}}]}
 feature 214 8 height u61 base i0 rank i-1 direction i45 color srgba(9,200,30,0.3) shape shalf_hipped orientation sacross pattern s 1 1 13 2142 113 2114 131 2090 139 2065 130 2056 125 2024 129 2014 103 2049 82 2057 63 2076 63 2118 54 2124 98 2142 113
-bucket l0 2826 47aa223169389342 61 0 0 0 0 0 0
+bucket l0 2585 a77fb9f6e9ab78dd 61 0 0 0 0 0 0
 case 56 elevation/by-property 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,["get","color"],["+",10,["get","rank"]],"white"]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["linear"],["zoom"],14,5,14.5,["get","height"],15,3],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,["match",["get","pattern"],"sdf","red","black"],30,"white"]}},{"id":"l2","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-color":"red"}}]}
 feature null 8 height d12 base d5.5 rank u1 opacity u1 direction u200 color shsl(120,60%,40%) shape spyramidal pattern s 2 2 6 -500 3440 -500 3440 -350 3440 -350 3493 -500 3493 -500 3440 9 -493 3452 -482 3452 -482 3469 -477 3469 -477 3452 -470 3452 -470 3448 -493 3448 -493 3452 1 10 5282 6776 5282 6776 5092 7284 4563 7404 4109 7199 3903 6668 4093 6211 4680 6031 5086 6288 5282 6776
@@ -454,9 +454,9 @@ feature 149 7 height i61 rank d1 opacity d1 direction d90 color sred shape smans
 feature 113 8 height i61 base i-7 rank d3.5 opacity d1 direction i200 color srgba(9,200,30,0.3) shape sflat pattern ssdf 1 1 9 3453 2198 3453 2198 3478 2200 3493 2222 3484 2243 3462 2252 3441 2238 3437 2217 3453 2198
 feature 228 8 height d3 base d0 rank d3.5 opacity d0.25 direction i0 shape sskillion orientation sacross pattern ssdf 1 1 8 7802 3601 7791 3620 7769 3625 7753 3609 7753 3586 7774 3577 7796 3581 7802 3601
 feature 57 8 height u61 base u14 rank u0 opacity u0 direction d90 color snonsense shape sgabled pattern ssdf 2 1 9 5504 1015 5716 676 5960 828 5926 882 5736 763 5591 995 5781 1114 5748 1168 5504 1015 1 5 1182 4912 2682 4912 2682 5539 1182 5539 1182 4912
-bucket l0 1650 c114821adbd0d8cc 61 -7 0 0 0 0 0
-bucket l1 6174 10ba2cfbb5c77667 5 0 0 0 0 0 0
-bucket l2 761 9895b9d9308b8b6c 0 0 0 0 0 0 0
+bucket l0 1120 abc8c05dbfca7b37 61 -7 0 0 0 0 0
+bucket l1 5725 aae3670888263752 5 0 0 0 0 0 0
+bucket l2 764 fb2ef9cd5b57403d 0 0 0 0 0 0 0
 case 57 elevation/by-property 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,["get","color"],["+",10,["get","rank"]],"white"]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["linear"],["zoom"],14,5,14.5,["get","height"],15,3],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,["match",["get","pattern"],"sdf","red","black"],30,"white"]}},{"id":"l2","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-color":"red"}}]}
 feature 4 9 height i12 base d-7 rank i0 opacity d0.25 direction u0 color shsl(120,60%,40%) shape shipped orientation sacross pattern smissing 1 1 7 6584 5129 8084 5129 8084 5449 7491 5449 7491 6292 6584 6292 6584 5129
@@ -466,9 +466,9 @@ feature 108 8 height d12 base i0 opacity i1 direction d359.5 color s#12345678 sh
 feature 119 9 height u0 base i0 rank d3.5 opacity d0.25 direction i45 color sblue shape smansard orientation salong pattern smissing 1 1 13 8372 7819 8372 7819 8336 7902 8245 7938 8154 7916 8145 7806 8024 7774 8040 7658 8094 7640 8203 7616 8311 7649 8349 7703 8372 7819
 feature 51 9 height d30.5 base d-7 rank i1 opacity i1 direction u0 color sred shape shipped orientation sacross pattern ssdf 1 1 12 1518 2941 1409 2961 1380 2909 1314 2858 1304 2757 1436 2752 1504 2743 1542 2713 1647 2790 1543 2836 1601 2985 1518 2941
 feature 187 7 height i180 rank d0 opacity d0.25 direction u200 color snonsense orientation sacross pattern srgb 1 1 15 1825 6896 1742 7185 1643 7412 1375 7603 1008 7593 739 7407 543 7125 556 6828 615 6556 818 6352 1067 6155 1417 6181 1693 6332 1810 6628 1825 6896
-bucket l0 2291 a9044a0395db820b 180 -7 0 0 0 0 0
-bucket l1 3039 b4107cc2d9b75a62 3 0 0 0 0 0 0
-bucket l2 1050 e29aa8513709527a 0 0 0 0 0 0 0
+bucket l0 1529 02d4e65ea7c75783 180 -7 0 0 0 0 0
+bucket l1 2390 d05e11970c6417bc 3 0 0 0 0 0 0
+bucket l2 1053 f4e32e52afc07219 0 0 0 0 0 0 0
 case 58 elevation/by-property 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,["get","color"],["+",10,["get","rank"]],"white"]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["linear"],["zoom"],14,5,14.5,["get","height"],15,3],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,["match",["get","pattern"],"sdf","red","black"],30,"white"]}},{"id":"l2","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-color":"red"}}]}
 feature 235 8 height u12 base d5.5 rank i2 opacity d0.25 direction d-30 color srgba(9,200,30,0.3) shape shalf_hipped orientation salong 1 1 7 5638 5191 8638 5191 8638 5596 7126 5596 7126 8007 5638 8007 5638 5191
@@ -477,9 +477,9 @@ feature 65 6 base u0 rank d2 opacity i1 direction i45 orientation salong pattern
 feature 198 8 height d30.5 base i-7 rank i0 direction d200 color s#12345678 shape spyramidal orientation sacross pattern smissing 2 2 11 2886 9428 2632 10103 2006 10825 1188 10517 403 10172 458 9311 723 8574 1251 8090 2190 8145 2718 8802 2886 9428 9 312 8177 467 8177 467 8379 607 8379 607 8177 762 8177 762 8037 312 8037 312 8177 1 9 1025 7892 951 8183 697 8118 710 8065 912 8117 959 7931 758 7879 771 7827 1025 7892
 feature 178 8 height u180 base i14 opacity i1 direction d359.5 color srgba(9,200,30,0.3) shape sdome orientation salong pattern s 1 1 9 2088 1250 4043 3526 1942 5330 1711 5061 3543 3488 2050 1749 218 3323 -13 3054 2088 1250
 feature null 7 height d30.5 base d-7 rank u2 opacity d0 direction d90 shape sskillion orientation sacross 1 1 9 6593 2475 6708 2509 6705 2520 6655 2506 6625 2608 6613 2604 6643 2503 6590 2487 6593 2475
-bucket l0 2136 2df7e2af83e549a5 180 -7 0 0 0 0 0
-bucket l1 3028 a13f42bb0abf3e39 5 0 0 0 0 0 0
-bucket l2 959 234a2fc74f83dd11 0 0 0 0 0 0 0
+bucket l0 1406 fbba3e22a673653e 180 -7 0 0 0 0 0
+bucket l1 2395 f4020209c110513a 5 0 0 0 0 0 0
+bucket l2 962 20a8ca766f600e28 0 0 0 0 0 0 0
 case 59 elevation/by-property 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-base":["get","base"],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,["get","color"],["+",10,["get","rank"]],"white"]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["linear"],["zoom"],14,5,14.5,["get","height"],15,3],"fill-extrusion-color":["interpolate",["linear"],["elevation"],0,["match",["get","pattern"],"sdf","red","black"],30,"white"]}},{"id":"l2","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-color":"red"}}]}
 feature null 9 height i12 base d2 rank u1 opacity d0.25 direction i90 color srgba(9,200,30,0.3) shape smansard orientation salong pattern smissing 1 2 13 -162 1947 -174 2047 -247 2059 -325 2129 -349 2016 -390 1954 -383 1928 -373 1878 -337 1750 -260 1768 -244 1839 -184 1895 -162 1947 5 -480 1779 -420 1779 -420 1754 -480 1754 -480 1779
@@ -490,16 +490,16 @@ feature 149 9 height i180 base d5.5 rank u2 opacity d0.25 direction u0 color sno
 feature null 9 height u0 base d0 rank u2 opacity d0.25 direction u200 color s#12345678 shape sskillion orientation sacross pattern s 2 1 7 7792 5980 8192 5980 8192 6104 8012 6104 8012 6372 7792 6372 7792 5980 2 9 6384 3334 6534 3334 6534 3462 6492 3462 6492 3376 6426 3376 6426 3462 6384 3462 6384 3334 7 6392 3360 6401 3360 6401 3348 6414 3348 6414 3342 6392 3342 6392 3360
 feature null 9 height d30.5 base i2 rank d3.5 opacity d1 direction i-30 color sblue shape sround orientation salong pattern smissing 1 1 13 7867 4796 8072 5140 7803 5163 7529 5170 7394 5066 7345 4883 7206 4728 7410 4554 7487 4140 7643 4483 7825 4506 8049 4627 7867 4796
 feature 142 7 height d7.25 rank u0 opacity u0 direction d90 color s#12345678 shape sgambrel pattern srgb 1 2 10 306 1830 289 1847 270 1856 267 1842 266 1826 264 1815 264 1803 284 1809 291 1824 306 1830 9 251 1807 254 1807 254 1803 257 1803 257 1807 260 1807 260 1800 251 1800 251 1807
-bucket l0 3524 e2d4d55d9750146b 180 0 0 0 0 0 0
-bucket l1 16656 f75e26637b3f0204 5 0 0 0 0 0 0
-bucket l2 1579 74c49d77eaeb709c 0 0 0 0 0 0 0
+bucket l0 2234 00290be2b8f7adb5 180 0 0 0 0 0 0
+bucket l1 15479 256cbe1e0562f3e7 5 0 0 0 0 0 0
+bucket l2 1582 c09a483f8e6b79d3 0 0 0 0 0 0 0
 case 60 elevation/by-zoom 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["exponential",1.4],["zoom"],10,5,14.5,["+",20,["get","rank"]],15,3],"fill-extrusion-color":["interpolate",["linear"],["zoom"],10,["interpolate",["linear"],["elevation"],0,"red",30,"lime"],16,["step",["elevation"],"white",4.3,"black"]]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["step",["zoom"],["get","height"],14.2,66,14.3,1],"fill-extrusion-color":["rgb",["elevation"],["id"],0]}}]}
 feature 142 7 base d0 rank i0 opacity d0.25 direction d-30 color s#12345678 shape sgabled orientation salong 2 1 9 3542 7649 2694 6412 3122 6118 3550 6743 4207 6293 4500 6721 3844 7171 3970 7356 3542 7649 1 9 265 951 1765 951 1765 2366 1323 2366 1323 1393 707 1393 707 2366 265 2366 265 951
 feature 13 8 height i180 base d0 rank d1 opacity d0 direction d0 color sred shape shipped orientation salong 2 1 8 5113 3875 5113 3875 5059 3935 4940 3950 4909 3740 5014 3636 5149 3775 5113 3875 1 9 7969 5188 9469 5188 9469 6620 9004 6620 9004 5653 8434 5653 8434 6620 7969 6620 7969 5188
 feature 67 7 base d5.5 opacity d1 direction d-30 color s#12345678 shape sgabled orientation sacross pattern srgb 1 1 7 3537 3929 3516 3948 3492 3949 3481 3922 3496 3900 3524 3903 3537 3929
-bucket l0 2353 b98bd4af1c1bbf5b 17.823675 0 0 0 0.3000002 0.75 1
-bucket l1 7362 57cfba5f3c1023fe 180 0 0 0 0 0 0
+bucket l0 1947 c08ff7a5995cdb72 17.823675 0 0 0 0.3000002 0.75 1
+bucket l1 6956 ff2a408b51e8b0b7 180 0 0 0 0 0 0
 case 61 elevation/by-zoom 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["exponential",1.4],["zoom"],10,5,14.5,["+",20,["get","rank"]],15,3],"fill-extrusion-color":["interpolate",["linear"],["zoom"],10,["interpolate",["linear"],["elevation"],0,"red",30,"lime"],16,["step",["elevation"],"white",4.3,"black"]]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["step",["zoom"],["get","height"],14.2,66,14.3,1],"fill-extrusion-color":["rgb",["elevation"],["id"],0]}}]}
 feature 207 8 height d61 base i0 rank u0 opacity i0 direction d359.5 color s#12345678 orientation sacross pattern srgb 1 1 9 8196 2076 8256 2076 8256 2124 8244 2124 8244 2088 8208 2088 8208 2124 8196 2124 8196 2076
@@ -511,8 +511,8 @@ feature 210 8 height d-4 rank u1 opacity i0 direction d45 color s#12345678 shape
 feature 169 9 height d7.25 base d0 rank d1 opacity d0.25 direction d359.5 color sred shape shipped orientation salong pattern s 1 1 9 1652 7295 1543 6910 1897 6810 1915 6873 1624 6955 1697 7214 1988 7132 2006 7195 1652 7295
 feature 162 7 height u180 rank u2 opacity d0.25 direction d45 color sred orientation sacross pattern ssdf 1 1 4 2077 2722 1964 2753 2006 2629 2077 2722
 feature 19 9 height i-4 base d-7 rank d3.5 opacity d0.25 direction d-30 color sblue shape sgabled orientation salong pattern s 1 1 5 6598 3749 6658 3749 6658 3775 6598 3775 6598 3749
-bucket l0 2563 d9e54d7a28becdd8 3 0 0 0 0.29999924 0.75 1
-bucket l1 2661 947b95791eed7f78 1 0 0 0 0 0 0
+bucket l0 1970 f7c5836e48afd297 3 0 0 0 0.29999924 0.75 1
+bucket l1 2068 d81352c18ae7742b 1 0 0 0 0 0 0
 case 62 elevation/by-zoom 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["exponential",1.4],["zoom"],10,5,14.5,["+",20,["get","rank"]],15,3],"fill-extrusion-color":["interpolate",["linear"],["zoom"],10,["interpolate",["linear"],["elevation"],0,"red",30,"lime"],16,["step",["elevation"],"white",4.3,"black"]]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["step",["zoom"],["get","height"],14.2,66,14.3,1],"fill-extrusion-color":["rgb",["elevation"],["id"],0]}}]}
 feature null 9 height d12 base u2 rank i1 opacity d0.25 direction i0 color srgba(9,200,30,0.3) shape shipped orientation salong pattern smissing 1 1 9 6542 774 6442 708 6458 684 6515 722 6554 661 6578 677 6539 737 6558 750 6542 774
@@ -524,8 +524,8 @@ feature 193 6 height d-4 base i14 direction d359.5 color sblue orientation salon
 feature null 8 height i-4 base i0 rank d3.5 opacity d0 direction d-30 shape ssaltbox orientation salong pattern srgb 2 1 9 6923 1674 7723 1674 7723 2375 7613 2375 7613 1784 7033 1784 7033 2375 6923 2375 6923 1674 1 9 696 246 -98 147 -71 -71 370 -16 441 -578 659 -551 588 11 723 28 696 246
 feature 200 8 height u61 base u2 rank d0 direction i200 color shsl(120,60%,40%) shape sflat orientation sacross pattern smissing 1 1 7 -64 3401 -626 3970 -687 3910 -449 3669 -883 3239 -559 2911 -64 3401
 feature 130 8 height i-4 base i2 rank i2 opacity i1 color srgba(9,200,30,0.3) shape smansard orientation sacross pattern s 1 1 6 2493 2072 2446 2251 2178 2022 2256 1760 2523 1848 2493 2072
-bucket l0 4182 c17dbf1ca4dd2d41 5 0 0 0 0.3 0.75 1
-bucket l1 5319 897cdbd16e63525e 61 0 0 0 0 0 0
+bucket l0 2929 a9ed60c3bd9a8ea1 5 0 0 0 0.3 0.75 1
+bucket l1 4066 20f19f6967253903 30.5 0 0 0 0 0 0
 case 63 elevation/by-zoom 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["interpolate",["exponential",1.4],["zoom"],10,5,14.5,["+",20,["get","rank"]],15,3],"fill-extrusion-color":["interpolate",["linear"],["zoom"],10,["interpolate",["linear"],["elevation"],0,"red",30,"lime"],16,["step",["elevation"],"white",4.3,"black"]]}},{"id":"l1","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["step",["zoom"],["get","height"],14.2,66,14.3,1],"fill-extrusion-color":["rgb",["elevation"],["id"],0]}}]}
 feature 10 9 height d7.25 base d0 rank d-1 opacity d0.25 direction u0 color sblue shape sgabled orientation salong pattern s 1 1 11 163 7637 120 7646 97 7641 62 7667 70 7622 24 7602 73 7602 97 7550 135 7567 149 7602 163 7637
@@ -537,8 +537,8 @@ feature 192 9 height u180 base d-7 rank d3.5 opacity d1 direction d-30 color shs
 feature 7 9 height d30.5 base u0 rank u1 opacity i1 direction u90 color sblue shape sgabled orientation sacross pattern s 2 1 7 2373 5895 2433 5895 2433 5911 2412 5911 2412 5952 2373 5952 2373 5895 1 7 5483 3479 5517 3429 5526 3436 5515 3452 5549 3475 5527 3509 5483 3479
 feature 27 9 height d180 base d5.5 rank u2 opacity d0.25 direction d359.5 color sred shape sskillion orientation salong pattern srgb 1 1 4 1637 1214 1193 931 1797 643 1637 1214
 feature 157 9 height d7.25 base d2 rank i1 opacity u1 direction d359.5 color s#12345678 shape spyramidal orientation sacross pattern ssdf 2 1 5 5084 7150 5234 7150 5234 7225 5084 7225 5084 7150 1 6 5166 4600 5166 4600 5283 4506 5318 4549 5201 4644 5166 4600
-bucket l0 4705 c688eddba778e6f3 19.827374 0 0 0 0.3000002 0.75 1
-bucket l1 20411 e625daebecf91252 180 0 0 0 0 0 0
+bucket l0 3520 646fa264303cb1f2 19.827374 0 0 0 0.3000002 0.75 1
+bucket l1 19226 73866e1fa596c1a0 180 0 0 0 0 0 0
 case 64 fill/constant 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-color":"red"}}]}
 feature 155 6 height d7.25 rank i0 opacity u1 color sred shape sround pattern srgb 1 2 6 3935 643 3935 643 4045 541 4095 595 3985 697 3935 643 10 3956 655 3956 655 3958 653 3949 644 3962 632 3971 642 3973 640 3962 628 3946 643 3956 655
@@ -546,29 +546,29 @@ feature 247 8 height d30.5 base i14 rank d3.5 opacity u1 direction d-30 shape sp
 feature 144 7 height d30.5 base d0 opacity d0.25 direction d359.5 color srgba(9,200,30,0.3) shape shalf_hipped pattern s 1 1 5 2940 1505 3000 1505 3000 1526 2940 1526 2940 1505
 feature null 8 height d7.25 base d5.5 rank i1 opacity i0 direction d359.5 shape shalf_hipped orientation sacross pattern s 1 1 7 4017 2704 5517 2704 5517 3175 4853 3175 4853 3959 4017 3959 4017 2704
 feature null 9 height d30.5 base d0 rank u0 opacity u0 direction d-30 color sred shape sdome orientation sacross pattern ssdf 1 1 9 3678 4097 5178 4097 5178 5373 4689 5373 4689 4586 4167 4586 4167 5373 3678 5373 3678 4097
-bucket l0 725 758f1c952620483d 0 0
+bucket l0 728 86438d638bee1711 0 0
 case 65 fill/constant 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-color":"red"}}]}
 feature 48 8 height d12 base d5.5 rank i1 opacity i0 direction u200 shape sskillion orientation salong pattern ssdf 1 1 7 7281 7633 7341 7633 7341 7642 7308 7642 7308 7687 7281 7687 7281 7633
 feature 7 8 height d7.25 base u0 rank d-1 direction u45 color s#12345678 shape sskillion orientation salong pattern smissing 1 2 11 616 2729 616 2729 699 2804 674 2930 606 3036 469 3026 390 2969 349 2859 390 2728 495 2696 616 2729 9 288 2940 298 2922 331 2940 340 2924 308 2906 318 2887 302 2878 272 2930 288 2940
 feature 235 8 height i61 base d-7 rank i2 opacity d0.25 direction u0 color srgba(9,200,30,0.3) orientation sacross pattern smissing 1 1 9 -500 1942 -539 2340 -600 2334 -583 2160 -806 2138 -800 2077 -577 2098 -561 1936 -500 1942
 feature null 8 base i0 rank u1 opacity u1 direction i45 color shsl(120,60%,40%) shape ssaltbox orientation salong pattern ssdf 1 1 12 2819 6953 2576 7141 2444 7442 2179 7299 1930 7068 2083 6840 1957 6656 2110 6429 2448 6289 2587 6367 2666 6750 2819 6953
-bucket l0 637 781bfb6abecfb9fc 0 0
+bucket l0 640 b87c9630388882aa 0 0
 case 66 fill/constant 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-color":"red"}}]}
 feature 25 9 height d180 base i2 rank d-1 opacity i0 direction d0 color snonsense shape sround orientation salong pattern ssdf 1 2 7 -500 7652 -255 7825 -286 7870 -360 7817 -465 7965 -636 7844 -500 7652 7 -522 7708 -499 7724 -480 7698 -466 7708 -460 7699 -496 7673 -522 7708
 feature 214 7 height d-4 base d5.5 rank d3.5 opacity i0 direction i90 color sred orientation salong 2 1 8 6905 5193 6905 5193 6776 4922 6807 4908 6866 5032 7064 4938 7134 5084 6905 5193 1 7 1457 2341 1686 1574 1941 1651 1860 1922 2274 2046 2126 2541 1457 2341
 feature 226 8 height d7.25 base d5.5 opacity i0 direction i45 color shsl(120,60%,40%) shape sflat orientation salong pattern smissing 1 1 5 577 852 583 972 525 975 519 855 577 852
-bucket l0 500 a38cab3993aaa239 0 0
+bucket l0 503 b5715949ab010597 0 0
 case 67 fill/constant 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-color":"red"}}]}
 feature 240 9 height u180 base i2 rank d2 opacity d0.25 direction i200 color s#12345678 shape smansard orientation sacross pattern s 2 1 9 3656 5195 3716 5195 3716 5204 3693 5204 3693 5253 3684 5253 3684 5204 3656 5204 3656 5195 1 5 5871 5605 5704 5796 5501 5604 5703 5460 5871 5605
-bucket l0 266 f6427bf74879b434 0 0
+bucket l0 269 168f1b9915cf2ab0 0 0
 case 68 fill/constant 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-color":"red"}}]}
 feature 145 6 height d7.25 base i0 rank d1 direction u45 orientation sacross pattern srgb 1 1 4 1476 2764 1092 3333 885 2450 1476 2764
 feature 58 7 height i12 opacity d0.25 direction i45 color sblue shape sflat orientation salong pattern ssdf 1 1 12 2563 6655 2563 6655 2572 6670 2572 6686 2562 6699 2546 6706 2531 6700 2519 6685 2518 6668 2530 6655 2548 6650 2563 6655
-bucket l0 276 7e526aade7ec5d23 0 0
+bucket l0 279 3e68fc320b8825aa 0 0
 case 69 fill/constant 3 3 0 7
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-color":"red"}}]}
 feature 247 7 base i-7 rank u1 direction d90 color snonsense shape spyramidal orientation sacross pattern s 1 1 9 4102 4750 3651 5411 3443 5269 3631 4994 3200 4699 3341 4492 3773 4787 3895 4608 4102 4750
@@ -578,16 +578,16 @@ feature 23 8 height d7.25 base d14 rank u1 opacity u1 direction u0 color sblue s
 feature 248 9 height d30.5 base i0 rank u1 opacity d0.25 direction d-30 color snonsense shape spyramidal orientation salong pattern ssdf 2 1 10 8072 4499 8072 4499 7990 4586 7977 4574 8025 4522 7967 4467 7979 4454 8038 4509 8059 4487 8072 4499 1 9 7058 2715 7214 2971 7023 3087 7007 3060 7170 2961 7047 2759 6884 2858 6867 2831 7058 2715
 feature 42 9 height u3 base u2 rank i1 opacity d0 direction d-30 color sred shape shipped orientation sacross pattern srgb 1 1 9 5405 586 8405 586 8405 1250 7276 1250 7276 3467 6612 3467 6612 1250 5405 1250 5405 586
 feature 76 8 height u3 rank d2 opacity d1 direction u200 color shsl(120,60%,40%) shape sround orientation sacross pattern smissing 1 1 6 2466 92 2422 139 2367 109 2374 46 2434 39 2466 92
-bucket l0 3050 4b19720523a69657 0 0
+bucket l0 3052 1f27633ceb8ea88e 0 0
 case 70 fill/constant 5 5 31 12
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-color":"red"}}]}
 feature 185 7 height d61 rank d1 opacity i0 direction d359.5 color sred orientation salong pattern smissing 1 1 9 7292 2720 8092 2720 8092 3398 7966 3398 7966 2846 7418 2846 7418 3398 7292 3398 7292 2720
 feature null 8 height i61 base d5.5 opacity d1 direction u90 color shsl(120,60%,40%) shape sskillion orientation salong pattern ssdf 1 1 7 1053 3116 1353 3116 1353 3159 1208 3159 1208 3341 1053 3341 1053 3116
-bucket l0 378 fbb2a3790bc49c92 0 0
+bucket l0 381 307f16c59c9595b0 0 0
 case 71 fill/constant 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-color":"red"}}]}
 feature null 9 height u3 base d0 rank d2 opacity d0.25 direction i200 color snonsense shape shalf_hipped orientation salong pattern ssdf 1 2 9 6493 335 6553 335 6553 378 6544 378 6544 344 6502 344 6502 378 6493 378 6493 335 5 6496 342 6505 342 6505 338 6496 338 6496 342
-bucket l0 286 bf16878afcbd5b7f 0 0
+bucket l0 289 3eb4a39ec6d9c2df 0 0
 case 72 fill/by-feature 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-color":["get","color"],"fill-opacity":["interpolate",["linear"],["zoom"],2,["get","opacity"],16,1]}},{"id":"l1","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-antialias":false,"fill-color":["feature-state","color"]}}]}
 feature 250 9 height d7.25 base d0 rank d3.5 opacity i0 direction d359.5 color snonsense shape sgabled orientation salong pattern smissing 1 1 7 1234 5731 901 4268 1410 4153 1593 4958 2362 4783 2512 5440 1234 5731
@@ -595,19 +595,19 @@ feature 198 9 height d30.5 base d5.5 rank i1 opacity u0 direction i90 color srgb
 feature 197 8 height d30.5 base d-7 rank u0 opacity d1 direction i90 color shsl(120,60%,40%) shape smansard pattern srgb 2 1 13 5926 6249 5926 6249 5882 6259 5869 6281 5849 6267 5837 6250 5806 6239 5833 6215 5833 6161 5853 6172 5895 6170 5916 6210 5926 6249 2 13 781 7917 729 8000 657 8046 555 8062 484 8027 425 7955 411 7871 455 7795 506 7716 612 7707 692 7733 748 7823 781 7917 9 415 7717 435 7718 433 7746 450 7747 452 7719 474 7721 476 7703 416 7699 415 7717
 feature 169 8 height d7.25 base d5.5 opacity d0.25 direction u45 color sred shape smansard orientation sacross pattern srgb 1 1 9 7262 3266 7458 3733 7283 4172 6818 4428 6410 4159 6181 3714 6342 3205 6828 3081 7262 3266
 feature null 9 height i3 base i2 rank i1 opacity i1 direction d0 color snonsense shape sround orientation sacross pattern ssdf 1 1 4 2086 4579 1760 4549 1952 4364 2086 4579
-bucket l0 3798 8f5564aebf6b6eed 0 0
-bucket l1 2993 187ee10b622b3ba0 0 0
+bucket l0 1557 acbe7b22c0ff0567 0 0
+bucket l1 1151 c781777c83a11ca2 0 0
 case 73 fill/by-feature 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-color":["get","color"],"fill-opacity":["interpolate",["linear"],["zoom"],2,["get","opacity"],16,1]}},{"id":"l1","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-antialias":false,"fill-color":["feature-state","color"]}}]}
 feature 229 9 height d7.25 base d-7 rank i2 opacity d0.25 direction i-30 color s#12345678 shape smansard orientation salong pattern srgb 1 2 10 3087 5167 3087 5167 3487 5167 3487 5531 3375 5531 3375 5279 3199 5279 3199 5531 3087 5531 3087 5167 9 3107 5230 3119 5230 3119 5199 3155 5199 3155 5230 3167 5230 3167 5187 3107 5187 3107 5230
-bucket l0 1263 d5d118009113cc12 0 0
-bucket l1 987 83dc884ebad66fee 0 0
+bucket l0 630 68d42e6c2a9b06c6 0 0
+bucket l1 476 a1297ee2c0489347 0 0
 case 74 fill/by-feature 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-color":["get","color"],"fill-opacity":["interpolate",["linear"],["zoom"],2,["get","opacity"],16,1]}},{"id":"l1","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-antialias":false,"fill-color":["feature-state","color"]}}]}
 feature null 8 height d7.25 rank i1 opacity i0 direction u45 color shsl(120,60%,40%) shape sdome orientation salong pattern smissing 1 2 6 0 4847 0 4847 2844 3894 3201 4957 357 5911 0 4847 7 302 5276 534 5198 469 5004 664 4939 617 4799 190 4942 302 5276
 feature 95 9 height d30.5 base i-7 rank d2 opacity i0 direction d359.5 color sred shape sskillion orientation salong pattern smissing 2 1 9 3266 7286 4066 7286 4066 7506 3733 7506 3733 7966 3514 7966 3514 7506 3266 7506 3266 7286 1 5 5718 6215 8718 6215 8718 7192 5718 7192 5718 6215
-bucket l0 1651 28b440c2b826ab68 0 0
-bucket l1 1281 e366a62196aed7f8 0 0
+bucket l0 778 cd676f9b46387cb8 0 0
+bucket l1 562 38ed54b361915f7e 0 0
 case 75 fill/by-feature 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-color":["get","color"],"fill-opacity":["interpolate",["linear"],["zoom"],2,["get","opacity"],16,1]}},{"id":"l1","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-antialias":false,"fill-color":["feature-state","color"]}}]}
 feature 198 8 height d-4 base u0 rank u1 opacity d1 direction i0 color srgba(9,200,30,0.3) shape spyramidal pattern smissing 1 2 9 446 1731 303 1777 290 1735 360 1712 333 1629 375 1615 402 1699 433 1689 446 1731 9 435 1720 426 1722 422 1709 416 1711 420 1724 413 1727 415 1733 437 1726 435 1720
@@ -615,8 +615,8 @@ feature null 8 height d7.25 rank d-1 opacity i1 direction u200 color snonsense s
 feature 185 9 height i180 base d2 rank i1 opacity d0.25 direction i0 color sred shape smansard orientation sacross pattern smissing 1 1 15 2241 4878 2517 5087 2580 5347 2626 5621 2538 5914 2367 6108 2074 6281 1829 6160 1537 6077 1349 5842 1388 5536 1449 5249 1650 5020 1932 4951 2241 4878
 feature 205 8 height d0 base i-7 rank u2 opacity u0 color sred shape shalf_hipped orientation salong pattern srgb 2 1 6 6914 3910 6914 3910 6974 3910 6974 3938 6914 3938 6914 3910 1 7 1678 203 3178 203 3178 679 2397 679 2397 1254 1678 1254 1678 203
 feature 165 8 height u180 base u0 rank d1 opacity d0.25 direction d-30 shape sdome orientation salong pattern ssdf 1 1 4 4324 7090 4275 7104 4294 7061 4324 7090
-bucket l0 3208 2760e6aa0b14cb3b 0 0
-bucket l1 2543 2a501da5e76dd06a 0 0
+bucket l0 1399 86c48140b614e4c6 0 0
+bucket l1 1037 0c320c8b47760146 0 0
 case 76 fill/outlined 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["-",["get","rank"]]},"paint":{"fill-outline-color":["get","color"],"fill-color":["get","color"]}}]}
 feature 166 5 base i0 rank d-1 direction i45 shape sflat orientation salong 2 1 15 2034 1121 2126 1539 1858 1354 1664 1818 1580 1418 1233 1658 1372 1195 1032 917 1110 812 1499 864 1647 845 1937 551 2192 760 1935 1026 2034 1121 2 10 5015 3089 5015 3089 5415 3089 5415 3410 5303 3410 5303 3201 5127 3201 5127 3410 5015 3410 5015 3089 8 5035 3154 5035 3154 5062 3154 5062 3121 5095 3121 5095 3109 5035 3109 5035 3154
@@ -628,7 +628,7 @@ feature 23 8 height u180 rank i0 opacity d0.25 direction d45 color sred shape sg
 feature 38 9 height d3 base i14 rank u0 opacity d0.25 direction i0 color sblue shape spyramidal orientation salong pattern smissing 2 1 9 5128 3609 5150 3757 5107 3764 5095 3678 5016 3690 5009 3647 5088 3635 5085 3615 5128 3609 1 9 5734 1101 7234 1101 7234 2461 6961 2461 6961 1374 6007 1374 6007 2461 5734 2461 5734 1101
 feature 174 9 height d30.5 base i-7 rank d3.5 opacity d1 direction i45 color sred shape sskillion orientation sacross pattern srgb 1 1 7 1403 6550 2903 6550 2903 7036 2337 7036 2337 7623 1403 7623 1403 6550
 feature 72 8 height i61 rank d3.5 opacity d0.25 direction d0 color sblue shape shipped orientation sacross pattern ssdf 1 2 9 1453 4038 1437 4090 1399 4122 1349 4109 1325 4055 1341 4011 1384 3980 1429 3993 1453 4038 5 1312 4004 1334 4000 1333 3992 1311 3996 1312 4004
-bucket l0 5760 f5ee5d83f94b8600 0 0
+bucket l0 2435 bec4161f5870e39c 0 0
 case 77 fill/outlined 3 3 0 7
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["-",["get","rank"]]},"paint":{"fill-outline-color":["get","color"],"fill-color":["get","color"]}}]}
 feature 222 7 height d61 base d5.5 opacity i0 direction d359.5 color shsl(120,60%,40%) orientation sacross pattern smissing 2 1 7 2430 3954 2550 3954 2550 3979 2500 3979 2500 4058 2430 4058 2430 3954 1 9 5583 4440 8583 4440 8583 6776 7641 6776 7641 5382 6525 5382 6525 6776 5583 6776 5583 4440
@@ -640,19 +640,19 @@ feature 39 8 height d30.5 base u0 rank d0 direction d-30 color snonsense shape s
 feature null 9 height d61 base i-7 rank u1 opacity u1 direction d-30 color sblue shape sflat orientation sacross pattern smissing 1 1 8 34 7097 34 7097 13 7396 -65 7391 -57 7273 -210 7263 -198 7081 34 7097
 feature 110 8 base d5.5 rank u1 opacity d0.25 direction i90 color sblue shape spyramidal orientation sacross pattern smissing 1 2 7 5256 4460 2802 2735 3155 2231 4057 2865 5408 944 6960 2035 5256 4460 9 5465 3902 5362 3830 5189 4077 5026 3962 5199 3715 5097 3643 4851 3992 5220 4251 5465 3902
 feature 195 8 height d7.25 base i0 rank u1 opacity u1 direction i45 shape sgambrel orientation sacross pattern s 2 1 9 566 6787 -233 6746 -200 6103 -99 6108 -127 6650 470 6681 498 6139 599 6144 566 6787 1 10 6498 4947 6498 4947 6378 4939 6379 4924 6421 4927 6426 4844 6441 4845 6436 4928 6499 4932 6498 4947
-bucket l0 20209 c097d85e753f3c01 0 0
+bucket l0 8371 1bf75763762e5adb 0 0
 case 78 fill/outlined 5 5 31 12
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["-",["get","rank"]]},"paint":{"fill-outline-color":["get","color"],"fill-color":["get","color"]}}]}
 feature 174 7 height d30.5 base u14 rank d2 opacity d1 color sblue shape sgambrel orientation salong 1 1 8 6436 5412 6436 5412 6571 5144 6657 5188 6609 5283 6716 5337 6629 5509 6436 5412
 feature null 9 height d7.25 base d5.5 rank i-1 opacity d0 direction d45 color srgba(9,200,30,0.3) shape sdome orientation salong pattern s 1 2 11 6191 1949 6195 2110 6240 2244 6063 2370 5920 2450 5880 2214 5852 2077 5971 1970 6018 1939 6104 1921 6191 1949 8 5598 2113 5598 2113 5645 2070 5607 2028 5648 1990 5628 1969 5540 2050 5598 2113
 feature 60 8 height i0 base d2 rank d3.5 opacity d0.25 direction i-30 shape sdome orientation salong pattern smissing 2 1 15 4132 2428 4157 2375 4220 2351 4289 2357 4340 2396 4372 2458 4368 2514 4341 2567 4299 2602 4255 2640 4196 2620 4149 2592 4103 2545 4104 2479 4132 2428 1 9 2811 862 3611 862 3611 1601 3473 1601 3473 1000 2949 1000 2949 1601 2811 1601 2811 862
 feature 192 8 height i12 base i14 opacity i1 direction d45 color s#12345678 shape ssaltbox orientation salong pattern srgb 1 1 9 7261 7571 10261 7571 10261 8308 9006 8308 9006 10540 8270 10540 8270 8308 7261 8308 7261 7571
-bucket l0 4860 5b78e663a095e3aa 0 0
+bucket l0 2042 8c11098bd5339038 0 0
 case 79 fill/outlined 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["-",["get","rank"]]},"paint":{"fill-outline-color":["get","color"],"fill-color":["get","color"]}}]}
 feature null 9 height d3 base d14 rank i0 opacity d0.25 direction d359.5 color sblue shape sround orientation salong pattern srgb 1 2 15 3124 6186 3162 6257 3170 6291 3228 6330 3305 6387 3173 6380 3184 6492 3146 6510 3103 6401 3025 6411 3009 6384 2960 6301 3035 6276 3059 6243 3124 6186 5 2996 6545 2986 6486 2967 6489 2977 6548 2996 6545
 feature 133 9 height u180 base d5.5 rank d0 opacity d0.25 direction d-30 color s#12345678 shape sgabled orientation sacross pattern srgb 1 1 5 6881 7122 7142 7425 7026 7525 6765 7222 6881 7122
-bucket l0 1135 4811269404233006 0 0
+bucket l0 554 e83d7b952cf057e0 0 0
 case 80 fill/pattern 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-pattern":["image",["get","pattern"]]}},{"id":"l1","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-pattern":["step",["zoom"],"sdf",14.5,"rgb"]}}]}
 feature 204 8 height u12 base d0 rank d-1 opacity i0 direction u90 shape sgambrel orientation salong pattern srgb 1 1 9 3980 3298 4130 3298 4130 3412 4104 3412 4104 3324 4006 3324 4006 3412 3980 3412 3980 3298
@@ -660,25 +660,25 @@ feature 200 9 height d3 base d14 rank u1 opacity d0.25 direction i90 color snons
 feature 230 9 height i61 base u14 rank i0 opacity d1 direction i45 color snonsense shape sround orientation sacross pattern s 1 1 14 6864 6928 6851 6907 6754 6937 6680 6833 6730 6754 6817 6776 6817 6655 6933 6646 6983 6706 7041 6783 7016 6834 7015 6913 6933 6969 6864 6928
 feature null 9 height d0 base d5.5 rank i2 opacity d0.25 direction d359.5 color snonsense shape shalf_hipped orientation salong pattern s 1 1 7 3798 1753 3948 1753 3948 1787 3896 1787 3896 1870 3798 1870 3798 1753
 feature null 8 height u0 base u0 rank i1 direction d-30 color sred shape sgambrel orientation salong pattern s 1 1 5 7856 264 8010 633 7898 680 7744 311 7856 264
-bucket l0 1082 9ac59a8d02e2032d 0 0
-bucket l1 571 5891ad12b73f76b4 0 0
+bucket l0 925 6aa4be18fc312590 0 0
+bucket l1 574 3bbca612e834474e 0 0
 case 81 fill/pattern 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-pattern":["image",["get","pattern"]]}},{"id":"l1","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-pattern":["step",["zoom"],"sdf",14.5,"rgb"]}}]}
 feature 185 9 height d7.25 base d0 rank d-1 opacity i0 direction d-30 color shsl(120,60%,40%) shape smansard orientation salong pattern smissing 1 1 10 2830 2356 2830 2356 2890 2356 2890 2405 2877 2405 2877 2369 2843 2369 2843 2405 2830 2405 2830 2356
 feature 119 9 height d-4 base u0 rank u1 opacity d0.25 direction d45 color sblue shape shalf_hipped orientation salong pattern srgb 1 2 9 2225 2242 2625 2242 2625 2369 2503 2369 2503 2543 2375 2543 2375 2369 2225 2369 2225 2242 5 2245 2285 2305 2285 2305 2262 2245 2262 2245 2285
-bucket l0 731 1ee1ec04edcd5647 0 0
-bucket l1 412 76fa64eb3c5f0693 0 0
+bucket l0 606 93256c5f0b9a72af 0 0
+bucket l1 415 7c57b4e045415bad 0 0
 case 82 fill/pattern 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-pattern":["image",["get","pattern"]]}},{"id":"l1","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-pattern":["step",["zoom"],"sdf",14.5,"rgb"]}}]}
 feature 224 9 height u180 base d-7 rank d-1 opacity u1 direction u90 color sred shape ssaltbox orientation sacross pattern srgb 1 1 9 2517 1404 2637 1404 2637 1522 2620 1522 2620 1421 2534 1421 2534 1522 2517 1522 2517 1404
-bucket l0 366 059ee047fd913b0e 0 0
-bucket l1 228 afe9e7aeac4e1a04 0 0
+bucket l0 329 92cca8407bb9de15 0 0
+bucket l1 231 dc14764e96d4995b 0 0
 case 83 fill/pattern 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-pattern":["image",["get","pattern"]]}},{"id":"l1","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-pattern":["step",["zoom"],"sdf",14.5,"rgb"]}}]}
 feature 52 9 height i61 base i0 rank d1 opacity d0.25 direction i45 color shsl(120,60%,40%) shape sdome orientation salong pattern ssdf 1 2 9 6311 4664 6461 4664 6461 4682 6389 4682 6389 4779 6371 4779 6371 4682 6311 4682 6311 4664 9 6319 4692 6325 4692 6325 4678 6335 4678 6335 4692 6341 4692 6341 4672 6319 4672 6319 4692
 feature 140 8 base d14 rank d3.5 opacity i1 direction d200 color s#12345678 shape smansard orientation sacross pattern s 1 1 5 2284 576 2092 715 2083 486 2191 388 2284 576
-bucket l0 687 e1b6ace84847910f 0 0
-bucket l1 380 95211b707df191b6 0 0
+bucket l0 570 85f10a53213551ef 0 0
+bucket l1 383 8b4aff2857e02f7b 0 0
 case 84 fill/rounded 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-rounded-corner-distance":4,"fill-outline-color":"blue"}}]}
 feature null 8 height d3 base d-7 opacity d1 direction d359.5 color s#12345678 shape sgabled orientation sacross pattern smissing 1 1 5 3362 5669 4742 6256 4514 6793 3133 6207 3362 5669
@@ -686,12 +686,12 @@ feature 118 9 height i0 base i-7 rank u1 opacity d0.25 direction d359.5 color sh
 feature 19 8 height u0 base i2 rank u0 opacity u1 direction d90 color sblue orientation salong pattern srgb 2 1 9 1437 3183 1290 3212 1280 3163 1335 3152 1319 3075 1368 3066 1384 3143 1427 3134 1437 3183 2 9 6972 1693 6830 1645 6873 1517 6903 1527 6870 1625 6952 1653 6985 1554 7015 1564 6972 1693 7 6973 1666 6959 1661 6955 1673 6948 1671 6946 1676 6967 1684 6973 1666
 feature null 7 base d0 rank d3.5 opacity d1 direction i-30 color snonsense shape sflat pattern smissing 1 1 5 828 1839 884 1978 817 2005 761 1866 828 1839
 feature 52 9 height i-4 base i14 rank u1 opacity d0.25 direction u45 color srgba(9,200,30,0.3) shape sgabled orientation sacross pattern s 1 1 5 4394 7159 3700 7396 3964 6771 4201 6437 4394 7159
-bucket l0 6231 bc1f4a8be2ce6499 0 0
+bucket l0 6233 eddca0e586d3c45d 0 0
 case 85 fill/rounded 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-rounded-corner-distance":4,"fill-outline-color":"blue"}}]}
 feature 214 9 height d30.5 base i14 rank i1 opacity d1 direction u0 color srgba(9,200,30,0.3) shape smansard orientation sacross pattern smissing 1 1 9 2250 4954 3750 4954 3750 6441 3533 6441 3533 5171 2467 5171 2467 6441 2250 6441 2250 4954
 feature 153 4 rank d3.5 direction i0 shape spyramidal orientation sacross 2 1 10 2360 2088 2360 2088 2753 2012 2774 2123 2570 2162 2606 2350 2495 2371 2458 2184 2382 2199 2360 2088 1 5 4096 3687 4048 3545 4114 3523 4162 3665 4096 3687
-bucket l0 4293 1af178eab91411db 0 0
+bucket l0 4295 aba2b4744654753b 0 0
 case 86 fill/rounded 0 0 0 0
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-rounded-corner-distance":4,"fill-outline-color":"blue"}}]}
 feature 190 8 height u180 rank u1 opacity i1 direction u45 color sred shape spyramidal orientation salong pattern s 2 1 10 4001 7499 4001 7499 3115 4633 4009 4356 4384 5567 6084 5041 6361 5935 4660 6461 4896 7222 4001 7499 1 5 7004 628 6888 658 6873 600 6989 570 7004 628
@@ -703,29 +703,29 @@ feature 125 9 height d30.5 base u14 rank u1 opacity d0.25 direction u90 color sr
 feature 77 9 height i0 base d5.5 rank d3.5 opacity d0.25 direction i45 color srgba(9,200,30,0.3) shape smansard orientation sacross pattern srgb 1 1 9 6648 838 9648 838 9648 1782 7929 1782 7929 3133 6984 3133 6984 1782 6648 1782 6648 838
 feature null 6 base u14 rank d2 opacity u1 direction d200 shape shipped orientation salong 1 1 13 4511 7105 4281 7724 3726 8155 3066 8444 2386 8312 2071 7657 1841 7039 2131 6394 2566 5831 3277 5699 3988 5850 4357 6486 4511 7105
 feature 205 9 height u0 base u0 rank i1 opacity d0.25 direction d200 color shsl(120,60%,40%) shape smansard orientation sacross pattern s 2 1 9 3341 4338 3641 4338 3641 4411 3530 4411 3530 4582 3457 4582 3457 4411 3341 4411 3341 4338 1 5 3929 -232 3997 -225 3972 -112 3898 -163 3929 -232
-bucket l0 17393 22d49bd8b2fce5f6 0 0
+bucket l0 17395 19eb8c070b5ca7b6 0 0
 case 87 fill/rounded 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{},"paint":{"fill-rounded-corner-distance":4,"fill-outline-color":"blue"}}]}
 feature null 9 height d180 base i0 rank d-1 opacity i1 direction d359.5 color snonsense shape spyramidal orientation sacross pattern s 2 1 7 1900 1510 3361 1168 3399 1332 2568 1527 2772 2398 2142 2545 1900 1510 1 9 7547 4437 9047 4437 9047 4652 8214 4652 8214 5858 7999 5858 7999 4652 7547 4652 7547 4437
 feature null 9 height i3 base d-7 rank d-1 opacity d0 direction d45 color sred shape spyramidal orientation sacross pattern smissing 1 2 14 2080 1168 1876 1467 1733 1705 1409 1821 1115 1710 849 1513 735 1244 662 923 901 676 1150 564 1477 490 1770 538 1982 863 2080 1168 5 676 570 901 570 901 469 676 469 676 570
 feature 177 9 height d7.25 base u0 rank d0 opacity i0 direction u200 color snonsense shape sround orientation salong pattern s 1 1 6 7835 7693 7835 7693 8235 7693 8235 7893 7835 7893 7835 7693
 feature 51 9 height u180 base u0 rank d2 opacity u0 direction d-30 color srgba(9,200,30,0.3) shape shalf_hipped orientation sacross pattern srgb 2 1 9 7010 1458 5694 2177 5171 1222 5506 1039 5846 1659 6492 1306 6153 685 6488 502 7010 1458 1 5 1039 579 1099 579 1099 598 1039 598 1039 579
-bucket l0 8479 554bc4e4fb3679ed 0 0
+bucket l0 8481 c19d1ec6bf28e664 0 0
 case 88 fill/rounded 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-rounded-corner-distance":4}}]}
 feature 203 9 height d30.5 base u14 rank d1 opacity u0 direction d-30 color srgba(9,200,30,0.3) shape sdome orientation sacross pattern s 1 2 9 1440 7557 1210 6075 1469 6035 1594 6844 2466 6709 2506 6968 1635 7103 1699 7517 1440 7557 9 1557 7463 1549 7410 1683 7389 1674 7334 1540 7355 1523 7241 1468 7249 1503 7471 1557 7463
 feature 96 8 height i61 base d-7 rank u0 opacity u0 direction i0 shape sgambrel orientation sacross pattern s 1 1 9 2079 432 2095 374 2104 377 2096 406 2130 415 2127 424 2094 415 2088 435 2079 432
 feature 236 8 height u12 base d-7 rank i2 opacity d0 direction d0 shape shipped orientation sacross pattern ssdf 1 2 15 149 6123 114 6134 102 6175 78 6137 56 6148 42 6138 15 6140 27 6104 42 6082 43 6058 71 6056 96 6060 128 6062 126 6105 149 6123 9 8 6066 15 6066 15 6052 23 6052 23 6066 30 6066 30 6045 8 6045 8 6066
 feature 173 8 height d30.5 base d-7 rank d1 opacity i0 color shsl(120,60%,40%) shape sgambrel orientation sacross pattern ssdf 1 1 5 1234 4931 1294 4931 1294 4958 1234 4958 1234 4931
-bucket l0 8097 d2044283260247d8 0 0
+bucket l0 8099 2cdddf4987514fab 0 0
 case 89 fill/rounded 3 3 0 7
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-rounded-corner-distance":4}}]}
 feature 165 9 height u0 base u0 rank i-1 opacity i0 direction i45 color shsl(120,60%,40%) shape sflat orientation salong pattern smissing 1 2 10 5875 6130 5875 6130 8633 4949 9635 7291 9055 7539 8301 5778 6703 6462 7458 8223 6878 8472 5875 6130 5 6142 6372 6555 6194 6486 6032 6072 6209 6142 6372
-bucket l0 11195 8f9de4c2b5bc8a5f 0 0
+bucket l0 11197 9afc1697ee74356f 0 0
 case 90 fill/rounded 5 5 31 12
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-rounded-corner-distance":4}}]}
 feature null 8 height d30.5 base i14 rank d-1 direction i200 color shsl(120,60%,40%) shape ssaltbox orientation sacross pattern srgb 1 1 6 6078 5427 5963 5533 5829 5457 5829 5303 5986 5267 6078 5427
-bucket l0 1470 cf2fd52c899891bc 0 0
+bucket l0 1473 a4b7ec1c9bf816cc 0 0
 case 91 fill/rounded 14 14 4824 6156
 style {"version":8,"projection":{"type":"globe"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","layout":{"fill-sort-key":["get","rank"]},"paint":{"fill-rounded-corner-distance":4}}]}
 feature 42 8 base i0 rank i-1 opacity d0 direction u0 color snonsense shape sround orientation sacross pattern s 1 2 10 1596 5010 1596 5010 1648 4613 1779 4631 1761 4763 1920 4783 1903 4914 1744 4893 1726 5027 1596 5010 9 1630 4994 1632 4980 1674 4985 1676 4973 1634 4968 1638 4935 1626 4933 1618 4993 1630 4994
@@ -736,13 +736,13 @@ feature 232 6 height d61 opacity u0 direction i90 shape sgabled orientation salo
 feature null 9 height d180 base u2 rank i1 opacity u0 direction u0 color snonsense shape sgabled orientation sacross pattern srgb 1 1 7 6284 2334 6344 2334 6344 2344 6315 2344 6315 2384 6284 2384 6284 2334
 feature 203 7 height i3 rank d1 opacity u1 direction d-30 color sred shape shalf_hipped pattern ssdf 2 1 6 6449 920 6386 892 6352 878 6381 855 6416 851 6449 920 1 5 4657 2458 5057 2458 5057 2589 4657 2589 4657 2458
 feature 217 8 height u61 base u14 rank u1 opacity d1 direction u200 color s#12345678 shape sround orientation salong 2 1 9 3907 6735 4057 6735 4057 6869 4010 6869 4010 6782 3954 6782 3954 6869 3907 6869 3907 6735 1 14 3977 4892 3900 4525 3942 4242 4249 4241 4383 4004 4536 4240 4573 4349 4705 4423 4906 4553 4917 4803 4630 5202 4307 5110 4237 4966 3977 4892
-bucket l0 22637 b9ba45d1051004ca 0 0
+bucket l0 22639 ed396216d129055e 0 0
 case 92 fill/filtered 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","filter":["any",[">",["get","rank"],1],["==",["get","pattern"],"sdf"]],"layout":{},"paint":{"fill-color":["get","color"]}}]}
 feature 243 9 height i180 base d5.5 rank u1 opacity d0.25 direction d45 color sblue shape spyramidal orientation salong pattern s 1 1 9 5350 4832 5500 4832 5500 4858 5430 4858 5430 4940 5405 4940 5405 4858 5350 4858 5350 4832
 feature null 7 height d7.25 opacity d0.25 direction d0 color snonsense shape shipped orientation salong pattern s 2 1 7 8196 4235 8215 4178 8223 4181 8212 4213 8257 4229 8248 4253 8196 4235 2 15 8046 1778 8100 1826 8133 1902 8116 1980 8062 2040 8004 2068 7920 2099 7854 2046 7796 1999 7774 1936 7795 1850 7809 1778 7900 1757 7982 1741 8046 1778 9 7712 1981 7724 1962 7755 1981 7761 1971 7730 1952 7743 1930 7734 1924 7702 1975 7712 1981
 feature 15 9 height d30.5 base u0 rank d3.5 opacity u0 direction d90 color sred shape sgabled orientation sacross pattern smissing 1 2 12 8737 9015 8737 9015 8547 9390 8093 9568 7665 9416 7429 9085 7419 8710 7587 8299 7964 8125 8459 8240 8672 8552 8737 9015 9 7483 8225 7555 8236 7571 8139 7649 8152 7633 8249 7705 8261 7733 8092 7511 8055 7483 8225
-bucket l0 1047 85cab86396d62280 0 0
+bucket l0 478 5afac1abe0d31df6 0 0
 case 93 fill/filtered 16 14 9000 8191
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","filter":["any",[">",["get","rank"],1],["==",["get","pattern"],"sdf"]],"layout":{},"paint":{"fill-color":["get","color"]}}]}
 feature 28 7 height u12 base i0 rank d1 opacity d0.25 color sred shape sflat orientation salong 2 1 5 6756 4843 5511 5680 5132 5116 6377 4279 6756 4843 1 14 -25 1961 -25 1961 -12 1973 -28 1970 -40 1986 -49 1977 -43 1964 -43 1957 -42 1955 -45 1934 -33 1941 -29 1952 -18 1954 -25 1961
@@ -756,7 +756,7 @@ feature null 8 height i-4 base i-7 rank d2 opacity d1 direction i0 color srgba(9
 feature null 8 base i2 rank d1 opacity d0 direction d0 color snonsense shape sgabled orientation salong pattern ssdf 1 1 7 5759 983 5474 1249 5167 1241 5022 882 5186 613 5546 643 5759 983
 feature null 7 base i0 rank d3.5 opacity d1 direction u200 shape sround orientation sacross pattern ssdf 2 1 9 2273 4699 1815 4937 1429 5576 861 4484 812 3906 1108 2988 1510 3217 2230 3820 2273 4699 1 7 4612 3112 4732 3112 4732 3146 4674 3146 4674 3209 4612 3209 4612 3112
 feature null 7 height i-4 base i-7 rank d1 opacity d0.25 shape smansard orientation salong pattern ssdf 1 1 8 -64 3864 -64 3864 -23 3065 66 3070 45 3482 659 3513 639 3900 -64 3864
-bucket l0 1939 f4ceeec2af7110f2 0 0
+bucket l0 829 c938ad45d73dd70a 0 0
 case 95 fill/filtered 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill","source":"source","filter":["any",[">",["get","rank"],1],["==",["get","pattern"],"sdf"]],"layout":{},"paint":{"fill-color":["get","color"]}}]}
 feature 235 8 height u12 rank i1 opacity i1 direction i0 color sblue shape sflat orientation sacross pattern ssdf 1 1 9 7284 4797 8617 4110 8723 4314 8275 4545 8739 5445 8535 5551 8071 4651 7390 5002 7284 4797
@@ -766,7 +766,7 @@ feature null 7 height d7.25 rank i1 opacity d0.25 direction i90 color sred shape
 feature 245 9 height u0 base i14 rank i0 opacity u0 direction d359.5 color srgba(9,200,30,0.3) shape ssaltbox orientation salong pattern smissing 1 1 15 2000 5063 2000 5063 1966 4988 1995 4922 2042 4841 2124 4805 2206 4840 2296 4868 2315 4958 2334 5044 2288 5131 2218 5172 2115 5183 2046 5146 2000 5063
 feature 249 7 height i12 base i0 rank u0 direction d-30 color srgba(9,200,30,0.3) shape sflat pattern smissing 1 1 9 4207 3117 4058 3136 4042 3010 4067 3007 4080 3108 4179 3095 4166 2994 4191 2991 4207 3117
 feature 194 9 height i180 base i14 rank d3.5 opacity u1 direction i90 color s#12345678 shape sflat orientation salong pattern smissing 2 1 5 2467 7061 2867 7061 2867 7209 2467 7209 2467 7061 1 12 2471 1954 2453 1936 2436 1900 2455 1869 2464 1861 2497 1871 2513 1892 2558 1886 2549 1935 2531 1969 2501 1946 2471 1954
-bucket l0 1297 6ee14c62cedf5817 0 0
+bucket l0 604 1e7b9190491015ff 0 0
 case 96 elevation/full-texture 14 14 4824 6156
 style {"version":8,"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"fill-extrusion","source":"source","layout":{},"paint":{"fill-extrusion-height":["get","height"],"fill-extrusion-color":["step",["elevation"],["get","color"],9.5,"white"]}}]}
 feature null 2 color sred height d100 1 1 5 0 0 50 0 50 50 0 50 0 0
@@ -777,4 +777,4 @@ feature null 2 color slime height d10 1 1 5 400 0 450 0 450 50 400 50 400 0
 feature null 2 color sred height d200000 1 1 5 500 0 550 0 550 50 500 50 500 0
 feature null 2 color sred height d10000000 1 1 5 600 0 650 0 650 50 600 50 600 0
 feature null 2 color sred height d3 1 1 5 700 0 750 0 750 50 700 50 700 0
-bucket l0 8389959 9eb32e14a2a1dc64 10000000 0 0 0 0 0 0
+bucket l0 8389610 6a67bbfd414d7635 10000000 0 0 0 0 0 0

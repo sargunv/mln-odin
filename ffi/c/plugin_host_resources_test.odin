@@ -338,7 +338,7 @@ when FEATURE_PLUGINS {
 			texture_handle = 1000009,
 		}
 		reply, err = mesh_set_texture(OWNER, resources, wire_bytes(t, set_texture))
-		expect_invalid(t, reply, err, "texture slot 3 exceeds maximum (3)")
+		expect_invalid(t, reply, err, "texture slot 4 exceeds maximum (4)")
 		set_texture.slot = mln_gfx.MAX_TEXTURES - 1
 		reply, err = mesh_set_texture(OWNER, resources, wire_bytes(t, set_texture))
 		expect_invalid(t, reply, err, "unknown texture handle 1000009")
@@ -350,7 +350,7 @@ when FEATURE_PLUGINS {
 			slot        = max(u32),
 		}
 		reply, err = mesh_set_sampler(OWNER, resources, wire_bytes(t, set_sampler))
-		expect_invalid(t, reply, err, "texture slot 4294967295 exceeds maximum (3)")
+		expect_invalid(t, reply, err, "texture slot 4294967295 exceeds maximum (4)")
 		set_sampler.slot = 0
 		reply, err = mesh_set_sampler(OWNER, resources, wire_bytes(t, set_sampler))
 		expect_invalid(t, reply, err, "unknown mesh handle 1000007")
@@ -435,7 +435,7 @@ when FEATURE_PLUGINS {
 
 		attribute := [?]mln_plugin_abi.Wire_Vertex_Attribute{{name = "a_color", format = .Float2}}
 		binding := [?]mln_plugin_abi.Wire_Vertex_Binding{{buffer_handle = 1000009, attributes = temp(attribute[:])}}
-		handles := [?]Maybe(u64){nil, nil, u64(1000009), nil}
+		handles := [?]Maybe(u64){nil, nil, u64(1000009), nil, nil}
 		desc := mln_plugin_abi.Wire_Mesh_Desc {
 			program_handle          = program_handle,
 			indexes_handle          = 1000008,
@@ -478,7 +478,7 @@ when FEATURE_PLUGINS {
 		host_reply_destroy(&reply)
 		testing.expect(t, err != nil, "a declared define takes no value")
 		pop(&desc.extra_defines)
-		create(t, resources, &desc, "mesh_desc.texture_handles length (4) exceeds maximum (3)")
+		create(t, resources, &desc, "mesh_desc.texture_handles length (5) exceeds maximum (4)")
 		pop(&desc.texture_handles)
 		create(t, resources, &desc, "unknown texture handle 1000009")
 

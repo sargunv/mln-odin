@@ -8,16 +8,52 @@ import mln_style "mln:style"
 import "mln:support"
 import mln_wire "mln:wire"
 
-// derive(PaintPropertyBinders(mln_style.Fill_Paint_Properties(.Possibly_Evaluated)))
+// Keep colors in a single texel and the atlas rectangle texel-aligned.
+//
+// derive(PaintPropertyBinders(mln_style.Fill_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Fill_Binders :: struct {
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	fill_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
-	fill_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
 	fill_outline_color:        mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"outline_color"`,
 	fill_pattern:              mln_engine.Cross_Faded_Paint_Property_Binder(
 		mln_style.Expression_Image,
 	) `attributes:"pattern_from,pattern_to,pattern_pixel_ratio"`,
+	fill_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
+}
+
+// `rows_layout` of the fields as the shaders name them: the color, the outline
+// color, the opacity, the patterns' rectangles and their pixel ratios.
+@(private, require_results)
+fill_binders_row_layout :: proc(self: ^Fill_Binders) -> u32 {
+	return rows_layout(
+		&self.interleaved_vertex_buffer,
+		fill_binders_source_rows(self),
+		[?]Row_Field {
+			{&self.fill_color.paint_property_binder_base, 0},
+			{&self.fill_outline_color.paint_property_binder_base, 0},
+			{&self.fill_opacity.paint_property_binder_base, 0},
+			{&self.fill_pattern.paint_property_binder_base, 0},
+			{&self.fill_pattern.paint_property_binder_base, 2},
+		},
+	)
+}
+
+// The position and feature index share a buffer so pulled outlines fit
+// both endpoints and the paint rows in three storage bindings.
+@(private)
+Fill_Row_Vertex :: struct {
+	pos:     [2]i16,
+	feature: u32,
+}
+#assert(size_of(Fill_Row_Vertex) == 8)
+#assert(!intrinsics.type_struct_has_implicit_padding(Fill_Row_Vertex))
+
+// The vertex's attributes, for `mln_engine.vertex_binding_of`.
+@(private, rodata)
+fill_row_vertex_attributes := [?]mln_engine.Vertex_Attribute {
+	{name = "pos", format = .Short2, offset = u32(offset_of(Fill_Row_Vertex, pos))},
+	{name = "feature", format = .U_Int, offset = u32(offset_of(Fill_Row_Vertex, feature))},
 }
 
 @(private)
@@ -44,6 +80,12 @@ Fill_Bucket :: struct {
 	basic_lines:              mln_engine.Geometry_List(u16), // Owned.
 	basic_line_segments:      [dynamic]Segment_Base, // Owned.
 	vertices:                 mln_engine.Geometry_List(Fill_Layout_Vertex), // Owned.
+	// The vertices with their features' rows, of a bucket whose paint differs by
+	// feature: `fill_bucket_finish` makes them in place of `vertices`.
+	row_vertices:             mln_engine.Geometry_List(Fill_Row_Vertex), // Owned.
+	// Exclusive end of each feature's vertices, used only during layout; nil
+	// where no layer's paint differs by feature. Doesn't cross the wire.
+	row_ends:                 Maybe([dynamic]int), // Owned.
 	triangles:                mln_engine.Geometry_List(u16), // Owned.
 	triangle_segments:        [dynamic]Segment_Base, // Owned.
 	subdivision_granularity:  mln_style.Subdivision_Granularity_Setting,
@@ -76,10 +118,16 @@ fill_bucket_clone :: proc(self: ^Fill_Bucket, allocator := context.allocator) ->
 	for layer_id in self.mixed_sdf_pattern_layers {
 		mixed_sdf_pattern_layers[strings.clone(layer_id, allocator)] = {}
 	}
+	row_ends: Maybe([dynamic]int)
+	if ends, ok := self.row_ends.?; ok {
+		row_ends = slice.clone_to_dynamic(ends[:], allocator)
+	}
 	return {
 		basic_lines = mln_engine.geometry_list_clone(&self.basic_lines, allocator),
 		basic_line_segments = slice.clone_to_dynamic(self.basic_line_segments[:], allocator),
 		vertices = mln_engine.geometry_list_clone(&self.vertices, allocator),
+		row_vertices = mln_engine.geometry_list_clone(&self.row_vertices, allocator),
+		row_ends = row_ends,
 		triangles = mln_engine.geometry_list_clone(&self.triangles, allocator),
 		triangle_segments = slice.clone_to_dynamic(self.triangle_segments[:], allocator),
 		subdivision_granularity = self.subdivision_granularity,
@@ -102,6 +150,10 @@ fill_bucket_destroy :: proc(self: ^Fill_Bucket) {
 	mln_engine.geometry_list_destroy(&self.basic_lines)
 	delete(self.basic_line_segments)
 	mln_engine.geometry_list_destroy(&self.vertices)
+	mln_engine.geometry_list_destroy(&self.row_vertices)
+	if ends, ok := self.row_ends.?; ok {
+		delete(ends)
+	}
 	mln_engine.geometry_list_destroy(&self.triangles)
 	delete(self.triangle_segments)
 	mln_engine.geometry_list_destroy(&self.arcs)
@@ -117,12 +169,13 @@ fill_bucket_destroy :: proc(self: ^Fill_Bucket) {
 	self^ = {}
 }
 
-// Writes the fields in order.
+// Writes the fields in order, without the features' ends.
 @(private = "file")
 fill_bucket_write :: proc(self: ^Fill_Bucket, w: ^mln_wire.Writer) {
 	mln_engine.geometry_list_write(&self.basic_lines, w)
 	segments_write(&self.basic_line_segments, w)
 	mln_engine.geometry_list_write(&self.vertices, w)
+	mln_engine.geometry_list_write(&self.row_vertices, w)
 	mln_engine.geometry_list_write(&self.triangles, w)
 	segments_write(&self.triangle_segments, w)
 	mln_style.subdivision_granularity_setting_write(&self.subdivision_granularity, w)
@@ -143,6 +196,7 @@ fill_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Fill_Bucket, ok: bool) 
 		value.basic_lines = mln_engine.geometry_list_read(type_of(value.basic_lines), r) or_break read
 		segments_read(r, &value.basic_line_segments) or_break read
 		value.vertices = mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
+		value.row_vertices = mln_engine.geometry_list_read(type_of(value.row_vertices), r) or_break read
 		value.triangles = mln_engine.geometry_list_read(type_of(value.triangles), r) or_break read
 		segments_read(r, &value.triangle_segments) or_break read
 		value.subdivision_granularity = mln_style.subdivision_granularity_setting_read(
@@ -200,10 +254,19 @@ fill_bucket_make :: proc(
 	units_per_meter: f64,
 	allocator := context.allocator,
 ) -> Fill_Bucket {
+	row_ends: Maybe([dynamic]int)
+	for &layer in paint_property_binders.layers {
+		if layer.binders.interleaved_vertex_buffer.stride != 0 {
+			row_ends = make([dynamic]int, allocator)
+			break
+		}
+	}
 	return {
 		basic_lines = mln_engine.geometry_list_default(u16, allocator),
 		basic_line_segments = make([dynamic]Segment_Base, allocator),
 		vertices = mln_engine.geometry_list_default(Fill_Layout_Vertex, allocator),
+		row_vertices = mln_engine.geometry_list_default(Fill_Row_Vertex, allocator),
+		row_ends = row_ends,
 		triangles = mln_engine.geometry_list_default(u16, allocator),
 		triangle_segments = make([dynamic]Segment_Base, allocator),
 		subdivision_granularity = subdivision_granularity,
@@ -218,13 +281,18 @@ fill_bucket_make :: proc(
 }
 
 // Adds the polygons of `geometry`, a feature's in the tile `canonical`.
-// Borrows both.
+// Borrows both. Returns how many rows of paint the bucket's features have with
+// this one's; `ok` is false for a feature that needs none: one without
+// vertices, or in a bucket whose paint doesn't differ by feature.
 @(private)
 fill_bucket_add_geometry :: proc(
 	self: ^Fill_Bucket,
 	geometry: ^mln_style.Tile_Feature_Geometry_Collection,
 	canonical: mln_style.Canonical_Tile_ID,
 	tessellator: ^Tessellator,
+) -> (
+	rows: int,
+	ok: bool,
 ) {
 	buffers := Fill_Buffers {
 		vertices = mln_engine.geometry_list_values(&self.vertices),
@@ -244,6 +312,32 @@ fill_bucket_add_geometry :: proc(
 		canonical.z,
 	)
 	fill_buffers_add_polygons(&buffers, geometry, canonical, granularity, tessellator)
+	ends := (&self.row_ends.?) or_return
+	end := mln_engine.geometry_list_len(&self.vertices)
+	if end == (ends[len(ends) - 1] if len(ends) != 0 else 0) {
+		return 0, false
+	}
+	append(ends, end)
+	return len(ends), true
+}
+
+// Pairs the vertices with their features' rows, once every feature is added.
+@(private)
+fill_bucket_finish :: proc(self: ^Fill_Bucket) {
+	ends, has_rows := self.row_ends.?
+	if !has_rows {
+		return
+	}
+	defer delete(ends)
+	self.row_ends = nil
+	rows_interleave(
+		&self.vertices,
+		&self.row_vertices,
+		ends[:],
+		proc(vertex: Fill_Layout_Vertex, feature: u32) -> Fill_Row_Vertex {
+			return {pos = vertex.a1, feature = feature}
+		},
+	)
 }
 
 // Whether the bucket has anything to draw.
@@ -299,14 +393,30 @@ fill_bucket_upload :: proc(self: ^Fill_Bucket, up: ^mln_engine.Upload) {
 				segments: []Segment_Base,
 			}
 			outline := Outline{mln_engine.geometry_list_data(&self.basic_lines), self.basic_line_segments[:]}
-			mln_engine.upload_derive(
-				up,
-				&self.vertices,
-				proc(vertices: []Fill_Layout_Vertex, outline: ^Outline) -> [dynamic]Fill_Layout_Vertex {
-					return outline_ends(vertices, outline.lines, outline.segments)
-				},
-				&outline,
-			)
+			if mln_engine.geometry_list_is_empty(&self.row_vertices) {
+				mln_engine.upload_derive(
+					up,
+					&self.vertices,
+					proc(vertices: []Fill_Layout_Vertex, outline: ^Outline) -> [dynamic]Fill_Layout_Vertex {
+						return outline_ends(vertices, outline.lines, outline.segments)
+					},
+					&outline,
+				)
+			} else {
+				mln_engine.upload_derive(
+					up,
+					&self.row_vertices,
+					proc(vertices: []Fill_Row_Vertex, outline: ^Outline) -> [dynamic]Fill_Layout_Vertex {
+						return mapped_outline_ends(
+							vertices,
+							outline.lines,
+							outline.segments,
+							proc(vertex: Fill_Row_Vertex) -> Fill_Layout_Vertex {return {a1 = vertex.pos}},
+						)
+					},
+					&outline,
+				)
+			}
 			if self.rounds_corners {
 				mln_engine.upload_derive(
 					up,
@@ -322,10 +432,14 @@ fill_bucket_upload :: proc(self: ^Fill_Bucket, up: ^mln_engine.Upload) {
 			mln_engine.upload_indexes(up, &self.basic_lines)
 		}
 	}
-	mln_engine.upload_list(up, &self.vertices)
+	if mln_engine.geometry_list_is_empty(&self.row_vertices) {
+		mln_engine.upload_list(up, &self.vertices)
+	} else {
+		mln_engine.upload_list(up, &self.row_vertices)
+	}
 	mln_engine.upload_indexes(up, &self.triangles)
 	if self.rounds_corners {
 		mln_engine.upload_list(up, &self.arcs)
 	}
-	mln_engine.upload_binders(up, &self.paint_property_binders, &fill_binders_type)
+	mln_engine.upload_rows(up, &self.paint_property_binders, &fill_binders_type)
 }

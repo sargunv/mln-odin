@@ -117,8 +117,8 @@ Buffer_Kind :: union #no_nil {
 	// the block's size is that of a union of the blocks of the layer's
 	// programs, whose draws write one buffer.
 	Buffer_Kind_Storage,
-	// A vertex buffer, which the vertex stage reads as a storage buffer of
-	// 32-bit words, by vertex index, where the backend binds one
+	// A vertex buffer, which the vertex stage reads as a storage buffer by
+	// vertex index, where the backend binds one
 	// (`Caps.binds_vertex_buffers`).
 	Vertex_Word,
 }
@@ -131,12 +131,14 @@ Buffer_Kind_Storage :: struct {
 	stride: int,
 }
 
-// The 32-bit words that a vertex stage reads a vertex buffer as.
+// The elements that a vertex stage reads from a vertex buffer.
 Vertex_Word :: enum {
 	// `u32`s, which pack integers.
 	Uint,
 	// `f32`s.
 	Float,
+	// Four `f32`s at a time, aligned to 16 bytes.
+	Float4,
 }
 
 // A shader stage of a `Program`.
@@ -319,7 +321,7 @@ program_buffer_block :: proc(self: ^Program_Buffer) -> ^Block {
 }
 
 // Bytes needed for one block, one storage element including its padding, or
-// one word of a vertex buffer.
+// one element of a vertex buffer.
 @(require_results)
 program_buffer_min_size :: proc(self: ^Program_Buffer) -> int {
 	switch kind in self.kind {
@@ -330,7 +332,7 @@ program_buffer_min_size :: proc(self: ^Program_Buffer) -> int {
 	case Buffer_Kind_Storage:
 		return kind.stride
 	case Vertex_Word:
-		return size_of(u32)
+		return size_of([4]f32) if kind == .Float4 else size_of(u32)
 	}
 	return 0
 }

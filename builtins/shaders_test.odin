@@ -18,7 +18,7 @@ import "mln:support/testkit"
 // Defines that are internal to one shading language or graphics API rather than
 // shared program variant defines across all backends. `TILE_CLIP` is WGSL-only
 // (`mln_gfx.Caps.shader_tile_clip`).
-BACKEND_INTERNAL_DEFINES :: [3]string{"GL_ES", "MLN_GL", "TILE_CLIP"}
+BACKEND_INTERNAL_DEFINES :: [4]string{"GL_ES", "MLN_GL", "TILE_CLIP", "MLN_PER_VERTEX"}
 
 // Extracts every preprocessor symbol tested by `#ifdef`, `#ifndef`,
 // `#if defined(...)`, or `#elif defined(...)` in `source`, ignoring line
@@ -109,12 +109,13 @@ Target_Defines_Result :: struct {
 	defines: []string,
 }
 
-// The defines that `vertex` and `fragment` test, in temp memory.
-stages_defines :: proc(backend: string, vertex, fragment: string) -> Target_Defines_Result {
+// The defines that `texts` test, in temp memory.
+texts_defines :: proc(backend: string, texts: ..string) -> Target_Defines_Result {
 	defines := make([dynamic]string, context.temp_allocator)
-	append(&defines, ..tested_defines(vertex))
-	for define in tested_defines(fragment) {
-		set_insert(&defines, define)
+	for text in texts {
+		for define in tested_defines(text) {
+			set_insert(&defines, define)
+		}
 	}
 	return {backend, defines[:]}
 }
@@ -122,17 +123,21 @@ stages_defines :: proc(backend: string, vertex, fragment: string) -> Target_Defi
 // The defines that the program's text tests, for each language it has.
 target_defines :: proc(program: ^mln_gfx.Program) -> []Target_Defines_Result {
 	targets := make([dynamic]Target_Defines_Result, context.temp_allocator)
+	helpers := program.sources.vertex_prelude
 	if wgsl := program.sources.wgsl; wgsl != nil {
-		defines := make([dynamic]string, context.temp_allocator)
-		for text in ([?]Maybe(string){wgsl.prelude, wgsl.vertex, wgsl.fragment}) {
-			for define in tested_defines(text.? or_else "") {
-				set_insert(&defines, define)
-			}
-		}
-		append(&targets, Target_Defines_Result{"wgsl", defines[:]})
+		append(
+			&targets,
+			texts_defines(
+				"wgsl",
+				wgsl.prelude.? or_else "",
+				wgsl.vertex.? or_else "",
+				wgsl.fragment.? or_else "",
+				helpers.wgsl,
+			),
+		)
 	}
 	if msl := program.sources.msl; msl != nil {
-		append(&targets, Target_Defines_Result{"msl", tested_defines(msl.source)})
+		append(&targets, texts_defines("msl", helpers.msl, msl.source))
 	}
 	if hlsl := program.sources.hlsl; hlsl != nil {
 		sections := make([dynamic]string, context.temp_allocator)
@@ -140,13 +145,13 @@ target_defines :: proc(program: ^mln_gfx.Program) -> []Target_Defines_Result {
 		append(&sections, ..hlsl.vertex)
 		append(&sections, ..hlsl.fragment)
 		text := strings.concatenate(sections[:], context.temp_allocator)
-		append(&targets, Target_Defines_Result{"hlsl", tested_defines(text)})
+		append(&targets, texts_defines("hlsl", text, helpers.hlsl))
 	}
 	if glsl := program.sources.glsl; glsl != nil {
-		append(&targets, stages_defines("glsl", glsl.vertex, glsl.fragment))
+		append(&targets, texts_defines("glsl", glsl.vertex, glsl.fragment, helpers.glsl))
 	}
 	if glsl_es := program.sources.glsl_es; glsl_es != nil {
-		append(&targets, stages_defines("glsl_es", glsl_es.vertex, glsl_es.fragment))
+		append(&targets, texts_defines("glsl_es", glsl_es.vertex, glsl_es.fragment, helpers.glsl))
 	}
 	return targets[:]
 }
@@ -198,6 +203,25 @@ shaders__tests__preprocessor_define_extractor_parses_all_forms :: proc(t: ^testi
 }
 
 @(test)
+shaders__tests__gl_es_reads_packed_feature_rows_at_high_precision :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	every := every_program()
+	for program in every_program_next(&every) {
+		source := program.sources.glsl_es
+		if source == nil {
+			continue
+		}
+		reads_rows := false
+		for texture in program.textures {
+			reads_rows ||= texture.name == "feature_rows"
+		}
+		if reads_rows {
+			testing.expect(t, slice.contains(source.declarations.highp_samplers, "feature_rows"), program.name)
+		}
+	}
+}
+
+@(test)
 shaders__tests__every_program_honors_the_same_defines_across_all_shader_targets :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	every := every_program()
@@ -231,18 +255,20 @@ shaders__tests__every_program_honors_the_same_defines_across_all_shader_targets 
 			)
 		}
 		targets := target_defines(program)
-		// The Metal backend draws with the instanced or pulled forms of these
-		// four, which have no MSL.
+		// The Metal backend draws with the instanced or pulled forms of these,
+		// which have no MSL.
 		if len(targets) == 0 {
-			testing.expectf(
-				t,
-				program == &programs_fill_outline ||
-				program == &programs_fill_outline_pattern ||
-				program == &programs_fill_extrusion_wall ||
-				program == &programs_fill_extrusion_pattern_wall,
-				"%s has no shader target",
-				program.name,
-			)
+			without_msl := [?]^mln_gfx.Program {
+				&programs_fill_outline,
+				&programs_fill_outline_buffer,
+				&programs_fill_outline_pattern,
+				&programs_fill_outline_pattern_buffer,
+				&programs_fill_extrusion_wall,
+				&programs_fill_extrusion_wall_buffer,
+				&programs_fill_extrusion_pattern_wall,
+				&programs_fill_extrusion_pattern_wall_buffer,
+			}
+			testing.expectf(t, slice.contains(without_msl[:], program), "%s has no shader target", program.name)
 			continue
 		}
 		first_backend, first_defines := targets[0].backend, targets[0].defines
@@ -436,39 +462,65 @@ port__shaders__the_lists_have_rusts_programs_in_its_order :: proc(t: ^testing.T)
 		{FEATURE_LAYER_BACKGROUND, "BackgroundShader"},
 		{FEATURE_LAYER_BACKGROUND, "BackgroundPatternShader"},
 		{FEATURE_LAYER_CIRCLE, "CircleShader"},
+		{FEATURE_LAYER_CIRCLE, "CircleBufferShader"},
 		{FEATURE_LAYER_FILL, "FillShader"},
+		{FEATURE_LAYER_FILL, "FillBufferShader"},
 		{FEATURE_LAYER_FILL, "FillOutlineShader"},
+		{FEATURE_LAYER_FILL, "FillOutlineBufferShader"},
 		{FEATURE_LAYER_FILL, "FillPatternShader"},
+		{FEATURE_LAYER_FILL, "FillPatternBufferShader"},
 		{FEATURE_LAYER_FILL, "FillOutlinePatternShader"},
+		{FEATURE_LAYER_FILL, "FillOutlinePatternBufferShader"},
 		{FEATURE_LAYER_FILL, "FillOutlineInstancedShader"},
+		{FEATURE_LAYER_FILL, "FillOutlineInstancedBufferShader"},
 		{FEATURE_LAYER_FILL, "FillOutlinePulledShader"},
 		{FEATURE_LAYER_FILL, "FillOutlinePatternInstancedShader"},
+		{FEATURE_LAYER_FILL, "FillOutlinePatternInstancedBufferShader"},
 		{FEATURE_LAYER_LINE, "LineShader"},
+		{FEATURE_LAYER_LINE, "LineBufferShader"},
 		{FEATURE_LAYER_LINE, "LineViewportShader"},
+		{FEATURE_LAYER_LINE, "LineViewportBufferShader"},
 		{FEATURE_LAYER_LINE, "LinePatternShader"},
+		{FEATURE_LAYER_LINE, "LinePatternBufferShader"},
 		{FEATURE_LAYER_LINE, "LinePatternViewportShader"},
+		{FEATURE_LAYER_LINE, "LinePatternViewportBufferShader"},
 		{FEATURE_LAYER_LINE, "LineSDFShader"},
+		{FEATURE_LAYER_LINE, "LineSDFBufferShader"},
 		{FEATURE_LAYER_LINE, "LineSDFViewportShader"},
+		{FEATURE_LAYER_LINE, "LineSDFViewportBufferShader"},
 		{FEATURE_LAYER_RASTER, "RasterShader"},
 		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionShader"},
+		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionBufferShader"},
 		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionInstancedShader"},
+		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionInstancedBufferShader"},
 		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionWallShader"},
+		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionWallBufferShader"},
 		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPulledShader"},
 		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternShader"},
+		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternBufferShader"},
 		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternInstancedShader"},
+		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternInstancedBufferShader"},
 		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternWallShader"},
+		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternWallBufferShader"},
 		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionGroundOcclusionShader"},
+		{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionGroundOcclusionBufferShader"},
 		{FEATURE_LAYER_HEATMAP, "HeatmapShader"},
+		{FEATURE_LAYER_HEATMAP, "HeatmapBufferShader"},
 		{FEATURE_LAYER_HEATMAP, "HeatmapGridShader"},
+		{FEATURE_LAYER_HEATMAP, "HeatmapGridBufferShader"},
 		{FEATURE_LAYER_HEATMAP, "HeatmapShapeShader"},
+		{FEATURE_LAYER_HEATMAP, "HeatmapShapeBufferShader"},
 		{FEATURE_LAYER_HEATMAP, "HeatmapTextureShader"},
 		{FEATURE_LAYER_HILLSHADE, "HillshadeShader"},
 		{FEATURE_LAYER_HILLSHADE, "HillshadePrepareShader"},
 		{FEATURE_LAYER_HILLSHADE, "TerrainHillshadeShader"},
 		{FEATURE_LAYER_COLOR_RELIEF, "ColorReliefShader"},
 		{FEATURE_LAYER_SYMBOL, "SymbolIconShader"},
+		{FEATURE_LAYER_SYMBOL, "SymbolIconBufferShader"},
 		{FEATURE_LAYER_SYMBOL, "SymbolSDFShader"},
+		{FEATURE_LAYER_SYMBOL, "SymbolSDFBufferShader"},
 		{FEATURE_LAYER_SYMBOL, "SymbolTextAndIconShader"},
+		{FEATURE_LAYER_SYMBOL, "SymbolTextAndIconBufferShader"},
 	}
 	expect_list(t, programs(), listed)
 	expect_list(
@@ -476,20 +528,33 @@ port__shaders__the_lists_have_rusts_programs_in_its_order :: proc(t: ^testing.T)
 		standing_programs(),
 		{
 			{FEATURE_LAYER_CIRCLE, "CircleShader"},
+			{FEATURE_LAYER_CIRCLE, "CircleBufferShader"},
 			{FEATURE_LAYER_HEATMAP, "HeatmapShader"},
+			{FEATURE_LAYER_HEATMAP, "HeatmapBufferShader"},
 			{FEATURE_LAYER_HEATMAP, "HeatmapGridShader"},
+			{FEATURE_LAYER_HEATMAP, "HeatmapGridBufferShader"},
 			{FEATURE_LAYER_HEATMAP, "HeatmapShapeShader"},
+			{FEATURE_LAYER_HEATMAP, "HeatmapShapeBufferShader"},
 			{FEATURE_LAYER_HEATMAP, "HeatmapTextureShader"},
 			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionShader"},
+			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionBufferShader"},
 			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionInstancedShader"},
+			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionInstancedBufferShader"},
 			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionWallShader"},
+			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionWallBufferShader"},
 			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPulledShader"},
 			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternShader"},
+			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternBufferShader"},
 			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternInstancedShader"},
+			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternInstancedBufferShader"},
 			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternWallShader"},
+			{FEATURE_LAYER_FILL_EXTRUSION, "FillExtrusionPatternWallBufferShader"},
 			{FEATURE_LAYER_SYMBOL, "SymbolIconShader"},
+			{FEATURE_LAYER_SYMBOL, "SymbolIconBufferShader"},
 			{FEATURE_LAYER_SYMBOL, "SymbolSDFShader"},
+			{FEATURE_LAYER_SYMBOL, "SymbolSDFBufferShader"},
 			{FEATURE_LAYER_SYMBOL, "SymbolTextAndIconShader"},
+			{FEATURE_LAYER_SYMBOL, "SymbolTextAndIconBufferShader"},
 		},
 	)
 

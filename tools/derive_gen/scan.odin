@@ -516,10 +516,22 @@ read_derive_marker :: proc(
 		case .Property_Set:
 			read_scope(pkg, src, decl, item, pos)
 		case .Paint_Property_Binders:
-			if !item.has_args || item.args == "" {
-				error_at(pkg, src.path, pos, "expected `PaintPropertyBinders(<paint properties type>)`")
-			}
 			decl.binders_props = item.args
+			if comma := strings.last_index_byte(item.args, ','); comma >= 0 {
+				format := strings.trim_space(item.args[comma + 1:])
+				if format == "rows" || format == "fixed_rows" {
+					decl.binders_props = strings.trim_space(item.args[:comma])
+					decl.binders_format = .Rows if format == "rows" else .Fixed_Rows
+				}
+			}
+			if !item.has_args || decl.binders_props == "" {
+				error_at(
+					pkg,
+					src.path,
+					pos,
+					"expected `PaintPropertyBinders(<paint properties type>)`, with `rows` or `fixed_rows` after the type",
+				)
+			}
 		case .Json:
 			if !item.has_args {
 				continue

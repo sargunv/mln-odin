@@ -181,8 +181,8 @@ gpu__tests__shader_table_respects_variants_and_texel_reads :: proc(t: ^testing.T
 	testing.expect(t, !samples_ground)
 
 	pulled := &mln_builtins.programs_fill_extrusion_pulled
-	paint_id, has_paint := mln_gfx.program_buffer_id(pulled, "wallPaint")
-	if !testing.expect(t, has_paint, "the program has no buffer wallPaint") do return
+	paint_id, has_paint := mln_gfx.program_buffer_id(pulled, "featureRows")
+	if !testing.expect(t, has_paint, "the program has no buffer featureRows") do return
 	per_vertex_key := mln_gfx.program_variant_key(pulled, {}, .Mercator)
 	per_vertex := mln_mtl.testing_shader_table(&per_vertex_key, true, context.temp_allocator)
 	_, reads_paint := binding_slot(&per_vertex, mln_mtl.TESTING_Resource_Buffer(paint_id))

@@ -186,8 +186,8 @@ grid_indexes :: proc(allocator := context.allocator) -> []u16 {
 @(private, require_results)
 per_quad :: proc(binding: mln_engine.Vertex_Binding) -> mln_engine.Vertex_Binding {
 	binding := binding
-	// WebGL limits `vertexAttribPointer` strides to 255 bytes.
-	assert(int(binding.stride) * 4 <= 255)
+	// WebGL limits the stride to 255 bytes.
+	assert(binding.stride <= 255 / 4)
 	binding.stride *= 4
 	return binding
 }
@@ -216,18 +216,6 @@ point_draw_destroy :: proc(self: ^Point_Draw) {
 		mln_engine.vertex_buffer_destroy(buffer)
 	}
 	self^ = {}
-}
-
-// Updates paint attributes on the quad mesh and, if built, on the
-// instanced grid mesh.
-@(private)
-point_draw_set_paint :: proc(self: ^Point_Draw, res: ^mln_engine.Resources, paint: ^mln_engine.Vertex_Binding) {
-	mln_engine.objects_mesh_set_paint(&self.quad, res, paint)
-	if grid, ok := &self.grid.?; ok {
-		binding := per_quad(mln_engine.vertex_binding_clone(paint))
-		defer mln_engine.vertex_binding_destroy(&binding)
-		mln_engine.objects_mesh_set_paint(grid, res, &binding)
-	}
 }
 
 // Over `ground`, unless it is nil, samples the ground height under each point's

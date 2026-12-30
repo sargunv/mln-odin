@@ -6,6 +6,7 @@ import mln_wire "mln:wire"
 
 @(private)
 feature_vertex_range_write :: proc(self: ^Feature_Vertex_Range, w: ^mln_wire.Writer) {
+	optional_section_write(&self.section, w)
 	mln_wire.int_write(&self.feature_index, w)
 	mln_wire.int_write(&self.start, w)
 	mln_wire.int_write(&self.end, w)
@@ -13,6 +14,7 @@ feature_vertex_range_write :: proc(self: ^Feature_Vertex_Range, w: ^mln_wire.Wri
 
 @(private)
 feature_vertex_range_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Feature_Vertex_Range {
+	value.section = optional_section_read(type_of(value.section), r) or_return
 	value.feature_index = mln_wire.int_read(type_of(value.feature_index), r) or_return
 	value.start = mln_wire.int_read(type_of(value.start), r) or_return
 	value.end = mln_wire.int_read(type_of(value.end), r) or_return
@@ -234,12 +236,14 @@ cross_faded_paint_property_binder_kind_read :: proc($V: typeid/Cross_Faded_Paint
 
 cross_faded_paint_property_binder_write :: proc(self: ^Cross_Faded_Paint_Property_Binder($T), w: ^mln_wire.Writer) {
 	cross_faded_paint_property_binder_kind_write(&self.kind, w)
+	mln_wire.bool_write(&self.rows, w)
 }
 
 cross_faded_paint_property_binder_read :: proc($V: typeid/Cross_Faded_Paint_Property_Binder($T), r: ^mln_wire.Reader) -> (value: V, ok: bool) {
 	read: {
 		value = cross_faded_paint_property_binder_default(T)
 		value.kind = cross_faded_paint_property_binder_kind_read(type_of(value.kind), r) or_break read
+		value.rows = mln_wire.bool_read(type_of(value.rows), r) or_break read
 		value.allocator = context.allocator
 		return value, true
 	}

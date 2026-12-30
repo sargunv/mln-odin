@@ -14,26 +14,58 @@ import mln_wire "mln:wire"
 // contents on the render thread; per-world-copy placement, cross-tile indexing
 // and sorting state lives in `Symbol_Placement`.
 
-// derive(PaintPropertyBinders(mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)))
+// derive(PaintPropertyBinders(mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Symbol_Icon_Binders :: struct {
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
-	icon_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
 	icon_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"fill_color"`,
 	icon_halo_color:           mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"halo_color"`,
+	icon_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
 	icon_halo_width:           mln_engine.Paint_Property_Binder(f32) `attributes:"halo_width"`,
 	icon_halo_blur:            mln_engine.Paint_Property_Binder(f32) `attributes:"halo_blur"`,
 }
 
-// derive(PaintPropertyBinders(mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)))
+// `rows_layout` of the fields as the shaders name them.
+@(private, require_results)
+symbol_icon_binders_row_layout :: proc(self: ^Symbol_Icon_Binders) -> u32 {
+	return rows_layout(
+		&self.interleaved_vertex_buffer,
+		symbol_icon_binders_source_rows(self),
+		[?]Row_Field {
+			{&self.icon_color.paint_property_binder_base, 0},
+			{&self.icon_halo_color.paint_property_binder_base, 0},
+			{&self.icon_opacity.paint_property_binder_base, 0},
+			{&self.icon_halo_width.paint_property_binder_base, 0},
+			{&self.icon_halo_blur.paint_property_binder_base, 0},
+		},
+	)
+}
+
+// derive(PaintPropertyBinders(mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Symbol_Text_Binders :: struct {
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
-	text_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
 	text_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"fill_color"`,
 	text_halo_color:           mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"halo_color"`,
+	text_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
 	text_halo_width:           mln_engine.Paint_Property_Binder(f32) `attributes:"halo_width"`,
 	text_halo_blur:            mln_engine.Paint_Property_Binder(f32) `attributes:"halo_blur"`,
+}
+
+// `rows_layout` of the fields as the shaders name them.
+@(private, require_results)
+symbol_text_binders_row_layout :: proc(self: ^Symbol_Text_Binders) -> u32 {
+	return rows_layout(
+		&self.interleaved_vertex_buffer,
+		symbol_text_binders_source_rows(self),
+		[?]Row_Field {
+			{&self.text_color.paint_property_binder_base, 0},
+			{&self.text_halo_color.paint_property_binder_base, 0},
+			{&self.text_opacity.paint_property_binder_base, 0},
+			{&self.text_halo_width.paint_property_binder_base, 0},
+			{&self.text_halo_blur.paint_property_binder_base, 0},
+		},
+	)
 }
 
 // The layout attributes of a symbol quad's vertex, and the quad's atlas
@@ -78,6 +110,13 @@ Symbol_Opacity_Vertex :: struct {
 #assert(size_of(Symbol_Opacity_Vertex) == 4)
 #assert(offset_of(Symbol_Opacity_Vertex, a1) == 0)
 #assert(!intrinsics.type_struct_has_implicit_padding(Symbol_Opacity_Vertex))
+
+// Zero is an unplaced symbol at zero opacity. A placed symbol whose fade-in
+// starts at zero, and one still fading out, are not zero.
+@(private, require_results)
+symbol_opacity_vertex_visible :: proc(self: Symbol_Opacity_Vertex) -> bool {
+	return self.a1[0] != 0.0
+}
 
 // A corner of a quad: its offset from the anchor, its texture coordinate
 // and its pixel offset.
@@ -415,6 +454,9 @@ Placed_Symbol :: struct {
 @(private)
 Buffer :: struct {
 	attribute_data: mln_engine.Geometry_List(Symbol_Layout_Vertex), // Owned.
+	// The row of each vertex's paint, empty where no layer's paint differs by
+	// feature.
+	features:       mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex), // Owned.
 	// The triangles of the quads, but those of icons that rotate with the
 	// map.
 	triangles:      Triangles, // Owned.
@@ -431,6 +473,7 @@ Buffer :: struct {
 buffer_default :: proc(allocator := context.allocator) -> Buffer {
 	return {
 		attribute_data = mln_engine.geometry_list_default(Symbol_Layout_Vertex, allocator),
+		features = mln_engine.geometry_list_default(mln_engine.Feature_Row_Vertex, allocator),
 		triangles = {indexes = make([dynamic]u16, allocator), segments = make([dynamic]Segment_Base, allocator)},
 		map_triangles = {indexes = make([dynamic]u16, allocator), segments = make([dynamic]Segment_Base, allocator)},
 		placed_symbols = make([dynamic]Placed_Symbol, allocator),
@@ -447,6 +490,7 @@ buffer_default :: proc(allocator := context.allocator) -> Buffer {
 buffer_clone :: proc(self: ^Buffer, allocator := context.allocator) -> Buffer {
 	return {
 		attribute_data = mln_engine.geometry_list_clone(&self.attribute_data, allocator),
+		features = mln_engine.geometry_list_clone(&self.features, allocator),
 		triangles = triangles_clone(&self.triangles, allocator),
 		map_triangles = triangles_clone(&self.map_triangles, allocator),
 		placed_symbols = slice.clone_to_dynamic(self.placed_symbols[:], allocator),
@@ -457,6 +501,7 @@ buffer_clone :: proc(self: ^Buffer, allocator := context.allocator) -> Buffer {
 @(private)
 buffer_destroy :: proc(self: ^Buffer) {
 	mln_engine.geometry_list_destroy(&self.attribute_data)
+	mln_engine.geometry_list_destroy(&self.features)
 	triangles_destroy(&self.triangles)
 	triangles_destroy(&self.map_triangles)
 	delete(self.placed_symbols)
@@ -489,6 +534,43 @@ triangles_destroy :: proc(self: ^Triangles) {
 	delete(self.indexes)
 	delete(self.segments)
 	self^ = {}
+}
+
+// The quads of `indexes`, the triangles in the order that placement chose, that
+// `opacity` shows, or may show where it doesn't reach, with a range for each
+// segment, even an empty one, so that a draw can still select its segment by
+// number. Returns memory from `allocator`; free both with `delete`.
+@(private, require_results)
+triangles_visible_indexes :: proc(
+	self: ^Triangles,
+	indexes: []u16,
+	opacity: []Symbol_Opacity_Vertex,
+	allocator := context.allocator,
+) -> (
+	visible: [dynamic]u16,
+	ranges: [dynamic]mln_engine.Draw_Range,
+) {
+	visible = make([dynamic]u16, 0, len(indexes), allocator)
+	ranges = make([dynamic]mln_engine.Draw_Range, 0, len(self.segments), allocator)
+	for &segment in self.segments {
+		first := len(visible)
+		start := min(segment.index_offset, len(indexes))
+		count := min(segment.index_length, len(indexes) - start)
+		quads := indexes[start:][:count]
+		for len(quads) >= 6 {
+			// All four vertices of a quad share the same fade.
+			vertex := segment.vertex_offset + int(quads[0])
+			if vertex >= len(opacity) || symbol_opacity_vertex_visible(opacity[vertex]) {
+				append(&visible, ..quads[:6])
+			}
+			quads = quads[6:]
+		}
+		range := segment_base_range(&segment)
+		range.first_index = u32(first)
+		range.index_count = u32(len(visible) - first)
+		append(&ranges, range)
+	}
+	return visible, ranges
 }
 
 // The geometry of a buffer's placed symbols, which they hold ranges of.
@@ -549,10 +631,8 @@ has_visible_vertices :: proc(opacities: []Symbol_Opacity_Vertex, offset, count: 
 	if overflow || end > len(opacities) {
 		return true
 	}
-	// Zero is an unplaced symbol at zero opacity. A placed symbol whose
-	// fade-in starts at zero, and one still fading out, are not zero.
 	for vertex in opacities[offset:end] {
-		if vertex.a1[0] != 0.0 {
+		if symbol_opacity_vertex_visible(vertex) {
 			return true
 		}
 	}
@@ -1336,11 +1416,14 @@ symbol_bucket_type := mln_engine.Bucket_Type(Symbol_Bucket) {
 symbol_bucket_upload :: proc(self: ^Symbol_Bucket, up: ^mln_engine.Upload) {
 	for buffer in ([3]^Buffer{&self.text, &self.icon, &self.sdf_icon}) {
 		mln_engine.upload_list(up, &buffer.attribute_data)
+		if !mln_engine.geometry_list_is_empty(&buffer.features) {
+			mln_engine.upload_list(up, &buffer.features)
+		}
 	}
 	it := mln_style.sorted_map_iter(&self.paint_properties)
 	for layer_id, paint in mln_style.sorted_map_iter_next(&it) {
-		mln_engine.upload_paint(up, layer_id, &paint.icon_binders, &symbol_icon_binders_type)
-		mln_engine.upload_paint(up, layer_id, &paint.text_binders, &symbol_text_binders_type)
+		mln_engine.upload_paint_rows(up, layer_id, &paint.icon_binders, &symbol_icon_binders_type)
+		mln_engine.upload_paint_rows(up, layer_id, &paint.text_binders, &symbol_text_binders_type)
 	}
 }
 

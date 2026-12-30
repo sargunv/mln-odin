@@ -434,6 +434,10 @@ evaluated_is_constant :: proc(self: ^Evaluated($T)) -> bool {
 	return self.expression == nil
 }
 
+evaluated_is_zoom_constant :: proc(self: ^Evaluated($T)) -> bool {
+	return self.expression == nil
+}
+
 evaluated_dependencies :: proc(self: ^Evaluated($T)) -> Dependencies {
 	return self.expression != nil ? self.expression.dependencies : {}
 }

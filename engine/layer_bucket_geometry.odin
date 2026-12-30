@@ -182,6 +182,14 @@ data_values :: proc(self: ^Data($T)) -> ^[dynamic]T {
 	return values
 }
 
+// The data as a vector: a copy of a JavaScript array's, or an empty one where it
+// moved out. Takes ownership of `self`; the caller owns the vector.
+@(private = "file", require_results)
+data_into_list :: proc(self: Data($T)) -> [dynamic]T {
+	data := self
+	return data_values(&data)^
+}
+
 // Frees the data, which nothing will draw. `geometry_list_len` still counts
 // it.
 geometry_list_discard :: proc(self: ^Geometry_List($T)) {
@@ -262,11 +270,14 @@ data_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (data: Data(T), ok: bool) 
 // Make it with `bucket_geometry_default` and free it with
 // `bucket_geometry_destroy`.
 Bucket_Geometry :: struct {
-	sparse:   bool,
-	vertices: Kept(Vertex_Buffer), // Owned.
-	indexes:  Kept(Index_Buffer), // Owned.
+	sparse:       bool,
+	vertices:     Kept(Vertex_Buffer), // Owned.
+	indexes:      Kept(Index_Buffer), // Owned.
 	// The vertices a layer made of a bucket's vector.
-	derived:  Kept(Vertex_Buffer), // Owned.
+	derived:      Kept(Vertex_Buffer), // Owned.
+	// The textures of layers' feature rows, on a device that reads them
+	// from one.
+	row_textures: Kept(Texture), // Owned.
 }
 
 // A copy that shares the stored geometry. Returns memory from `allocator`; free
@@ -282,6 +293,11 @@ bucket_geometry_clone :: proc(self: ^Bucket_Geometry, allocator := context.alloc
 			allocator,
 		),
 		derived = kept_clone(&self.derived, vertex_buffer_clone, allocator),
+		row_textures = kept_clone(
+			&self.row_textures,
+			proc(value: ^Texture) -> Texture {return store_shared_clone(value)},
+			allocator,
+		),
 	}
 }
 
@@ -294,6 +310,7 @@ bucket_geometry_default :: proc(allocator := context.allocator) -> Bucket_Geomet
 		vertices = kept_default(Vertex_Buffer, vertex_buffer_destroy, allocator),
 		indexes = kept_default(Index_Buffer, proc(value: ^Index_Buffer) {store_shared_destroy(value)}, allocator),
 		derived = kept_default(Vertex_Buffer, vertex_buffer_destroy, allocator),
+		row_textures = kept_default(Texture, proc(value: ^Texture) {store_shared_destroy(value)}, allocator),
 	}
 }
 
@@ -301,6 +318,7 @@ bucket_geometry_destroy :: proc(self: ^Bucket_Geometry) {
 	kept_destroy(&self.vertices)
 	kept_destroy(&self.indexes)
 	kept_destroy(&self.derived)
+	kept_destroy(&self.row_textures)
 	self^ = {}
 }
 
@@ -318,6 +336,7 @@ bucket_geometry_shrink :: proc(self: ^Bucket_Geometry) {
 	kept_shrink(&self.vertices)
 	kept_shrink(&self.indexes)
 	kept_shrink(&self.derived)
+	kept_shrink(&self.row_textures)
 }
 
 // Entries by the key of the vector they were made of, in key order: a
@@ -459,6 +478,32 @@ geometry_upload_move_paint :: proc(
 	}
 }
 
+// Moves `rows`, a layer's feature rows, into a texture of the store
+// (`row_texture`), unless they `depends_on_feature_state`: those stay in the
+// bucket, where feature state rewrites them.
+@(private)
+geometry_upload_move_rows :: proc(
+	self: ^Geometry_Upload,
+	rows: ^Interleaved_Vertex_Buffer,
+	depends_on_feature_state: bool,
+) {
+	list := &rows.shared_vertex_vector
+	if depends_on_feature_state || geometry_list_is_moved(list) || geometry_list_is_empty(list) {
+		return
+	}
+	if kept_get(&self.geometry.row_textures, list.key) != nil {
+		geometry_list_discard(list)
+		return
+	}
+	texels := data_into_list(geometry_list_take(list))
+	size := row_texels(&texels)
+	texture := TEXTURE2_D_DEFAULT
+	texture.format = .Rgba32_Float
+	texture2_d_set_sampler(&texture, ROW_SAMPLER)
+	texture2_d_set_texels(&texture, texels, size)
+	kept_insert(&self.geometry.row_textures, list.key, draw_context_add_texture(self.context_, texture))
+}
+
 // The vertices of `list`, a bucket's, to derive others from for
 // `geometry_upload_keep_derived`; `derives` is false when it already has some.
 // Before the data moves. Borrowed: valid until `list` moves.
@@ -511,6 +556,19 @@ bucket_vertices :: proc(geometry: ^Bucket_Geometry, list: ^Geometry_List($V)) ->
 bucket_indexes :: proc(geometry: ^Bucket_Geometry, list: ^Geometry_List(u16)) -> (indexes: Index_Buffer, ok: bool) {
 	kept := kept_get(&geometry.indexes, list.key)
 	assert(kept != nil, "indexes that the bucket's upload didn't move")
+	if kept == nil {
+		return
+	}
+	return store_shared_clone(kept), true
+}
+
+// The texture that a bucket's upload moved `rows`, a layer's feature rows, into
+// (`geometry_upload_move_rows`), which its tile's `geometry` keeps and its draws
+// share; not ok for rows that feature state rewrites. A new handle: free it with
+// `store_shared_destroy`.
+@(private, require_results)
+row_texture :: proc(geometry: ^Bucket_Geometry, rows: ^Interleaved_Vertex_Buffer) -> (texture: Texture, ok: bool) {
+	kept := kept_get(&geometry.row_textures, rows.shared_vertex_vector.key)
 	if kept == nil {
 		return
 	}

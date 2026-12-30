@@ -94,8 +94,9 @@ pattern_feature_destroy :: proc(self: ^Pattern_Feature) {
 //   geometry: ^mln_style.Tile_Feature_Geometry_Collection, patterns:
 //   ^mln_engine.Pattern_Layer_Map, tessellator: ^Tessellator)`: adds `feature`
 //   to `bucket` and indexes the geometry it draws for queries.
-// - `pattern_layout_spec_has_data(S, bucket: ^B) -> bool`: whether `bucket` has
-//   anything to draw.
+// - `pattern_layout_spec_finish(S, bucket: ^B) -> bool`: finishes the layout of
+//   `bucket` once it has all its features, and returns whether it has anything to
+//   draw.
 // - `pattern_layout_spec_record_sdf_pattern(S, bucket: ^B, layer_id: string, sdf:
 //   bool)`: records whether the layer `layer_id` draws a pattern that is an SDF
 //   image.
@@ -343,7 +344,7 @@ pattern_layout_build :: proc(
 		pattern_bucket_destroy(&built)
 		return {}, false, build_err
 	}
-	if !pattern_layout_spec_has_data(S, &built) {
+	if !pattern_layout_spec_finish(S, &built) {
 		pattern_bucket_destroy(&built)
 		return {}, false, nil
 	}
@@ -547,23 +548,25 @@ fill_layout_spec_add_feature :: proc(
 ) where S ==
 	Fill_Layout_Spec {
 	mln_engine.build_cx_index(cx, index, geometry)
-	fill_bucket_add_geometry(bucket, geometry, cx.parameters.tile_id.canonical, tessellator)
-	length := mln_engine.geometry_list_len(&bucket.vertices)
-	mln_engine.build_cx_populate(
-		cx,
-		&bucket.paint_property_binders,
-		&fill_binders_type,
-		index,
-		feature,
-		length,
-		nil,
-		patterns,
-	)
+	length, has_row := fill_bucket_add_geometry(bucket, geometry, cx.parameters.tile_id.canonical, tessellator)
+	if has_row {
+		mln_engine.build_cx_populate(
+			cx,
+			&bucket.paint_property_binders,
+			&fill_binders_type,
+			index,
+			feature,
+			length,
+			nil,
+			patterns,
+		)
+	}
 }
 
 // impl(PatternLayoutSpec)
 @(private, require_results)
-fill_layout_spec_has_data :: proc($S: typeid, bucket: ^Fill_Bucket) -> bool where S == Fill_Layout_Spec {
+fill_layout_spec_finish :: proc($S: typeid, bucket: ^Fill_Bucket) -> bool where S == Fill_Layout_Spec {
+	fill_bucket_finish(bucket)
 	return fill_bucket_has_data(bucket)
 }
 
@@ -712,22 +715,23 @@ line_layout_spec_add_feature :: proc(
 		&cx.parameters.world,
 		tessellator,
 	)
-	length := line_bucket_vertex_count(bucket)
-	mln_engine.build_cx_populate(
-		cx,
-		&bucket.paint_property_binders,
-		&line_binders_type,
-		index,
-		feature,
-		length,
-		nil,
-		patterns,
-	)
+	if length, has_row := line_bucket_finish_feature(bucket); has_row {
+		mln_engine.build_cx_populate(
+			cx,
+			&bucket.paint_property_binders,
+			&line_binders_type,
+			index,
+			feature,
+			length,
+			nil,
+			patterns,
+		)
+	}
 }
 
 // impl(PatternLayoutSpec)
 @(private, require_results)
-line_layout_spec_has_data :: proc($S: typeid, bucket: ^Line_Bucket) -> bool where S == Line_Layout_Spec {
+line_layout_spec_finish :: proc($S: typeid, bucket: ^Line_Bucket) -> bool where S == Line_Layout_Spec {
 	return line_bucket_has_data(bucket)
 }
 

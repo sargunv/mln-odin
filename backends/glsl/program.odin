@@ -22,18 +22,19 @@ compose :: proc(
 ) {
 	engine := declare_engine(program, stage, context.temp_allocator) or_return
 	declarations := declare_program(program, stage, context.temp_allocator) or_return
-	stage_text, prefix, helpers, extra: string
+	stage_text, prefix, helpers, extra, vertex: string
 	switch stage {
 	case .Vertex:
 		stage_text = source.vertex
 		prefix, helpers, extra = VERTEX_PRELUDE, mln_gfx.GLSL_VERTEX, UNPACK
+		vertex = program.sources.vertex_prelude.glsl
 	case .Fragment:
 		stage_text = source.fragment
 		prefix, helpers = FRAGMENT_PRELUDE, mln_gfx.GLSL_FRAGMENT
 		extra = mln_gfx.GLSL_FOG if mln_gfx.program_fragment_reads_paint_params(program) else ""
 	}
 	return strings.concatenate(
-			{"#version 450\n", defines, "\n", engine, declarations, prefix, helpers, extra, "\n", stage_text},
+			{"#version 450\n", defines, "\n", engine, declarations, prefix, helpers, extra, "\n", vertex, stage_text},
 			allocator,
 		),
 		nil

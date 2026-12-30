@@ -36,6 +36,13 @@ binders_procs :: proc(decl: ^Type_Decl) -> []string {
 	for method in ([]string{"uniforms", "paint", "bind_paint", "clone", "destroy"}) {
 		append(&names, strings.concatenate({snake, "_", method}))
 	}
+	if decl.binders_format == .Rows {
+		append(&names, strings.concatenate({snake, "_source_rows"}))
+		append(&names, strings.concatenate({snake, "_source_rows_for"}))
+	}
+	if decl.binders_format != .Vertices {
+		append(&names, strings.concatenate({snake, "_row_uniforms"}))
+	}
 	append(&names, strings.concatenate({snake, "_type"}))
 	return names[:]
 }
@@ -172,20 +179,100 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 		args := b.type_args != "" ? strings.concatenate({b.type_args, ", "}) : ""
 		ln(o, 1, "result.", b.field, " = ", b.procs, "_make(", args, "&properties.", b.field, ", z)")
 	}
-	for b in set.binders {
+	pad :: proc(o: ^Out, depth: int) {
 		ln(
 			o,
-			1,
-			api(o, .Engine, "paint_property_binder_base_set_interleaved"),
-			"(",
-			base(b, "result"),
-			", &result.",
+			depth,
+			api(o, .Engine, "interleaved_vertex_buffer_extend_vertex_format"),
+			"(&result.",
 			BUFFER_FIELD,
+			", 0, ",
+			api(o, .Engine, "ROW_ALIGNMENT"),
 			")",
 		)
 	}
+	switch decl.binders_format {
+	case .Vertices:
+		for b in set.binders {
+			ln(
+				o,
+				1,
+				api(o, .Engine, "paint_property_binder_base_set_interleaved"),
+				"(",
+				base(b, "result"),
+				", &result.",
+				BUFFER_FIELD,
+				")",
+			)
+		}
+	case .Rows:
+		ln(o, 1, "source_only := ", snake, "_source_rows(&result)")
+		for b in set.binders {
+			ln(o, 1, b.procs, "_set_row_field(&result.", b.field, ", &result.", BUFFER_FIELD, ", source_only)")
+		}
+		pad(o, 1)
+	case .Fixed_Rows:
+		for b, i in set.binders {
+			last := i == len(set.binders) - 1
+			ln(
+				o,
+				i == 0 ? 1 : 2,
+				i == 0 ? "if !" : "!",
+				api(o, .Style, "evaluated_is_constant"),
+				"(&properties.",
+				b.field,
+				")",
+				last ? " {" : " ||",
+			)
+		}
+		for b in set.binders {
+			ln(o, 2, b.procs, "_set_fixed_row_field(&result.", b.field, ", &result.", BUFFER_FIELD, ")")
+		}
+		pad(o, 2)
+		ln(o, 1, "}")
+	}
 	ln(o, 1, "return")
 	ln(o, 0, "}")
+
+	if decl.binders_format == .Rows {
+		start_decl(o, strings.concatenate({snake, "_source_rows"}))
+		ln(o, 0, "// Whether each row holds one stop per field, as no property changes with the zoom too.")
+		emit_attr(o, attr)
+		ln(o, 0, snake, "_source_rows :: proc(self: ^", name, ") -> bool {")
+		for b, i in set.binders {
+			last := i == len(set.binders) - 1
+			ln(
+				o,
+				i == 0 ? 1 : 2,
+				i == 0 ? "return !" : "!",
+				b.procs,
+				"_is_interpolated(&self.",
+				b.field,
+				")",
+				last ? "" : " &&",
+			)
+		}
+		ln(o, 0, "}")
+
+		start_decl(o, strings.concatenate({snake, "_source_rows_for"}))
+		ln(o, 0, "// Whether the rows of binders of `paint`'s values hold one stop per field.")
+		emit_attr(o, attr)
+		ln(o, 0, snake, "_source_rows_for :: proc(paint: ^", props, ") -> bool {")
+		for b, i in set.binders {
+			last := i == len(set.binders) - 1
+			ln(
+				o,
+				i == 0 ? 1 : 2,
+				i == 0 ? "return " : "",
+				api(o, .Style, "evaluated_is_zoom_constant"),
+				"(&paint.",
+				b.field,
+				")",
+				last ? "" : " &&",
+			)
+		}
+		ln(o, 0, "}")
+	}
 
 	start_decl(o, strings.concatenate({snake, "_vertices"}))
 	ln(o, 0, "// The paint values' vertices. Borrowed.")
@@ -276,6 +363,46 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	}
 	ln(o, 1, "return")
 	ln(o, 0, "}")
+
+	if decl.binders_format != .Vertices {
+		start_decl(o, strings.concatenate({snake, "_row_uniforms"}))
+		ln(o, 0, "// The properties of `evaluated` that a program reads from uniforms rather than from the rows. A")
+		ln(o, 0, "// tile can still have constant binders while its layer's paint changes. Checks for populated rows")
+		ln(o, 0, "// without building attribute descriptions for values that the shader fetches by index.")
+		emit_attr(o, attr)
+		ln(
+			o,
+			0,
+			snake,
+			"_row_uniforms :: proc(self: ^",
+			name,
+			", evaluated: ^",
+			props,
+			") -> (uniforms: ",
+			api(o, .Engine, "Uniforms"),
+			") {",
+		)
+		for b in set.binders {
+			ln(o, 1, "if ", is_constant, "(&evaluated.", b.field, ") ||")
+			ln(
+				o,
+				1,
+				"   ",
+				api(o, .Engine, "paint_property_binder_base_binder_vertex_count"),
+				"(",
+				base(b, "self"),
+				", ",
+				buffer,
+				") == 0 {",
+			)
+			for attribute in b.attributes {
+				ln(o, 2, api(o, .Engine, "uniforms_insert"), "(&uniforms, \"", attribute, "\")")
+			}
+			ln(o, 1, "}")
+		}
+		ln(o, 1, "return")
+		ln(o, 0, "}")
+	}
 
 	start_decl(o, strings.concatenate({snake, "_paint"}))
 	ln(o, 0, "// How a program reads the values of `evaluated`'s data-driven properties in `vertices`,")

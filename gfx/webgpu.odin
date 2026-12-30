@@ -56,10 +56,19 @@ webgpu_specialize :: proc(
 		"\n",
 		declaration.declarations,
 		declaration.vertex_input,
+		key.program.sources.vertex_prelude.wgsl,
 		prelude,
 		source.vertex.? or_else "",
 	}
 	fragment := [?]string{WEBGPU_PRELUDE, "\n", declaration.declarations, fog, prelude, source.fragment.? or_else ""}
+	if shader_key_includes(key, Variants_Per_Vertex{}) {
+		// WGSL guards only test single names. Give helpers that read a
+		// per-vertex binding the same condition as the binding itself.
+		tested := make([]Define_Value, len(defines) + 1, context.temp_allocator)
+		copy(tested, defines)
+		tested[len(defines)] = {"MLN_PER_VERTEX", ""}
+		defines = tested
+	}
 	return Webgpu_Shader {
 			vertex = wgsl_preprocess(strings.concatenate(vertex[:], context.temp_allocator), defines, allocator),
 			fragment = wgsl_preprocess(strings.concatenate(fragment[:], context.temp_allocator), defines, allocator),

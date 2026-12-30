@@ -31,13 +31,15 @@ stages_cache := mln_gfx.Once_Cache(Stages_Key, Stages) {
 	allocator = support.heap_allocator(),
 }
 
-// The modules of `key`, whose uniforms select no others: a strong reference that
-// the caller releases with `support.arc_release`. The error lives in temp memory.
+// The modules of `key`, whose uniforms select others only where it reads all its
+// paint from them (`mln_gfx.spirv_specializes_paint`): a strong reference that the caller releases with `support.arc_release`. The error lives in temp memory.
 @(private)
 stages_load :: proc(key: ^mln_gfx.Shader_Key) -> (stages: ^Stages, err: Maybe(string)) {
 	context.allocator = support.heap_allocator()
 	shared := key^
-	shared.uniforms = {}
+	if mln_gfx.spirv_specializes_paint(key) {
+		shared.uniforms = {}
+	}
 	return mln_gfx.once_cache_get_or_create(
 		&stages_cache,
 		Stages_Key{shared.program, mln_gfx.spirv_variant(&shared)},
@@ -52,7 +54,7 @@ stages_load :: proc(key: ^mln_gfx.Shader_Key) -> (stages: ^Stages, err: Maybe(st
 	)
 }
 
-// The modules of `key`, whose uniforms are none, from `pack`: a strong reference
+// The modules of `key`, whose uniforms are none where it specializes its paint, from `pack`: a strong reference
 // that the caller releases with `support.arc_release`. The error lives in temp
 // memory.
 @(private)

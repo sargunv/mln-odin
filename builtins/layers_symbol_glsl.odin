@@ -6,18 +6,10 @@ package mln_builtins
 import mln_gfx "mln:gfx"
 import mln_plugin "mln:plugin_sdk"
 
-// The precisions of the icons' values. Not written after start.
+// The samplers that hold more than colors. Not written after start.
 @(private = "file")
-glsl_symbol_icon_declarations := mln_gfx.Glsl_Es_Declarations {
-	attributes     = {{.Low, {"opacity"}}},
-	highp_samplers = {"ground_depth"},
-}
-
-// The precisions of the text's values. Not written after start.
-@(private = "file")
-glsl_symbol_sdf_declarations := mln_gfx.Glsl_Es_Declarations {
-	attributes     = {{.Low, {"halo_blur", "halo_width", "opacity"}}},
-	highp_samplers = {"ground_depth"},
+glsl_symbol_declarations := mln_gfx.Glsl_Es_Declarations {
+	highp_samplers = {"ground_depth", "feature_rows"},
 }
 
 // `unpack_opacity`, a symbol's fade opacity from its packed attribute.
@@ -102,7 +94,7 @@ SYMBOL_VERTEX_AFTER_EARLY_CULL :: `
 #if defined(HAS_UNIFORM_u_opacity)
     invisible = base_fade == 0.0 || a_projected_pos.x < -1e30;
 #else
-    opacity = unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t);
+    opacity = row_number(uint(a_feature), MLN_drawableVector_row_layout, 12u, MLN_drawableVector_opacity_t);
     invisible = base_fade == 0.0 || opacity == 0.0 || a_projected_pos.x < -1e30;
 #endif
     // A quad that draws nothing goes to one point off screen, so it's never
@@ -165,12 +157,11 @@ SYMBOL_VERTEX_AFTER_EARLY_CULL :: `
     vec2 a_offset = pos_offset.zw;
     highp float segment_angle = -a_projected_pos[2];
 
-    int is_size_zoom_constant = MLN_drawableVector_is_size_zoom_constant;
-    int is_size_feature_constant = MLN_drawableVector_is_size_feature_constant;
+
     float size;
-    if (is_size_zoom_constant == 0 && is_size_feature_constant == 0) {
+    if (MLN_drawableVector_size_stops == 2) {
         size = mix(a_size_min, a_size.y, MLN_drawableVector_size_t) / 128.0;
-    } else if (is_size_zoom_constant != 0 && is_size_feature_constant == 0) {
+    } else if (MLN_drawableVector_size_stops == 1) {
         size = a_size_min / 128.0;
     } else {
         size = MLN_drawableVector_size;
@@ -291,13 +282,13 @@ SYMBOL_SDF_VERTEX_TAIL :: `
 #if defined(HAS_UNIFORM_u_halo_width)
     halo_width = is_text_prop != 0 ? props.text_halo_width : props.icon_halo_width;
 #else
-    halo_width = unpack_mix_float(a_halo_width, MLN_drawableVector_halo_width_t);
+    halo_width = row_number(uint(a_feature), MLN_drawableVector_row_layout, 16u, MLN_drawableVector_halo_width_t);
 #endif
     lowp float halo_blur;
 #if defined(HAS_UNIFORM_u_halo_blur)
     halo_blur = is_text_prop != 0 ? props.text_halo_blur : props.icon_halo_blur;
 #else
-    halo_blur = unpack_mix_float(a_halo_blur, MLN_drawableVector_halo_blur_t);
+    halo_blur = row_number(uint(a_feature), MLN_drawableVector_row_layout, 20u, MLN_drawableVector_halo_blur_t);
 #endif
     float EDGE_GAMMA = 0.105 / paintParams.pixel_ratio;
     v_is_halo = is_halo ? 1 : 0;
@@ -306,10 +297,10 @@ SYMBOL_SDF_VERTEX_TAIL :: `
     v_halo_edge = (6.0 - halo_width / fontScale) / SDF_PX;
 
 #if !defined(HAS_UNIFORM_u_fill_color)
-    v_fill_color = unpack_mix_color(a_fill_color, MLN_drawableVector_fill_color_t);
+    v_fill_color = row_color(uint(a_feature), MLN_drawableVector_row_layout, 4u, MLN_drawableVector_fill_color_t);
 #endif
 #if !defined(HAS_UNIFORM_u_halo_color)
-    v_halo_color = unpack_mix_color(a_halo_color, MLN_drawableVector_halo_color_t);
+    v_halo_color = row_color(uint(a_feature), MLN_drawableVector_row_layout, 8u, MLN_drawableVector_halo_color_t);
 #endif
 `
 
@@ -464,7 +455,7 @@ void main() {
 
 // Not written after start.
 @(private)
-glsl_symbol_icon_es := mln_gfx.glsl_source_es(&glsl_symbol_icon, &glsl_symbol_icon_declarations)
+glsl_symbol_icon_es := mln_gfx.glsl_source_es(&glsl_symbol_icon, &glsl_symbol_declarations)
 
 @(private, rodata)
 glsl_symbol_sdf := mln_gfx.Glsl_Source {
@@ -474,7 +465,7 @@ glsl_symbol_sdf := mln_gfx.Glsl_Source {
 
 // Not written after start.
 @(private)
-glsl_symbol_sdf_es := mln_gfx.glsl_source_es(&glsl_symbol_sdf, &glsl_symbol_sdf_declarations)
+glsl_symbol_sdf_es := mln_gfx.glsl_source_es(&glsl_symbol_sdf, &glsl_symbol_declarations)
 
 @(private, rodata)
 glsl_symbol_text_and_icon := mln_gfx.Glsl_Source {
@@ -484,4 +475,4 @@ glsl_symbol_text_and_icon := mln_gfx.Glsl_Source {
 
 // Not written after start.
 @(private)
-glsl_symbol_text_and_icon_es := mln_gfx.glsl_source_es(&glsl_symbol_text_and_icon, &glsl_symbol_sdf_declarations)
+glsl_symbol_text_and_icon_es := mln_gfx.glsl_source_es(&glsl_symbol_text_and_icon, &glsl_symbol_declarations)

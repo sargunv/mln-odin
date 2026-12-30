@@ -17,11 +17,9 @@ Fill_Extrusion_Drawable_UBO :: struct #align (16) {
 	opacity_t:                  f32,
 	roof_height_t:              f32,
 	roof_color_t:               f32,
-	// Where `FillExtrusionPulledShader` finds a vertex's paint values in
-	// the buffer it reads them from, in words, six bits each from the
-	// lowest: how many a vertex takes, then the offset in them of its
-	// base, its height, its color and its opacity.
-	paint_layout:               u32,
+	// The paint row layout (`rows_layout`). The high bit marks vertices with a
+	// feature index, even for uniform layers sharing the same geometry.
+	row_layout:                 u32,
 	// How much `FillExtrusionGroundOcclusionShader` darkens the ground
 	// at a wall, from 0 to 1.
 	ground_occlusion_intensity: f32,

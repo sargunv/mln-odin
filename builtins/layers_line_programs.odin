@@ -13,15 +13,26 @@ LINE_HEIGHT_DEFINE :: "LINE_HEIGHT"
 
 // The defines of the line programs that support `line-gradient`.
 @(private = "file", rodata)
-line_gradient_defines := [?]string{"TILE_CLIP", LINE_GRADIENT_DEFINE, LINE_HEIGHT_DEFINE, mln_engine.SHADOWS_DEFINE}
+line_gradient_defines := [?]string {
+	"TILE_CLIP",
+	LINE_GRADIENT_DEFINE,
+	LINE_HEIGHT_DEFINE,
+	mln_engine.SHADOWS_DEFINE,
+	SOURCE_ROWS_DEFINE,
+}
 
 // The defines of the line pattern program.
 @(private = "file", rodata)
-line_pattern_defines := [?]string{"TILE_CLIP", LINE_HEIGHT_DEFINE, mln_engine.SHADOWS_DEFINE}
+line_pattern_defines := [?]string{"TILE_CLIP", LINE_HEIGHT_DEFINE, mln_engine.SHADOWS_DEFINE, SOURCE_ROWS_DEFINE}
 
-// The defines that the programs of lines that face the viewport always set.
+// The defines that the sources of the programs of map lines have.
 @(private = "file", rodata)
-line_viewport_source_defines := [?]string{LINE_HEIGHT_DEFINE}
+line_source_defines := [?]string{SOURCE_ROWS_DEFINE}
+
+// The defines that the programs of lines that face the viewport always set, and
+// those of `line_source_defines`.
+@(private = "file", rodata)
+line_viewport_source_defines := [?]string{LINE_HEIGHT_DEFINE, SOURCE_ROWS_DEFINE}
 
 // The define of the line programs' variants that clip to their tile.
 //
@@ -151,77 +162,6 @@ LINE_VIEWPORT_HEIGHTS :: mln_gfx.Attribute {
 	variants = mln_gfx.Variants_All{},
 }
 
-@(private = "file")
-LINE_COLOR :: mln_gfx.Attribute {
-	name     = "color",
-	format   = .Float4,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-LINE_BLUR :: mln_gfx.Attribute {
-	name     = "blur",
-	format   = .Float2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-LINE_OPACITY :: mln_gfx.Attribute {
-	name     = "opacity",
-	format   = .Float2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-LINE_GAP_WIDTH :: mln_gfx.Attribute {
-	name     = "gapwidth",
-	format   = .Float2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-LINE_OFFSET :: mln_gfx.Attribute {
-	name     = "offset",
-	format   = .Float2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-LINE_WIDTH :: mln_gfx.Attribute {
-	name     = "width",
-	format   = .Float2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-LINE_FLOOR_WIDTH :: mln_gfx.Attribute {
-	name     = "floorwidth",
-	format   = .Float2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-LINE_PATTERN_FROM :: mln_gfx.Attribute {
-	name     = "pattern_from",
-	format   = .U_Short4,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-LINE_PATTERN_TO :: mln_gfx.Attribute {
-	name     = "pattern_to",
-	format   = .U_Short4,
-	variants = mln_gfx.Variants_All{},
-}
-
-// Where a feature's dash pattern is in its tile's atlas.
-@(private = "file")
-LINE_DASHARRAY :: mln_gfx.Attribute {
-	name     = "dasharray",
-	format   = .Float4,
-	variants = mln_gfx.Variants_All{},
-}
-
 // Not written after start.
 programs_line := mln_gfx.Program {
 	name             = "LineShader",
@@ -229,19 +169,13 @@ programs_line := mln_gfx.Program {
 	paint_params     = mln_gfx.Stages.Both,
 	projection       = .Per_Draw,
 	clip_layer_depth = true,
-	attributes       = []mln_gfx.Attribute {
-		LINE_POS_NORMAL,
-		LINE_DATA,
-		LINE_COLOR,
-		LINE_PROGRESS,
-		LINE_BLUR,
-		LINE_OPACITY,
-		LINE_GAP_WIDTH,
-		LINE_OFFSET,
-		LINE_WIDTH,
-		LINE_HEIGHTS,
+	attributes       = []mln_gfx.Attribute{ROW_FEATURE, LINE_POS_NORMAL, LINE_DATA, LINE_PROGRESS, LINE_HEIGHTS},
+	textures         = []mln_gfx.Program_Texture {
+		LINE_COLOR_RAMP,
+		mln_engine.SHADOW_MAP,
+		mln_gfx.PROGRAM_TEXTURE_UNUSED,
+		ROW_TEXTURE,
 	},
-	textures         = []mln_gfx.Program_Texture{LINE_COLOR_RAMP, mln_engine.SHADOW_MAP},
 	properties       = []mln_gfx.Property{"color", "blur", "opacity", "gapwidth", "offset", "width"},
 	defines          = line_gradient_defines[:],
 	sources          = mln_gfx.sources_make(
@@ -251,8 +185,21 @@ programs_line := mln_gfx.Program {
 		glsl = &glsl_line,
 		glsl_es = &glsl_line_es,
 		spirv = #load("spirv/LineShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = line_source_defines[:],
+		vertex_prelude = rows_texture,
 	),
 }
+
+// `programs_line` on devices that can read paint directly from a
+// storage buffer. Not written after start.
+programs_line_buffer := rows_buffer_program(
+	programs_line,
+	"LineBufferShader",
+	[]mln_gfx.Program_Buffer{line_drawable(&line_drawable_ubo_block), line_props, line_shadow, row_buffer},
+	[]mln_gfx.Program_Texture{LINE_COLOR_RAMP, mln_engine.SHADOW_MAP},
+	rows_buffer,
+	#load("spirv/LineBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // The same of lines that face the viewport, whose sources share the `TILE_CLIP`
 // and `SHADOWS` conditionals and which bind nothing that enables a shadow
@@ -264,20 +211,20 @@ programs_line_viewport := mln_gfx.Program {
 	projection       = .Per_Draw,
 	clip_layer_depth = true,
 	attributes       = []mln_gfx.Attribute {
+		ROW_FEATURE,
 		LINE_POS_NORMAL,
 		LINE_JOIN,
 		LINE_NEIGHBORS,
 		LINE_LENGTHS,
-		LINE_COLOR,
 		LINE_PROGRESS,
-		LINE_BLUR,
-		LINE_OPACITY,
-		LINE_GAP_WIDTH,
-		LINE_OFFSET,
-		LINE_WIDTH,
 		LINE_VIEWPORT_HEIGHTS,
 	},
-	textures         = []mln_gfx.Program_Texture{LINE_COLOR_RAMP},
+	textures         = []mln_gfx.Program_Texture {
+		LINE_COLOR_RAMP,
+		mln_gfx.PROGRAM_TEXTURE_UNUSED,
+		mln_gfx.PROGRAM_TEXTURE_UNUSED,
+		ROW_TEXTURE,
+	},
 	properties       = []mln_gfx.Property{"color", "blur", "opacity", "gapwidth", "offset", "width"},
 	defines          = line_gradient_defines[:],
 	sources          = mln_gfx.sources_make(
@@ -288,8 +235,20 @@ programs_line_viewport := mln_gfx.Program {
 		glsl_es = &glsl_line_viewport_es,
 		spirv = #load("spirv/LineViewportShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = line_viewport_source_defines[:],
+		vertex_prelude = rows_texture,
 	),
 }
+
+// `programs_line_viewport` on devices that can read paint directly from a
+// storage buffer. Not written after start.
+programs_line_viewport_buffer := rows_buffer_program(
+	programs_line_viewport,
+	"LineViewportBufferShader",
+	[]mln_gfx.Program_Buffer{line_drawable(&line_drawable_ubo_block), line_props, row_buffer},
+	[]mln_gfx.Program_Texture{LINE_COLOR_RAMP},
+	rows_buffer,
+	#load("spirv/LineViewportBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // Not written after start.
 programs_line_pattern := mln_gfx.Program {
@@ -303,20 +262,13 @@ programs_line_pattern := mln_gfx.Program {
 	paint_params     = mln_gfx.Stages.Both,
 	projection       = .Per_Draw,
 	clip_layer_depth = true,
-	attributes       = []mln_gfx.Attribute {
-		LINE_POS_NORMAL,
-		LINE_DATA,
-		LINE_PATH,
-		LINE_BLUR,
-		LINE_OPACITY,
-		LINE_GAP_WIDTH,
-		LINE_OFFSET,
-		LINE_WIDTH,
-		LINE_PATTERN_FROM,
-		LINE_PATTERN_TO,
-		LINE_HEIGHTS,
+	attributes       = []mln_gfx.Attribute{ROW_FEATURE, LINE_POS_NORMAL, LINE_DATA, LINE_PATH, LINE_HEIGHTS},
+	textures         = []mln_gfx.Program_Texture {
+		IMAGE,
+		mln_engine.SHADOW_MAP,
+		mln_gfx.PROGRAM_TEXTURE_UNUSED,
+		ROW_TEXTURE,
 	},
-	textures         = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
 	properties       = []mln_gfx.Property {
 		"blur",
 		"opacity",
@@ -334,8 +286,27 @@ programs_line_pattern := mln_gfx.Program {
 		glsl = &glsl_line_pattern,
 		glsl_es = &glsl_line_pattern_es,
 		spirv = #load("spirv/LinePatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = line_source_defines[:],
+		vertex_prelude = rows_texture,
 	),
 }
+
+// `programs_line_pattern` on devices that can read paint directly from a
+// storage buffer. Not written after start.
+programs_line_pattern_buffer := rows_buffer_program(
+	programs_line_pattern,
+	"LinePatternBufferShader",
+	[]mln_gfx.Program_Buffer {
+		line_drawable(&line_pattern_drawable_ubo_block),
+		line_tile_props(&line_pattern_tile_props_ubo_block),
+		line_props,
+		line_shadow,
+		row_buffer,
+	},
+	[]mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
+	rows_buffer,
+	#load("spirv/LinePatternBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // The same of lines that face the viewport, whose sources share the `TILE_CLIP`
 // and `SHADOWS` conditionals and which bind nothing that enables a shadow
@@ -351,21 +322,20 @@ programs_line_pattern_viewport := mln_gfx.Program {
 	projection       = .Per_Draw,
 	clip_layer_depth = true,
 	attributes       = []mln_gfx.Attribute {
+		ROW_FEATURE,
 		LINE_POS_NORMAL,
 		LINE_JOIN,
 		LINE_NEIGHBORS,
 		LINE_LENGTHS,
 		LINE_PATH,
-		LINE_BLUR,
-		LINE_OPACITY,
-		LINE_GAP_WIDTH,
-		LINE_OFFSET,
-		LINE_WIDTH,
-		LINE_PATTERN_FROM,
-		LINE_PATTERN_TO,
 		LINE_VIEWPORT_HEIGHTS,
 	},
-	textures         = []mln_gfx.Program_Texture{IMAGE},
+	textures         = []mln_gfx.Program_Texture {
+		IMAGE,
+		mln_gfx.PROGRAM_TEXTURE_UNUSED,
+		mln_gfx.PROGRAM_TEXTURE_UNUSED,
+		ROW_TEXTURE,
+	},
 	properties       = []mln_gfx.Property {
 		"blur",
 		"opacity",
@@ -384,8 +354,25 @@ programs_line_pattern_viewport := mln_gfx.Program {
 		glsl_es = &glsl_line_pattern_viewport_es,
 		spirv = #load("spirv/LinePatternViewportShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = line_viewport_source_defines[:],
+		vertex_prelude = rows_texture,
 	),
 }
+
+// `programs_line_pattern_viewport` on devices that can read paint directly from a
+// storage buffer. Not written after start.
+programs_line_pattern_viewport_buffer := rows_buffer_program(
+	programs_line_pattern_viewport,
+	"LinePatternViewportBufferShader",
+	[]mln_gfx.Program_Buffer {
+		line_drawable(&line_pattern_drawable_ubo_block),
+		line_tile_props(&line_pattern_tile_props_ubo_block),
+		line_props,
+		row_buffer,
+	},
+	[]mln_gfx.Program_Texture{IMAGE},
+	rows_buffer,
+	#load("spirv/LinePatternViewportBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // Not written after start.
 programs_line_sdf := mln_gfx.Program {
@@ -400,21 +387,14 @@ programs_line_sdf := mln_gfx.Program {
 	projection       = .Per_Draw,
 	clip_layer_depth = true,
 	attributes       = []mln_gfx.Attribute {
+		ROW_FEATURE,
 		LINE_POS_NORMAL,
 		LINE_DATA,
-		LINE_COLOR,
 		LINE_PROGRESS,
 		LINE_PATH,
-		LINE_BLUR,
-		LINE_OPACITY,
-		LINE_GAP_WIDTH,
-		LINE_OFFSET,
-		LINE_WIDTH,
-		LINE_FLOOR_WIDTH,
-		LINE_DASHARRAY,
 		LINE_HEIGHTS,
 	},
-	textures         = []mln_gfx.Program_Texture{IMAGE, LINE_COLOR_RAMP, mln_engine.SHADOW_MAP},
+	textures         = []mln_gfx.Program_Texture{IMAGE, LINE_COLOR_RAMP, mln_engine.SHADOW_MAP, ROW_TEXTURE},
 	properties       = []mln_gfx.Property {
 		"color",
 		"blur",
@@ -433,8 +413,27 @@ programs_line_sdf := mln_gfx.Program {
 		glsl = &glsl_line_sdf,
 		glsl_es = &glsl_line_sdf_es,
 		spirv = #load("spirv/LineSDFShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = line_source_defines[:],
+		vertex_prelude = rows_texture,
 	),
 }
+
+// `programs_line_sdf` on devices that can read paint directly from a
+// storage buffer. Not written after start.
+programs_line_sdf_buffer := rows_buffer_program(
+	programs_line_sdf,
+	"LineSDFBufferShader",
+	[]mln_gfx.Program_Buffer {
+		line_drawable(&line_sdf_drawable_ubo_block),
+		line_tile_props(&line_sdf_tile_props_ubo_block),
+		line_props,
+		line_shadow,
+		row_buffer,
+	},
+	[]mln_gfx.Program_Texture{IMAGE, LINE_COLOR_RAMP, mln_engine.SHADOW_MAP},
+	rows_buffer,
+	#load("spirv/LineSDFBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // The same of lines that face the viewport, whose sources share the `TILE_CLIP`
 // and `SHADOWS` conditionals and which bind nothing that enables a shadow
@@ -450,23 +449,16 @@ programs_line_sdf_viewport := mln_gfx.Program {
 	projection       = .Per_Draw,
 	clip_layer_depth = true,
 	attributes       = []mln_gfx.Attribute {
+		ROW_FEATURE,
 		LINE_POS_NORMAL,
 		LINE_JOIN,
 		LINE_NEIGHBORS,
 		LINE_LENGTHS,
-		LINE_COLOR,
 		LINE_PROGRESS,
 		LINE_PATH,
-		LINE_BLUR,
-		LINE_OPACITY,
-		LINE_GAP_WIDTH,
-		LINE_OFFSET,
-		LINE_WIDTH,
-		LINE_FLOOR_WIDTH,
-		LINE_DASHARRAY,
 		LINE_VIEWPORT_HEIGHTS,
 	},
-	textures         = []mln_gfx.Program_Texture{IMAGE, LINE_COLOR_RAMP},
+	textures         = []mln_gfx.Program_Texture{IMAGE, LINE_COLOR_RAMP, mln_gfx.PROGRAM_TEXTURE_UNUSED, ROW_TEXTURE},
 	properties       = []mln_gfx.Property {
 		"color",
 		"blur",
@@ -486,5 +478,22 @@ programs_line_sdf_viewport := mln_gfx.Program {
 		glsl_es = &glsl_line_sdf_viewport_es,
 		spirv = #load("spirv/LineSDFViewportShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = line_viewport_source_defines[:],
+		vertex_prelude = rows_texture,
 	),
 }
+
+// `programs_line_sdf_viewport` on devices that can read paint directly from a
+// storage buffer. Not written after start.
+programs_line_sdf_viewport_buffer := rows_buffer_program(
+	programs_line_sdf_viewport,
+	"LineSDFViewportBufferShader",
+	[]mln_gfx.Program_Buffer {
+		line_drawable(&line_sdf_drawable_ubo_block),
+		line_tile_props(&line_sdf_tile_props_ubo_block),
+		line_props,
+		row_buffer,
+	},
+	[]mln_gfx.Program_Texture{IMAGE, LINE_COLOR_RAMP},
+	rows_buffer,
+	#load("spirv/LineSDFViewportBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)

@@ -157,6 +157,6 @@ FIRST_VERTICES_ID :: Vertices_Binding(BUFFER_IDS)
 // buffers, at the ids from `FIRST_VERTICES_ID`.
 VERTICES_SLOTS :: 3
 // How many textures a program can sample.
-MAX_TEXTURES :: 3
+MAX_TEXTURES :: 4
 // How many vertex attributes a program can read.
 MAX_ATTRIBUTES :: 15

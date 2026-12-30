@@ -345,6 +345,11 @@ builtins/layers_raster_msl.odin	crates/core/builtins/src/layers/raster/msl.rs
 builtins/layers_raster_programs.odin	crates/core/builtins/src/layers/raster/programs.rs	
 builtins/layers_raster_ubo.odin	crates/core/builtins/src/layers/raster/ubo.rs	
 builtins/layers_raster_wgsl.odin	crates/core/builtins/src/layers/raster/wgsl.rs	
+builtins/layers_rows.odin	crates/core/builtins/src/layers/rows/mod.rs	
+builtins/layers_rows_glsl.odin	crates/core/builtins/src/layers/rows/glsl.rs	
+builtins/layers_rows_hlsl.odin	crates/core/builtins/src/layers/rows/hlsl.rs	
+builtins/layers_rows_msl.odin	crates/core/builtins/src/layers/rows/msl.rs	
+builtins/layers_rows_wgsl.odin	crates/core/builtins/src/layers/rows/wgsl.rs	
 builtins/layers_segments.odin	crates/core/builtins/src/layers/segments.rs	
 builtins/layers_segments_test.odin	crates/core/builtins/src/layers/segments.rs	
 builtins/layers_subdivision.odin	crates/core/builtins/src/layers/subdivision.rs	
@@ -537,6 +542,7 @@ engine/draw_resources.odin	crates/core/engine/src/draw/resources.rs
 engine/draw_store.odin	crates/core/engine/src/draw/store.rs	
 engine/draw_store_test.odin	crates/core/engine/src/draw/store.rs	
 engine/draw_target.odin	crates/core/engine/src/draw/target.rs	
+engine/draw_rows.odin	crates/core/engine/src/draw/rows.rs	
 engine/draw_texture2d.odin	crates/core/engine/src/draw/texture2d.rs	
 engine/draw_tile_render_data.odin	crates/core/engine/src/draw/tile_render_data.rs	
 engine/draw_uniform_buffer.odin	crates/core/engine/src/draw/uniform_buffer.rs	

@@ -218,13 +218,20 @@ read each member where it is and that nothing is padding, and `<name>_block`, an
 `mln_gfx.Block`: the name, size and members that the shader programs and the GPU backends go by.
 The asserts are always written.
 
-# derive(PaintPropertyBinders(<props type>))
+# derive(PaintPropertyBinders(<props type>[, rows | fixed_rows]))
 
 The struct starts with `interleaved_vertex_buffer: <..>Interleaved_Vertex_Buffer`; each other field
 is a binder with an `attributes` tag. It derives Wire and writes `make`, `vertices`, `populate`,
 `feature_state`, `depends_on_feature_state`, `uniforms`, `paint`, `bind_paint`, `clone`,
 `destroy`, and the typed table `<binders>_type` (mln_engine's `Paint_Binders_Type(B, P)`,
 `@(private, rodata)`) that generic code reaches them through.
+
+With `rows`, `make` places the numeric and color fields in feature rows of whole texels, through
+the binder type's `set_row_field`; where no expression is composite, a row holds one stop per
+field, which the further procs `source_rows` and `source_rows_for` tell of the binders and of a
+layer's paint values. With `fixed_rows`, `make` reserves both stops of every field
+(`set_fixed_row_field`) where one is data-driven, for a layout that fits in a single texel. Either
+also writes `row_uniforms`, the properties that a program reads from uniforms for a tile's rows.
 
 # // impl(Trait)
 

@@ -242,7 +242,12 @@ declare_buffer :: proc(
 			mln_gfx.write_member_macros(out, prefix, access, block)
 		}
 	case mln_gfx.Vertex_Word:
-		word := "uint" if kind == .Uint else "float"
+		words := [mln_gfx.Vertex_Word]string {
+			.Uint   = "uint",
+			.Float  = "float",
+			.Float4 = "vec4",
+		}
+		word := words[kind]
 		format := "layout(std430, set = %d, binding = %d) readonly buffer %sWords {{\n    %s words[];\n}} %s;\n"
 		fmt.sbprintf(out, format, set, binding, name, word, name)
 	}

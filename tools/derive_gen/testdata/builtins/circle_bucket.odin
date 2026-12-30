@@ -17,6 +17,20 @@ Circle_Binders :: struct {
 	circle_stroke_width:       mln_engine.Paint_Property_Binder(f32) `attributes:"stroke_width"`,
 }
 
+// derive(PaintPropertyBinders(mln_style.Circle_Paint_Properties(.Possibly_Evaluated), rows))
+Circle_Row_Binders :: struct {
+	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
+	circle_color:              mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
+	circle_radius:             mln_engine.Paint_Property_Binder(f32) `attributes:"radius"`,
+}
+
+// derive(PaintPropertyBinders(mln_style.Circle_Paint_Properties(.Possibly_Evaluated), fixed_rows))
+Circle_Fixed_Row_Binders :: struct {
+	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
+	circle_radius:             mln_engine.Paint_Property_Binder(f32) `attributes:"radius"`,
+	circle_blur:               mln_engine.Paint_Property_Binder(f32) `attributes:"blur"`,
+}
+
 // The binders' typed table, for the tests, which are in another package.
 circle_binders_table :: proc() -> ^mln_engine.Paint_Binders_Type(
 	Circle_Binders,

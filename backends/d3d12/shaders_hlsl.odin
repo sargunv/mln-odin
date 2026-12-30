@@ -56,6 +56,7 @@ compose :: proc(
 		case .None:
 		}
 		strings.write_string(&out, PRELUDE_VERTEX)
+		strings.write_string(&out, key.program.sources.vertex_prelude.hlsl)
 	case .Fragment:
 		strings.write_string(&out, PRELUDE_FRAGMENT)
 		if mln_gfx.program_fragment_reads_paint_params(key.program) {
@@ -120,6 +121,8 @@ declare_buffers :: proc(
 				ty = "StructuredBuffer<uint>"
 			case .Float:
 				ty = "StructuredBuffer<float>"
+			case .Float4:
+				ty = "StructuredBuffer<float4>"
 			}
 		}
 		fmt.sbprintf(out, "%s %s : register(%r%d, space%d);\n", ty, buffer.name, class, binding, u32(set))

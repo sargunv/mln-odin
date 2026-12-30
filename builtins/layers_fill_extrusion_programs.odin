@@ -33,7 +33,7 @@ PARTIAL_TILE_DEFINE :: "PARTIAL_TILE"
 
 // The defines that the roofs' and walls' text tests.
 @(private = "file", rodata)
-fill_extrusion_defines := [?]string{PARTIAL_TILE_DEFINE, WALL_OCCLUSION_DEFINE}
+fill_extrusion_defines := [?]string{PARTIAL_TILE_DEFINE, WALL_OCCLUSION_DEFINE, SOURCE_ROWS_DEFINE}
 
 // The define of the variant of `programs_fill_extrusion_ground_occlusion` that
 // darkens the frame by what the other drew into the layer's target.
@@ -60,6 +60,28 @@ fill_extrusion_ground_occlusion_buffers := [?]mln_gfx.Program_Buffer {
 	mln_gfx.program_buffer_uniform(&fill_extrusion_props_ubo_block, "props", 1, .Vertex),
 }
 
+// The buffers of the programs that read the rows from a buffer. Not written after
+// start.
+@(private = "file")
+fill_extrusion_row_buffers := [?]mln_gfx.Program_Buffer{fill_extrusion_drawable, fill_extrusion_props, row_buffer}
+
+// Not written after start.
+@(private = "file")
+fill_extrusion_pattern_row_buffers := [?]mln_gfx.Program_Buffer {
+	fill_extrusion_pattern_buffers[0],
+	fill_extrusion_pattern_buffers[1],
+	fill_extrusion_pattern_buffers[2],
+	row_buffer,
+}
+
+// Not written after start.
+@(private = "file")
+fill_extrusion_ground_occlusion_row_buffers := [?]mln_gfx.Program_Buffer {
+	fill_extrusion_ground_occlusion_buffers[0],
+	fill_extrusion_ground_occlusion_buffers[1],
+	row_buffer,
+}
+
 // What the ground occlusion's draws into the layer's target drew, which
 // its resolve darkens the frame by.
 @(private)
@@ -72,7 +94,7 @@ GROUND_OCCLUSION :: mln_gfx.Program_Texture {
 
 // The defines that the ground occlusion's text tests.
 @(private = "file", rodata)
-fill_extrusion_ground_occlusion_defines := [?]string{PARTIAL_TILE_DEFINE}
+fill_extrusion_ground_occlusion_defines := [?]string{PARTIAL_TILE_DEFINE, SOURCE_ROWS_DEFINE}
 
 // The defines of the programs that color their roofs or walls.
 @(private = "file", rodata)
@@ -82,6 +104,7 @@ fill_extrusion_color_defines := [?]string {
 	PITCHED_ROOFS_DEFINE,
 	WALL_OCCLUSION_DEFINE,
 	mln_engine.SHADOWS_DEFINE,
+	SOURCE_ROWS_DEFINE,
 }
 
 // The defines of the pulled walls, which draw only under flat roofs.
@@ -91,6 +114,7 @@ fill_extrusion_pulled_defines := [?]string {
 	ELEVATION_COLOR_DEFINE,
 	WALL_OCCLUSION_DEFINE,
 	mln_engine.SHADOWS_DEFINE,
+	SOURCE_ROWS_DEFINE,
 }
 
 // The defines of the pattern programs, which don't color by elevation.
@@ -100,6 +124,7 @@ fill_extrusion_pattern_defines := [?]string {
 	PITCHED_ROOFS_DEFINE,
 	WALL_OCCLUSION_DEFINE,
 	mln_engine.SHADOWS_DEFINE,
+	SOURCE_ROWS_DEFINE,
 }
 
 // The defines of the variants.
@@ -155,76 +180,9 @@ FILL_EXTRUSION_ROOF :: mln_gfx.Attribute {
 }
 
 @(private = "file")
-FILL_EXTRUSION_ROOF_HEIGHT :: mln_gfx.Attribute {
-	name     = "roof_height",
-	format   = .Float2,
-	variants = PITCHED_ROOFS_DEFINE,
-}
-
-@(private = "file")
 FILL_EXTRUSION_DECIMALS_ED :: mln_gfx.Attribute {
 	name     = "decimals_ed",
 	format   = .U_Short2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-FILL_EXTRUSION_BASE :: mln_gfx.Attribute {
-	name     = "base",
-	format   = .Float2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-FILL_EXTRUSION_COLOR :: mln_gfx.Attribute {
-	name     = "color",
-	format   = .Float4,
-	variants = mln_gfx.Variants_All{},
-}
-
-// Each feature's roof color, which the roofs of a layer with one for each
-// feature read besides `color`, the walls': a roof without one takes that.
-@(private = "file")
-FILL_EXTRUSION_ROOF_COLOR :: mln_gfx.Attribute {
-	name     = "roof_color",
-	format   = .Float4,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-FILL_EXTRUSION_HEIGHT :: mln_gfx.Attribute {
-	name     = "height",
-	format   = .Float2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-FILL_EXTRUSION_OPACITY :: mln_gfx.Attribute {
-	name     = "opacity",
-	format   = .Float2,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-FILL_EXTRUSION_PATTERN_FROM :: mln_gfx.Attribute {
-	name     = "pattern_from",
-	format   = .U_Short4,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-FILL_EXTRUSION_PATTERN_TO :: mln_gfx.Attribute {
-	name     = "pattern_to",
-	format   = .U_Short4,
-	variants = mln_gfx.Variants_All{},
-}
-
-// The pixel ratio of a feature's pattern image, in the first of two floats as
-// the other float properties' attributes are.
-@(private = "file")
-FILL_EXTRUSION_PATTERN_PIXEL_RATIO :: mln_gfx.Attribute {
-	name     = "pattern_pixel_ratio",
-	format   = .Float2,
 	variants = mln_gfx.Variants_All{},
 }
 
@@ -301,19 +259,15 @@ programs_fill_extrusion := mln_gfx.Program {
 	attributes   = []mln_gfx.Attribute {
 		mln_engine.POS,
 		FILL_EXTRUSION_DECIMALS_ED,
-		FILL_EXTRUSION_COLOR,
-		FILL_EXTRUSION_BASE,
-		FILL_EXTRUSION_HEIGHT,
-		FILL_EXTRUSION_OPACITY,
+		ROW_FEATURE,
 		mln_engine.GROUND_HEIGHT,
 		FILL_EXTRUSION_ROOF,
-		FILL_EXTRUSION_ROOF_HEIGHT,
-		FILL_EXTRUSION_ROOF_COLOR,
 	},
-	textures     = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP},
+	textures     = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP, ROW_TEXTURE},
 	properties   = fill_extrusion_roof_properties[:],
 	defines      = fill_extrusion_color_defines[:],
 	sources      = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
 		wgsl = &wgsl_fill_extrusion,
 		msl = &msl_fill_extrusion,
 		hlsl = &hlsl_fill_extrusion,
@@ -323,6 +277,17 @@ programs_fill_extrusion := mln_gfx.Program {
 		defines = fill_extrusion_defines[:],
 	),
 }
+
+// `programs_fill_extrusion` of devices that read the rows from a buffer. Not written
+// after start.
+programs_fill_extrusion_buffer := rows_buffer_program(
+	programs_fill_extrusion,
+	"FillExtrusionBufferShader",
+	fill_extrusion_row_buffers[:],
+	[]mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP},
+	rows_buffer,
+	#load("spirv/FillExtrusionBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // Not written after start.
 programs_fill_extrusion_instanced := mln_gfx.Program {
@@ -334,20 +299,17 @@ programs_fill_extrusion_instanced := mln_gfx.Program {
 	instance_attributes = []mln_gfx.Attribute {
 		FILL_EXTRUSION_OUTLINE_POS,
 		FILL_EXTRUSION_DECIMALS_ED,
-		FILL_EXTRUSION_COLOR,
-		FILL_EXTRUSION_BASE,
-		FILL_EXTRUSION_HEIGHT,
-		FILL_EXTRUSION_OPACITY,
+		ROW_FEATURE,
 		FILL_EXTRUSION_NEXT_OUTLINE_POS,
 		FILL_EXTRUSION_NEXT_DECIMALS_ED,
 		WALL_GROUND,
 		FILL_EXTRUSION_ROOF,
-		FILL_EXTRUSION_ROOF_HEIGHT,
 	},
-	textures            = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP},
+	textures            = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP, ROW_TEXTURE},
 	properties          = fill_extrusion_properties[:],
 	defines             = fill_extrusion_color_defines[:],
 	sources             = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
 		wgsl = &wgsl_fill_extrusion_instanced,
 		msl = &msl_fill_extrusion_instanced,
 		hlsl = &hlsl_fill_extrusion_instanced,
@@ -357,6 +319,17 @@ programs_fill_extrusion_instanced := mln_gfx.Program {
 		defines = fill_extrusion_defines[:],
 	),
 }
+
+// `programs_fill_extrusion_instanced` of devices that read the rows from a buffer. Not written
+// after start.
+programs_fill_extrusion_instanced_buffer := rows_buffer_program(
+	programs_fill_extrusion_instanced,
+	"FillExtrusionInstancedBufferShader",
+	fill_extrusion_row_buffers[:],
+	[]mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP},
+	rows_buffer,
+	#load("spirv/FillExtrusionInstancedBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // The walls of `programs_fill_extrusion_instanced` with every attribute per
 // vertex, for walls whose quads are in the vertex buffer. Not written after
@@ -370,22 +343,19 @@ programs_fill_extrusion_wall := mln_gfx.Program {
 		mln_engine.POS,
 		FILL_EXTRUSION_OUTLINE_POS,
 		FILL_EXTRUSION_DECIMALS_ED,
-		FILL_EXTRUSION_COLOR,
-		FILL_EXTRUSION_BASE,
-		FILL_EXTRUSION_HEIGHT,
-		FILL_EXTRUSION_OPACITY,
+		ROW_FEATURE,
 		FILL_EXTRUSION_NEXT_OUTLINE_POS,
 		FILL_EXTRUSION_NEXT_DECIMALS_ED,
 		WALL_GROUND,
 		FILL_EXTRUSION_ROOF,
-		FILL_EXTRUSION_ROOF_HEIGHT,
 	},
-	textures     = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP},
+	textures     = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP, ROW_TEXTURE},
 	properties   = fill_extrusion_properties[:],
 	defines      = fill_extrusion_color_defines[:],
 	// The instanced walls' text with every attribute per vertex. No MSL:
 	// Metal leaves out the walls of devices that rasterize on the CPU.
 	sources      = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
 		wgsl = &wgsl_fill_extrusion_instanced,
 		hlsl = &hlsl_fill_extrusion_instanced,
 		glsl = &glsl_fill_extrusion_instanced,
@@ -395,8 +365,19 @@ programs_fill_extrusion_wall := mln_gfx.Program {
 	),
 }
 
+// `programs_fill_extrusion_wall` of devices that read the rows from a buffer. Not written
+// after start.
+programs_fill_extrusion_wall_buffer := rows_buffer_program(
+	programs_fill_extrusion_wall,
+	"FillExtrusionWallBufferShader",
+	fill_extrusion_row_buffers[:],
+	[]mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP},
+	rows_buffer,
+	#load("spirv/FillExtrusionInstancedBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
+
 // The walls of `programs_fill_extrusion_instanced` as quads without vertex
-// attributes: a vertex reads its wall's outline vertices and paint values
+// attributes: a vertex reads its wall's outline vertices and paint row
 // from storage buffers, by its index. Only under flat roofs: a program has
 // no slot left for the roofs' vertices. Not written after start.
 programs_fill_extrusion_pulled := mln_gfx.Program {
@@ -406,7 +387,7 @@ programs_fill_extrusion_pulled := mln_gfx.Program {
 		fill_extrusion_buffers[1],
 		mln_gfx.program_buffer_vertices("wallVertices", 0, .Uint),
 		mln_gfx.program_buffer_only_in(
-			mln_gfx.program_buffer_vertices("wallPaint", 1, .Float),
+			mln_gfx.program_buffer_vertices("featureRows", 1, .Float4),
 			mln_gfx.Variants_Per_Vertex{},
 		),
 		mln_gfx.program_buffer_only_in(
@@ -421,6 +402,7 @@ programs_fill_extrusion_pulled := mln_gfx.Program {
 	defines      = fill_extrusion_pulled_defines[:],
 	// No GL ES, whose vertex stages read no storage buffers.
 	sources      = mln_gfx.sources_make(
+		vertex_prelude = rows_buffer,
 		wgsl = &wgsl_fill_extrusion_pulled,
 		msl = &msl_fill_extrusion_pulled,
 		hlsl = &hlsl_fill_extrusion_pulled,
@@ -439,20 +421,15 @@ programs_fill_extrusion_pattern := mln_gfx.Program {
 	attributes   = []mln_gfx.Attribute {
 		mln_engine.POS,
 		FILL_EXTRUSION_DECIMALS_ED,
-		FILL_EXTRUSION_BASE,
-		FILL_EXTRUSION_HEIGHT,
-		FILL_EXTRUSION_OPACITY,
-		FILL_EXTRUSION_PATTERN_FROM,
-		FILL_EXTRUSION_PATTERN_TO,
-		FILL_EXTRUSION_PATTERN_PIXEL_RATIO,
+		ROW_FEATURE,
 		mln_engine.GROUND_HEIGHT,
 		FILL_EXTRUSION_ROOF,
-		FILL_EXTRUSION_ROOF_HEIGHT,
 	},
-	textures     = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
+	textures     = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP, ROW_TEXTURE},
 	properties   = fill_extrusion_pattern_properties[:],
 	defines      = fill_extrusion_pattern_defines[:],
 	sources      = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
 		wgsl = &wgsl_fill_extrusion_pattern,
 		msl = &msl_fill_extrusion_pattern,
 		hlsl = &hlsl_fill_extrusion_pattern,
@@ -462,6 +439,17 @@ programs_fill_extrusion_pattern := mln_gfx.Program {
 		defines = fill_extrusion_defines[:],
 	),
 }
+
+// `programs_fill_extrusion_pattern` of devices that read the rows from a buffer. Not written
+// after start.
+programs_fill_extrusion_pattern_buffer := rows_buffer_program(
+	programs_fill_extrusion_pattern,
+	"FillExtrusionPatternBufferShader",
+	fill_extrusion_pattern_row_buffers[:],
+	[]mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
+	rows_buffer,
+	#load("spirv/FillExtrusionPatternBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // Not written after start.
 programs_fill_extrusion_pattern_instanced := mln_gfx.Program {
@@ -473,22 +461,17 @@ programs_fill_extrusion_pattern_instanced := mln_gfx.Program {
 	instance_attributes = []mln_gfx.Attribute {
 		FILL_EXTRUSION_OUTLINE_POS,
 		FILL_EXTRUSION_DECIMALS_ED,
-		FILL_EXTRUSION_BASE,
-		FILL_EXTRUSION_HEIGHT,
-		FILL_EXTRUSION_OPACITY,
-		FILL_EXTRUSION_PATTERN_FROM,
-		FILL_EXTRUSION_PATTERN_TO,
-		FILL_EXTRUSION_PATTERN_PIXEL_RATIO,
+		ROW_FEATURE,
 		FILL_EXTRUSION_NEXT_OUTLINE_POS,
 		FILL_EXTRUSION_NEXT_DECIMALS_ED,
 		WALL_GROUND,
 		FILL_EXTRUSION_ROOF,
-		FILL_EXTRUSION_ROOF_HEIGHT,
 	},
-	textures            = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
+	textures            = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP, ROW_TEXTURE},
 	properties          = fill_extrusion_pattern_properties[:],
 	defines             = fill_extrusion_pattern_defines[:],
 	sources             = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
 		wgsl = &wgsl_fill_extrusion_pattern_instanced,
 		msl = &msl_fill_extrusion_pattern_instanced,
 		hlsl = &hlsl_fill_extrusion_pattern_instanced,
@@ -498,6 +481,17 @@ programs_fill_extrusion_pattern_instanced := mln_gfx.Program {
 		defines = fill_extrusion_defines[:],
 	),
 }
+
+// `programs_fill_extrusion_pattern_instanced` of devices that read the rows from a buffer. Not written
+// after start.
+programs_fill_extrusion_pattern_instanced_buffer := rows_buffer_program(
+	programs_fill_extrusion_pattern_instanced,
+	"FillExtrusionPatternInstancedBufferShader",
+	fill_extrusion_pattern_row_buffers[:],
+	[]mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
+	rows_buffer,
+	#load("spirv/FillExtrusionPatternInstancedBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // `programs_fill_extrusion_wall` of the pattern walls. Not written after start.
 programs_fill_extrusion_pattern_wall := mln_gfx.Program {
@@ -509,23 +503,18 @@ programs_fill_extrusion_pattern_wall := mln_gfx.Program {
 		mln_engine.POS,
 		FILL_EXTRUSION_OUTLINE_POS,
 		FILL_EXTRUSION_DECIMALS_ED,
-		FILL_EXTRUSION_BASE,
-		FILL_EXTRUSION_HEIGHT,
-		FILL_EXTRUSION_OPACITY,
-		FILL_EXTRUSION_PATTERN_FROM,
-		FILL_EXTRUSION_PATTERN_TO,
-		FILL_EXTRUSION_PATTERN_PIXEL_RATIO,
+		ROW_FEATURE,
 		FILL_EXTRUSION_NEXT_OUTLINE_POS,
 		FILL_EXTRUSION_NEXT_DECIMALS_ED,
 		WALL_GROUND,
 		FILL_EXTRUSION_ROOF,
-		FILL_EXTRUSION_ROOF_HEIGHT,
 	},
-	textures     = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
+	textures     = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP, ROW_TEXTURE},
 	properties   = fill_extrusion_pattern_properties[:],
 	defines      = fill_extrusion_pattern_defines[:],
 	// No MSL, as for `programs_fill_extrusion_wall`.
 	sources      = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
 		wgsl = &wgsl_fill_extrusion_pattern_instanced,
 		hlsl = &hlsl_fill_extrusion_pattern_instanced,
 		glsl = &glsl_fill_extrusion_pattern_instanced,
@@ -534,6 +523,17 @@ programs_fill_extrusion_pattern_wall := mln_gfx.Program {
 		defines = fill_extrusion_defines[:],
 	),
 }
+
+// `programs_fill_extrusion_pattern_wall` of devices that read the rows from a buffer. Not written
+// after start.
+programs_fill_extrusion_pattern_wall_buffer := rows_buffer_program(
+	programs_fill_extrusion_pattern_wall,
+	"FillExtrusionPatternWallBufferShader",
+	fill_extrusion_pattern_row_buffers[:],
+	[]mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
+	rows_buffer,
+	#load("spirv/FillExtrusionPatternInstancedBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // The ground's occlusion around the walls of `programs_fill_extrusion_instanced`:
 // an instance is a wall, and draws a quad on the ground around it. Its
@@ -550,15 +550,14 @@ programs_fill_extrusion_ground_occlusion := mln_gfx.Program {
 	instance_attributes = []mln_gfx.Attribute {
 		FILL_EXTRUSION_OUTLINE_POS,
 		FILL_EXTRUSION_DECIMALS_ED,
-		FILL_EXTRUSION_BASE,
-		FILL_EXTRUSION_HEIGHT,
-		FILL_EXTRUSION_OPACITY,
+		ROW_FEATURE,
 		FILL_EXTRUSION_NEXT_OUTLINE_POS,
 	},
-	textures            = []mln_gfx.Program_Texture{GROUND_OCCLUSION},
+	textures            = []mln_gfx.Program_Texture{GROUND_OCCLUSION, mln_gfx.PROGRAM_TEXTURE_UNUSED, ROW_TEXTURE},
 	properties          = []mln_gfx.Property{"base", "height", "opacity"},
-	defines             = []string{PARTIAL_TILE_DEFINE, OCCLUSION_RESOLVE_DEFINE},
+	defines             = []string{PARTIAL_TILE_DEFINE, OCCLUSION_RESOLVE_DEFINE, SOURCE_ROWS_DEFINE},
 	sources             = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
 		wgsl = &wgsl_fill_extrusion_ground_occlusion,
 		msl = &msl_fill_extrusion_ground_occlusion,
 		hlsl = &hlsl_fill_extrusion_ground_occlusion,
@@ -568,3 +567,14 @@ programs_fill_extrusion_ground_occlusion := mln_gfx.Program {
 		defines = fill_extrusion_ground_occlusion_defines[:],
 	),
 }
+
+// `programs_fill_extrusion_ground_occlusion` of devices that read the rows from a buffer. Not written
+// after start.
+programs_fill_extrusion_ground_occlusion_buffer := rows_buffer_program(
+	programs_fill_extrusion_ground_occlusion,
+	"FillExtrusionGroundOcclusionBufferShader",
+	fill_extrusion_ground_occlusion_row_buffers[:],
+	[]mln_gfx.Program_Texture{GROUND_OCCLUSION},
+	rows_buffer,
+	#load("spirv/FillExtrusionGroundOcclusionBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)

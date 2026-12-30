@@ -69,21 +69,21 @@ shaders__hlsl__tests__a_stage_declares_only_what_it_reads :: proc(t: ^testing.T)
 }
 
 @(test)
-shaders__hlsl__tests__a_variant_reads_a_property_per_vertex_where_it_has_no_uniform :: proc(t: ^testing.T) {
+shaders__hlsl__tests__a_variant_reads_the_feature_index_only_for_data_driven_paint :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	circle := &mln_builtins.programs_circle
 	per_vertex := composed(t, circle, nil, .Terrain, .Vertex)
 	expect_contains(t, per_vertex, "    float2 a_extrude : LOC0;\n")
 	expect_contains(t, per_vertex, "    int2 a_pos : LOC1;\n")
-	expect_contains(t, per_vertex, "    float4 a_color : LOC2;\n")
-	expect_contains(t, per_vertex, "    float2 a_radius : LOC3;\n")
-	expect_contains(t, per_vertex, "    float a_ground_height : LOC9;\n")
+	expect_contains(t, per_vertex, "    uint a_feature : LOC2;\n")
+	expect_contains(t, per_vertex, "Texture2D<float4> feature_rows_texture : register(t0, space3);\n")
+	expect_contains(t, per_vertex, "    float a_ground_height : LOC3;\n")
 
 	all_uniforms := composed(t, circle, circle.properties, .Mercator, .Vertex)
 	expect_contains(t, all_uniforms, "    float2 a_extrude : LOC0;\n")
 	expect_contains(t, all_uniforms, "    int2 a_pos : LOC1;\n")
-	expect_lacks(t, all_uniforms, "a_color : LOC")
-	expect_lacks(t, all_uniforms, "a_radius : LOC")
+	expect_lacks(t, all_uniforms, "a_feature : LOC")
+	expect_lacks(t, all_uniforms, "feature_rows_texture : register")
 	expect_lacks(t, all_uniforms, "a_ground_height : LOC")
 }
 
@@ -92,7 +92,7 @@ shaders__hlsl__tests__a_pulled_program_reads_its_vertices_as_words_and_omits_ver
 	testkit.begin(t)
 	vertex := composed(t, &mln_builtins.programs_fill_extrusion_pulled, nil, .Mercator, .Vertex)
 	expect_contains(t, vertex, "StructuredBuffer<uint> wallVertices : register(t5, space2);")
-	expect_contains(t, vertex, "StructuredBuffer<float> wallPaint : register(t6, space2);")
+	expect_contains(t, vertex, "StructuredBuffer<float4> featureRows : register(t6, space2);")
 	expect_contains(t, vertex, "cbuffer DrawOffsets : register(b1, space4)")
 	expect_lacks(t, vertex, "struct VertexInput")
 }

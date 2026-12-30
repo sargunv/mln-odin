@@ -412,7 +412,7 @@ port__layer__paint_property_binder__a_state_rewrites_only_its_features_vertices 
 	// Nothing but a state or its expression makes a binder record the vertices.
 	kind, _ := &composite.kind.(Paint_Property_Binder_Kind_Composite_Function(f32))
 	testing.expect_value(t, len(kind.feature_map.ranges), 2)
-	testing.expect_value(t, kind.feature_map.ranges["7"][1], Feature_Vertex_Range{2, 2, 3})
+	testing.expect_value(t, kind.feature_map.ranges["7"][1], Feature_Vertex_Range{nil, 2, 2, 3})
 	plain := per_feature(f32, `["get", "v"]`, 0)
 	defer mln_style.evaluated_destroy(&plain)
 	stateless := paint_property_binder_make(f32, &plain, 5)
@@ -587,29 +587,34 @@ port__layer__paint_property_binder__a_binder_crosses_the_wire_with_its_ranges_in
 	)
 	for id, i in ([?]string{"9", "10", "z", "", "1"}) {
 		positions := make([dynamic]Feature_Vertex_Range)
-		append(&positions, Feature_Vertex_Range{i, i, i + 1}, Feature_Vertex_Range{i + 5, i, i + 1})
+		append(&positions, Feature_Vertex_Range{nil, i, i, i + 1}, Feature_Vertex_Range{nil, i + 5, i, i + 1})
 		source.feature_map.ranges[strings.clone(id)] = positions
 	}
 
 	ranges := mln_wire.writer_make(context.temp_allocator)
 	feature_vertex_ranges_ranges_write(&source.feature_map.ranges, &ranges)
 	want := []u8 {
-		// The ids and their two ranges, in id order.
+		// The ids and their two ranges, in id order: no section, the feature, and
+		// its vertices.
 		5,
 		0,
 		2,
+		0,
 		3,
 		3,
 		4,
+		0,
 		8,
 		3,
 		4,
 		1,
 		'1',
 		2,
+		0,
 		4,
 		4,
 		5,
+		0,
 		9,
 		4,
 		5,
@@ -617,9 +622,11 @@ port__layer__paint_property_binder__a_binder_crosses_the_wire_with_its_ranges_in
 		'1',
 		'0',
 		2,
+		0,
 		1,
 		1,
 		2,
+		0,
 		6,
 		1,
 		2,
@@ -628,16 +635,20 @@ port__layer__paint_property_binder__a_binder_crosses_the_wire_with_its_ranges_in
 		2,
 		0,
 		0,
+		0,
 		1,
+		0,
 		5,
 		0,
 		1,
 		1,
 		'z',
 		2,
+		0,
 		2,
 		2,
 		3,
+		0,
 		7,
 		2,
 		3,

@@ -14,7 +14,48 @@ SPIRV_MAGIC :: "MLN\x01"
 // The bytes of a pack before its Brotli stream.
 SPIRV_HEADER_SIZE :: len(SPIRV_MAGIC) + 2 * sha2.DIGEST_SIZE_256
 
-// The key with all paint properties per vertex identifies the shared modules.
+// Whether a program has other modules for the variant that reads every paint
+// property from its uniform. A descriptor used by a shader must be bound even
+// when a specialization disables every branch that reads it, so a separate pair
+// of modules is compiled where uniform paint removes resources from the
+// pipeline layout.
+@(require_results)
+spirv_has_uniform_variant :: proc(program: ^Program) -> bool {
+	if len(program.properties) == 0 {
+		return false
+	}
+	per_vertex :: proc(variants: Variants) -> bool {
+		_, ok := variants.(Variants_Per_Vertex)
+		return ok
+	}
+	for buffer in program.buffers {
+		if per_vertex(buffer.variants) {
+			return true
+		}
+	}
+	for texture in program.textures {
+		if per_vertex(texture.variants) {
+			return true
+		}
+	}
+	locations := program_locations(program)
+	for _, _, attribute in program_locations_next(&locations) {
+		if per_vertex(attribute.variants) {
+			return true
+		}
+	}
+	return false
+}
+
+// Whether the pipeline selects its paint sources with specialization constant 0.
+@(require_results)
+spirv_specializes_paint :: proc(key: ^Shader_Key) -> bool {
+	return(
+		len(key.program.properties) > 0 &&
+		(shader_key_includes(key, Variants_Per_Vertex{}) || !spirv_has_uniform_variant(key.program)) \
+	)
+}
+
 // Include define values as well as names, in canonical order.
 @(require_results)
 spirv_variant :: proc(key: ^Shader_Key) -> (id: [16]u8) {

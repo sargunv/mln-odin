@@ -31,10 +31,10 @@ pattern_layout_spec_evaluate_layout :: proc {
 	line_layout_spec_evaluate_layout,
 }
 
-pattern_layout_spec_has_data :: proc {
-	fill_extrusion_layout_spec_has_data,
-	fill_layout_spec_has_data,
-	line_layout_spec_has_data,
+pattern_layout_spec_finish :: proc {
+	fill_extrusion_layout_spec_finish,
+	fill_layout_spec_finish,
+	line_layout_spec_finish,
 }
 
 pattern_layout_spec_pattern_property :: proc {

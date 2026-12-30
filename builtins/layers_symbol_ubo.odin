@@ -5,32 +5,33 @@ package mln_builtins
 // The symbol shader's per-drawable uniform block.
 // derive(UniformBlock)
 Symbol_Drawable_UBO :: struct #align (16) {
-	label_plane_matrix:       [16]f32,
-	coord_matrix:             [16]f32,
-	texsize:                  [2]f32,
-	texsize_icon:             [2]f32,
-	is_text_prop:             i32,
-	rotate_symbol:            i32,
-	pitch_with_map:           i32,
-	is_size_zoom_constant:    i32,
-	is_size_feature_constant: i32,
-	is_offset:                i32,
-	size_t:                   f32,
-	size:                     f32,
+	label_plane_matrix: [16]f32,
+	coord_matrix:       [16]f32,
+	texsize:            [2]f32,
+	texsize_icon:       [2]f32,
+	is_text_prop:       i32,
+	rotate_symbol:      i32,
+	pitch_with_map:     i32,
+	// Zero for uniform sizes, one for source sizes and two for zoom pairs.
+	size_stops:         i32,
+	row_layout:         u32,
+	is_offset:          i32,
+	size_t:             f32,
+	size:               f32,
 	// Interpolations
-	fill_color_t:             f32,
-	halo_color_t:             f32,
-	opacity_t:                f32,
-	halo_width_t:             f32,
-	halo_blur_t:              f32,
-	is_along_line:            i32,
-	is_variable_anchor:       i32,
-	pitched_scale:            f32,
-	translation:              [2]f32,
-	gamma_scale:              f32,
+	fill_color_t:       f32,
+	halo_color_t:       f32,
+	opacity_t:          f32,
+	halo_width_t:       f32,
+	halo_blur_t:        f32,
+	is_along_line:      i32,
+	is_variable_anchor: i32,
+	pitched_scale:      f32,
+	translation:        [2]f32,
+	gamma_scale:        f32,
 	// Whether the draw's first instance draws the halos, before the
 	// next draws the fills.
-	draws_halo:               i32,
+	draws_halo:         i32,
 }
 
 // The symbol shader's evaluated properties uniform block. The colors are

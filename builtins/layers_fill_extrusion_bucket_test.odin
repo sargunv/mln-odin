@@ -236,8 +236,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		return bucket
 	}
 
-	// The quads of walls that aren't instanced: each vertex, roof and paint value once for
-	// each corner of the static quad, the paint of only as many vertices as there are walls.
+	// The quads of walls that aren't instanced: each vertex and roof once for each corner of
+	// the static quad, with its feature's row where it has one.
 	@(test)
 	port__layers__fill_extrusion__bucket__wall_quads_repeat_each_wall_for_its_corners :: proc(t: ^testing.T) {
 		testkit.begin(t)
@@ -257,16 +257,13 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			testing.expect_value(t, roof.a1, [4]u16{1, 2, 3, 4} if i < 4 else [4]u16{5, 6, 7, 8})
 		}
 
-		// Three whole vertices, of which two have walls.
-		paint := wall_quad_paint({1, 2, 3, 4, 5, 6, 7}, 2, 2)
-		defer delete(paint)
-		testing.expect(t, slice.equal(paint[:], []u8{1, 2, 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4, 3, 4}))
-		fewer := wall_quad_paint({1, 2, 3}, 2, 5)
-		defer delete(fewer)
-		testing.expect(t, slice.equal(fewer[:], []u8{1, 2, 1, 2, 1, 2, 1, 2}))
-		none := wall_quad_paint({}, 0, 5)
-		defer delete(none)
-		testing.expect_value(t, len(none), 0)
+		of := Extrusion_Row_Vertex{{1, 2}, {3, 4}, 5}
+		rows := wall_quad_row_vertices({of})
+		defer delete(rows)
+		testing.expect_value(t, len(rows), 4)
+		for quad, i in rows {
+			testing.expect_value(t, quad, Wall_Row_Vertex{corners[i], of})
+		}
 	}
 
 	// An upload keeps the positions of a bucket whose walls the ground may darken, with

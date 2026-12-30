@@ -12,6 +12,20 @@ import "mln:support"
 @(private = "file")
 GROUND_DEPTH_SLOT :: mln_gfx.Texture_Slot(1)
 
+// The slot of `programs_circle`'s `feature_rows`, and the binding of
+// `programs_circle_buffer`'s `featureRows`.
+// `port__layers__circle__const_asserts` checks them against the programs.
+@(private)
+CIRCLE_ROW_TEXTURE :: mln_gfx.Texture_Slot(0)
+@(private)
+CIRCLE_ROW_BUFFER :: mln_gfx.FIRST_VERTICES_ID
+
+// The circles' program, as the device reads the rows of their paint.
+@(private = "file", require_results)
+circle_program :: proc(res: ^mln_engine.Resources) -> ^mln_gfx.Program {
+	return &programs_circle_buffer if res.context_.caps.binds_vertex_buffers else &programs_circle
+}
+
 when ODIN_TEST {
 	// The circle's `GROUND_DEPTH_SLOT`, which other layer types' files have
 	// too, for the test that checks it.
@@ -57,14 +71,19 @@ viewport_geometry :: proc(
 // `circle_tile_destroy`.
 @(private)
 Circle_Tile :: struct {
-	mesh:    mln_engine.Objects_Mesh, // Owned.
-	heights: mln_engine.Ground_Heights, // Owned.
+	mesh:       mln_engine.Objects_Mesh, // Owned.
+	heights:    mln_engine.Ground_Heights, // Owned.
+	rows:       Maybe(mln_engine.Feature_Rows), // Owned.
+	row_layout: u32,
 }
 
 @(private = "file")
 circle_tile_destroy :: proc(self: ^Circle_Tile) {
 	mln_engine.objects_mesh_destroy(&self.mesh)
 	mln_engine.ground_heights_destroy(&self.heights)
+	if rows, ok := &self.rows.?; ok {
+		mln_engine.feature_rows_destroy(rows)
+	}
 	self^ = {}
 }
 
@@ -127,6 +146,7 @@ render_circle_layer_uniforms :: proc(
 	layer: ^mln_engine.Evaluated_Layer(mln_style.Circle),
 	tile_id: mln_engine.Overscaled_Tile_ID,
 	binders: ^Circle_Binders,
+	row_layout: u32,
 	frame: ^mln_engine.Layer_Frame,
 ) -> (
 	draw_ubo: Circle_Drawable_UBO,
@@ -161,6 +181,7 @@ render_circle_layer_uniforms :: proc(
 			zoom,
 		),
 		globe_extrude_scale = mln_engine.globe_extrude_scale(frame.view, unwrapped),
+		row_layout          = row_layout,
 	}
 	return draw_ubo, projection
 }
@@ -242,8 +263,8 @@ render_circle_layer_evaluate :: proc(
 @(private = "file")
 render_circle_layer_shaders :: proc(self: ^Render_Circle_Layer, cx: ^mln_engine.Shaders_Cx(mln_style.Circle)) {
 	uniforms := circle_binders_uniforms(&cx.values.evaluated.paint)
-	key := mln_engine.resources_shader_key(&cx.res, &programs_circle, uniforms, cx.projection)
-	mln_engine.shaders_cx_add(cx, key)
+	key := mln_engine.resources_shader_key(&cx.res, circle_program(&cx.res), uniforms, cx.projection)
+	mln_engine.shaders_cx_add(cx, rows_shader(key, circle_binders_source_rows_for(&cx.values.evaluated.paint)))
 }
 
 // The draw of a tile's circles. Takes ownership of `previous`, which it drops.
@@ -285,9 +306,31 @@ render_circle_layer_tile :: proc(
 		self.template = point_grid_template_make(res)
 	}
 	template, _ := &self.template.?
-	paint := circle_binders_bind_paint(binders, res, geometry, &cx.values.evaluated.paint)
-	defer mln_engine.paint_attributes_destroy(&paint)
-	shader := mln_engine.resources_shader_key(res, &programs_circle, paint.uniforms, cx.base.projection_variant)
+	uniforms := circle_binders_row_uniforms(binders, &cx.values.evaluated.paint)
+	shader := rows_shader(
+		mln_engine.resources_shader_key(res, circle_program(res), uniforms, cx.base.projection_variant),
+		circle_binders_source_rows(binders),
+	)
+	rows: Maybe(mln_engine.Feature_Rows)
+	features: mln_engine.Vertex_Buffer
+	defer mln_engine.vertex_buffer_destroy(&features)
+	if mln_gfx.shader_key_includes(&shader, mln_gfx.Variants_Per_Vertex{}) {
+		has_features: bool
+		features, has_features = mln_engine.bucket_vertices(geometry, &bucket.features)
+		if !has_features {
+			return nil
+		}
+		uploaded, has_rows := mln_engine.feature_rows_upload(
+			res,
+			geometry,
+			&binders.interleaved_vertex_buffer,
+			circle_binders_depends_on_feature_state(binders),
+		)
+		if !has_rows {
+			return nil
+		}
+		rows = uploaded
+	}
 	vertex_bindings := make([dynamic]mln_engine.Vertex_Binding, 0, 1)
 	append(&vertex_bindings, point_grid_template_vertex_binding(template))
 	instances := make([dynamic]mln_engine.Vertex_Binding, 0, 2)
@@ -295,9 +338,15 @@ render_circle_layer_tile :: proc(
 		&instances,
 		mln_engine.vertex_binding_of(Circle_Layout_Vertex, &vertices, circle_layout_vertex_attributes[:]),
 	)
-	if binding, ok := paint.vertices.?; ok {
-		append(&instances, binding)
-		paint.vertices = nil
+	if rows != nil {
+		append(
+			&instances,
+			mln_engine.vertex_binding_of(
+				mln_engine.Feature_Row_Vertex,
+				&features,
+				mln_engine.feature_row_vertex_attributes[:],
+			),
+		)
 	}
 	// The quads of each segment, then, on the globe, the grids of each, which
 	// a frame draws in place of the quads where the circles curve.
@@ -325,7 +374,10 @@ render_circle_layer_tile :: proc(
 			ranges = ranges,
 		},
 	)
-	return Circle_Tile{mesh = mesh}
+	if uploaded, ok := &rows.?; ok {
+		mln_engine.feature_rows_bind(uploaded, res, &mesh, CIRCLE_ROW_BUFFER, CIRCLE_ROW_TEXTURE)
+	}
+	return Circle_Tile{mesh = mesh, rows = rows, row_layout = circle_binders_row_layout(binders)}
 }
 
 // Pushes the frame's draws of the layer: the segments of all its tiles'
@@ -359,12 +411,9 @@ render_circle_layer_prepare :: proc(
 		}
 		changes, draw := mln_engine.tile_map_take_changes(cx.tiles, tile_id) or_continue
 		res := &cx.res
-		geometry := &render_data.contents.bucket_geometry
-		if changes.paint {
-			attributes := circle_binders_bind_paint(binders, res, geometry, evaluated)
-			defer mln_engine.paint_attributes_destroy(&attributes)
-			if paint, ok := &attributes.vertices.?; ok {
-				mln_engine.objects_mesh_set_paint(&draw.mesh, res, paint)
+		if changes.paint && circle_binders_depends_on_feature_state(binders) {
+			if rows, ok := &draw.rows.?; ok {
+				mln_engine.feature_rows_update(rows, res, &binders.interleaved_vertex_buffer)
 			}
 		}
 		if ground != nil {
@@ -383,7 +432,7 @@ render_circle_layer_prepare :: proc(
 				mln_engine.objects_mesh_set_paint(&draw.mesh, res, &binding)
 			}
 		}
-		draw_ubo, projection := render_circle_layer_uniforms(layer, tile_id, binders, cx.frame)
+		draw_ubo, projection := render_circle_layer_uniforms(layer, tile_id, binders, draw.row_layout, cx.frame)
 		max_radius :=
 			binders.circle_radius.statistics.max.? or_else mln_style.evaluated_constant_or(
 				&evaluated.circle_radius,

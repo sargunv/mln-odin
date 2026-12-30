@@ -10,7 +10,7 @@ import mln_wire "mln:wire"
 // The vertices and indices are `Geometry_List`s, which a worker fills and the
 // bucket's upload moves into the context's stores, which its draws read.
 
-// derive(PaintPropertyBinders(mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated)))
+// derive(PaintPropertyBinders(mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated), fixed_rows))
 @(private)
 Heatmap_Binders :: struct {
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
@@ -42,6 +42,9 @@ Heatmap_Texture_Layout_Vertex :: Heatmap_Layout_Vertex
 @(private)
 Heatmap_Bucket :: struct {
 	shapes:                 [dynamic]Shape_Bucket, // Owned.
+	// The row of each vertex's point in `paint_property_binders`, empty where no
+	// layer's paint differs by feature.
+	features:               mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex), // Owned.
 	vertices:               mln_engine.Geometry_List(Heatmap_Layout_Vertex), // Owned.
 	// The center of each point (one per 4-vertex quad), which the upload keeps
 	// before the vertices move: where the heights of the ground under them are.
@@ -49,6 +52,17 @@ Heatmap_Bucket :: struct {
 	centers:                [dynamic][2]i16,
 	segments:               [dynamic]Segment_Base, // Owned.
 	paint_property_binders: mln_engine.Layer_Binders(Heatmap_Binders), // Owned.
+	// The paint of the lines, then of the polygons (`heatmap_bucket_shape_paint`).
+	lines:                  mln_engine.Layer_Binders(Heatmap_Binders), // Owned.
+	polygons:               mln_engine.Layer_Binders(Heatmap_Binders), // Owned.
+}
+
+// The paint of the instances of `shape`. Polygon interiors, boundaries and
+// terrain folds share theirs. Lines keep separate statistics for choosing the
+// density texture size. Borrowed: valid while `self` is.
+@(private, require_results)
+heatmap_bucket_shape_paint :: proc(self: ^Heatmap_Bucket, shape: Shape) -> ^mln_engine.Layer_Binders(Heatmap_Binders) {
+	return &self.lines if shape == .Line else &self.polygons
 }
 
 // A copy whose geometry keeps its identities. Returns memory from `allocator`;
@@ -61,6 +75,7 @@ heatmap_bucket_clone :: proc(self: ^Heatmap_Bucket, allocator := context.allocat
 	}
 	return {
 		shapes = shapes,
+		features = mln_engine.geometry_list_clone(&self.features, allocator),
 		vertices = mln_engine.geometry_list_clone(&self.vertices, allocator),
 		centers = slice.clone_to_dynamic(self.centers[:], allocator),
 		segments = slice.clone_to_dynamic(self.segments[:], allocator),
@@ -69,6 +84,8 @@ heatmap_bucket_clone :: proc(self: ^Heatmap_Bucket, allocator := context.allocat
 			heatmap_binders_type.clone,
 			allocator,
 		),
+		lines = mln_engine.layer_binders_clone(&self.lines, heatmap_binders_type.clone, allocator),
+		polygons = mln_engine.layer_binders_clone(&self.polygons, heatmap_binders_type.clone, allocator),
 	}
 }
 
@@ -76,26 +93,29 @@ heatmap_bucket_clone :: proc(self: ^Heatmap_Bucket, allocator := context.allocat
 // `allocator`; free it with `heatmap_bucket_destroy`.
 @(private, require_results)
 heatmap_bucket_default :: proc(allocator := context.allocator) -> Heatmap_Bucket {
+	destroy := heatmap_binders_type.destroy
 	return {
 		shapes = make([dynamic]Shape_Bucket, allocator),
+		features = mln_engine.geometry_list_default(mln_engine.Feature_Row_Vertex, allocator),
 		vertices = mln_engine.geometry_list_default(Heatmap_Layout_Vertex, allocator),
 		centers = make([dynamic][2]i16, allocator),
 		segments = make([dynamic]Segment_Base, allocator),
-		paint_property_binders = mln_engine.layer_binders_default(
-			Heatmap_Binders,
-			heatmap_binders_type.destroy,
-			allocator,
-		),
+		paint_property_binders = mln_engine.layer_binders_default(Heatmap_Binders, destroy, allocator),
+		lines = mln_engine.layer_binders_default(Heatmap_Binders, destroy, allocator),
+		polygons = mln_engine.layer_binders_default(Heatmap_Binders, destroy, allocator),
 	}
 }
 
 @(private)
 heatmap_bucket_destroy :: proc(self: ^Heatmap_Bucket) {
 	support.destroy_list(&self.shapes, shape_bucket_destroy)
+	mln_engine.geometry_list_destroy(&self.features)
 	mln_engine.geometry_list_destroy(&self.vertices)
 	delete(self.centers)
 	delete(self.segments)
 	mln_engine.layer_binders_destroy(&self.paint_property_binders)
+	mln_engine.layer_binders_destroy(&self.lines)
+	mln_engine.layer_binders_destroy(&self.polygons)
 	self^ = {}
 }
 
@@ -107,12 +127,15 @@ heatmap_bucket_write :: proc(self: ^Heatmap_Bucket, w: ^mln_wire.Writer) {
 	for &shape in self.shapes {
 		shape_bucket_write(&shape, w)
 	}
+	mln_engine.geometry_list_write(&self.features, w)
 	mln_engine.geometry_list_write(&self.vertices, w)
 	mln_wire.write_varint(w, u64(len(self.segments)))
 	for &segment in self.segments {
 		segment_base_write(&segment, w)
 	}
 	mln_engine.layer_binders_write(&self.paint_property_binders, w, &heatmap_binders_type)
+	mln_engine.layer_binders_write(&self.lines, w, &heatmap_binders_type)
+	mln_engine.layer_binders_write(&self.polygons, w, &heatmap_binders_type)
 }
 
 // Reads what `heatmap_bucket_write` wrote, with no centers, into memory from
@@ -126,6 +149,9 @@ heatmap_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Heatmap_Bucket, ok: 
 		for _ in 0 ..< shape_count {
 			append(&value.shapes, shape_bucket_read(r) or_break read)
 		}
+		features := mln_engine.geometry_list_read(type_of(value.features), r) or_break read
+		mln_engine.geometry_list_destroy(&value.features)
+		value.features = features
 		vertices := mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
 		mln_engine.geometry_list_destroy(&value.vertices)
 		value.vertices = vertices
@@ -134,9 +160,16 @@ heatmap_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Heatmap_Bucket, ok: 
 		for _ in 0 ..< segment_count {
 			append(&value.segments, segment_base_read(Segment_Base, r) or_break read)
 		}
-		binders := mln_engine.layer_binders_read(r, &heatmap_binders_type) or_break read
-		mln_engine.layer_binders_destroy(&value.paint_property_binders)
-		value.paint_property_binders = binders
+		groups := [?]^mln_engine.Layer_Binders(Heatmap_Binders) {
+			&value.paint_property_binders,
+			&value.lines,
+			&value.polygons,
+		}
+		for group in groups {
+			binders := mln_engine.layer_binders_read(r, &heatmap_binders_type) or_break read
+			mln_engine.layer_binders_destroy(group)
+			group^ = binders
+		}
 		return value, true
 	}
 	heatmap_bucket_destroy(&value)
@@ -190,9 +223,8 @@ heatmap_bucket_query_radius :: proc(
 		max_^ = support.max_num(current, radius) if has_current else radius
 	}
 	widen(&max_, mln_engine.layer_binders_get(&self.paint_property_binders, layer.style.id))
-	for &shape in self.shapes {
-		widen(&max_, mln_engine.layer_binders_get(&shape.binders, layer.style.id))
-	}
+	widen(&max_, mln_engine.layer_binders_get(&self.lines, layer.style.id))
+	widen(&max_, mln_engine.layer_binders_get(&self.polygons, layer.style.id))
 	radius, ok := max_.?
 	if !ok {
 		default := mln_style.HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_RADIUS
@@ -240,7 +272,7 @@ heatmap_bucket_min_radius_by_kind :: proc(
 		if mln_engine.geometry_list_is_empty(&shape.instances) {
 			continue
 		}
-		radius := radius_of(&shape.binders, layer_id, constant_radius).? or_continue
+		radius := radius_of(heatmap_bucket_shape_paint(self, shape.shape), layer_id, constant_radius).? or_continue
 		radius = support.clamp_nan(radius, 1.0, MAX_HEATMAP_RADIUS)
 		slot := &point_or_line if shape.shape == .Line else &polygon
 		current, has_current := slot.?
@@ -273,23 +305,24 @@ heatmap_bucket_upload :: proc(self: ^Heatmap_Bucket, up: ^mln_engine.Upload) {
 		shape_bucket_upload(&shapes, up)
 	}
 	mln_engine.upload_list(up, &self.vertices)
-	upload_paint(up, &self.paint_property_binders)
+	upload_features(up, &self.features)
+	mln_engine.upload_rows(up, &self.paint_property_binders, &heatmap_binders_type)
+	mln_engine.upload_rows(up, &self.lines, &heatmap_binders_type)
+	mln_engine.upload_rows(up, &self.polygons, &heatmap_binders_type)
 }
 
-// Clipping a sparse parent can split an instance into several. Keep its
-// paint available to copy to those pieces, just as we keep its positions.
+// Clipping a sparse parent needs only the row indices. The pieces
+// still read the parent's paint, including later feature-state edits.
 @(private)
-upload_paint :: proc(up: ^mln_engine.Upload, binders: ^mln_engine.Layer_Binders(Heatmap_Binders)) {
-	if !mln_engine.upload_sparse(up) {
-		mln_engine.upload_binders(up, binders, &heatmap_binders_type)
+upload_features :: proc(up: ^mln_engine.Upload, features: ^mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex)) {
+	if mln_engine.geometry_list_is_empty(features) {
 		return
 	}
-	for &layer in binders.layers {
-		binder := &layer.binders
-		if !heatmap_binders_depends_on_feature_state(binder) {
-			vertices := mln_engine.geometry_list_clone(&binder.interleaved_vertex_buffer.shared_vertex_vector)
-			defer mln_engine.geometry_list_destroy(&vertices)
-			mln_engine.upload_list(up, &vertices)
-		}
+	if mln_engine.upload_sparse(up) {
+		kept := mln_engine.geometry_list_clone(features)
+		defer mln_engine.geometry_list_destroy(&kept)
+		mln_engine.upload_list(up, &kept)
+	} else {
+		mln_engine.upload_list(up, features)
 	}
 }

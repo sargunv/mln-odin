@@ -93,8 +93,8 @@ Module_Source :: struct {
 // A table of variant indices to vertex and fragment word ranges, then the
 // distinct modules. For example, two projections often share a fragment.
 //
-// `keys` are distinct variants of `program`, with paint supplied by
-// specialization. Returns memory from `allocator`; the error lives in temp
+// `keys` are variants of `program` with distinct modules: those that specialize
+// their paint (`mln_gfx.spirv_specializes_paint`) have no uniforms. Returns memory from `allocator`; the error lives in temp
 // memory.
 pack :: proc(
 	program: ^mln_gfx.Program,
@@ -130,13 +130,14 @@ pack_content :: proc(
 	distinct_keys := len(keys) > 0
 	for &key in keys {
 		id := mln_gfx.spirv_variant(&key)
-		if key.program != program || mln_gfx.shader_key_uniform_mask(&key) != 0 || id in ids {
+		specialized := mln_gfx.shader_key_uniform_mask(&key) != 0 && mln_gfx.spirv_specializes_paint(&key)
+		if key.program != program || specialized || id in ids {
 			distinct_keys = false
 		}
 		ids[id] = {}
 	}
 	if !distinct_keys {
-		return nil, "expected distinct shader variants of one program with paint supplied by specialization"
+		return nil, "expected distinct module variants of one program"
 	}
 	arena: virtual.Arena
 	if virtual.arena_init_growing(&arena) != nil {
@@ -210,7 +211,8 @@ module_source :: proc(
 	for define in mln_gfx.shader_key_define_values(key, context.temp_allocator) {
 		fmt.sbprintf(&header, "#define %s %s\n", define.name, define.value)
 	}
-	if len(program.properties) > 0 {
+	specializes := mln_gfx.spirv_specializes_paint(key)
+	if specializes {
 		strings.write_string(&header, "layout(constant_id = 0) const uint mln_uniforms = 0u;\n")
 	}
 	if stage == .Vertex {
@@ -219,7 +221,7 @@ module_source :: proc(
 		strings.write_string(&header, "out gl_PerVertex { vec4 gl_Position; };\n#define main mln_main\n")
 	}
 	composed := vulkan_compose(source, program, stage, strings.to_string(header), context.temp_allocator) or_return
-	if len(program.properties) > 0 {
+	if specializes {
 		composed = specialize(program, composed, context.temp_allocator) or_return
 	}
 	// Vulkan's Y axis points down. The wrapper also flips early returns.

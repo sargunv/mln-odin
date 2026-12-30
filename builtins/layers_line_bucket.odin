@@ -11,25 +11,50 @@ import mln_style "mln:style"
 import "mln:support"
 import mln_wire "mln:wire"
 
-// derive(PaintPropertyBinders(mln_style.Line_Paint_Properties(.Possibly_Evaluated)))
+// The dash entry occupies the first texel whenever it varies by feature.
+//
+// derive(PaintPropertyBinders(mln_style.Line_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Line_Binders :: struct {
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
-	line_blur:                 mln_engine.Paint_Property_Binder(f32) `attributes:"blur"`,
+	line_dasharray:            Dash_Array_Binder `attributes:"dasharray"`,
 	line_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
-	line_floor_width:          mln_engine.Paint_Property_Binder(f32) `attributes:"floorwidth"`,
+	line_blur:                 mln_engine.Paint_Property_Binder(f32) `attributes:"blur"`,
+	line_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
 	line_gap_width:            mln_engine.Paint_Property_Binder(f32) `attributes:"gapwidth"`,
 	line_offset:               mln_engine.Paint_Property_Binder(f32) `attributes:"offset"`,
-	line_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
+	line_width:                mln_engine.Paint_Property_Binder(f32) `attributes:"width"`,
+	line_floor_width:          mln_engine.Paint_Property_Binder(f32) `attributes:"floorwidth"`,
 	line_pattern:              mln_engine.Cross_Faded_Paint_Property_Binder(
 		mln_style.Expression_Image,
 	) `attributes:"pattern_from,pattern_to"`,
-	line_width:                mln_engine.Paint_Property_Binder(f32) `attributes:"width"`,
-	line_dasharray:            Dash_Array_Binder `attributes:"dasharray"`,
+}
+
+// `rows_layout` of the fields as the shaders name them: the numbers, then the
+// patterns' rectangles of a `pattern`'s shaders and the color of any other.
+@(private, require_results)
+line_binders_row_layout :: proc(self: ^Line_Binders, pattern: bool) -> u32 {
+	material := &self.line_color.paint_property_binder_base
+	if pattern {
+		material = &self.line_pattern.paint_property_binder_base
+	}
+	return rows_layout(
+		&self.interleaved_vertex_buffer,
+		line_binders_source_rows(self),
+		[?]Row_Field {
+			{&self.line_blur.paint_property_binder_base, 0},
+			{&self.line_opacity.paint_property_binder_base, 0},
+			{&self.line_gap_width.paint_property_binder_base, 0},
+			{&self.line_offset.paint_property_binder_base, 0},
+			{&self.line_width.paint_property_binder_base, 0},
+			{&self.line_floor_width.paint_property_binder_base, 0},
+			{material, 0},
+		},
+	)
 }
 
 // The binder of `line-dasharray`. Where the dash array differs by feature,
-// each feature's vertices hold its pattern's `Dash_Entry` in the bucket's
+// each feature's row holds its pattern's `Dash_Entry` in the bucket's
 // `Dash_Atlas`, as four floats with the last unused.
 //
 // The interface is a field beside the variants, as the generated code of
@@ -188,6 +213,24 @@ dash_array_binder_make :: proc(
 		)
 	}
 	return binder
+}
+
+// Whether the features' patterns differ by zoom too.
+@(private, require_results)
+dash_array_binder_is_interpolated :: proc(self: ^Dash_Array_Binder) -> bool {
+	dashes, ok := self.variant.(^Per_Feature_Dashes)
+	return ok && !dashes.expression.base.is_zoom_constant
+}
+
+// Places the features' patterns in the rows of `buffer`: a texel each, of one
+// zoom's pattern whether the rows are `source_only` or not.
+@(private)
+dash_array_binder_set_row_field :: proc(
+	self: ^Dash_Array_Binder,
+	buffer: ^mln_engine.Interleaved_Vertex_Buffer,
+	source_only: bool,
+) {
+	dash_array_binder_set_interleaved(&self.paint_property_binder_base, buffer)
 }
 
 // Sets the `line-cap` that gives a feature round dashes. Copies `line_cap`.
@@ -399,6 +442,12 @@ Line_Bucket :: struct {
 	// A vertex for each of the mesh's, or nil: only buckets shared by a dashed or
 	// patterned layer need path lengths.
 	path:                    Maybe(mln_engine.Geometry_List(Line_Path_Vertex)), // Owned.
+	// The row of each vertex's feature in the layers' paint, empty where no
+	// layer's differs by feature.
+	features:                mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex), // Owned.
+	// The row of the next feature that has vertices, used only during layout; nil
+	// where no layer's paint differs by feature. Doesn't cross the wire.
+	next_row:                Maybe(u32),
 	// A vertex for each of the mesh's once a line is clipped, and none
 	// before: zeros for the vertices of a line that isn't.
 	progress:                mln_engine.Geometry_List(Line_Progress_Vertex), // Owned.
@@ -431,6 +480,8 @@ line_bucket_clone :: proc(self: ^Line_Bucket, allocator := context.allocator) ->
 		mesh = line_mesh_clone(&self.mesh, allocator),
 		heights = self.heights,
 		path = path,
+		features = mln_engine.geometry_list_clone(&self.features, allocator),
+		next_row = self.next_row,
 		progress = mln_engine.geometry_list_clone(&self.progress, allocator),
 		clips = slice.clone_to_dynamic(self.clips[:], allocator),
 		max_clip_length = self.max_clip_length,
@@ -456,6 +507,7 @@ line_bucket_destroy :: proc(self: ^Line_Bucket) {
 	if path, ok := &self.path.?; ok {
 		mln_engine.geometry_list_destroy(path)
 	}
+	mln_engine.geometry_list_destroy(&self.features)
 	mln_engine.geometry_list_destroy(&self.progress)
 	delete(self.clips)
 	mln_engine.geometry_list_destroy(&self.triangles)
@@ -464,7 +516,7 @@ line_bucket_destroy :: proc(self: ^Line_Bucket) {
 	self^ = {}
 }
 
-// Writes the fields in order.
+// Writes the fields in order, without the next row.
 @(private)
 line_bucket_write :: proc(self: ^Line_Bucket, w: ^mln_wire.Writer) {
 	mln_style.line_layout_properties_write(&self.layout, w)
@@ -479,6 +531,7 @@ line_bucket_write :: proc(self: ^Line_Bucket, w: ^mln_wire.Writer) {
 	if has_path {
 		mln_engine.geometry_list_write(path, w)
 	}
+	mln_engine.geometry_list_write(&self.features, w)
 	mln_engine.geometry_list_write(&self.progress, w)
 	mln_wire.write_varint(w, u64(len(self.clips)))
 	for &clip in self.clips {
@@ -511,6 +564,7 @@ line_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Line_Bucket, ok: bool) 
 		if mln_wire.bool_read(bool, r) or_break read {
 			value.path = mln_engine.geometry_list_read(mln_engine.Geometry_List(Line_Path_Vertex), r) or_break read
 		}
+		value.features = mln_engine.geometry_list_read(type_of(value.features), r) or_break read
 		value.progress = mln_engine.geometry_list_read(type_of(value.progress), r) or_break read
 		clips_len := mln_wire.reader_length(r) or_break read
 		value.clips = make([dynamic][2]f64, clips_len)
@@ -556,8 +610,12 @@ line_bucket_make :: proc(
 	allocator := context.allocator,
 ) -> Line_Bucket {
 	layout, paint_property_binders := layout, paint_property_binders
+	next_row: Maybe(u32)
 	for &layer in paint_property_binders.layers {
 		dash_array_binder_set_line_cap(&layer.binders.line_dasharray, &layout.line_cap)
+		if layer.binders.interleaved_vertex_buffer.stride != 0 {
+			next_row = 0
+		}
 	}
 	path: Maybe(mln_engine.Geometry_List(Line_Path_Vertex))
 	if patterned {
@@ -570,6 +628,8 @@ line_bucket_make :: proc(
 			positions = mln_engine.geometry_list_default(Line_Position, allocator),
 		},
 		path = path,
+		features = mln_engine.geometry_list_default(mln_engine.Feature_Row_Vertex, allocator),
+		next_row = next_row,
 		progress = mln_engine.geometry_list_default(Line_Progress_Vertex, allocator),
 		clips = make([dynamic][2]f64, allocator),
 		triangles = mln_engine.geometry_list_default(u16, allocator),
@@ -624,10 +684,31 @@ line_bucket_query_radius :: proc(self: ^Line_Bucket, layer: ^mln_engine.Evaluate
 	return line_width / 2.0 + abs(offset) + linalg.length(translate)
 }
 
-// How many vertices the bucket's lines have.
+// Gives the vertices added since the last call the next row: those of one
+// feature, whose lines share it even across segments. Returns how many rows of
+// paint the bucket's features have with it; `ok` is false for a feature that
+// needs none: one without vertices, or in a bucket whose paint doesn't differ by
+// feature.
 @(private, require_results)
-line_bucket_vertex_count :: proc(self: ^Line_Bucket) -> int {
-	return line_mesh_len(&self.mesh)
+line_bucket_finish_feature :: proc(self: ^Line_Bucket) -> (rows: int, ok: bool) {
+	row := (&self.next_row.?) or_return
+	vertex_count := line_mesh_len(&self.mesh)
+	first := mln_engine.geometry_list_len(&self.features)
+	if vertex_count == first {
+		return 0, false
+	}
+	features := mln_engine.geometry_list_values(&self.features)
+	// Grows by doubling, as this runs once per feature: `resize` alone grows to
+	// just the length.
+	if vertex_count > cap(features) {
+		reserve(features, max(vertex_count, 2 * cap(features)))
+	}
+	resize(features, vertex_count)
+	for &feature in features[first:] {
+		feature.row = row^
+	}
+	row^ += 1
+	return int(row^), true
 }
 
 // Whether the bucket has anything to draw.
@@ -869,5 +950,8 @@ line_bucket_upload :: proc(self: ^Line_Bucket, up: ^mln_engine.Upload) {
 		mln_engine.upload_list(up, &self.progress)
 	}
 	mln_engine.upload_indexes(up, &self.triangles)
-	mln_engine.upload_binders(up, &self.paint_property_binders, &line_binders_type)
+	if !mln_engine.geometry_list_is_empty(&self.features) {
+		mln_engine.upload_list(up, &self.features)
+	}
+	mln_engine.upload_rows(up, &self.paint_property_binders, &line_binders_type)
 }

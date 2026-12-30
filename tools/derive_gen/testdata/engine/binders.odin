@@ -51,6 +51,15 @@ Interleaved_Vertex_Buffer :: struct {
 	shared_vertex_vector: Geometry_List(u8),
 }
 
+// Rust `draw::rows::ROW_ALIGNMENT`.
+ROW_ALIGNMENT :: 16
+
+interleaved_vertex_buffer_extend_vertex_format :: proc(b: ^Interleaved_Vertex_Buffer, size, alignment: int) -> int {
+	offset := mem.align_forward_int(b.stride, alignment)
+	b.stride = offset + size
+	return offset
+}
+
 interleaved_vertex_buffer_clone :: proc(
 	b: ^Interleaved_Vertex_Buffer,
 	allocator := context.allocator,
@@ -128,6 +137,10 @@ paint_property_binder_base_populate :: proc(b: ^Paint_Property_Binder_Base, buff
 	b.vtable.populate(b, buffer, cx)
 }
 
+paint_property_binder_base_binder_vertex_count :: proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer) -> int {
+	return b.vtable.binder_vertex_count(b, buffer)
+}
+
 // Nothing here depends on feature state.
 paint_property_binder_base_update_vectors :: proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer, states: ^Feature_States, layer: ^Tile_Layer) {
 }
@@ -147,6 +160,21 @@ Paint_Property_Binder :: struct($T: typeid) {
 
 paint_property_binder_make :: proc($T: typeid, value: ^mln_style.Evaluated(T), zoom: f32) -> Paint_Property_Binder(T) {
 	return {paint_property_binder_base = {binder_vtable(T)}, is_constant = mln_style.evaluated_is_constant(value), value = value.constant}
+}
+
+paint_property_binder_is_interpolated :: proc(self: ^Paint_Property_Binder($T)) -> bool {
+	return !self.is_constant && T == f32
+}
+
+paint_property_binder_set_row_field :: proc(self: ^Paint_Property_Binder($T), buffer: ^Interleaved_Vertex_Buffer, source_only: bool) {
+	if !self.is_constant {
+		stops := 1 if source_only else 2
+		self.offset = interleaved_vertex_buffer_extend_vertex_format(buffer, stops * size_of(T), align_of(T))
+	}
+}
+
+paint_property_binder_set_fixed_row_field :: proc(self: ^Paint_Property_Binder($T), buffer: ^Interleaved_Vertex_Buffer) {
+	self.offset = interleaved_vertex_buffer_extend_vertex_format(buffer, 2 * size_of(T), align_of(T))
 }
 
 @(private = "file")

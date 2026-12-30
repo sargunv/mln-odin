@@ -158,6 +158,44 @@ tests__spirv_test__paint_choices_specialize_the_same_modules_in_property_order :
 }
 
 @(test)
+tests__spirv_test__uniform_circles_omit_the_feature_row_binding :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	program := &mln_builtins.programs_circle_buffer
+	key := mln_gfx.program_variant_key(program, nil, .Mercator)
+	mixed := mln_gfx.program_variant_key(program, program.properties[:1], .Mercator)
+	uniform := mln_gfx.program_variant_key(program, program.properties, .Mercator)
+	stages, err := mln_vulkan.testing_stages_load(&mixed)
+	if !testing.expectf(t, err == nil, "%v", err) do return
+	defer support.arc_release(stages)
+	same, same_err := mln_vulkan.testing_stages_load(&key)
+	if !testing.expectf(t, same_err == nil, "%v", same_err) do return
+	defer support.arc_release(same)
+	testing.expect(t, same == stages)
+	// The rows are the only resource in the drawable uniform set.
+	uses_rows :: proc(words: []u32) -> bool {
+		OP_DECORATE :: 71
+		DECORATION_DESCRIPTOR_SET :: 34
+		for code := words[5:]; len(code) > 0; {
+			count := int(code[0] >> 16)
+			if count == 0 do return false
+			instruction := code[:count]
+			if instruction[0] & 0xffff == OP_DECORATE &&
+			   instruction[2] == DECORATION_DESCRIPTOR_SET &&
+			   instruction[3] == u32(mln_gfx.Descriptor_Set_Type.Drawable_Uniform) {
+				return true
+			}
+			code = code[count:]
+		}
+		return false
+	}
+	testing.expect(t, uses_rows(stages.vertex))
+	without, without_err := mln_vulkan.testing_stages_load(&uniform)
+	if !testing.expectf(t, without_err == nil, "%v", without_err) do return
+	defer support.arc_release(without)
+	testing.expect(t, !uses_rows(without.vertex))
+}
+
+@(test)
 tests__spirv_test__a_plugin_cannot_select_a_builtin_by_name :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	program := map_program(proc(program: ^mln_gfx.Program) -> bool {return program.sources.glsl != nil})

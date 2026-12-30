@@ -12,14 +12,22 @@ heatmap_buffers := [?]mln_gfx.Program_Buffer {
 	mln_gfx.program_buffer_uniform(&heatmap_evaluated_props_ubo_block, "props", 0, .Both),
 }
 
+// The buffers of the programs that read the rows from a buffer. Not written after
+// start.
+@(private = "file")
+heatmap_row_buffers := [?]mln_gfx.Program_Buffer{heatmap_buffers[0], heatmap_buffers[1], row_buffer}
+
+// The table of Owen's T, which the polygons' variants read.
+@(private = "file")
+INTEGRAL :: mln_gfx.Program_Texture {
+	name     = "integral",
+	stages   = .Fragment,
+	variants = POLYGON_DEFINE,
+}
+
 // Not written after start.
 @(private = "file")
-heatmap_attributes := [?]mln_gfx.Attribute {
-	mln_engine.POS,
-	{name = "weight", format = .Float2},
-	{name = "radius", format = .Float2},
-	mln_engine.GROUND_HEIGHT,
-}
+heatmap_attributes := [?]mln_gfx.Attribute{mln_engine.POS, ROW_FEATURE, mln_engine.GROUND_HEIGHT}
 
 // Not written after start.
 @(private = "file")
@@ -31,8 +39,10 @@ programs_heatmap := mln_gfx.Program {
 	buffers    = heatmap_buffers[:],
 	projection = .Per_Draw,
 	attributes = heatmap_attributes[:],
+	textures   = []mln_gfx.Program_Texture{ROW_TEXTURE},
 	properties = heatmap_properties[:],
 	sources    = mln_gfx.sources_make(
+		vertex_prelude = rows_fixed_texture,
 		wgsl = &wgsl_heatmap,
 		msl = &msl_heatmap,
 		hlsl = &hlsl_heatmap,
@@ -42,9 +52,20 @@ programs_heatmap := mln_gfx.Program {
 	),
 }
 
+// `programs_heatmap` of devices that read the rows from a buffer. Not written
+// after start.
+programs_heatmap_buffer := rows_buffer_program(
+	programs_heatmap,
+	"HeatmapBufferShader",
+	heatmap_row_buffers[:],
+	nil,
+	rows_fixed_buffer,
+	#load("spirv/HeatmapBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
+
 // Draws each heatmap kernel as an instanced 3 by 3 grid whose per-vertex
 // `extrude` coordinates curve over the globe, reading each point's position
-// and paint attributes per instance from the bucket's quad buffers. Not written
+// and feature index per instance from the bucket's quad buffers. Not written
 // after start.
 programs_heatmap_grid := mln_gfx.Program {
 	name                = "HeatmapGridShader",
@@ -52,8 +73,10 @@ programs_heatmap_grid := mln_gfx.Program {
 	projection          = .Per_Draw,
 	attributes          = []mln_gfx.Attribute{EXTRUDE},
 	instance_attributes = heatmap_attributes[:],
+	textures            = []mln_gfx.Program_Texture{ROW_TEXTURE},
 	properties          = heatmap_properties[:],
 	sources             = mln_gfx.sources_make(
+		vertex_prelude = rows_fixed_texture,
 		wgsl = &wgsl_heatmap_grid,
 		msl = &msl_heatmap_grid,
 		hlsl = &hlsl_heatmap_grid,
@@ -62,6 +85,17 @@ programs_heatmap_grid := mln_gfx.Program {
 		spirv = #load("spirv/HeatmapGridShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
+
+// `programs_heatmap_grid` of devices that read the rows from a buffer. Not written
+// after start.
+programs_heatmap_grid_buffer := rows_buffer_program(
+	programs_heatmap_grid,
+	"HeatmapGridBufferShader",
+	heatmap_row_buffers[:],
+	nil,
+	rows_fixed_buffer,
+	#load("spirv/HeatmapGridBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 @(private = "file")
 SHAPES_DEFINE :: "HEATMAP_SHAPES"
@@ -121,7 +155,7 @@ POLYGON_DEFINE :: "HEATMAP_POLYGON"
 
 // The variant of `programs_heatmap_shape` that draws polygons' fills and
 // boundaries, reading Owen's T from the integral table. Without it, the
-// shader draws line segments in closed form and binds no texture.
+// shader draws line segments in closed form without the integral table.
 //
 // `port__layers__heatmap__programs__const_asserts` checks that the program has
 // it.
@@ -139,16 +173,14 @@ programs_heatmap_shape := mln_gfx.Program {
 		{name = "end_pos", format = .Short2},
 		{name = "third_pos", format = .Short2},
 		{name = "neighbor_pos", format = .Short2, variants = mln_gfx.Variants_Standing{}},
-		{name = "weight", format = .Float2},
-		{name = "radius", format = .Float2},
+		ROW_FEATURE,
 		{name = "ground_height", format = .Float4, variants = mln_gfx.Variants_Standing{}},
 	},
-	textures            = []mln_gfx.Program_Texture {
-		{name = "integral", stages = .Fragment, variants = POLYGON_DEFINE},
-	},
+	textures            = []mln_gfx.Program_Texture{ROW_TEXTURE, INTEGRAL},
 	properties          = heatmap_properties[:],
 	defines             = []string{POLYGON_DEFINE},
 	sources             = mln_gfx.sources_make(
+		vertex_prelude = rows_fixed_texture,
 		wgsl = &wgsl_heatmap_shape,
 		msl = &msl_heatmap_shape,
 		hlsl = &hlsl_heatmap_shape,
@@ -157,3 +189,14 @@ programs_heatmap_shape := mln_gfx.Program {
 		spirv = #load("spirv/HeatmapShapeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
+
+// `programs_heatmap_shape` of devices that read the rows from a buffer. Not written
+// after start.
+programs_heatmap_shape_buffer := rows_buffer_program(
+	programs_heatmap_shape,
+	"HeatmapShapeBufferShader",
+	heatmap_row_buffers[:],
+	[]mln_gfx.Program_Texture{mln_gfx.PROGRAM_TEXTURE_UNUSED, INTEGRAL},
+	rows_fixed_buffer,
+	#load("spirv/HeatmapShapeBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)

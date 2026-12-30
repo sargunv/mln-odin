@@ -11,8 +11,12 @@ heatmap_binders_make :: proc(properties: ^mln_style.Heatmap_Paint_Properties(.Po
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
 	result.heatmap_radius = mln_engine.paint_property_binder_make(f32, &properties.heatmap_radius, z)
 	result.heatmap_weight = mln_engine.paint_property_binder_make(f32, &properties.heatmap_weight, z)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.heatmap_radius.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.heatmap_weight.paint_property_binder_base, &result.interleaved_vertex_buffer)
+	if !mln_style.evaluated_is_constant(&properties.heatmap_radius) ||
+		!mln_style.evaluated_is_constant(&properties.heatmap_weight) {
+		mln_engine.paint_property_binder_set_fixed_row_field(&result.heatmap_radius, &result.interleaved_vertex_buffer)
+		mln_engine.paint_property_binder_set_fixed_row_field(&result.heatmap_weight, &result.interleaved_vertex_buffer)
+		mln_engine.interleaved_vertex_buffer_extend_vertex_format(&result.interleaved_vertex_buffer, 0, mln_engine.ROW_ALIGNMENT)
+	}
 	return
 }
 
@@ -72,25 +76,20 @@ heatmap_binders_uniforms :: proc(evaluated: ^mln_style.Heatmap_Paint_Properties(
 	return
 }
 
-// How a program reads the values of `evaluated`'s data-driven properties in `vertices`,
-// and which of the properties it reads from uniforms.
+// The properties of `evaluated` that a program reads from uniforms rather than from the rows. A
+// tile can still have constant binders while its layer's paint changes. Checks for populated rows
+// without building attribute descriptions for values that the shader fetches by index.
 @(private)
-heatmap_binders_paint :: proc(self: ^Heatmap_Binders, evaluated: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated), vertices: ^mln_engine.Vertex_Buffer) -> mln_engine.Paint_Attributes {
-	read: [dynamic]mln_engine.Vertex_Attribute
-	uniforms: mln_engine.Uniforms
-	mln_engine.bind_paint_property(&self.heatmap_radius.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"radius"}, mln_style.evaluated_is_constant(&evaluated.heatmap_radius), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.heatmap_weight.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"weight"}, mln_style.evaluated_is_constant(&evaluated.heatmap_weight), &read, &uniforms)
-	return mln_engine.paint_attributes(&self.interleaved_vertex_buffer, vertices, read, uniforms)
-}
-
-// Uploads or reuses the paint vertex buffer for `geometry` and returns its bound attributes.
-@(private)
-heatmap_binders_bind_paint :: proc(self: ^Heatmap_Binders, res: ^mln_engine.Resources, geometry: ^mln_engine.Bucket_Geometry, evaluated: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated)) -> mln_engine.Paint_Attributes {
-	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, heatmap_binders_depends_on_feature_state(self))
-	defer if has_paint {
-		mln_engine.vertex_buffer_destroy(&paint)
+heatmap_binders_row_uniforms :: proc(self: ^Heatmap_Binders, evaluated: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
+	if mln_style.evaluated_is_constant(&evaluated.heatmap_radius) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.heatmap_radius.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "radius")
 	}
-	return heatmap_binders_paint(self, evaluated, &paint if has_paint else nil)
+	if mln_style.evaluated_is_constant(&evaluated.heatmap_weight) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.heatmap_weight.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "weight")
+	}
+	return
 }
 
 // A deep copy, in memory from `allocator`.

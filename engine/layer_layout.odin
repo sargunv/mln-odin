@@ -353,8 +353,9 @@ build_cx_binders :: proc(
 	return layer_binders_make(binders_type, self.layers, build_cx_zoom(self), allocator)
 }
 
-// Writes the values of `feature`, the feature at `index`, into `binders` for
-// the vertices up to `vertices`, those added since the last call. `section` is
+// Writes the paint of `feature`, the feature at `index`, into the records of
+// `binders` added since the last call. `length` counts all paint records so far,
+// one per vertex, or one per feature for indexed paint. `section` is
 // the formatted section of the feature's text that the vertices draw, which a
 // property's `["get", ..]` of the section reads; `patterns` the feature's
 // patterns by layer, which the values take where the resolved patterns put
@@ -365,7 +366,7 @@ build_cx_populate :: proc(
 	binders_type: ^Paint_Binders_Type(P, $V),
 	index: int,
 	feature: ^mln_style.Geometry_Tile_Feature,
-	vertices: int,
+	length: int,
 	section: ^mln_style.Expression_Value,
 	patterns: ^Pattern_Layer_Map,
 ) {
@@ -376,7 +377,7 @@ build_cx_populate :: proc(
 		binders_type,
 		Populate_Context {
 			feature = feature,
-			length = vertices,
+			length = length,
 			index = index,
 			pattern_positions = positions,
 			canonical = &self.parameters.tile_id.canonical,

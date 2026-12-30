@@ -8,6 +8,8 @@ import mln_wire "../wire"
 wire_read :: proc {
 	circle_binders_read,
 	circle_bucket_read,
+	circle_fixed_row_binders_read,
+	circle_row_binders_read,
 	mln_engine.geometry_list_read,
 	mln_engine.interleaved_vertex_buffer_read,
 	mln_engine.paint_property_binder_read,
@@ -47,6 +49,8 @@ wire_read :: proc {
 wire_write :: proc {
 	circle_binders_write,
 	circle_bucket_write,
+	circle_fixed_row_binders_write,
+	circle_row_binders_write,
 	mln_engine.geometry_list_write,
 	mln_engine.interleaved_vertex_buffer_write,
 	mln_engine.paint_property_binder_write,

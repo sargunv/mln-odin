@@ -143,12 +143,6 @@ shader_tile_clip :: proc(caps: ^mln_gfx.Caps, projection: mln_gfx.Projection_Var
 	return caps.shader_tile_clip && !mln_gfx.projection_variant_is_globe(projection)
 }
 
-// The defines of the fill and line programs: `TILE_CLIP` clips a draw to its
-// tile in the fragment shader rather than against a stencil mask
-// (`mln_gfx.Caps.shader_tile_clip`).
-@(private, rodata)
-tile_clip_defines := [?]string{"TILE_CLIP"}
-
 // Whether the segment `(a, b)` lies along or beyond one edge of the tile
 // buffer, so it is a tile-cut boundary rather than a real feature edge.
 @(private, require_results)

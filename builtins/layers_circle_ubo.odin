@@ -16,7 +16,9 @@ Circle_Drawable_UBO :: struct #align (16) {
 	stroke_width_t:      f32,
 	stroke_opacity_t:    f32,
 	globe_extrude_scale: f32,
-	pad2:                f32,
+	// Stride in texels and offsets in scalar fields of one or two floats, four
+	// bits each.
+	row_layout:          u32,
 	pad3:                f32,
 }
 

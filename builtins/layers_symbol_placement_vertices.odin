@@ -215,9 +215,9 @@ shown_update_bucket_opacities :: proc(
 	for pair in ([3]Buffer_And_State{{&bucket.text, &state.text, false}, {&bucket.icon, &state.icon, false}, {&bucket.sdf_icon, &state.sdf_icon, true}}) {
 		vertices := mln_engine.geometry_list_len(&pair.buffer.attribute_data)
 		elevations := vertices if symbol_heights_on_ground(&heights) else 0
-		changes.opacity |=
-			len(pair.state.opacity_attribute_data) != vertices ||
-			len(pair.state.elevation_attribute_data) != elevations
+		resized := len(pair.state.opacity_attribute_data) != vertices
+		changes.sort |= resized
+		changes.opacity |= resized || len(pair.state.elevation_attribute_data) != elevations
 		resize(&pair.state.opacity_attribute_data, vertices)
 		resize(&pair.state.elevation_attribute_data, elevations)
 		resize(&pair.state.hidden, len(pair.buffer.placed_symbols))
@@ -276,7 +276,7 @@ shown_update_bucket_opacities :: proc(
 		state.positions_stamp = nil
 		mln_style.sorted_map_clear(&state.layer_positions_stamps)
 	}
-	changes.sort = symbol_placement_state_sort_features(state, bucket, f32(-mln_engine.view_bearing_rad(view)))
+	changes.sort |= symbol_placement_state_sort_features(state, bucket, f32(-mln_engine.view_bearing_rad(view)))
 	return changes
 }
 
@@ -747,25 +747,31 @@ set_run_opacity :: proc(
 	if !hidden {
 		state.all_hidden = false
 	}
-	changes.opacity |= fill_run(state.opacity_attribute_data[:], placed.glyph_offsets, vertex)
+	if previous, filled := fill_run(state.opacity_attribute_data[:], placed.glyph_offsets, vertex); filled {
+		changes.opacity = true
+		// A fade changes the triangles only when it crosses full invisibility.
+		changes.sort |= symbol_opacity_vertex_visible(previous) != symbol_opacity_vertex_visible(vertex)
+	}
 	if symbol_heights_on_ground(&heights) {
 		height := symbol_heights_at(&heights, placed.anchor_point, placed.height_offset)
-		changes.opacity |= fill_run(state.elevation_attribute_data[:], placed.glyph_offsets, height)
+		_, filled := fill_run(state.elevation_attribute_data[:], placed.glyph_offsets, height)
+		changes.opacity |= filled
 	}
 	return changed
 }
 
-// Sets the vertices of the run `glyphs` to `value`, and returns whether that
-// changed them. Each glyph contributes four vertices in buffer order. All
-// vertices of a run carry the same value, so only the first needs comparing.
+// Sets the vertices of the run `glyphs` to `value`, and returns their previous
+// value, not ok where that changed nothing. Each glyph contributes four vertices
+// in buffer order. All vertices of a run carry the same value.
 @(private = "file")
-fill_run :: proc(vertices: []$T, glyphs: Pool_Range, value: T) -> bool {
+fill_run :: proc(vertices: []$T, glyphs: Pool_Range, value: T) -> (previous: T, ok: bool) {
 	run := pool_range_of({start = 4 * glyphs.start, len = 4 * glyphs.len}, vertices)
 	if len(run) == 0 || run[0] == value {
-		return false
+		return {}, false
 	}
+	previous = run[0]
 	slice.fill(run, value)
-	return true
+	return previous, true
 }
 
 // A buffer of a bucket with its placement state, and whether it is the SDF

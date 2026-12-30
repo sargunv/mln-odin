@@ -33,7 +33,7 @@ import mln_wire "mln:wire"
 // edges can contribute less than a byte step.
 
 // The four meshes share a program. Each instance supplies one triangle
-// or segment and one set of paint attributes, regardless of strip size.
+// or segment and the row of its feature, regardless of strip size.
 // derive(Wire)
 @(private)
 Shape :: enum {
@@ -96,15 +96,15 @@ OWN_THIRD :: mln_engine.Vertex_Attribute {
 }
 
 // Make it with `shape_bucket_make`; free it with `shape_bucket_destroy`.
-// `shape_bucket_write` and `shape_bucket_read` are written by hand: they need
-// the binders' table.
 @(private)
 Shape_Bucket :: struct {
 	shape:     Shape,
 	instances: mln_engine.Geometry_List(Shape_Instance), // Owned.
 	// One for each instance, or none where no instance has a neighbor. Owned.
 	neighbors: mln_engine.Geometry_List(Neighbor),
-	binders:   mln_engine.Layer_Binders(Heatmap_Binders), // Owned.
+	// The row of each instance's feature in the bucket's paint of its shape, empty
+	// where no layer's paint differs by feature.
+	features:  mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex), // Owned.
 	// Each instance's start, end and third position, plus its neighbor when
 	// `shape_bucket_has_neighbors`, kept before the instances move so terrain
 	// heights and fallback masks can read them. Owned. Not part of the wire
@@ -120,7 +120,7 @@ shape_bucket_clone :: proc(self: ^Shape_Bucket, allocator := context.allocator) 
 		shape = self.shape,
 		instances = mln_engine.geometry_list_clone(&self.instances, allocator),
 		neighbors = mln_engine.geometry_list_clone(&self.neighbors, allocator),
-		binders = mln_engine.layer_binders_clone(&self.binders, heatmap_binders_type.clone, allocator),
+		features = mln_engine.geometry_list_clone(&self.features, allocator),
 		positions = slice.clone_to_dynamic(self.positions[:], allocator),
 	}
 }
@@ -129,19 +129,18 @@ shape_bucket_clone :: proc(self: ^Shape_Bucket, allocator := context.allocator) 
 shape_bucket_destroy :: proc(self: ^Shape_Bucket) {
 	mln_engine.geometry_list_destroy(&self.instances)
 	mln_engine.geometry_list_destroy(&self.neighbors)
-	mln_engine.layer_binders_destroy(&self.binders)
+	mln_engine.geometry_list_destroy(&self.features)
 	delete(self.positions)
 	self^ = {}
 }
 
-// Writes the fields in order but `positions`, the binders with
-// `heatmap_binders_type`.
+// Writes the fields in order but `positions`.
 @(private)
 shape_bucket_write :: proc(self: ^Shape_Bucket, w: ^mln_wire.Writer) {
 	shape_write(&self.shape, w)
 	mln_engine.geometry_list_write(&self.instances, w)
 	mln_engine.geometry_list_write(&self.neighbors, w)
-	mln_engine.layer_binders_write(&self.binders, w, &heatmap_binders_type)
+	mln_engine.geometry_list_write(&self.features, w)
 }
 
 // Reads what `shape_bucket_write` wrote, with no positions, into memory from
@@ -153,24 +152,20 @@ shape_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Shape_Bucket, ok: bool
 		value.shape = shape_read(Shape, r) or_break read
 		value.instances = mln_engine.geometry_list_read(type_of(value.instances), r) or_break read
 		value.neighbors = mln_engine.geometry_list_read(type_of(value.neighbors), r) or_break read
-		value.binders = mln_engine.layer_binders_read(r, &heatmap_binders_type) or_break read
+		value.features = mln_engine.geometry_list_read(type_of(value.features), r) or_break read
 		return value, true
 	}
 	shape_bucket_destroy(&value)
 	return {}, false
 }
 
-// A bucket of no instances of `shape`. Takes ownership of `binders`. Its lists
-// grow in memory from `allocator`; free it with `shape_bucket_destroy`.
+// A bucket of no instances of `shape`. Its lists grow in memory from
+// `allocator`; free it with `shape_bucket_destroy`.
 @(private, require_results)
-shape_bucket_make :: proc(
-	shape: Shape,
-	binders: mln_engine.Layer_Binders(Heatmap_Binders),
-	allocator := context.allocator,
-) -> Shape_Bucket {
+shape_bucket_make :: proc(shape: Shape, allocator := context.allocator) -> Shape_Bucket {
 	return {
 		shape = shape,
-		binders = binders,
+		features = mln_engine.geometry_list_default(mln_engine.Feature_Row_Vertex, allocator),
 		instances = mln_engine.geometry_list_default(Shape_Instance, allocator),
 		neighbors = mln_engine.geometry_list_default(Neighbor, allocator),
 		positions = make([dynamic][2]i16, allocator),
@@ -210,7 +205,7 @@ shape_bucket_upload :: proc(self: ^Shape_Bucket, up: ^mln_engine.Upload) {
 	if !mln_engine.geometry_list_is_empty(&self.neighbors) {
 		mln_engine.upload_list(up, &self.neighbors)
 	}
-	upload_paint(up, &self.binders)
+	upload_features(up, &self.features)
 }
 
 // Adds the lines of `geometry`, closed if `close`, cut to the tile if `clip`.

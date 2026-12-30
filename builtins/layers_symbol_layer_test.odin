@@ -69,6 +69,16 @@ port__layers__symbol__layer__const_asserts :: proc(t: ^testing.T) {
 	expect_slot(t, &programs_symbol_icon, "texture", SYMBOL_LAYER_TEXTURE_SLOT)
 	expect_slot(t, &programs_symbol_text_and_icon, "ground_depth", SYMBOL_LAYER_GROUND_DEPTH_SLOT)
 	expect_slot(t, &programs_symbol_text_and_icon, "texture", SYMBOL_LAYER_TEXTURE_SLOT)
+	for program in ([?]^mln_gfx.Program{&programs_symbol_icon, &programs_symbol_sdf, &programs_symbol_text_and_icon}) {
+		expect_slot(t, program, "feature_rows", SYMBOL_ROW_TEXTURE)
+	}
+	for program in ([?]^mln_gfx.Program{&programs_symbol_icon_buffer, &programs_symbol_sdf_buffer, &programs_symbol_text_and_icon_buffer}) {
+		expect_slot(t, program, "ground_depth", SYMBOL_LAYER_GROUND_DEPTH_SLOT)
+		expect_slot(t, program, "texture", SYMBOL_LAYER_TEXTURE_SLOT)
+		buffer, ok := mln_gfx.program_vertices_binding(program, "featureRows")
+		testing.expect(t, ok, "the program has no featureRows")
+		testing.expect_value(t, buffer, SYMBOL_ROW_BUFFER)
+	}
 }
 
 // A tile's segments draw apart, each in the order of its vertices, where the

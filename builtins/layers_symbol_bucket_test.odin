@@ -42,6 +42,56 @@ layers__symbol__bucket__tests__a_range_draws_unless_every_symbol_in_it_is_hidden
 }
 
 @(test)
+layers__symbol__bucket__tests__hidden_quads_leave_fading_quads_in_draw_order_across_segments :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	triangles: Triangles
+	defer triangles_destroy(&triangles)
+	append(&triangles.segments, segment_base_with_lengths(0, 0, 4, 6), segment_base_with_lengths(4, 6, 12, 18))
+	opacity: [16]Symbol_Opacity_Vertex
+	// Hidden, entering, hidden and leaving quads.
+	slice.fill(opacity[0:4], symbol_bucket_opacity_attributes(false, 0.0))
+	slice.fill(opacity[4:8], symbol_bucket_opacity_attributes(true, 0.0))
+	slice.fill(opacity[8:12], symbol_bucket_opacity_attributes(false, 0.0))
+	slice.fill(opacity[12:16], symbol_bucket_opacity_attributes(false, 0.5))
+	source := [?]u16 {
+		0,
+		1,
+		2,
+		1,
+		2,
+		3, //
+		8,
+		9,
+		10,
+		9,
+		10,
+		11, //
+		4,
+		5,
+		6,
+		5,
+		6,
+		7, //
+		0,
+		1,
+		2,
+		1,
+		2,
+		3, //
+	}
+	indexes, ranges := triangles_visible_indexes(&triangles, source[:], opacity[:])
+	defer delete(indexes)
+	defer delete(ranges)
+	testing.expect(t, slice.equal(indexes[:], []u16{8, 9, 10, 9, 10, 11, 0, 1, 2, 1, 2, 3}))
+	if testing.expect_value(t, len(ranges), 2) {
+		testing.expect_value(t, ranges[0].index_count, 0)
+		testing.expect_value(t, ranges[1].first_index, 0)
+		testing.expect_value(t, ranges[1].index_count, 12)
+		testing.expect_value(t, ranges[1].base_vertex, 4)
+	}
+}
+
+@(test)
 layers__symbol__bucket__tests__segment_visibility_reads_the_segment_range :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	buffer := buffer_default()

@@ -26,8 +26,8 @@ import "mln:support"
 //
 // A device that binds vertex buffers for shaders to read as storage buffers
 // draws four vertices a wall without attributes: the shader reads the wall's
-// outline vertex, the next one and its paint values from the buffers the
-// roofs read, by the vertex's index. A layer with a pattern draws instances
+// outline vertex, the next one and its feature's paint row from the buffers
+// the roofs read, by the vertex's index. A layer with a pattern draws instances
 // there too.
 //
 // Over terrain, each extrusion stands on the ground under its polygon's
@@ -83,9 +83,12 @@ import "mln:support"
 @(private)
 WALL_VERTICES_ID :: mln_gfx.FIRST_VERTICES_ID + mln_gfx.Vertices_Binding(0)
 @(private)
-WALL_PAINT_ID :: mln_gfx.FIRST_VERTICES_ID + mln_gfx.Vertices_Binding(1)
+EXTRUSION_PULLED_ROWS :: mln_gfx.FIRST_VERTICES_ID + mln_gfx.Vertices_Binding(1)
 @(private)
 WALL_HEIGHTS_ID :: mln_gfx.FIRST_VERTICES_ID + mln_gfx.Vertices_Binding(2)
+// `featureRows` of the programs that read rows from a buffer.
+@(private)
+EXTRUSION_ROW_BUFFER :: mln_gfx.FIRST_VERTICES_ID
 
 // The slots of the programs' textures that the draws bind. The `shadow_map`
 // slot is the same across the fill-extrusion programs.
@@ -97,6 +100,9 @@ ELEVATION_COLORS_SLOT :: mln_gfx.Texture_Slot(0)
 SHADOW_MAP_SLOT :: mln_gfx.Texture_Slot(1)
 @(private)
 GROUND_OCCLUSION_SLOT :: mln_gfx.Texture_Slot(0)
+// `feature_rows` of the programs that read rows from a texture.
+@(private)
+EXTRUSION_ROW_TEXTURE :: mln_gfx.Texture_Slot(2)
 
 when ODIN_TEST {
 	// The fill extrusion's `IMAGE_SLOT`, which other layer types' files have too,
@@ -161,11 +167,11 @@ Extrusion_Tile :: struct {
 	composites:     bool,
 	// How the tile's walls draw.
 	walls:          Walls,
-	// What the draws read of the layer's paint values.
-	read:           Paint_Read,
-	// Where the pulled walls' shader finds a vertex's paint values
-	// (`Fill_Extrusion_Drawable_UBO.paint_layout`).
-	paint_layout:   u32,
+	// The features' paint, shared by the roof, walls, shadows and both ground
+	// occlusion passes; nil where they read none.
+	rows:           Maybe(mln_engine.Feature_Rows), // Owned.
+	// `Fill_Extrusion_Drawable_UBO.row_layout`.
+	row_layout:     u32,
 	// Over terrain, the height of the ground under each bucket vertex's
 	// polygon, and for walls that draw as quads of their own, each four
 	// times over, as the quads' vertices.
@@ -184,6 +190,9 @@ Extrusion_Tile :: struct {
 extrusion_tile_destroy :: proc(self: ^Extrusion_Tile) {
 	support.destroy_list(&self.draws, extrusion_draw_destroy)
 	support.destroy_list(&self.shadow_casters, extrusion_draw_destroy)
+	if rows, ok := &self.rows.?; ok {
+		mln_engine.feature_rows_destroy(rows)
+	}
 	mln_engine.ground_heights_destroy(&self.heights)
 	mln_engine.ground_heights_destroy(&self.quad_heights)
 	if ground, ok := &self.ground.?; ok {
@@ -455,8 +464,8 @@ Walls :: enum {
 	Instanced,
 	// Quads of their own in a vertex buffer.
 	Quads,
-	// Quads without attributes, whose shader reads the bucket's vertices
-	// and paint values by vertex index.
+	// Quads without attributes: the shader looks up both endpoints by vertex
+	// index and reads the first endpoint's feature row.
 	Pulled,
 }
 
@@ -514,83 +523,49 @@ roof_variants_next :: proc(it: ^Roof_Variants_Iter) -> (pitched: bool, ok: bool)
 	return false, false
 }
 
-// What the draws of a tile read of the layer's paint values.
-@(private = "file")
-Paint_Read :: struct {
-	// Whether the layer has a pattern, which draws over the colors.
-	has_pattern: bool,
-	// Whether a roof of the tile isn't flat: only then do the draws read
-	// the roof height.
-	pitched:     bool,
-}
-
-// The properties that the roofs' and the walls' programs read from
-// uniforms, of `uniforms`, the layer's that are constant.
-@(private = "file", require_results)
-paint_read_uniforms :: proc(self: Paint_Read, uniforms: mln_engine.Uniforms) -> mln_engine.Uniforms {
-	uniforms := uniforms
-	if !self.pitched {
-		mln_engine.uniforms_insert(&uniforms, "roof_height")
-	}
-	return uniforms
-}
-
-// The paint attributes `paint` that the program of the roofs, if
-// `roofs`, or of the walls reads: a draw has room only for the
-// attributes it reads. Only the roofs read the roof color. Returns memory from
-// `allocator`; free it with `mln_engine.vertex_binding_destroy`.
-@(private = "file", require_results)
-paint_read_attributes :: proc(
-	self: Paint_Read,
-	paint: ^mln_engine.Vertex_Binding,
-	roofs: bool,
-	allocator := context.allocator,
-) -> mln_engine.Vertex_Binding {
-	reads :: proc(self: Paint_Read, name: string, roofs: bool) -> bool {
-		switch name {
-		case "color":
-			return !self.has_pattern
-		case "roof_color":
-			return roofs && !self.has_pattern
-		case "roof_height":
-			return self.pitched
-		}
-		return true
-	}
-
-	paint_attributes := mln_engine.vertex_binding_attributes(paint)
-	attributes := make([dynamic]mln_engine.Vertex_Attribute, 0, len(paint_attributes), allocator)
-	for attribute_ in paint_attributes {
-		if reads(self, attribute_.name, roofs) {
-			append(&attributes, attribute_)
-		}
-	}
-	return {
-		buffer = mln_engine.vertex_buffer_clone(&paint.buffer),
-		stride = paint.stride,
-		first_vertex = paint.first_vertex,
-		attributes = attributes,
-	}
-}
-
 // The programs of a layer's roofs and walls, with a pattern if
-// `has_pattern`, whose walls draw as `walls` say. Both Borrowed: static.
+// `has_pattern`, whose walls draw as `walls` say, and which read the rows of
+// paint from a buffer if `buffers`. The roofs and walls share a row resource.
+// Pulled walls always read storage buffers, including the buffer with both
+// endpoints. Both Borrowed: static.
 @(private = "file", require_results)
-extrusion_programs :: proc(has_pattern: bool, walls: Walls) -> (roof_program, wall_program: ^mln_gfx.Program) {
-	if has_pattern {
-		wall_program =
-			&programs_fill_extrusion_pattern_wall if walls == .Quads else &programs_fill_extrusion_pattern_instanced
-		return &programs_fill_extrusion_pattern, wall_program
+extrusion_programs :: proc(
+	has_pattern: bool,
+	walls: Walls,
+	buffers: bool,
+) -> (
+	roof_program, wall_program: ^mln_gfx.Program,
+) {
+	choose :: proc(texture, buffer: ^mln_gfx.Program, buffers: bool) -> ^mln_gfx.Program {
+		return buffer if buffers else texture
 	}
+	if has_pattern {
+		roof_program = choose(&programs_fill_extrusion_pattern, &programs_fill_extrusion_pattern_buffer, buffers)
+		if walls == .Quads {
+			wall_program = choose(
+				&programs_fill_extrusion_pattern_wall,
+				&programs_fill_extrusion_pattern_wall_buffer,
+				buffers,
+			)
+		} else {
+			wall_program = choose(
+				&programs_fill_extrusion_pattern_instanced,
+				&programs_fill_extrusion_pattern_instanced_buffer,
+				buffers,
+			)
+		}
+		return roof_program, wall_program
+	}
+	roof_program = choose(&programs_fill_extrusion, &programs_fill_extrusion_buffer, buffers)
 	switch walls {
 	case .Instanced:
-		wall_program = &programs_fill_extrusion_instanced
+		wall_program = choose(&programs_fill_extrusion_instanced, &programs_fill_extrusion_instanced_buffer, buffers)
 	case .Quads:
-		wall_program = &programs_fill_extrusion_wall
+		wall_program = choose(&programs_fill_extrusion_wall, &programs_fill_extrusion_wall_buffer, buffers)
 	case .Pulled:
 		wall_program = &programs_fill_extrusion_pulled
 	}
-	return &programs_fill_extrusion, wall_program
+	return roof_program, wall_program
 }
 
 // What picks the shaders of a tile's roofs and walls. The keys the layer
@@ -600,6 +575,8 @@ extrusion_programs :: proc(has_pattern: bool, walls: Walls) -> (roof_program, wa
 // the bucket holds.
 @(private = "file")
 Extrusion_Shaders :: struct {
+	// Whether the rows of paint hold one stop per field.
+	source_only:    bool,
 	// Whether the layer has a pattern, which draws over the colors.
 	has_pattern:    bool,
 	// How the walls draw.
@@ -633,7 +610,7 @@ extrusion_shaders_keys :: proc(
 		program: ^mln_gfx.Program,
 		wall_occlusion: bool,
 	) -> mln_gfx.Shader_Key {
-		key := mln_engine.resources_shader_key(res, program, uniforms, self.projection)
+		key := rows_shader(mln_engine.resources_shader_key(res, program, uniforms, self.projection), self.source_only)
 		if self.pitched {
 			key = mln_gfx.shader_key_with_define(key, PITCHED_ROOFS)
 		}
@@ -649,19 +626,21 @@ extrusion_shaders_keys :: proc(
 		return key
 	}
 
-	read := Paint_Read {
-		has_pattern = self.has_pattern,
-		pitched     = self.pitched,
+	uniforms := uniforms
+	if !self.pitched {
+		// Only roofs that aren't flat have a height of their own.
+		mln_engine.uniforms_insert(&uniforms, "roof_height")
 	}
-	read_uniforms := paint_read_uniforms(read, uniforms)
-	roof_program, wall_program := extrusion_programs(self.has_pattern, self.walls)
-	roofs = key_of(self, res, read_uniforms, roof_program, false)
-	walls = key_of(self, res, read_uniforms, wall_program, self.wall_occlusion)
+	buffers := res.context_.caps.binds_vertex_buffers
+	roof_program, wall_program := extrusion_programs(self.has_pattern, self.walls, buffers)
+	roofs = key_of(self, res, uniforms, roof_program, false)
+	walls = key_of(self, res, uniforms, wall_program, self.wall_occlusion)
 	return roofs, walls
 }
 
 // The keys of the shaders of the ground's occlusion in `projection`, which
-// read `uniforms`, the layer's constant paint properties, from uniforms:
+// read `uniforms`, the layer's constant paint properties, from uniforms, and
+// rows of paint that hold one stop per field if `source_only`:
 // of the draw into the layer's target, and of the draw that resolves the
 // target onto the frame or a drape. Free each with
 // `mln_gfx.shader_key_destroy`, or hand it on.
@@ -669,66 +648,18 @@ extrusion_shaders_keys :: proc(
 ground_occlusion_keys :: proc(
 	res: ^mln_engine.Resources,
 	uniforms: mln_engine.Uniforms,
+	source_only: bool,
 	projection: mln_gfx.Projection_Variant,
 ) -> (
 	occluded, resolve: mln_gfx.Shader_Key,
 ) {
-	occluded = mln_engine.resources_shader_key(res, &programs_fill_extrusion_ground_occlusion, uniforms, projection)
+	program := &programs_fill_extrusion_ground_occlusion
+	if res.context_.caps.binds_vertex_buffers {
+		program = &programs_fill_extrusion_ground_occlusion_buffer
+	}
+	occluded = rows_shader(mln_engine.resources_shader_key(res, program, uniforms, projection), source_only)
 	resolve = mln_gfx.shader_key_with_define(mln_gfx.shader_key_clone(&occluded), OCCLUSION_RESOLVE)
 	return occluded, resolve
-}
-
-// Where the shader of the pulled walls finds a vertex's paint values in the
-// vertices that `paint`, the paint attributes (nil: none), reads
-// (`Fill_Extrusion_Drawable_UBO.paint_layout`).
-@(private, require_results)
-paint_layout :: proc(paint: ^mln_engine.Vertex_Binding) -> u32 {
-	words :: proc(bytes_: u32) -> u32 {
-		return (bytes_ / 4) & 0x3f
-	}
-	offset :: proc(paint: ^mln_engine.Vertex_Binding, name: string) -> u32 {
-		if paint == nil {
-			return 0
-		}
-		found := mln_engine.vertex_binding_attribute(paint, name)
-		return words(found.offset) if found != nil else 0
-	}
-
-	base, height, color, opacity_ := "base", "height", "color", "opacity"
-	reads := false
-	if paint != nil {
-		for name in ([4]string{base, height, color, opacity_}) {
-			if mln_engine.vertex_binding_attribute(paint, name) != nil {
-				reads = true
-				break
-			}
-		}
-	}
-	stride := words(paint.stride) if reads else 0
-	return(
-		stride |
-		offset(paint, base) << 6 |
-		offset(paint, height) << 12 |
-		offset(paint, color) << 18 |
-		offset(paint, opacity_) << 24 \
-	)
-}
-
-// `paint`, the paint attributes of the bucket's vertices, read from
-// `quad_paint` (`wall_quad_paint`), which has the same layout, where there is
-// one (nil: none): the binders apply their attributes only to a vector of the
-// bucket's vertices. A new binding; free it with
-// `mln_engine.vertex_binding_destroy`.
-@(private = "file", require_results)
-read_quad_paint :: proc(
-	paint: ^mln_engine.Vertex_Binding,
-	quad_paint: ^mln_engine.Vertex_Buffer,
-) -> mln_engine.Vertex_Binding {
-	binding := mln_engine.vertex_binding_clone(paint)
-	if quad_paint != nil {
-		binding = mln_engine.vertex_binding_with_buffer(binding, quad_paint)
-	}
-	return binding
 }
 
 // The attribute `name`, read as `format` at `offset`.
@@ -759,6 +690,14 @@ wall_quad_attributes := [?]mln_engine.Vertex_Attribute {
 	attribute("outline_pos", .Short2, WALL_VERTEX_POS),
 	attribute("decimals_ed", .U_Short2, WALL_VERTEX_DECIMALS_ED),
 }
+// Those of the quads with their features' rows. Not written after start.
+@(private = "file")
+wall_row_quad_attributes := [?]mln_engine.Vertex_Attribute {
+	attribute("pos", .Short2, WALL_VERTEX_CORNER),
+	attribute("outline_pos", .Short2, WALL_VERTEX_POS),
+	attribute("decimals_ed", .U_Short2, WALL_VERTEX_DECIMALS_ED),
+	attribute("feature", .U_Int, int(offset_of(Wall_Row_Vertex, vertex) + offset_of(Extrusion_Row_Vertex, feature))),
+}
 // Not written after start.
 @(private = "file")
 wall_quad_next_attributes := [?]mln_engine.Vertex_Attribute {
@@ -768,16 +707,15 @@ wall_quad_next_attributes := [?]mln_engine.Vertex_Attribute {
 
 // Reads each wall vertex's corner and its wall's outline vertex from
 // `quads` (`wall_quad_vertices`), and the next outline vertex from the same
-// buffer four vertices further on. Free each with
+// buffer four vertices further on. Quads that are `indexed` have their
+// features' rows too (`wall_quad_row_vertices`). Free each with
 // `mln_engine.vertex_binding_destroy`, or hand it on.
 @(private = "file", require_results)
-read_wall_quads :: proc(quads: ^mln_engine.Vertex_Buffer) -> [2]mln_engine.Vertex_Binding {
-	stride := u32(size_of(Fill_Extrusion_Wall_Vertex))
+read_wall_quads :: proc(quads: ^mln_engine.Vertex_Buffer, indexed: bool) -> [2]mln_engine.Vertex_Binding {
+	stride := u32(size_of(Wall_Row_Vertex) if indexed else size_of(Fill_Extrusion_Wall_Vertex))
+	attributes := wall_row_quad_attributes[:] if indexed else wall_quad_attributes[:]
 	next := mln_engine.vertex_binding_make(quads, stride, wall_quad_next_attributes[:])
-	return {
-		mln_engine.vertex_binding_make(quads, stride, wall_quad_attributes[:]),
-		mln_engine.vertex_binding_starting_at(next, 4),
-	}
+	return {mln_engine.vertex_binding_make(quads, stride, attributes), mln_engine.vertex_binding_starting_at(next, 4)}
 }
 
 // The attributes that `read_wall_instances` reads. Not written after start.
@@ -789,6 +727,13 @@ wall_instance_outline_attributes := [?]mln_engine.Vertex_Attribute {
 	attribute("outline_pos", .Short2, 0),
 	attribute("decimals_ed", .U_Short2, 4),
 }
+// Those of the vertices with their features' rows. Not written after start.
+@(private = "file")
+wall_row_instance_outline_attributes := [?]mln_engine.Vertex_Attribute {
+	attribute("outline_pos", .Short2, 0),
+	attribute("decimals_ed", .U_Short2, 4),
+	attribute("feature", .U_Int, int(offset_of(Extrusion_Row_Vertex, feature))),
+}
 // Not written after start.
 @(private = "file")
 wall_instance_next_attributes := [?]mln_engine.Vertex_Attribute {
@@ -797,24 +742,27 @@ wall_instance_next_attributes := [?]mln_engine.Vertex_Attribute {
 }
 
 // Reads each vertex's corner of the static quad from `corners`, and each
-// instance's vertex and the next one from `vertices`, the bucket's: the
+// instance's vertex and the next one from `vertices`, the bucket's, with their
+// features' rows where they are `indexed`: the
 // bindings of the vertices, then of the instances. Free each with
 // `mln_engine.vertex_binding_destroy`, or hand it on.
 @(private = "file", require_results)
 read_wall_instances :: proc(
 	corners: ^mln_engine.Vertex_Buffer,
 	vertices: ^mln_engine.Vertex_Buffer,
+	indexed: bool,
 ) -> (
 	corner: mln_engine.Vertex_Binding,
 	outline: [2]mln_engine.Vertex_Binding,
 ) {
 	static_stride := u32(size_of(Fill_Extrusion_Static_Vertex))
-	stride := u32(size_of(Fill_Extrusion_Layout_Vertex))
+	stride := u32(size_of(Extrusion_Row_Vertex) if indexed else size_of(Fill_Extrusion_Layout_Vertex))
+	attributes := wall_row_instance_outline_attributes[:] if indexed else wall_instance_outline_attributes[:]
 	// An instance's outline vertex, then the next one.
 	next := mln_engine.vertex_binding_make(vertices, stride, wall_instance_next_attributes[:])
 	corner = mln_engine.vertex_binding_make(corners, static_stride, wall_instance_corner_attributes[:])
 	outline = {
-		mln_engine.vertex_binding_make(vertices, stride, wall_instance_outline_attributes[:]),
+		mln_engine.vertex_binding_make(vertices, stride, attributes),
 		mln_engine.vertex_binding_starting_at(next, 1),
 	}
 	return corner, outline
@@ -836,15 +784,6 @@ destroy_bindings :: proc(bindings: ^[dynamic]mln_engine.Vertex_Binding) {
 	support.destroy_all(bindings[:], mln_engine.vertex_binding_destroy)
 	delete(bindings^)
 	bindings^ = {}
-}
-
-// nil if `buffer` is.
-@(private = "file", require_results)
-clone_buffer :: proc(buffer: ^mln_engine.Vertex_Buffer) -> Maybe(mln_engine.Vertex_Buffer) {
-	if buffer == nil {
-		return nil
-	}
-	return mln_engine.vertex_buffer_clone(buffer)
 }
 
 // Free it with `mln_engine.vertex_binding_destroy`, or hand it on.
@@ -1157,6 +1096,7 @@ render_fill_extrusion_layer_shaders :: proc(
 ) {
 	has_pattern := !mln_style.transitioning_value_is_undefined(&cx.values.transitioning.fill_extrusion_pattern)
 	uniforms := fill_extrusion_binders_uniforms(&cx.values.evaluated.paint)
+	source_only := fill_extrusion_binders_source_rows_for(&cx.values.evaluated.paint)
 	stands := mln_gfx.projection_variant_stands(cx.projection)
 	occludes := occludes_of(cx.values.evaluated, stands)
 	// A pattern draws over the color.
@@ -1164,6 +1104,7 @@ render_fill_extrusion_layer_shaders :: proc(
 	variants := roof_variants(cx.values)
 	for pitched in roof_variants_next(&variants) {
 		shaders := Extrusion_Shaders {
+			source_only    = source_only,
 			has_pattern    = has_pattern,
 			walls          = walls_of(&cx.res, has_pattern, pitched),
 			pitched        = pitched,
@@ -1184,7 +1125,7 @@ render_fill_extrusion_layer_shaders :: proc(
 	drapes := stands && occlusion_darkens_ground(occlusion_of(cx.values.evaluated))
 	if occludes.ground || drapes {
 		projection := mln_gfx.Projection_Variant.Mercator if drapes else cx.projection
-		occluded, resolve := ground_occlusion_keys(&cx.res, uniforms, projection)
+		occluded, resolve := ground_occlusion_keys(&cx.res, uniforms, source_only, projection)
 		shaders_cx_add_with_partial(cx, occluded)
 		shaders_cx_add_with_partial(cx, resolve)
 	}
@@ -1288,8 +1229,6 @@ render_fill_extrusion_layer_prepare :: proc(
 		changes, cached := mln_engine.tile_map_take_changes(cx.tiles, mln_engine.frame_tile_id(tile)) or_continue
 		res := &cx.res
 		if !in_drape && cached.has_shadows != (shadow != nil) {
-			prev_ground := cached.ground
-			cached.ground = nil
 			built := render_fill_extrusion_layer_build_tile(
 				self,
 				res,
@@ -1304,9 +1243,10 @@ render_fill_extrusion_layer_prepare :: proc(
 			)
 			extrusion_tile_destroy(cached)
 			cached^ = built
-			cached.ground = prev_ground
 		} else if changes.paint {
-			extrusion_tile_refresh_paint(cached, res, render_data, binders, &layer.paint)
+			if rows, ok := &cached.rows.?; ok {
+				mln_engine.feature_rows_update(rows, res, &binders.interleaved_vertex_buffer)
+			}
 		}
 		if ground != nil {
 			extrusion_tile_stand(cached, res, ground, mln_engine.overscaled_tile_id_to_unwrapped(tile_id), bucket)
@@ -1325,7 +1265,7 @@ render_fill_extrusion_layer_prepare :: proc(
 			tile_id,
 			render_data,
 			binders,
-			cached.paint_layout,
+			cached.row_layout,
 			ground_occlusion,
 			has_pattern,
 			!in_drape,
@@ -1440,11 +1380,13 @@ render_fill_extrusion_layer_prepare :: proc(
 				self.strip_indices = mln_engine.resources_indexes(res, indices)
 			}
 			strip, _ := &self.strip_indices.?
+			rows, _ := &cached.rows.?
 			geometry := Ground_Geometry {
 				corners            = corners,
 				strip              = strip,
 				// A drape is flat.
 				projection_variant = .Mercator if in_drape else projection_variant,
+				rows               = rows,
 			}
 			draws := ground_geometry_draws(&geometry, res, &target, render_data, binders, &layer.paint)
 			if ok {
@@ -1604,6 +1546,23 @@ Tile_Builder :: struct {
 	shadow_map:         ^mln_engine.Texture,
 }
 
+// The vertices of `bucket` that its upload moved to `geometry`: those with their
+// features' rows, or those without. A new handle: free it with
+// `mln_engine.vertex_buffer_destroy`.
+@(private = "file", require_results)
+extrusion_vertices :: proc(
+	geometry: ^mln_engine.Bucket_Geometry,
+	bucket: ^Fill_Extrusion_Bucket,
+) -> (
+	vertices: mln_engine.Vertex_Buffer,
+	ok: bool,
+) {
+	if !mln_engine.geometry_list_is_empty(&bucket.row_vertices) {
+		return mln_engine.bucket_vertices(geometry, &bucket.row_vertices)
+	}
+	return mln_engine.bucket_vertices(geometry, &bucket.vertices)
+}
+
 // The draws of `tile`'s `bucket`, laid out with the layer's `evaluated`
 // values: of its roofs, then of its walls, each into depth, where the
 // layer draws it, then in color. Free them with `extrusion_tile_destroy`.
@@ -1621,7 +1580,8 @@ tile_builder_build :: proc(
 	if self.shadow_map != nil {
 		shadow_map_id = self.shadow_map.holder.id
 	}
-	vertices, has_vertices := mln_engine.bucket_vertices(geometry, &bucket.vertices)
+	indexed := !mln_engine.geometry_list_is_empty(&bucket.row_vertices)
+	vertices, has_vertices := extrusion_vertices(geometry, bucket)
 	defer mln_engine.vertex_buffer_destroy(&vertices)
 	triangles, has_triangles := mln_engine.bucket_indexes(geometry, &bucket.triangles)
 	defer mln_engine.store_shared_destroy(&triangles)
@@ -1634,25 +1594,24 @@ tile_builder_build :: proc(
 			opaque = self.opaque,
 			composites = self.composites,
 			walls = self.walls,
-			read = {has_pattern = self.has_pattern},
 			occludes = self.occludes,
 			stands = stands,
 		}
 	}
-	vertex_count := mln_engine.geometry_list_len(&bucket.vertices)
+	vertex_count := vertices.count
 	// A wall from each vertex to the next, but from the last, which
 	// ends a ring.
 	walls := max(vertex_count - 1, 0)
-	// The walls' own quads, which the bucket's upload made of its
-	// vertices and paint values before those moved to the vectors the
-	// roofs draw.
-	quad_vertices, quad_paint: mln_engine.Vertex_Buffer
-	has_quad_vertices, has_quad_paint: bool
+	// The walls' own quads, which the bucket's upload made of its vertices.
+	quad_vertices: mln_engine.Vertex_Buffer
+	has_quad_vertices: bool
 	defer mln_engine.vertex_buffer_destroy(&quad_vertices)
-	defer mln_engine.vertex_buffer_destroy(&quad_paint)
 	if self.walls == .Quads {
-		quad_vertices, has_quad_vertices = mln_engine.derived_vertices(geometry, &bucket.vertices)
-		quad_paint, has_quad_paint = wall_paint(res, geometry, binders, walls)
+		if indexed {
+			quad_vertices, has_quad_vertices = mln_engine.derived_vertices(geometry, &bucket.row_vertices)
+		} else {
+			quad_vertices, has_quad_vertices = mln_engine.derived_vertices(geometry, &bucket.vertices)
+		}
 	}
 	// Where each vertex is on its roof, in a bucket with roofs that
 	// aren't flat: the roofs read it per vertex, the walls per instance,
@@ -1672,29 +1631,12 @@ tile_builder_build :: proc(
 		wall_roofs, has_wall_roofs = mln_engine.vertex_buffer_clone(&roofs), true
 	}
 
-	// The roofs read the paint values per vertex, the instanced walls per
-	// instance and the pulled walls by vertex index, from the same
-	// buffer.
-	paint_attributes := fill_extrusion_binders_bind_paint(binders, res, geometry, evaluated)
-	defer mln_engine.paint_attributes_destroy(&paint_attributes)
-	paint := mln_engine.paint_attributes_buffer(&paint_attributes)
-	read := Paint_Read {
-		has_pattern = self.has_pattern,
-		pitched     = pitched,
-	}
-	paint_vertices, has_paint := &paint_attributes.vertices.?
-	// The roofs' vertices, the paint values' first.
-	roof_vertices := make([dynamic]mln_engine.Vertex_Binding, 0, 3)
+	uniforms := fill_extrusion_binders_row_uniforms(binders, evaluated)
+	row_layout := fill_extrusion_binders_row_layout(binders, self.has_pattern) | u32(indexed) << 31
+	roof_vertices := make([dynamic]mln_engine.Vertex_Binding, 0, 2)
 	defer destroy_bindings(&roof_vertices)
-	paint_binding: mln_engine.Vertex_Binding
-	defer mln_engine.vertex_binding_destroy(&paint_binding)
-	if has_paint {
-		append(&roof_vertices, paint_read_attributes(read, paint_vertices, true))
-		paint_binding = paint_read_attributes(read, paint_vertices, false)
-	}
 	wall_vertices := make([dynamic]mln_engine.Vertex_Binding, 0, 4)
 	defer destroy_bindings(&wall_vertices)
-	pulled_paint_layout := u32(0)
 	wall_instances: [dynamic]mln_engine.Vertex_Binding
 	defer destroy_bindings(&wall_instances)
 	wall_vertex_count: int
@@ -1702,11 +1644,8 @@ tile_builder_build :: proc(
 	defer delete(wall_ranges)
 	switch self.walls {
 	case .Quads:
-		if has_paint {
-			append(&wall_vertices, read_quad_paint(&paint_binding, &quad_paint if has_quad_paint else nil))
-		}
 		if has_quad_vertices {
-			bindings := read_wall_quads(&quad_vertices)
+			bindings := read_wall_quads(&quad_vertices, indexed)
 			append(&wall_vertices, ..bindings[:])
 		}
 		if has_wall_roofs {
@@ -1715,18 +1654,12 @@ tile_builder_build :: proc(
 		wall_vertex_count = 4 * walls
 		wall_ranges = quads_ranges(walls)
 	case .Pulled:
-		// The walls have no attributes: these say which properties the
-		// shader reads from the paint values, and where.
-		pulled_paint_layout = paint_layout(&paint_binding if has_paint else nil)
 		wall_vertex_count = 4 * walls
 		wall_ranges = pulled_quads_ranges(walls)
 	case .Instanced:
-		corner, outline := read_wall_instances(self.static_vertices, &vertices)
+		corner, outline := read_wall_instances(self.static_vertices, &vertices, indexed)
 		append(&wall_vertices, corner)
-		wall_instances = make([dynamic]mln_engine.Vertex_Binding, 0, 4)
-		if has_paint {
-			append(&wall_instances, mln_engine.vertex_binding_clone(&paint_binding))
-		}
+		wall_instances = make([dynamic]mln_engine.Vertex_Binding, 0, 3)
 		append(&wall_instances, ..outline[:])
 		if has_wall_roofs {
 			append(&wall_instances, bind_roofs(&wall_roofs))
@@ -1739,10 +1672,11 @@ tile_builder_build :: proc(
 
 	// A pattern draws over the color, and a bucket laid out for a color
 	// by elevation draws the layer's one color once it has one.
-	by_elevation := !self.has_pattern && !mln_engine.uniforms_contains(&paint_attributes.uniforms, "color")
+	by_elevation := !self.has_pattern && !mln_engine.uniforms_contains(&uniforms, "color")
 	elevation_colors := fill_extrusion_color_binder_elevation(&binders.fill_extrusion_color) if by_elevation else nil
 	has_shadows := self.shadow_map != nil
 	shaders := Extrusion_Shaders {
+		source_only    = fill_extrusion_binders_source_rows(binders),
 		has_pattern    = self.has_pattern,
 		walls          = self.walls,
 		pitched        = pitched,
@@ -1751,7 +1685,7 @@ tile_builder_build :: proc(
 		shadows        = has_shadows,
 		projection     = self.projection_variant,
 	}
-	shader, wall_shader := extrusion_shaders_keys(shaders, res, paint_attributes.uniforms)
+	shader, wall_shader := extrusion_shaders_keys(shaders, res, uniforms)
 	defer mln_gfx.shader_key_destroy(&shader)
 	defer mln_gfx.shader_key_destroy(&wall_shader)
 	depth_shader, depth_wall_shader: mln_gfx.Shader_Key
@@ -1763,7 +1697,7 @@ tile_builder_build :: proc(
 		depth_shaders.shadows = false
 		depth_shaders.wall_occlusion = shaders.wall_occlusion && self.walls == .Pulled && stands
 		depth_shaders.by_elevation = false
-		depth_shader, depth_wall_shader = extrusion_shaders_keys(depth_shaders, res, paint_attributes.uniforms)
+		depth_shader, depth_wall_shader = extrusion_shaders_keys(depth_shaders, res, uniforms)
 	} else {
 		depth_shader = mln_gfx.shader_key_clone(&shader)
 		depth_wall_shader = mln_gfx.shader_key_clone(&wall_shader)
@@ -1775,8 +1709,16 @@ tile_builder_build :: proc(
 	}
 	color := extrusion_color_mode(self.composites || self.opaque)
 
-	layout_attributes := fill_extrusion_layout_vertex_attributes[:]
-	append(&roof_vertices, mln_engine.vertex_binding_of(Fill_Extrusion_Layout_Vertex, &vertices, layout_attributes))
+	if indexed {
+		row_attributes := extrusion_row_vertex_attributes[:]
+		append(&roof_vertices, mln_engine.vertex_binding_of(Extrusion_Row_Vertex, &vertices, row_attributes))
+	} else {
+		layout_attributes := fill_extrusion_layout_vertex_attributes[:]
+		append(
+			&roof_vertices,
+			mln_engine.vertex_binding_of(Fill_Extrusion_Layout_Vertex, &vertices, layout_attributes),
+		)
+	}
 	if pitched {
 		append(&roof_vertices, bind_roofs(&roofs))
 	}
@@ -1860,19 +1802,35 @@ tile_builder_build :: proc(
 			)
 		}
 	}
-	if self.walls == .Pulled {
-		for list in ([2][]Extrusion_Draw{draws[:], shadow_casters[:]}) {
-			for &draw_ in list {
-				if !draw_.walls {
-					continue
-				}
+	roof_rows := mln_gfx.shader_key_includes(&shader, mln_gfx.Variants_Per_Vertex{})
+	wall_rows := mln_gfx.shader_key_includes(&wall_shader, mln_gfx.Variants_Per_Vertex{})
+	rows: Maybe(mln_engine.Feature_Rows)
+	if roof_rows || wall_rows {
+		uploaded, has_rows := mln_engine.feature_rows_upload(
+			res,
+			geometry,
+			&binders.interleaved_vertex_buffer,
+			fill_extrusion_binders_depends_on_feature_state(binders),
+		)
+		if has_rows {
+			rows = uploaded
+		}
+	}
+	for list in ([2][]Extrusion_Draw{draws[:], shadow_casters[:]}) {
+		for &draw_ in list {
+			pulled := draw_.walls && self.walls == .Pulled
+			if pulled {
 				mln_engine.objects_mesh_read_as_storage(
 					&draw_.mesh,
 					res,
 					WALL_VERTICES_ID,
 					mln_engine.vertex_buffer_clone(&vertices),
 				)
-				mln_engine.objects_mesh_read_as_storage(&draw_.mesh, res, WALL_PAINT_ID, clone_buffer(paint))
+			}
+			uploaded, has_rows := &rows.?
+			if has_rows && (wall_rows if draw_.walls else roof_rows) {
+				buffer := EXTRUSION_PULLED_ROWS if pulled else EXTRUSION_ROW_BUFFER
+				mln_engine.feature_rows_bind(uploaded, res, &draw_.mesh, buffer, EXTRUSION_ROW_TEXTURE)
 			}
 		}
 	}
@@ -1885,8 +1843,8 @@ tile_builder_build :: proc(
 		opaque = self.opaque,
 		composites = self.composites,
 		walls = self.walls,
-		read = read,
-		paint_layout = pulled_paint_layout,
+		rows = rows,
+		row_layout = row_layout,
 		occludes = self.occludes,
 		stands = stands,
 	}
@@ -1902,6 +1860,8 @@ Ground_Geometry :: struct {
 	corners:            ^mln_engine.Vertex_Buffer,
 	strip:              ^mln_engine.Index_Buffer,
 	projection_variant: mln_gfx.Projection_Variant,
+	// The tile's rows of paint; nil without.
+	rows:               ^mln_engine.Feature_Rows,
 }
 
 // The draws of the ground's occlusion around the walls of `tile_bucket`
@@ -1927,13 +1887,14 @@ ground_geometry_draws :: proc(
 		shader: mln_gfx.Shader_Key,
 		color_mode: mln_gfx.Color_Mode,
 		textures: mln_engine.Textures,
+		rows: ^mln_engine.Feature_Rows, // nil: the shader reads none.
 	) -> mln_engine.Objects_Mesh {
 		vertices := make([dynamic]mln_engine.Vertex_Binding, 0, 1)
 		append(&vertices, mln_engine.vertex_binding_clone(corners))
 		segment := fill_extrusion_segment(walls)
 		ranges := make([dynamic]mln_engine.Draw_Range, 0, 1)
 		append(&ranges, segment_base_range(&segment))
-		return mln_engine.resources_mesh(
+		mesh := mln_engine.resources_mesh(
 			res,
 			{
 				shader = shader,
@@ -1948,111 +1909,39 @@ ground_geometry_draws :: proc(
 				textures = textures,
 			},
 		)
+		if rows != nil {
+			mln_engine.feature_rows_bind(rows, res, &mesh, EXTRUSION_ROW_BUFFER, EXTRUSION_ROW_TEXTURE)
+		}
+		return mesh
 	}
 
 	bucket, geometry := tile_bucket.bucket, &tile_bucket.contents.bucket_geometry
-	walls := max(mln_engine.geometry_list_len(&bucket.vertices) - 1, 0)
-	vertices, has_vertices := mln_engine.bucket_vertices(geometry, &bucket.vertices)
+	indexed := !mln_engine.geometry_list_is_empty(&bucket.row_vertices)
+	vertices, has_vertices := extrusion_vertices(geometry, bucket)
 	defer mln_engine.vertex_buffer_destroy(&vertices)
+	walls := max(vertices.count - 1, 0)
 	if !has_vertices || walls == 0 {
 		return nil
 	}
-	paint := fill_extrusion_binders_bind_paint(binders, res, geometry, evaluated)
-	defer mln_engine.paint_attributes_destroy(&paint)
-	corners, outline := read_wall_instances(self.corners, &vertices)
+	uniforms := fill_extrusion_binders_row_uniforms(binders, evaluated)
+	corners, outline := read_wall_instances(self.corners, &vertices, indexed)
 	defer mln_engine.vertex_binding_destroy(&corners)
-	instances := make([dynamic]mln_engine.Vertex_Binding, 0, 3)
+	instances := make([dynamic]mln_engine.Vertex_Binding, 0, 2)
 	defer destroy_bindings(&instances)
-	if binding, ok := paint.vertices.?; ok {
-		append(&instances, binding)
-		paint.vertices = nil
-	}
 	append(&instances, ..outline[:])
-	occluded, resolve := ground_occlusion_keys(res, paint.uniforms, self.projection_variant)
+	source_only := fill_extrusion_binders_source_rows(binders)
+	occluded, resolve := ground_occlusion_keys(res, uniforms, source_only, self.projection_variant)
+	reads_rows := mln_gfx.shader_key_includes(&occluded, mln_gfx.Variants_Per_Vertex{})
+	rows := self.rows if reads_rows else nil
 	sampled: mln_engine.Textures
 	sampled[GROUND_OCCLUSION_SLOT] = mln_engine.store_shared_clone(&target.texture)
 	kept_target := mln_engine.target_clone(target)
 	// A pixel keeps the darkest of the quads over it.
 	max_mode := mln_gfx.COLOR_MODE_MAX
-	occluded_mesh := mesh_of(self, res, &corners, instances[:], walls, occluded, max_mode, {})
+	occluded_mesh := mesh_of(self, res, &corners, instances[:], walls, occluded, max_mode, {}, rows)
 	blended := mln_gfx.COLOR_MODE_ALPHA_BLENDED
-	resolve_mesh := mesh_of(self, res, &corners, instances[:], walls, resolve, blended, sampled)
+	resolve_mesh := mesh_of(self, res, &corners, instances[:], walls, resolve, blended, sampled, rows)
 	return Ground_Occlusion{target = kept_target, occluded = occluded_mesh, resolve = resolve_mesh}
-}
-
-// The paint values of the walls' own quads, which the bucket's upload made
-// of its paint values before those moved to the vectors the roofs draw,
-// unless feature state rewrites them. A new handle: free it with
-// `mln_engine.vertex_buffer_destroy`.
-@(private = "file", require_results)
-wall_paint :: proc(
-	res: ^mln_engine.Resources,
-	geometry: ^mln_engine.Bucket_Geometry,
-	binders: ^Fill_Extrusion_Binders,
-	walls: int,
-) -> (
-	vertices: mln_engine.Vertex_Buffer,
-	ok: bool,
-) {
-	buffer := &binders.interleaved_vertex_buffer
-	if fill_extrusion_binders_depends_on_feature_state(binders) {
-		paint := wall_quad_paint(mln_engine.geometry_list_data(&buffer.shared_vertex_vector), buffer.stride, walls)
-		defer delete(paint)
-		return mln_engine.resources_vertices(res, paint[:]), true
-	}
-	return mln_engine.derived_vertices(geometry, &buffer.shared_vertex_vector)
-}
-
-// Points the tile's draws at the paint values of its bucket's `binders`
-// that feature state rewrote.
-@(private = "file")
-extrusion_tile_refresh_paint :: proc(
-	self: ^Extrusion_Tile,
-	res: ^mln_engine.Resources,
-	tile_bucket: mln_engine.Layer_Bucket(mln_style.Fill_Extrusion, Fill_Extrusion_Bucket),
-	binders: ^Fill_Extrusion_Binders,
-	evaluated: ^mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated),
-) {
-	walls := self.walls
-	geometry := &tile_bucket.contents.bucket_geometry
-	wall_count := max(mln_engine.geometry_list_len(&tile_bucket.bucket.vertices) - 1, 0)
-	quad_paint: mln_engine.Vertex_Buffer
-	defer mln_engine.vertex_buffer_destroy(&quad_paint)
-	has_quad_paint := false
-	if walls == .Quads {
-		quad_paint, has_quad_paint = wall_paint(res, geometry, binders, wall_count)
-	}
-	paint_attributes := fill_extrusion_binders_bind_paint(binders, res, geometry, evaluated)
-	defer mln_engine.paint_attributes_destroy(&paint_attributes)
-	paint := mln_engine.paint_attributes_buffer(&paint_attributes)
-	paint_binding, has_paint := &paint_attributes.vertices.?
-	wall_binding, roof_binding: mln_engine.Vertex_Binding
-	defer mln_engine.vertex_binding_destroy(&wall_binding)
-	defer mln_engine.vertex_binding_destroy(&roof_binding)
-	if has_paint {
-		wall_binding = paint_read_attributes(self.read, paint_binding, false)
-		roof_binding = paint_read_attributes(self.read, paint_binding, true)
-	}
-	for draws in ([2][]Extrusion_Draw{self.draws[:], self.shadow_casters[:]}) {
-		for &draw_ in draws {
-			if has_paint {
-				binding := read_quad_paint(
-					&wall_binding if draw_.walls else &roof_binding,
-					&quad_paint if has_quad_paint && draw_.walls else nil,
-				)
-				defer mln_engine.vertex_binding_destroy(&binding)
-				mln_engine.objects_mesh_set_paint(&draw_.mesh, res, &binding)
-			}
-			if walls == .Pulled && draw_.walls {
-				self.paint_layout = paint_layout(&wall_binding if has_paint else nil)
-				mln_engine.objects_mesh_read_as_storage(&draw_.mesh, res, WALL_PAINT_ID, clone_buffer(paint))
-			}
-		}
-	}
-	if ground, ok := &self.ground.?; ok && has_paint {
-		mln_engine.objects_mesh_set_paint(&ground.occluded, res, paint_binding)
-		mln_engine.objects_mesh_set_paint(&ground.resolve, res, paint_binding)
-	}
 }
 
 // Precomputed per-tile uniform values and projections shared across all draws
@@ -2084,7 +1973,7 @@ extrusion_tile_uniforms_make :: proc(
 	tile_id: mln_engine.Overscaled_Tile_ID,
 	tile_bucket: mln_engine.Layer_Bucket(mln_style.Fill_Extrusion, Fill_Extrusion_Bucket),
 	binders: ^Fill_Extrusion_Binders,
-	paint_layout: u32,
+	row_layout: u32,
 	ground_occlusion: Maybe(Extrusion_Tile_Uniforms_Make_Ground_Occlusion),
 	has_pattern: bool,
 	receives_shadow: bool,
@@ -2137,7 +2026,7 @@ extrusion_tile_uniforms_make :: proc(
 		opacity_t                  = factor(&binders.fill_extrusion_opacity, zoom),
 		roof_height_t              = factor(&binders.fill_extrusion_roof_height, zoom),
 		roof_color_t               = factor(&binders.fill_extrusion_roof_color, zoom),
-		paint_layout               = paint_layout,
+		row_layout                 = row_layout,
 		ground_occlusion_intensity = occlusion.intensity,
 		ground_occlusion_radius    = occlusion.radius,
 		shadow_flat                = shadow_tile.flat,

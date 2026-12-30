@@ -12,6 +12,11 @@ symbol_buffers := [?]mln_gfx.Program_Buffer {
 	mln_gfx.program_buffer_uniform(&symbol_evaluated_props_ubo_block, "props", 1, .Both),
 }
 
+// The buffers of the programs that read the rows from a buffer. Not written after
+// start.
+@(private = "file")
+symbol_row_buffers := [?]mln_gfx.Program_Buffer{symbol_buffers[0], symbol_buffers[1], row_buffer}
+
 @(private = "file")
 SYMBOL_POS_OFFSET :: mln_gfx.Attribute {
 	name     = "pos_offset",
@@ -47,41 +52,6 @@ SYMBOL_FADE_OPACITY :: mln_gfx.Attribute {
 	variants = mln_gfx.Variants_All{},
 }
 
-@(private = "file")
-SYMBOL_OPACITY :: mln_gfx.Attribute {
-	name     = "opacity",
-	format   = .Float,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-SYMBOL_FILL_COLOR :: mln_gfx.Attribute {
-	name     = "fill_color",
-	format   = .Float4,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-SYMBOL_HALO_COLOR :: mln_gfx.Attribute {
-	name     = "halo_color",
-	format   = .Float4,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-SYMBOL_HALO_WIDTH :: mln_gfx.Attribute {
-	name     = "halo_width",
-	format   = .Float,
-	variants = mln_gfx.Variants_All{},
-}
-
-@(private = "file")
-SYMBOL_HALO_BLUR :: mln_gfx.Attribute {
-	name     = "halo_blur",
-	format   = .Float,
-	variants = mln_gfx.Variants_All{},
-}
-
 // The quad's origin in its atlas (`Symbol_Layout_Vertex.a4`).
 @(private = "file")
 SYMBOL_TEX_ORIGIN :: mln_gfx.Attribute {
@@ -112,6 +82,10 @@ SYMBOL_TEXTURE :: mln_gfx.Program_Texture {
 }
 
 // Not written after start.
+@(private = "file")
+symbol_defines := [?]string{SOURCE_ROWS_DEFINE}
+
+// Not written after start.
 programs_symbol_icon := mln_gfx.Program {
 	name             = "SymbolIconShader",
 	// Only the icons' fragment stage reads the uniform block.
@@ -128,17 +102,21 @@ programs_symbol_icon := mln_gfx.Program {
 		SYMBOL_PIXEL_OFFSET,
 		SYMBOL_PROJECTED_POS,
 		SYMBOL_FADE_OPACITY,
-		SYMBOL_OPACITY,
 		SYMBOL_TEX_ORIGIN,
 		SYMBOL_HEIGHT_OFFSET,
+		ROW_FEATURE,
 	},
 	textures         = []mln_gfx.Program_Texture {
 		SYMBOL_TEXTURE,
 		mln_gfx.PROGRAM_TEXTURE_UNUSED,
 		mln_engine.GROUND_DEPTH,
+		ROW_TEXTURE,
 	},
 	properties       = []mln_gfx.Property{"opacity"},
+	defines          = symbol_defines[:],
 	sources          = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
+		defines = symbol_defines[:],
 		wgsl = &wgsl_symbol_icon,
 		msl = &msl_symbol_icon,
 		hlsl = &hlsl_symbol_icon,
@@ -147,6 +125,21 @@ programs_symbol_icon := mln_gfx.Program {
 		spirv = #load("spirv/SymbolIconShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
+
+// `programs_symbol_icon` of devices that read the rows from a buffer. Not written
+// after start.
+programs_symbol_icon_buffer := rows_buffer_program(
+	programs_symbol_icon,
+	"SymbolIconBufferShader",
+	[]mln_gfx.Program_Buffer {
+		symbol_buffers[0],
+		mln_gfx.program_buffer_uniform(&symbol_evaluated_props_ubo_block, "props", 1, .Fragment),
+		row_buffer,
+	},
+	[]mln_gfx.Program_Texture{SYMBOL_TEXTURE, mln_gfx.PROGRAM_TEXTURE_UNUSED, mln_engine.GROUND_DEPTH},
+	rows_buffer,
+	#load("spirv/SymbolIconBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // Not written after start.
 programs_symbol_sdf := mln_gfx.Program {
@@ -161,21 +154,21 @@ programs_symbol_sdf := mln_gfx.Program {
 		SYMBOL_PIXEL_OFFSET,
 		SYMBOL_PROJECTED_POS,
 		SYMBOL_FADE_OPACITY,
-		SYMBOL_FILL_COLOR,
-		SYMBOL_HALO_COLOR,
-		SYMBOL_OPACITY,
-		SYMBOL_HALO_WIDTH,
-		SYMBOL_HALO_BLUR,
 		SYMBOL_TEX_ORIGIN,
 		SYMBOL_HEIGHT_OFFSET,
+		ROW_FEATURE,
 	},
 	textures         = []mln_gfx.Program_Texture {
 		SYMBOL_TEXTURE,
 		mln_gfx.PROGRAM_TEXTURE_UNUSED,
 		mln_engine.GROUND_DEPTH,
+		ROW_TEXTURE,
 	},
 	properties       = symbol_sdf_properties[:],
+	defines          = symbol_defines[:],
 	sources          = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
+		defines = symbol_defines[:],
 		wgsl = &wgsl_symbol_sdf,
 		msl = &msl_symbol_sdf,
 		hlsl = &hlsl_symbol_sdf,
@@ -184,6 +177,17 @@ programs_symbol_sdf := mln_gfx.Program {
 		spirv = #load("spirv/SymbolSDFShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
+
+// `programs_symbol_sdf` of devices that read the rows from a buffer. Not written
+// after start.
+programs_symbol_sdf_buffer := rows_buffer_program(
+	programs_symbol_sdf,
+	"SymbolSDFBufferShader",
+	symbol_row_buffers[:],
+	[]mln_gfx.Program_Texture{SYMBOL_TEXTURE, mln_gfx.PROGRAM_TEXTURE_UNUSED, mln_engine.GROUND_DEPTH},
+	rows_buffer,
+	#load("spirv/SymbolSDFBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)
 
 // Not written after start.
 programs_symbol_text_and_icon := mln_gfx.Program {
@@ -198,21 +202,21 @@ programs_symbol_text_and_icon := mln_gfx.Program {
 		SYMBOL_PIXEL_OFFSET,
 		SYMBOL_PROJECTED_POS,
 		SYMBOL_FADE_OPACITY,
-		SYMBOL_FILL_COLOR,
-		SYMBOL_HALO_COLOR,
-		SYMBOL_OPACITY,
-		SYMBOL_HALO_WIDTH,
-		SYMBOL_HALO_BLUR,
 		SYMBOL_TEX_ORIGIN,
 		SYMBOL_HEIGHT_OFFSET,
+		ROW_FEATURE,
 	},
 	textures         = []mln_gfx.Program_Texture {
 		SYMBOL_TEXTURE,
 		{name = "texture_icon", stages = .Fragment},
 		mln_engine.GROUND_DEPTH,
+		ROW_TEXTURE,
 	},
 	properties       = symbol_sdf_properties[:],
+	defines          = symbol_defines[:],
 	sources          = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
+		defines = symbol_defines[:],
 		wgsl = &wgsl_symbol_text_and_icon,
 		msl = &msl_symbol_text_and_icon,
 		hlsl = &hlsl_symbol_text_and_icon,
@@ -221,3 +225,14 @@ programs_symbol_text_and_icon := mln_gfx.Program {
 		spirv = #load("spirv/SymbolTextAndIconShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
+
+// `programs_symbol_text_and_icon` of devices that read the rows from a buffer. Not written
+// after start.
+programs_symbol_text_and_icon_buffer := rows_buffer_program(
+	programs_symbol_text_and_icon,
+	"SymbolTextAndIconBufferShader",
+	symbol_row_buffers[:],
+	[]mln_gfx.Program_Texture{SYMBOL_TEXTURE, {name = "texture_icon", stages = .Fragment}, mln_engine.GROUND_DEPTH},
+	rows_buffer,
+	#load("spirv/SymbolTextAndIconBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)

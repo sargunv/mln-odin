@@ -251,12 +251,12 @@ values_key :: proc(keys: []string, feature: ^mln_style.Geometry_Tile_Feature) ->
 }
 
 // Adds the colors of `feature`, whose extrusion is `top` meters high,
-// for its vertices `vertices` of `buffer`, with `inputs`.
+// for its row `row` of `buffer`, with `inputs`.
 @(private = "file")
 elevation_colors_add_feature :: proc(
 	self: ^Elevation_Colors,
 	buffer: ^mln_engine.Interleaved_Vertex_Buffer,
-	vertices: support.Range(int),
+	row: int,
 	feature: ^mln_style.Geometry_Tile_Feature,
 	top: f32,
 	inputs: ^mln_style.Evaluation_Context,
@@ -305,7 +305,7 @@ elevation_colors_add_feature :: proc(
 		mln_style.sorted_map_insert(&self.shared, strings.clone(key, self.shared.allocator), run)
 	}
 	value := [2]f32{f32(run.start), f32(run.steps)}
-	mln_engine.interleaved_vertex_buffer_fill(buffer, vertices, offset, slice.to_bytes(value[:]))
+	mln_engine.interleaved_vertex_buffer_fill(buffer, {row, row + 1}, offset, slice.to_bytes(value[:]))
 }
 
 // The texture of the runs, for draws of the variants that color by
@@ -552,6 +552,36 @@ fill_extrusion_color_binder_make :: proc(
 	return binder
 }
 
+// Whether the colors at the binder's two zooms may differ.
+@(private, require_results)
+fill_extrusion_color_binder_is_interpolated :: proc(self: ^Fill_Extrusion_Color_Binder) -> bool {
+	switch &binder in self.variant {
+	case mln_engine.Paint_Property_Binder(mln_style.Color):
+		return mln_engine.paint_property_binder_is_interpolated(&binder)
+	case Elevation_Colors:
+		return !binder.expression.base.is_zoom_constant
+	}
+	return false
+}
+
+// Places a plain binder's color, or the colors' run, in the rows of `buffer`.
+@(private)
+fill_extrusion_color_binder_set_row_field :: proc(
+	self: ^Fill_Extrusion_Color_Binder,
+	buffer: ^mln_engine.Interleaved_Vertex_Buffer,
+	source_only: bool,
+) {
+	switch &binder in self.variant {
+	case mln_engine.Paint_Property_Binder(mln_style.Color):
+		mln_engine.paint_property_binder_set_row_field(&binder, buffer, source_only)
+	case Elevation_Colors:
+		// The first pair identifies the run. Keep the next color aligned
+		// with the same texel boundary as for plain colors.
+		offset := mln_engine.interleaved_vertex_buffer_extend_vertex_format(buffer, 8 if source_only else 16, 4)
+		binder.vertex_data = mln_engine.Interleaved_Vertex_Data_Interleaved{offset}
+	}
+}
+
 // The colors by elevation, if the color reads it, else nil. Borrowed: valid
 // while `self` is.
 @(private, require_results)
@@ -663,7 +693,7 @@ fill_extrusion_color_binder_binder_vertex_count :: proc(
 	return 0
 }
 
-// A plain binder's attribute, or the colors' run of each vertex: where
+// A plain binder's attribute, or the colors' run of each feature: where
 // it starts and its steps.
 @(private = "file")
 fill_extrusion_color_binder_attribute :: proc(
@@ -687,7 +717,7 @@ fill_extrusion_color_binder_attribute :: proc(
 }
 
 // Adds the colors by elevation of `feature`, whose extrusions are its
-// bucket's vertices `vertices`, for each of the layers of `cx` whose color
+// bucket's row `row`, for each of the layers of `cx` whose color
 // reads the elevation.
 //
 // `binders` is the bucket's `paint_property_binders.layers[:]`, whose binders
@@ -697,7 +727,7 @@ add_elevation_colors :: proc(
 	binders: []mln_engine.Layer_Binders_Layer(Fill_Extrusion_Binders),
 	cx: ^mln_engine.Build_Cx(mln_style.Fill_Extrusion),
 	feature: ^mln_style.Geometry_Tile_Feature,
-	vertices: support.Range(int),
+	row: int,
 ) {
 	layers := mln_engine.build_cx_layers_by_id(cx)
 	defer mln_style.sorted_map_destroy(&layers)
@@ -716,7 +746,7 @@ add_elevation_colors :: proc(
 		elevation_colors_add_feature(
 			colors,
 			&layer_binders.binders.interleaved_vertex_buffer,
-			vertices,
+			row,
 			feature,
 			highest,
 			&inputs,

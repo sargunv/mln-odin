@@ -9,25 +9,55 @@ import mln_wire "mln:wire"
 @(private)
 line_binders_make :: proc(properties: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Line_Binders) {
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
-	result.line_blur = mln_engine.paint_property_binder_make(f32, &properties.line_blur, z)
+	result.line_dasharray = dash_array_binder_make(&properties.line_dasharray, z)
 	result.line_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.line_color, z)
-	result.line_floor_width = mln_engine.paint_property_binder_make(f32, &properties.line_floor_width, z)
+	result.line_blur = mln_engine.paint_property_binder_make(f32, &properties.line_blur, z)
+	result.line_opacity = mln_engine.paint_property_binder_make(f32, &properties.line_opacity, z)
 	result.line_gap_width = mln_engine.paint_property_binder_make(f32, &properties.line_gap_width, z)
 	result.line_offset = mln_engine.paint_property_binder_make(f32, &properties.line_offset, z)
-	result.line_opacity = mln_engine.paint_property_binder_make(f32, &properties.line_opacity, z)
-	result.line_pattern = mln_engine.cross_faded_paint_property_binder_make(mln_style.Expression_Image, &properties.line_pattern, z)
 	result.line_width = mln_engine.paint_property_binder_make(f32, &properties.line_width, z)
-	result.line_dasharray = dash_array_binder_make(&properties.line_dasharray, z)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.line_blur.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.line_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.line_floor_width.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.line_gap_width.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.line_offset.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.line_opacity.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.line_pattern.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.line_width.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.line_dasharray.paint_property_binder_base, &result.interleaved_vertex_buffer)
+	result.line_floor_width = mln_engine.paint_property_binder_make(f32, &properties.line_floor_width, z)
+	result.line_pattern = mln_engine.cross_faded_paint_property_binder_make(mln_style.Expression_Image, &properties.line_pattern, z)
+	source_only := line_binders_source_rows(&result)
+	dash_array_binder_set_row_field(&result.line_dasharray, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.line_color, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.line_blur, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.line_opacity, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.line_gap_width, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.line_offset, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.line_width, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.line_floor_width, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.cross_faded_paint_property_binder_set_row_field(&result.line_pattern, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.interleaved_vertex_buffer_extend_vertex_format(&result.interleaved_vertex_buffer, 0, mln_engine.ROW_ALIGNMENT)
 	return
+}
+
+// Whether each row holds one stop per field, as no property changes with the zoom too.
+@(private)
+line_binders_source_rows :: proc(self: ^Line_Binders) -> bool {
+	return !dash_array_binder_is_interpolated(&self.line_dasharray) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.line_color) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.line_blur) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.line_opacity) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.line_gap_width) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.line_offset) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.line_width) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.line_floor_width) &&
+		!mln_engine.cross_faded_paint_property_binder_is_interpolated(&self.line_pattern)
+}
+
+// Whether the rows of binders of `paint`'s values hold one stop per field.
+@(private)
+line_binders_source_rows_for :: proc(paint: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	return mln_style.evaluated_is_zoom_constant(&paint.line_dasharray) &&
+		mln_style.evaluated_is_zoom_constant(&paint.line_color) &&
+		mln_style.evaluated_is_zoom_constant(&paint.line_blur) &&
+		mln_style.evaluated_is_zoom_constant(&paint.line_opacity) &&
+		mln_style.evaluated_is_zoom_constant(&paint.line_gap_width) &&
+		mln_style.evaluated_is_zoom_constant(&paint.line_offset) &&
+		mln_style.evaluated_is_zoom_constant(&paint.line_width) &&
+		mln_style.evaluated_is_zoom_constant(&paint.line_floor_width) &&
+		mln_style.evaluated_is_zoom_constant(&paint.line_pattern)
 }
 
 // The paint values' vertices. Borrowed.
@@ -49,15 +79,15 @@ line_binders_populate :: proc(self: ^Line_Binders, cx: ^mln_engine.Populate_Cont
 		}
 		resize(data, len(data) + added)
 	}
-	mln_engine.paint_property_binder_base_populate(&self.line_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.line_dasharray.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.line_color.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
-	mln_engine.paint_property_binder_base_populate(&self.line_floor_width.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.line_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.line_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.line_gap_width.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.line_offset.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
-	mln_engine.paint_property_binder_base_populate(&self.line_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
-	mln_engine.paint_property_binder_base_populate(&self.line_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.line_width.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
-	mln_engine.paint_property_binder_base_populate(&self.line_dasharray.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.line_floor_width.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.line_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	self.interleaved_vertex_buffer.vertex_count += cx.length - self.interleaved_vertex_buffer.vertex_count
 	// The render thread copies the vector when it builds draws.
 }
@@ -69,43 +99,46 @@ line_binders_feature_state :: proc(self: ^Line_Binders, states: ^mln_engine.Feat
 	if mln_engine.geometry_list_is_moved(&self.interleaved_vertex_buffer.shared_vertex_vector) {
 		return
 	}
-	mln_engine.paint_property_binder_base_update_vectors(&self.line_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.line_dasharray.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.line_color.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
-	mln_engine.paint_property_binder_base_update_vectors(&self.line_floor_width.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.line_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.line_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.line_gap_width.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.line_offset.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
-	mln_engine.paint_property_binder_base_update_vectors(&self.line_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
-	mln_engine.paint_property_binder_base_update_vectors(&self.line_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.line_width.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
-	mln_engine.paint_property_binder_base_update_vectors(&self.line_dasharray.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.line_floor_width.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.line_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 }
 
 // Whether a value depends on feature state.
 @(private)
 line_binders_depends_on_feature_state :: proc(self: ^Line_Binders) -> bool {
-	return mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_blur.paint_property_binder_base) ||
+	return mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_dasharray.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_color.paint_property_binder_base) ||
-		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_floor_width.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_blur.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_opacity.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_gap_width.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_offset.paint_property_binder_base) ||
-		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_opacity.paint_property_binder_base) ||
-		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_pattern.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_width.paint_property_binder_base) ||
-		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_dasharray.paint_property_binder_base)
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_floor_width.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_pattern.paint_property_binder_base)
 }
 
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
 // one has values per vertex: the constant ones.
 @(private)
 line_binders_uniforms :: proc(evaluated: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
-	if mln_style.evaluated_is_constant(&evaluated.line_blur) {
-		mln_engine.uniforms_insert(&uniforms, "blur")
+	if mln_style.evaluated_is_constant(&evaluated.line_dasharray) {
+		mln_engine.uniforms_insert(&uniforms, "dasharray")
 	}
 	if mln_style.evaluated_is_constant(&evaluated.line_color) {
 		mln_engine.uniforms_insert(&uniforms, "color")
 	}
-	if mln_style.evaluated_is_constant(&evaluated.line_floor_width) {
-		mln_engine.uniforms_insert(&uniforms, "floorwidth")
+	if mln_style.evaluated_is_constant(&evaluated.line_blur) {
+		mln_engine.uniforms_insert(&uniforms, "blur")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.line_opacity) {
+		mln_engine.uniforms_insert(&uniforms, "opacity")
 	}
 	if mln_style.evaluated_is_constant(&evaluated.line_gap_width) {
 		mln_engine.uniforms_insert(&uniforms, "gapwidth")
@@ -113,63 +146,77 @@ line_binders_uniforms :: proc(evaluated: ^mln_style.Line_Paint_Properties(.Possi
 	if mln_style.evaluated_is_constant(&evaluated.line_offset) {
 		mln_engine.uniforms_insert(&uniforms, "offset")
 	}
-	if mln_style.evaluated_is_constant(&evaluated.line_opacity) {
-		mln_engine.uniforms_insert(&uniforms, "opacity")
+	if mln_style.evaluated_is_constant(&evaluated.line_width) {
+		mln_engine.uniforms_insert(&uniforms, "width")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.line_floor_width) {
+		mln_engine.uniforms_insert(&uniforms, "floorwidth")
 	}
 	if mln_style.evaluated_is_constant(&evaluated.line_pattern) {
 		mln_engine.uniforms_insert(&uniforms, "pattern_from")
 		mln_engine.uniforms_insert(&uniforms, "pattern_to")
 	}
-	if mln_style.evaluated_is_constant(&evaluated.line_width) {
-		mln_engine.uniforms_insert(&uniforms, "width")
-	}
-	if mln_style.evaluated_is_constant(&evaluated.line_dasharray) {
-		mln_engine.uniforms_insert(&uniforms, "dasharray")
-	}
 	return
 }
 
-// How a program reads the values of `evaluated`'s data-driven properties in `vertices`,
-// and which of the properties it reads from uniforms.
+// The properties of `evaluated` that a program reads from uniforms rather than from the rows. A
+// tile can still have constant binders while its layer's paint changes. Checks for populated rows
+// without building attribute descriptions for values that the shader fetches by index.
 @(private)
-line_binders_paint :: proc(self: ^Line_Binders, evaluated: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated), vertices: ^mln_engine.Vertex_Buffer) -> mln_engine.Paint_Attributes {
-	read: [dynamic]mln_engine.Vertex_Attribute
-	uniforms: mln_engine.Uniforms
-	mln_engine.bind_paint_property(&self.line_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"blur"}, mln_style.evaluated_is_constant(&evaluated.line_blur), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.line_color.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"color"}, mln_style.evaluated_is_constant(&evaluated.line_color), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.line_floor_width.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"floorwidth"}, mln_style.evaluated_is_constant(&evaluated.line_floor_width), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.line_gap_width.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"gapwidth"}, mln_style.evaluated_is_constant(&evaluated.line_gap_width), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.line_offset.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"offset"}, mln_style.evaluated_is_constant(&evaluated.line_offset), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.line_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"opacity"}, mln_style.evaluated_is_constant(&evaluated.line_opacity), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.line_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"pattern_from", "pattern_to"}, mln_style.evaluated_is_constant(&evaluated.line_pattern), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.line_width.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"width"}, mln_style.evaluated_is_constant(&evaluated.line_width), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.line_dasharray.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"dasharray"}, mln_style.evaluated_is_constant(&evaluated.line_dasharray), &read, &uniforms)
-	return mln_engine.paint_attributes(&self.interleaved_vertex_buffer, vertices, read, uniforms)
-}
-
-// Uploads or reuses the paint vertex buffer for `geometry` and returns its bound attributes.
-@(private)
-line_binders_bind_paint :: proc(self: ^Line_Binders, res: ^mln_engine.Resources, geometry: ^mln_engine.Bucket_Geometry, evaluated: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated)) -> mln_engine.Paint_Attributes {
-	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, line_binders_depends_on_feature_state(self))
-	defer if has_paint {
-		mln_engine.vertex_buffer_destroy(&paint)
+line_binders_row_uniforms :: proc(self: ^Line_Binders, evaluated: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
+	if mln_style.evaluated_is_constant(&evaluated.line_dasharray) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.line_dasharray.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "dasharray")
 	}
-	return line_binders_paint(self, evaluated, &paint if has_paint else nil)
+	if mln_style.evaluated_is_constant(&evaluated.line_color) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.line_color.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "color")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.line_blur) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.line_blur.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "blur")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.line_opacity) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.line_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "opacity")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.line_gap_width) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.line_gap_width.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "gapwidth")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.line_offset) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.line_offset.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "offset")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.line_width) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.line_width.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "width")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.line_floor_width) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.line_floor_width.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "floorwidth")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.line_pattern) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.line_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "pattern_from")
+		mln_engine.uniforms_insert(&uniforms, "pattern_to")
+	}
+	return
 }
 
 // A deep copy, in memory from `allocator`.
 @(private)
 line_binders_clone :: proc(self: ^Line_Binders, allocator := context.allocator) -> (out: Line_Binders) {
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
-	out.line_blur = mln_engine.paint_property_binder_clone(&self.line_blur, allocator)
+	out.line_dasharray = dash_array_binder_clone(&self.line_dasharray, allocator)
 	out.line_color = mln_engine.paint_property_binder_clone(&self.line_color, allocator)
-	out.line_floor_width = mln_engine.paint_property_binder_clone(&self.line_floor_width, allocator)
+	out.line_blur = mln_engine.paint_property_binder_clone(&self.line_blur, allocator)
+	out.line_opacity = mln_engine.paint_property_binder_clone(&self.line_opacity, allocator)
 	out.line_gap_width = mln_engine.paint_property_binder_clone(&self.line_gap_width, allocator)
 	out.line_offset = mln_engine.paint_property_binder_clone(&self.line_offset, allocator)
-	out.line_opacity = mln_engine.paint_property_binder_clone(&self.line_opacity, allocator)
-	out.line_pattern = mln_engine.cross_faded_paint_property_binder_clone(&self.line_pattern, allocator)
 	out.line_width = mln_engine.paint_property_binder_clone(&self.line_width, allocator)
-	out.line_dasharray = dash_array_binder_clone(&self.line_dasharray, allocator)
+	out.line_floor_width = mln_engine.paint_property_binder_clone(&self.line_floor_width, allocator)
+	out.line_pattern = mln_engine.cross_faded_paint_property_binder_clone(&self.line_pattern, allocator)
 	return
 }
 
@@ -177,15 +224,15 @@ line_binders_clone :: proc(self: ^Line_Binders, allocator := context.allocator) 
 @(private)
 line_binders_destroy :: proc(self: ^Line_Binders) {
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_destroy(&self.line_blur)
+	dash_array_binder_destroy(&self.line_dasharray)
 	mln_engine.paint_property_binder_destroy(&self.line_color)
-	mln_engine.paint_property_binder_destroy(&self.line_floor_width)
+	mln_engine.paint_property_binder_destroy(&self.line_blur)
+	mln_engine.paint_property_binder_destroy(&self.line_opacity)
 	mln_engine.paint_property_binder_destroy(&self.line_gap_width)
 	mln_engine.paint_property_binder_destroy(&self.line_offset)
-	mln_engine.paint_property_binder_destroy(&self.line_opacity)
-	mln_engine.cross_faded_paint_property_binder_destroy(&self.line_pattern)
 	mln_engine.paint_property_binder_destroy(&self.line_width)
-	dash_array_binder_destroy(&self.line_dasharray)
+	mln_engine.paint_property_binder_destroy(&self.line_floor_width)
+	mln_engine.cross_faded_paint_property_binder_destroy(&self.line_pattern)
 }
 
 // The table that generic code reaches the binders through.
@@ -205,30 +252,30 @@ line_binders_type := mln_engine.Paint_Binders_Type(Line_Binders, mln_style.Line_
 @(private)
 line_binders_write :: proc(self: ^Line_Binders, w: ^mln_wire.Writer) {
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
-	mln_engine.paint_property_binder_write(&self.line_blur, w)
+	dash_array_binder_write(&self.line_dasharray, w)
 	mln_engine.paint_property_binder_write(&self.line_color, w)
-	mln_engine.paint_property_binder_write(&self.line_floor_width, w)
+	mln_engine.paint_property_binder_write(&self.line_blur, w)
+	mln_engine.paint_property_binder_write(&self.line_opacity, w)
 	mln_engine.paint_property_binder_write(&self.line_gap_width, w)
 	mln_engine.paint_property_binder_write(&self.line_offset, w)
-	mln_engine.paint_property_binder_write(&self.line_opacity, w)
-	mln_engine.cross_faded_paint_property_binder_write(&self.line_pattern, w)
 	mln_engine.paint_property_binder_write(&self.line_width, w)
-	dash_array_binder_write(&self.line_dasharray, w)
+	mln_engine.paint_property_binder_write(&self.line_floor_width, w)
+	mln_engine.cross_faded_paint_property_binder_write(&self.line_pattern, w)
 }
 
 @(private)
 line_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Line_Binders {
 	read: {
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
-		value.line_blur = mln_engine.paint_property_binder_read(type_of(value.line_blur), r) or_break read
+		value.line_dasharray = dash_array_binder_read(type_of(value.line_dasharray), r) or_break read
 		value.line_color = mln_engine.paint_property_binder_read(type_of(value.line_color), r) or_break read
-		value.line_floor_width = mln_engine.paint_property_binder_read(type_of(value.line_floor_width), r) or_break read
+		value.line_blur = mln_engine.paint_property_binder_read(type_of(value.line_blur), r) or_break read
+		value.line_opacity = mln_engine.paint_property_binder_read(type_of(value.line_opacity), r) or_break read
 		value.line_gap_width = mln_engine.paint_property_binder_read(type_of(value.line_gap_width), r) or_break read
 		value.line_offset = mln_engine.paint_property_binder_read(type_of(value.line_offset), r) or_break read
-		value.line_opacity = mln_engine.paint_property_binder_read(type_of(value.line_opacity), r) or_break read
-		value.line_pattern = mln_engine.cross_faded_paint_property_binder_read(type_of(value.line_pattern), r) or_break read
 		value.line_width = mln_engine.paint_property_binder_read(type_of(value.line_width), r) or_break read
-		value.line_dasharray = dash_array_binder_read(type_of(value.line_dasharray), r) or_break read
+		value.line_floor_width = mln_engine.paint_property_binder_read(type_of(value.line_floor_width), r) or_break read
+		value.line_pattern = mln_engine.cross_faded_paint_property_binder_read(type_of(value.line_pattern), r) or_break read
 		return value, true
 	}
 	line_binders_destroy(&value)

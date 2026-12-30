@@ -25,7 +25,13 @@ IMAGE_SLOT :: mln_gfx.Texture_Slot(0)
 @(private = "file")
 GROUND_DEPTH_SLOT :: mln_gfx.Texture_Slot(2)
 @(private = "file")
-INTEGRAL_SLOT :: mln_gfx.Texture_Slot(0)
+INTEGRAL_SLOT :: mln_gfx.Texture_Slot(1)
+@(private)
+HEATMAP_ROW_TEXTURE :: mln_gfx.Texture_Slot(0)
+
+// The binding of the `featureRows` of the programs that read rows from a buffer.
+@(private)
+HEATMAP_ROW_BUFFER :: mln_gfx.FIRST_VERTICES_ID
 
 when ODIN_TEST {
 	// The slots, whose names other layers' files have too, for
@@ -272,12 +278,22 @@ masked_destroy :: proc(self: ^Masked) {
 // Free it with `meshes_destroy`.
 @(private = "file")
 Meshes :: struct {
-	points: Maybe(Point_Draw), // Owned.
-	shapes: [dynamic]Shape_Draw, // Owned.
+	// The rows that the draws of the points, lines and polygons read; nil where
+	// they read none.
+	point_rows:   Maybe(mln_engine.Feature_Rows), // Owned.
+	line_rows:    Maybe(mln_engine.Feature_Rows), // Owned.
+	polygon_rows: Maybe(mln_engine.Feature_Rows), // Owned.
+	points:       Maybe(Point_Draw), // Owned.
+	shapes:       [dynamic]Shape_Draw, // Owned.
 }
 
 @(private = "file")
 meshes_destroy :: proc(self: ^Meshes) {
+	for group in ([?]^Maybe(mln_engine.Feature_Rows){&self.point_rows, &self.line_rows, &self.polygon_rows}) {
+		if rows, ok := &group.?; ok {
+			mln_engine.feature_rows_destroy(rows)
+		}
+	}
 	if points, ok := &self.points.?; ok {
 		point_draw_destroy(points)
 	}
@@ -493,16 +509,40 @@ render_heatmap_layer_evaluate :: proc(
 	return mln_engine.EVALUATION_NONE
 }
 
+// The shader of points' kernels in `projection`, of the variant that reads
+// `uniforms`, the layer's constant paint properties, from uniforms. Free it with
+// `mln_gfx.shader_key_destroy`, or hand it on.
+@(private = "file", require_results)
+kernels_shader :: proc(
+	res: ^mln_engine.Resources,
+	uniforms: mln_engine.Uniforms,
+	projection: mln_gfx.Projection_Variant,
+) -> mln_gfx.Shader_Key {
+	program := &programs_heatmap_buffer if res.context_.caps.binds_vertex_buffers else &programs_heatmap
+	return mln_engine.resources_shader_key(res, program, uniforms, projection)
+}
+
+// `kernels_shader` of the lines and polygons.
+@(private = "file", require_results)
+shapes_shader :: proc(
+	res: ^mln_engine.Resources,
+	uniforms: mln_engine.Uniforms,
+	projection: mln_gfx.Projection_Variant,
+) -> mln_gfx.Shader_Key {
+	program := &programs_heatmap_shape_buffer if res.context_.caps.binds_vertex_buffers else &programs_heatmap_shape
+	return mln_engine.resources_shader_key(res, program, uniforms, projection)
+}
+
 // The kernels' shader, of the variant that reads the constant paint
 // values from uniforms, and the color pass with and without a depth texture.
 @(private = "file")
 render_heatmap_layer_shaders :: proc(self: ^Render_Heatmap_Layer, cx: ^mln_engine.Shaders_Cx(mln_style.Heatmap)) {
 	uniforms := heatmap_binders_uniforms(&cx.values.evaluated.paint)
-	kernels := mln_engine.resources_shader_key(&cx.res, &programs_heatmap, uniforms, cx.projection)
+	kernels := kernels_shader(&cx.res, uniforms, cx.projection)
 	mln_engine.shaders_cx_add(cx, kernels)
 	// Polygon mode draws line features as lines too.
 	if uses_shapes(cx.values) {
-		shapes := mln_engine.resources_shader_key(&cx.res, &programs_heatmap_shape, uniforms, cx.projection)
+		shapes := shapes_shader(&cx.res, uniforms, cx.projection)
 		mode := mln_style.property_value_as_constant(&cx.values.style.layout.heatmap_geometry_mode)
 		if mode != nil && mode^ == .Polygon {
 			mln_engine.shaders_cx_add(cx, mln_gfx.shader_key_clone(&shapes))
@@ -686,8 +726,9 @@ render_heatmap_layer_hit :: proc(
 	return mln_engine.hit_from_bool(intersects_buffered_rings(region, geometry, radius, kind == .Polygon))
 }
 
-// The meshes of `bucket`, whose uploaded data `geometry` holds. Not ok where the
-// bucket holds no paint of the layer's or data that isn't uploaded. Returns
+// The meshes of `bucket`, the tile's of `source` or the part of it that a mask
+// keeps, whose uploaded data `geometry` holds, with the paint of `source`. Not ok
+// where that holds no paint of the layer's or data that isn't uploaded. Returns
 // memory from `allocator`; free it with `meshes_destroy`.
 @(private = "file", require_results)
 render_heatmap_layer_meshes :: proc(
@@ -695,6 +736,7 @@ render_heatmap_layer_meshes :: proc(
 	res: ^mln_engine.Resources,
 	values: ^mln_engine.Layer_Values(mln_style.Heatmap),
 	projection: mln_gfx.Projection_Variant,
+	source: mln_engine.Layer_Bucket(mln_style.Heatmap, Heatmap_Bucket),
 	bucket: ^Heatmap_Bucket,
 	geometry: ^mln_engine.Bucket_Geometry,
 	allocator := context.allocator,
@@ -702,6 +744,34 @@ render_heatmap_layer_meshes :: proc(
 	meshes: Meshes,
 	ok: bool,
 ) {
+	upload :: proc(
+		res: ^mln_engine.Resources,
+		source: mln_engine.Layer_Bucket(mln_style.Heatmap, Heatmap_Bucket),
+		binders: ^Heatmap_Binders,
+	) -> (
+		rows: mln_engine.Feature_Rows,
+		ok: bool,
+	) {
+		return mln_engine.feature_rows_upload(
+			res,
+			&source.contents.bucket_geometry,
+			&binders.interleaved_vertex_buffer,
+			heatmap_binders_depends_on_feature_state(binders),
+		)
+	}
+	// The rows of `features` as a vertex buffer's attribute.
+	bind_features :: proc(
+		geometry: ^mln_engine.Bucket_Geometry,
+		features: ^mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex),
+	) -> (
+		binding: mln_engine.Vertex_Binding,
+		ok: bool,
+	) {
+		buffer := mln_engine.bucket_vertices(geometry, features) or_return
+		defer mln_engine.vertex_buffer_destroy(&buffer)
+		attributes := mln_engine.feature_row_vertex_attributes[:]
+		return mln_engine.vertex_binding_of(mln_engine.Feature_Row_Vertex, &buffer, attributes), true
+	}
 	draws := Meshes {
 		shapes = make([dynamic]Shape_Draw, 0, len(bucket.shapes), allocator),
 	}
@@ -714,7 +784,10 @@ render_heatmap_layer_meshes :: proc(
 		if shapes.shape == .Fold && !stands {
 			continue
 		}
-		binders := mln_engine.layer_binders_get(&shapes.binders, values.style.id)
+		binders := mln_engine.layer_binders_get(
+			heatmap_bucket_shape_paint(source.bucket, shapes.shape),
+			values.style.id,
+		)
 		if binders == nil {
 			return {}, false
 		}
@@ -724,9 +797,10 @@ render_heatmap_layer_meshes :: proc(
 			self.template = shape_template_make(res)
 		}
 		template, _ := &self.template.?
-		paint := heatmap_binders_bind_paint(binders, res, geometry, &values.evaluated.paint)
-		defer mln_engine.paint_attributes_destroy(&paint)
+		shader := shapes_shader(res, heatmap_binders_row_uniforms(binders, &values.evaluated.paint), projection)
+		defer mln_gfx.shader_key_destroy(&shader)
 		instance_bindings := make([dynamic]mln_engine.Vertex_Binding, 0, 3)
+		defer support.destroy_list(&instance_bindings, mln_engine.vertex_binding_destroy)
 		append(
 			&instance_bindings,
 			mln_engine.vertex_binding_of(Shape_Instance, &instances, shape_instance_attributes[:]),
@@ -734,11 +808,7 @@ render_heatmap_layer_meshes :: proc(
 		if stands {
 			neighbors: mln_engine.Vertex_Binding
 			if shape_bucket_has_neighbors(&shapes) {
-				buffer, has_buffer := mln_engine.bucket_vertices(geometry, &shapes.neighbors)
-				if !has_buffer {
-					support.destroy_list(&instance_bindings, mln_engine.vertex_binding_destroy)
-					return {}, false
-				}
+				buffer := mln_engine.bucket_vertices(geometry, &shapes.neighbors) or_return
 				neighbors = mln_engine.vertex_binding_of(Neighbor, &buffer, neighbor_attributes[:])
 				mln_engine.vertex_buffer_destroy(&buffer)
 			} else {
@@ -748,11 +818,13 @@ render_heatmap_layer_meshes :: proc(
 			}
 			append(&instance_bindings, neighbors)
 		}
-		if binding, has_paint := paint.vertices.?; has_paint {
-			append(&instance_bindings, binding)
-			paint.vertices = nil
+		rows := &draws.line_rows if shapes.shape == .Line else &draws.polygon_rows
+		if mln_gfx.shader_key_includes(&shader, mln_gfx.Variants_Per_Vertex{}) {
+			append(&instance_bindings, bind_features(geometry, &shapes.features) or_return)
+			if rows^ == nil {
+				rows^ = upload(res, source, binders) or_return
+			}
 		}
-		shader := mln_engine.resources_shader_key(res, &programs_heatmap_shape, paint.uniforms, projection)
 		textures: mln_engine.Textures
 		if shapes.shape != .Line {
 			shader = mln_gfx.shader_key_with_define(shader, POLYGON)
@@ -789,31 +861,35 @@ render_heatmap_layer_meshes :: proc(
 				textures = textures,
 			},
 		)
+		shader, instance_bindings = {}, {}
+		if uploaded, reads := &rows.?; reads {
+			mln_engine.feature_rows_bind(uploaded, res, &mesh, HEATMAP_ROW_BUFFER, HEATMAP_ROW_TEXTURE)
+		}
 		append(&draws.shapes, Shape_Draw{index = index, mesh = mesh})
 	}
 	if mln_engine.geometry_list_is_empty(&bucket.vertices) {
 		meshes, draws = draws, {}
 		return meshes, true
 	}
-	binders := mln_engine.layer_binders_get(&bucket.paint_property_binders, values.style.id)
+	binders := mln_engine.layer_binders_get(&source.bucket.paint_property_binders, values.style.id)
 	if binders == nil {
 		return {}, false
 	}
 	vertices := mln_engine.bucket_vertices(geometry, &bucket.vertices) or_return
 	defer mln_engine.vertex_buffer_destroy(&vertices)
-	indexes := mln_engine.resources_quad_indexes(res)
-	paint := heatmap_binders_bind_paint(binders, res, geometry, &values.evaluated.paint)
-	defer mln_engine.paint_attributes_destroy(&paint)
-	shader := mln_engine.resources_shader_key(res, &programs_heatmap, paint.uniforms, projection)
+	shader := kernels_shader(res, heatmap_binders_row_uniforms(binders, &values.evaluated.paint), projection)
+	defer mln_gfx.shader_key_destroy(&shader)
 	bindings := make([dynamic]mln_engine.Vertex_Binding, 0, 2)
+	defer support.destroy_list(&bindings, mln_engine.vertex_binding_destroy)
 	append(
 		&bindings,
 		mln_engine.vertex_binding_of(Heatmap_Layout_Vertex, &vertices, heatmap_layout_vertex_attributes[:]),
 	)
-	if binding, has_paint := paint.vertices.?; has_paint {
-		append(&bindings, binding)
-		paint.vertices = nil
+	if mln_gfx.shader_key_includes(&shader, mln_gfx.Variants_Per_Vertex{}) {
+		append(&bindings, bind_features(geometry, &bucket.features) or_return)
+		draws.point_rows = upload(res, source, binders) or_return
 	}
+	indexes := mln_engine.resources_quad_indexes(res)
 	ranges := make([dynamic]mln_engine.Draw_Range, 0, len(bucket.segments))
 	for &segment in bucket.segments {
 		append(&ranges, segment_base_range(&segment))
@@ -831,6 +907,10 @@ render_heatmap_layer_meshes :: proc(
 			ranges = ranges,
 		},
 	)
+	shader, bindings = {}, {}
+	if rows, has_rows := &draws.point_rows.?; has_rows {
+		mln_engine.feature_rows_bind(rows, res, &mesh, HEATMAP_ROW_BUFFER, HEATMAP_ROW_TEXTURE)
+	}
 	draws.points = Point_Draw {
 		quad = mesh,
 	}
@@ -1002,6 +1082,8 @@ Build_Grid_Env :: struct {
 	evaluated:          ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated),
 	grid_template:      ^Maybe(Point_Grid_Template),
 	projection_variant: mln_gfx.Projection_Variant,
+	// The rows of paint that the kernels read, or nil.
+	rows:               ^mln_engine.Feature_Rows,
 }
 
 // The mesh of a tile's kernels as instances of the grid, whose heights
@@ -1014,8 +1096,15 @@ build_grid :: proc(heights_buffer: ^mln_engine.Vertex_Buffer, env: ^Build_Grid_E
 		return nil
 	}
 	defer mln_engine.vertex_buffer_destroy(&vertices)
-	paint := heatmap_binders_bind_paint(env.binders, res, env.geometry, env.evaluated)
-	defer mln_engine.paint_attributes_destroy(&paint)
+	features: mln_engine.Vertex_Buffer
+	defer mln_engine.vertex_buffer_destroy(&features)
+	if env.rows != nil {
+		has_features: bool
+		features, has_features = mln_engine.bucket_vertices(env.geometry, &bucket.features)
+		if !has_features {
+			return nil
+		}
+	}
 	if env.grid_template^ == nil {
 		env.grid_template^ = point_grid_template_make(res)
 	}
@@ -1025,19 +1114,22 @@ build_grid :: proc(heights_buffer: ^mln_engine.Vertex_Buffer, env: ^Build_Grid_E
 		&instances,
 		per_quad(mln_engine.vertex_binding_of(Heatmap_Layout_Vertex, &vertices, heatmap_layout_vertex_attributes[:])),
 	)
-	if binding, ok := paint.vertices.?; ok {
-		paint.vertices = nil
+	if env.rows != nil {
+		attributes := mln_engine.feature_row_vertex_attributes[:]
+		binding := mln_engine.vertex_binding_of(mln_engine.Feature_Row_Vertex, &features, attributes)
 		append(&instances, per_quad(binding))
 	}
 	if heights_buffer != nil {
 		append(&instances, per_quad(mln_engine.height_binding(heights_buffer, "ground_height")))
 	}
-	shader := mln_engine.resources_shader_key(res, &programs_heatmap_grid, paint.uniforms, env.projection_variant)
+	program := &programs_heatmap_grid_buffer if res.context_.caps.binds_vertex_buffers else &programs_heatmap_grid
+	uniforms := heatmap_binders_row_uniforms(env.binders, env.evaluated)
+	shader := mln_engine.resources_shader_key(res, program, uniforms, env.projection_variant)
 	vertex_bindings := make([dynamic]mln_engine.Vertex_Binding, 0, 1)
 	append(&vertex_bindings, point_grid_template_vertex_binding(template))
 	ranges := make([dynamic]mln_engine.Draw_Range, 0, 1)
 	append(&ranges, point_grid_template_range(mln_engine.geometry_list_len(&bucket.vertices) / 4))
-	return mln_engine.resources_mesh(
+	mesh := mln_engine.resources_mesh(
 		res,
 		mln_engine.Mesh_Desc {
 			shader = shader,
@@ -1051,6 +1143,10 @@ build_grid :: proc(heights_buffer: ^mln_engine.Vertex_Buffer, env: ^Build_Grid_E
 			ranges = ranges,
 		},
 	)
+	if env.rows != nil {
+		mln_engine.feature_rows_bind(env.rows, res, &mesh, HEATMAP_ROW_BUFFER, HEATMAP_ROW_TEXTURE)
+	}
+	return mesh
 }
 
 // Pushes the tiles' draws into `target`, the group of the layer's
@@ -1096,8 +1192,8 @@ render_heatmap_layer_draw_tiles :: proc(
 				heatmap_tile_clear_masked(cached)
 				heatmap_tile_clear_meshes(cached)
 			}
-		} else if changes.paint || cached.masked == nil || !mln_engine.tile_mask_equal(&cached.masked.mask, mask) {
-			masked := heatmap_bucket_masked(render_data.bucket, layer_id, mask) or_continue
+		} else if cached.masked == nil || !mln_engine.tile_mask_equal(&cached.masked.mask, mask) {
+			masked := heatmap_bucket_masked(render_data.bucket, mask)
 			masked_geometry := mln_engine.bucket_geometry_default()
 			upload := mln_engine.upload_geometry(&masked_geometry, res)
 			heatmap_bucket_upload(&masked, &upload)
@@ -1119,6 +1215,7 @@ render_heatmap_layer_draw_tiles :: proc(
 				res,
 				values,
 				base.projection_variant,
+				render_data,
 				bucket,
 				geometry,
 			); made {
@@ -1126,23 +1223,34 @@ render_heatmap_layer_draw_tiles :: proc(
 			}
 		}
 		draws := (&cached.meshes.?) or_continue
+		source := render_data.bucket
+		if repaint {
+			update :: proc(
+				res: ^mln_engine.Resources,
+				group: ^Maybe(mln_engine.Feature_Rows),
+				paint: ^mln_engine.Layer_Binders(Heatmap_Binders),
+				layer_id: string,
+			) {
+				rows, reads := &group.?
+				binders := mln_engine.layer_binders_get(paint, layer_id)
+				if reads && binders != nil && heatmap_binders_depends_on_feature_state(binders) {
+					mln_engine.feature_rows_update(rows, res, &binders.interleaved_vertex_buffer)
+				}
+			}
+			update(res, &draws.point_rows, &source.paint_property_binders, layer_id)
+			update(res, &draws.line_rows, &source.lines, layer_id)
+			update(res, &draws.polygon_rows, &source.polygons, layer_id)
+		}
 		target_draw := mln_engine.DRAW_DEFAULT
 		target_draw.depth = mln_engine.Depth_Off{}
 		for &draw in draws.shapes {
 			shapes := &bucket.shapes[draw.index]
-			binders := mln_engine.layer_binders_get(&shapes.binders, layer_id)
+			binders := mln_engine.layer_binders_get(heatmap_bucket_shape_paint(source, shapes.shape), layer_id)
 			if binders == nil {
 				continue
 			}
 			if split_density && shapes.shape == .Fill {
 				density_range = support.max_num(density_range, 4.0 * max_weight(binders, evaluated) * intensity)
-			}
-			if repaint {
-				attributes := heatmap_binders_bind_paint(binders, res, geometry, evaluated)
-				defer mln_engine.paint_attributes_destroy(&attributes)
-				if paint, ok := &attributes.vertices.?; ok {
-					mln_engine.objects_mesh_set_paint(&draw.mesh, res, paint)
-				}
 			}
 			if frame.ground != nil {
 				shape_draw_stand(&draw, res, frame.ground, tile_id, shapes)
@@ -1169,16 +1277,9 @@ render_heatmap_layer_draw_tiles :: proc(
 			)
 		}
 		draw := (&draws.points.?) or_continue
-		binders := mln_engine.layer_binders_get(&bucket.paint_property_binders, layer_id)
+		binders := mln_engine.layer_binders_get(&source.paint_property_binders, layer_id)
 		if binders == nil {
 			continue
-		}
-		if repaint {
-			attributes := heatmap_binders_bind_paint(binders, res, geometry, evaluated)
-			defer mln_engine.paint_attributes_destroy(&attributes)
-			if paint, ok := &attributes.vertices.?; ok {
-				point_draw_set_paint(draw, res, paint)
-			}
 		}
 		// Over terrain, the kernels stand on the frame's ground. They
 		// don't hide behind it: their density adds up on the screen.
@@ -1213,6 +1314,7 @@ render_heatmap_layer_draw_tiles :: proc(
 			max_radius(binders, evaluated) * scale,
 			max_sag_px,
 		)
+		rows, _ := &draws.point_rows.?
 		env := Build_Grid_Env {
 			res                = res,
 			bucket             = bucket,
@@ -1221,6 +1323,7 @@ render_heatmap_layer_draw_tiles :: proc(
 			evaluated          = evaluated,
 			grid_template      = &self.grid,
 			projection_variant = base.projection_variant,
+			rows               = rows,
 		}
 		mesh := point_draw_mesh(draw, use_grid, build_grid, &env)
 		mln_engine.group_push_at(

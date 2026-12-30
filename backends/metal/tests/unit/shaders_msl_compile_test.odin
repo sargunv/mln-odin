@@ -301,6 +301,8 @@ vertex_format :: proc(data_type: mln_gfx.Attribute_Data_Type) -> (format: MTL.Ve
 		return .Short2, 4
 	case .Short4:
 		return .Short4, 8
+	case .U_Int:
+		return .UInt, 4
 	case .U_Short2:
 		return .UShort2, 4
 	case .U_Short4:
@@ -659,7 +661,7 @@ port__shaders__msl_compile_test__failures_are_reported :: proc(t: ^testing.T) {
 
 	// The recorded values are of a build with every layer type.
 	when mln_builtins.FEATURE_LAYER_BACKGROUND && mln_builtins.FEATURE_LAYER_FILL {
-		// The fills' shaders as those of the background, which has no color
+		// The fills' shaders as those of the background, which has no feature
 		// attribute.
 		background, fill := &mln_builtins.programs_background, &mln_builtins.programs_fill
 		text, composed := full_source(t, fill, fill.sources.msl)
@@ -673,7 +675,7 @@ port__shaders__msl_compile_test__failures_are_reported :: proc(t: ^testing.T) {
 		joined := strings.join(failures[:], "\n", context.temp_allocator)
 		testing.expectf(
 			t,
-			strings.contains(joined, " (no uniforms): [[attribute(1)]] color isn't the program's\n"),
+			strings.contains(joined, " (no uniforms): [[attribute(1)]] feature isn't the program's\n"),
 			"%s",
 			joined,
 		)

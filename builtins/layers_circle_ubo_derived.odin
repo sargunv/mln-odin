@@ -14,7 +14,7 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Circle_Drawable_UBO, stroke_width_t) % 4 == 0, "CircleDrawableUBO::stroke_width_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Circle_Drawable_UBO, stroke_opacity_t) % 4 == 0, "CircleDrawableUBO::stroke_opacity_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Circle_Drawable_UBO, globe_extrude_scale) % 4 == 0, "CircleDrawableUBO::globe_extrude_scale is at an offset that the shading languages don't align it to")
-#assert(offset_of(Circle_Drawable_UBO, pad2) % 4 == 0, "CircleDrawableUBO::pad2 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Circle_Drawable_UBO, row_layout) % 4 == 0, "CircleDrawableUBO::row_layout is at an offset that the shading languages don't align it to")
 #assert(offset_of(Circle_Drawable_UBO, pad3) % 4 == 0, "CircleDrawableUBO::pad3 is at an offset that the shading languages don't align it to")
 #assert(size_of(Circle_Drawable_UBO) % 16 == 0, "CircleDrawableUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Circle_Drawable_UBO), "CircleDrawableUBO has padding: name the gap's members `pad*`")
@@ -34,7 +34,7 @@ circle_drawable_ubo_block := mln_gfx.Block {
 		{name = "stroke_width_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Circle_Drawable_UBO, stroke_width_t))},
 		{name = "stroke_opacity_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Circle_Drawable_UBO, stroke_opacity_t))},
 		{name = "globe_extrude_scale", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Circle_Drawable_UBO, globe_extrude_scale))},
-		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Circle_Drawable_UBO, pad2))},
+		{name = "row_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Circle_Drawable_UBO, row_layout))},
 		{name = "pad3", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Circle_Drawable_UBO, pad3))},
 	},
 }

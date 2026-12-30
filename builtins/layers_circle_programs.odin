@@ -14,21 +14,15 @@ circle_buffers := [?]mln_gfx.Program_Buffer {
 
 // Not written after start.
 @(private = "file")
-circle_attributes := [?]mln_gfx.Attribute {
-	mln_engine.POS,
-	{name = "color", format = .Float4},
-	{name = "radius", format = .Float2},
-	{name = "blur", format = .Float2},
-	{name = "opacity", format = .Float2},
-	{name = "stroke_color", format = .Float4},
-	{name = "stroke_width", format = .Float2},
-	{name = "stroke_opacity", format = .Float2},
-	mln_engine.GROUND_HEIGHT,
-}
+circle_attributes := [?]mln_gfx.Attribute{mln_engine.POS, ROW_FEATURE, mln_engine.GROUND_HEIGHT}
 
 // Not written after start.
 @(private = "file")
-circle_textures := [?]mln_gfx.Program_Texture{mln_gfx.PROGRAM_TEXTURE_UNUSED, mln_engine.GROUND_DEPTH}
+circle_textures := [?]mln_gfx.Program_Texture{ROW_TEXTURE, mln_engine.GROUND_DEPTH}
+
+// Not written after start.
+@(private = "file")
+circle_defines := [?]string{SOURCE_ROWS_DEFINE}
 
 // Not written after start.
 @(private = "file")
@@ -44,8 +38,8 @@ circle_properties := [?]mln_gfx.Property {
 
 // Draws each circle by instancing a shared template (a unit quad on flat
 // projections and small globe circles, or a 3 by 3 grid when a map-aligned
-// circle curves over the globe), reading each point's position, paint
-// attributes, and terrain height once per point. Not written after start.
+// circle curves over the globe), reading each point's position, feature row
+// index, and terrain height once per point. Not written after start.
 programs_circle := mln_gfx.Program {
 	name                = "CircleShader",
 	buffers             = circle_buffers[:],
@@ -56,6 +50,7 @@ programs_circle := mln_gfx.Program {
 	instance_attributes = circle_attributes[:],
 	textures            = circle_textures[:],
 	properties          = circle_properties[:],
+	defines             = circle_defines[:],
 	sources             = mln_gfx.sources_make(
 		wgsl = &wgsl_circle,
 		msl = &msl_circle,
@@ -63,5 +58,18 @@ programs_circle := mln_gfx.Program {
 		glsl = &glsl_circle,
 		glsl_es = &glsl_circle_es,
 		spirv = #load("spirv/CircleShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = circle_defines[:],
+		vertex_prelude = rows_texture,
 	),
 }
+
+// `programs_circle` on devices that can read paint directly from a storage
+// buffer. Not written after start.
+programs_circle_buffer := rows_buffer_program(
+	programs_circle,
+	"CircleBufferShader",
+	[]mln_gfx.Program_Buffer{circle_buffers[0], circle_buffers[1], row_buffer},
+	[]mln_gfx.Program_Texture{mln_gfx.PROGRAM_TEXTURE_UNUSED, mln_engine.GROUND_DEPTH},
+	rows_buffer,
+	#load("spirv/CircleBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+)

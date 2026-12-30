@@ -150,21 +150,21 @@ PATTERN_VERTEX_SETUP :: `
 #if defined(HAS_UNIFORM_u_pattern_from)
     const auto pattern_from = float4(tileProps.pattern_from);
 #else
-    const auto pattern_from = float4(vertx.pattern_from);
+    const auto pattern_from = row_block(ROW_DATA, vertx.feature, drawable.row_layout, 16u);
 #endif
 
 #if defined(HAS_UNIFORM_u_pattern_to)
     const auto pattern_to   = float4(tileProps.pattern_to);
 #else
-    const auto pattern_to   = float4(vertx.pattern_to);
+    const auto pattern_to   = row_block(ROW_DATA, vertx.feature, drawable.row_layout, 16u);
 #endif
 
 #if defined(HAS_UNIFORM_u_pattern_pixel_ratio)
     const float pixel_ratio_a = tileProps.pixel_ratio_from;
     const float pixel_ratio_b = tileProps.pixel_ratio_to;
 #else
-    const float pixel_ratio_a = vertx.pattern_pixel_ratio.x;
-    const float pixel_ratio_b = vertx.pattern_pixel_ratio.x;
+    const float pixel_ratio_a = row_number(ROW_DATA, vertx.feature, drawable.row_layout, 20u, 0.0);
+    const float pixel_ratio_b = row_number(ROW_DATA, vertx.feature, drawable.row_layout, 20u, 0.0);
 #endif
     const float2 display_size_a = (pattern_from.zw - pattern_from.xy) / pixel_ratio_a;
     const float2 display_size_b = (pattern_to.zw - pattern_to.xy) / pixel_ratio_b;
@@ -281,12 +281,12 @@ msl_fill_outline_pattern_instanced := mln_gfx.Msl_Source {
 	fragment_main_function = "fragmentMain",
 	source                 = PATTERN_POS + ROUND_CORNER + PATTERN_STAGE_START + "    float2 v_pos;\n" + PATTERN_STAGE_END + OUTLINE_CORNER + `
 FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_VERTEX_BINDINGS) {
-#if defined(HAS_UNIFORM_u_outline_pos_arc)
+#ifndef ROUNDED_CORNERS
     const float2 start = float2(vertx.outline_pos);
 #else
     const float2 start = round_corner(float2(vertx.outline_pos), float4(vertx.outline_pos_arc), drawableVector[uboIndex].corner_distance);
 #endif
-#if defined(HAS_UNIFORM_u_outline_end_arc)
+#ifndef ROUNDED_CORNERS
     const float2 end = float2(vertx.outline_end);
 #else
     const float2 end = round_corner(float2(vertx.outline_end), float4(vertx.outline_end_arc), drawableVector[uboIndex].corner_distance);
@@ -306,7 +306,7 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
         .v_pos_b        = get_pattern_pos(drawable.pixel_coord_upper, drawable.pixel_coord_lower, props.to_scale * display_size_b, drawable.tile_ratio, pos2),
         .v_pos          = corner.pos,
 #if !defined(HAS_UNIFORM_u_color)
-        .color          = half4(unpack_mix_color(vertx.color, drawable.color_t)),
+        .color          = half4(row_color(ROW_DATA, vertx.feature, drawable.row_layout, 4u, drawable.color_t)),
 #endif
 #if !defined(HAS_UNIFORM_u_pattern_from)
         .pattern_from   = pattern_from,
@@ -315,7 +315,7 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
         .pattern_to     = pattern_to,
 #endif
 #if !defined(HAS_UNIFORM_u_opacity)
-        .opacity        = half(unpack_mix_float(vertx.opacity, drawable.opacity_t)),
+        .opacity        = half(row_number(ROW_DATA, vertx.feature, drawable.row_layout, 12u, drawable.opacity_t)),
 #endif
 #if defined(PROJECTION_GLOBE)
         .globe_normal   = globeSurfaceNormal(pos2, pos2, projectionVector[uboIndex]),
@@ -390,12 +390,12 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 
     device const FillOutlineDrawableUBO& drawable = drawableVector[uboIndex];
 
-#if defined(HAS_UNIFORM_u_outline_pos_arc)
+#ifndef ROUNDED_CORNERS
     const float2 start = float2(vertx.outline_pos);
 #else
     const float2 start = round_corner(float2(vertx.outline_pos), float4(vertx.outline_pos_arc), drawable.corner_distance);
 #endif
-#if defined(HAS_UNIFORM_u_outline_end_arc)
+#ifndef ROUNDED_CORNERS
     const float2 end = float2(vertx.outline_end);
 #else
     const float2 end = round_corner(float2(vertx.outline_end), float4(vertx.outline_end_arc), drawable.corner_distance);
@@ -410,10 +410,10 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
         .position       = corner.position,
         .pos            = corner.pos,
 #if !defined(HAS_UNIFORM_u_outline_color)
-        .outline_color  = half4(unpack_mix_color(vertx.outline_color, drawable.outline_color_t)),
+        .outline_color  = half4(row_color(ROW_DATA, vertx.feature, drawable.row_layout, 8u, drawable.outline_color_t)),
 #endif
 #if !defined(HAS_UNIFORM_u_opacity)
-        .opacity        = half(unpack_mix_float(vertx.opacity, drawable.opacity_t)),
+        .opacity        = half(row_number(ROW_DATA, vertx.feature, drawable.row_layout, 12u, drawable.opacity_t)),
 #endif
 #if defined(PROJECTION_GLOBE)
         .globe_normal   = globeSurfaceNormal(mix(start, end, corner.t), mix(start, end, corner.t), projectionVector[uboIndex]),
@@ -438,13 +438,14 @@ FragmentStage vertex vertexMain(uint vertex_id [[vertex_id]], uint instance_id [
     // a vertex of the fill and the end of the segment that starts there. The draw's
     // first segment is its instance index (` + "`" + `RenderStaticData::pulled_quads_segments` + "`" + `).
     const uint segment = instance_id + vertex_id / 4;
-    const uint start_word = outlineVertices[segment];
+    device const FillOutlineDrawableUBO& drawable = drawableVector[uboIndex];
+    const uint vertex_at = segment << (drawable.row_layout >> 31u);
+    const uint start_word = outlineVertices[vertex_at];
     const uint end_word = outlineEnds[segment];
     if (start_word == end_word) {
         return { .position = float4(0.0) };
     }
 
-    device const FillOutlineDrawableUBO& drawable = drawableVector[uboIndex];
     const uint quad_corner = vertex_id % 4;
     const float2 start = float2(as_type<short2>(start_word));
     const float2 end = float2(as_type<short2>(end_word));
@@ -452,23 +453,15 @@ FragmentStage vertex vertexMain(uint vertex_id [[vertex_id]], uint instance_id [
                                                 projectTile(end, end, projectionVector[uboIndex]),
                                                 short2(quad_corner >> 1, quad_corner & 1), paintParams.world_size);
 
-    // The segment's paint values are its start's, where the drawable's
-    // ` + "`" + `paint_layout` + "`" + ` says: the floats a vertex takes, then the offsets of
-    // the outline color and the opacity, a byte each from the lowest.
-#if !defined(HAS_UNIFORM_u_opacity) || !defined(HAS_UNIFORM_u_outline_color)
-    const uint paint_layout = drawable.paint_layout;
-    device const float* paint = outlinePaint + segment * (paint_layout & 0xff);
-#endif
+
     return {
         .position       = corner.position,
         .pos            = corner.pos,
 #if !defined(HAS_UNIFORM_u_outline_color)
-        .outline_color  = half4(unpack_mix_color(float4(*(device const packed_float4*)(paint + ((paint_layout >> 8) & 0xff))),
-                                                 drawable.outline_color_t)),
+        .outline_color  = half4(row_color(ROW_DATA, outlineVertices[vertex_at + 1u], drawable.row_layout, 8u, drawable.outline_color_t)),
 #endif
 #if !defined(HAS_UNIFORM_u_opacity)
-        .opacity        = half(unpack_mix_float(float2(*(device const packed_float2*)(paint + ((paint_layout >> 16) & 0xff))),
-                                                drawable.opacity_t)),
+        .opacity        = half(row_number(ROW_DATA, outlineVertices[vertex_at + 1u], drawable.row_layout, 12u, drawable.opacity_t)),
 #endif
 #if defined(PROJECTION_GLOBE)
         .globe_normal   = globeSurfaceNormal(mix(start, end, corner.t), mix(start, end, corner.t), projectionVector[uboIndex]),
@@ -485,7 +478,7 @@ msl_fill_pattern := mln_gfx.Msl_Source {
 	fragment_main_function = "fragmentMain",
 	source                 = PATTERN_POS + ROUND_CORNER + PATTERN_STAGE_START + PATTERN_STAGE_END + `
 FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_VERTEX_BINDINGS) {` + PATTERN_VERTEX_SETUP + `
-#if defined(HAS_UNIFORM_u_arc)
+#ifndef ROUNDED_CORNERS
     const float2 pos = float2(vertx.pos);
 #else
     const float2 pos = round_corner(float2(vertx.pos), float4(vertx.arc), drawable.corner_distance);
@@ -496,7 +489,7 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
         .v_pos_a        = get_pattern_pos(drawable.pixel_coord_upper, drawable.pixel_coord_lower, props.from_scale * display_size_a, drawable.tile_ratio, pos),
         .v_pos_b        = get_pattern_pos(drawable.pixel_coord_upper, drawable.pixel_coord_lower, props.to_scale * display_size_b, drawable.tile_ratio, pos),
 #if !defined(HAS_UNIFORM_u_color)
-        .color          = half4(unpack_mix_color(vertx.color, drawable.color_t)),
+        .color          = half4(row_color(ROW_DATA, vertx.feature, drawable.row_layout, 4u, drawable.color_t)),
 #endif
 #if !defined(HAS_UNIFORM_u_pattern_from)
         .pattern_from   = pattern_from,
@@ -505,7 +498,7 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
         .pattern_to     = pattern_to,
 #endif
 #if !defined(HAS_UNIFORM_u_opacity)
-        .opacity        = half(unpack_mix_float(vertx.opacity, drawable.opacity_t)),
+        .opacity        = half(row_number(ROW_DATA, vertx.feature, drawable.row_layout, 12u, drawable.opacity_t)),
 #endif
 #if defined(PROJECTION_GLOBE)
         .globe_normal   = globeSurfaceNormal(pos, pos, projectionVector[uboIndex]),
@@ -540,7 +533,7 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 
     device const FillDrawableUBO& drawable = drawableVector[uboIndex];
 
-#if defined(HAS_UNIFORM_u_arc)
+#ifndef ROUNDED_CORNERS
     const float2 pos = float2(vertx.pos);
 #else
     const float2 pos = round_corner(float2(vertx.pos), float4(vertx.arc), drawable.corner_distance);
@@ -548,10 +541,10 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
     return {
         .position = projectTile(pos, pos, projectionVector[uboIndex]),
 #if !defined(HAS_UNIFORM_u_color)
-        .color    = half4(unpack_mix_color(vertx.color, drawable.color_t)),
+        .color    = half4(row_color(ROW_DATA, vertx.feature, drawable.row_layout, 4u, drawable.color_t)),
 #endif
 #if !defined(HAS_UNIFORM_u_opacity)
-        .opacity  = half(unpack_mix_float(vertx.opacity, drawable.opacity_t)),
+        .opacity  = half(row_number(ROW_DATA, vertx.feature, drawable.row_layout, 12u, drawable.opacity_t)),
 #endif
 #if defined(PROJECTION_GLOBE)
         .globe_normal = globeSurfaceNormal(pos, pos, projectionVector[uboIndex]),

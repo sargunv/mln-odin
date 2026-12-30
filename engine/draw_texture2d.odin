@@ -14,19 +14,29 @@ import mln_wire "mln:wire"
 Texture_Image :: union #no_nil {
 	^mln_style.Shared_Premultiplied_Image, // Strong.
 	Texture_Image_Raster,
+	Texture_Image_Texels,
 }
 
 // A raster image, which the texture shares with its tile. Owned.
 @(private)
 Texture_Image_Raster :: distinct Raster_Image
 
+// Texels of the texture's format, of the size.
+@(private)
+Texture_Image_Texels :: struct {
+	texels: [dynamic]u8, // Owned.
+	size:   mln_gfx.Size,
+}
+
 @(private = "file")
-texture_image_size :: proc(self: ^Texture_Image) -> mln_style.Size {
+texture_image_size :: proc(self: ^Texture_Image) -> mln_gfx.Size {
 	switch &image in self {
 	case ^mln_style.Shared_Premultiplied_Image:
-		return image.premultiplied_image.size
+		return texture_size(image.premultiplied_image.size)
 	case Texture_Image_Raster:
-		return raster_image_size((^Raster_Image)(&image))
+		return texture_size(raster_image_size((^Raster_Image)(&image)))
+	case Texture_Image_Texels:
+		return image.size
 	}
 	return {}
 }
@@ -38,6 +48,8 @@ texture_image_destroy :: proc(self: ^Texture_Image) {
 		support.arc_release(image)
 	case Texture_Image_Raster:
 		raster_image_destroy((^Raster_Image)(&image))
+	case Texture_Image_Texels:
+		delete(image.texels)
 	}
 	self^ = {}
 }
@@ -195,10 +207,18 @@ texture2_d_upload :: proc(self: ^Texture2_D, gpu: ^mln_gfx.Gpu, device: ^Resourc
 	if !ok {
 		return nil
 	}
+	if texels, is_texels := image.(Texture_Image_Texels); is_texels {
+		// The texels may be the only copy of what they hold, so a write that
+		// fails keeps them for the next.
+		texture2_d_upload_data(self, gpu, device, texels.texels[:], texels.size) or_return
+		self.image = nil
+		texture_image_destroy(&image)
+		return nil
+	}
 	self.image = nil
 	defer texture_image_destroy(&image)
 	pixels: ^mln_style.Shared_Premultiplied_Image
-	switch taken in image {
+	#partial switch taken in image {
 	case ^mln_style.Shared_Premultiplied_Image:
 		pixels = taken
 	case Texture_Image_Raster:
@@ -313,11 +333,23 @@ texture2_d_set_sampler :: proc(self: ^Texture2_D, sampler: mln_gfx.Sampler_State
 texture2_d_set_image :: proc(self: ^Texture2_D, image: Maybe(Texture_Image)) {
 	image := image
 	if new_image, ok := &image.?; ok {
-		texture2_d_set_size(self, texture_size(texture_image_size(new_image)))
+		texture2_d_set_size(self, texture_image_size(new_image))
 		texture2_d_set_format(self, .Rgba8_Unorm)
 	}
 	replaced := self.image
 	self.image = image
+	if old_image, ok := &replaced.?; ok {
+		texture_image_destroy(old_image)
+	}
+}
+
+// Sets the texels, of the texture's format, that the next upload writes, and the
+// texture's size to `size`. Takes ownership of `texels`.
+@(private)
+texture2_d_set_texels :: proc(self: ^Texture2_D, texels: [dynamic]u8, size: mln_gfx.Size) {
+	texture2_d_set_size(self, size)
+	replaced := self.image
+	self.image = Texture_Image_Texels{texels, size}
 	if old_image, ok := &replaced.?; ok {
 		texture_image_destroy(old_image)
 	}

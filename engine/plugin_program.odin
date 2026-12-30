@@ -19,7 +19,8 @@ import mln_gfx "mln:gfx"
 import mln_plugin "mln:plugin_sdk"
 import "mln:support"
 
-#assert(mln_plugin.MAX_TEXTURES == mln_gfx.MAX_TEXTURES)
+// Built-in programs may also bind feature rows after the plugin texture slots.
+#assert(mln_plugin.MAX_TEXTURES <= mln_gfx.MAX_TEXTURES)
 
 // The engine's program of a plugin. Counted by reference, as the implementation
 // of its `mln_plugin.Program` (`&program.program_handle`); it owns nothing.
@@ -1088,12 +1089,12 @@ program_with_source :: proc(
 	instance_attributes := validate_attributes(desc.instance_attributes, desc.name, &seen_attrs) or_return
 	defer validated_attributes_destroy(&instance_attributes)
 
-	if len(desc.textures) > mln_gfx.MAX_TEXTURES {
+	if len(desc.textures) > mln_plugin.MAX_TEXTURES {
 		return nil, invalid_argument(
 			"program '%s' declares %d textures, exceeding maximum (%d)",
 			desc.name,
 			len(desc.textures),
-			mln_gfx.MAX_TEXTURES,
+			mln_plugin.MAX_TEXTURES,
 		)
 	}
 	textures := make([dynamic]Validated_Texture, 0, len(desc.textures))

@@ -123,7 +123,7 @@ write_program :: proc(out: ^strings.Builder, program: ^mln_gfx.Program) {
 port__layers__fill_extrusion__programs__hold_what_rust_programs_hold :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	out := strings.builder_make(context.temp_allocator)
-	for program in ([?]^mln_gfx.Program{&programs_fill_extrusion, &programs_fill_extrusion_instanced, &programs_fill_extrusion_wall, &programs_fill_extrusion_pulled, &programs_fill_extrusion_pattern, &programs_fill_extrusion_pattern_instanced, &programs_fill_extrusion_pattern_wall, &programs_fill_extrusion_ground_occlusion}) {
+	for program in ([?]^mln_gfx.Program{&programs_fill_extrusion, &programs_fill_extrusion_buffer, &programs_fill_extrusion_instanced, &programs_fill_extrusion_instanced_buffer, &programs_fill_extrusion_wall, &programs_fill_extrusion_wall_buffer, &programs_fill_extrusion_pulled, &programs_fill_extrusion_pattern, &programs_fill_extrusion_pattern_buffer, &programs_fill_extrusion_pattern_instanced, &programs_fill_extrusion_pattern_instanced_buffer, &programs_fill_extrusion_pattern_wall, &programs_fill_extrusion_pattern_wall_buffer, &programs_fill_extrusion_ground_occlusion, &programs_fill_extrusion_ground_occlusion_buffer}) {
 		write_program(&out, program)
 	}
 	path := testkit.package_file("testdata/layers_fill_extrusion_programs/programs.txt")

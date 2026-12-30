@@ -13,7 +13,7 @@ Fill_Drawable_UBO :: struct #align (16) {
 	// How far from each corner, in tile units, its arc meets its
 	// edges, before each vertex's own limit (`Fill_Arc_Vertex`).
 	corner_distance: f32,
-	pad2:            f32,
+	row_layout:      u32,
 }
 
 // The fill outline shader's per-draw uniform block.
@@ -22,11 +22,9 @@ Fill_Outline_Drawable_UBO :: struct #align (16) {
 	// Interpolations
 	outline_color_t: f32,
 	opacity_t:       f32,
-	// Where `FillOutlinePulledShader` finds a vertex's paint values in the
-	// buffer it reads them from, in words, a byte each from the lowest:
-	// how many a vertex takes, then the offset in them of its outline
-	// color and its opacity.
-	paint_layout:    u32,
+	// The high bit selects two-word positions in a shared bucket,
+	// including for a pulled outline that reads only uniform paint.
+	row_layout:      u32,
 	// How far from each corner, in tile units, its arc meets its
 	// edges, before each vertex's own limit (`Fill_Arc_Vertex`).
 	corner_distance: f32,
@@ -47,7 +45,7 @@ Fill_Pattern_Drawable_UBO :: struct #align (16) {
 	// How far from each corner, in tile units, its arc meets its
 	// edges, before each vertex's own limit (`Fill_Arc_Vertex`).
 	corner_distance:   f32,
-	pad2:              f32,
+	row_layout:        u32,
 	pad3:              f32,
 }
 

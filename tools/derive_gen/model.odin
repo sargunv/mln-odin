@@ -108,12 +108,26 @@ Type_Decl :: struct {
 	wire_arena:        bool,
 	// PropertySet(paint | layout).
 	scope:             Maybe(Scope),
-	// PaintPropertyBinders(<type>): the paint properties' type, as written.
+	// PaintPropertyBinders(<type>, <format>): the paint properties' type, as
+	// written, and how a record of their values is laid out.
 	binders_props:     string,
+	binders_format:    Binders_Format,
 	// Json(tag = <member>): the member that holds a union's variant.
 	json_tag:          string,
 	// Json(deny_unknown): a member that no field has is an error.
 	json_deny_unknown: bool,
+}
+
+// How a record of a binder set's values is laid out.
+Binders_Format :: enum {
+	// Of the data-driven values, one after another, for vertex attributes.
+	Vertices,
+	// `rows`: of the data-driven values, for numeric and color fields indexed by
+	// feature. A layer with no composite expression stores just one stop per
+	// field.
+	Rows,
+	// `fixed_rows`: of every value, for a layout that fits in a single texel.
+	Fixed_Rows,
 }
 
 // A member of a proc group: an impl of one method of a trait.

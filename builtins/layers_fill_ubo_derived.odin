@@ -8,7 +8,7 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Fill_Drawable_UBO, color_t) % 4 == 0, "FillDrawableUBO::color_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Drawable_UBO, opacity_t) % 4 == 0, "FillDrawableUBO::opacity_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Drawable_UBO, corner_distance) % 4 == 0, "FillDrawableUBO::corner_distance is at an offset that the shading languages don't align it to")
-#assert(offset_of(Fill_Drawable_UBO, pad2) % 4 == 0, "FillDrawableUBO::pad2 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Drawable_UBO, row_layout) % 4 == 0, "FillDrawableUBO::row_layout is at an offset that the shading languages don't align it to")
 #assert(size_of(Fill_Drawable_UBO) % 16 == 0, "FillDrawableUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Fill_Drawable_UBO), "FillDrawableUBO has padding: name the gap's members `pad*`")
 
@@ -21,14 +21,14 @@ fill_drawable_ubo_block := mln_gfx.Block {
 		{name = "color_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Drawable_UBO, color_t))},
 		{name = "opacity_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Drawable_UBO, opacity_t))},
 		{name = "corner_distance", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Drawable_UBO, corner_distance))},
-		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Drawable_UBO, pad2))},
+		{name = "row_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Fill_Drawable_UBO, row_layout))},
 	},
 }
 
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Fill_Outline_Drawable_UBO, outline_color_t) % 4 == 0, "FillOutlineDrawableUBO::outline_color_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Outline_Drawable_UBO, opacity_t) % 4 == 0, "FillOutlineDrawableUBO::opacity_t is at an offset that the shading languages don't align it to")
-#assert(offset_of(Fill_Outline_Drawable_UBO, paint_layout) % 4 == 0, "FillOutlineDrawableUBO::paint_layout is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Outline_Drawable_UBO, row_layout) % 4 == 0, "FillOutlineDrawableUBO::row_layout is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Outline_Drawable_UBO, corner_distance) % 4 == 0, "FillOutlineDrawableUBO::corner_distance is at an offset that the shading languages don't align it to")
 #assert(size_of(Fill_Outline_Drawable_UBO) % 16 == 0, "FillOutlineDrawableUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Fill_Outline_Drawable_UBO), "FillOutlineDrawableUBO has padding: name the gap's members `pad*`")
@@ -41,7 +41,7 @@ fill_outline_drawable_ubo_block := mln_gfx.Block {
 	members = {
 		{name = "outline_color_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Outline_Drawable_UBO, outline_color_t))},
 		{name = "opacity_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Outline_Drawable_UBO, opacity_t))},
-		{name = "paint_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Fill_Outline_Drawable_UBO, paint_layout))},
+		{name = "row_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Fill_Outline_Drawable_UBO, row_layout))},
 		{name = "corner_distance", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Outline_Drawable_UBO, corner_distance))},
 	},
 }
@@ -55,7 +55,7 @@ fill_outline_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Fill_Pattern_Drawable_UBO, opacity_t) % 4 == 0, "FillPatternDrawableUBO::opacity_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Pattern_Drawable_UBO, color_t) % 4 == 0, "FillPatternDrawableUBO::color_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Pattern_Drawable_UBO, corner_distance) % 4 == 0, "FillPatternDrawableUBO::corner_distance is at an offset that the shading languages don't align it to")
-#assert(offset_of(Fill_Pattern_Drawable_UBO, pad2) % 4 == 0, "FillPatternDrawableUBO::pad2 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Pattern_Drawable_UBO, row_layout) % 4 == 0, "FillPatternDrawableUBO::row_layout is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Pattern_Drawable_UBO, pad3) % 4 == 0, "FillPatternDrawableUBO::pad3 is at an offset that the shading languages don't align it to")
 #assert(size_of(Fill_Pattern_Drawable_UBO) % 16 == 0, "FillPatternDrawableUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Fill_Pattern_Drawable_UBO), "FillPatternDrawableUBO has padding: name the gap's members `pad*`")
@@ -74,7 +74,7 @@ fill_pattern_drawable_ubo_block := mln_gfx.Block {
 		{name = "opacity_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Pattern_Drawable_UBO, opacity_t))},
 		{name = "color_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Pattern_Drawable_UBO, color_t))},
 		{name = "corner_distance", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Pattern_Drawable_UBO, corner_distance))},
-		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Pattern_Drawable_UBO, pad2))},
+		{name = "row_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Fill_Pattern_Drawable_UBO, row_layout))},
 		{name = "pad3", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Pattern_Drawable_UBO, pad3))},
 	},
 }

@@ -346,15 +346,6 @@ when mln_engine.FEATURE_BENCH {
 				expect_heights(t, quad, NAME, second, 4)
 				expect_heights(t, points, NAME, second, 16)
 
-				// The paint of the quads' vertices is the grid's by quad.
-				values := mln_engine.resources_vertices(res, []f32{1, 1, 1, 1})
-				defer mln_engine.vertex_buffer_destroy(&values)
-				paint := mln_engine.height_binding(&values, NAME)
-				defer mln_engine.vertex_binding_destroy(&paint)
-				point_draw_set_paint(&draw, res, &paint)
-				expect_heights(t, quad, NAME, &values, 4)
-				expect_heights(t, points, NAME, &values, 16)
-
 				// Without points there is no ground to read.
 				empty := Point_Draw {
 					quad = mesh_of(res, nil),

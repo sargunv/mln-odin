@@ -15,7 +15,7 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, opacity_t) % 4 == 0, "FillExtrusionDrawableUBO::opacity_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, roof_height_t) % 4 == 0, "FillExtrusionDrawableUBO::roof_height_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, roof_color_t) % 4 == 0, "FillExtrusionDrawableUBO::roof_color_t is at an offset that the shading languages don't align it to")
-#assert(offset_of(Fill_Extrusion_Drawable_UBO, paint_layout) % 4 == 0, "FillExtrusionDrawableUBO::paint_layout is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Extrusion_Drawable_UBO, row_layout) % 4 == 0, "FillExtrusionDrawableUBO::row_layout is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, ground_occlusion_intensity) % 4 == 0, "FillExtrusionDrawableUBO::ground_occlusion_intensity is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, ground_occlusion_radius) % 8 == 0, "FillExtrusionDrawableUBO::ground_occlusion_radius is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, shadow_flat) % 16 == 0, "FillExtrusionDrawableUBO::shadow_flat is at an offset that the shading languages don't align it to")
@@ -40,7 +40,7 @@ fill_extrusion_drawable_ubo_block := mln_gfx.Block {
 		{name = "opacity_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, opacity_t))},
 		{name = "roof_height_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, roof_height_t))},
 		{name = "roof_color_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, roof_color_t))},
-		{name = "paint_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, paint_layout))},
+		{name = "row_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, row_layout))},
 		{name = "ground_occlusion_intensity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, ground_occlusion_intensity))},
 		{name = "ground_occlusion_radius", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, ground_occlusion_radius))},
 		{name = "shadow_flat", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, shadow_flat))},

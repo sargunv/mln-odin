@@ -9,7 +9,8 @@ import mln_plugin "mln:plugin_sdk"
 // The precisions of the heatmaps' values. Not written after start.
 @(private = "file")
 glsl_heatmap_declarations := mln_gfx.Glsl_Es_Declarations {
-	members = {{&heatmap_drawable_ubo_block, .Low, {"weight_t", "radius_t"}}},
+	members        = {{&heatmap_drawable_ubo_block, .Low, {"weight_t", "radius_t"}}},
+	highp_samplers = {"feature_rows"},
 }
 
 // The ground's depth, which GL ES samples at `highp`. Not written after start.
@@ -38,14 +39,14 @@ void main() {
 #if defined(HAS_UNIFORM_u_weight)
     weight = props.weight;
 #else
-    weight = unpack_mix_float(a_weight, MLN_drawableVector_weight_t);
+    weight = unpack_mix_float(ROW_QUAD(uint(a_feature)).zw, MLN_drawableVector_weight_t);
 #endif
 
     highp float radius;
 #if defined(HAS_UNIFORM_u_radius)
     radius = props.radius;
 #else
-    radius = unpack_mix_float(a_radius, MLN_drawableVector_radius_t);
+    radius = unpack_mix_float(ROW_QUAD(uint(a_feature)).xy, MLN_drawableVector_radius_t);
 #endif
     radius = min(radius, 2048.0);
 
@@ -257,13 +258,13 @@ void main() {
 #if defined(HAS_UNIFORM_u_weight)
     weight = props.weight;
 #else
-    weight = unpack_mix_float(a_weight, MLN_drawableVector_weight_t);
+    weight = unpack_mix_float(ROW_QUAD(uint(a_feature)).zw, MLN_drawableVector_weight_t);
 #endif
     highp float radius;
 #if defined(HAS_UNIFORM_u_radius)
     radius = props.radius;
 #else
-    radius = unpack_mix_float(a_radius, MLN_drawableVector_radius_t);
+    radius = unpack_mix_float(ROW_QUAD(uint(a_feature)).xy, MLN_drawableVector_radius_t);
 #endif
     highp vec2 corner = vec2(a_corner);
     highp vec2 startPos = vec2(a_start_pos);
@@ -440,7 +441,7 @@ void main() {
 @(private = "file")
 glsl_heatmap_shape_declarations := mln_gfx.Glsl_Es_Declarations {
 	members        = {{&heatmap_drawable_ubo_block, .Low, {"weight_t", "radius_t"}}},
-	highp_samplers = {"integral"},
+	highp_samplers = {"feature_rows", "integral"},
 }
 
 // Not written after start.

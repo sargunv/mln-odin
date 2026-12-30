@@ -16,6 +16,10 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Line_Drawable_UBO, offset_t) % 4 == 0, "LineDrawableUBO::offset_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Drawable_UBO, width_t) % 4 == 0, "LineDrawableUBO::width_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Drawable_UBO, ramp_height) % 4 == 0, "LineDrawableUBO::ramp_height is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Drawable_UBO, row_layout) % 4 == 0, "LineDrawableUBO::row_layout is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Drawable_UBO, pad1) % 4 == 0, "LineDrawableUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Drawable_UBO, pad2) % 4 == 0, "LineDrawableUBO::pad2 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Drawable_UBO, pad3) % 4 == 0, "LineDrawableUBO::pad3 is at an offset that the shading languages don't align it to")
 #assert(size_of(Line_Drawable_UBO) % 16 == 0, "LineDrawableUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Line_Drawable_UBO), "LineDrawableUBO has padding: name the gap's members `pad*`")
 
@@ -36,6 +40,10 @@ line_drawable_ubo_block := mln_gfx.Block {
 		{name = "offset_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, offset_t))},
 		{name = "width_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, width_t))},
 		{name = "ramp_height", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, ramp_height))},
+		{name = "row_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Line_Drawable_UBO, row_layout))},
+		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, pad1))},
+		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, pad2))},
+		{name = "pad3", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, pad3))},
 	},
 }
 
@@ -52,7 +60,7 @@ line_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Line_Pattern_Drawable_UBO, pattern_from_t) % 4 == 0, "LinePatternDrawableUBO::pattern_from_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, pattern_to_t) % 4 == 0, "LinePatternDrawableUBO::pattern_to_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, floorwidth_t) % 4 == 0, "LinePatternDrawableUBO::floorwidth_t is at an offset that the shading languages don't align it to")
-#assert(offset_of(Line_Pattern_Drawable_UBO, pad1) % 4 == 0, "LinePatternDrawableUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Pattern_Drawable_UBO, row_layout) % 4 == 0, "LinePatternDrawableUBO::row_layout is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, pad2) % 4 == 0, "LinePatternDrawableUBO::pad2 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, pad3) % 4 == 0, "LinePatternDrawableUBO::pad3 is at an offset that the shading languages don't align it to")
 #assert(size_of(Line_Pattern_Drawable_UBO) % 16 == 0, "LinePatternDrawableUBO is a multiple of 16 bytes")
@@ -76,7 +84,7 @@ line_pattern_drawable_ubo_block := mln_gfx.Block {
 		{name = "pattern_from_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, pattern_from_t))},
 		{name = "pattern_to_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, pattern_to_t))},
 		{name = "floorwidth_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, floorwidth_t))},
-		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, pad1))},
+		{name = "row_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, row_layout))},
 		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, pad2))},
 		{name = "pad3", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, pad3))},
 	},
@@ -113,7 +121,7 @@ line_pattern_tile_props_ubo_block := mln_gfx.Block {
 #assert(offset_of(Line_SDF_Drawable_UBO, shadow_globe) % 16 == 0, "LineSDFDrawableUBO::shadow_globe is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, patternscale_a) % 8 == 0, "LineSDFDrawableUBO::patternscale_a is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, patternscale_b) % 8 == 0, "LineSDFDrawableUBO::patternscale_b is at an offset that the shading languages don't align it to")
-#assert(offset_of(Line_SDF_Drawable_UBO, tex_y_a) % 4 == 0, "LineSDFDrawableUBO::tex_y_a is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_SDF_Drawable_UBO, tex_y_a_or_atlas_height) % 4 == 0, "LineSDFDrawableUBO::tex_y_a_or_atlas_height is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, tex_y_b) % 4 == 0, "LineSDFDrawableUBO::tex_y_b is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, ratio) % 4 == 0, "LineSDFDrawableUBO::ratio is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, color_t) % 4 == 0, "LineSDFDrawableUBO::color_t is at an offset that the shading languages don't align it to")
@@ -123,7 +131,7 @@ line_pattern_tile_props_ubo_block := mln_gfx.Block {
 #assert(offset_of(Line_SDF_Drawable_UBO, offset_t) % 4 == 0, "LineSDFDrawableUBO::offset_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, width_t) % 4 == 0, "LineSDFDrawableUBO::width_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, floorwidth_t) % 4 == 0, "LineSDFDrawableUBO::floorwidth_t is at an offset that the shading languages don't align it to")
-#assert(offset_of(Line_SDF_Drawable_UBO, atlas_height) % 4 == 0, "LineSDFDrawableUBO::atlas_height is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_SDF_Drawable_UBO, row_layout) % 4 == 0, "LineSDFDrawableUBO::row_layout is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, ramp_height) % 4 == 0, "LineSDFDrawableUBO::ramp_height is at an offset that the shading languages don't align it to")
 #assert(size_of(Line_SDF_Drawable_UBO) % 16 == 0, "LineSDFDrawableUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Line_SDF_Drawable_UBO), "LineSDFDrawableUBO has padding: name the gap's members `pad*`")
@@ -139,7 +147,7 @@ line_sdf_drawable_ubo_block := mln_gfx.Block {
 		{name = "shadow_globe", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_SDF_Drawable_UBO, shadow_globe))},
 		{name = "patternscale_a", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Line_SDF_Drawable_UBO, patternscale_a))},
 		{name = "patternscale_b", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Line_SDF_Drawable_UBO, patternscale_b))},
-		{name = "tex_y_a", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, tex_y_a))},
+		{name = "tex_y_a_or_atlas_height", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, tex_y_a_or_atlas_height))},
 		{name = "tex_y_b", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, tex_y_b))},
 		{name = "ratio", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, ratio))},
 		{name = "color_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, color_t))},
@@ -149,7 +157,7 @@ line_sdf_drawable_ubo_block := mln_gfx.Block {
 		{name = "offset_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, offset_t))},
 		{name = "width_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, width_t))},
 		{name = "floorwidth_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, floorwidth_t))},
-		{name = "atlas_height", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, atlas_height))},
+		{name = "row_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Line_SDF_Drawable_UBO, row_layout))},
 		{name = "ramp_height", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, ramp_height))},
 	},
 }

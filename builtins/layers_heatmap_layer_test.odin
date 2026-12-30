@@ -159,6 +159,14 @@ port__layers__heatmap__layer__const_asserts :: proc(t: ^testing.T) {
 	expect_slot(t, &programs_heatmap_texture, "image", HEATMAP_IMAGE_SLOT)
 	expect_slot(t, &programs_heatmap_texture, "ground_depth", HEATMAP_GROUND_DEPTH_SLOT)
 	expect_slot(t, &programs_heatmap_shape, "integral", HEATMAP_INTEGRAL_SLOT)
+	for program in ([?]^mln_gfx.Program{&programs_heatmap, &programs_heatmap_grid, &programs_heatmap_shape}) {
+		expect_slot(t, program, "feature_rows", HEATMAP_ROW_TEXTURE)
+	}
+	for program in ([?]^mln_gfx.Program{&programs_heatmap_buffer, &programs_heatmap_grid_buffer, &programs_heatmap_shape_buffer}) {
+		buffer, ok := mln_gfx.program_vertices_binding(program, "featureRows")
+		testing.expect(t, ok)
+		testing.expect_value(t, buffer, HEATMAP_ROW_BUFFER)
+	}
 }
 
 // Each constant define is one of its program's.

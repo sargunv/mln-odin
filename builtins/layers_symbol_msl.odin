@@ -94,7 +94,7 @@ SYMBOL_VERTEX_AFTER_EARLY_CULL :: `
 #if defined(HAS_UNIFORM_u_opacity)
     const bool invisible = base_fade == 0.0 || vertx.projected_pos.x < -1e30;
 #else
-    const float paint_opacity = unpack_mix_float(vertx.opacity, drawable.opacity_t);
+    const float paint_opacity = row_number(ROW_DATA, vertx.feature, drawable.row_layout, 12u, drawable.opacity_t);
     const bool invisible = base_fade == 0.0 || paint_opacity == 0.0 || vertx.projected_pos.x < -1e30;
 #endif
 
@@ -152,9 +152,9 @@ SYMBOL_VERTEX_AFTER_EARLY_CULL :: `
     const float segment_angle = -vertx.projected_pos[2];
 
     float size;
-    if (!drawable.is_size_zoom_constant && !drawable.is_size_feature_constant) {
+    if (drawable.size_stops == 2) {
         size = mix(a_size_min, a_size.y, drawable.size_t) / 128.0;
-    } else if (drawable.is_size_zoom_constant && !drawable.is_size_feature_constant) {
+    } else if (drawable.size_stops == 1) {
         size = a_size_min / 128.0;
     } else {
         size = drawable.size;
@@ -265,12 +265,12 @@ SYMBOL_SDF_VERTEX_TAIL :: `
 #if defined(HAS_UNIFORM_u_halo_width)
     const float halo_width = drawable.is_text_prop ? props.text_halo_width : props.icon_halo_width;
 #else
-    const float halo_width = unpack_mix_float(vertx.halo_width, drawable.halo_width_t);
+    const float halo_width = row_number(ROW_DATA, vertx.feature, drawable.row_layout, 16u, drawable.halo_width_t);
 #endif
 #if defined(HAS_UNIFORM_u_halo_blur)
     const float halo_blur = drawable.is_text_prop ? props.text_halo_blur : props.icon_halo_blur;
 #else
-    const float halo_blur = unpack_mix_float(vertx.halo_blur, drawable.halo_blur_t);
+    const float halo_blur = row_number(ROW_DATA, vertx.feature, drawable.row_layout, 20u, drawable.halo_blur_t);
 #endif
     const float EDGE_GAMMA = 0.105 / paintParams.pixel_ratio;
     const float haloBlurGamma = is_halo ? halo_blur * 1.19 / SDF_PX : 0.0;
@@ -282,10 +282,10 @@ SYMBOL_SDF_VERTEX_TAIL :: `
 // program's own, if any.
 @(private = "file")
 SYMBOL_SDF_RESULT :: `#if !defined(HAS_UNIFORM_u_fill_color)
-        .fill_color   = half4(unpack_mix_color(vertx.fill_color, drawable.fill_color_t)),
+        .fill_color   = half4(row_color(ROW_DATA, vertx.feature, drawable.row_layout, 4u, drawable.fill_color_t)),
 #endif
 #if !defined(HAS_UNIFORM_u_halo_color)
-        .halo_color   = half4(unpack_mix_color(vertx.halo_color, drawable.halo_color_t)),
+        .halo_color   = half4(row_color(ROW_DATA, vertx.feature, drawable.row_layout, 8u, drawable.halo_color_t)),
 #endif
         .gamma_scaled = half(gamma_scaled),
         .halo_edge    = half(halo_edge),

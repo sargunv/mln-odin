@@ -13,17 +13,47 @@ package mln_gfx
 // language's feature is on. A backend requires the source or modules for its
 // own language. Every pointer and slice is Borrowed: static.
 Sources :: struct {
-	wgsl:    ^Wgsl_Source,
-	msl:     ^Msl_Source,
-	hlsl:    ^Hlsl_Source,
+	// Shared helpers inserted after the vertex declarations and before the
+	// program text. Metal shares one library between stages.
+	vertex_prelude: Vertex_Prelude,
+	wgsl:           ^Wgsl_Source,
+	msl:            ^Msl_Source,
+	hlsl:           ^Hlsl_Source,
 	// A Vulkan shader pack, compiled from `glsl`; nil is none.
-	spirv:   []u8,
-	glsl:    ^Glsl_Source,
-	glsl_es: ^Glsl_Es_Source,
+	spirv:          []u8,
+	glsl:           ^Glsl_Source,
+	glsl_es:        ^Glsl_Es_Source,
 	// The defines that the text tests and a draw adds to its key
 	// (`shader_key_with_define`), besides those of the program's items that
-	// only some variants read (`Variants_Defined`).
-	defines: []string,
+	// only some variants read (`Variants`).
+	defines:        []string,
+}
+
+// Vertex helpers shared by programs, in each language: none in the zero value.
+// Make one with `vertex_prelude_make`.
+Vertex_Prelude :: struct {
+	wgsl: string, // Borrowed: static.
+	msl:  string, // Borrowed: static.
+	hlsl: string, // Borrowed: static.
+	glsl: string, // Borrowed: static.
+}
+
+// Keeps only the languages enabled for this build, as `Sources` does.
+@(require_results)
+vertex_prelude_make :: proc "contextless" (wgsl, msl, hlsl, glsl: string) -> (prelude: Vertex_Prelude) {
+	when FEATURE_WGSL {
+		prelude.wgsl = wgsl
+	}
+	when FEATURE_MSL {
+		prelude.msl = msl
+	}
+	when FEATURE_HLSL {
+		prelude.hlsl = hlsl
+	}
+	when FEATURE_GLSL || FEATURE_GLSL_ES {
+		prelude.glsl = glsl
+	}
+	return prelude
 }
 
 // Whether this build compiles WGSL sources (`wgsl` feature).
@@ -53,6 +83,7 @@ sources_make :: proc "contextless" (
 	glsl_es: ^Glsl_Es_Source = nil,
 	spirv: []u8 = nil,
 	defines: []string = nil,
+	vertex_prelude: Vertex_Prelude = {},
 ) -> Sources {
 	sources := sources_wgsl(SOURCES_NONE, wgsl)
 	sources = sources_msl(sources, msl)
@@ -60,6 +91,7 @@ sources_make :: proc "contextless" (
 	sources = sources_glsl(sources, glsl)
 	sources = sources_glsl_es(sources, glsl_es)
 	sources = sources_spirv(sources, spirv)
+	sources.vertex_prelude = vertex_prelude
 	return sources_defines(sources, defines)
 }
 

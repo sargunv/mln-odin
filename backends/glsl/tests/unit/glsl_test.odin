@@ -136,6 +136,23 @@ tests__glsl_test__every_stage_validates :: proc(t: ^testing.T) {
 	}
 }
 
+// The texture slot that `binding_of` gives `binding`.
+slot_of :: proc(
+	binding_of: proc(slot: mln_gfx.Texture_Slot) -> u32,
+	binding: u32,
+) -> (
+	slot: mln_gfx.Texture_Slot,
+	ok: bool,
+) {
+	for i in 0 ..< mln_gfx.IMAGE_TEXTURE_COUNT {
+		slot = mln_gfx.Texture_Slot(i)
+		if binding_of(slot) == binding {
+			return slot, true
+		}
+	}
+	return 0, false
+}
+
 // Every resource a stage declares has a binding of its kind in the
 // descriptor set layouts, the global set holds the paint parameters alone,
 // the stages declare the program's textures between them, each with its
@@ -172,9 +189,11 @@ tests__glsl_test__resources_are_in_the_descriptor_set_layouts :: proc(t: ^testin
 				return within(binding, mln_gfx.DRAWABLE_UNIFORM_COUNT, mln_gfx.DRAWABLE_VERTEX_COUNT)
 			}
 		case Resource_Texture:
-			return slot[0] == 3 && binding < mln_gfx.IMAGE_TEXTURE_COUNT
+			_, found := slot_of(mln_gfx.image_texture_binding, slot[1])
+			return slot[0] == 3 && found
 		case Resource_Sampler:
-			return slot[0] == 3 && within(binding, mln_gfx.IMAGE_SAMPLER_START, mln_gfx.IMAGE_TEXTURE_COUNT)
+			_, found := slot_of(mln_gfx.image_sampler_binding, slot[1])
+			return slot[0] == 3 && found
 		}
 		return false
 	}
@@ -202,11 +221,10 @@ tests__glsl_test__resources_are_in_the_descriptor_set_layouts :: proc(t: ^testin
 					)
 					#partial switch _ in resource {
 					case Resource_Texture:
-						texture := int(slot[1])
-						declared += {texture}
-						if !testing.expect(t, texture < len(program.textures)) do continue
-						_, has_sampler :=
-							module.bindings[{3, mln_gfx.image_sampler_binding(mln_gfx.Texture_Slot(texture))}]
+						declared += {int(slot[1])}
+						texture, _ := slot_of(mln_gfx.image_texture_binding, slot[1])
+						if !testing.expect(t, int(texture) < len(program.textures)) do continue
+						_, has_sampler := module.bindings[{3, mln_gfx.image_sampler_binding(texture)}]
 						testing.expectf(
 							t,
 							has_sampler == mln_gfx.program_texture_sampled(&program.textures[texture]),
@@ -216,10 +234,10 @@ tests__glsl_test__resources_are_in_the_descriptor_set_layouts :: proc(t: ^testin
 							texture,
 						)
 					case Resource_Sampler:
-						texture := slot[1] - mln_gfx.IMAGE_SAMPLER_START
+						texture, _ := slot_of(mln_gfx.image_sampler_binding, slot[1])
 						testing.expectf(
 							t,
-							(Slot{3, texture}) in module.bindings,
+							(Slot{3, mln_gfx.image_texture_binding(texture)}) in module.bindings,
 							"%s (%v): a sampler without the texture %d",
 							variant.name,
 							stage,
@@ -336,7 +354,7 @@ tests__glsl_test__buffers_are_the_renderers :: proc(t: ^testing.T) {
 			case mln_gfx.Buffer_Kind_Storage:
 				expected[slot] = Resource_Storage(kind.stride)
 			case mln_gfx.Vertex_Word:
-				expected[slot] = Resource_Storage(size_of(u32))
+				expected[slot] = Resource_Storage(mln_gfx.program_buffer_min_size(&buffer))
 			}
 		}
 		declared := make(map[Slot]struct{}, context.temp_allocator)
@@ -374,6 +392,8 @@ input_type :: proc(data_type: mln_gfx.Attribute_Data_Type) -> (kind: Scalar_Kind
 		return .Sint, 2, true
 	case .Byte4, .Short4:
 		return .Sint, 4, true
+	case .U_Int:
+		return .Uint, 1, true
 	case .U_Short2:
 		return .Uint, 2, true
 	case .U_Byte4, .U_Short4:
@@ -449,7 +469,7 @@ tests__glsl_test__a_walls_next_outline_vertex_has_the_formats_of_its_outline_ver
 			continue
 		}
 		instanced += 1
-		ground := program.name == "FillExtrusionGroundOcclusionShader"
+		ground := strings.has_prefix(program.name, "FillExtrusionGroundOcclusion")
 		for names in ([?][2]string{{"outline_pos", "next_outline_pos"}, {"decimals_ed", "next_decimals_ed"}}) {
 			if ground && names[1] == "next_decimals_ed" {
 				continue
@@ -459,7 +479,7 @@ tests__glsl_test__a_walls_next_outline_vertex_has_the_formats_of_its_outline_ver
 			testing.expectf(t, first == format(t, program, names[1]), "%s", program.name)
 		}
 	}
-	testing.expect_value(t, instanced, 3)
+	testing.expect_value(t, instanced, 6)
 }
 
 // The fragment stage reads, at each location, what the vertex stage compiled
@@ -532,8 +552,18 @@ tests__glsl_test__descriptor_slots_resolve_to_the_packed_ids :: proc(t: ^testing
 	}
 	_, _, ok := mln_gfx.resource_at(4, 0)
 	testing.expect(t, !ok)
-	_, _, ok = mln_gfx.resource_at(3, u32(mln_gfx.IMAGE_SAMPLER_START + mln_gfx.IMAGE_TEXTURE_COUNT))
+	_, _, ok = mln_gfx.resource_at(3, 2 * mln_gfx.IMAGE_TEXTURE_COUNT)
 	testing.expect(t, !ok)
+}
+
+@(test)
+tests__glsl_test__compiled_plugins_keep_their_original_texture_and_sampler_bindings :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for index in u32(0) ..< 3 {
+		slot := mln_gfx.Texture_Slot(index)
+		testing.expect_value(t, mln_gfx.image_texture_binding(slot), index)
+		testing.expect_value(t, mln_gfx.image_sampler_binding(slot), index + 3)
+	}
 }
 
 // No program has more attributes and textures than a shader can have. Only
@@ -545,13 +575,21 @@ tests__glsl_test__the_programs_fit_a_shader :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	INSTANCED := [?]string {
 		"CircleShader",
+		"CircleBufferShader",
 		"HeatmapGridShader",
+		"HeatmapGridBufferShader",
 		"HeatmapShapeShader",
+		"HeatmapShapeBufferShader",
 		"FillExtrusionGroundOcclusionShader",
+		"FillExtrusionGroundOcclusionBufferShader",
 		"FillExtrusionInstancedShader",
+		"FillExtrusionInstancedBufferShader",
 		"FillExtrusionPatternInstancedShader",
+		"FillExtrusionPatternInstancedBufferShader",
 		"FillOutlineInstancedShader",
+		"FillOutlineInstancedBufferShader",
 		"FillOutlinePatternInstancedShader",
+		"FillOutlinePatternInstancedBufferShader",
 	}
 	for program in glsl_programs() {
 		attributes := len(program.attributes) + len(program.instance_attributes)
@@ -562,11 +600,10 @@ tests__glsl_test__the_programs_fit_a_shader :: proc(t: ^testing.T) {
 	}
 }
 
-// A program's attributes and textures have names of their own, and each of
-// its properties has an attribute of its name, which a layer binds its values
-// to, unless the program has no attributes and reads the values itself.
+// A property comes from a named attribute, a shared feature index into paint
+// rows, or a program that pulls all its inputs from storage.
 @(test)
-tests__glsl_test__every_property_binds_an_attribute_of_its_name :: proc(t: ^testing.T) {
+tests__glsl_test__properties_have_a_source_and_binding_names_are_unique :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	for program in glsl_programs() {
 		attributes := make(map[string]struct{}, context.temp_allocator)
@@ -582,6 +619,14 @@ tests__glsl_test__every_property_binds_an_attribute_of_its_name :: proc(t: ^test
 			}
 			testing.expectf(t, texture.name not_in textures, "%s: two textures %s", program.name, texture.name)
 			textures[texture.name] = {}
+		}
+		if "feature" in attributes {
+			has_rows := "feature_rows" in textures
+			for buffer in program.buffers {
+				has_rows ||= buffer.name == "featureRows"
+			}
+			testing.expectf(t, has_rows, "%s: no feature rows", program.name)
+			continue
 		}
 		if len(attributes) == 0 {
 			continue

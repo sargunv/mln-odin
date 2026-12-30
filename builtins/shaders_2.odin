@@ -29,7 +29,7 @@ program_list_push :: proc "contextless" (list: ^Program_List($N), program: ^mln_
 }
 
 @(private = "file")
-program_list: Program_List(37)
+program_list: Program_List(63)
 
 // The programs the enabled built-in layer types draw with.
 //
@@ -43,41 +43,64 @@ programs :: proc "contextless" () -> []^mln_gfx.Program {
 		}
 		when FEATURE_LAYER_CIRCLE {
 			program_list_push(&program_list, &programs_circle)
+			program_list_push(&program_list, &programs_circle_buffer)
 		}
 		when FEATURE_LAYER_FILL {
 			program_list_push(&program_list, &programs_fill)
+			program_list_push(&program_list, &programs_fill_buffer)
 			program_list_push(&program_list, &programs_fill_outline)
+			program_list_push(&program_list, &programs_fill_outline_buffer)
 			program_list_push(&program_list, &programs_fill_pattern)
+			program_list_push(&program_list, &programs_fill_pattern_buffer)
 			program_list_push(&program_list, &programs_fill_outline_pattern)
+			program_list_push(&program_list, &programs_fill_outline_pattern_buffer)
 			program_list_push(&program_list, &programs_fill_outline_instanced)
+			program_list_push(&program_list, &programs_fill_outline_instanced_buffer)
 			program_list_push(&program_list, &programs_fill_outline_pulled)
 			program_list_push(&program_list, &programs_fill_outline_pattern_instanced)
+			program_list_push(&program_list, &programs_fill_outline_pattern_instanced_buffer)
 		}
 		when FEATURE_LAYER_LINE {
 			program_list_push(&program_list, &programs_line)
+			program_list_push(&program_list, &programs_line_buffer)
 			program_list_push(&program_list, &programs_line_viewport)
+			program_list_push(&program_list, &programs_line_viewport_buffer)
 			program_list_push(&program_list, &programs_line_pattern)
+			program_list_push(&program_list, &programs_line_pattern_buffer)
 			program_list_push(&program_list, &programs_line_pattern_viewport)
+			program_list_push(&program_list, &programs_line_pattern_viewport_buffer)
 			program_list_push(&program_list, &programs_line_sdf)
+			program_list_push(&program_list, &programs_line_sdf_buffer)
 			program_list_push(&program_list, &programs_line_sdf_viewport)
+			program_list_push(&program_list, &programs_line_sdf_viewport_buffer)
 		}
 		when FEATURE_LAYER_RASTER {
 			program_list_push(&program_list, &programs_raster)
 		}
 		when FEATURE_LAYER_FILL_EXTRUSION {
 			program_list_push(&program_list, &programs_fill_extrusion)
+			program_list_push(&program_list, &programs_fill_extrusion_buffer)
 			program_list_push(&program_list, &programs_fill_extrusion_instanced)
+			program_list_push(&program_list, &programs_fill_extrusion_instanced_buffer)
 			program_list_push(&program_list, &programs_fill_extrusion_wall)
+			program_list_push(&program_list, &programs_fill_extrusion_wall_buffer)
 			program_list_push(&program_list, &programs_fill_extrusion_pulled)
 			program_list_push(&program_list, &programs_fill_extrusion_pattern)
+			program_list_push(&program_list, &programs_fill_extrusion_pattern_buffer)
 			program_list_push(&program_list, &programs_fill_extrusion_pattern_instanced)
+			program_list_push(&program_list, &programs_fill_extrusion_pattern_instanced_buffer)
 			program_list_push(&program_list, &programs_fill_extrusion_pattern_wall)
+			program_list_push(&program_list, &programs_fill_extrusion_pattern_wall_buffer)
 			program_list_push(&program_list, &programs_fill_extrusion_ground_occlusion)
+			program_list_push(&program_list, &programs_fill_extrusion_ground_occlusion_buffer)
 		}
 		when FEATURE_LAYER_HEATMAP {
 			program_list_push(&program_list, &programs_heatmap)
+			program_list_push(&program_list, &programs_heatmap_buffer)
 			program_list_push(&program_list, &programs_heatmap_grid)
+			program_list_push(&program_list, &programs_heatmap_grid_buffer)
 			program_list_push(&program_list, &programs_heatmap_shape)
+			program_list_push(&program_list, &programs_heatmap_shape_buffer)
 			program_list_push(&program_list, &programs_heatmap_texture)
 		}
 		when FEATURE_LAYER_HILLSHADE {
@@ -90,8 +113,11 @@ programs :: proc "contextless" () -> []^mln_gfx.Program {
 		}
 		when FEATURE_LAYER_SYMBOL {
 			program_list_push(&program_list, &programs_symbol_icon)
+			program_list_push(&program_list, &programs_symbol_icon_buffer)
 			program_list_push(&program_list, &programs_symbol_sdf)
+			program_list_push(&program_list, &programs_symbol_sdf_buffer)
 			program_list_push(&program_list, &programs_symbol_text_and_icon)
+			program_list_push(&program_list, &programs_symbol_text_and_icon_buffer)
 		}
 	})
 	return program_list.items[:program_list.count]
@@ -109,7 +135,7 @@ when FEATURE_GPU_CONFORMANCE {
 }
 
 @(private = "file")
-standing_program_list: Program_List(16)
+standing_program_list: Program_List(29)
 
 // Those of `programs` with variants that stand on terrain: the programs of the
 // enabled built-in layer types that stand on it.
@@ -117,26 +143,39 @@ standing_programs :: proc "contextless" () -> []^mln_gfx.Program {
 	sync.once_do(&standing_program_list.once, proc "contextless" () {
 		when FEATURE_LAYER_CIRCLE {
 			program_list_push(&standing_program_list, &programs_circle)
+			program_list_push(&standing_program_list, &programs_circle_buffer)
 		}
 		when FEATURE_LAYER_HEATMAP {
 			program_list_push(&standing_program_list, &programs_heatmap)
+			program_list_push(&standing_program_list, &programs_heatmap_buffer)
 			program_list_push(&standing_program_list, &programs_heatmap_grid)
+			program_list_push(&standing_program_list, &programs_heatmap_grid_buffer)
 			program_list_push(&standing_program_list, &programs_heatmap_shape)
+			program_list_push(&standing_program_list, &programs_heatmap_shape_buffer)
 			program_list_push(&standing_program_list, &programs_heatmap_texture)
 		}
 		when FEATURE_LAYER_FILL_EXTRUSION {
 			program_list_push(&standing_program_list, &programs_fill_extrusion)
+			program_list_push(&standing_program_list, &programs_fill_extrusion_buffer)
 			program_list_push(&standing_program_list, &programs_fill_extrusion_instanced)
+			program_list_push(&standing_program_list, &programs_fill_extrusion_instanced_buffer)
 			program_list_push(&standing_program_list, &programs_fill_extrusion_wall)
+			program_list_push(&standing_program_list, &programs_fill_extrusion_wall_buffer)
 			program_list_push(&standing_program_list, &programs_fill_extrusion_pulled)
 			program_list_push(&standing_program_list, &programs_fill_extrusion_pattern)
+			program_list_push(&standing_program_list, &programs_fill_extrusion_pattern_buffer)
 			program_list_push(&standing_program_list, &programs_fill_extrusion_pattern_instanced)
+			program_list_push(&standing_program_list, &programs_fill_extrusion_pattern_instanced_buffer)
 			program_list_push(&standing_program_list, &programs_fill_extrusion_pattern_wall)
+			program_list_push(&standing_program_list, &programs_fill_extrusion_pattern_wall_buffer)
 		}
 		when FEATURE_LAYER_SYMBOL {
 			program_list_push(&standing_program_list, &programs_symbol_icon)
+			program_list_push(&standing_program_list, &programs_symbol_icon_buffer)
 			program_list_push(&standing_program_list, &programs_symbol_sdf)
+			program_list_push(&standing_program_list, &programs_symbol_sdf_buffer)
 			program_list_push(&standing_program_list, &programs_symbol_text_and_icon)
+			program_list_push(&standing_program_list, &programs_symbol_text_and_icon_buffer)
 		}
 	})
 	return standing_program_list.items[:standing_program_list.count]

@@ -13,12 +13,12 @@ import glam "mln:third_party/glam"
 // A tile's draws read the bucket's layout vertices and copies of what
 // placement lays out, which the draws of each of the bucket's buffers share,
 // however many segments they draw apart. When placement, sorting or feature
-// state change the bucket (the changes the tile's entry in the layer's
-// `mln_engine.Tile_Map` collects), the draw update copies just those attributes
-// (opacity, dynamic positions, binders) once for the draws of each buffer,
-// and replaces the triangle indices of the tile's draws.
+// state change the bucket, the draw update copies just the affected attributes,
+// triangle indices or paint rows. Both kinds of icon share their paint, including
+// when only one is visible.
 
-// The slots of the programs' textures that the draws bind.
+// The slots of the programs' textures that the draws bind, and the id of the
+// buffer of the programs that read the rows from one.
 //
 // `port__layers__symbol__layer__const_asserts` looks them up in the programs.
 @(private = "file")
@@ -27,6 +27,10 @@ GROUND_DEPTH_SLOT :: mln_gfx.Texture_Slot(2)
 TEXTURE_SLOT :: mln_gfx.Texture_Slot(0)
 @(private = "file")
 TEXTURE_ICON_SLOT :: mln_gfx.Texture_Slot(1)
+@(private)
+SYMBOL_ROW_TEXTURE :: mln_gfx.Texture_Slot(3)
+@(private)
+SYMBOL_ROW_BUFFER :: mln_gfx.FIRST_VERTICES_ID
 
 when ODIN_TEST {
 	// The file's precomputed lookups, some of whose names other layer types' files
@@ -44,6 +48,20 @@ Symbol_Type :: enum {
 	Text,
 	Icon_RGBA,
 	Icon_SDF,
+}
+
+// The program of the symbols of this type, whose text has images in it or not
+// (`has_text_images`), and which reads the rows from a buffer or a texture.
+// Borrowed: static.
+@(private = "file", require_results)
+symbol_type_program :: proc(self: Symbol_Type, has_text_images, buffer: bool) -> ^mln_gfx.Program {
+	switch {
+	case self == .Text && has_text_images:
+		return &programs_symbol_text_and_icon_buffer if buffer else &programs_symbol_text_and_icon
+	case self == .Icon_RGBA:
+		return &programs_symbol_icon_buffer if buffer else &programs_symbol_icon
+	}
+	return &programs_symbol_sdf_buffer if buffer else &programs_symbol_sdf
 }
 
 // The bucket's buffer of the symbols of this type. Borrowed: valid while
@@ -94,6 +112,7 @@ Symbol_Draw_Data :: struct {
 	// Whether the draw draws the symbols' fills.
 	fill:                      bool,
 	bucket_variable_placement: bool,
+	row_layout:                u32,
 	symbol_type:               Symbol_Type,
 	alignment:                 Label_Alignment,
 	along_line:                bool,
@@ -107,25 +126,31 @@ Symbol_Draw_Data :: struct {
 	segment:                   Maybe(int),
 }
 
-// The draw calls of `segments` of the draw's triangles. Each draws the
-// triangles once for the halos, where the draw draws them, then once
+// The draw calls of the draw's part of `ranges`, one per segment of the triangles
+// it draws of, without the empty ones. Each draws the triangles once for the halos, where the draw draws them, then once
 // for the fills, as instances in that order, so the fills cover the
 // halos. Returns memory from `allocator`; free it with `delete`, or give it to
 // a mesh.
 @(private = "file", require_results)
 symbol_draw_data_ranges :: proc(
 	self: ^Symbol_Draw_Data,
-	segments: []Segment_Base,
+	ranges: []mln_engine.Draw_Range,
 	allocator := context.allocator,
 ) -> [dynamic]mln_engine.Draw_Range {
-	instance_count := u32(self.halo) + u32(self.fill)
-	ranges := make([dynamic]mln_engine.Draw_Range, 0, len(segments), allocator)
-	for &segment in segments {
-		range := segment_base_range(&segment)
-		range.instance_count = instance_count
-		append(&ranges, range)
+	ranges := ranges
+	if i, one := self.segment.?; one {
+		ranges = ranges[i:][:1] if i < len(ranges) else nil
 	}
-	return ranges
+	instance_count := u32(self.halo) + u32(self.fill)
+	drawn := make([dynamic]mln_engine.Draw_Range, 0, len(ranges), allocator)
+	for range in ranges {
+		if range.index_count != 0 {
+			range := range
+			range.instance_count = instance_count
+			append(&drawn, range)
+		}
+	}
+	return drawn
 }
 
 // The values of the icons of `layout` that rotate in `rotation`.
@@ -183,15 +208,13 @@ fade_opacity_attributes := [?]mln_engine.Vertex_Attribute{{name = "fade_opacity"
 @(private = "file")
 LAYOUT_SIZE :: u32(size_of(Symbol_Layout_Vertex))
 
-// The vertices a draw of a tile reads: of the bucket's paint values and
-// layout vertices, and those that placement lays out, of the symbols'
-// positions along lines or at variable anchors, of their opacities and of
-// their heights.
+// Layout vertices and optional feature indices, with the positions, opacities and
+// heights supplied by placement.
 //
 // Free them with `symbol_vertices_destroy`.
 @(private = "file")
 Symbol_Vertices :: struct {
-	paint:     Maybe(mln_engine.Vertex_Binding), // Owned.
+	features:  Maybe(mln_engine.Vertex_Binding), // Owned.
 	layout:    Maybe(mln_engine.Vertex_Binding), // Owned.
 	// The heights: the layout vertices', or `elevation`'s.
 	height:    Maybe(mln_engine.Vertex_Binding), // Owned.
@@ -203,7 +226,7 @@ Symbol_Vertices :: struct {
 
 @(private = "file")
 symbol_vertices_destroy :: proc(self: ^Symbol_Vertices) {
-	set_binding(&self.paint, nil)
+	set_binding(&self.features, nil)
 	set_binding(&self.layout, nil)
 	set_binding(&self.height, nil)
 	set_binding(&self.projected, nil)
@@ -234,9 +257,10 @@ binding_buffer :: proc(held: ^Maybe(mln_engine.Vertex_Binding)) -> Maybe(mln_eng
 	return nil
 }
 
-// The vertices of `buffer`'s symbols, through `res`, with the uniforms of the
-// paint properties the program reads from them. `placed` is nil where placement
-// gave none, here and below. Free the vertices with `symbol_vertices_destroy`.
+// The vertices of `buffer`'s symbols, through `res`, including the row indices of
+// data-driven paint where the draws are `indexed`. Not ok where the bucket's
+// upload kept no such indices. `placed` is nil where placement gave none, here and
+// below. Free the vertices with `symbol_vertices_destroy`.
 @(private = "file", require_results)
 symbol_vertices_make :: proc(
 	res: ^mln_engine.Resources,
@@ -244,18 +268,21 @@ symbol_vertices_make :: proc(
 	buffer: ^Buffer,
 	placed: ^Buffer_Placement_State,
 	layer_id: string,
-	is_text: bool,
-	paint_props: ^Paint_Properties,
-	evaluated: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated),
+	indexed: bool,
 ) -> (
 	vertices: Symbol_Vertices,
-	uniforms: mln_engine.Uniforms,
+	ok: bool,
 ) {
-	paint := binder_attributes(res, geometry, is_text, paint_props, evaluated)
-	defer mln_engine.paint_attributes_destroy(&paint)
-	vertices.paint = paint.vertices
-	paint.vertices = nil
-	if layout_data, ok := mln_engine.bucket_vertices(geometry, &buffer.attribute_data); ok {
+	if indexed {
+		features := mln_engine.bucket_vertices(geometry, &buffer.features) or_return
+		defer mln_engine.vertex_buffer_destroy(&features)
+		vertices.features = mln_engine.vertex_binding_of(
+			mln_engine.Feature_Row_Vertex,
+			&features,
+			mln_engine.feature_row_vertex_attributes[:],
+		)
+	}
+	if layout_data, has_layout := mln_engine.bucket_vertices(geometry, &buffer.attribute_data); has_layout {
 		defer mln_engine.vertex_buffer_destroy(&layout_data)
 		vertices.layout = mln_engine.vertex_binding_make(&layout_data, LAYOUT_SIZE, layout_attributes[:])
 		vertices.height = mln_engine.vertex_binding_make(&layout_data, LAYOUT_SIZE, height_offset_attributes[:])
@@ -263,14 +290,14 @@ symbol_vertices_make :: proc(
 	symbol_vertices_set_projected_pos(&vertices, res, buffer, placed, layer_id)
 	symbol_vertices_set_fade_opacity(&vertices, res, buffer, placed)
 	symbol_vertices_set_elevation(&vertices, res, geometry, buffer, placed)
-	return vertices, paint.uniforms
+	return vertices, true
 }
 
 // The most bindings that symbols' vertices have.
 @(private = "file")
 SYMBOL_VERTICES_BINDINGS :: 5
 
-// What the draws bind of the vertices, in `buf`: those they have of `paint`,
+// What the draws bind of the vertices, in `buf`: those they have of `features`,
 // `layout`, `height`, `projected` and `opacity`. Borrowed: valid until the
 // vertices change.
 @(private = "file", require_results)
@@ -279,7 +306,7 @@ symbol_vertices_bindings :: proc(
 	buf: ^[SYMBOL_VERTICES_BINDINGS]^mln_engine.Vertex_Binding,
 ) -> []^mln_engine.Vertex_Binding {
 	held := [SYMBOL_VERTICES_BINDINGS]^Maybe(mln_engine.Vertex_Binding) {
-		&self.paint,
+		&self.features,
 		&self.layout,
 		&self.height,
 		&self.projected,
@@ -397,30 +424,47 @@ symbol_vertices_set_fade_opacity :: proc(
 // What the draws of one of a tile's bucket's buffers share, however many
 // segments they draw apart: the vertices they read, which a refresh copies
 // what placement changed into once for all of them, the indices of their
-// triangles, and the paint properties their program reads from uniforms.
+// triangles, and the shader that reads their paint.
 //
 // Free them with `shared_vertices_destroy`.
 @(private = "file")
 Shared_Vertices :: struct {
-	vertices: Symbol_Vertices, // Owned.
-	uniforms: mln_engine.Uniforms,
-	// The indices of the triangles of the icons that don't turn with the
-	// map, or of the text, and of the icons that do, in the triangles'
-	// order since they last changed it, once a draw needs them.
-	indexes:  [2]Maybe(mln_engine.Index_Buffer), // Owned.
+	vertices:   Symbol_Vertices, // Owned.
+	shader:     mln_gfx.Shader_Key, // Owned.
+	row_layout: u32,
+	// Visible triangles in draw order, separately for each alignment, once a
+	// draw needs them.
+	indexes:    [2]Maybe(Symbol_Indexes), // Owned.
 	// Counts the changes to what `vertices` bind, which a draw binds again
 	// when it draws next.
-	revision: u32,
+	revision:   u32,
 }
 
 @(private = "file")
 shared_vertices_destroy :: proc(self: ^Shared_Vertices) {
 	symbol_vertices_destroy(&self.vertices)
+	mln_gfx.shader_key_destroy(&self.shader)
 	for &held in self.indexes {
 		if indexes, ok := &held.?; ok {
-			mln_engine.store_shared_destroy(indexes)
+			symbol_indexes_destroy(indexes)
 		}
 	}
+	self^ = {}
+}
+
+// The visible quads, with a range per original segment so that sorted draws and
+// both halo and fill passes can share the same index buffer. Free them with
+// `symbol_indexes_destroy`.
+@(private = "file")
+Symbol_Indexes :: struct {
+	buffer: mln_engine.Index_Buffer, // Owned.
+	ranges: [dynamic]mln_engine.Draw_Range, // Owned.
+}
+
+@(private = "file")
+symbol_indexes_destroy :: proc(self: ^Symbol_Indexes) {
+	mln_engine.store_shared_destroy(&self.buffer)
+	delete(self.ranges)
 	self^ = {}
 }
 
@@ -432,7 +476,6 @@ shared_vertices_refresh :: proc(
 	cx: ^Refresh_Cx,
 	buffer: ^Buffer,
 	placed: ^Buffer_Placement_State,
-	is_text: bool,
 	changes: mln_engine.Bucket_Changes,
 ) {
 	vertices := &self.vertices
@@ -444,38 +487,44 @@ shared_vertices_refresh :: proc(
 		rebound |= symbol_vertices_set_fade_opacity(vertices, res, buffer, placed)
 		rebound |= symbol_vertices_set_elevation(vertices, res, cx.geometry, buffer, placed)
 	}
-	if changes.paint {
-		if paint_props, ok := mln_style.sorted_map_get(&cx.bucket.paint_properties, cx.layer_id); ok {
-			attributes := binder_attributes(res, cx.geometry, is_text, paint_props, cx.evaluated)
-			defer mln_engine.paint_attributes_destroy(&attributes)
-			if attributes.vertices != nil {
-				set_binding(&vertices.paint, attributes.vertices)
-				attributes.vertices = nil
-				rebound = true
-			}
-		}
-	}
 	if rebound {
 		self.revision += 1
 	}
 }
 
-// The indices of the triangles of `buffer` that turn with the map or
-// not (`map_aligned`), which the draws share. A new handle: the caller drops it
-// with `mln_engine.store_shared_destroy`, or gives it to a mesh.
+// The indices of the visible triangles of `buffer` that `draw` draws of, which the
+// draws share, and its draw calls. The indices are a new handle: the caller drops
+// it with `mln_engine.store_shared_destroy`, and frees the ranges with `delete`, or
+// gives both to a mesh.
 @(private = "file", require_results)
 shared_vertices_indexes :: proc(
 	self: ^Shared_Vertices,
 	res: ^mln_engine.Resources,
-	indexes_slice: []u16,
-	map_aligned: bool,
-) -> mln_engine.Index_Buffer {
-	held := &self.indexes[int(map_aligned)]
+	buffer: ^Buffer,
+	placed: ^Buffer_Placement_State,
+	draw: ^Symbol_Draw_Data,
+) -> (
+	mln_engine.Index_Buffer,
+	[dynamic]mln_engine.Draw_Range,
+) {
+	held := &self.indexes[int(draw.map_aligned)]
 	if held^ == nil {
-		held^ = mln_engine.resources_indexes(res, indexes_slice)
+		triangles := buffer_triangles(buffer, draw.map_aligned)
+		source := triangles.indexes[:]
+		opacity: []Symbol_Opacity_Vertex
+		if placed != nil {
+			source = buffer_placement_state_indexes(placed, buffer, draw.map_aligned)
+			opacity = placed.opacity_attribute_data[:]
+		}
+		visible, ranges := triangles_visible_indexes(triangles, source, opacity)
+		defer delete(visible)
+		held^ = Symbol_Indexes {
+			buffer = mln_engine.resources_indexes(res, visible[:]),
+			ranges = ranges,
+		}
 	}
 	indexes, _ := &held.?
-	return mln_engine.store_shared_clone(indexes)
+	return mln_engine.store_shared_clone(&indexes.buffer), symbol_draw_data_ranges(draw, indexes.ranges[:])
 }
 
 // Puts a copy of `vertices`, which placement updates, into `placed`, the
@@ -502,22 +551,6 @@ place :: proc(
 	}
 	placed^ = mln_engine.vertex_buffer_clone(&buffer)
 	return buffer, true
-}
-
-// The attributes of the data-driven paint properties. Free them with
-// `mln_engine.paint_attributes_destroy`.
-@(private = "file", require_results)
-binder_attributes :: proc(
-	res: ^mln_engine.Resources,
-	geometry: ^mln_engine.Bucket_Geometry,
-	is_text: bool,
-	paint_props: ^Paint_Properties,
-	evaluated: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated),
-) -> mln_engine.Paint_Attributes {
-	if is_text {
-		return symbol_text_binders_bind_paint(&paint_props.text_binders, res, geometry, evaluated)
-	}
-	return symbol_icon_binders_bind_paint(&paint_props.icon_binders, res, geometry, evaluated)
 }
 
 // A draw the layer keeps of a tile: the halo or the fill of the text or the
@@ -554,14 +587,21 @@ symbol_draw_destroy :: proc(self: ^Symbol_Draw) {
 // Free it with `symbol_tile_destroy`.
 @(private)
 Symbol_Tile :: struct {
-	draws:  [dynamic]Symbol_Draw, // Owned.
+	text_rows: Maybe(mln_engine.Feature_Rows), // Owned.
+	icon_rows: Maybe(mln_engine.Feature_Rows), // Owned.
+	draws:     [dynamic]Symbol_Draw, // Owned.
 	// What the draws of the text, the icons and the SDF icons share, by
 	// `Symbol_Type`.
-	shared: [Symbol_Type]Maybe(Shared_Vertices), // Owned.
+	shared:    [Symbol_Type]Maybe(Shared_Vertices), // Owned.
 }
 
 @(private = "file")
 symbol_tile_destroy :: proc(self: ^Symbol_Tile) {
+	for held in ([2]^Maybe(mln_engine.Feature_Rows){&self.text_rows, &self.icon_rows}) {
+		if rows, ok := &held.?; ok {
+			mln_engine.feature_rows_destroy(rows)
+		}
+	}
 	support.destroy_list(&self.draws, symbol_draw_destroy)
 	for &held in self.shared {
 		if shared, ok := &held.?; ok {
@@ -586,16 +626,15 @@ texture_size :: proc(
 	return {f32(size.width), f32(size.height)}
 }
 
-// The tile bucket, layer paint values and dirty flags for refreshing draws.
+// The tile bucket and dirty flags for refreshing draws.
 // Stack-built; what it points at is borrowed: valid until the refresh ends.
 @(private = "file")
 Refresh_Cx :: struct {
-	geometry:  ^mln_engine.Bucket_Geometry,
-	bucket:    ^Symbol_Bucket,
-	placed:    ^Symbol_Placement_State, // nil before placement.
-	layer_id:  string,
-	evaluated: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated),
-	refresh:   mln_engine.Bucket_Changes,
+	geometry: ^mln_engine.Bucket_Geometry,
+	bucket:   ^Symbol_Bucket,
+	placed:   ^Symbol_Placement_State, // nil before placement.
+	layer_id: string,
+	refresh:  mln_engine.Bucket_Changes,
 }
 
 // The segments of `triangles` that a draw of `segment`, or of all of them (nil),
@@ -625,14 +664,27 @@ symbol_tile_refresh :: proc(self: ^Symbol_Tile, res: ^mln_engine.Resources, cx: 
 		return
 	}
 
-	// The triangles' order changed for the draws that show no symbols
+	if cx.refresh.paint {
+		if paint, ok := mln_style.sorted_map_get(&cx.bucket.paint_properties, cx.layer_id); ok {
+			if rows, held := &self.text_rows.?;
+			   held && symbol_text_binders_depends_on_feature_state(&paint.text_binders) {
+				mln_engine.feature_rows_update(rows, res, &paint.text_binders.interleaved_vertex_buffer)
+			}
+			if rows, held := &self.icon_rows.?;
+			   held && symbol_icon_binders_depends_on_feature_state(&paint.icon_binders) {
+				mln_engine.feature_rows_update(rows, res, &paint.icon_binders.interleaved_vertex_buffer)
+			}
+		}
+	}
+
+	// The triangles changed for the draws that show no symbols
 	// too, which take the new indices once they show some.
 	if cx.refresh.sort {
 		for &held in self.shared {
 			shared := (&held.?) or_continue
 			for &held_indexes in shared.indexes {
 				if indexes, ok := &held_indexes.?; ok {
-					mln_engine.store_shared_destroy(indexes)
+					symbol_indexes_destroy(indexes)
 				}
 				held_indexes = nil
 			}
@@ -673,7 +725,6 @@ symbol_tile_refresh :: proc(self: ^Symbol_Tile, res: ^mln_engine.Resources, cx: 
 				cx,
 				symbol_type_buffer(kind, cx.bucket),
 				symbol_type_placed_buffer(kind, cx.placed),
-				kind == .Text,
 				changes[kind],
 			)
 		}
@@ -694,15 +745,8 @@ symbol_tile_refresh :: proc(self: ^Symbol_Tile, res: ^mln_engine.Resources, cx: 
 		}
 		buffer := symbol_type_buffer(kind, cx.bucket)
 		placed_buf := symbol_type_placed_buffer(kind, cx.placed)
-		triangles := buffer_triangles(buffer, draw.data.map_aligned)
-		indexes_slice := triangles.indexes[:]
-		if placed_buf != nil {
-			indexes_slice = buffer_placement_state_indexes(placed_buf, buffer, draw.data.map_aligned)
-		}
-		if draw_changes.sort && len(indexes_slice) != 0 {
-			segments := drawn_segments(triangles, draw.data.segment)
-			ranges := symbol_draw_data_ranges(&draw.data, segments)
-			indexes := shared_vertices_indexes(shared, res, indexes_slice, draw.data.map_aligned)
+		if draw_changes.sort {
+			indexes, ranges := shared_vertices_indexes(shared, res, buffer, placed_buf, &draw.data)
 			mln_engine.objects_mesh_replace_indexes(&draw.mesh, res, indexes, ranges)
 		}
 	}
@@ -839,32 +883,37 @@ render_symbol_layer_uniforms :: proc(
 		halo_blur_t = mln_engine.paint_property_binder_interpolation_factor(&b.icon_halo_blur, zoom)
 	}
 
+	size_stops := i32(2)
+	if size_kind_is_feature_constant(size.kind) {
+		size_stops = 0
+	} else if size_kind_is_zoom_constant(size.kind) {
+		size_stops = 1
+	}
+
 	drawable = {
-		label_plane_matrix       = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(label_plane)),
-		coord_matrix             = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(gl_coord)),
-		texsize                  = texture_size(res, &draw.mesh, TEXTURE_SLOT),
-		texsize_icon             = texture_size(res, &draw.mesh, TEXTURE_ICON_SLOT),
-		is_text_prop             = i32(is_text),
-		rotate_symbol            = i32(rotate_in_shader),
-		pitch_with_map           = i32(alignment.pitch == .Map),
-		is_size_zoom_constant    = i32(size_kind_is_zoom_constant(size.kind)),
-		is_size_feature_constant = i32(size_kind_is_feature_constant(size.kind)),
-		is_offset                = i32(data.is_offset),
-		size_t                   = size.size_t,
-		size                     = size.size,
-		fill_color_t             = fill_color_t,
-		halo_color_t             = halo_color_t,
-		opacity_t                = opacity_t,
-		halo_width_t             = halo_width_t,
-		halo_blur_t              = halo_blur_t,
-		is_along_line            = i32(along_line),
-		is_variable_anchor       = i32(has_variable_placement),
-		pitched_scale            = f32(
-			mln_engine.projection_map_aligned_scale(mln_engine.view_projection(state), state),
-		),
-		translation              = tile_translation,
-		gamma_scale              = gamma_scale,
-		draws_halo               = i32(data.halo),
+		label_plane_matrix = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(label_plane)),
+		coord_matrix       = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(gl_coord)),
+		texsize            = texture_size(res, &draw.mesh, TEXTURE_SLOT),
+		texsize_icon       = texture_size(res, &draw.mesh, TEXTURE_ICON_SLOT),
+		is_text_prop       = i32(is_text),
+		rotate_symbol      = i32(rotate_in_shader),
+		pitch_with_map     = i32(alignment.pitch == .Map),
+		size_stops         = size_stops,
+		row_layout         = data.row_layout,
+		is_offset          = i32(data.is_offset),
+		size_t             = size.size_t,
+		size               = size.size,
+		fill_color_t       = fill_color_t,
+		halo_color_t       = halo_color_t,
+		opacity_t          = opacity_t,
+		halo_width_t       = halo_width_t,
+		halo_blur_t        = halo_blur_t,
+		is_along_line      = i32(along_line),
+		is_variable_anchor = i32(has_variable_placement),
+		pitched_scale      = f32(mln_engine.projection_map_aligned_scale(mln_engine.view_projection(state), state)),
+		translation        = tile_translation,
+		gamma_scale        = gamma_scale,
+		draws_halo         = i32(data.halo),
 	}
 	return drawable, projection, true
 }
@@ -1035,18 +1084,31 @@ render_symbol_layer_shaders :: proc(self: ^Render_Symbol_Layer, cx: ^mln_engine.
 	sdf_icon :=
 		!mln_style.transitioning_value_is_undefined(&transitioning.icon_color) ||
 		!mln_style.transitioning_value_is_undefined(&transitioning.icon_halo_color)
+	paint := &cx.values.evaluated.paint
+	buffer := cx.res.context_.caps.binds_vertex_buffers
 	if has_text {
-		uniforms := symbol_text_binders_uniforms(&cx.values.evaluated.paint)
-		key := mln_engine.resources_shader_key(&cx.res, &programs_symbol_sdf, uniforms, cx.projection)
-		mln_engine.shaders_cx_add(cx, key)
+		program := symbol_type_program(.Text, false, buffer)
+		key := mln_engine.resources_shader_key(&cx.res, program, symbol_text_binders_uniforms(paint), cx.projection)
+		mln_engine.shaders_cx_add(cx, rows_shader(key, symbol_text_binders_source_rows_for(paint)))
 	}
 	if has_icon {
-		uniforms := symbol_icon_binders_uniforms(&cx.values.evaluated.paint)
-		key := mln_engine.resources_shader_key(&cx.res, &programs_symbol_icon, uniforms, cx.projection)
-		mln_engine.shaders_cx_add(cx, key)
+		uniforms := symbol_icon_binders_uniforms(paint)
+		source_only := symbol_icon_binders_source_rows_for(paint)
+		key := mln_engine.resources_shader_key(
+			&cx.res,
+			symbol_type_program(.Icon_RGBA, false, buffer),
+			uniforms,
+			cx.projection,
+		)
+		mln_engine.shaders_cx_add(cx, rows_shader(key, source_only))
 		if sdf_icon {
-			sdf_key := mln_engine.resources_shader_key(&cx.res, &programs_symbol_sdf, uniforms, cx.projection)
-			mln_engine.shaders_cx_add(cx, sdf_key)
+			sdf_key := mln_engine.resources_shader_key(
+				&cx.res,
+				symbol_type_program(.Icon_SDF, false, buffer),
+				uniforms,
+				cx.projection,
+			)
+			mln_engine.shaders_cx_add(cx, rows_shader(sdf_key, source_only))
 		}
 	}
 }
@@ -1233,19 +1295,16 @@ render_symbol_layer_prepare :: proc(
 			continue
 		}
 
-		evaluated := &render_data.layer.paint
-
 		// A tile the layer keeps draws of refreshes them.
 		if has_cached {
 			placed := placed_state(cx, render_data.id, tile_id.wrap)
 			if cached := mln_engine.tile_map_find(cx.tiles, tile_id); cached != nil {
 				refresh_cx := Refresh_Cx {
-					geometry  = &render_data.contents.bucket_geometry,
-					bucket    = bucket,
-					placed    = placed,
-					layer_id  = layer_id,
-					evaluated = evaluated,
-					refresh   = refresh,
+					geometry = &render_data.contents.bucket_geometry,
+					bucket   = bucket,
+					placed   = placed,
+					layer_id = layer_id,
+					refresh  = refresh,
 				}
 				symbol_tile_refresh(cached, &cx.res, &refresh_cx)
 			}
@@ -1345,17 +1404,13 @@ render_symbol_layer_prepare :: proc(
 			mln_style.evaluated_constant_or(&evaluated.icon_halo_width, 1.0) != 0.0
 		icon_fill := mln_style.evaluated_constant_or(&evaluated.icon_color, black).a > 0.0
 
-		// The program, and whether it draws the halos and the fills.
-		program: ^mln_gfx.Program
+		// Whether the program draws the halos and the fills.
 		halo, fill: bool
 		if is_text {
-			program = &programs_symbol_sdf if bucket.text_images == .None else &programs_symbol_text_and_icon
 			halo, fill = text_halo, text_fill
 		} else if sdf_icons {
-			program = &programs_symbol_sdf
 			halo, fill = icon_halo, icon_fill
 		} else {
-			program = &programs_symbol_icon
 			halo, fill = false, true
 		}
 		if !halo && !fill {
@@ -1368,20 +1423,44 @@ render_symbol_layer_prepare :: proc(
 			}
 		}
 		symbol_tile, _ := &entry.value.?
+		rows := &symbol_tile.text_rows if is_text else &symbol_tile.icon_rows
 		if symbol_tile.shared[group.kind] == nil {
-			vertices, uniforms := symbol_vertices_make(
-				&cx.res,
-				&render_data.contents.bucket_geometry,
-				buffer,
-				placed_buf,
-				layer_id,
-				is_text,
-				bucket_paint_properties,
-				evaluated,
+			program := symbol_type_program(
+				group.kind,
+				bucket.text_images != .None,
+				cx.res.context_.caps.binds_vertex_buffers,
 			)
+			uniforms: mln_engine.Uniforms
+			source_only, depends: bool
+			row_layout: u32
+			values: ^mln_engine.Interleaved_Vertex_Buffer
+			if is_text {
+				b := &bucket_paint_properties.text_binders
+				uniforms = symbol_text_binders_row_uniforms(b, evaluated)
+				source_only = symbol_text_binders_source_rows(b)
+				row_layout = symbol_text_binders_row_layout(b)
+				values = &b.interleaved_vertex_buffer
+				depends = symbol_text_binders_depends_on_feature_state(b)
+			} else {
+				b := &bucket_paint_properties.icon_binders
+				uniforms = symbol_icon_binders_row_uniforms(b, evaluated)
+				source_only = symbol_icon_binders_source_rows(b)
+				row_layout = symbol_icon_binders_row_layout(b)
+				values = &b.interleaved_vertex_buffer
+				depends = symbol_icon_binders_depends_on_feature_state(b)
+			}
+			shader := rows_shader(mln_engine.resources_shader_key(&cx.res, program, uniforms, projection), source_only)
+			defer mln_gfx.shader_key_destroy(&shader)
+			indexed := mln_gfx.shader_key_includes(&shader, mln_gfx.Variants_Per_Vertex{})
+			geometry := &render_data.contents.bucket_geometry
+			if indexed && rows^ == nil {
+				rows^ = mln_engine.feature_rows_upload(&cx.res, geometry, values, depends) or_continue
+			}
+			vertices := symbol_vertices_make(&cx.res, geometry, buffer, placed_buf, layer_id, indexed) or_continue
 			symbol_tile.shared[group.kind] = Shared_Vertices {
-				vertices = vertices,
-				uniforms = uniforms,
+				vertices   = vertices,
+				shader     = mln_gfx.shader_key_clone(&shader),
+				row_layout = row_layout,
 			}
 		}
 		shared, _ := &symbol_tile.shared[group.kind].?
@@ -1443,6 +1522,7 @@ render_symbol_layer_prepare :: proc(
 				halo                      = pair[0],
 				fill                      = pair[1],
 				bucket_variable_placement = has_variable_placement,
+				row_layout                = shared.row_layout,
 				symbol_type               = group.kind,
 				alignment                 = values.alignment,
 				along_line                = values.along_line,
@@ -1452,9 +1532,9 @@ render_symbol_layer_prepare :: proc(
 				segment                   = group.segment,
 			}
 			res := &cx.res
-			shader := mln_engine.resources_shader_key(res, program, shared.uniforms, projection)
+			shader := mln_gfx.shader_key_clone(&shared.shader)
 			textures := atlas_binding_textures(draw_atlases, &shader)
-			indexes := shared_vertices_indexes(shared, res, indexes_slice, group.map_aligned)
+			indexes, ranges := shared_vertices_indexes(shared, res, buffer, placed_buf, &data)
 			bindings := make([dynamic]mln_engine.Vertex_Binding, 0, SYMBOL_VERTICES_BINDINGS)
 			buf: [SYMBOL_VERTICES_BINDINGS]^mln_engine.Vertex_Binding
 			for binding in symbol_vertices_bindings(&shared.vertices, &buf) {
@@ -1470,10 +1550,15 @@ render_symbol_layer_prepare :: proc(
 					vertices = bindings,
 					vertex_count = mln_engine.geometry_list_len(&buffer.attribute_data),
 					indexes = indexes,
-					ranges = symbol_draw_data_ranges(&data, segments),
+					ranges = ranges,
 					textures = textures,
 				},
 			)
+			if mln_gfx.shader_key_includes(&shared.shader, mln_gfx.Variants_Per_Vertex{}) {
+				if held, ok := &rows.?; ok {
+					mln_engine.feature_rows_bind(held, res, &mesh, SYMBOL_ROW_BUFFER, SYMBOL_ROW_TEXTURE)
+				}
+			}
 			append(
 				&symbol_tile.draws,
 				Symbol_Draw {

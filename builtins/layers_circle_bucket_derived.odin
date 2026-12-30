@@ -9,21 +9,47 @@ import mln_wire "mln:wire"
 @(private)
 circle_binders_make :: proc(properties: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Circle_Binders) {
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
-	result.circle_blur = mln_engine.paint_property_binder_make(f32, &properties.circle_blur, z)
 	result.circle_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.circle_color, z)
+	result.circle_stroke_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.circle_stroke_color, z)
+	result.circle_blur = mln_engine.paint_property_binder_make(f32, &properties.circle_blur, z)
 	result.circle_opacity = mln_engine.paint_property_binder_make(f32, &properties.circle_opacity, z)
 	result.circle_radius = mln_engine.paint_property_binder_make(f32, &properties.circle_radius, z)
-	result.circle_stroke_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.circle_stroke_color, z)
 	result.circle_stroke_opacity = mln_engine.paint_property_binder_make(f32, &properties.circle_stroke_opacity, z)
 	result.circle_stroke_width = mln_engine.paint_property_binder_make(f32, &properties.circle_stroke_width, z)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.circle_blur.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.circle_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.circle_opacity.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.circle_radius.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.circle_stroke_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.circle_stroke_opacity.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.circle_stroke_width.paint_property_binder_base, &result.interleaved_vertex_buffer)
+	source_only := circle_binders_source_rows(&result)
+	mln_engine.paint_property_binder_set_row_field(&result.circle_color, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.circle_stroke_color, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.circle_blur, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.circle_opacity, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.circle_radius, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.circle_stroke_opacity, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.circle_stroke_width, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.interleaved_vertex_buffer_extend_vertex_format(&result.interleaved_vertex_buffer, 0, mln_engine.ROW_ALIGNMENT)
 	return
+}
+
+// Whether each row holds one stop per field, as no property changes with the zoom too.
+@(private)
+circle_binders_source_rows :: proc(self: ^Circle_Binders) -> bool {
+	return !mln_engine.paint_property_binder_is_interpolated(&self.circle_color) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.circle_stroke_color) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.circle_blur) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.circle_opacity) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.circle_radius) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.circle_stroke_opacity) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.circle_stroke_width)
+}
+
+// Whether the rows of binders of `paint`'s values hold one stop per field.
+@(private)
+circle_binders_source_rows_for :: proc(paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	return mln_style.evaluated_is_zoom_constant(&paint.circle_color) &&
+		mln_style.evaluated_is_zoom_constant(&paint.circle_stroke_color) &&
+		mln_style.evaluated_is_zoom_constant(&paint.circle_blur) &&
+		mln_style.evaluated_is_zoom_constant(&paint.circle_opacity) &&
+		mln_style.evaluated_is_zoom_constant(&paint.circle_radius) &&
+		mln_style.evaluated_is_zoom_constant(&paint.circle_stroke_opacity) &&
+		mln_style.evaluated_is_zoom_constant(&paint.circle_stroke_width)
 }
 
 // The paint values' vertices. Borrowed.
@@ -45,11 +71,11 @@ circle_binders_populate :: proc(self: ^Circle_Binders, cx: ^mln_engine.Populate_
 		}
 		resize(data, len(data) + added)
 	}
-	mln_engine.paint_property_binder_base_populate(&self.circle_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.circle_color.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.circle_stroke_color.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.circle_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.circle_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.circle_radius.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
-	mln_engine.paint_property_binder_base_populate(&self.circle_stroke_color.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.circle_stroke_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.circle_stroke_width.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	self.interleaved_vertex_buffer.vertex_count += cx.length - self.interleaved_vertex_buffer.vertex_count
@@ -63,11 +89,11 @@ circle_binders_feature_state :: proc(self: ^Circle_Binders, states: ^mln_engine.
 	if mln_engine.geometry_list_is_moved(&self.interleaved_vertex_buffer.shared_vertex_vector) {
 		return
 	}
-	mln_engine.paint_property_binder_base_update_vectors(&self.circle_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.circle_color.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.circle_stroke_color.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.circle_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.circle_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.circle_radius.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
-	mln_engine.paint_property_binder_base_update_vectors(&self.circle_stroke_color.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.circle_stroke_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.circle_stroke_width.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 }
@@ -75,11 +101,11 @@ circle_binders_feature_state :: proc(self: ^Circle_Binders, states: ^mln_engine.
 // Whether a value depends on feature state.
 @(private)
 circle_binders_depends_on_feature_state :: proc(self: ^Circle_Binders) -> bool {
-	return mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_blur.paint_property_binder_base) ||
-		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_color.paint_property_binder_base) ||
+	return mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_stroke_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_blur.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_opacity.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_radius.paint_property_binder_base) ||
-		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_stroke_color.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_stroke_opacity.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_stroke_width.paint_property_binder_base)
 }
@@ -88,20 +114,20 @@ circle_binders_depends_on_feature_state :: proc(self: ^Circle_Binders) -> bool {
 // one has values per vertex: the constant ones.
 @(private)
 circle_binders_uniforms :: proc(evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
-	if mln_style.evaluated_is_constant(&evaluated.circle_blur) {
-		mln_engine.uniforms_insert(&uniforms, "blur")
-	}
 	if mln_style.evaluated_is_constant(&evaluated.circle_color) {
 		mln_engine.uniforms_insert(&uniforms, "color")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.circle_stroke_color) {
+		mln_engine.uniforms_insert(&uniforms, "stroke_color")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.circle_blur) {
+		mln_engine.uniforms_insert(&uniforms, "blur")
 	}
 	if mln_style.evaluated_is_constant(&evaluated.circle_opacity) {
 		mln_engine.uniforms_insert(&uniforms, "opacity")
 	}
 	if mln_style.evaluated_is_constant(&evaluated.circle_radius) {
 		mln_engine.uniforms_insert(&uniforms, "radius")
-	}
-	if mln_style.evaluated_is_constant(&evaluated.circle_stroke_color) {
-		mln_engine.uniforms_insert(&uniforms, "stroke_color")
 	}
 	if mln_style.evaluated_is_constant(&evaluated.circle_stroke_opacity) {
 		mln_engine.uniforms_insert(&uniforms, "stroke_opacity")
@@ -112,41 +138,51 @@ circle_binders_uniforms :: proc(evaluated: ^mln_style.Circle_Paint_Properties(.P
 	return
 }
 
-// How a program reads the values of `evaluated`'s data-driven properties in `vertices`,
-// and which of the properties it reads from uniforms.
+// The properties of `evaluated` that a program reads from uniforms rather than from the rows. A
+// tile can still have constant binders while its layer's paint changes. Checks for populated rows
+// without building attribute descriptions for values that the shader fetches by index.
 @(private)
-circle_binders_paint :: proc(self: ^Circle_Binders, evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated), vertices: ^mln_engine.Vertex_Buffer) -> mln_engine.Paint_Attributes {
-	read: [dynamic]mln_engine.Vertex_Attribute
-	uniforms: mln_engine.Uniforms
-	mln_engine.bind_paint_property(&self.circle_blur.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"blur"}, mln_style.evaluated_is_constant(&evaluated.circle_blur), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.circle_color.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"color"}, mln_style.evaluated_is_constant(&evaluated.circle_color), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.circle_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"opacity"}, mln_style.evaluated_is_constant(&evaluated.circle_opacity), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.circle_radius.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"radius"}, mln_style.evaluated_is_constant(&evaluated.circle_radius), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.circle_stroke_color.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"stroke_color"}, mln_style.evaluated_is_constant(&evaluated.circle_stroke_color), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.circle_stroke_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"stroke_opacity"}, mln_style.evaluated_is_constant(&evaluated.circle_stroke_opacity), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.circle_stroke_width.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"stroke_width"}, mln_style.evaluated_is_constant(&evaluated.circle_stroke_width), &read, &uniforms)
-	return mln_engine.paint_attributes(&self.interleaved_vertex_buffer, vertices, read, uniforms)
-}
-
-// Uploads or reuses the paint vertex buffer for `geometry` and returns its bound attributes.
-@(private)
-circle_binders_bind_paint :: proc(self: ^Circle_Binders, res: ^mln_engine.Resources, geometry: ^mln_engine.Bucket_Geometry, evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> mln_engine.Paint_Attributes {
-	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, circle_binders_depends_on_feature_state(self))
-	defer if has_paint {
-		mln_engine.vertex_buffer_destroy(&paint)
+circle_binders_row_uniforms :: proc(self: ^Circle_Binders, evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
+	if mln_style.evaluated_is_constant(&evaluated.circle_color) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.circle_color.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "color")
 	}
-	return circle_binders_paint(self, evaluated, &paint if has_paint else nil)
+	if mln_style.evaluated_is_constant(&evaluated.circle_stroke_color) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.circle_stroke_color.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "stroke_color")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.circle_blur) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.circle_blur.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "blur")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.circle_opacity) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.circle_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "opacity")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.circle_radius) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.circle_radius.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "radius")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.circle_stroke_opacity) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.circle_stroke_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "stroke_opacity")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.circle_stroke_width) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.circle_stroke_width.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "stroke_width")
+	}
+	return
 }
 
 // A deep copy, in memory from `allocator`.
 @(private)
 circle_binders_clone :: proc(self: ^Circle_Binders, allocator := context.allocator) -> (out: Circle_Binders) {
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
-	out.circle_blur = mln_engine.paint_property_binder_clone(&self.circle_blur, allocator)
 	out.circle_color = mln_engine.paint_property_binder_clone(&self.circle_color, allocator)
+	out.circle_stroke_color = mln_engine.paint_property_binder_clone(&self.circle_stroke_color, allocator)
+	out.circle_blur = mln_engine.paint_property_binder_clone(&self.circle_blur, allocator)
 	out.circle_opacity = mln_engine.paint_property_binder_clone(&self.circle_opacity, allocator)
 	out.circle_radius = mln_engine.paint_property_binder_clone(&self.circle_radius, allocator)
-	out.circle_stroke_color = mln_engine.paint_property_binder_clone(&self.circle_stroke_color, allocator)
 	out.circle_stroke_opacity = mln_engine.paint_property_binder_clone(&self.circle_stroke_opacity, allocator)
 	out.circle_stroke_width = mln_engine.paint_property_binder_clone(&self.circle_stroke_width, allocator)
 	return
@@ -156,11 +192,11 @@ circle_binders_clone :: proc(self: ^Circle_Binders, allocator := context.allocat
 @(private)
 circle_binders_destroy :: proc(self: ^Circle_Binders) {
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_destroy(&self.circle_blur)
 	mln_engine.paint_property_binder_destroy(&self.circle_color)
+	mln_engine.paint_property_binder_destroy(&self.circle_stroke_color)
+	mln_engine.paint_property_binder_destroy(&self.circle_blur)
 	mln_engine.paint_property_binder_destroy(&self.circle_opacity)
 	mln_engine.paint_property_binder_destroy(&self.circle_radius)
-	mln_engine.paint_property_binder_destroy(&self.circle_stroke_color)
 	mln_engine.paint_property_binder_destroy(&self.circle_stroke_opacity)
 	mln_engine.paint_property_binder_destroy(&self.circle_stroke_width)
 }
@@ -182,11 +218,11 @@ circle_binders_type := mln_engine.Paint_Binders_Type(Circle_Binders, mln_style.C
 @(private)
 circle_binders_write :: proc(self: ^Circle_Binders, w: ^mln_wire.Writer) {
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
-	mln_engine.paint_property_binder_write(&self.circle_blur, w)
 	mln_engine.paint_property_binder_write(&self.circle_color, w)
+	mln_engine.paint_property_binder_write(&self.circle_stroke_color, w)
+	mln_engine.paint_property_binder_write(&self.circle_blur, w)
 	mln_engine.paint_property_binder_write(&self.circle_opacity, w)
 	mln_engine.paint_property_binder_write(&self.circle_radius, w)
-	mln_engine.paint_property_binder_write(&self.circle_stroke_color, w)
 	mln_engine.paint_property_binder_write(&self.circle_stroke_opacity, w)
 	mln_engine.paint_property_binder_write(&self.circle_stroke_width, w)
 }
@@ -195,11 +231,11 @@ circle_binders_write :: proc(self: ^Circle_Binders, w: ^mln_wire.Writer) {
 circle_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Circle_Binders {
 	read: {
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
-		value.circle_blur = mln_engine.paint_property_binder_read(type_of(value.circle_blur), r) or_break read
 		value.circle_color = mln_engine.paint_property_binder_read(type_of(value.circle_color), r) or_break read
+		value.circle_stroke_color = mln_engine.paint_property_binder_read(type_of(value.circle_stroke_color), r) or_break read
+		value.circle_blur = mln_engine.paint_property_binder_read(type_of(value.circle_blur), r) or_break read
 		value.circle_opacity = mln_engine.paint_property_binder_read(type_of(value.circle_opacity), r) or_break read
 		value.circle_radius = mln_engine.paint_property_binder_read(type_of(value.circle_radius), r) or_break read
-		value.circle_stroke_color = mln_engine.paint_property_binder_read(type_of(value.circle_stroke_color), r) or_break read
 		value.circle_stroke_opacity = mln_engine.paint_property_binder_read(type_of(value.circle_stroke_opacity), r) or_break read
 		value.circle_stroke_width = mln_engine.paint_property_binder_read(type_of(value.circle_stroke_width), r) or_break read
 		return value, true

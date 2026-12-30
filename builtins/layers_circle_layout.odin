@@ -118,8 +118,13 @@ circle_layout_build :: proc(
 	mln_engine.layer_binders_destroy(&built.paint_property_binders)
 	built.paint_property_binders = mln_engine.build_cx_binders(cx, &circle_binders_type)
 
+	has_rows := false
+	for &layer in built.paint_property_binders.layers {
+		has_rows ||= layer.binders.interleaved_vertex_buffer.stride != 0
+	}
+	rows := 0
 	for circle_feature in self.features {
-		circle_layout_build_feature(&built, cx, &source_layer, circle_feature) or_return
+		circle_layout_build_feature(&built, cx, &source_layer, circle_feature, &rows if has_rows else nil) or_return
 	}
 
 	if len(built.segments) == 0 {
@@ -128,14 +133,16 @@ circle_layout_build :: proc(
 	return built, true, nil
 }
 
-// Adds the points and the paint values of `circle_feature`, a feature of
-// `source_layer`, to `bucket`. The error lives in temp memory.
+// Adds the points of `circle_feature`, a feature of `source_layer`, to `bucket`,
+// and where it has any, its paint values as one more of the `rows`, which are
+// counted; nil where no layer's paint has rows. The error lives in temp memory.
 @(private = "file")
 circle_layout_build_feature :: proc(
 	bucket: ^Circle_Bucket,
 	cx: ^mln_engine.Build_Cx(mln_style.Circle),
 	source_layer: ^mln_engine.Tile_Layer,
 	circle_feature: Circle_Feature,
+	rows: ^int,
 ) -> mln_style.Error {
 	i := circle_feature.i
 	feature, feature_err := mln_engine.tile_layer_feature(source_layer, i)
@@ -193,16 +200,23 @@ circle_layout_build_feature :: proc(
 			)
 		}
 	}
-	mln_engine.build_cx_populate(
-		cx,
-		&bucket.paint_property_binders,
-		&circle_binders_type,
-		i,
-		&feature.geometry_tile_feature,
-		mln_engine.geometry_list_len(&bucket.vertices),
-		nil,
-		nil,
-	)
+	if rows != nil && len(vertices) > first {
+		features := mln_engine.geometry_list_values(&bucket.features)
+		for _ in first ..< len(vertices) {
+			append(features, mln_engine.Feature_Row_Vertex{row = u32(rows^)})
+		}
+		rows^ += 1
+		mln_engine.build_cx_populate(
+			cx,
+			&bucket.paint_property_binders,
+			&circle_binders_type,
+			i,
+			&feature.geometry_tile_feature,
+			rows^,
+			nil,
+			nil,
+		)
+	}
 
 	mln_engine.build_cx_index(cx, i, geometry)
 	return nil

@@ -14,19 +14,44 @@ import mln_wire "mln:wire"
 // The vertices and indices are `mln_engine.Geometry_List`s, which a worker fills
 // and the bucket's upload moves into the context's stores, which its draws read.
 
-// derive(PaintPropertyBinders(mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated)))
+// derive(PaintPropertyBinders(mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Fill_Extrusion_Binders :: struct {
 	interleaved_vertex_buffer:  mln_engine.Interleaved_Vertex_Buffer,
-	fill_extrusion_base:        mln_engine.Paint_Property_Binder(f32) `attributes:"base"`,
 	fill_extrusion_color:       Fill_Extrusion_Color_Binder `attributes:"color"`,
-	fill_extrusion_height:      mln_engine.Paint_Property_Binder(f32) `attributes:"height"`,
-	fill_extrusion_opacity:     mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
+	fill_extrusion_roof_color:  mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"roof_color"`,
 	fill_extrusion_pattern:     mln_engine.Cross_Faded_Paint_Property_Binder(
 		mln_style.Expression_Image,
 	) `attributes:"pattern_from,pattern_to,pattern_pixel_ratio"`,
-	fill_extrusion_roof_color:  mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"roof_color"`,
+	fill_extrusion_base:        mln_engine.Paint_Property_Binder(f32) `attributes:"base"`,
+	fill_extrusion_height:      mln_engine.Paint_Property_Binder(f32) `attributes:"height"`,
+	fill_extrusion_opacity:     mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
 	fill_extrusion_roof_height: mln_engine.Paint_Property_Binder(f32) `attributes:"roof_height"`,
+}
+
+// `rows_layout` of the fields as the shaders name them. Patterned extrusions
+// read an atlas rectangle and pixel ratio in place of the wall and roof colors.
+// Both passes share the other fields.
+@(private, require_results)
+fill_extrusion_binders_row_layout :: proc(self: ^Fill_Extrusion_Binders, pattern: bool) -> u32 {
+	color := Row_Field{&self.fill_extrusion_color.paint_property_binder_base, 0}
+	roof := Row_Field{&self.fill_extrusion_roof_color.paint_property_binder_base, 0}
+	if pattern {
+		color = {&self.fill_extrusion_pattern.paint_property_binder_base, 0}
+		roof = {&self.fill_extrusion_pattern.paint_property_binder_base, 2}
+	}
+	return rows_layout(
+		&self.interleaved_vertex_buffer,
+		fill_extrusion_binders_source_rows(self),
+		[?]Row_Field {
+			{&self.fill_extrusion_base.paint_property_binder_base, 0},
+			{&self.fill_extrusion_height.paint_property_binder_base, 0},
+			{&self.fill_extrusion_opacity.paint_property_binder_base, 0},
+			{&self.fill_extrusion_roof_height.paint_property_binder_base, 0},
+			color,
+			roof,
+		},
+	)
 }
 
 // A vertex of the roof, and the wall instance from it to the next vertex of
@@ -47,6 +72,38 @@ fill_extrusion_layout_vertex_attributes := [?]mln_engine.Vertex_Attribute {
 	{name = "pos", format = .Short2, offset = u32(offset_of(Fill_Extrusion_Layout_Vertex, a1))},
 	{name = "decimals_ed", format = .U_Short2, offset = u32(offset_of(Fill_Extrusion_Layout_Vertex, a2))},
 }
+
+// A `Fill_Extrusion_Layout_Vertex` with its feature's row. Pulled walls have
+// three storage bindings, for vertices, paint rows and terrain heights, so the
+// row's index is in the vertex buffer.
+@(private)
+Extrusion_Row_Vertex :: struct {
+	pos:         [2]i16,
+	decimals_ed: [2]u16,
+	feature:     u32,
+}
+#assert(size_of(Extrusion_Row_Vertex) == 12)
+#assert(offset_of(Extrusion_Row_Vertex, decimals_ed) == 4)
+#assert(offset_of(Extrusion_Row_Vertex, feature) == 8)
+#assert(!intrinsics.type_struct_has_implicit_padding(Extrusion_Row_Vertex))
+
+// The vertex's attributes, for `mln_engine.vertex_binding_of`.
+@(private, rodata)
+extrusion_row_vertex_attributes := [?]mln_engine.Vertex_Attribute {
+	{name = "pos", format = .Short2, offset = u32(offset_of(Extrusion_Row_Vertex, pos))},
+	{name = "decimals_ed", format = .U_Short2, offset = u32(offset_of(Extrusion_Row_Vertex, decimals_ed))},
+	{name = "feature", format = .U_Int, offset = u32(offset_of(Extrusion_Row_Vertex, feature))},
+}
+
+// A `Fill_Extrusion_Wall_Vertex` with its feature's row.
+@(private)
+Wall_Row_Vertex :: struct {
+	corner: Fill_Extrusion_Static_Vertex,
+	vertex: Extrusion_Row_Vertex,
+}
+#assert(size_of(Wall_Row_Vertex) == 16)
+#assert(offset_of(Wall_Row_Vertex, vertex) == 4)
+#assert(!intrinsics.type_struct_has_implicit_padding(Wall_Row_Vertex))
 
 // What a vertex of a bucket with roofs that aren't flat has besides its
 // `Fill_Extrusion_Layout_Vertex`: where it is on its polygon's roof.
@@ -226,21 +283,22 @@ wall_quad_vertices :: proc(
 	return quads
 }
 
-// The paint values of the quads of `wall_quad_vertices`: those of each of
-// the first `walls` vertices in `paint`, `stride` bytes each, for each
-// corner of its wall. Returns memory from `allocator`; free it with `delete`.
+// `wall_quad_vertices` of `vertices` with their features' rows. Returns memory
+// from `allocator`; free it with `delete`.
 @(private, require_results)
-wall_quad_paint :: proc(paint: []u8, stride: int, walls: int, allocator := context.allocator) -> [dynamic]u8 {
-	values := make([dynamic]u8, 0, 4 * stride * walls, allocator)
-	if stride > 0 {
-		for i in 0 ..< min(len(paint) / stride, walls) {
-			vertex := paint[i * stride:(i + 1) * stride]
-			for _ in 0 ..< 4 {
-				append(&values, ..vertex)
-			}
+wall_quad_row_vertices :: proc(
+	vertices: []Extrusion_Row_Vertex,
+	allocator := context.allocator,
+) -> [dynamic]Wall_Row_Vertex {
+	corners := fill_extrusion_vertices()
+	defer delete(corners, context.allocator)
+	quads := make([dynamic]Wall_Row_Vertex, 0, len(corners) * len(vertices), allocator)
+	for vertex in vertices {
+		for corner in corners {
+			append(&quads, Wall_Row_Vertex{corner = corner, vertex = vertex})
 		}
 	}
-	return values
+	return quads
 }
 
 // A polygon's centroid, and the number of vertices it laid out.
@@ -265,6 +323,12 @@ Fill_Extrusion_Bucket :: struct {
 	// distances in meters take across the tile.
 	units_per_meter:         f64,
 	vertices:                mln_engine.Geometry_List(Fill_Extrusion_Layout_Vertex), // Owned.
+	// The vertices with their features' rows, of a bucket whose paint differs by
+	// feature: `fill_extrusion_bucket_finish` makes them in place of `vertices`.
+	row_vertices:            mln_engine.Geometry_List(Extrusion_Row_Vertex), // Owned.
+	// Exclusive end of each feature's vertices, used only during layout; nil
+	// where no layer's paint differs by feature. Doesn't cross the wire.
+	row_ends:                Maybe([dynamic]int), // Owned.
 	// Where each of `vertices` is on its roof, in a bucket with a roof that
 	// isn't flat: empty in any other, whose draws are those of flat roofs.
 	roofs:                   mln_engine.Geometry_List(Fill_Extrusion_Roof_Vertex), // Owned.
@@ -295,10 +359,16 @@ fill_extrusion_bucket_clone :: proc(
 	self: ^Fill_Extrusion_Bucket,
 	allocator := context.allocator,
 ) -> Fill_Extrusion_Bucket {
+	row_ends: Maybe([dynamic]int)
+	if ends, ok := self.row_ends.?; ok {
+		row_ends = slice.clone_to_dynamic(ends[:], allocator)
+	}
 	return {
 		layout = mln_style.fill_extrusion_layout_properties_clone(&self.layout, allocator),
 		units_per_meter = self.units_per_meter,
 		vertices = mln_engine.geometry_list_clone(&self.vertices, allocator),
+		row_vertices = mln_engine.geometry_list_clone(&self.row_vertices, allocator),
+		row_ends = row_ends,
 		roofs = mln_engine.geometry_list_clone(&self.roofs, allocator),
 		centroids = slice.clone_to_dynamic(self.centroids[:], allocator),
 		keep_positions = self.keep_positions,
@@ -321,6 +391,10 @@ fill_extrusion_bucket_destroy :: proc(self: ^Fill_Extrusion_Bucket) {
 	allocator := self.allocator if self.allocator.procedure != nil else context.allocator
 	mln_style.fill_extrusion_layout_properties_destroy(&self.layout, allocator)
 	mln_engine.geometry_list_destroy(&self.vertices)
+	mln_engine.geometry_list_destroy(&self.row_vertices)
+	if ends, ok := self.row_ends.?; ok {
+		delete(ends)
+	}
 	mln_engine.geometry_list_destroy(&self.roofs)
 	delete(self.centroids)
 	delete(self.positions)
@@ -330,12 +404,13 @@ fill_extrusion_bucket_destroy :: proc(self: ^Fill_Extrusion_Bucket) {
 	self^ = {}
 }
 
-// Writes the fields in order but `positions` and `position_bounds`.
+// Writes the fields in order but `row_ends`, `positions` and `position_bounds`.
 @(private = "file")
 fill_extrusion_bucket_write :: proc(self: ^Fill_Extrusion_Bucket, w: ^mln_wire.Writer) {
 	mln_style.fill_extrusion_layout_properties_write(&self.layout, w)
 	mln_wire.f64_write(&self.units_per_meter, w)
 	mln_engine.geometry_list_write(&self.vertices, w)
+	mln_engine.geometry_list_write(&self.row_vertices, w)
 	mln_engine.geometry_list_write(&self.roofs, w)
 	mln_wire.write_varint(w, u64(len(self.centroids)))
 	for &centroid in self.centroids {
@@ -364,6 +439,7 @@ fill_extrusion_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Fill_Extrusio
 		value.layout = mln_style.fill_extrusion_layout_properties_read(type_of(value.layout), r) or_break read
 		value.units_per_meter = mln_wire.f64_read(f64, r) or_break read
 		value.vertices = mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
+		value.row_vertices = mln_engine.geometry_list_read(type_of(value.row_vertices), r) or_break read
 		value.roofs = mln_engine.geometry_list_read(type_of(value.roofs), r) or_break read
 		centroid_count := mln_wire.reader_length_of(r, Fill_Extrusion_Bucket_Centroid) or_break read
 		value.centroids = make([dynamic]Fill_Extrusion_Bucket_Centroid, centroid_count)
@@ -475,10 +551,19 @@ fill_extrusion_bucket_make :: proc(
 	units_per_meter: f64,
 	allocator := context.allocator,
 ) -> Fill_Extrusion_Bucket {
+	row_ends: Maybe([dynamic]int)
+	for &layer in paint_property_binders.layers {
+		if layer.binders.interleaved_vertex_buffer.stride != 0 {
+			row_ends = make([dynamic]int, allocator)
+			break
+		}
+	}
 	return {
 		layout = layout,
 		units_per_meter = units_per_meter,
 		vertices = mln_engine.geometry_list_default(Fill_Extrusion_Layout_Vertex, allocator),
+		row_vertices = mln_engine.geometry_list_default(Extrusion_Row_Vertex, allocator),
+		row_ends = row_ends,
 		roofs = mln_engine.geometry_list_default(Fill_Extrusion_Roof_Vertex, allocator),
 		centroids = make([dynamic]Fill_Extrusion_Bucket_Centroid, allocator),
 		positions = make([dynamic][2]i16, allocator),
@@ -947,18 +1032,28 @@ fill_extrusion_bucket_type := mln_engine.Bucket_Type(Fill_Extrusion_Bucket) {
 @(private = "file")
 fill_extrusion_bucket_upload :: proc(self: ^Fill_Extrusion_Bucket, up: ^mln_engine.Upload) {
 	// Walls that aren't instances of the static quad are quads of their
-	// own, made of the vertices and paint values before those move.
-	walls := max(mln_engine.geometry_list_len(&self.vertices) - 1, 0)
+	// own, made of the vertices before those move.
+	indexed := !mln_engine.geometry_list_is_empty(&self.row_vertices)
 	caps := mln_engine.upload_caps(up)
 	wall_quads := caps != nil && !layer_instanced_walls(caps)
 	if wall_quads {
-		mln_engine.upload_derive(
-			up,
-			&self.vertices,
-			proc(vertices: []Fill_Extrusion_Layout_Vertex) -> [dynamic]Fill_Extrusion_Wall_Vertex {
-				return wall_quad_vertices(vertices)
-			},
-		)
+		if indexed {
+			mln_engine.upload_derive(
+				up,
+				&self.row_vertices,
+				proc(vertices: []Extrusion_Row_Vertex) -> [dynamic]Wall_Row_Vertex {
+					return wall_quad_row_vertices(vertices)
+				},
+			)
+		} else {
+			mln_engine.upload_derive(
+				up,
+				&self.vertices,
+				proc(vertices: []Fill_Extrusion_Layout_Vertex) -> [dynamic]Fill_Extrusion_Wall_Vertex {
+					return wall_quad_vertices(vertices)
+				},
+			)
+		}
 		if fill_extrusion_bucket_has_pitched_roofs(self) {
 			mln_engine.upload_derive(
 				up,
@@ -969,48 +1064,56 @@ fill_extrusion_bucket_upload :: proc(self: ^Fill_Extrusion_Bucket, up: ^mln_engi
 			)
 		}
 	}
-	if self.keep_positions && caps != nil && !mln_engine.geometry_list_is_moved(&self.vertices) {
+	moved := mln_engine.geometry_list_is_moved(&self.vertices) || mln_engine.geometry_list_is_moved(&self.row_vertices)
+	if self.keep_positions && caps != nil && !moved {
 		vertices := mln_engine.geometry_list_data(&self.vertices)
-		min_, max_: [2]i16 = max(i16), min(i16)
-		positions := make([dynamic][2]i16, 0, len(vertices), self.positions.allocator)
+		row_vertices := mln_engine.geometry_list_data(&self.row_vertices)
+		// One of them is empty.
+		positions := make([dynamic][2]i16, 0, len(vertices) + len(row_vertices), self.positions.allocator)
 		for vertex in vertices {
-			p := vertex.a1
+			append(&positions, vertex.a1)
+		}
+		for vertex in row_vertices {
+			append(&positions, vertex.pos)
+		}
+		min_, max_: [2]i16 = max(i16), min(i16)
+		for p in positions {
 			min_ = linalg.min(min_, p)
 			max_ = linalg.max(max_, p)
-			append(&positions, p)
 		}
 		delete(self.positions)
 		self.positions = positions
 		self.position_bounds = {} if len(self.positions) == 0 else {min_, max_}
 	}
-	mln_engine.upload_list(up, &self.vertices)
+	if indexed {
+		mln_engine.upload_list(up, &self.row_vertices)
+	} else {
+		mln_engine.upload_list(up, &self.vertices)
+	}
 	if fill_extrusion_bucket_has_pitched_roofs(self) {
 		mln_engine.upload_list(up, &self.roofs)
 	}
 	mln_engine.upload_indexes(up, &self.triangles)
-	if wall_quads {
-		// What `wall_quad_paint` takes beside the paint values.
-		Quads :: struct {
-			stride: int,
-			walls:  int,
-		}
-		for &layer in self.paint_property_binders.layers {
-			binders := &layer.binders
-			if !fill_extrusion_binders_depends_on_feature_state(binders) {
-				buffer := &binders.interleaved_vertex_buffer
-				quads := Quads{buffer.stride, walls}
-				mln_engine.upload_derive(
-					up,
-					&buffer.shared_vertex_vector,
-					proc(paint: []u8, quads: ^Quads) -> [dynamic]u8 {
-						return wall_quad_paint(paint, quads.stride, quads.walls)
-					},
-					&quads,
-				)
-			}
-		}
+	mln_engine.upload_rows(up, &self.paint_property_binders, &fill_extrusion_binders_type)
+}
+
+// Pairs the vertices with their features' rows, once every feature is added.
+@(private)
+fill_extrusion_bucket_finish :: proc(self: ^Fill_Extrusion_Bucket) {
+	ends, has_rows := self.row_ends.?
+	if !has_rows {
+		return
 	}
-	mln_engine.upload_binders(up, &self.paint_property_binders, &fill_extrusion_binders_type)
+	defer delete(ends)
+	self.row_ends = nil
+	rows_interleave(
+		&self.vertices,
+		&self.row_vertices,
+		ends[:],
+		proc(vertex: Fill_Extrusion_Layout_Vertex, feature: u32) -> Extrusion_Row_Vertex {
+			return {pos = vertex.a1, decimals_ed = vertex.a2, feature = feature}
+		},
+	)
 }
 
 // The tallest extrusion's roof elevation: `max(height, base)` across
@@ -1168,15 +1271,15 @@ fill_extrusion_layout_spec_add_feature :: proc(
 			tessellator,
 		)
 	}
-	length := mln_engine.geometry_list_len(&bucket.vertices)
+	end := mln_engine.geometry_list_len(&bucket.vertices)
 	overhangs := false
 	when FEATURE_LAYER_FILL_EXTRUSION {
 		overhangs = roof.shape == .Onion
 	}
 	if overhangs {
 		// A line of sight can hit the bulge without reaching a wall.
-		positions := make(mln_style.Geometry_Coordinates, 0, length - first, context.temp_allocator)
-		for vertex in mln_engine.geometry_list_data(&bucket.vertices)[first:length] {
+		positions := make(mln_style.Geometry_Coordinates, 0, end - first, context.temp_allocator)
+		for vertex in mln_engine.geometry_list_data(&bucket.vertices)[first:end] {
 			append(&positions, vertex.a1)
 		}
 		drawn := mln_style.Tile_Feature_Geometry_Collection {
@@ -1187,36 +1290,38 @@ fill_extrusion_layout_spec_add_feature :: proc(
 	} else {
 		mln_engine.build_cx_index(cx, index, geometry)
 	}
+	ends, has_rows := &bucket.row_ends.?
+	if !has_rows || end == first {
+		return
+	}
+	row := len(ends)
+	append(ends, end)
 	mln_engine.build_cx_populate(
 		cx,
 		&bucket.paint_property_binders,
 		&fill_extrusion_binders_type,
 		index,
 		feature,
-		length,
+		row + 1,
 		nil,
 		patterns,
 	)
-	by_elevation := false
 	for &layer in bucket.paint_property_binders.layers {
-		binders := &layer.binders
-		if fill_extrusion_color_binder_elevation(&binders.fill_extrusion_color) != nil {
-			by_elevation = true
+		if fill_extrusion_color_binder_elevation(&layer.binders.fill_extrusion_color) != nil {
+			add_elevation_colors(bucket.paint_property_binders.layers[:], cx, feature, row)
 			break
 		}
-	}
-	if by_elevation && length > first {
-		add_elevation_colors(bucket.paint_property_binders.layers[:], cx, feature, {first, length})
 	}
 }
 
 // impl(PatternLayoutSpec)
 @(private, require_results)
-fill_extrusion_layout_spec_has_data :: proc(
+fill_extrusion_layout_spec_finish :: proc(
 	$S: typeid,
 	bucket: ^Fill_Extrusion_Bucket,
 ) -> bool where S ==
 	Fill_Extrusion_Layout_Spec {
+	fill_extrusion_bucket_finish(bucket)
 	return fill_extrusion_bucket_has_data(bucket)
 }
 

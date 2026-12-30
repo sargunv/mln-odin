@@ -10,14 +10,34 @@ import mln_wire "mln:wire"
 fill_binders_make :: proc(properties: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Fill_Binders) {
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
 	result.fill_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.fill_color, z)
-	result.fill_opacity = mln_engine.paint_property_binder_make(f32, &properties.fill_opacity, z)
 	result.fill_outline_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.fill_outline_color, z)
 	result.fill_pattern = mln_engine.cross_faded_paint_property_binder_make(mln_style.Expression_Image, &properties.fill_pattern, z)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.fill_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.fill_opacity.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.fill_outline_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
-	mln_engine.paint_property_binder_base_set_interleaved(&result.fill_pattern.paint_property_binder_base, &result.interleaved_vertex_buffer)
+	result.fill_opacity = mln_engine.paint_property_binder_make(f32, &properties.fill_opacity, z)
+	source_only := fill_binders_source_rows(&result)
+	mln_engine.paint_property_binder_set_row_field(&result.fill_color, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.fill_outline_color, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.cross_faded_paint_property_binder_set_row_field(&result.fill_pattern, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.fill_opacity, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.interleaved_vertex_buffer_extend_vertex_format(&result.interleaved_vertex_buffer, 0, mln_engine.ROW_ALIGNMENT)
 	return
+}
+
+// Whether each row holds one stop per field, as no property changes with the zoom too.
+@(private)
+fill_binders_source_rows :: proc(self: ^Fill_Binders) -> bool {
+	return !mln_engine.paint_property_binder_is_interpolated(&self.fill_color) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.fill_outline_color) &&
+		!mln_engine.cross_faded_paint_property_binder_is_interpolated(&self.fill_pattern) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.fill_opacity)
+}
+
+// Whether the rows of binders of `paint`'s values hold one stop per field.
+@(private)
+fill_binders_source_rows_for :: proc(paint: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	return mln_style.evaluated_is_zoom_constant(&paint.fill_color) &&
+		mln_style.evaluated_is_zoom_constant(&paint.fill_outline_color) &&
+		mln_style.evaluated_is_zoom_constant(&paint.fill_pattern) &&
+		mln_style.evaluated_is_zoom_constant(&paint.fill_opacity)
 }
 
 // The paint values' vertices. Borrowed.
@@ -40,9 +60,9 @@ fill_binders_populate :: proc(self: ^Fill_Binders, cx: ^mln_engine.Populate_Cont
 		resize(data, len(data) + added)
 	}
 	mln_engine.paint_property_binder_base_populate(&self.fill_color.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
-	mln_engine.paint_property_binder_base_populate(&self.fill_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.fill_outline_color.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.fill_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.fill_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	self.interleaved_vertex_buffer.vertex_count += cx.length - self.interleaved_vertex_buffer.vertex_count
 	// The render thread copies the vector when it builds draws.
 }
@@ -55,18 +75,18 @@ fill_binders_feature_state :: proc(self: ^Fill_Binders, states: ^mln_engine.Feat
 		return
 	}
 	mln_engine.paint_property_binder_base_update_vectors(&self.fill_color.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
-	mln_engine.paint_property_binder_base_update_vectors(&self.fill_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.fill_outline_color.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.fill_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.fill_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 }
 
 // Whether a value depends on feature state.
 @(private)
 fill_binders_depends_on_feature_state :: proc(self: ^Fill_Binders) -> bool {
 	return mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_color.paint_property_binder_base) ||
-		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_opacity.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_outline_color.paint_property_binder_base) ||
-		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_pattern.paint_property_binder_base)
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_pattern.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_opacity.paint_property_binder_base)
 }
 
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
@@ -76,9 +96,6 @@ fill_binders_uniforms :: proc(evaluated: ^mln_style.Fill_Paint_Properties(.Possi
 	if mln_style.evaluated_is_constant(&evaluated.fill_color) {
 		mln_engine.uniforms_insert(&uniforms, "color")
 	}
-	if mln_style.evaluated_is_constant(&evaluated.fill_opacity) {
-		mln_engine.uniforms_insert(&uniforms, "opacity")
-	}
 	if mln_style.evaluated_is_constant(&evaluated.fill_outline_color) {
 		mln_engine.uniforms_insert(&uniforms, "outline_color")
 	}
@@ -87,30 +104,36 @@ fill_binders_uniforms :: proc(evaluated: ^mln_style.Fill_Paint_Properties(.Possi
 		mln_engine.uniforms_insert(&uniforms, "pattern_to")
 		mln_engine.uniforms_insert(&uniforms, "pattern_pixel_ratio")
 	}
+	if mln_style.evaluated_is_constant(&evaluated.fill_opacity) {
+		mln_engine.uniforms_insert(&uniforms, "opacity")
+	}
 	return
 }
 
-// How a program reads the values of `evaluated`'s data-driven properties in `vertices`,
-// and which of the properties it reads from uniforms.
+// The properties of `evaluated` that a program reads from uniforms rather than from the rows. A
+// tile can still have constant binders while its layer's paint changes. Checks for populated rows
+// without building attribute descriptions for values that the shader fetches by index.
 @(private)
-fill_binders_paint :: proc(self: ^Fill_Binders, evaluated: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated), vertices: ^mln_engine.Vertex_Buffer) -> mln_engine.Paint_Attributes {
-	read: [dynamic]mln_engine.Vertex_Attribute
-	uniforms: mln_engine.Uniforms
-	mln_engine.bind_paint_property(&self.fill_color.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"color"}, mln_style.evaluated_is_constant(&evaluated.fill_color), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.fill_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"opacity"}, mln_style.evaluated_is_constant(&evaluated.fill_opacity), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.fill_outline_color.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"outline_color"}, mln_style.evaluated_is_constant(&evaluated.fill_outline_color), &read, &uniforms)
-	mln_engine.bind_paint_property(&self.fill_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer, []string{"pattern_from", "pattern_to", "pattern_pixel_ratio"}, mln_style.evaluated_is_constant(&evaluated.fill_pattern), &read, &uniforms)
-	return mln_engine.paint_attributes(&self.interleaved_vertex_buffer, vertices, read, uniforms)
-}
-
-// Uploads or reuses the paint vertex buffer for `geometry` and returns its bound attributes.
-@(private)
-fill_binders_bind_paint :: proc(self: ^Fill_Binders, res: ^mln_engine.Resources, geometry: ^mln_engine.Bucket_Geometry, evaluated: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated)) -> mln_engine.Paint_Attributes {
-	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, fill_binders_depends_on_feature_state(self))
-	defer if has_paint {
-		mln_engine.vertex_buffer_destroy(&paint)
+fill_binders_row_uniforms :: proc(self: ^Fill_Binders, evaluated: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
+	if mln_style.evaluated_is_constant(&evaluated.fill_color) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.fill_color.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "color")
 	}
-	return fill_binders_paint(self, evaluated, &paint if has_paint else nil)
+	if mln_style.evaluated_is_constant(&evaluated.fill_outline_color) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.fill_outline_color.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "outline_color")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.fill_pattern) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.fill_pattern.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "pattern_from")
+		mln_engine.uniforms_insert(&uniforms, "pattern_to")
+		mln_engine.uniforms_insert(&uniforms, "pattern_pixel_ratio")
+	}
+	if mln_style.evaluated_is_constant(&evaluated.fill_opacity) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.fill_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "opacity")
+	}
+	return
 }
 
 // A deep copy, in memory from `allocator`.
@@ -118,9 +141,9 @@ fill_binders_bind_paint :: proc(self: ^Fill_Binders, res: ^mln_engine.Resources,
 fill_binders_clone :: proc(self: ^Fill_Binders, allocator := context.allocator) -> (out: Fill_Binders) {
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.fill_color = mln_engine.paint_property_binder_clone(&self.fill_color, allocator)
-	out.fill_opacity = mln_engine.paint_property_binder_clone(&self.fill_opacity, allocator)
 	out.fill_outline_color = mln_engine.paint_property_binder_clone(&self.fill_outline_color, allocator)
 	out.fill_pattern = mln_engine.cross_faded_paint_property_binder_clone(&self.fill_pattern, allocator)
+	out.fill_opacity = mln_engine.paint_property_binder_clone(&self.fill_opacity, allocator)
 	return
 }
 
@@ -129,9 +152,9 @@ fill_binders_clone :: proc(self: ^Fill_Binders, allocator := context.allocator) 
 fill_binders_destroy :: proc(self: ^Fill_Binders) {
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	mln_engine.paint_property_binder_destroy(&self.fill_color)
-	mln_engine.paint_property_binder_destroy(&self.fill_opacity)
 	mln_engine.paint_property_binder_destroy(&self.fill_outline_color)
 	mln_engine.cross_faded_paint_property_binder_destroy(&self.fill_pattern)
+	mln_engine.paint_property_binder_destroy(&self.fill_opacity)
 }
 
 // The table that generic code reaches the binders through.
@@ -152,9 +175,9 @@ fill_binders_type := mln_engine.Paint_Binders_Type(Fill_Binders, mln_style.Fill_
 fill_binders_write :: proc(self: ^Fill_Binders, w: ^mln_wire.Writer) {
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	mln_engine.paint_property_binder_write(&self.fill_color, w)
-	mln_engine.paint_property_binder_write(&self.fill_opacity, w)
 	mln_engine.paint_property_binder_write(&self.fill_outline_color, w)
 	mln_engine.cross_faded_paint_property_binder_write(&self.fill_pattern, w)
+	mln_engine.paint_property_binder_write(&self.fill_opacity, w)
 }
 
 @(private)
@@ -162,9 +185,9 @@ fill_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: boo
 	read: {
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.fill_color = mln_engine.paint_property_binder_read(type_of(value.fill_color), r) or_break read
-		value.fill_opacity = mln_engine.paint_property_binder_read(type_of(value.fill_opacity), r) or_break read
 		value.fill_outline_color = mln_engine.paint_property_binder_read(type_of(value.fill_outline_color), r) or_break read
 		value.fill_pattern = mln_engine.cross_faded_paint_property_binder_read(type_of(value.fill_pattern), r) or_break read
+		value.fill_opacity = mln_engine.paint_property_binder_read(type_of(value.fill_opacity), r) or_break read
 		return value, true
 	}
 	fill_binders_destroy(&value)

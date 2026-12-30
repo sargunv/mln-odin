@@ -3,7 +3,6 @@
 package mln_builtins
 
 import "core:math"
-import "core:slice"
 import "core:strings"
 import "core:testing"
 import mln_engine "mln:engine"
@@ -73,7 +72,6 @@ port__layers__shader_tile_clip_is_for_flat_tiles_of_a_backend_that_asks :: proc(
 	testing.expect(t, !shader_tile_clip(&clips, .Globe))
 	stencils: mln_gfx.Caps
 	testing.expect(t, !shader_tile_clip(&stencils, .Mercator))
-	testing.expect(t, slice.equal(tile_clip_defines[:], []string{"TILE_CLIP"}))
 }
 
 // An edge is a boundary edge if it runs along either axis outside the tile;
