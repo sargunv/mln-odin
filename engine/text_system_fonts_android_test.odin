@@ -11,6 +11,8 @@ package mln_engine
 @(require) import "core:testing"
 
 // feature: system-fonts
+@(require) import mln_style "mln:style"
+// feature: system-fonts
 @(require) import "mln:support"
 // feature: system-fonts
 @(require) import "mln:support/testkit"
@@ -60,7 +62,9 @@ when FEATURE_SYSTEM_FONTS {
 			if !testing.expect(t, has_glyph, "a glyph") do return
 			glyph := shaper_rasterize_glyph(shaper, id)
 			defer glyph_destroy(&glyph)
-			for alpha in glyph.bitmap.data {
+			coverage, has_coverage := &glyph.bitmap.(mln_style.Alpha_Image)
+			if !testing.expect(t, has_coverage, "a glyph without colors") do return
+			for alpha in coverage.data {
 				sum += u64(alpha)
 			}
 			return sum
