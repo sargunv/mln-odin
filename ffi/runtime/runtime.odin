@@ -439,9 +439,9 @@ runtime_shared_shut_down :: proc(
 }
 
 // For the last `arc_release`: shuts the runtime down unless it has, then waits
-// for its thread and its pool's workers, except on a library thread. It detaches
-// the thread instead when open `Frame_View`s still keep the queue draining, so
-// that destroying the runtime on the view's thread never deadlocks.
+// for its thread. It detaches the thread instead when open `Frame_View`s still
+// keep the queue draining, so that destroying the runtime on the view's thread
+// never deadlocks.
 @(private = "file")
 runtime_shared_destroy :: proc(self: ^Runtime_Shared) {
 	// A runtime without a queue is destroyed already.
@@ -465,17 +465,10 @@ runtime_shared_destroy :: proc(self: ^Runtime_Shared) {
 	mln_engine.queue_destroy(&self.queue)
 	support.arc_release(self.queued)
 	support.arc_release(self.failure)
-	if thread, ok := &self.thread_end.?; ok && !mln_engine.is_library_thread() {
-		if handle, attached := mln_engine.joined_take(thread); attached {
-			_ = mln_engine.join_handle_join(handle)
-			// A task that still runs holds the pool, so that this handle need not be
-			// the last, which waits.
-			mln_engine.pool_shut_down_and_wait(&self.renderer_factory.pool)
-		}
-	} else if ok {
+	mln_engine.renderer_factory_destroy(&self.renderer_factory)
+	if thread, ok := &self.thread_end.?; ok {
 		mln_engine.joined_destroy(thread)
 	}
-	mln_engine.renderer_factory_destroy(&self.renderer_factory)
 }
 
 when !HAS_CACHE_DATABASE {
