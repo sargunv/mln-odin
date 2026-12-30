@@ -9,8 +9,7 @@ import mln_plugin "mln:plugin_sdk"
 // The precisions of the heatmaps' values. Not written after start.
 @(private = "file")
 glsl_heatmap_declarations := mln_gfx.Glsl_Es_Declarations {
-	members    = {{&heatmap_drawable_ubo_block, .Low, {"weight_t", "radius_t"}}},
-	attributes = {{.Medium, {"radius"}}},
+	members = {{&heatmap_drawable_ubo_block, .Low, {"weight_t", "radius_t"}}},
 }
 
 // The ground's depth, which GL ES samples at `highp`. Not written after start.
@@ -42,12 +41,13 @@ void main() {
     weight = unpack_mix_float(a_weight, MLN_ELEM(drawableVector).weight_t);
 #endif
 
-    mediump float radius;
+    highp float radius;
 #if defined(HAS_UNIFORM_u_radius)
     radius = props.radius;
 #else
     radius = unpack_mix_float(a_radius, MLN_ELEM(drawableVector).radius_t);
 #endif
+    radius = min(radius, 2048.0);
 
 `
 
@@ -347,7 +347,8 @@ void main() {
         highp float radiansPerUnit = 6.28318530718 * MLN_PROJECTION.tile_mercator_coords.z * circumferenceRatioAtTileY(midY);
         scale = mix(scale, MLN_ELEM(drawableVector).globe_extrude_scale / radiansPerUnit, MLN_PROJECTION.projection_transition);
 #endif
-        highp float sigma = max(radius, 1.0) * scale / 3.0;
+        highp float clampedRadius = clamp(radius, 1.0, 2048.0);
+        highp float sigma = clampedRadius * scale / 3.0;
         bool isLine = corner.y >= 3.0;
         highp float len = length(delta) / sigma;
         // A strip reaches as far across as past its ends, by its density
@@ -361,7 +362,7 @@ void main() {
         // quarter.
         offset.x *= abs(corner.y) < 1.5 ? 1.1547005 : 0.5773503;
         if (isLine) { offset = vec2(corner.x - sign(corner.x), corner.y - 5.0) * (0.5 * reach); }
-        shift = (axis * offset.x + vec2(-axis.y, axis.x) * offset.y) * (max(radius, 1.0) / 3.0);
+        shift = (axis * offset.x + vec2(-axis.y, axis.x) * offset.y) * (clampedRadius / 3.0);
         highp vec2 ends = max(sign(vec2(corner.x, -corner.x)), vec2(0.0, 0.0)) * len;
         v_edge = vec4(ends + vec2(offset.x, -offset.x), offset.y, density);
         if (!isLine) {

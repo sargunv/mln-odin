@@ -6,6 +6,12 @@ import mln_style "mln:style"
 // The heatmap layer type, which `heatmap_register` adds to a registry: its
 // programs, the blocks they read, and their text in each language.
 
+// Upper bound on `heatmap-radius` in logical pixels, matching the heatmap
+// shaders' clamp so extreme finite values do not overflow float32 extrusion
+// precision or query expansion.
+@(private)
+MAX_HEATMAP_RADIUS :: f32(2048.0)
+
 // Adds the `heatmap` layer type. Fails when an earlier registration took its
 // name. The error lives in temp memory.
 heatmap_register :: proc(builder: ^mln_engine.Registry_Builder) -> (err: mln_style.Register_Error) {

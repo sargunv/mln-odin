@@ -605,7 +605,8 @@ render_heatmap_layer_hit :: proc(
 		world         = mln_engine.view_world(region.view),
 		global_state  = region.global_state,
 	}
-	radius := support.max_num(mln_style.evaluated_evaluate(&values.evaluated.paint.heatmap_radius, &context_), 0.0)
+	evaluated_radius := mln_style.evaluated_evaluate(&values.evaluated.paint.heatmap_radius, &context_)
+	radius := support.clamp_nan(evaluated_radius, 0.0, MAX_HEATMAP_RADIUS)
 	mode: mln_style.Heatmap_Geometry_Mode_Type
 	if constant := mln_style.property_value_as_constant(&values.style.layout.heatmap_geometry_mode); constant != nil {
 		mode = constant^
@@ -887,10 +888,10 @@ render_heatmap_layer_visible_desired_scale :: proc(
 }
 
 // The target scale, in texels per logical pixel, at which a kernel of `radius`
-// pixels, one at least, has `texels_per_sigma`.
+// pixels, clamped to `[1.0, MAX_HEATMAP_RADIUS]`, has `texels_per_sigma`.
 @(private = "file", require_results)
 desired_scale_of :: proc(texels_per_sigma: f32, radius: f32) -> f32 {
-	return texels_per_sigma / (support.max_num(radius, 1.0) / 3.0)
+	return texels_per_sigma / (support.clamp_nan(radius, 1.0, MAX_HEATMAP_RADIUS) / 3.0)
 }
 
 // The lowest zoom of `render_tiles`; 0 for none.
@@ -925,17 +926,17 @@ has_ancestor :: proc(
 }
 
 // The largest `heatmap-radius` of `binders`' features, or else the constant
-// value or the default.
+// value or the default, at most `MAX_HEATMAP_RADIUS`.
 @(private = "file", require_results)
 max_radius :: proc(
 	binders: ^Heatmap_Binders,
 	evaluated: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated),
 ) -> f32 {
 	if radius, ok := binders.heatmap_radius.statistics.max.?; ok {
-		return radius
+		return support.min_num(radius, MAX_HEATMAP_RADIUS)
 	}
 	default := mln_style.HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_RADIUS
-	return mln_style.evaluated_constant_or(&evaluated.heatmap_radius, default)
+	return support.min_num(mln_style.evaluated_constant_or(&evaluated.heatmap_radius, default), MAX_HEATMAP_RADIUS)
 }
 
 // The largest `heatmap-weight` of `binders`' features, or else the constant
@@ -1245,9 +1246,10 @@ render_heatmap_layer_tile_props :: proc(
 ) -> Heatmap_Evaluated_Props_UBO {
 	default_weight := mln_style.HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_WEIGHT
 	default_radius := mln_style.HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_RADIUS
+	radius := mln_style.evaluated_constant_or(&evaluated.heatmap_radius, default_radius)
 	return {
 		weight = mln_style.evaluated_constant_or(&evaluated.heatmap_weight, default_weight),
-		radius = mln_style.evaluated_constant_or(&evaluated.heatmap_radius, default_radius),
+		radius = support.min_num(radius, MAX_HEATMAP_RADIUS),
 		intensity = mln_style.evaluated_uniform(&evaluated.heatmap_intensity),
 		density_range = density_range,
 	}

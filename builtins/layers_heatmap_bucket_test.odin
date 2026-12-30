@@ -156,6 +156,9 @@ layers__heatmap__bucket__tests__query_radius_uses_the_largest_radius_across_poin
 	populate_radius(&lines.binders, 1, .Line_String, 48.0, 1)
 	append(&bucket.shapes, lines)
 	testing.expect_value(t, heatmap_bucket_query_radius(&bucket, layer), 48.0)
+
+	populate_radius(&bucket.paint_property_binders, 2, .Point, 1e9, 4)
+	testing.expect_value(t, heatmap_bucket_query_radius(&bucket, layer), MAX_HEATMAP_RADIUS)
 }
 
 // Without values per feature the constant one counts, which is a pixel at least

@@ -199,14 +199,14 @@ heatmap_bucket_query_radius :: proc(
 		radius = mln_style.evaluated_constant_or(&layer.paint.heatmap_radius, default)
 	}
 	min_ := f32(0.0) if len(self.shapes) == 0 else 1.0
-	return support.max_num(radius, min_)
+	return support.clamp_nan(radius, min_, MAX_HEATMAP_RADIUS)
 }
 
 // The smallest radius held by populated point/line geometry and populated
 // polygon geometry in this bucket for `layer_id`. Uses `constant_radius` when
 // the property is uniform, or each binder's
 // `mln_engine.paint_property_binder_data_min` when data-driven. Shape shaders
-// clamp radius to at least 1 pixel.
+// clamp radius to `[1.0, MAX_HEATMAP_RADIUS]`.
 @(private, require_results)
 heatmap_bucket_min_radius_by_kind :: proc(
 	self: ^Heatmap_Bucket,
@@ -232,14 +232,16 @@ heatmap_bucket_min_radius_by_kind :: proc(
 		return mln_engine.paint_property_binder_data_min(&layer_binders.heatmap_radius)
 	}
 	if !mln_engine.geometry_list_is_empty(&self.vertices) {
-		point_or_line = radius_of(&self.paint_property_binders, layer_id, constant_radius)
+		if radius, ok := radius_of(&self.paint_property_binders, layer_id, constant_radius).?; ok {
+			point_or_line = support.min_num(radius, MAX_HEATMAP_RADIUS)
+		}
 	}
 	for &shape in self.shapes {
 		if mln_engine.geometry_list_is_empty(&shape.instances) {
 			continue
 		}
 		radius := radius_of(&shape.binders, layer_id, constant_radius).? or_continue
-		radius = support.max_num(radius, 1.0)
+		radius = support.clamp_nan(radius, 1.0, MAX_HEATMAP_RADIUS)
 		slot := &point_or_line if shape.shape == .Line else &polygon
 		current, has_current := slot.?
 		slot^ = support.min_num(current, radius) if has_current else radius

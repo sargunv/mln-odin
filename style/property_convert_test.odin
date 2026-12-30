@@ -58,17 +58,30 @@ property__convert__tests__a_constant_expression_becomes_a_constant :: proc(t: ^t
 	testing.expect(t, constant != nil && constant^ == [2]f32{1.0, 2.0})
 }
 
-// A number expression that evaluates to NaN takes the property's default,
-// whether it folds to a constant or reads the feature.
+// A number expression that evaluates to NaN or infinity takes the property's
+// default, whether it folds to a constant or reads the feature.
 @(test)
-property__convert__tests__nan_takes_the_default :: proc(t: ^testing.T) {
+property__convert__tests__non_finite_takes_the_default :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	feature := stub_geometry_tile_feature_make(property_map({{"x", Feature_Value(f64(-1.0))}}))
+	feature := stub_geometry_tile_feature_make(
+		property_map(
+			{{"x", Feature_Value(f64(-1.0))}, {"zero", Feature_Value(f64(0.0))}, {"huge", Feature_Value(f64(100.0))}},
+		),
+	)
 	defer stub_geometry_tile_feature_destroy(&feature)
 	context_ := Evaluation_Context {
 		feature = &feature.geometry_tile_feature,
 	}
-	for json in ([?]string{`["sqrt", -1]`, `["sqrt", ["get", "x"]]`}) {
+	cases := [?]string {
+		`["sqrt", -1]`,
+		`["sqrt", ["get", "x"]]`,
+		`["/", 1, 0]`,
+		`["/", -1, 0]`,
+		`["/", 1, ["get", "zero"]]`,
+		`["^", 10, 100]`,
+		`["^", 10, ["get", "huge"]]`,
+	}
+	for json in cases {
 		converted, err := convert_json(f32, json, true)
 		defer property_value_destroy(&converted)
 		if error, failed := err.?; failed {

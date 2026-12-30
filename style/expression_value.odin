@@ -2,7 +2,6 @@ package mln_style
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:math"
 import "core:strings"
 import "mln:support"
 import serde_json "mln:third_party/serde_json"
@@ -1011,8 +1010,8 @@ feature_value_evaluate :: proc(
 	return evaluate_as_value(T, expression, context_, allocator)
 }
 
-// A number property takes NaN as no value, so that it falls back to its
-// default.
+// A number property takes non-finite values (NaN and infinity) as no value,
+// so that it falls back to its default.
 // impl(ValueConverter)
 f32_interpolated :: proc($T: typeid) -> bool where T == f32 {
 	return true
@@ -1034,8 +1033,11 @@ f32_evaluate :: proc(
 	ok: bool,
 ) where T ==
 	f32 {
-	n := f64_evaluate(f64, expression, context_, allocator) or_return
-	return f32(n), true
+	n := f32(f64_evaluate(f64, expression, context_, allocator) or_return)
+	if !support.is_finite(n) {
+		return
+	}
+	return n, true
 }
 
 // impl(ValueConverter)
@@ -1053,12 +1055,15 @@ f32_from_expression_value :: proc(
 	ok: bool,
 ) where T ==
 	f32 {
-	d := f64_from_expression_value(f64, value, allocator) or_return
-	return f32(d), true
+	n := f32(f64_from_expression_value(f64, value, allocator) or_return)
+	if !support.is_finite(n) {
+		return
+	}
+	return n, true
 }
 
-// A number property takes NaN as no value, so that it falls back to its
-// default.
+// A number property takes non-finite values (NaN and infinity) as no value,
+// so that it falls back to its default.
 // impl(ValueConverter)
 f64_interpolated :: proc($T: typeid) -> bool where T == f64 {
 	return true
@@ -1085,7 +1090,7 @@ f64_evaluate :: proc(
 		return evaluate_as_value(T, expression, context_, allocator)
 	}
 	n, err := expr_eval_num(expression, context_)
-	if err != nil || math.is_nan(n) {
+	if err != nil || !support.is_finite(n) {
 		return
 	}
 	return n, true
@@ -1107,7 +1112,7 @@ f64_from_expression_value :: proc(
 ) where T ==
 	f64 {
 	n := expression_value_as_number(value) or_return
-	if math.is_nan(n) {
+	if !support.is_finite(n) {
 		return
 	}
 	return n, true
