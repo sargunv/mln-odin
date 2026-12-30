@@ -379,9 +379,6 @@ when FEATURE_FONT_FACE_SHAPER {
 			script: [4]u8,
 		}
 
-		// No script, for a part that holds no letters yet.
-		INVALID :: [4]u8{0, 0, 0, 0}
-
 		if len(text) == 0 {
 			return
 		}
@@ -397,52 +394,32 @@ when FEATURE_FONT_FACE_SHAPER {
 		is_neutral :: proc(script: [4]u8) -> bool {
 			return script == ZYYY || script == ZINH || script == ZZZZ
 		}
-		rtl := direction == .Right_To_Left
-
+		// Keep punctuation, digits and marks with the preceding script, or the
+		// first script for leading neutrals. A ligature can span them.
 		text_parts := make([dynamic]Text_Part, context.temp_allocator)
-		if rtl {
-			// A right-to-left run may hold more than one script, such as
-			// Hebrew and Arabic. Each script is shaped on its own, so the
-			// font applies that script's rules, such as Arabic joining.
-			// Spaces, punctuation, and marks belong to the letters before
-			// them, or to the first letters.
-			for ch, idx in text {
-				script := unicode_script(ch)
-				part_script := INVALID if is_neutral(script) else script
-				last: ^Text_Part
-				if len(text_parts) > 0 {
-					last = &text_parts[len(text_parts) - 1]
-				}
-				if last != nil && (part_script == INVALID || last.script == script || last.script == INVALID) {
-					if last.script == INVALID {
-						last.script = part_script
-					}
+		for ch, idx in text {
+			script := unicode_script(ch)
+			if len(text_parts) > 0 {
+				last := &text_parts[len(text_parts) - 1]
+				if last.script == script || is_neutral(script) {
 					last.range.end = idx + 1
-				} else {
-					append(&text_parts, Text_Part{range = {idx, idx + 1}, script = part_script})
+					continue
+				}
+				if is_neutral(last.script) {
+					last.script = script
+					last.range.end = idx + 1
+					continue
 				}
 			}
-			for &text_part in text_parts {
-				if text_part.script == INVALID {
-					text_part.script = {'A', 'r', 'a', 'b'}
-				}
+			append(&text_parts, Text_Part{range = {idx, idx + 1}, script = script})
+		}
+		if direction == .Right_To_Left {
+			if len(text_parts) == 1 && is_neutral(text_parts[0].script) {
+				text_parts[0].script = {'A', 'r', 'a', 'b'}
 			}
-			// HarfRust returns each part's glyphs in visual order, and the
-			// run's later parts lie to the left of its earlier ones.
+			// HarfRust returns each part in visual order. The last part is
+			// leftmost.
 			slice.reverse(text_parts[:])
-		} else {
-			for ch, idx in text {
-				script := unicode_script(ch)
-				last: ^Text_Part
-				if len(text_parts) > 0 {
-					last = &text_parts[len(text_parts) - 1]
-				}
-				if last != nil && (last.script == script || script == ZINH) {
-					last.range.end = idx + 1
-				} else {
-					append(&text_parts, Text_Part{range = {idx, idx + 1}, script = script})
-				}
-			}
 		}
 
 		// The buffer and the plans keep copies of `language_`; `language_ref`

@@ -287,9 +287,9 @@ when FEATURE_FONT_FACE_SHAPER {
 		return scripts[:]
 	}
 
-	// Each script of a run is shaped on its own. Right to left, what has no script
-	// belongs to the letters before it, or to the first letters, and is Arabic
-	// without any; left to right, only marks take the script before them.
+	// Each script of a run is shaped on its own. What has no script belongs to the
+	// letters before it, or to the first letters; without any, it is Arabic right to
+	// left.
 	@(test)
 	port__text__shaper__each_script_is_shaped_on_its_own :: proc(t: ^testing.T) {
 		testkit.begin(t)
@@ -307,10 +307,12 @@ when FEATURE_FONT_FACE_SHAPER {
 			{"\ue000\u05d1\ue000", .Right_To_Left, {"Hebr"}},
 			{"\u05d1 (1) \u0628\u064e", .Right_To_Left, {"Arab", "Hebr"}},
 			{"a\u0301", .Left_To_Right, {"Latn"}},
-			{"\u0301a", .Left_To_Right, {"Latn", "Zinh"}},
-			{"a 1", .Left_To_Right, {"Latn", "Zyyy"}},
-			{"a\ue000", .Left_To_Right, {"Latn", "Zzzz"}},
-			{"\u4e2d\u30fc", .Top_To_Bottom, {"Hani", "Zyyy"}},
+			{"\u0301a", .Left_To_Right, {"Latn"}},
+			{"a 1", .Left_To_Right, {"Latn"}},
+			{"1 a \u4e2d", .Left_To_Right, {"Hani", "Latn"}},
+			{"(12) ", .Left_To_Right, {"Zyyy"}},
+			{"a\ue000", .Left_To_Right, {"Latn"}},
+			{"\u4e2d\u30fc", .Top_To_Bottom, {"Hani"}},
 		}
 		for case_ in cases {
 			scripts := shaped_scripts(t, case_.text, case_.direction)
