@@ -160,9 +160,9 @@ foreign mln_webgpu {
 	buffer_write :: proc(queue, buffer: Object, offset: f64, data: [^]u8, size: i32) ---
 	// Writes the first `size` bytes of `array`, a `Uint8Array`. Returns an error's size.
 	host_bytes_write :: proc(queue, buffer: Object, offset: f64, array: Object, size: i32) -> i32 ---
-	// Makes each copy of four words: from an offset, to a buffer at an offset,
-	// and the size.
-	buffers_copy :: proc(encoder, source: Object, copies: [^]u32, count: i32) ---
+	// Makes each write of four words: from an offset in `data`, to a buffer at an
+	// offset, and the size.
+	buffers_write :: proc(queue: Object, data: [^]u8, size: i32, writes: [^]u32, count: i32) ---
 	// Destroys the buffers and textures, and frees their numbers.
 	destroy_all :: proc(objects: [^]Object, count: i32) ---
 
@@ -199,8 +199,8 @@ foreign mln_webgpu {
 	// Frees `pass`.
 	pass_end :: proc(pass: Object) ---
 	bundle_record :: proc(device: Object, color, depth: i32, samples: u32, commands: [^]u32, count: i32) -> Object ---
-	// Submits the encoders, either of which may be the zero one, and frees them.
-	submit :: proc(queue, writes, commands: Object) ---
+	// Submits `encoder`, and frees it.
+	submit :: proc(queue, encoder: Object) ---
 }
 
 // The text of `size` bytes that the last call left, in temp memory.

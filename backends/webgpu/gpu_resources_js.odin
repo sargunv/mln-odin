@@ -2,7 +2,10 @@ package mln_backends_webgpu
 
 // The resources of a `Web_Gpu`: how it makes, writes and destroys them.
 
+import "base:runtime"
 import "core:fmt"
+import "core:slice"
+import "core:strings"
 
 import mln_gfx "mln:gfx"
 import "mln:support"
@@ -119,7 +122,8 @@ Shader :: struct {
 	vertex:          Object, // Owned.
 	fragment:        Object, // Owned.
 	// The layouts of the two groups, each the zero object where it has no entry.
-	layouts:         [BIND_GROUPS]Object, // Owned.
+	// Borrowed from `Web_Gpu.group_layouts`.
+	layouts:         [BIND_GROUPS]Object,
 	pipeline_layout: Object, // Owned.
 	index:           mln_gfx.Webgpu_Draw_Index,
 	reads:           [dynamic]mln_gfx.Shader_Binding, // Owned.
@@ -131,9 +135,6 @@ Shader :: struct {
 shader_destroy :: proc(self: ^Shader) {
 	web.object_destroy(&self.vertex)
 	web.object_destroy(&self.fragment)
-	for &layout in self.layouts {
-		web.object_destroy(&layout)
-	}
 	web.object_destroy(&self.pipeline_layout)
 	delete(self.reads)
 	self^ = {}
@@ -141,8 +142,11 @@ shader_destroy :: proc(self: ^Shader) {
 
 @(private)
 Pipeline :: struct {
-	pipeline: Object, // Owned.
-	tags:     mln_gfx.Pipeline_Tags,
+	pipeline:                Object, // Owned.
+	tags:                    mln_gfx.Pipeline_Tags,
+	// Whether what a draw sets of these changes what it draws.
+	reads_stencil_reference: bool,
+	reads_blend_constant:    bool,
 }
 
 @(private)
@@ -156,29 +160,34 @@ pipeline_destroy :: proc(self: ^Pipeline) {
 @(private)
 BIND_GROUPS :: 2
 
-// A group of bindings; the zero value where the shader reads nothing of it.
+// A `GPUBindGroup` that bindings of the same resources share, which goes with the
+// last of them.
 @(private)
 Bind_Group :: struct {
-	group: Object, // Owned.
-	// Its entries' words, so that a draw can tell that the group it follows binds
-	// the same.
-	words: [dynamic]u32, // Owned.
+	object: Object, // Owned.
+	// The layout, then the words of its entries. Owned: the bytes are the key of its
+	// entry in `Web_Gpu.bind_groups`.
+	key:    []u32,
+	// The live bindings that share it.
+	users:  int,
+}
+
+@(private)
+bind_group_free :: proc(self: ^Bind_Group, allocator: runtime.Allocator) {
+	web.object_destroy(&self.object)
+	delete(self.key, allocator)
+	free(self, allocator)
 }
 
 @(private)
 Bindings :: struct {
-	groups: [BIND_GROUPS]Bind_Group, // Owned.
-	index:  mln_gfx.Webgpu_Draw_Index,
-	tags:   mln_gfx.Bindings_Tags,
-}
-
-@(private)
-bindings_destroy :: proc(self: ^Bindings) {
-	for &group in self.groups {
-		web.object_destroy(&group.group)
-		delete(group.words)
-	}
-	self^ = {}
+	// Shares, for `web_gpu_release_groups`; nil where the shader reads nothing of a
+	// group.
+	groups:  [BIND_GROUPS]^Bind_Group,
+	// The shader's. Borrowed: compared alone.
+	layouts: [BIND_GROUPS]Object,
+	index:   mln_gfx.Webgpu_Draw_Index,
+	tags:    mln_gfx.Bindings_Tags,
 }
 
 @(private)
@@ -259,7 +268,7 @@ web_gpu_create_buffer :: proc(
 		return buffer_create(data.device, f64(size), page_usages[data.kind]), nil
 	}
 	making := Making{info.device, kind}
-	if size > PAGE / 4 {
+	if size > u64(page_sizes[kind] / 4) {
 		buffer := make_(int(size), &making) or_return
 		return mln_gfx.slot_map_insert(&self.buffers, Buffer{buffer = buffer, usage = desc.usage, size = size}), nil
 	}
@@ -323,7 +332,7 @@ web_gpu_write_buffer_from_host :: proc(
 	}
 	at := entry.offset + offset
 	aligned := size &~ (COPY_BUFFER_ALIGNMENT - 1)
-	writes_write_from_host(&self.writes, &self.device, entry.buffer, at, array, aligned, &self.deferred) or_return
+	writes_write_from_host(&self.writes, &self.device, entry.buffer, at, array, aligned) or_return
 	if aligned < size {
 		tail: [COPY_BUFFER_ALIGNMENT]u8
 		web.bytes_copy(array, aligned, tail[:size - aligned])
@@ -594,9 +603,16 @@ web_gpu_create_sampler :: proc(
 	return mln_gfx.slot_map_insert(&self.samplers, Sampler{object, compare}), nil
 }
 
-// The layout of a bind group's `entries`, or the zero object for none.
+// The bytes of `words`, as the key of a map. Borrowed: valid as long as `words`.
 @(private = "file", require_results)
-layout_create :: proc(device: Object, entries: []mln_gfx.Webgpu_Layout_Entry) -> Object {
+words_key :: proc(words: []u32) -> string {
+	return string(slice.to_bytes(words))
+}
+
+// The layout of a bind group's `entries`, made on first use, or the zero object for
+// none. Borrowed: valid while `self` lives.
+@(private = "file", require_results)
+web_gpu_group_layout :: proc(self: ^Web_Gpu, entries: []mln_gfx.Webgpu_Layout_Entry) -> Object {
 	if len(entries) == 0 {
 		return {}
 	}
@@ -613,7 +629,13 @@ layout_create :: proc(device: Object, entries: []mln_gfx.Webgpu_Layout_Entry) ->
 		}
 		append(&words, entry.binding, transmute(u32)stages, u32(entry.kind))
 	}
-	return bind_group_layout_create(device, raw_data(words), i32(len(words)))
+	key := words_key(words[:])
+	layout, made := self.group_layouts[key]
+	if !made {
+		layout = bind_group_layout_create(device_object(&self.device), raw_data(words), i32(len(words)))
+		self.group_layouts[strings.clone(key, self.allocator)] = layout
+	}
+	return layout
 }
 
 @(private)
@@ -640,8 +662,8 @@ web_gpu_create_shader :: proc(
 		reads        = make([dynamic]mln_gfx.Shader_Binding, 0, len(declaration.reads), self.allocator),
 	}
 	append(&shader.reads, ..declaration.reads)
-	shader.layouts[mln_gfx.WEBGPU_BUFFER_GROUP] = layout_create(device, declaration.buffers)
-	shader.layouts[mln_gfx.WEBGPU_TEXTURE_GROUP] = layout_create(device, declaration.textures)
+	shader.layouts[mln_gfx.WEBGPU_BUFFER_GROUP] = web_gpu_group_layout(self, declaration.buffers)
+	shader.layouts[mln_gfx.WEBGPU_TEXTURE_GROUP] = web_gpu_group_layout(self, declaration.textures)
 	// The draw's index has the group after them, or a free one of theirs.
 	layouts: [BIND_GROUPS + 1]Object
 	copy(layouts[:], shader.layouts[:])
@@ -708,9 +730,41 @@ web_gpu_create_pipeline :: proc(
 			&self.dependents,
 			&self.pipelines,
 			desc.shader,
-			Pipeline{pipeline, tags},
+			Pipeline {
+				pipeline = pipeline,
+				tags = tags,
+				reads_stencil_reference = reads_stencil_reference(desc),
+				reads_blend_constant = reads_blend_constant(desc),
+			},
 		),
 		nil
+}
+
+@(private = "file", require_results)
+reads_stencil_reference :: proc(desc: ^mln_gfx.Pipeline_Desc) -> bool {
+	format, attached := desc.targets.depth_stencil.?
+	stencil := &desc.state.stencil
+	if !attached || !mln_gfx.texture_format_has_stencil(format) || mln_gfx.stencil_state_is_disabled(stencil) {
+		return false
+	}
+	#partial switch mln_gfx.test_func(stencil.test) {
+	case .Always, .Never:
+		return stencil.fail == .Replace || stencil.depth_fail == .Replace || stencil.pass == .Replace
+	}
+	return true
+}
+
+@(private = "file", require_results)
+reads_blend_constant :: proc(desc: ^mln_gfx.Pipeline_Desc) -> bool {
+	reads :: proc(factor: mln_gfx.Color_Blend_Factor_Type) -> bool {
+		#partial switch factor {
+		case .Constant_Color, .One_Minus_Constant_Color, .Constant_Alpha, .One_Minus_Constant_Alpha:
+			return true
+		}
+		return false
+	}
+	blend := desc.state.blend
+	return reads(mln_gfx.blend_function_src_factor(blend)) || reads(mln_gfx.blend_function_dst_factor(blend))
 }
 
 // What `render_pipeline_create` makes the pipeline of: 21 words, then for each
@@ -805,32 +859,60 @@ web_gpu_create_bindings :: proc(
 		&lookup,
 	) or_return
 	bindings := Bindings {
+		layouts = shader.layouts,
 		index = shader.index,
 		tags = {shader = desc.shader, elements = elements},
 	}
 	defer if err != nil {
-		bindings_destroy(&bindings)
+		web_gpu_release_groups(self, &bindings)
 	}
 	group_reads: [BIND_GROUPS][]mln_gfx.Shader_Binding
 	group_reads[mln_gfx.WEBGPU_BUFFER_GROUP] = shader.reads[:shader.buffer_count]
 	group_reads[mln_gfx.WEBGPU_TEXTURE_GROUP] = shader.reads[shader.buffer_count:]
 	for reads, slot in group_reads {
-		if shader.layouts[slot] == {} {
+		layout := shader.layouts[slot]
+		if layout == {} {
 			continue
 		}
-		group := &bindings.groups[slot]
-		group.words = make([dynamic]u32, 0, 2 * BIND_GROUP_WORDS * len(reads), self.allocator)
+		words := make([dynamic]u32, 0, 1 + 2 * BIND_GROUP_WORDS * len(reads), context.temp_allocator)
+		append(&words, u32(layout))
 		for read in reads {
-			web_gpu_append_binding(self, desc, shader, read, &group.words) or_return
+			web_gpu_append_binding(self, desc, shader, read, &words) or_return
 		}
-		group.group = bind_group_create(
-			device_object(&self.device),
-			shader.layouts[slot],
-			raw_data(group.words),
-			i32(len(group.words)),
-		)
+		bindings.groups[slot] = web_gpu_take_group(self, layout, words[:])
 	}
 	return mln_gfx.dependents_insert_bindings(&self.dependents, &self.bindings, desc, bindings), nil
+}
+
+// Takes a share of the bind group of `key` (`Bind_Group.key`), which live bindings
+// share, made on first use. `web_gpu_release_groups` gives it back.
+@(private = "file", require_results)
+web_gpu_take_group :: proc(self: ^Web_Gpu, layout: Object, key: []u32) -> ^Bind_Group {
+	if made, ok := self.bind_groups[words_key(key)]; ok {
+		made.users += 1
+		return made
+	}
+	entries := key[1:]
+	object := bind_group_create(device_object(&self.device), layout, raw_data(entries), i32(len(entries)))
+	group := new_clone(Bind_Group{object = object, key = slice.clone(key, self.allocator), users = 1}, self.allocator)
+	self.bind_groups[words_key(group.key)] = group
+	return group
+}
+
+// Gives back the shares of `bindings`: a group that no live bindings share goes.
+@(private = "file")
+web_gpu_release_groups :: proc(self: ^Web_Gpu, bindings: ^Bindings) {
+	for &group in bindings.groups {
+		if group == nil {
+			continue
+		}
+		group.users -= 1
+		if group.users == 0 {
+			delete_key(&self.bind_groups, words_key(group.key))
+			bind_group_free(group, self.allocator)
+		}
+		group = nil
+	}
 }
 
 // Appends the words of what `desc` binds for `read`: an entry for a buffer, and
@@ -933,7 +1015,8 @@ web_gpu_destroy_resource :: proc(gpu: ^mln_gfx.Gpu, resource: mln_gfx.Resource_I
 		pipeline_destroy(&pipeline)
 	case mln_gfx.Bindings_Id:
 		bindings := mln_gfx.slot_map_remove(&self.bindings, id) or_break
-		bindings_destroy(&bindings)
+		web_gpu_forget_groups(self)
+		web_gpu_release_groups(self, &bindings)
 	case mln_gfx.Geometry_Id:
 		geometry := mln_gfx.slot_map_remove(&self.geometries, id) or_break
 		geometry_destroy(&geometry)

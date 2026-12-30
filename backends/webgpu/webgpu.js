@@ -383,16 +383,11 @@ export function webgpuImports(module) {
       host_bytes_write(queue, buffer, offset, object, size) {
         return attempt(() => objects[queue].writeBuffer(objects[buffer], offset, objects[object], 0, size));
       },
-      buffers_copy(encoder, staging, copies, count) {
-        const words = module.words(copies, count);
+      buffers_write(queue, data, size, writes, count) {
+        const bytes = module.bytes(data, size);
+        const words = module.words(writes, count);
         for (let i = 0; i < count; i += 4) {
-          objects[encoder].copyBufferToBuffer(
-            objects[staging],
-            words[i],
-            objects[words[i + 1]],
-            words[i + 2],
-            words[i + 3],
-          );
+          objects[queue].writeBuffer(objects[words[i + 1]], words[i + 2], bytes, words[i], words[i + 3]);
         }
       },
       destroy_all(list, count) {
@@ -664,14 +659,9 @@ export function webgpuImports(module) {
         // `executeBundles` takes a list.
         return store([encoder.finish()]);
       },
-      submit(queue, writes, commands) {
-        const buffers = [];
-        for (const encoder of [writes, commands]) {
-          if (encoder === 0) continue;
-          buffers.push(objects[encoder].finish());
-          free(encoder);
-        }
-        if (buffers.length) objects[queue].submit(buffers);
+      submit(queue, encoder) {
+        objects[queue].submit([objects[encoder].finish()]);
+        free(encoder);
       },
     },
   };

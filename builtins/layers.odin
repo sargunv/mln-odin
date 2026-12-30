@@ -149,42 +149,6 @@ shader_tile_clip :: proc(caps: ^mln_gfx.Caps, projection: mln_gfx.Projection_Var
 @(private, rodata)
 tile_clip_defines := [?]string{"TILE_CLIP"}
 
-// Whether `tiles` are pairwise disjoint in tile space (no duplicates and no
-// ancestor/descendant pair within the same world copy). Flat 2D fill and line
-// layers on backends with `mln_gfx.Caps.shader_tile_clip`
-// clip disjoint tiles in their shader rather than drawing per-tile stencil masks.
-@(private, require_results)
-tiles_are_disjoint :: proc(tiles: []mln_engine.Unwrapped_Tile_ID) -> bool {
-	if len(tiles) <= 1 {
-		return true
-	}
-	list := slice.clone(tiles, context.temp_allocator)
-	min_z := list[0].canonical.z
-	for tile in list {
-		min_z = min(min_z, tile.canonical.z)
-	}
-	support.sort_unstable_by_cmp(list, mln_engine.unwrapped_tile_id_cmp)
-	for tile, i in list[1:] {
-		if list[i] == tile {
-			return false
-		}
-	}
-	for tile in list {
-		// Scaled as a `Data_Tile_ID`, since `canonical_tile_id_scaled_to`
-		// asserts that the zoom is at most 32, which a source's can be past.
-		id := mln_engine.data_tile_id_from_canonical_tile_id(tile.canonical)
-		z := tile.canonical.z
-		for z > min_z {
-			z -= 1
-			ancestor := mln_engine.Unwrapped_Tile_ID{tile.wrap, mln_engine.data_tile_id_scaled_to(id, z).canonical}
-			if _, found := slice.binary_search_by(list, ancestor, mln_engine.unwrapped_tile_id_cmp); found {
-				return false
-			}
-		}
-	}
-	return true
-}
-
 // Whether the segment `(a, b)` lies along or beyond one edge of the tile
 // buffer, so it is a tile-cut boundary rather than a real feature edge.
 @(private, require_results)

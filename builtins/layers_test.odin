@@ -12,25 +12,6 @@ import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
 
-tile :: proc(wrap: i16, z: u8, x, y: u32) -> mln_engine.Unwrapped_Tile_ID {
-	return mln_engine.Unwrapped_Tile_ID{wrap, mln_style.canonical_tile_id_make(z, x, y)}
-}
-
-@(test)
-layers__tests__tiles_are_disjoint_handles_uniform_mixed_wrap_and_overlap_cases :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	testing.expect(t, tiles_are_disjoint({}))
-	testing.expect(t, tiles_are_disjoint({tile(0, 14, 10, 20)}))
-	testing.expect(t, tiles_are_disjoint({tile(0, 14, 10, 20), tile(0, 14, 11, 20), tile(0, 14, 10, 21)}))
-	testing.expect(t, !tiles_are_disjoint({tile(0, 14, 10, 20), tile(0, 14, 10, 20)}))
-	testing.expect(t, tiles_are_disjoint({tile(0, 0, 0, 0), tile(1, 0, 0, 0)}))
-	testing.expect(t, tiles_are_disjoint({tile(0, 13, 5, 10), tile(0, 14, 12, 20), tile(0, 14, 13, 20)}))
-	// A tile overlaps its descendants, but not those in another world copy.
-	testing.expect(t, !tiles_are_disjoint({tile(0, 13, 5, 10), tile(0, 14, 10, 20)}))
-	testing.expect(t, !tiles_are_disjoint({tile(0, 12, 2, 5), tile(0, 14, 11, 23)}))
-	testing.expect(t, tiles_are_disjoint({tile(0, 13, 5, 10), tile(1, 14, 10, 20)}))
-}
-
 // Features order by their keys, NaN before every number and 0 as -0, and a
 // later feature goes before an earlier one with an equal key.
 @(test)

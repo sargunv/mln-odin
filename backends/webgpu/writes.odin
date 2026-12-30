@@ -23,13 +23,12 @@ Ordered_Write :: struct {
 	index:  int,
 }
 
-// One copy into place: `size` bytes at `offset` in `buffer`, from `at` in the
-// upload, made of the writes `order[first:end]`.
+// One write to the queue: `size` bytes at `offset` in `buffer`, made of the writes
+// `order[first:end]`.
 @(private)
 Run :: struct {
 	buffer:      u32,
 	offset:      u64,
-	at:          u64,
 	size:        u64,
 	first:       int,
 	end:         int,
@@ -90,9 +89,9 @@ pending_overlaps :: proc(self: ^Pending, buffer: u32, offset: u64, size: u64) ->
 	return false
 }
 
-// Merges the writes into runs, and returns the upload's size.
-@(private)
-pending_plan :: proc(self: ^Pending) -> (size: u64) {
+// Merges the writes into runs.
+@(private = "file")
+pending_plan :: proc(self: ^Pending) {
 	clear(&self.order)
 	clear(&self.runs)
 	for w, index in self.writes {
@@ -114,15 +113,12 @@ pending_plan :: proc(self: ^Pending) -> (size: u64) {
 			end := run.offset + run.size
 			if run.buffer == w.buffer && w.offset <= end {
 				run.overlapping |= w.offset < end
-				grown := max(w.offset + w.size, end) - end
-				run.size += grown
+				run.size = max(w.offset + w.size, end) - run.offset
 				run.end = n + 1
-				size += grown
 				continue
 			}
 		}
-		append(&self.runs, Run{buffer = w.buffer, offset = w.offset, at = size, size = w.size, first = n, end = n + 1})
-		size += w.size
+		append(&self.runs, Run{buffer = w.buffer, offset = w.offset, size = w.size, first = n, end = n + 1})
 	}
 	for run in self.runs {
 		if run.overlapping {
@@ -132,24 +128,27 @@ pending_plan :: proc(self: ^Pending) -> (size: u64) {
 			)
 		}
 	}
-	return size
 }
 
-// Writes the bytes of `run` to the start of `output`, those of the same place in
-// the order of their writes.
+// Replaces what `words` holds by the writes that upload the gathered ones, each run
+// one of four words for `buffers_write`: its bytes' place in `Pending.data`, the
+// buffer, the offset there and the size. A run of several writes has its bytes put
+// together at the data's end.
 @(private)
-pending_fill_run :: proc(self: ^Pending, run: ^Run, output: []u8) {
-	for ordered in self.order[run.first:run.end] {
-		w := &self.writes[ordered.index]
-		copy(output[w.offset - run.offset:], self.data[w.at:w.at + w.size])
-	}
-}
-
-// Writes every run's bytes to its place in the upload.
-@(private)
-pending_fill :: proc(self: ^Pending, output: []u8) {
-	for &run in self.runs {
-		pending_fill_run(self, &run, output[run.at:])
+pending_prepare :: proc(self: ^Pending, words: ^[dynamic]u32) {
+	clear(words)
+	pending_plan(self)
+	for run in self.runs {
+		at := self.writes[self.order[run.first].index].at
+		if run.end - run.first > 1 {
+			at = u64(len(self.data))
+			resize(&self.data, int(at + run.size))
+			for ordered in self.order[run.first:run.end] {
+				w := &self.writes[ordered.index]
+				copy(self.data[at + w.offset - run.offset:], self.data[w.at:w.at + w.size])
+			}
+		}
+		append(words, u32(at), run.buffer, u32(run.offset), u32(run.size))
 	}
 }
 

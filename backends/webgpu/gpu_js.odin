@@ -10,10 +10,15 @@ import mln_gfx "mln:gfx"
 import "mln:support"
 import web "mln:sys/web"
 
-// The size of the pages that small buffers share, those of uniforms, of storage
-// and of geometry apart.
-@(private)
-PAGE :: 16 << 10
+// The sizes of the pages that small buffers share, those up to a quarter of one.
+// The bigger ones of uniforms and storage keep a frame's writes side by side, so
+// that they merge.
+@(private, rodata)
+page_sizes := [Page_Kind]int {
+	.Uniform  = 64 << 10,
+	.Storage  = 128 << 10,
+	.Geometry = 16 << 10,
+}
 
 // The alignment of a small uniform buffer in its page.
 @(private)
@@ -63,6 +68,11 @@ Web_Gpu :: struct {
 	textures:          mln_gfx.Slot_Map(mln_gfx.Texture_Id, Texture), // Owned.
 	samplers:          mln_gfx.Slot_Map(mln_gfx.Sampler_Id, Sampler), // Owned.
 	shaders:           mln_gfx.Slot_Map(mln_gfx.Shader_Id, Shader), // Owned.
+	// The `GPUBindGroupLayout`s, which shaders share, by the bytes of the words that
+	// make them.
+	group_layouts:     map[string]Object, // Owned, its keys too.
+	// The groups of live bindings, by the bytes of their `Bind_Group.key`.
+	bind_groups:       map[string]^Bind_Group,
 	layout_tags:       mln_gfx.Layout_Tags, // Owned.
 	pipelines:         mln_gfx.Slot_Map(mln_gfx.Pipeline_Id, Pipeline), // Owned.
 	bindings:          mln_gfx.Slot_Map(mln_gfx.Bindings_Id, Bindings), // Owned.
@@ -105,9 +115,14 @@ web_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> Web_Gpu
 		index_table = index_table_make(device)
 	}
 	pages: [Page_Kind]mln_gfx.Pages(Object)
-	for &kind in pages {
-		// Only a page whose last reads were submitted goes.
-		kind = mln_gfx.pages_make(Object, PAGE, proc(buffer: ^Object) {object_destroy_resource(buffer^)}, allocator)
+	for &pages_, kind in pages {
+		pages_ = mln_gfx.pages_make(
+			Object,
+			page_sizes[kind],
+			// Only a page whose last reads were submitted goes.
+			proc(buffer: ^Object) {object_destroy_resource(buffer^)},
+			allocator,
+		)
 	}
 	return {
 		gpu = {vtable = &web_gpu_vtable},
@@ -137,9 +152,11 @@ web_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> Web_Gpu
 		textures = mln_gfx.slot_map_make(mln_gfx.Texture_Id, Texture, texture_destroy, allocator),
 		samplers = mln_gfx.slot_map_make(mln_gfx.Sampler_Id, Sampler, sampler_destroy, allocator),
 		shaders = mln_gfx.slot_map_make(mln_gfx.Shader_Id, Shader, shader_destroy, allocator),
+		group_layouts = make(map[string]Object, allocator),
+		bind_groups = make(map[string]^Bind_Group, allocator),
 		layout_tags = mln_gfx.layout_tags_make(allocator),
 		pipelines = mln_gfx.slot_map_make(mln_gfx.Pipeline_Id, Pipeline, pipeline_destroy, allocator),
-		bindings = mln_gfx.slot_map_make(mln_gfx.Bindings_Id, Bindings, bindings_destroy, allocator),
+		bindings = mln_gfx.slot_map_make(mln_gfx.Bindings_Id, Bindings, nil, allocator),
 		geometries = mln_gfx.slot_map_make(mln_gfx.Geometry_Id, Geometry, geometry_destroy, allocator),
 		dependents = mln_gfx.dependents_make(allocator),
 		readbacks = mln_gfx.slot_map_make(mln_gfx.Readback_Id, Readback, readback_destroy, allocator),
@@ -168,8 +185,17 @@ web_gpu_destroy :: proc(self: ^Web_Gpu) {
 	support.destroy_list(&self.recorded, bundle_release)
 	mln_gfx.slot_map_destroy(&self.geometries)
 	mln_gfx.slot_map_destroy(&self.bindings)
+	for _, group in self.bind_groups {
+		bind_group_free(group, self.allocator)
+	}
+	delete(self.bind_groups)
 	mln_gfx.slot_map_destroy(&self.pipelines)
 	mln_gfx.slot_map_destroy(&self.shaders)
+	for words, &layout in self.group_layouts {
+		web.object_destroy(&layout)
+		delete(words, self.allocator)
+	}
+	delete(self.group_layouts)
 	mln_gfx.slot_map_destroy(&self.samplers)
 	mln_gfx.slot_map_destroy(&self.textures)
 	mln_gfx.slot_map_destroy(&self.buffers)
@@ -238,9 +264,11 @@ web_gpu_take_error :: proc(self: ^Web_Gpu) -> mln_gfx.Gpu_Error {
 
 @(private = "file")
 web_gpu_submit :: proc(self: ^Web_Gpu) {
-	encoder := self.encoder
-	self.encoder = {}
-	submit(device_queue(&self.device), writes_encode(&self.writes, &self.device, &self.deferred), encoder)
+	writes_flush(&self.writes, &self.device)
+	if self.encoder != {} {
+		submit(device_queue(&self.device), self.encoder)
+		self.encoder = {}
+	}
 	self.writes.queue_writes = false
 	// What writes to these images from now on is on the queue after every copy.
 	web_gpu_forget_image_sources(self)

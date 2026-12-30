@@ -4,7 +4,6 @@ package mln_backends_webgpu
 // together. A run of draws that frames repeat becomes a render bundle.
 
 import "core:fmt"
-import "core:slice"
 
 import mln_gfx "mln:gfx"
 import "mln:support"
@@ -34,8 +33,11 @@ bundle_release :: proc(self: ^^Bundle) {
 Bound :: struct {
 	vertex_buffers: [dynamic]Vertex_Buffer, // Owned.
 	index_buffer:   Object, // Borrowed: compared alone.
-	// The bindings whose group is set, by group.
-	groups:         [BIND_GROUPS]Maybe(mln_gfx.Bindings_Id),
+	// The set groups; the zero object where none is. Borrowed: compared alone, and
+	// forgotten once bindings go, since another group may get the number.
+	groups:         [BIND_GROUPS]Object,
+	// The layouts of the bindings that set them. Borrowed: compared alone.
+	layouts:        [BIND_GROUPS]Object,
 }
 
 @(private, require_results)
@@ -54,6 +56,7 @@ bound_clear :: proc(self: ^Bound) {
 	clear(&self.vertex_buffers)
 	self.index_buffer = {}
 	self.groups = {}
+	self.layouts = {}
 }
 
 // The format and the samples of an attachment, which a render bundle is compatible with.
@@ -66,6 +69,23 @@ attachment_code :: proc(format: Maybe(mln_gfx.Texture_Format), sample_count: u8)
 	return Attachment_Code(u32(known) << 8 | u32(sample_count)) if ok else nil
 }
 
+// The dynamic state that the pending draws share. nil is what none of their
+// pipelines reads.
+@(private = "file")
+Pending_Dynamic :: struct {
+	depth_range:       mln_gfx.Depth_Range,
+	scissor:           mln_gfx.Scissor,
+	stencil_reference: Maybe(u8),
+	blend_constant:    Maybe(mln_gfx.Rgba),
+}
+
+// Whether draws that read `a` and `b` of a dynamic state can share it: nil is that
+// of draws that read none.
+@(private = "file", require_results)
+dynamic_agrees :: proc(a, b: Maybe($T)) -> bool {
+	return a == nil || b == nil || a == b
+}
+
 // The pass between a `begin_pass` and its `end_pass`.
 @(private)
 Open_Pass :: struct {
@@ -75,7 +95,7 @@ Open_Pass :: struct {
 	depth_stencil_format: Maybe(mln_gfx.Texture_Format),
 	sample_count:         u8,
 	// The dynamic state of `Web_Gpu.pending_draws`, nil once it is set.
-	pending_dynamic:      Maybe(mln_gfx.Dynamic_State),
+	pending_dynamic:      Maybe(Pending_Dynamic),
 	// The greatest index of the pending draws that read it from the index table.
 	max_index:            Maybe(u32),
 }
@@ -114,8 +134,18 @@ web_gpu_flush_pass :: proc(self: ^Web_Gpu) -> mln_gfx.Gpu_Error {
 }
 
 @(private = "file")
-web_gpu_set_dynamic :: proc(self: ^Web_Gpu, open: ^Open_Pass, dynamic_: mln_gfx.Dynamic_State) {
+web_gpu_set_dynamic :: proc(self: ^Web_Gpu, open: ^Open_Pass, pending: Pending_Dynamic) {
 	commands := &self.commands
+	// What the draws don't read stays as it is.
+	last := open.state.dynamic_.? or_else {}
+	dynamic_ := mln_gfx.Dynamic_State {
+		depth_range       = pending.depth_range,
+		scissor           = pending.scissor,
+		stencil_reference = pending.stencil_reference.? or_else last.stencil_reference,
+		blend_constant    = pending.blend_constant.? or_else last.blend_constant,
+		// WebGPU draws every line one pixel wide.
+		line_width        = 1,
+	}
 	changes := mln_gfx.pass_state_update_dynamic(&open.state, dynamic_)
 	if range, ok := changes.depth_range.?; ok {
 		size := open.state.target.size
@@ -142,9 +172,9 @@ web_gpu_flush_pending_draws :: proc(self: ^Web_Gpu, open: ^Open_Pass) -> mln_gfx
 		return nil
 	}
 	defer clear(&self.pending_draws)
-	if dynamic_, ok := open.pending_dynamic.?; ok {
+	if pending, ok := open.pending_dynamic.?; ok {
 		open.pending_dynamic = nil
-		web_gpu_set_dynamic(self, open, dynamic_)
+		web_gpu_set_dynamic(self, open, pending)
 	}
 	if index, ok := open.max_index.?; ok {
 		open.max_index = nil
@@ -243,14 +273,21 @@ web_gpu_encode_draws :: proc(
 		}
 		if set.bindings != draw.bindings {
 			set.bindings = draw.bindings
-			for &group, slot in bindings.groups {
-				if group.group == {} {
-					continue
+			// The groups are set again from the first whose layout differs, since
+			// graphics APIs below WebGPU forget them there.
+			for layout, slot in bindings.layouts {
+				if bound.layouts[slot] != layout {
+					for other in slot ..< BIND_GROUPS {
+						bound.groups[other] = {}
+						bound.layouts[other] = bindings.layouts[other]
+					}
+					break
 				}
-				held := bound.groups[slot]
-				bound.groups[slot] = draw.bindings
-				if !web_gpu_holds_group(self, held, bindings, slot) {
-					emit(commands, .Set_Bind_Group, u32(slot), u32(group.group))
+			}
+			for group, slot in bindings.groups {
+				if group != nil && bound.groups[slot] != group.object {
+					bound.groups[slot] = group.object
+					emit(commands, .Set_Bind_Group, u32(slot), u32(group.object))
 				}
 			}
 		}
@@ -275,7 +312,7 @@ web_gpu_encode_draws :: proc(
 			offset := draw.global_index * table.stride
 			emit(commands, .Set_Bind_Group_Dynamic, u32(index), u32(table.bind_group), offset)
 			if int(index) < len(bound.groups) {
-				bound.groups[index] = nil
+				bound.groups[index] = {}
 			}
 		}
 		if set.geometry != draw.geometry {
@@ -313,17 +350,14 @@ web_gpu_encode_draws :: proc(
 	return nil
 }
 
-// Whether the group at `slot` of `held`, which is set, binds what that of
-// `bindings` does, for the same shader.
-@(private = "file")
-web_gpu_holds_group :: proc(self: ^Web_Gpu, held: Maybe(mln_gfx.Bindings_Id), bindings: ^Bindings, slot: int) -> bool {
-	id := held.? or_return
-	other := mln_gfx.slot_map_get(&self.bindings, id)
-	return(
-		other != nil &&
-		other.tags.shader == bindings.tags.shader &&
-		slice.equal(other.groups[slot].words[:], bindings.groups[slot].words[:]) \
-	)
+// Has the open pass set the groups of its next draw again, since the number of a
+// group that is about to go may become that of another. Nothing without a pass.
+@(private)
+web_gpu_forget_groups :: proc(self: ^Web_Gpu) {
+	if open, has_pass := &self.pass.?; has_pass {
+		open.state.bindings = nil
+		self.bound.groups = {}
+	}
 }
 
 @(private)
@@ -458,12 +492,30 @@ web_gpu_draw :: proc(gpu: ^mln_gfx.Gpu, draw: ^mln_gfx.Draw) -> mln_gfx.Gpu_Erro
 			)
 		}
 	}
-	dynamic_ := draw.dynamic_
-	dynamic_.scissor = mln_gfx.scissor_clamp(dynamic_.scissor, target.size)
-	// WebGPU draws every line one pixel wide.
-	dynamic_.line_width = 1
-	if pending, ok := open.pending_dynamic.?; ok && pending != dynamic_ {
-		web_gpu_flush_pending_draws(self, open) or_return
+	dynamic_ := Pending_Dynamic {
+		depth_range = draw.dynamic_.depth_range,
+		scissor     = mln_gfx.scissor_clamp(draw.dynamic_.scissor, target.size),
+	}
+	if pipeline.reads_stencil_reference {
+		dynamic_.stencil_reference = draw.dynamic_.stencil_reference
+	}
+	if pipeline.reads_blend_constant {
+		dynamic_.blend_constant = draw.dynamic_.blend_constant
+	}
+	if pending, ok := open.pending_dynamic.?; ok {
+		if pending.depth_range == dynamic_.depth_range &&
+		   pending.scissor == dynamic_.scissor &&
+		   dynamic_agrees(pending.stencil_reference, dynamic_.stencil_reference) &&
+		   dynamic_agrees(pending.blend_constant, dynamic_.blend_constant) {
+			if dynamic_.stencil_reference == nil {
+				dynamic_.stencil_reference = pending.stencil_reference
+			}
+			if dynamic_.blend_constant == nil {
+				dynamic_.blend_constant = pending.blend_constant
+			}
+		} else {
+			web_gpu_flush_pending_draws(self, open) or_return
+		}
 	}
 	open.pending_dynamic = dynamic_
 	if indexed {

@@ -715,27 +715,23 @@ on_terrain_reads_ground_depth :: proc(self: On_Terrain, fog: bool) -> bool {
 // drape's. Stack-built; its pointers and slices are borrowed: valid until the
 // hook returns.
 Render_Layer_Prepare_Cx :: struct($S, $T: typeid) {
-	base:               ^Render_Layer_Base,
-	values:             ^Layer_Values(S),
-	tiles:              ^Tile_Map(T),
+	base:       ^Render_Layer_Base,
+	values:     ^Layer_Values(S),
+	tiles:      ^Tile_Map(T),
 	// For a layer that picks its tiles (`Layer_Type.PICKS_TILES`),
 	// those the frame draws, in id order: those it picked, or a drape's
 	// tile. Empty for another layer.
-	picked:             []Overscaled_Tile_ID,
+	picked:     []Overscaled_Tile_ID,
 	// What the layer makes its meshes and targets with.
-	res:                Resources,
-	frame:              ^Layer_Frame,
+	res:        Resources,
+	frame:      ^Layer_Frame,
 	// The frame's shared targets, in the map's frame; nil in a drape.
-	targets:            ^Shared_Targets,
-	// Whether uncovered ideal regions overlap a rendered ancestor of this
-	// layer's source, so draws must clip against the stencil buffer rather
-	// than using disjoint shader-side tile clipping.
-	has_clip_occluders: bool,
+	targets:    ^Shared_Targets,
 	// The renderer's placement participants, holding per-world-copy placement
 	// state for placing layer types.
-	placements:         ^Placements,
+	placements: ^Placements,
 	// The shared texture atlas for resolving `Pattern_Lease` pages to textures.
-	atlas:              ^Dynamic_Texture_Atlas,
+	atlas:      ^Dynamic_Texture_Atlas,
 }
 
 // Returns the registered placement participant of type `P` (the struct of a
@@ -1439,7 +1435,6 @@ hosted_draw :: proc(
 			res = {gpu = gpu, context_ = parameters.context_},
 			frame = &frame,
 			targets = targets,
-			has_clip_occluders = len(occluders) != 0,
 			placements = stores.placements,
 			atlas = stores.atlas,
 		}

@@ -15,34 +15,32 @@ Test_Write :: struct {
 }
 
 @(private = "file")
-Test_Copy :: struct {
+Test_Upload :: struct {
 	buffer: u32,
-	offset: u64,
+	offset: u32,
 	data:   []u8,
 }
 
-// Expects the copies that upload `writes` to be `expected`, of `size` bytes in
-// all.
+// Expects the uploads of `writes` to be `expected`.
 @(private = "file")
-expect_upload :: proc(t: ^testing.T, writes: []Test_Write, expected: []Test_Copy, size: u64, loc := #caller_location) {
+expect_upload :: proc(t: ^testing.T, writes: []Test_Write, expected: []Test_Upload, loc := #caller_location) {
 	pending := pending_make()
 	defer pending_destroy(&pending)
 	for w in writes {
 		pending_gather(&pending, w.buffer, w.offset, w.data, w.padded)
 	}
-	planned := pending_plan(&pending)
-	testing.expect_value(t, planned, size, loc)
-	upload := make([]u8, int(planned))
-	defer delete(upload)
-	pending_fill(&pending, upload)
-	if !testing.expect_value(t, len(pending.runs), len(expected), loc) {
+	words: [dynamic]u32
+	defer delete(words)
+	pending_prepare(&pending, &words)
+	if !testing.expect_value(t, len(words), 4 * len(expected), loc) {
 		return
 	}
-	for run, i in pending.runs {
-		testing.expect_value(t, run.buffer, expected[i].buffer, loc)
-		testing.expect_value(t, run.offset, expected[i].offset, loc)
-		bytes := upload[run.at:run.at + run.size]
-		testing.expectf(t, slice.equal(bytes, expected[i].data), "%v, not %v", bytes, expected[i].data, loc = loc)
+	for upload, i in expected {
+		at, buffer, offset, size := words[4 * i], words[4 * i + 1], words[4 * i + 2], words[4 * i + 3]
+		testing.expect_value(t, buffer, upload.buffer, loc)
+		testing.expect_value(t, offset, upload.offset, loc)
+		bytes := pending.data[at:at + size]
+		testing.expectf(t, slice.equal(bytes, upload.data), "%v, not %v", bytes, upload.data, loc = loc)
 	}
 }
 
@@ -58,7 +56,6 @@ writes__tests__merges_touching_writes_into_one_copy :: proc(t: ^testing.T) {
 			{0, 8, {4, 4, 4, 4}, 4},
 		},
 		{{0, 0, {1, 1, 1, 1}}, {0, 8, {4, 4, 4, 4}}, {1, 0, {2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3}}},
-		20,
 	)
 }
 
@@ -74,7 +71,6 @@ writes__tests__later_writes_win_where_they_overlap :: proc(t: ^testing.T) {
 			{0, 4, {4, 4, 4, 4}, 4},
 		},
 		{{0, 0, {2, 2, 2, 2, 4, 4, 4, 4, 3, 3, 3, 3}}},
-		12,
 	)
 }
 
@@ -85,6 +81,18 @@ writes__tests__padding_joins_writes_to_neighboring_slots :: proc(t: ^testing.T) 
 		t,
 		{{0, 0, {1, 1, 1, 1}, 8}, {0, 8, {2, 2, 2, 2}, 8}},
 		{{0, 0, {1, 1, 1, 1, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0}}},
-		16,
 	)
+}
+
+@(test)
+writes__tests__single_write_run_points_directly_into_gathered_data :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	pending := pending_make()
+	defer pending_destroy(&pending)
+	pending_gather(&pending, 7, 16, {10, 20, 30, 40}, 4)
+	words: [dynamic]u32
+	defer delete(words)
+	pending_prepare(&pending, &words)
+	testing.expect_value(t, len(pending.data), 4)
+	testing.expectf(t, slice.equal(words[:], []u32{0, 7, 16, 4}), "%v", words)
 }

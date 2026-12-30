@@ -712,11 +712,10 @@ probe_type :: proc($S, $I: typeid, style: ^mln_style.Style_Layer_Type_Type(S)) -
 			}
 			probe_note(
 				log_,
-				"prepare%s |%s |%s%s%s",
+				"prepare%s |%s |%s%s",
 				probe_ids(draws[:]),
 				probe_ids(cx.picked),
 				strings.to_string(b),
-				" occluded" if cx.has_clip_occluders else "",
 				" drape" if cx.targets == nil else "",
 			)
 			if log_.mesh != nil {
@@ -1068,7 +1067,7 @@ port__layer__render_layer__retained_draws_follow_what_they_read :: proc(t: ^test
 	// The uncovered regions.
 	occluders := [?]Unwrapped_Tile_ID{tile_in(0, 2, 0, 0)}
 	draw(&scene, layer, &tiles, occluders[:])
-	expect_calls(t, &log_, PREPARE + " occluded")
+	expect_calls(t, &log_, PREPARE)
 	draw(&scene, layer, &tiles, occluders[:])
 	expect_calls(t, &log_, "")
 	draw(&scene, layer, &tiles)
@@ -1235,7 +1234,7 @@ port__layer__render_layer__a_drape_draws_the_same_values :: proc(t: ^testing.T) 
 	}
 	hosted.base.projection_variant = .Globe
 	render_layer_update_drape_draws(layer, &scene.gpu.gpu, &drape, source, into, &draws)
-	expect_calls(t, &log_, "tile 1/1/0 from 0; prepare 1/1/0@1 | 2/2/0@1 | 0 0 1 occluded drape")
+	expect_calls(t, &log_, "tile 1/1/0 from 0; prepare 1/1/0@1 | 2/2/0@1 | 0 0 1 drape")
 	testing.expect_value(t, hosted.base.projection_variant, mln_gfx.Projection_Variant.Mercator)
 	testing.expect(t, draws.started && !hosted.draws.started)
 	testing.expect(t, hosted.draws_dirty && len(hosted.clip_occluders) == 0)
@@ -1243,7 +1242,7 @@ port__layer__render_layer__a_drape_draws_the_same_values :: proc(t: ^testing.T) 
 	// The map draws the value too, and on Mercator the drape of another copy
 	// overlaps none.
 	probe_update_draws(&scene, layer, source)
-	expect_calls(t, &log_, "tile 1/0/0 from 0; prepare 1/0/0 1/1/0 1/0/1 | | 2 0 1 occluded")
+	expect_calls(t, &log_, "tile 1/0/0 from 0; prepare 1/0/0 1/1/0 1/0/1 | | 2 0 1")
 	testing.expect_value(t, len(hosted.clip_occluders), 2)
 	draws_lend(&draws, .Pass)
 	into.globe = false

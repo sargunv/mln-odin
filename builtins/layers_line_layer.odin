@@ -741,22 +741,18 @@ render_line_layer_prepare :: proc(
 	mln_engine.group_composite(&out.main, composite)
 
 	passes := render_passes(cx.values)
-	tile_clip :=
+	can_tile_clip :=
 		!raised &&
 		cx.res.context_.caps.shader_tile_clip &&
 		!mln_engine.layer_frame_is_drape(cx.frame) &&
 		!mln_engine.view_is_globe(cx.frame.view) &&
-		!cx.frame.terrain &&
-		!cx.has_clip_occluders
-	if tile_clip {
-		drawn := make([]mln_engine.Unwrapped_Tile_ID, len(render_tiles), context.temp_allocator)
-		for tile, i in render_tiles {
-			drawn[i] = mln_engine.overscaled_tile_id_to_unwrapped(mln_engine.frame_tile_draw_id(tile))
-		}
-		tile_clip = tiles_are_disjoint(drawn)
-	}
+		!cx.frame.terrain
 	for tile in render_tiles {
+		if mln_engine.tile_mask_is_empty(&tile.tile.mask) {
+			continue
+		}
 		tile_id := mln_engine.frame_tile_draw_id(tile)
+		tile_clip := can_tile_clip && mln_engine.tile_mask_is_whole(&tile.tile.mask)
 
 		render_data := mln_engine.frame_tile_data_for_any_pass(tile, passes) or_continue
 		bucket := render_data.bucket

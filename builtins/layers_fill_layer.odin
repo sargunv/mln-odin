@@ -1131,21 +1131,22 @@ render_fill_layer_prepare :: proc(
 
 	layer_id := mln_style.erased_layer_style_base(cx.base.style).id
 	layer := cx.values.evaluated
-	tile_clip :=
+	can_tile_clip :=
 		cx.res.context_.caps.shader_tile_clip &&
 		!mln_engine.layer_frame_is_drape(cx.frame) &&
 		!mln_engine.view_is_globe(cx.frame.view) &&
-		!cx.frame.terrain &&
-		!cx.has_clip_occluders
-	if tile_clip {
-		drawn := make([]mln_engine.Unwrapped_Tile_ID, len(render_tiles), context.temp_allocator)
-		for tile, i in render_tiles {
-			drawn[i] = mln_engine.overscaled_tile_id_to_unwrapped(mln_engine.frame_tile_draw_id(tile))
-		}
-		tile_clip = tiles_are_disjoint(drawn)
+		!cx.frame.terrain
+	shader_clips_all := can_tile_clip
+	for tile in render_tiles {
+		mask := &tile.tile.mask
+		shader_clips_all &&= mln_engine.tile_mask_is_whole(mask) || mln_engine.tile_mask_is_empty(mask)
 	}
 	for tile in render_tiles {
+		if mln_engine.tile_mask_is_empty(&tile.tile.mask) {
+			continue
+		}
 		tile_id := mln_engine.frame_tile_draw_id(tile)
+		tile_clip := can_tile_clip && mln_engine.tile_mask_is_whole(&tile.tile.mask)
 		render_data := mln_engine.frame_tile_data_for_pass(tile, .Translucent) or_continue
 		bucket := render_data.bucket
 		binders := mln_engine.layer_binders_get(&bucket.paint_property_binders, layer_id)
@@ -1194,13 +1195,23 @@ render_fill_layer_prepare :: proc(
 			{&cached.fill, false, cached.opaque, tile_clip},
 			{&cached.outline, true, false, tile_clip && !cached.hardware_line_outline},
 		}
+		// Where every tile clips in its shader, all fills draw before the outlines, so
+		// that the two don't take turns with the depth range and pipeline. Where one
+		// clips to stencil masks, a tile's two draws stay together and share its
+		// stencil reference.
+		fills_first := shader_clips_all && !cached.hardware_line_outline
 		for tile_draw in tile_draws {
 			draw := (&tile_draw.draw.?) or_continue
 			mln_engine.objects_mesh_set_shader_define(&draw.mesh, res, FILL_PROGRAMS_TILE_CLIP, tile_draw.tile_clip)
 			blocks := fill_tile_uniforms_blocks(&uniforms, draw, tile_draw.outline, res) or_continue
-			// The draws draw in the order their meshes were made.
+			// The draws draw in the order their meshes were made, those of
+			// `fills_first` ahead of every other.
+			order := mln_engine.objects_mesh_seq(&draw.mesh)
+			if fills_first && !tile_draw.outline {
+				order -= max(i64)
+			}
 			how := mln_engine.Draw {
-				order = mln_engine.objects_mesh_seq(&draw.mesh),
+				order = order,
 				opaque = tile_draw.opaque,
 				depth = mln_engine.Depth_Layer{sub_layer = draw.sub_layer, mask = draw.depth},
 				clip = !tile_draw.tile_clip,
