@@ -32,10 +32,7 @@ port__lab__probes__image_effects__styles_golden :: proc(t: ^testing.T) {
 		{"watercolor", 6.7, false},
 		{"watercolor", 99.0, true},
 	}
-	golden, err := os.read_entire_file(
-		testkit.package_file("testdata/app_demos/styles.jsonl"),
-		context.temp_allocator,
-	)
+	golden, err := os.read_entire_file(testkit.package_file("testdata/app_demos/styles.jsonl"), context.temp_allocator)
 	testing.expect(t, err == nil, "styles.jsonl")
 	rest := string(golden)
 	for c in cases {
@@ -68,10 +65,7 @@ port__lab__probes__heat_spread__styles_golden :: proc(t: ^testing.T) {
 		{"roads", "line", 10.0, 6.0},
 		{"buildings", "polygon", 9.0, 1.0},
 	}
-	golden, err := os.read_entire_file(
-		testkit.package_file("testdata/app_demos/styles.jsonl"),
-		context.temp_allocator,
-	)
+	golden, err := os.read_entire_file(testkit.package_file("testdata/app_demos/styles.jsonl"), context.temp_allocator)
 	testing.expect(t, err == nil, "styles.jsonl")
 	rest := string(golden)
 	for _ in 0 ..< SKIPPED_STYLES {

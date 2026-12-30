@@ -54,7 +54,7 @@ tests__the_arctic_style_draws_in_epsg_3413 :: proc(t: ^testing.T) {
 }
 
 @(test)
-tests__registry_registers_all_lab_plugins :: proc(t: ^testing.T) {
+tests__registry_registers_all_app_plugins :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	registry_, handles := registry_with_handles()
 	defer plugin_handles_destroy(&handles)

@@ -165,7 +165,7 @@ app__demos__tests__every_showcase_has_a_unique_id_plain_copy_and_serializable_co
 }
 
 @(test)
-lab__probes__tests__standalone_showcase_styles_parse_against_lab_registry :: proc(t: ^testing.T) {
+app__demos__tests__standalone_showcase_styles_parse_against_app_registry :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	reg := registry()
 	defer support.arc_release(reg)
@@ -237,7 +237,7 @@ lab__probes__tests__standalone_showcase_styles_parse_against_lab_registry :: pro
 }
 
 @(test)
-lab__probes__tests__runtime_overlay_layers_validate_against_lab_registry :: proc(t: ^testing.T) {
+app__demos__tests__runtime_overlay_layers_validate_against_app_registry :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	reg := registry()
 	defer support.arc_release(reg)
