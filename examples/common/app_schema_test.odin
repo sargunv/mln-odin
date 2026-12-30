@@ -9,7 +9,6 @@ import "core:math"
 import "core:os"
 import "core:strings"
 import "core:testing"
-import "core:time"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support/testkit"
@@ -32,9 +31,9 @@ round_trip :: proc(
 }
 
 @(test)
-port__lab__schema__reads_and_writes_the_json_that_serde_does :: proc(t: ^testing.T) {
+port__app__schema__reads_and_writes_the_json_that_serde_does :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	path := testkit.package_file("testdata/example-common-lab-01/json.jsonl")
+	path := testkit.package_file("testdata/app/json.jsonl")
 	golden, read_err := os.read_entire_file(path, context.temp_allocator)
 	if read_err != nil {
 		testing.fail_now(t, path)
@@ -58,8 +57,8 @@ port__lab__schema__reads_and_writes_the_json_that_serde_does :: proc(t: ^testing
 			output, error = round_trip(input, control_from_json, control_to_json)
 		case "ControlValue":
 			output, error = round_trip(input, control_value_from_json, control_value_to_json)
-		case "LabSnapshot":
-			output, error = round_trip(input, lab_snapshot_from_json, lab_snapshot_to_json)
+		case "AppSnapshot":
+			output, error = round_trip(input, app_snapshot_from_json, app_snapshot_to_json)
 		case "LiveCamera":
 			output, error = round_trip(input, live_camera_from_json, live_camera_to_json)
 		case:
@@ -75,55 +74,8 @@ port__lab__schema__reads_and_writes_the_json_that_serde_does :: proc(t: ^testing
 	testing.expect(t, count > 0)
 }
 
-// `PartialEq`, over every kind of control.
 @(test)
-port__lab__schema__a_snapshot_equals_another_until_a_part_changes :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	context.allocator = context.temp_allocator
-	inputs := []string {
-		`{"type":"segmented","value":"a","options":[{"value":"a","label":"A","icon":"i"}]}`,
-		`{"type":"slider","value":1,"min":0,"max":2,"step":1,"unit":"u","display":"d","live":"roll"}`,
-		`{"type":"switch","value":true}`,
-		`{"type":"swatches","value":"a","presets":["a","b"]}`,
-		`{"type":"search","value":"a","placeholder":"b"}`,
-		`{"type":"places","items":[{"id":"a","name":"b","subtitle":"c"}],"active":"a"}`,
-		`{"type":"play","playing":true,"play_label":"a","pause_label":"b"}`,
-		`{"type":"stat","text":"a"}`,
-	}
-	controls_of :: proc(t: ^testing.T, inputs: []string) -> []Control {
-		controls := make([dynamic]Control)
-		for input in inputs {
-			kind, err := serde_json.read_document(input, control_kind_from_json)
-			testing.expect(t, err == nil, input)
-			append(&controls, Control{id = "id", label = "label", kind = kind})
-		}
-		return controls[:]
-	}
-	snapshot_of :: proc(t: ^testing.T, inputs: []string) -> Lab_Snapshot {
-		popup := Map_Popup {
-			title = "t",
-		}
-		append(&popup.rows, Map_Popup_Row{"k", "v"})
-		return {active = Active_Probe_Snapshot{id = "a", controls = controls_of(t, inputs)}, popup = popup}
-	}
-	controls, others := controls_of(t, inputs), controls_of(t, inputs)
-	for &a, i in controls {
-		for &b, j in others {
-			testing.expect_value(t, control_equal(&a, &b), i == j)
-		}
-	}
-	snapshot, other := snapshot_of(t, inputs), snapshot_of(t, inputs)
-	testing.expect(t, lab_snapshot_equal(&snapshot, &other))
-	(&other.popup.?).screen_x = 1
-	testing.expect(t, !lab_snapshot_equal(&snapshot, &other))
-	(&other.popup.?).screen_x = 0
-	testing.expect(t, lab_snapshot_equal(&snapshot, &other))
-	(&(&other.active.?).controls[1].kind.(Control_Kind_Slider)).live = .Fov
-	testing.expect(t, !lab_snapshot_equal(&snapshot, &other))
-}
-
-@(test)
-port__lab__schema__live_camera_and_fit_bounds :: proc(t: ^testing.T) {
+port__app__schema__a_live_camera_is_of_the_cameras_options :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	unset := live_camera_from_camera(&mln_engine.Camera_Options{})
 	testing.expect_value(t, unset, Live_Camera{fov = 36.87})
@@ -132,23 +84,12 @@ port__lab__schema__live_camera_and_fit_bounds :: proc(t: ^testing.T) {
 		&mln_engine.Camera_Options{center = center, zoom = 3, pitch = 4, bearing = 5, roll = 6, fov = 7},
 	)
 	testing.expect_value(t, set, Live_Camera{1, 2, 3, 4, 5, 6, 7})
-	testing.expect_value(t, HOST_STATE_DEFAULT.camera, Live_Camera{zoom = 2, fov = 36.87})
-
-	margin := mln_engine.Edge_Insets{1, 2, 3, 4}
-	update := fit_bounds_update(margin, .Fly, 1500)
-	testing.expect_value(t, update.mode, mln_engine.Camera_Update_Mode.Fly)
-	testing.expect_value(t, update.fit.margin, margin)
-	testing.expect_value(t, update.animation.duration, 1500 * 1_000_000)
-	update = fit_bounds_update(margin, .Ease, nil)
-	testing.expect_value(t, update.animation, mln_engine.Animation_Options{})
-	// Longer than a `time.Duration` holds.
-	update = fit_bounds_update(margin, .Ease, max(u64))
-	testing.expect(t, (update.animation.duration.? or_else 0) > 292 * 365 * 24 * time.Hour)
+	testing.expect_value(t, LIVE_CAMERA_DEFAULT, Live_Camera{zoom = 2, fov = 36.87})
 }
 
-// What GeoJSON, and so the golden of `lab.jsonl`, can't give a hit.
+// What GeoJSON, and so the goldens of the sessions, can't give a hit.
 @(test)
-port__lab__schema__a_hit_of_what_geojson_has_not :: proc(t: ^testing.T) {
+port__app__schema__a_hit_of_what_geojson_has_not :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = context.temp_allocator
 	Case :: struct {
@@ -181,7 +122,7 @@ port__lab__schema__a_hit_of_what_geojson_has_not :: proc(t: ^testing.T) {
 
 // The name gives the title, so it takes none of the six rows.
 @(test)
-port__lab__schema__a_popup_has_six_rows_beside_the_name :: proc(t: ^testing.T) {
+port__app__schema__a_popup_has_six_rows_beside_the_name :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = context.temp_allocator
 	hit := Query_Hit {

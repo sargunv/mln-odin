@@ -45,7 +45,7 @@ cell_opaque_pixels :: proc(pixels: []u8, cell: int) -> int {
 // The painter draws every cell, each sheet into a texture of its own, and the sheets
 // outlive it.
 @(test)
-port__lab__probes__forecast__gpu__gl__painter_draws_each_sheet_into_a_texture_of_its_own :: proc(t: ^testing.T) {
+port__app__demos__forecast__gpu__gl__painter_draws_each_sheet_into_a_texture_of_its_own :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	device, device_err := mln_gl.device_make({})
 	if !testkit.require_device(t, device_err == nil) do return

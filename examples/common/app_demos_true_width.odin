@@ -13,7 +13,6 @@ package mln_examples_common
 import "base:runtime"
 import "core:fmt"
 import "core:math"
-import "core:strings"
 import mln_camera_scale "mln:plugins/camera_scale"
 import mln_style "mln:style"
 import "mln:support"
@@ -62,34 +61,33 @@ cities := [?]City_Preset {
 	{id = "tromso", label = "Tromsø 70°", lat = 69.6492, lng = 18.9553, zoom = 16.0},
 }
 
-// Make it with `true_width_probe_default`; free it with
-// `true_width_probe_destroy`.
 @(private)
-True_Width_Probe :: struct {
-	probe:        Probe,
-	mode:         string, // Owned.
-	city:         string, // Owned.
+True_Width :: struct {
+	demo:         Demo,
+	mode:         string, // A constant.
+	city:         string, // A constant.
 	scale_factor: f64,
-	allocator:    runtime.Allocator,
 }
 
 @(private)
-true_width_probe_destroy :: proc(self: ^True_Width_Probe) {
-	delete(self.mode, self.allocator)
-	delete(self.city, self.allocator)
-	self^ = {}
+TRUE_WIDTH_DEFAULT :: True_Width {
+	mode         = "real",
+	city         = "singapore",
+	scale_factor = 1.0,
 }
 
-// Returns memory from `allocator`; free it with `true_width_probe_destroy`.
+@(private)
+TRUE_WIDTH_INFO :: Demo_Info {
+	id          = "true-width",
+	title       = "True-width streets",
+	icon        = "ruler",
+	description = "Real roads in physical meters vs a 45° N zoom approximation.",
+	base        = Base_Standalone{},
+}
+
 @(private, require_results)
-true_width_probe_default :: proc(allocator := context.allocator) -> True_Width_Probe {
-	return {
-		probe = {vtable = &true_width_probe_vtable},
-		mode = strings.clone("real", allocator),
-		city = strings.clone("singapore", allocator),
-		scale_factor = 1.0,
-		allocator = allocator,
-	}
+true_width_create :: proc(allocator: runtime.Allocator) -> ^Demo {
+	return demo_create(TRUE_WIDTH_DEFAULT, &true_width_vtable, allocator)
 }
 
 @(private = "file", require_results)
@@ -103,8 +101,8 @@ mercator_meters_per_pixel :: proc(latitude, zoom: f64) -> f64 {
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-true_width_probe_width_expr :: proc(
-	self: ^True_Width_Probe,
+true_width_width_expr :: proc(
+	self: ^True_Width,
 	road: ^Road_Class,
 	allocator := context.allocator,
 ) -> serde_json.Value {
@@ -123,7 +121,7 @@ true_width_probe_width_expr :: proc(
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private, require_results)
-true_width_probe_build_style_json :: proc(self: ^True_Width_Probe, allocator := context.allocator) -> string {
+true_width_build_style_json :: proc(self: ^True_Width, allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
@@ -170,10 +168,7 @@ true_width_probe_build_style_json :: proc(self: ^True_Width_Probe, allocator := 
 				{"source-layer", "transportation"},
 				{"filter", array("in", array("get", "class"), array("literal", classes))},
 				{"layout", object({"line-cap", "round"}, {"line-join", "round"})},
-				{
-					"paint",
-					object({"line-width", true_width_probe_width_expr(self, &road)}, {"line-color", road.color}),
-				},
+				{"paint", object({"line-width", true_width_width_expr(self, &road)}, {"line-color", road.color})},
 			),
 		)
 	}
@@ -226,20 +221,15 @@ true_width_probe_build_style_json :: proc(self: ^True_Width_Probe, allocator := 
 }
 
 @(private = "file")
-true_width_probe_sync_widths :: proc(self: ^True_Width_Probe, cx: ^Probe_Cx) {
+true_width_sync_widths :: proc(self: ^True_Width, cx: ^Scene) {
 	for &road in road_classes {
-		width := true_width_probe_width_expr(self, &road, context.temp_allocator)
-		probe_cx_set_layer_property(
-			cx,
-			road.layer_id,
-			"line-width",
-			serde_json.to_string(width, context.temp_allocator),
-		)
+		width := true_width_width_expr(self, &road, context.temp_allocator)
+		scene_set_layer_property(cx, road.layer_id, "line-width", serde_json.to_string(width, context.temp_allocator))
 	}
 }
 
 @(private = "file")
-true_width_probe_jump_to_city :: proc(self: ^True_Width_Probe, cx: ^Probe_Cx) {
+true_width_jump_to_city :: proc(self: ^True_Width, cx: ^Scene) {
 	preset := &cities[0]
 	for &city in cities {
 		if city.id == self.city {
@@ -247,52 +237,21 @@ true_width_probe_jump_to_city :: proc(self: ^True_Width_Probe, cx: ^Probe_Cx) {
 			break
 		}
 	}
-	center, err := mln_style.lat_lng_make(preset.lat, preset.lng)
-	if err != nil {
-		return
-	}
-	probe_cx_camera(
-		cx,
-		{
-			mode = .Jump,
-			camera = {center = center, zoom = preset.zoom, pitch = 0.0, bearing = 0.0},
-			animation = {},
-			phase = .None,
-		},
-	)
+	scene_top_down(cx, preset.lat, preset.lng, preset.zoom)
 }
 
 @(private = "file", rodata)
-true_width_probe_vtable := Probe_VTable {
-	meta = true_width_probe_meta,
-	controls = true_width_probe_controls,
-	activate = true_width_probe_activate,
-	on_control = true_width_probe_on_control,
-	destroy = proc(self: ^Probe) {
-		self := container_of(self, True_Width_Probe, "probe")
-		allocator := self.allocator
-		true_width_probe_destroy(self)
-		free(self, allocator)
-	},
+true_width_vtable := Demo_VTable {
+	ui            = true_width_ui,
+	open          = true_width_open,
+	tracks_camera = true,
 }
 
 @(private = "file")
-true_width_probe_meta :: proc(self: ^Probe) -> Probe_Meta {
-	return {
-		id = "true-width",
-		title = "True-width streets",
-		icon = "ruler",
-		description = "Real roads in physical meters vs a 45° N zoom approximation.",
-		needs_tap = false,
-		owns_style = true,
-	}
-}
-
-@(private = "file")
-true_width_probe_controls :: proc(self: ^Probe, host: ^Host_State, allocator: runtime.Allocator) -> []Control {
-	self := container_of(self, True_Width_Probe, "probe")
-	lat := host.camera.latitude
-	zoom := host.camera.zoom
+true_width_ui :: proc(self: ^Demo, ui: ^Ui) {
+	self := container_of(self, True_Width, "demo")
+	lat := ui.camera.latitude
+	zoom := ui.camera.zoom
 	mpp := mercator_meters_per_pixel(lat, zoom)
 	ref_mpp := mercator_meters_per_pixel(CALIBRATION_LAT_DEG, zoom)
 	// Zoom-only width in ground meters divided by true width in ground meters:
@@ -308,77 +267,46 @@ true_width_probe_controls :: proc(self: ^Probe, host: ^Host_State, allocator: ru
 	hemi := "N" if lat >= 0.0 else "S"
 	mpp_str := fixed_text(mpp, 0) if mpp >= 10.0 else fixed_text(mpp, 2)
 
-	modes := make([dynamic]Segment_Option, 0, 2, allocator)
-	append(
-		&modes,
-		segment_option_make("real", "True meters", allocator),
-		segment_option_make("zoom", "Zoom (45° N)", allocator),
-	)
-	city_options := make([dynamic]Segment_Option, 0, len(cities), allocator)
-	for city in cities {
-		append(&city_options, segment_option_make(city.id, city.label, allocator))
+	if cx := ui_choice(ui, "mode", "Road widths", &self.mode, {{"real", "True meters"}, {"zoom", "Zoom (45° N)"}});
+	   cx != nil {
+		true_width_sync_widths(self, cx)
 	}
-
-	controls := make([dynamic]Control, 0, 4, allocator)
-	append(
-		&controls,
-		control_segmented("mode", "Road widths", self.mode, modes[:], allocator),
-		control_segmented("city", "Latitude", self.city, city_options[:], allocator),
-		control_slider_display(
-			"scale",
-			"Width multiplier",
-			self.scale_factor,
-			0.5,
-			2.0,
-			0.1,
-			fmt.tprintf("%s×", fixed_text(self.scale_factor, 1)),
-			allocator,
-		),
-		control_stat(
-			"scale-stat",
-			fmt.tprintf(
-				"Live OpenFreeMap · %s° %s · 1 px = %s m · Zoom (45° N) is %s",
-				fixed_text(abs(lat), 1),
-				hemi,
-				mpp_str,
-				err_label,
-			),
-			allocator,
+	city_options: [len(cities)][2]string
+	for city, i in cities {
+		city_options[i] = {city.id, city.label}
+	}
+	if cx := ui_choice(ui, "city", "Latitude", &self.city, city_options[:]); cx != nil {
+		true_width_jump_to_city(self, cx)
+	}
+	if scale_factor, cx := ui_slider_display(
+		ui,
+		"scale",
+		"Width multiplier",
+		self.scale_factor,
+		0.5,
+		2.0,
+		0.1,
+		fmt.tprintf("%s×", fixed_text(self.scale_factor, 1)),
+	); cx != nil {
+		self.scale_factor = scale_factor
+		true_width_sync_widths(self, cx)
+	}
+	ui_stat(
+		ui,
+		"scale-stat",
+		fmt.tprintf(
+			"Live OpenFreeMap · %s° %s · 1 px = %s m · Zoom (45° N) is %s",
+			fixed_text(abs(lat), 1),
+			hemi,
+			mpp_str,
+			err_label,
 		),
 	)
-	return controls[:]
 }
 
 @(private = "file")
-true_width_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, True_Width_Probe, "probe")
-	probe_cx_emit(
-		cx,
-		Lab_Effect_Load_Style_Json{json = true_width_probe_build_style_json(self, cx.effects.allocator), dark = false},
-	)
-	true_width_probe_jump_to_city(self, cx)
-}
-
-@(private = "file")
-true_width_probe_on_control :: proc(self: ^Probe, id: string, value: Control_Value, cx: ^Probe_Cx) {
-	self := container_of(self, True_Width_Probe, "probe")
-	switch id {
-	case "mode":
-		if v, ok := value.(string); ok {
-			delete(self.mode, self.allocator)
-			self.mode = strings.clone(v, self.allocator)
-			true_width_probe_sync_widths(self, cx)
-		}
-	case "city":
-		if v, ok := value.(string); ok {
-			delete(self.city, self.allocator)
-			self.city = strings.clone(v, self.allocator)
-			true_width_probe_jump_to_city(self, cx)
-		}
-	case "scale":
-		if v, ok := value.(f64); ok {
-			self.scale_factor = v
-			true_width_probe_sync_widths(self, cx)
-		}
-	}
+true_width_open :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, True_Width, "demo")
+	scene_load_json(cx, true_width_build_style_json(self, context.temp_allocator), false)
+	true_width_jump_to_city(self, cx)
 }

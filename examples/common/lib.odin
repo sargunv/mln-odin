@@ -1,9 +1,10 @@
 // Package mln_examples_common is what the desktop and web examples share: the
-// Lab, whose showcases (`Probe`) and panels (`Control`) drive a map (`Lab`,
-// `Lab_Snapshot`, `Lab_Effect`), the registry with every first-party plugin
+// demo app (`App`), whose demos and panels describe rows of controls
+// (`App_Snapshot`), take edits (`app_edit`) and ask the host for what it owns
+// (`Host_Request`), the registry with every first-party plugin
 // (`registry_with_handles`), the style catalog, edits of a loaded style, and
 // the colors of the user interface (`tokens`). Windows, input and the drawing
-// of controls are the app's.
+// of controls are the host's.
 package mln_examples_common
 
 import mln_builtins "mln:builtins"
@@ -27,7 +28,7 @@ DEFAULT_OPENING_HOURS_UNIX_SECONDS :: i64(1_704_897_000)
 
 // Dimensions (in meters) of the registered `org.maplibre.mlnrs.plugin.planar` roof gallery.
 PLANAR_WIDTH_METERS :: f64(200.0)
-PLANAR_HEIGHT_METERS :: f64(100.0)
+PLANAR_HEIGHT_METERS :: f64(140.0)
 
 // Host handles shared with stateful plugins registered in `registry_with_handles`.
 //
@@ -48,7 +49,7 @@ plugin_handles_set_opening_hours_unix_seconds :: proc(self: ^Plugin_Handles, uni
 	mln_opening_hours.opening_hours_clock_set_unix_seconds(self.opening_hours_clock, unix_seconds)
 }
 
-// Builds the Lab's runtime registry — all built-ins plus every first-party
+// Builds the demo app's runtime registry — all built-ins plus every first-party
 // layer, expression, and projection plugin — along with its shared host
 // handles.
 //
@@ -73,7 +74,7 @@ expect_registered :: proc(err: mln_plugin.Error, message: string) {
 	assert(err == nil, message)
 }
 
-// Builds the Lab's runtime registry with a caller-supplied `Opening_Hours_Clock`.
+// Builds the demo app's runtime registry with a caller-supplied `Opening_Hours_Clock`.
 // Takes ownership of `clock` (one strong reference).
 //
 // A strong reference; release it with `support.arc_release`. It comes from
@@ -195,11 +196,17 @@ registry_with_clock :: proc(
 	return mln_engine.registry_builder_build(builder)
 }
 
-// Convenience helper returning just the Lab's `Registry`: a strong reference
+// Convenience helper returning just the demo app's `Registry`: a strong reference
 // from `allocator`, as `registry_with_handles` returns it.
 @(require_results)
 registry :: proc(allocator := context.allocator) -> ^mln_engine.Registry {
 	registry_, handles := registry_with_handles(allocator)
 	plugin_handles_destroy(&handles)
 	return registry_
+}
+
+when ODIN_OS != .JS {
+	// Directory containing shared showcase assets, examples/common/assets of the
+	// sources that this was built from. A constant.
+	ASSETS_DIR :: #directory + "assets"
 }

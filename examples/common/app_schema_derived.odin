@@ -73,10 +73,6 @@ segment_option_to_json :: proc(self: ^Segment_Option, s: ^serde_json.Serializer)
 	serde_json.serializer_str(s, self.value)
 	serde_json.serializer_key(s, "label")
 	serde_json.serializer_str(s, self.label)
-	if value, ok := &self.icon.?; ok {
-		serde_json.serializer_key(s, "icon")
-		serde_json.serializer_str(s, value^)
-	}
 	serde_json.serializer_end_object(s)
 }
 
@@ -95,7 +91,6 @@ segment_option_from_json :: proc(
 		{
 			{"value", .Required},
 			{"label", .Required},
-			{"icon", .Nullable},
 		},
 	) or_return
 	for field, value in serde_json.struct_reader_next(&r) {
@@ -104,18 +99,10 @@ segment_option_from_json :: proc(
 			result.value, r.err = serde_json.read_string(value, allocator)
 		case "label":
 			result.label, r.err = serde_json.read_string(value, allocator)
-		case "icon":
-			result.icon, r.err = serde_json.read_maybe(value, serde_json.read_string, allocator)
 		}
 	}
 	serde_json.struct_reader_end(&r) or_return
 	return result, nil
-}
-
-@(private, rodata)
-segment_style_json_names := [Segment_Style]string {
-	.Pills   = "pills",
-	.Compact = "compact",
 }
 
 @(private, rodata)
@@ -184,7 +171,7 @@ place_item_from_json :: proc(
 }
 
 @(private, rodata)
-control_kind_json_names := [?]string{"segmented", "slider", "switch", "swatches", "search", "places", "play", "stat"}
+control_kind_json_names := [?]string{"segmented", "slider", "switch", "search", "places", "play", "stat"}
 
 @(private)
 control_kind_to_json :: proc(self: ^Control_Kind, s: ^serde_json.Serializer) {
@@ -208,8 +195,6 @@ control_kind_members_to_json :: proc(self: ^Control_Kind, s: ^serde_json.Seriali
 			segment_option_to_json(&item, s)
 		}
 		serde_json.serializer_end_array(s)
-		serde_json.serializer_key(s, "style")
-		serde_json.serializer_str(s, segment_style_json_names[v.style])
 	case Control_Kind_Slider:
 		serde_json.serializer_str(s, "slider")
 		serde_json.serializer_key(s, "value")
@@ -234,17 +219,6 @@ control_kind_members_to_json :: proc(self: ^Control_Kind, s: ^serde_json.Seriali
 		serde_json.serializer_str(s, "switch")
 		serde_json.serializer_key(s, "value")
 		serde_json.serializer_bool(s, v.value)
-	case Control_Kind_Swatches:
-		serde_json.serializer_str(s, "swatches")
-		serde_json.serializer_key(s, "value")
-		serde_json.serializer_str(s, v.value)
-		serde_json.serializer_key(s, "presets")
-		serde_json.serializer_begin_array(s)
-		for &item in v.presets {
-			serde_json.serializer_element(s)
-			serde_json.serializer_str(s, item)
-		}
-		serde_json.serializer_end_array(s)
 	case Control_Kind_Search:
 		serde_json.serializer_str(s, "search")
 		serde_json.serializer_key(s, "value")
@@ -301,15 +275,13 @@ control_kind_from_json :: proc(
 		result = control_kind_slider_from_json(content, allocator) or_return
 	case 2: // switch
 		result = control_kind_switch_from_json(content, allocator) or_return
-	case 3: // swatches
-		result = control_kind_swatches_from_json(content, allocator) or_return
-	case 4: // search
+	case 3: // search
 		result = control_kind_search_from_json(content, allocator) or_return
-	case 5: // places
+	case 4: // places
 		result = control_kind_places_from_json(content, allocator) or_return
-	case 6: // play
+	case 5: // play
 		result = control_kind_play_from_json(content, allocator) or_return
-	case 7: // stat
+	case 6: // stat
 		result = control_kind_stat_from_json(content, allocator) or_return
 	}
 	return result, nil
@@ -330,7 +302,6 @@ control_kind_segmented_from_json :: proc(
 		{
 			{"value", .Required},
 			{"options", .Required},
-			{"style", .Optional},
 		},
 	) or_return
 	for field, value in serde_json.struct_reader_next(&r) {
@@ -339,8 +310,6 @@ control_kind_segmented_from_json :: proc(
 			result.value, r.err = serde_json.read_string(value, allocator)
 		case "options":
 			result.options, r.err = serde_json.read_slice(value, segment_option_from_json, nil, allocator)
-		case "style":
-			result.style, r.err = serde_json.read_enum(value, &segment_style_json_names)
 		}
 	}
 	serde_json.struct_reader_end(&r) or_return
@@ -364,7 +333,7 @@ control_kind_slider_from_json :: proc(
 			{"min", .Required},
 			{"max", .Required},
 			{"step", .Required},
-			{"unit", .Optional},
+			{"unit", .Required},
 			{"display", .Nullable},
 			{"live", .Nullable},
 		},
@@ -418,35 +387,6 @@ control_kind_switch_from_json :: proc(
 
 // Returns memory from `allocator`.
 @(private)
-control_kind_swatches_from_json :: proc(
-	source: serde_json.Source,
-	allocator := context.allocator,
-) -> (
-	result: Control_Kind_Swatches,
-	err: serde_json.Error,
-) {
-	r := serde_json.struct_reader_begin(
-		source,
-		"struct variant ControlKind::Swatches",
-		{
-			{"value", .Required},
-			{"presets", .Required},
-		},
-	) or_return
-	for field, value in serde_json.struct_reader_next(&r) {
-		switch field {
-		case "value":
-			result.value, r.err = serde_json.read_string(value, allocator)
-		case "presets":
-			result.presets, r.err = serde_json.read_list(value, serde_json.read_string, nil, allocator)
-		}
-	}
-	serde_json.struct_reader_end(&r) or_return
-	return result, nil
-}
-
-// Returns memory from `allocator`.
-@(private)
 control_kind_search_from_json :: proc(
 	source: serde_json.Source,
 	allocator := context.allocator,
@@ -459,7 +399,7 @@ control_kind_search_from_json :: proc(
 		"struct variant ControlKind::Search",
 		{
 			{"value", .Required},
-			{"placeholder", .Optional},
+			{"placeholder", .Required},
 		},
 	) or_return
 	for field, value in serde_json.struct_reader_next(&r) {
@@ -494,7 +434,7 @@ control_kind_places_from_json :: proc(
 	for field, value in serde_json.struct_reader_next(&r) {
 		switch field {
 		case "items":
-			result.items, r.err = serde_json.read_list(value, place_item_from_json, nil, allocator)
+			result.items, r.err = serde_json.read_slice(value, place_item_from_json, nil, allocator)
 		case "active":
 			result.active, r.err = serde_json.read_maybe(value, serde_json.read_string, allocator)
 		}
@@ -568,7 +508,8 @@ control_to_json :: proc(self: ^Control, s: ^serde_json.Serializer) {
 	serde_json.serializer_str(s, self.id)
 	serde_json.serializer_key(s, "label")
 	serde_json.serializer_str(s, self.label)
-	control_kind_members_to_json(&self.kind, s)
+	serde_json.serializer_key(s, "kind")
+	control_kind_to_json(&self.kind, s)
 	serde_json.serializer_end_object(s)
 }
 
@@ -581,15 +522,14 @@ control_from_json :: proc(
 	result: Control,
 	err: serde_json.Error,
 ) {
-	rest := serde_json.object_make(context.temp_allocator)
 	r := serde_json.struct_reader_begin(
 		source,
 		"struct Control",
 		{
 			{"id", .Required},
 			{"label", .Required},
+			{"kind", .Required},
 		},
-		rest = &rest,
 	) or_return
 	for field, value in serde_json.struct_reader_next(&r) {
 		switch field {
@@ -597,10 +537,9 @@ control_from_json :: proc(
 			result.id, r.err = serde_json.read_string(value, allocator)
 		case "label":
 			result.label, r.err = serde_json.read_string(value, allocator)
+		case "kind":
+			result.kind, r.err = control_kind_from_json(value, allocator)
 		}
-	}
-	if r.err == nil {
-		result.kind, r.err = control_kind_from_json(serde_json.Content(rest), allocator)
 	}
 	serde_json.struct_reader_end(&r) or_return
 	return result, nil
@@ -718,65 +657,10 @@ map_popup_from_json :: proc(
 }
 
 @(private)
-probe_list_item_to_json :: proc(self: ^Probe_List_Item, s: ^serde_json.Serializer) {
+active_demo_snapshot_to_json :: proc(self: ^Active_Demo_Snapshot, s: ^serde_json.Serializer) {
 	serde_json.serializer_begin_object(s)
 	serde_json.serializer_key(s, "id")
 	serde_json.serializer_str(s, self.id)
-	serde_json.serializer_key(s, "title")
-	serde_json.serializer_str(s, self.title)
-	serde_json.serializer_key(s, "icon")
-	serde_json.serializer_str(s, self.icon)
-	serde_json.serializer_key(s, "description")
-	serde_json.serializer_str(s, self.description)
-	serde_json.serializer_end_object(s)
-}
-
-// Returns memory from `allocator`.
-@(private)
-probe_list_item_from_json :: proc(
-	source: serde_json.Source,
-	allocator := context.allocator,
-) -> (
-	result: Probe_List_Item,
-	err: serde_json.Error,
-) {
-	r := serde_json.struct_reader_begin(
-		source,
-		"struct ProbeListItem",
-		{
-			{"id", .Required},
-			{"title", .Required},
-			{"icon", .Required},
-			{"description", .Required},
-		},
-	) or_return
-	for field, value in serde_json.struct_reader_next(&r) {
-		switch field {
-		case "id":
-			result.id, r.err = serde_json.read_string(value, allocator)
-		case "title":
-			result.title, r.err = serde_json.read_string(value, allocator)
-		case "icon":
-			result.icon, r.err = serde_json.read_string(value, allocator)
-		case "description":
-			result.description, r.err = serde_json.read_string(value, allocator)
-		}
-	}
-	serde_json.struct_reader_end(&r) or_return
-	return result, nil
-}
-
-@(private)
-active_probe_snapshot_to_json :: proc(self: ^Active_Probe_Snapshot, s: ^serde_json.Serializer) {
-	serde_json.serializer_begin_object(s)
-	serde_json.serializer_key(s, "id")
-	serde_json.serializer_str(s, self.id)
-	serde_json.serializer_key(s, "title")
-	serde_json.serializer_str(s, self.title)
-	serde_json.serializer_key(s, "icon")
-	serde_json.serializer_str(s, self.icon)
-	serde_json.serializer_key(s, "description")
-	serde_json.serializer_str(s, self.description)
 	serde_json.serializer_key(s, "controls")
 	serde_json.serializer_begin_array(s)
 	for &item in self.controls {
@@ -784,8 +668,8 @@ active_probe_snapshot_to_json :: proc(self: ^Active_Probe_Snapshot, s: ^serde_js
 		control_to_json(&item, s)
 	}
 	serde_json.serializer_end_array(s)
-	serde_json.serializer_key(s, "needs_tap")
-	serde_json.serializer_bool(s, self.needs_tap)
+	serde_json.serializer_key(s, "visit")
+	serde_json.serializer_u64(s, u64(self.visit))
 	serde_json.serializer_key(s, "owns_style")
 	serde_json.serializer_bool(s, self.owns_style)
 	serde_json.serializer_end_object(s)
@@ -793,23 +677,20 @@ active_probe_snapshot_to_json :: proc(self: ^Active_Probe_Snapshot, s: ^serde_js
 
 // Returns memory from `allocator`.
 @(private)
-active_probe_snapshot_from_json :: proc(
+active_demo_snapshot_from_json :: proc(
 	source: serde_json.Source,
 	allocator := context.allocator,
 ) -> (
-	result: Active_Probe_Snapshot,
+	result: Active_Demo_Snapshot,
 	err: serde_json.Error,
 ) {
 	r := serde_json.struct_reader_begin(
 		source,
-		"struct ActiveProbeSnapshot",
+		"struct ActiveDemoSnapshot",
 		{
 			{"id", .Required},
-			{"title", .Required},
-			{"icon", .Required},
-			{"description", .Required},
 			{"controls", .Required},
-			{"needs_tap", .Required},
+			{"visit", .Required},
 			{"owns_style", .Required},
 		},
 	) or_return
@@ -817,16 +698,10 @@ active_probe_snapshot_from_json :: proc(
 		switch field {
 		case "id":
 			result.id, r.err = serde_json.read_string(value, allocator)
-		case "title":
-			result.title, r.err = serde_json.read_string(value, allocator)
-		case "icon":
-			result.icon, r.err = serde_json.read_string(value, allocator)
-		case "description":
-			result.description, r.err = serde_json.read_string(value, allocator)
 		case "controls":
 			result.controls, r.err = serde_json.read_slice(value, control_from_json, nil, allocator)
-		case "needs_tap":
-			result.needs_tap, r.err = serde_json.read_bool(value)
+		case "visit":
+			result.visit, r.err = serde_json.read_u32(value)
 		case "owns_style":
 			result.owns_style, r.err = serde_json.read_bool(value)
 		}
@@ -836,18 +711,11 @@ active_probe_snapshot_from_json :: proc(
 }
 
 @(private)
-lab_snapshot_to_json :: proc(self: ^Lab_Snapshot, s: ^serde_json.Serializer) {
+app_snapshot_to_json :: proc(self: ^App_Snapshot, s: ^serde_json.Serializer) {
 	serde_json.serializer_begin_object(s)
-	serde_json.serializer_key(s, "showcases")
-	serde_json.serializer_begin_array(s)
-	for &item in self.showcases {
-		serde_json.serializer_element(s)
-		probe_list_item_to_json(&item, s)
-	}
-	serde_json.serializer_end_array(s)
 	serde_json.serializer_key(s, "active")
 	if value, ok := &self.active.?; ok {
-		active_probe_snapshot_to_json(value, s)
+		active_demo_snapshot_to_json(value, s)
 	} else {
 		serde_json.serializer_null(s)
 	}
@@ -865,6 +733,15 @@ lab_snapshot_to_json :: proc(self: ^Lab_Snapshot, s: ^serde_json.Serializer) {
 		control_to_json(&item, s)
 	}
 	serde_json.serializer_end_array(s)
+	serde_json.serializer_key(s, "lod_settings")
+	lod_state_to_json(&self.lod_settings, s)
+	serde_json.serializer_key(s, "tool_controls")
+	serde_json.serializer_begin_array(s)
+	for &item in self.tool_controls {
+		serde_json.serializer_element(s)
+		control_to_json(&item, s)
+	}
+	serde_json.serializer_end_array(s)
 	serde_json.serializer_key(s, "tools")
 	tool_state_to_json(&self.tools, s)
 	if value, ok := &self.popup.?; ok {
@@ -876,35 +753,38 @@ lab_snapshot_to_json :: proc(self: ^Lab_Snapshot, s: ^serde_json.Serializer) {
 
 // Returns memory from `allocator`.
 @(private)
-lab_snapshot_from_json :: proc(
+app_snapshot_from_json :: proc(
 	source: serde_json.Source,
 	allocator := context.allocator,
 ) -> (
-	result: Lab_Snapshot,
+	result: App_Snapshot,
 	err: serde_json.Error,
 ) {
 	r := serde_json.struct_reader_begin(
 		source,
-		"struct LabSnapshot",
+		"struct AppSnapshot",
 		{
-			{"showcases", .Required},
 			{"active", .Nullable},
 			{"camera", .Required},
 			{"lod", .Required},
+			{"lod_settings", .Required},
+			{"tool_controls", .Required},
 			{"tools", .Required},
 			{"popup", .Nullable},
 		},
 	) or_return
 	for field, value in serde_json.struct_reader_next(&r) {
 		switch field {
-		case "showcases":
-			result.showcases, r.err = serde_json.read_list(value, probe_list_item_from_json, nil, allocator)
 		case "active":
-			result.active, r.err = serde_json.read_maybe(value, active_probe_snapshot_from_json, allocator)
+			result.active, r.err = serde_json.read_maybe(value, active_demo_snapshot_from_json, allocator)
 		case "camera":
 			result.camera, r.err = serde_json.read_slice(value, control_from_json, nil, allocator)
 		case "lod":
 			result.lod, r.err = serde_json.read_slice(value, control_from_json, nil, allocator)
+		case "lod_settings":
+			result.lod_settings, r.err = lod_state_from_json(value, allocator)
+		case "tool_controls":
+			result.tool_controls, r.err = serde_json.read_slice(value, control_from_json, nil, allocator)
 		case "tools":
 			result.tools, r.err = tool_state_from_json(value, allocator)
 		case "popup":

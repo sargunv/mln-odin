@@ -2,14 +2,8 @@
 #+private file
 package mln_examples_common
 
-// The showcases' styles and sessions. The golden tests compare the open-now,
-// roof-gallery, starfield, street-names, true-width and weather showcases with
-// the oracle's: their styles, and a session of each.
-
 import "base:runtime"
 import "core:fmt"
-import "core:hash"
-import "core:os"
 import "core:slice"
 import "core:strings"
 import "core:sync"
@@ -54,47 +48,18 @@ expect_style_parses :: proc(
 	expect_ok(t, err, message, loc)
 }
 
-// Sets a control and drops the effects.
-set_control :: proc(lab: ^Lab, id: string, value: Control_Value, map_: ^mln_engine.Map) {
-	destroy_effects(lab_set_control(lab, id, value, map_))
-}
-
-// Takes ownership of `effects`.
-destroy_effects :: proc(effects: [dynamic]Lab_Effect) {
-	effects := effects
-	lab_effects_destroy(&effects)
-}
-
-sets_center_anchored_zoom :: proc(effects: []Lab_Effect, on: bool) -> bool {
-	for effect in effects {
-		if anchored, ok := effect.(Lab_Effect_Set_Center_Anchored_Zoom); ok && bool(anchored) == on {
+sets_center_anchored_zoom :: proc(requests: []Host_Request, on: bool) -> bool {
+	for request in requests {
+		if anchored, ok := request.(Host_Request_Set_Center_Anchored_Zoom); ok && bool(anchored) == on {
 			return true
 		}
 	}
 	return false
 }
 
-moves_camera :: proc(effects: []Lab_Effect, mode: mln_engine.Camera_Update_Mode) -> bool {
-	for effect in effects {
-		if update, ok := effect.(^mln_engine.Camera_Update); ok && update.mode == mode {
-			return true
-		}
-	}
-	return false
-}
-
-loads_catalog_style :: proc(effects: []Lab_Effect, name: string) -> bool {
-	for effect in effects {
-		if style, ok := effect.(Lab_Effect_Load_Catalog_Style); ok && string(style) == name {
-			return true
-		}
-	}
-	return false
-}
-
-sets_projection :: proc(effects: []Lab_Effect, projection: Maybe(string)) -> bool {
-	for effect in effects {
-		if set, ok := effect.(Lab_Effect_Set_Projection); ok && set.name == projection {
+sets_projection :: proc(requests: []Host_Request, projection: Maybe(string)) -> bool {
+	for request in requests {
+		if set, ok := request.(Host_Request_Set_Projection); ok && set.name == projection {
 			return true
 		}
 	}
@@ -104,14 +69,13 @@ sets_projection :: proc(effects: []Lab_Effect, projection: Maybe(string)) -> boo
 @(test)
 app__demos__tests__every_showcase_has_a_unique_id_plain_copy_and_serializable_controls :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	lab := lab_make()
-	defer lab_destroy(&lab)
-	snapshot := lab_snapshot(&lab, context.temp_allocator)
-	testing.expect_value(t, len(snapshot.showcases), 14)
+	app := app_make()
+	defer app_destroy(&app)
+	snapshot := app_snapshot(&app, context.temp_allocator)
 
 	forbidden := [?]string{"org.", "EPSG", "expression", "shader", "fragment", "GeoJSON", "HOST"}
 	ids := make(map[string]struct{}, context.temp_allocator)
-	for item in snapshot.showcases {
+	for item in app_gallery(context.temp_allocator).showcases {
 		testing.expectf(t, item.id not_in ids, "duplicate showcase id: %s", item.id)
 		ids[item.id] = {}
 		testing.expect(t, item.title != "")
@@ -134,17 +98,19 @@ app__demos__tests__every_showcase_has_a_unique_id_plain_copy_and_serializable_co
 		}
 	}
 
-	host := HOST_STATE_DEFAULT
-	probes := all_probes()
-	defer {
-		for probe in probes {
-			probe_destroy(probe)
-		}
-		delete(probes, context.allocator)
-	}
-	for probe in probes {
-		controls := probe_controls(probe, &host, context.temp_allocator)
-		for control in controls {
+	for entry in gallery {
+		demo := entry.create(context.allocator)
+		defer demo_destroy(demo)
+		ui := ui_describe(LIVE_CAMERA_DEFAULT, context.temp_allocator)
+		demo_ui(demo, &ui)
+		clear(&ids)
+		for &control in ui.rows {
+			json_ := serde_json.write_document(&control, control_to_json, allocator = context.temp_allocator)
+			round_trip, err := serde_json.read_document(json_, control_from_json, context.temp_allocator)
+			expect_json_ok(t, err, "a control deserializes")
+			testing.expect(t, control_equal(&round_trip, &control), json_)
+			testing.expectf(t, control.id not_in ids, "%s duplicates %s", entry.info.id, control.id)
+			ids[control.id] = {}
 			for term in forbidden {
 				testing.expectf(
 					t,
@@ -157,11 +123,38 @@ app__demos__tests__every_showcase_has_a_unique_id_plain_copy_and_serializable_co
 		}
 	}
 
-	json_ := serde_json.write_document(&snapshot, lab_snapshot_to_json)
-	defer delete(json_)
-	round_trip, err := serde_json.read_document(json_, lab_snapshot_from_json, context.temp_allocator)
-	expect_json_ok(t, err, "LabSnapshot deserializes")
-	testing.expect(t, lab_snapshot_equal(&round_trip, &snapshot))
+	json_ := serde_json.write_document(&snapshot, app_snapshot_to_json, allocator = context.temp_allocator)
+	round_trip, err := serde_json.read_document(json_, app_snapshot_from_json, context.temp_allocator)
+	expect_json_ok(t, err, "AppSnapshot deserializes")
+	testing.expect_value(
+		t,
+		serde_json.write_document(&round_trip, app_snapshot_to_json, allocator = context.temp_allocator),
+		json_,
+	)
+}
+
+@(test)
+app__demos__tests__gallery_groups_cover_the_style_catalog_once_in_provider_order :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	seen := make(map[string]struct{}, context.temp_allocator)
+	for group in app_gallery(context.temp_allocator).style_groups {
+		// Where the keys of the group have got to in the catalog.
+		next := 0
+		for key in group.keys {
+			testing.expectf(t, key not_in seen, "duplicate style %s", key)
+			seen[key] = {}
+			found := false
+			for &style in styles()[next:] {
+				next += 1
+				if (group.heading == "Other" || group.heading == style.provider) && style.key == key {
+					found = true
+					break
+				}
+			}
+			testing.expectf(t, found, "unexpected style %s", key)
+		}
+	}
+	testing.expect_value(t, len(seen), len(styles()))
 }
 
 @(test)
@@ -169,71 +162,37 @@ app__demos__tests__standalone_showcase_styles_parse_against_app_registry :: proc
 	testkit.begin(t)
 	reg := registry()
 	defer support.arc_release(reg)
-	style_reg := reg.style
+	context.allocator = context.temp_allocator
 
-	effects := image_effects_probe_default()
-	defer image_effects_probe_destroy(&effects)
+	effects := IMAGE_EFFECTS_DEFAULT
+	expect_style_parses(t, reg.style, image_effects_build_style_json(&effects), "image-effects neon style parses")
+	effects.look = "watercolor"
 	expect_style_parses(
 		t,
-		style_reg,
-		image_effects_probe_build_style_json(&effects, context.temp_allocator),
-		"image-effects neon style parses",
-	)
-	delete(effects.look, effects.allocator)
-	effects.look = strings.clone("watercolor", effects.allocator)
-	expect_style_parses(
-		t,
-		style_reg,
-		image_effects_probe_build_style_json(&effects, context.temp_allocator),
+		reg.style,
+		image_effects_build_style_json(&effects),
 		"image-effects watercolor style parses",
 	)
 
-	sky := starfield_probe_default()
-	defer starfield_probe_destroy(&sky)
-	expect_style_parses(
-		t,
-		style_reg,
-		starfield_probe_build_style_json(&sky, context.temp_allocator),
-		"night sky style parses",
-	)
+	sky := STARFIELD_DEFAULT
+	expect_style_parses(t, reg.style, starfield_build_style_json(&sky), "night sky style parses")
 
-	gallery := roof_gallery_probe_default()
-	defer roof_gallery_probe_destroy(&gallery)
-	expect_style_parses(
-		t,
-		style_reg,
-		roof_gallery_probe_build_style_json(&gallery, context.temp_allocator),
-		"roof-gallery style parses",
-	)
+	roofs := roof_gallery_make()
+	expect_style_parses(t, reg.style, roof_gallery_build_style_json(&roofs), "roof-gallery style parses")
 
-	expect_style_parses(t, style_reg, forecast_probe_build_style_json(context.temp_allocator), "forecast style parses")
+	expect_style_parses(t, reg.style, forecast_build_style_json(), "forecast style parses")
 
-	true_width := true_width_probe_default()
-	defer true_width_probe_destroy(&true_width)
-	expect_style_parses(
-		t,
-		style_reg,
-		true_width_probe_build_style_json(&true_width, context.temp_allocator),
-		"true-width style parses",
-	)
+	data_driven := DATA_DRIVEN_DEFAULT
+	expect_style_parses(t, reg.style, data_driven_build_style_json(&data_driven), "data-driven style parses")
 
-	street_names := street_names_probe_default()
-	defer street_names_probe_destroy(&street_names)
-	expect_style_parses(
-		t,
-		style_reg,
-		street_names_probe_build_style_json(&street_names, context.temp_allocator),
-		"street-names style parses",
-	)
+	true_width := TRUE_WIDTH_DEFAULT
+	expect_style_parses(t, reg.style, true_width_build_style_json(&true_width), "true-width style parses")
 
-	heat := heat_spread_probe_default()
-	defer heat_spread_probe_destroy(&heat)
-	expect_style_parses(
-		t,
-		style_reg,
-		heat_spread_probe_build_style_json(&heat, context.temp_allocator),
-		"heat-spread style parses",
-	)
+	street_names := street_names_make()
+	expect_style_parses(t, reg.style, street_names_build_style_json(&street_names), "street-names style parses")
+
+	heat := heat_spread_default()
+	expect_style_parses(t, reg.style, heat_spread_build_style_json(&heat), "heat-spread style parses")
 }
 
 @(test)
@@ -247,32 +206,25 @@ app__demos__tests__runtime_overlay_layers_validate_against_app_registry :: proc(
 	expect_ok(t, style_err, "base style")
 
 	// `live-location`: verifies real `puck-*` paint properties parse cleanly.
-	puck := live_location_probe_default()
-	defer live_location_probe_destroy(&puck)
+	puck := LIVE_LOCATION_DEFAULT
 	expect_ok(
 		t,
-		mln_style.style_add_layer_json(
-			&style,
-			live_location_probe_puck_layer_json(&puck, context.temp_allocator),
-			nil,
-		),
+		mln_style.style_add_layer_json(&style, live_location_puck_layer_json(&puck, context.temp_allocator), nil),
 		"location puck layer parses",
 	)
 
 	// `weather`: verifies every preset's layers parse against `org.maplibre.mlnrs.plugin.particle-overlay`
 	// and live together in one style.
-	weather := weather_probe_default()
-	defer weather_probe_destroy(&weather)
-	for json_ in weather_probe_layers_json(&weather, context.temp_allocator) {
+	weather := WEATHER_DEFAULT
+	for json_ in weather_layers_json(&weather, context.temp_allocator) {
 		if err := mln_style.style_add_layer_json(&style, json_, nil); err != nil {
 			testing.fail_now(t, fmt.tprintf("weather layer parses: %s\n%s", err.message, json_))
 		}
 	}
 
 	// `global-atmosphere`: verifies all three NASA video sources and blended raster layers parse.
-	atmosphere := global_atmosphere_probe_default()
-	defer global_atmosphere_probe_destroy(&atmosphere)
-	for spec in global_atmosphere_probe_validation_specs(&atmosphere, context.temp_allocator) {
+	atmosphere := global_atmosphere_default()
+	for spec in global_atmosphere_validation_specs(&atmosphere, context.temp_allocator) {
 		source_id, source_json, layer_json := spec.source_id, spec.source_json, spec.layer_json
 		doc := strings.concatenate(
 			{`{"version":8,"sources":{"`, source_id, `":`, source_json, `},"layers":[`, layer_json, `]}`},
@@ -286,20 +238,19 @@ app__demos__tests__runtime_overlay_layers_validate_against_app_registry :: proc(
 	}
 
 	// `aerial-video`: verifies the drone video source, raster layer, and corner-frame outline parse.
-	aerial := aerial_video_probe_default()
-	defer aerial_video_probe_destroy(&aerial)
+	aerial := aerial_video_default()
 	aerial_doc := strings.concatenate(
 		{
 			`{"version":8,"sources":{"`,
 			VIDEO_SOURCE,
 			`":`,
-			aerial_video_probe_video_source_json(&aerial, context.temp_allocator),
-			`,"lab-aerial-outline":`,
-			aerial_video_probe_outline_source_json(&aerial, context.temp_allocator),
+			aerial_video_video_source_json(&aerial, context.temp_allocator),
+			`,"app-aerial-outline":`,
+			aerial_video_outline_source_json(&aerial, context.temp_allocator),
 			`},"layers":[`,
-			aerial_video_probe_video_layer_json(&aerial, context.temp_allocator),
+			aerial_video_video_layer_json(&aerial, context.temp_allocator),
 			`,`,
-			aerial_video_probe_outline_layer_json(&aerial, context.temp_allocator),
+			aerial_video_outline_layer_json(&aerial, context.temp_allocator),
 			`]}`,
 		},
 		context.temp_allocator,
@@ -314,8 +265,8 @@ app__demos__tests__runtime_overlay_layers_validate_against_app_registry :: proc(
 @(test)
 app__demos__tests__open_now_default_timestamp_is_wednesday_afternoon :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	probe := open_now_probe_default()
-	testing.expect_value(t, open_now_probe_unix_seconds(&probe), DEFAULT_OPENING_HOURS_UNIX_SECONDS)
+	demo := OPEN_NOW_DEFAULT
+	testing.expect_value(t, open_now_unix_seconds(&demo), DEFAULT_OPENING_HOURS_UNIX_SECONDS)
 }
 
 @(test)
@@ -334,54 +285,37 @@ app__demos__tests__follow_gesture_options_anchor_zoom_and_rotate_at_camera_cente
 	testing.expect_value(t, follow.gestures.drag.rotate_anchor, mln_engine.Gesture_Anchor.Camera_Center)
 }
 
-// The value of the active showcase's control `follow`, in temp memory.
-follow_value :: proc(t: ^testing.T, lab: ^Lab, loc := #caller_location) -> string {
-	snapshot := lab_snapshot(lab, context.temp_allocator)
-	active, is_active := snapshot.active.?
-	if !is_active {
-		testing.fail_now(t, "active probe", loc = loc)
-	}
-	value: string
-	found := false
-	for control in active.controls {
-		if kind, ok := control.kind.(Control_Kind_Segmented); ok && control.id == "follow" {
-			value = strings.clone(kind.value, context.temp_allocator)
-			found = true
-			break
-		}
-	}
-	if !found {
-		testing.fail_now(t, "follow control", loc = loc)
-	}
-	return value
+// The value of the active demo's control `follow`, in temp memory.
+follow_value :: proc(t: ^testing.T, app: ^App, loc := #caller_location) -> string {
+	kind, ok := find_control(t, app_controls(t, app, loc), "follow", loc).kind.(Control_Kind_Segmented)
+	testing.expect(t, ok, "follow control", loc = loc)
+	return kind.value
 }
 
 @(test)
 app__demos__tests__live_location_ticks_smoothly_and_unlocks_on_pan :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	context_options: mln_engine.Context_Options
-	context_, context_err := mln_engine.context_with_registry(&context_options, registry())
-	defer mln_engine.context_destroy(&context_)
-	expect_ok(t, context_err, "context starts")
-	map_, map_err := mln_engine.context_create_map(&context_, mln_engine.MAP_OPTIONS_DEFAULT)
-	defer mln_engine.map_destroy(&map_)
-	expect_ok(t, map_err, "create map")
-
-	lab := lab_make()
-	defer lab_destroy(&lab)
-	destroy_effects(lab_select_probe(&lab, "live-location", &map_))
+	fixture: App_Fixture
+	app_fixture_init(t, &fixture)
+	defer app_fixture_destroy(&fixture)
+	app, map_ := &fixture.app, &fixture.map_
+	drop_requests(app_select_demo(app, "live-location", map_))
 
 	// Entering Heading mode enables center-anchored zoom and eases onto the puck.
-	effects := lab_set_control(&lab, "follow", "heading", &map_)
-	defer lab_effects_destroy(&effects)
-	testing.expect(t, sets_center_anchored_zoom(effects[:], true))
-	testing.expect(t, moves_camera(effects[:], .Ease))
+	edit := Control_Edit {
+		panel = Panel_Demo(app.visit),
+		id    = "follow",
+		value = "heading",
+	}
+	requests := app_edit(app, edit, map_)
+	defer host_requests_destroy(&requests)
+	testing.expect(t, sets_center_anchored_zoom(requests[:], true))
 
 	// After the short recenter ease finishes, a single 16 ms frame steps smoothly with Jump.
-	destroy_effects(lab_tick(&lab, 300.0, &map_))
-	frame_effects := lab_tick(&lab, 16.0, &map_)
-	defer lab_effects_destroy(&frame_effects)
-	testing.expect(t, moves_camera(frame_effects[:], .Jump), "expected per-frame Jump camera update in Heading mode")
+	drop_requests(app_tick(app, 300.0, map_))
+	center := mln_engine.map_camera(map_).center
+	drop_requests(app_tick(app, 16.0, map_))
+	testing.expect(t, mln_engine.map_camera(map_).center != center)
 
 	// Zoom gesture alone keeps Heading locked.
 	zoom_change := mln_engine.Camera_Change {
@@ -389,10 +323,10 @@ app__demos__tests__live_location_ticks_smoothly_and_unlocks_on_pan :: proc(t: ^t
 		source = .Gesture,
 		parts = {zoom = true},
 	}
-	zoom_effects := lab_on_camera_change(&lab, zoom_change, &map_)
-	defer lab_effects_destroy(&zoom_effects)
-	testing.expect_value(t, len(zoom_effects), 0)
-	testing.expect_value(t, follow_value(t, &lab), "heading")
+	zoom_requests := app_on_camera_change(app, zoom_change, map_)
+	defer host_requests_destroy(&zoom_requests)
+	testing.expect_value(t, len(zoom_requests), 0)
+	testing.expect_value(t, follow_value(t, app), "heading")
 
 	// Bearing gesture steps Heading down to Follow (keeping center-anchored zoom).
 	rotate_change := mln_engine.Camera_Change {
@@ -400,8 +334,8 @@ app__demos__tests__live_location_ticks_smoothly_and_unlocks_on_pan :: proc(t: ^t
 		source = .Gesture,
 		parts = {bearing = true},
 	}
-	destroy_effects(lab_on_camera_change(&lab, rotate_change, &map_))
-	testing.expect_value(t, follow_value(t, &lab), "follow")
+	drop_requests(app_on_camera_change(app, rotate_change, map_))
+	testing.expect_value(t, follow_value(t, app), "follow")
 
 	// Pan gesture disengages Follow back to Free and restores focal-point zoom.
 	pan_change := mln_engine.Camera_Change {
@@ -409,10 +343,10 @@ app__demos__tests__live_location_ticks_smoothly_and_unlocks_on_pan :: proc(t: ^t
 		source = .Gesture,
 		parts = {pan = true},
 	}
-	pan_effects := lab_on_camera_change(&lab, pan_change, &map_)
-	defer lab_effects_destroy(&pan_effects)
-	testing.expect(t, sets_center_anchored_zoom(pan_effects[:], false))
-	testing.expect_value(t, follow_value(t, &lab), "free")
+	pan_requests := app_on_camera_change(app, pan_change, map_)
+	defer host_requests_destroy(&pan_requests)
+	testing.expect(t, sets_center_anchored_zoom(pan_requests[:], false))
+	testing.expect_value(t, follow_value(t, app), "free")
 }
 
 // What happened to a player. Free one with `player_event_destroy`.
@@ -652,23 +586,20 @@ recording_player_destroy :: proc(self: ^mln_engine.Video_Player) {
 	free(player, player.allocator)
 }
 
-// Takes ownership of `players`, a strong reference. Free the map with
-// `mln_engine.map_destroy`.
+// An app over a map with a style and `players`, a strong reference that it takes
+// ownership of. Free it with `app_fixture_destroy`.
 loaded_map_with_players :: proc(
 	t: ^testing.T,
+	fixture: ^App_Fixture,
 	players: ^Recording_Players,
 	loc := #caller_location,
-) -> mln_engine.Map {
-	context_options: mln_engine.Context_Options
-	context_, context_err := mln_engine.context_with_registry(&context_options, registry())
-	defer mln_engine.context_destroy(&context_)
-	expect_ok(t, context_err, "context starts", loc)
+) {
 	options := mln_engine.MAP_OPTIONS_DEFAULT
 	options.video_players = &players.video_players
-	map_, map_err := mln_engine.context_create_map(&context_, options)
-	expect_ok(t, map_err, "create map", loc)
-	mln_engine.map_load_style_json(
-		&map_,
+	app_fixture_init(t, fixture, options, loc)
+	expect_style_loads(
+		t,
+		&fixture.map_,
 		`{
                 "version": 8,
                 "sources": { "pts": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } } },
@@ -677,8 +608,8 @@ loaded_map_with_players :: proc(
                     { "id": "labels", "type": "symbol", "source": "pts" }
                 ]
             }`,
+		loc,
 	)
-	return map_
 }
 
 // The place of the layer `name` in drawing order.
@@ -707,41 +638,43 @@ app__demos__tests__global_atmosphere_plays_concurrent_feeds_scrubs_and_reorders_
 	testkit.begin(t)
 	players := recording_players_create()
 	defer support.arc_release(players)
-	map_ := loaded_map_with_players(t, support.arc_clone(players))
-	defer mln_engine.map_destroy(&map_)
+	fixture: App_Fixture
+	loaded_map_with_players(t, &fixture, support.arc_clone(players))
+	defer app_fixture_destroy(&fixture)
+	app, map_ := &fixture.app, &fixture.map_
 
-	lab := lab_make()
-	defer lab_destroy(&lab)
-	effects := lab_select_probe(&lab, "global-atmosphere", &map_)
-	defer lab_effects_destroy(&effects)
-	testing.expect(t, loads_catalog_style(effects[:], "dark"))
-	testing.expect(t, sets_projection(effects[:], "globe"))
+	requests := app_select_demo(app, "global-atmosphere", map_)
+	defer host_requests_destroy(&requests)
+	testing.expect(t, loads_catalog_style(requests[:], "dark"))
+	loaded := app_on_style_loaded(app, map_)
+	defer host_requests_destroy(&loaded)
+	testing.expect(t, sets_projection(loaded[:], "globe"))
 
 	// Default `Both` (Clouds + Rain) preset opens two concurrent players.
 	testing.expect_value(t, recording_players_events_opened(players.events), 2)
 
 	// Layers sit beneath the symbol `labels` layer by default.
-	labels_pos := layer_position(t, &map_, "labels", "labels layer")
-	clouds_pos := layer_position(t, &map_, "lab-atmosphere-clouds-layer", "clouds layer")
+	labels_pos := layer_position(t, map_, "labels", "labels layer")
+	clouds_pos := layer_position(t, map_, "app-atmosphere-clouds-layer", "clouds layer")
 	testing.expect(t, clouds_pos < labels_pos)
 
 	// Pausing and scrubbing while paused dispatches pause + seek to both active players.
-	set_control(&lab, "playback", false, &map_)
-	set_control(&lab, "timeline", 5.0, &map_)
+	app_set_control(app, "playback", Control_Value_Trigger{}, map_)
+	app_set_control(app, "timeline", 5.0, map_)
 	testing.expect(t, recording_players_events_contain(players.events, 0, Player_Event_Pause{}))
 	testing.expect(t, recording_players_events_contain(players.events, 1, Player_Event_Pause{}))
 	testing.expect(t, recording_players_events_contain(players.events, 0, Player_Event_Seek(5000)))
 	testing.expect(t, recording_players_events_contain(players.events, 1, Player_Event_Seek(5000)))
 
 	// Toggling `under-labels` moves layers above labels without reopening the video players.
-	set_control(&lab, "under-labels", false, &map_)
+	app_set_control(app, "under-labels", false, map_)
 	testing.expect_value(t, recording_players_events_opened(players.events), 2)
-	labels_pos = layer_position(t, &map_, "labels", "labels layer")
-	clouds_pos = layer_position(t, &map_, "lab-atmosphere-clouds-layer", "clouds layer")
+	labels_pos = layer_position(t, map_, "labels", "labels layer")
+	clouds_pos = layer_position(t, map_, "app-atmosphere-clouds-layer", "clouds layer")
 	testing.expect(t, clouds_pos > labels_pos)
 
 	// Switching to `vapor` drops the two prior players and opens a paused player sought to 5.0 s.
-	set_control(&lab, "feed", "vapor", &map_)
+	app_set_control(app, "feed", "vapor", map_)
 	testing.expect_value(t, recording_players_events_opened(players.events), 3)
 	testing.expect(t, recording_players_events_contain(players.events, 0, Player_Event_Drop{}))
 	testing.expect(t, recording_players_events_contain(players.events, 1, Player_Event_Drop{}))
@@ -749,10 +682,10 @@ app__demos__tests__global_atmosphere_plays_concurrent_feeds_scrubs_and_reorders_
 	testing.expect(t, recording_players_events_contain(players.events, 2, Player_Event_Seek(5000)))
 
 	// Deactivating cleans up sources and restores the projection.
-	deactivate := lab_select_probe(&lab, nil, &map_)
-	defer lab_effects_destroy(&deactivate)
+	deactivate := app_select_demo(app, nil, map_)
+	defer host_requests_destroy(&deactivate)
 	testing.expect(t, sets_projection(deactivate[:], nil))
-	testing.expect(t, mln_engine.map_source(&map_, VAPOR_SOURCE) == nil)
+	testing.expect(t, mln_engine.map_source(map_, VAPOR_SOURCE) == nil)
 }
 
 // The corners of the drone video.
@@ -778,14 +711,18 @@ app__demos__tests__aerial_video_updates_coordinates_and_scrubs_without_reopening
 	testkit.begin(t)
 	players := recording_players_create()
 	defer support.arc_release(players)
-	map_ := loaded_map_with_players(t, support.arc_clone(players))
-	defer mln_engine.map_destroy(&map_)
+	fixture: App_Fixture
+	loaded_map_with_players(t, &fixture, support.arc_clone(players))
+	defer app_fixture_destroy(&fixture)
+	app, map_ := &fixture.app, &fixture.map_
 
-	lab := lab_make()
-	defer lab_destroy(&lab)
-	effects := lab_select_probe(&lab, "aerial-video", &map_)
-	defer lab_effects_destroy(&effects)
-	testing.expect(t, loads_catalog_style(effects[:], "liberty-3d"))
+	requests := app_select_demo(app, "aerial-video", map_)
+	defer host_requests_destroy(&requests)
+	testing.expect(t, loads_catalog_style(requests[:], "liberty-3d"))
+	if sync.guard(&players.events.mutex) {
+		testing.expect_value(t, len(players.events.events), 0)
+	}
+	drop_requests(app_on_style_loaded(app, map_))
 
 	// Opens one player with both MP4 and WebM URLs for codec fallback.
 	if sync.guard(&players.events.mutex) {
@@ -802,30 +739,30 @@ app__demos__tests__aerial_video_updates_coordinates_and_scrubs_without_reopening
 		testing.expect(t, has_extension(opens[0][1], "webm"))
 	}
 
-	anchored := current_coords(t, &map_)
+	anchored := current_coords(t, map_)
 
 	// Switching to oblique updates coordinates without reopening the video player.
-	set_control(&lab, "footprint", "oblique", &map_)
-	oblique := current_coords(t, &map_)
+	app_set_control(app, "footprint", "oblique", map_)
+	oblique := current_coords(t, map_)
 	testing.expect(t, oblique != anchored)
 
 	// Buffering ticks before any decoded frame arrives do not move sweep corners.
-	set_control(&lab, "footprint", "sweep", &map_)
-	sweep_start := current_coords(t, &map_)
-	destroy_effects(lab_tick(&lab, 500.0, &map_))
-	testing.expect_value(t, current_coords(t, &map_), sweep_start)
+	app_set_control(app, "footprint", "sweep", map_)
+	sweep_start := current_coords(t, map_)
+	drop_requests(app_tick(app, 500.0, map_))
+	testing.expect_value(t, current_coords(t, map_), sweep_start)
 
 	// Once a decoded video frame arrives, sweep corners advance to its playback timestamp.
 	recording_players_push_frame(players, 0, 2.5)
-	destroy_effects(lab_tick(&lab, 16.0, &map_))
-	sweep_after_frame := current_coords(t, &map_)
+	drop_requests(app_tick(app, 16.0, map_))
+	sweep_after_frame := current_coords(t, map_)
 	testing.expect(t, sweep_after_frame != sweep_start)
 
 	// Pausing stops ticking, and scrubbing while paused updates both player seek and sweep corners.
-	set_control(&lab, "playback", false, &map_)
-	testing.expect(t, !lab_needs_tick(&lab))
-	set_control(&lab, "timeline", 10.0, &map_)
-	sweep_after_scrub := current_coords(t, &map_)
+	app_set_control(app, "playback", Control_Value_Trigger{}, map_)
+	testing.expect(t, !app_needs_tick(app))
+	app_set_control(app, "timeline", 10.0, map_)
+	sweep_after_scrub := current_coords(t, map_)
 	testing.expect(t, sweep_after_scrub != sweep_after_frame)
 	open_count := recording_players_events_opened(players.events)
 	testing.expectf(t, open_count == 1, "coordinate updates must not reopen the video player: %d opened", open_count)
@@ -833,470 +770,166 @@ app__demos__tests__aerial_video_updates_coordinates_and_scrubs_without_reopening
 	testing.expect(t, recording_players_events_contain(players.events, 0, Player_Event_Seek(10_000)))
 }
 
-// The text of a golden file of these tests, in temp memory.
-read_golden :: proc(t: ^testing.T, name: string, loc := #caller_location) -> string {
-	path := testkit.package_file(fmt.tprintf("testdata/example-common-probes-03/%s", name))
-	golden, err := os.read_entire_file(path, context.temp_allocator)
-	if err != nil {
-		testing.fail_now(t, path, loc = loc)
-	}
-	return string(golden)
-}
-
 @(test)
-port__lab__probes__mod__the_showcases_build_rusts_styles :: proc(t: ^testing.T) {
+app__demos__tests__reopening_starts_fresh_and_drops_edits_from_the_previous_visit :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	rest := read_golden(t, "styles.jsonl")
-	expect_next :: proc(t: ^testing.T, rest: ^string, actual: string, loc := #caller_location) {
-		expected, ok := strings.split_lines_iterator(rest)
-		testing.expectf(
-			t,
-			ok && testkit.golden_text(actual, expected),
-			"got\n%s\nexpected\n%s",
-			actual,
-			expected,
-			loc = loc,
-		)
+	fixture: App_Fixture
+	loaded_map_with_players(t, &fixture, recording_players_create())
+	defer app_fixture_destroy(&fixture)
+	app, map_ := &fixture.app, &fixture.map_
+	drop_requests(app_select_demo(app, "weather", map_))
+	visit := app.visit
+	first := app_controls(t, app)
+	wind, is_slider := find_control(t, first, "wind").kind.(Control_Kind_Slider)
+	testing.expect(t, is_slider, "wind slider")
+	edit := Control_Edit {
+		panel = Panel_Demo(visit),
+		id    = "wind",
+		value = wind.min if wind.value == wind.max else wind.max,
 	}
-	starfield := starfield_probe_default()
-	defer starfield_probe_destroy(&starfield)
-	expect_next(t, &rest, starfield_probe_build_style_json(&starfield, context.temp_allocator))
-	gallery := roof_gallery_probe_default()
-	defer roof_gallery_probe_destroy(&gallery)
-	expect_next(t, &rest, roof_gallery_probe_build_style_json(&gallery, context.temp_allocator))
-	true_width := true_width_probe_default()
-	defer true_width_probe_destroy(&true_width)
-	expect_next(t, &rest, true_width_probe_build_style_json(&true_width, context.temp_allocator))
-	street_names := street_names_probe_default()
-	defer street_names_probe_destroy(&street_names)
-	expect_next(t, &rest, street_names_probe_build_style_json(&street_names, context.temp_allocator))
-	weather := weather_probe_default()
-	defer weather_probe_destroy(&weather)
-	for layer in weather_probe_layers_json(&weather, context.temp_allocator) {
-		expect_next(t, &rest, layer)
-	}
-	testing.expect_value(t, rest, "")
+	drop_requests(app_edit(app, edit, map_))
+	testing.expect(t, !controls_equal(app_controls(t, app), first))
 
-	// The maps of the replay don't tell a GeoJSON source's data.
-	ADD_VENUES :: "\nadd_source lab-open-now-venues "
-	replay := read_golden(t, "replay.txt")
-	rest = replay[max(strings.index(replay, ADD_VENUES), 0):]
-	rest = strings.trim_prefix(rest, ADD_VENUES)
-	expect_next(t, &rest, open_now_probe_source_json(context.temp_allocator))
+	drop_requests(app_select_demo(app, nil, map_))
+	drop_requests(app_select_demo(app, "weather", map_))
+	drop_requests(app_edit(app, edit, map_))
+	testing.expect(t, controls_equal(app_controls(t, app), first))
 }
 
-// In temp memory.
-number_text :: proc(x: f64) -> string {
-	b := strings.builder_make(context.temp_allocator)
-	support.write_rust_display_f64(&b, x)
-	return strings.to_string(b)
+// Whether both have the same JSON.
+@(private = "file")
+control_equal :: proc(a, b: ^Control) -> bool {
+	x := serde_json.write_document(a, control_to_json, allocator = context.temp_allocator)
+	return x == serde_json.write_document(b, control_to_json, allocator = context.temp_allocator)
 }
 
-optional_text :: proc(x: Maybe(f64)) -> string {
-	value, ok := x.?
-	return number_text(value) if ok else "none"
-}
-
-// The line that the replay has for `effect`, in temp memory.
-effect_line :: proc(t: ^testing.T, effect: Lab_Effect) -> string {
-	#partial switch v in effect {
-	case Lab_Effect_Load_Style_Json:
-		return fmt.tprintf("load_style %v %d %016x", v.dark, len(v.json), hash.fnv64a(transmute([]u8)v.json))
-	case Lab_Effect_Set_Projection:
-		return fmt.tprintf("projection %s", v.name.? or_else "none")
-	case Lab_Effect_Set_Opening_Hours_Clock:
-		return fmt.tprintf("clock %d", v)
-	case Lab_Effect_Query_Rendered_Features:
-		layers, _ := v.layers.?
-		return fmt.tprintf(
-			"query %s %s %s",
-			number_text(v.screen.x),
-			number_text(v.screen.y),
-			strings.join(layers[:], ",", context.temp_allocator),
-		)
-	case ^mln_engine.Camera_Update:
-		center, _ := v.camera.center.?
-		duration := "none"
-		if d, ok := v.animation.duration.?; ok {
-			duration = fmt.tprint(i64(d / time.Millisecond))
-		}
-		return fmt.tprintf(
-			"camera %v %s %s %s %s %s %s %s %v",
-			v.mode,
-			number_text(center.lat),
-			number_text(center.lon),
-			optional_text(v.camera.zoom),
-			optional_text(v.camera.pitch),
-			optional_text(v.camera.bearing),
-			optional_text(v.camera.roll),
-			duration,
-			v.phase,
-		)
-	}
-	testing.fail_now(t, fmt.tprintf("an effect that no showcase of the replay has: %v", effect))
-}
-
-// What the replay has for `control`, in temp memory.
-control_line :: proc(t: ^testing.T, control: ^Control) -> string {
-	switch kind in control.kind {
-	case Control_Kind_Segmented:
-		options := make([dynamic]string, context.temp_allocator)
-		for option in kind.options {
-			append(&options, fmt.tprintf("%s=%s", option.value, option.label))
-		}
-		return fmt.tprintf(
-			"%s %s %s %s %s",
-			"segmented_compact" if kind.style == .Compact else "segmented",
-			control.id,
-			control.label,
-			kind.value,
-			strings.join(options[:], ",", context.temp_allocator),
-		)
-	case Control_Kind_Slider:
-		display, has_display := kind.display.?
-		return fmt.tprintf(
-			"%s %s %s %s %s %s %s %s",
-			"slider_display" if has_display else "slider",
-			control.id,
-			control.label,
-			number_text(kind.value),
-			number_text(kind.min),
-			number_text(kind.max),
-			number_text(kind.step),
-			display if has_display else kind.unit,
-		)
-	case Control_Kind_Switch:
-		return fmt.tprintf("switch %s %s %v", control.id, control.label, kind.value)
-	case Control_Kind_Search:
-		return fmt.tprintf("search %s %s %s %s", control.id, control.label, kind.value, kind.placeholder)
-	case Control_Kind_Play:
-		return fmt.tprintf("play %s %s %s %v", control.id, kind.play_label, kind.pause_label, kind.playing)
-	case Control_Kind_Stat:
-		return fmt.tprintf("stat %s %s", control.id, kind.text)
-	case Control_Kind_Swatches, Control_Kind_Places:
-	}
-	testing.fail_now(t, "a control that no showcase of the replay has")
-}
-
-// Cuts and returns the text of `line` before its next space.
-next_word :: proc(line: ^string) -> string {
-	word, rest, _ := support.split_once(line^, " ")
-	line^ = rest
-	return word
-}
-
-// Makes the edit of the replay's `line` to `expected`, or for an image compares
-// it with `actual`'s. False for a line that is no edit. The properties that an
-// `edit_style` sets are the lines that it takes from `next_lines`.
-apply_edit :: proc(t: ^testing.T, line: string, next_lines: ^string, expected, actual: ^mln_engine.Map) -> bool {
-	rest := line
-	// An edit that fails does so on both maps.
-	switch next_word(&rest) {
-	case "edit_style":
-		edit, err := mln_engine.map_edit_loaded_style(expected)
-		loaded := err == nil
-		for loaded && strings.has_prefix(next_lines^, "style_property ") {
-			property_line, _ := strings.split_lines_iterator(next_lines)
-			_ = next_word(&property_line)
-			layer := next_word(&property_line)
-			property := next_word(&property_line)
-			// The showcase's edit ends at its first error, which undoes it.
-			if err == nil {
-				err = mln_style.style_set_layer_property_json(edit.style, layer, property, property_line)
-			}
-		}
-	case "layer_property":
-		layer := next_word(&rest)
-		property := next_word(&rest)
-		_ = mln_engine.map_set_style_layer_property(expected, layer, property, rest)
-	case "root":
-		property := next_word(&rest)
-		_ = mln_engine.map_set_style_root_property(expected, property, rest)
-	case "add_source":
-		id := next_word(&rest)
-		_ = mln_engine.map_add_style_source_json(expected, id, rest)
-	case "remove_source":
-		_ = mln_engine.map_remove_style_source(expected, rest)
-	case "remove_layer":
-		_ = mln_engine.map_remove_style_layer(expected, rest)
-	case "add_layer":
-		at := strings.last_index_byte(rest, ' ')
-		before: Maybe(string)
-		if rest[at + 1:] != "none" {
-			before = rest[at + 1:]
-		}
-		_ = mln_engine.map_add_style_layer_json(expected, rest[:at], before)
-	case "remove_image":
-		testing.expect(t, mln_style.style_image(&actual.style.style, rest) == nil, line)
-	case "image":
-		id := next_word(&rest)
-		image := mln_style.style_image(&actual.style.style, id)
-		if image == nil {
-			testing.fail_now(t, line)
-		}
-		pixels := mln_style.style_image_pixels(image)
-		tail := fmt.tprintf("%s %v %v ", number_text(f64(image.pixel_ratio)), image.sdf, image.keep_unused)
-		size := next_word(&rest)
-		if size == "1x1" {
-			// The oracle's stand-in for an image that the probe decodes.
-			testing.expect(t, strings.has_prefix(rest, tail), line)
-			testing.expect(t, pixels.size.width > 1, line)
-			break
-		}
-		testing.expect_value(t, fmt.tprintf("%dx%d", pixels.size.width, pixels.size.height), size)
-		testing.expect_value(t, fmt.tprintf("%s%016x", tail, hash.fnv64a(pixels.data[:])), rest)
-	case:
+controls_equal :: proc(a, b: []Control) -> bool {
+	if len(a) != len(b) {
 		return false
+	}
+	for &control, i in a {
+		if !control_equal(&control, &b[i]) {
+			return false
+		}
 	}
 	return true
 }
 
-// The layers, the sources and the root properties of the style of `map_`, in
-// temp memory.
-style_text :: proc(map_: ^mln_engine.Map) -> string {
-	style := &map_.style.style
-	b := strings.builder_make(context.temp_allocator)
-	layers := mln_style.style_layers(style)
-	for layer in mln_style.style_layers_next(&layers) {
-		text := mln_style.style_layer_json(style, mln_style.layer_id(layer), context.temp_allocator) or_else ""
-		fmt.sbprintln(&b, text)
-	}
-	fmt.sbprintln(&b, mln_engine.map_sources_json(map_, context.temp_allocator))
-	for name in ([?]string{"light", "sky", "projection", "terrain", "transition"}) {
-		text, _ := mln_engine.map_style_root_property(map_, name, context.temp_allocator)
-		fmt.sbprintln(&b, name, text)
-	}
-	return strings.to_string(b)
-}
-
-make_probe :: proc(t: ^testing.T, name: string) -> ^Probe {
-	switch name {
-	case "open_now":
-		return &new_clone(open_now_probe_default()).probe
-	case "roof_gallery":
-		return &new_clone(roof_gallery_probe_default()).probe
-	case "starfield":
-		return &new_clone(starfield_probe_default()).probe
-	case "street_names":
-		return &new_clone(street_names_probe_default()).probe
-	case "true_width":
-		return &new_clone(true_width_probe_default()).probe
-	case "weather":
-		return &new_clone(weather_probe_default()).probe
-	}
-	testing.fail_now(t, name)
-}
-
-// A popup that no showcase opens: one that a step leaves is one it didn't set.
-UNSET :: "unset"
-
-// The style that a showcase without its own draws over.
-BASE_STYLE :: `{"version":8,"sources":{},"layers":[{"id":"base","type":"background"}]}`
-
-// Each showcase goes through its session of replay.txt over a map. The edits
-// that the oracle made go to a second map, and both must end up with one style.
 @(test)
-port__lab__probes__mod__the_showcases_do_what_rusts_do :: proc(t: ^testing.T) {
+app__demos__tests__changing_a_palette_keeps_the_other_controls_and_duration :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	pool := mln_engine.pool_make(1)
-	defer mln_engine.pool_destroy(&pool)
-	options := mln_engine.MAP_OPTIONS_DEFAULT
-	options.size = {1024, 700}
-	map_, map_err := offline_map_make(options, &pool)
-	defer mln_engine.map_destroy(&map_)
-	expected_map, expected_map_err := offline_map_make(options, &pool)
-	defer mln_engine.map_destroy(&expected_map)
-	testing.expect(t, map_err == nil && expected_map_err == nil)
-	load :: proc(t: ^testing.T, maps: []^mln_engine.Map, json_: string) {
-		for m in maps {
-			err := mln_engine.map_set_style_json(m, json_)
-			testing.expect(t, err == nil, json_)
-		}
+	fixture: App_Fixture
+	loaded_map_with_players(t, &fixture, recording_players_create())
+	defer app_fixture_destroy(&fixture)
+	app, map_ := &fixture.app, &fixture.map_
+	finish_load(app, map_, app_select_demo(app, "data-driven", map_))
+	app_set_control(app, "duration", 1700.0, map_)
+	for choice in ([?][2]string{{"roads", "class"}, {"width", "minor"}, {"buildings", "height"}, {"roads", "surface"}}) {
+		app_set_control(app, choice[0], choice[1], map_)
 	}
-	maps := []^mln_engine.Map{&map_, &expected_map}
+	at :: proc(value: serde_json.Value, i: int) -> serde_json.Value {
+		array, _ := value.(serde_json.Array)
+		return array[i] if i < len(array) else nil
+	}
+	expect_json(t, at(at(layer_property(t, map_, "dd-roads", "line-color"), 1), 1), `"surface"`)
+	expect_json(t, at(layer_property(t, map_, "dd-roads", "line-width"), 0), `"interpolate"`)
+	expect_json(t, at(layer_property(t, map_, "dd-buildings", "fill-extrusion-color"), 0), `"interpolate"`)
+	for property in ([?][2]string{{"dd-roads", "line-width-transition"}, {"dd-roads", "line-color-transition"}, {"dd-buildings", "fill-extrusion-color-transition"}}) {
+		duration := serde_json.value_index(layer_property(t, map_, property[0], property[1]), "duration")
+		testing.expect_value(t, serde_json.value_as_f64(duration) or_else -1, 1700.0)
+	}
+}
 
-	effects := make([dynamic]Lab_Effect)
-	defer lab_effects_destroy(&effects)
-	popup: Maybe(Map_Popup)
-	defer {
-		if open, ok := &popup.?; ok {
-			map_popup_destroy(open)
-		}
+@(test)
+app__demos__tests__heat_radius_slider_updates_the_layer_within_its_advertised_range :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	fixture: App_Fixture
+	loaded_map_with_players(t, &fixture, recording_players_create())
+	defer app_fixture_destroy(&fixture)
+	app, map_ := &fixture.app, &fixture.map_
+	finish_load(app, map_, app_select_demo(app, "heat-spread", map_))
+	for c in ([?][2]f64{{23.0, 23.0}, {200.0, 60.0}}) {
+		app_set_control(app, "radius", c[0], map_)
+		radius := serde_json.value_as_f64(layer_property(t, map_, "heat", "heatmap-radius")) or_else -1
+		testing.expect_value(t, radius, c[1])
 	}
-	next_fetch_id := u64(1)
-	cx := Probe_Cx {
-		map_          = &map_,
-		effects       = &effects,
-		popup         = &popup,
-		next_fetch_id = &next_fetch_id,
-	}
-	probe: ^Probe
-	defer probe_destroy(probe)
-	// The controls shown before.
-	shown := make([dynamic]string)
-	defer {
-		for line in shown {
-			delete(line)
-		}
-		delete(shown)
-	}
+}
 
-	golden := read_golden(t, "replay.txt")
-	number :: proc(t: ^testing.T, text: string) -> f64 {
-		value, ok := support.parse_f64(text)
-		testing.expect(t, ok, text)
-		return value
+@(test)
+app__demos__tests__picking_a_style_keeps_overlays_but_replaces_standalone_scenes_and_their_cameras :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	fixture: App_Fixture
+	loaded_map_with_players(t, &fixture, recording_players_create())
+	defer app_fixture_destroy(&fixture)
+	app, map_ := &fixture.app, &fixture.map_
+	drop_requests(app_select_demo(app, "weather", map_))
+	visit := app.visit
+	finish_load(app, map_, app_pick_style(app, style_for("osm-carto"), map_))
+	testing.expect_value(t, app.visit, visit)
+	testing.expect_value(t, app_active_demo_id(app), "weather")
+
+	finish_load(app, map_, app_select_demo(app, "roof-gallery", map_))
+	arctic := style_for("arctic")
+	camera, has_camera := arctic.camera.?
+	testing.expect(t, has_camera)
+	finish_load(app, map_, app_pick_style(app, arctic, map_))
+	testing.expect_value(t, app_active_demo_id(app), nil)
+	testing.expect_value(t, app.style.key, "arctic")
+	actual := mln_engine.map_camera(map_)
+	testing.expect(t, abs(actual.center.lat - camera.center.lat) < 1e-8)
+	testing.expect(t, abs(actual.center.lon - camera.center.lon) < 1e-8)
+	testing.expect(t, abs(actual.zoom - camera.zoom) < 1e-8)
+}
+
+@(test)
+app__demos__tests__switching_between_standalone_demos_keeps_the_original_catalog_view :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	fixture: App_Fixture
+	loaded_map_with_players(t, &fixture, recording_players_create())
+	defer app_fixture_destroy(&fixture)
+	app, map_ := &fixture.app, &fixture.map_
+	app_destroy(app)
+	app^ = app_with_style(style_for("osm-carto"))
+	center, _ := mln_style.lat_lng_make(41.0, 12.0)
+	mln_engine.map_update_camera(map_, &{camera = {center = center, zoom = 11.0}})
+	original := mln_engine.map_camera(map_)
+	for name in ([?]string{"roof-gallery", "true-width"}) {
+		finish_load(app, map_, app_select_demo(app, name, map_))
 	}
-	steps := 0
-	rest := golden
-	for line in strings.split_lines_iterator(&rest) {
-		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
-		steps += 1
-		w := strings.split(strings.trim_prefix(line, "> "), "\t", context.temp_allocator)
-		if popup == nil {
-			popup = Map_Popup {
-				title     = strings.clone(UNSET),
-				allocator = context.allocator,
-			}
-		}
-		actual := make([dynamic]string, context.temp_allocator)
-		tick_line := ""
-		switch w[0] {
-		case "probe":
-			probe_destroy(probe)
-			probe = make_probe(t, w[1])
-			load(t, maps, BASE_STYLE)
-		case "map":
-			size := [2]u32{u32(number(t, w[1])), u32(number(t, w[2]))}
-			testing.expect(t, mln_engine.map_set_size(&map_, {size.x, size.y}) == nil)
-		case "meta":
-			m := probe_meta(probe)
-			append(
-				&actual,
-				fmt.tprintf(
-					"%s | %s | %s | %s | %v %v",
-					m.id,
-					m.title,
-					m.icon,
-					m.description,
-					m.needs_tap,
-					m.owns_style,
-				),
-			)
-		case "controls":
-			host := HOST_STATE_DEFAULT
-			host.camera.latitude = number(t, w[1])
-			host.camera.zoom = number(t, w[2])
-			controls := probe_controls(probe, &host, context.temp_allocator)
-			for &control, i in controls {
-				text := control_line(t, &control)
-				if i == len(shown) {
-					append(&shown, "")
-				} else if shown[i] == text {
-					continue
-				}
-				delete(shown[i])
-				shown[i] = strings.clone(text)
-				append(&actual, fmt.tprintf("control %d %s", i, text))
-			}
-			for len(shown) > len(controls) {
-				delete(pop(&shown))
-			}
-		case "activate":
-			probe_activate(probe, &cx)
-		case "style_loaded":
-			probe_on_style_loaded(probe, &cx)
-		case "bool":
-			probe_on_control(probe, w[1], w[2] == "true", &cx)
-		case "number":
-			probe_on_control(probe, w[1], number(t, w[2]), &cx)
-		case "string":
-			probe_on_control(probe, w[1], w[2], &cx)
-		case "trigger":
-			probe_on_control(probe, w[1], Control_Value_Trigger{}, &cx)
-		case "tick":
-			needs := probe_needs_tick(probe)
-			tick_line = fmt.tprintf("%v %v ", needs, probe_tick(probe, number(t, w[1]), &cx))
-		case "tap":
-			probe_on_tap(probe, {screen = {number(t, w[1]), number(t, w[2])}}, &cx)
-		case "hits":
-			tap := Tap_Event {
-				screen = {number(t, w[1]), number(t, w[2])},
-			}
-			if w[3] != "" {
-				lng_lat, err := mln_style.lat_lng_make(number(t, w[3]), number(t, w[4]))
-				testing.expect(t, err == nil, line)
-				tap.lng_lat = lng_lat
-			}
-			hits := make([dynamic]Query_Hit, context.temp_allocator)
-			for text in w[5:] {
-				parts := strings.split(text, ";", context.temp_allocator)
-				hit := Query_Hit {
-					layer      = parts[0],
-					properties = make([dynamic]Map_Popup_Row, context.temp_allocator),
-				}
-				for property in parts[1:] {
-					key, value, _ := support.split_once(property, "=")
-					append(&hit.properties, Map_Popup_Row{key, value})
-				}
-				append(&hits, hit)
-			}
-			probe_on_query_result(probe, tap, hits[:], &cx)
-		case "deactivate":
-			probe_deactivate(probe, &cx)
-		case:
-			testing.fail_now(t, line)
-		}
+	testing.expect(t, mln_engine.map_camera(map_).center != original.center)
+	finish_load(app, map_, app_select_demo(app, nil, map_))
+	testing.expect_value(t, app.style.key, "osm-carto")
+	testing.expect(t, mln_engine.map_source(map_, "osm") != nil)
+	testing.expect_value(t, mln_engine.map_camera(map_).center, original.center)
+	testing.expect_value(t, mln_engine.map_camera(map_).zoom, original.zoom)
+}
 
-		loaded := ""
-		for &effect in effects {
-			append(&actual, effect_line(t, effect))
-			if style, ok := effect.(Lab_Effect_Load_Style_Json); ok {
-				loaded = strings.clone(style.json, context.temp_allocator)
-			}
-			lab_effect_destroy(&effect, effects.allocator)
-		}
-		clear(&effects)
-		if tick_line != "" {
-			append(&actual, tick_line)
-		}
-		if open, ok := &popup.?; !ok {
-			append(&actual, "popup none")
-		} else if open.title != UNSET {
-			x, y := number_text(open.screen_x), number_text(open.screen_y)
-			append(&actual, fmt.tprintf("popup %s %s %s | %s", x, y, open.title, open.subtitle))
-			for row in open.rows {
-				append(&actual, fmt.tprintf("  %s: %s", row.name, row.value))
-			}
-			map_popup_destroy(open)
-			popup = nil
-		}
-
-		expected := make([dynamic]string, context.temp_allocator)
-		for rest != "" && !strings.has_prefix(rest, "> ") {
-			result, _ := strings.split_lines_iterator(&rest)
-			if !apply_edit(t, result, &rest, &expected_map, &map_) {
-				append(&expected, result)
-			}
-		}
-		actual_text := strings.join(actual[:], "\n", context.temp_allocator)
-		expected_text := strings.join(expected[:], "\n", context.temp_allocator)
-		same := testkit.golden_text(actual_text, expected_text, hashes = true)
-		testing.expectf(t, same, "%s\ngot\n%s\nexpected\n%s", line, actual_text, expected_text)
-		if w[0] != "controls" {
-			style, expected_style := style_text(&map_), style_text(&expected_map)
-			testing.expectf(
-				t,
-				testkit.golden_text(style, expected_style),
-				"%s\ngot\n%s\nexpected\n%s",
-				line,
-				style,
-				expected_style,
-			)
-		}
-		if loaded != "" {
-			load(t, maps, loaded)
+@(test)
+app__demos__tests__a_video_button_toggles_the_playback_shown_in_the_sheet :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	fixture: App_Fixture
+	loaded_map_with_players(t, &fixture, recording_players_create())
+	defer app_fixture_destroy(&fixture)
+	app, map_ := &fixture.app, &fixture.map_
+	drop_requests(app_select_demo(app, "aerial-video", map_))
+	drop_requests(app_finish_style(app, map_, nil))
+	button: string
+	for control in app_controls(t, app) {
+		if _, ok := control.kind.(Control_Kind_Play); ok {
+			button = control.id
+			break
 		}
 	}
-	testing.expect_value(t, steps, 1497)
+	for expected in ([?]bool{false, true}) {
+		app_set_control(app, button, Control_Value_Trigger{}, map_)
+		found := false
+		for control in app_controls(t, app) {
+			play, ok := control.kind.(Control_Kind_Play)
+			found ||= ok && play.playing == expected
+		}
+		testing.expect(t, found)
+		testing.expect_value(t, app_needs_tick(app), expected)
+	}
 }

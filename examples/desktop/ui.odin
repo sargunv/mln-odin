@@ -30,7 +30,7 @@ import "vendor:microui"
 // The second half of this file is the toolkit that the controls are made with,
 // over `vendor:microui`.
 
-// What the controls ask of the map, Lab, or native runtime.
+// What the controls ask of the map, the app, or the native runtime.
 //
 // It holds no allocator: `action_destroy` takes that of what it owns.
 @(private)
@@ -41,11 +41,8 @@ Action :: union #no_nil {
 	Action_Reset_North,
 	Action_Select_Style,
 	Action_Set_Projection,
-	Action_Select_Probe,
-	Action_Set_Probe_Control,
-	Action_Set_Camera_Control,
-	Action_Set_Lod_Control,
-	Action_Set_Tool,
+	Action_Select_Demo,
+	Action_Edit,
 	// Dismiss the anchored map popup.
 	Action_Clear_Popup,
 	Action_Set_Network,
@@ -64,9 +61,9 @@ Action_Zoom_Out :: struct {}
 @(private)
 Action_Reset_North :: struct {}
 
-// Load the catalog style at this index of `Shown.styles`.
+// Load the catalog style with this key.
 @(private)
-Action_Select_Style :: distinct int
+Action_Select_Style :: distinct string // Owned.
 
 // Override the map projection (`.Style` clears the override).
 @(private)
@@ -86,37 +83,13 @@ Action_Set_Backend :: distinct Kind
 
 // Activate a showcase by ID, or nil to stop the active showcase.
 @(private)
-Action_Select_Probe :: struct {
+Action_Select_Demo :: struct {
 	id: Maybe(string), // Owned.
 }
 
-// Update one control of the active showcase.
+// Edit one control of a panel.
 @(private)
-Action_Set_Probe_Control :: struct {
-	id:    string, // Owned.
-	value: mln_example_common.Control_Value, // Owned.
-}
-
-// Update one control of the Camera popover.
-@(private)
-Action_Set_Camera_Control :: struct {
-	id:    string, // Owned.
-	value: mln_example_common.Control_Value, // Owned.
-}
-
-// Update one control of the Level of detail popover.
-@(private)
-Action_Set_Lod_Control :: struct {
-	id:    string, // Owned.
-	value: mln_example_common.Control_Value, // Owned.
-}
-
-// Toggle a developer tool (`label-boxes`, `inspect`).
-@(private)
-Action_Set_Tool :: struct {
-	id: string, // A constant.
-	on: bool,
-}
+Action_Edit :: distinct mln_example_common.Control_Edit // Owned.
 
 @(private)
 Action_Clear_Popup :: struct {}
@@ -128,19 +101,14 @@ Action_Reset_Cache :: struct {}
 @(private)
 action_destroy :: proc(self: ^Action, allocator := context.allocator) {
 	#partial switch &v in self {
-	case Action_Select_Probe:
+	case Action_Select_Style:
+		delete(string(v), allocator)
+	case Action_Select_Demo:
 		if id, ok := v.id.?; ok {
 			delete(id, allocator)
 		}
-	case Action_Set_Probe_Control:
-		delete(v.id, allocator)
-		mln_example_common.control_value_destroy(&v.value, allocator)
-	case Action_Set_Camera_Control:
-		delete(v.id, allocator)
-		mln_example_common.control_value_destroy(&v.value, allocator)
-	case Action_Set_Lod_Control:
-		delete(v.id, allocator)
-		mln_example_common.control_value_destroy(&v.value, allocator)
+	case Action_Edit:
+		mln_example_common.control_edit_destroy((^mln_example_common.Control_Edit)(&v), allocator)
 	}
 	self^ = {}
 }
@@ -149,7 +117,7 @@ action_destroy :: proc(self: ^Action, allocator := context.allocator) {
 // stored: every pointer, slice and string is borrowed, valid for the frame.
 @(private)
 Shown :: struct {
-	styles:                 []mln_example_common.Style_Entry,
+	gallery:                ^mln_example_common.Gallery,
 	style:                  ^mln_example_common.Style_Entry,
 	// Whether the active style (catalog or showcase-owned) uses a dark theme.
 	dark:                   bool,
@@ -177,7 +145,7 @@ Shown :: struct {
 	// The box a box-zoom drag draws, corner to corner in logical pixels.
 	box_zoom:               Maybe([2]mln_engine.Screen_Coordinate),
 	// Current Showcase & Tools snapshot.
-	lab:                    ^mln_example_common.Lab_Snapshot,
+	app:                    ^mln_example_common.App_Snapshot,
 }
 
 @(private)
@@ -188,57 +156,35 @@ Sheet_Tab :: enum {
 
 // The controls' own UI state.
 //
-// The default is `controls_default`, not the zero value. Free it with
-// `controls_destroy`.
+// The default is `CONTROLS_DEFAULT`, not the zero value.
 @(private)
 Controls :: struct {
 	sheet_open:       bool,
 	tab:              Sheet_Tab,
 	browsing_list:    bool,
-	tools_open:       bool,
-	camera_open:      bool,
-	lod_open:         bool,
+	// The instrument whose popover is open.
+	popover:          Maybe(mln_example_common.Instrument),
 	perf_open:        bool,
 	attribution_open: bool,
-	// Per-control local search buffers: UTF-8 text that its text field edits
-	// in place.
-	search_buffers:   mln_style.Sorted_Map(string, [dynamic]u8), // Owned, as each key and text is.
 }
 
-// The controls as the window opens with them. Their buffers come from
-// `allocator`; free them with `controls_destroy`.
-@(private, require_results)
-controls_default :: proc(allocator := context.allocator) -> Controls {
-	return {
-		// OSM requires attribution to be visible initially without interaction;
-		// users can collapse it after load.
-		attribution_open = true,
-		search_buffers   = mln_style.sorted_map_make(
-			string,
-			[dynamic]u8,
-			proc(key: ^string) {delete(key^)},
-			proc(text: ^[dynamic]u8) {delete(text^)},
-			allocator = allocator,
-		),
-	}
-}
-
-// Frees the search buffers.
+// The controls as the window opens with them.
 @(private)
-controls_destroy :: proc(self: ^Controls) {
-	mln_style.sorted_map_destroy(&self.search_buffers)
-	self^ = {}
+CONTROLS_DEFAULT :: Controls {
+	// OSM requires attribution to be visible initially without interaction;
+	// users can collapse it after load.
+	attribution_open = true,
 }
 
 @(private)
-controls_open_lab :: proc(self: ^Controls) {
+controls_open_gallery :: proc(self: ^Controls) {
 	self.sheet_open = true
 	self.tab = .Showcases
 	self.browsing_list = false
 }
 
 @(private)
-controls_toggle_lab :: proc(self: ^Controls) {
+controls_toggle_gallery :: proc(self: ^Controls) {
 	self.sheet_open = !self.sheet_open
 }
 
@@ -251,67 +197,7 @@ controls_toggle_perf :: proc(self: ^Controls) {
 // (not on pans or right-click drags).
 @(private)
 controls_dismiss_popovers :: proc(self: ^Controls) {
-	self.tools_open = false
-	self.camera_open = false
-	self.lod_open = false
-}
-
-// Which controls a rendered control belongs to, and so which action its
-// changes become. Built on the stack, and never stored.
-@(private = "file")
-Control_Scope :: union #no_nil {
-	Control_Scope_Probe,
-	Control_Scope_Camera,
-	Control_Scope_Lod,
-}
-
-// The active showcase, by ID.
-@(private = "file")
-Control_Scope_Probe :: distinct string // Borrowed: valid for the frame.
-
-// The Camera popover.
-@(private = "file")
-Control_Scope_Camera :: struct {}
-
-// The Level of detail popover.
-@(private = "file")
-Control_Scope_Lod :: struct {}
-
-// The action that a change of the control `id` to `value` becomes. Copies
-// `id`, and takes ownership of `value`, whose text comes from `allocator`.
-// Returns memory from `allocator`; free it with `action_destroy`.
-@(private = "file", require_results)
-control_scope_action :: proc(
-	self: Control_Scope,
-	id: string,
-	value: mln_example_common.Control_Value,
-	allocator := context.allocator,
-) -> Action {
-	id_ := strings.clone(id, allocator)
-	switch _ in self {
-	case Control_Scope_Probe:
-		return Action_Set_Probe_Control{id_, value}
-	case Control_Scope_Camera:
-		return Action_Set_Camera_Control{id_, value}
-	case Control_Scope_Lod:
-		return Action_Set_Lod_Control{id_, value}
-	}
-	return Action_Set_Probe_Control{id_, value}
-}
-
-// The prefix of the scope's controls' keys in `Controls.search_buffers`.
-// Borrowed from `self`, or a constant.
-@(private = "file", require_results)
-control_scope_key :: proc(self: Control_Scope) -> string {
-	switch id in self {
-	case Control_Scope_Probe:
-		return string(id)
-	case Control_Scope_Camera:
-		return "camera"
-	case Control_Scope_Lod:
-		return "lod"
-	}
-	return ""
+	self.popover = nil
 }
 
 @(private)
@@ -436,28 +322,24 @@ controls_show :: proc(self: ^Controls, ctx: ^Ui_Context, shown: ^Shown, allocato
 
 	// Top-right: 1-click Projection icons + Tools + Camera + Level of
 	// detail + Zoom + Compass
-	buttons: Instrument_Buttons
+	anchor: Maybe(Popover_Anchor)
 	{
 		ui := area_begin(ctx, area_anchored(ctx, "instruments", .Right_Top, {-GUTTER, GUTTER}, .Foreground))
 		defer area_end(ui)
-		buttons = controls_instruments(self, ui, shown, &palette, &actions)
+		anchor = controls_instruments(self, ui, shown, &palette, &actions)
 	}
 
-	// The popovers, each just left of the button that opens it
-	if self.tools_open {
-		ui := area_begin(ctx, popover_area("tools_popover", buttons.tools))
+	if opened, ok := anchor.?; ok {
+		ui := area_begin(ctx, popover_area(popover_name(opened.panel), opened.button))
 		defer area_end(ui)
-		controls_tools_popover(self, ui, shown, &palette, &actions)
-	}
-	if self.camera_open {
-		ui := area_begin(ctx, popover_area("camera_popover", buttons.camera))
-		defer area_end(ui)
-		controls_camera_popover(self, ui, shown, &palette, &actions)
-	}
-	if self.lod_open {
-		ui := area_begin(ctx, popover_area("lod_popover", buttons.lod))
-		defer area_end(ui)
-		controls_lod_popover(self, ui, shown, &palette, &actions)
+		switch opened.panel {
+		case .Tools:
+			controls_tools_popover(self, ui, shown, &palette, &actions)
+		case .Camera:
+			controls_popover(ui, mln_example_common.Panel_Camera{}, shown.app.camera, shown.camera, &palette, &actions)
+		case .Lod:
+			controls_popover(ui, mln_example_common.Panel_Lod{}, shown.app.lod, shown.camera, &palette, &actions)
+		}
 	}
 
 	// Bottom-left: Renderer badge + adaptive telemetry strip
@@ -475,7 +357,7 @@ controls_show :: proc(self: ^Controls, ctx: ^Ui_Context, shown: ^Shown, allocato
 	}
 
 	// Anchored Map_Popup (tap inspect or showcase feature tap)
-	popup, has_popup := &shown.lab.popup.?
+	popup, has_popup := &shown.app.popup.?
 	if has_popup {
 		paint_map_popup(ctx, popup, &palette, &actions)
 	}
@@ -483,7 +365,7 @@ controls_show :: proc(self: ^Controls, ctx: ^Ui_Context, shown: ^Shown, allocato
 	if .Escape in ctx.keys_pressed {
 		if has_popup {
 			append(&actions, Action_Clear_Popup{})
-		} else if self.tools_open || self.camera_open || self.lod_open {
+		} else if self.popover != nil {
 			controls_dismiss_popovers(self)
 		} else {
 			self.sheet_open = false
@@ -503,10 +385,10 @@ controls_dock_and_sheet :: proc(
 	palette: ^Palette,
 	actions: ^[dynamic]Action,
 ) {
-	active, is_active := &shown.lab.active.?
-	active_title := active.title if is_active else "Showcases"
+	active, info, is_active := shown_active_demo(shown)
+	active_title := info.title if is_active else "Showcases"
 	style_subtitle: string
-	if is_active && active.owns_style {
+	if shown_app_owns_style(shown) {
 		style_subtitle = active_title if shown.style_name == "" else shown.style_name
 	} else if shown.style.name != "" {
 		style_subtitle = shown.style.name
@@ -551,7 +433,7 @@ controls_dock_and_sheet :: proc(
 		}
 		if is_active &&
 		   response_on_hover_text(icon_chip(buttons, "×", palette, false), buttons, "Stop showcase").clicked {
-			append(actions, Action_Select_Probe{nil})
+			append(actions, Action_Select_Demo{nil})
 			self.browsing_list = false
 		}
 	}
@@ -585,7 +467,7 @@ controls_dock_and_sheet :: proc(
 	switch self.tab {
 	case .Showcases:
 		if is_active && !self.browsing_list {
-			controls_showcase_detail(self, content, active, shown.camera, palette, actions)
+			controls_showcase_detail(self, content, active, info, shown.camera, palette, actions)
 		} else {
 			controls_showcase_list(self, content, shown, palette, actions)
 		}
@@ -596,10 +478,10 @@ controls_dock_and_sheet :: proc(
 
 @(private = "file")
 controls_showcase_list :: proc(self: ^Controls, ui: ^Ui, shown: ^Shown, palette: ^Palette, actions: ^[dynamic]Action) {
-	active, is_active := &shown.lab.active.?
+	active, is_active := &shown.app.active.?
 	ui.spacing.item_spacing.y = 4.0
 	inner_width := ui_available_width(ui)
-	for &item in shown.lab.showcases {
+	for &item in shown.gallery.showcases {
 		is_running := is_active && active.id == item.id
 		prepared := frame_begin(
 			ui,
@@ -626,7 +508,7 @@ controls_showcase_list :: proc(self: ^Controls, ui: ^Ui, shown: ^Shown, palette:
 		frame_paint(prepared)
 		if resp.clicked {
 			self.browsing_list = false
-			append(actions, Action_Select_Probe{strings.clone(item.id, actions.allocator)})
+			append(actions, Action_Select_Demo{strings.clone(item.id, actions.allocator)})
 		}
 	}
 }
@@ -635,7 +517,8 @@ controls_showcase_list :: proc(self: ^Controls, ui: ^Ui, shown: ^Shown, palette:
 controls_showcase_detail :: proc(
 	self: ^Controls,
 	ui: ^Ui,
-	probe: ^mln_example_common.Active_Probe_Snapshot,
+	demo: ^mln_example_common.Active_Demo_Snapshot,
+	info: ^mln_example_common.Demo_Info,
 	camera: mln_example_common.Live_Camera,
 	palette: ^Palette,
 	actions: ^[dynamic]Action,
@@ -658,30 +541,29 @@ controls_showcase_detail :: proc(
 		)
 		stop = response_on_hover_cursor(stop, right, .Pointing_Hand)
 		if stop.clicked {
-			append(actions, Action_Select_Probe{nil})
+			append(actions, Action_Select_Demo{nil})
 			self.browsing_list = false
 		}
 	}
 
 	ui_add_space(ui, 4.0)
-	ui_label(ui, {text = probe.title, size = 16.0, color = palette.ink})
+	ui_label(ui, {text = info.title, size = 16.0, color = palette.ink})
 	ui_add_space(ui, 2.0)
-	ui_label(ui, {text = probe.description, size = 12.0, color = palette.ink_muted})
+	ui_label(ui, {text = info.description, size = 12.0, color = palette.ink_muted})
 	ui_add_space(ui, 10.0)
 	hairline(ui, palette.rule)
 	ui_add_space(ui, 10.0)
 
-	for &control in probe.controls {
-		controls_render_control(self, ui, Control_Scope_Probe(probe.id), &control, camera, palette, actions)
+	for &control in demo.controls {
+		controls_render_control(ui, mln_example_common.Panel_Demo(demo.visit), &control, camera, palette, actions)
 		ui_add_space(ui, 12.0)
 	}
 }
 
 @(private = "file")
 controls_render_control :: proc(
-	self: ^Controls,
 	ui: ^Ui,
-	scope: Control_Scope,
+	panel: mln_example_common.Panel,
 	control: ^mln_example_common.Control,
 	camera: mln_example_common.Live_Camera,
 	palette: ^Palette,
@@ -699,7 +581,7 @@ controls_render_control :: proc(
 		}
 		if next, ok := segmented_bar(ui, pairs[:], kind.value, palette); ok {
 			value := strings.clone(next, actions.allocator)
-			append(actions, control_scope_action(scope, control.id, value, actions.allocator))
+			append(actions, edit_action(panel, control.id, value, actions.allocator))
 		}
 	case mln_example_common.Control_Kind_Slider:
 		current := kind.value
@@ -723,7 +605,7 @@ controls_render_control :: proc(
 		v := current
 		ui.spacing.slider_width = support.max_num(ui_available_width(ui) - 8.0, 80.0)
 		if ui_slider(ui, &v, kind.min, kind.max, kind.step).changed {
-			append(actions, control_scope_action(scope, control.id, v, actions.allocator))
+			append(actions, edit_action(panel, control.id, v, actions.allocator))
 		}
 	case mln_example_common.Control_Kind_Switch:
 		checked := kind.value
@@ -731,52 +613,19 @@ controls_render_control :: proc(
 		ui_label(row, {text = control.label, size = 13.0, color = palette.ink})
 		right := ui_with_layout(row, {direction = .Right_To_Left, cross_align = .Center})
 		if pill_switch(right, &checked, palette).changed {
-			append(actions, control_scope_action(scope, control.id, checked, actions.allocator))
-		}
-	case mln_example_common.Control_Kind_Swatches:
-		ui_label(ui, {text = control.label, size = 12.0, color = palette.ink_muted})
-		ui_add_space(ui, 4.0)
-		content := frame_begin(ui, {inner_margin = {4.0, 3.0}})
-		defer frame_end(content)
-		swatches := ui_horizontal_wrapped(content)
-		swatches.spacing.item_spacing = {8.0, 8.0}
-		for hex in kind.presets {
-			fill := color32_from_hex(hex) or_else palette.accent
-			selected := support.eq_ignore_ascii_case(hex, kind.value)
-			rect, resp := ui_allocate_exact_size(swatches, {26.0, 26.0}, .Click)
-			resp = response_on_hover_cursor(resp, swatches, .Pointing_Hand)
-			p := ui_painter(swatches)
-			ui_painter_rect_filled(&p, rect, 6.0, fill)
-			if selected {
-				ui_painter_rect_stroke(&p, rect_expand(rect, 2.0), 8.0, {2.0, palette.accent}, .Outside)
-			} else {
-				ui_painter_rect_stroke(&p, rect, 6.0, {1.0, color32_from_black_alpha(45)}, .Inside)
-			}
-			if resp.clicked {
-				value := strings.clone(hex, actions.allocator)
-				append(actions, control_scope_action(scope, control.id, value, actions.allocator))
-			}
+			append(actions, edit_action(panel, control.id, checked, actions.allocator))
 		}
 	case mln_example_common.Control_Kind_Search:
 		if control.label != "" {
 			ui_label(ui, {text = control.label, size = 12.0, color = palette.ink_muted})
 			ui_add_space(ui, 4.0)
 		}
-		key := strings.concatenate({control_scope_key(scope), ":", control.id}, context.temp_allocator)
-		Env :: struct {
-			value:     string,
-			allocator: runtime.Allocator,
-		}
-		env := Env{kind.value, self.search_buffers.allocator}
-		buf := mln_style.sorted_map_get_or_insert_with(&self.search_buffers, key, proc(env: ^Env) -> [dynamic]u8 {
-				text := make([dynamic]u8, 0, len(env.value), env.allocator)
-				append(&text, env.value)
-				return text
-			}, &env)
-		edit := ui_text_edit_singleline(ui, buf, kind.placeholder, ui_available_width(ui), {8.0, 6.0})
-		if edit.changed {
-			value := strings.clone(string(buf[:]), actions.allocator)
-			append(actions, control_scope_action(scope, control.id, value, actions.allocator))
+		text := make([dynamic]u8, 0, len(kind.value), context.temp_allocator)
+		append(&text, kind.value)
+		input := ui_text_edit_singleline(ui, &text, kind.placeholder, ui_available_width(ui), {8.0, 6.0})
+		if input.changed {
+			value := strings.clone(string(text[:]), actions.allocator)
+			append(actions, edit_action(panel, control.id, value, actions.allocator))
 		}
 	case mln_example_common.Control_Kind_Places:
 		if control.label != "" {
@@ -816,7 +665,7 @@ controls_render_control :: proc(
 			resp = response_on_hover_cursor(resp, list, .Pointing_Hand)
 			if resp.clicked {
 				value := strings.clone(item.id, actions.allocator)
-				append(actions, control_scope_action(scope, control.id, value, actions.allocator))
+				append(actions, edit_action(panel, control.id, value, actions.allocator))
 			}
 		}
 	case mln_example_common.Control_Kind_Play:
@@ -834,7 +683,7 @@ controls_render_control :: proc(
 		}
 		if response_on_hover_cursor(ui_button(ui, btn), ui, .Pointing_Hand).clicked {
 			value := mln_example_common.Control_Value_Trigger{}
-			append(actions, control_scope_action(scope, control.id, value, actions.allocator))
+			append(actions, edit_action(panel, control.id, value, actions.allocator))
 		}
 	case mln_example_common.Control_Kind_Stat:
 		content := frame_begin(ui, {fill = palette.well, corner_radius = 8.0, inner_margin = {10.0, 7.0}})
@@ -846,8 +695,7 @@ controls_render_control :: proc(
 
 @(private = "file")
 controls_style_list :: proc(ui: ^Ui, shown: ^Shown, palette: ^Palette, actions: ^[dynamic]Action) {
-	active, is_active := &shown.lab.active.?
-	owns_style := is_active && active.owns_style
+	owns_style := shown_app_owns_style(shown)
 	if owns_style {
 		{
 			content := frame_begin(ui, {fill = palette.well, corner_radius = 8.0, inner_margin = {10.0, 7.0}})
@@ -861,36 +709,13 @@ controls_style_list :: proc(ui: ^Ui, shown: ^Shown, palette: ^Palette, actions: 
 		ui_add_space(ui, 8.0)
 	}
 
-	provider_counts := make(map[string]int, context.temp_allocator)
-	for &s in shown.styles {
-		provider_counts[s.provider] += 1
-	}
-	Group :: struct {
-		heading: string,
-		entries: [dynamic]int,
-	}
-	grouped := make([dynamic]Group, context.temp_allocator)
-	styles: for &s, idx in shown.styles {
-		heading := s.provider if provider_counts[s.provider] > 1 else "Other"
-		for &group in grouped {
-			if group.heading == heading {
-				append(&group.entries, idx)
-				continue styles
-			}
-		}
-		entries := make([dynamic]int, context.temp_allocator)
-		append(&entries, idx)
-		append(&grouped, Group{heading, entries})
-	}
-
 	shown_key, has_shown_key := shown.style.key.?
-	for group in grouped {
+	for &group in shown.gallery.style_groups {
 		ui_label(ui, {text = group.heading, size = 12.0, color = palette.ink_muted})
 		ui_add_space(ui, 4.0)
-		for idx in group.entries {
-			entry := &shown.styles[idx]
-			key, has_key := entry.key.?
-			selected := !owns_style && has_key && has_shown_key && shown_key == key
+		for key in group.keys {
+			entry := catalog_style(key) or_continue
+			selected := !owns_style && has_shown_key && shown_key == key
 			content := frame_begin(
 				ui,
 				{
@@ -914,7 +739,7 @@ controls_style_list :: proc(ui: ^Ui, shown: ^Shown, palette: ^Palette, actions: 
 			resp = ui_interact(ui, resp.rect, resp.id, .Click)
 			resp = response_on_hover_cursor(resp, ui, .Pointing_Hand)
 			if resp.clicked {
-				append(actions, Action_Select_Style(idx))
+				append(actions, Action_Select_Style(strings.clone(key, actions.allocator)))
 			}
 			ui_add_space(ui, 4.0)
 		}
@@ -929,7 +754,9 @@ controls_instruments :: proc(
 	shown: ^Shown,
 	palette: ^Palette,
 	actions: ^[dynamic]Action,
-) -> Instrument_Buttons {
+) -> (
+	anchor: Maybe(Popover_Anchor),
+) {
 	ui_set_width(ui, TOOL_BTN + 8.0)
 	ui.spacing.item_spacing.y = 8.0
 	shell := palette_shell_frame(palette)
@@ -967,34 +794,44 @@ controls_instruments :: proc(
 
 	// Tools, Camera and Level of detail buttons (an accent dot when any of
 	// the popover's tools is on)
-	tools := shown.lab.tools
+	tools := shown.app.tools
 	any_active :=
 		tools.label_boxes || tools.inspect || self.perf_open || shown.network != .Online || shown.cache_disabled
-	buttons: Instrument_Buttons
 	{
 		content := frame_begin(ui, shell)
 		defer frame_end(content)
 		ui_set_width(content, TOOL_BTN)
 		content.spacing.item_spacing.y = 2.0
-		tools_button := popover_button(content, "Tools", self.tools_open, any_active, palette, paint_sliders_glyph)
-		if tools_button.clicked {
-			self.tools_open = !self.tools_open
-			self.camera_open, self.lod_open = false, false
+		for item, i in shown.gallery.instruments {
+			if i > 0 {
+				hairline_width(content, TOOL_BTN, palette.rule)
+			}
+			badge: bool
+			glyph: Instrument_Glyph
+			switch item.instrument {
+			case .Tools:
+				badge, glyph = any_active, paint_sliders_glyph
+			case .Camera:
+				badge =
+					abs(shown.camera.roll) >= 0.05 ||
+					abs(shown.camera.fov - mln_example_common.LIVE_CAMERA_DEFAULT.fov) >= 0.05
+				glyph = paint_camera_glyph
+			case .Lod:
+				badge =
+					tools.tile_borders ||
+					tools.tile_colors ||
+					shown.app.lod_settings != mln_example_common.LOD_STATE_DEFAULT
+				glyph = paint_tiles_glyph
+			}
+			open := self.popover == item.instrument
+			button := popover_button(content, item.label, open, badge, palette, glyph)
+			if button.clicked {
+				self.popover = nil if open else item.instrument
+			}
+			if self.popover == item.instrument {
+				anchor = Popover_Anchor{item.instrument, button.rect}
+			}
 		}
-		hairline_width(content, TOOL_BTN, palette.rule)
-		camera := popover_button(content, "Camera", self.camera_open, false, palette, paint_camera_glyph)
-		if camera.clicked {
-			self.camera_open = !self.camera_open
-			self.tools_open, self.lod_open = false, false
-		}
-		hairline_width(content, TOOL_BTN, palette.rule)
-		overlays := tools.tile_borders || tools.tile_colors
-		lod := popover_button(content, "Level of detail", self.lod_open, overlays, palette, paint_tiles_glyph)
-		if lod.clicked {
-			self.lod_open = !self.lod_open
-			self.tools_open, self.camera_open = false, false
-		}
-		buttons = {tools_button.rect, camera.rect, lod.rect}
 	}
 
 	// Zoom +/- and Compass
@@ -1018,14 +855,15 @@ controls_instruments :: proc(
 			append(actions, Action_Reset_North{})
 		}
 	}
-	return buttons
+	return anchor
 }
 
 @(private = "file")
-controls_camera_popover :: proc(
-	self: ^Controls,
+controls_popover :: proc(
 	ui: ^Ui,
-	shown: ^Shown,
+	panel: mln_example_common.Panel,
+	controls: []mln_example_common.Control,
+	camera: mln_example_common.Live_Camera,
 	palette: ^Palette,
 	actions: ^[dynamic]Action,
 ) {
@@ -1034,32 +872,16 @@ controls_camera_popover :: proc(
 	content := frame_begin(ui, shell)
 	defer frame_end(content)
 	ui_set_width(content, 256.0)
-	for &control, idx in shown.lab.camera {
+	for &control, idx in controls {
 		if idx > 0 {
 			ui_add_space(content, 12.0)
 		}
-		controls_render_control(self, content, Control_Scope_Camera{}, &control, shown.camera, palette, actions)
-	}
-}
-
-@(private = "file")
-controls_lod_popover :: proc(self: ^Controls, ui: ^Ui, shown: ^Shown, palette: ^Palette, actions: ^[dynamic]Action) {
-	shell := palette_shell_frame(palette)
-	shell.inner_margin = {12.0, 12.0}
-	content := frame_begin(ui, shell)
-	defer frame_end(content)
-	ui_set_width(content, 256.0)
-	for &control, idx in shown.lab.lod {
-		if idx > 0 {
-			ui_add_space(content, 12.0)
-		}
-		controls_render_control(self, content, Control_Scope_Lod{}, &control, shown.camera, palette, actions)
+		controls_render_control(content, panel, &control, camera, palette, actions)
 	}
 }
 
 @(private = "file")
 controls_tools_popover :: proc(self: ^Controls, ui: ^Ui, shown: ^Shown, palette: ^Palette, actions: ^[dynamic]Action) {
-	tools := shown.lab.tools
 	shell := palette_shell_frame(palette)
 	shell.inner_margin = {12.0, 12.0}
 	content := frame_begin(ui, shell)
@@ -1067,23 +889,11 @@ controls_tools_popover :: proc(self: ^Controls, ui: ^Ui, shown: ^Shown, palette:
 	ui_set_width(content, 256.0)
 	content.spacing.item_spacing.y = 10.0
 
-	{
-		cols := ui_columns_begin(content, 2)
-		defer ui_columns_end(cols)
-		if tool_tile(&cols[0], "Label boxes", tools.label_boxes, palette).clicked {
-			append(actions, Action_Set_Tool{"label-boxes", !tools.label_boxes})
-		}
-		if tool_tile(&cols[1], "Inspect", tools.inspect, palette).clicked {
-			append(actions, Action_Set_Tool{"inspect", !tools.inspect})
-		}
+	for &control in shown.app.tool_controls {
+		controls_render_control(content, mln_example_common.Panel_Tools{}, &control, shown.camera, palette, actions)
 	}
-
-	{
-		cols := ui_columns_begin(content, 2)
-		defer ui_columns_end(cols)
-		if tool_tile(&cols[0], "Performance", self.perf_open, palette).clicked {
-			self.perf_open = !self.perf_open
-		}
+	if tool_tile(content, "Performance", self.perf_open, palette).clicked {
+		self.perf_open = !self.perf_open
 	}
 
 	if len(shown.backends) > 1 {
@@ -1195,12 +1005,79 @@ controls_attribution_pill :: proc(self: ^Controls, ui: ^Ui, shown: ^Shown, palet
 	}
 }
 
-// Where the instrument column's popover buttons are, to anchor their popovers.
+// The instrument whose popover is open, and its button, which the popover is
+// beside.
 @(private = "file")
-Instrument_Buttons :: struct {
-	tools:  Rect,
-	camera: Rect,
-	lod:    Rect,
+Popover_Anchor :: struct {
+	panel:  mln_example_common.Instrument,
+	button: Rect,
+}
+
+@(private = "file")
+Instrument_Glyph :: proc(p: ^Ui_Painter, center: [2]f32, fg: Color32)
+
+// The name of the instrument's popover among the areas. A constant.
+@(private, require_results)
+popover_name :: proc(panel: mln_example_common.Instrument) -> string {
+	switch panel {
+	case .Tools:
+		return "tools_popover"
+	case .Camera:
+		return "camera_popover"
+	case .Lod:
+		return "lod_popover"
+	}
+	return ""
+}
+
+// The active showcase and what the gallery says of it. Not ok without one, and
+// for one that the gallery doesn't have. Borrowed from `shown`.
+@(private = "file", require_results)
+shown_active_demo :: proc(
+	shown: ^Shown,
+) -> (
+	demo: ^mln_example_common.Active_Demo_Snapshot,
+	info: ^mln_example_common.Demo_Info,
+	ok: bool,
+) {
+	demo = (&shown.app.active.?) or_return
+	for &entry in shown.gallery.showcases {
+		if entry.id == demo.id {
+			return demo, &entry, true
+		}
+	}
+	return nil, nil, false
+}
+
+// Whether the active showcase draws a style of its own.
+@(private = "file", require_results)
+shown_app_owns_style :: proc(shown: ^Shown) -> bool {
+	active, is_active := &shown.app.active.?
+	return is_active && active.owns_style
+}
+
+// The catalog's style with this key. Borrowed: valid for the process.
+@(private = "file", require_results)
+catalog_style :: proc(key: string) -> (entry: ^mln_example_common.Style_Entry, ok: bool) {
+	for &style in mln_example_common.styles() {
+		if style.key == key {
+			return &style, true
+		}
+	}
+	return nil, false
+}
+
+// The edit of the control `id` of `panel` to `value`. Copies `id`, and takes
+// ownership of `value`, whose text comes from `allocator`. Returns memory from
+// `allocator`; free it with `action_destroy`.
+@(private = "file", require_results)
+edit_action :: proc(
+	panel: mln_example_common.Panel,
+	id: string,
+	value: mln_example_common.Control_Value,
+	allocator := context.allocator,
+) -> Action {
+	return Action_Edit{panel, strings.clone(id, allocator), value}
 }
 
 // The top-right corner of a popover beside `button`, left of the column.
@@ -1218,7 +1095,7 @@ popover_button :: proc(
 	open: bool,
 	badge: bool,
 	palette: ^Palette,
-	glyph: proc(p: ^Ui_Painter, center: [2]f32, fg: Color32),
+	glyph: Instrument_Glyph,
 ) -> Response {
 	rect, resp := ui_allocate_exact_size(ui, {TOOL_BTN, TOOL_BTN}, .Click)
 	resp = response_on_hover_cursor(resp, ui, .Pointing_Hand)
@@ -1410,44 +1287,6 @@ color32_from_white_alpha :: proc(a: u8) -> Color32 {
 @(private, require_results)
 color32_from_black_alpha :: proc(a: u8) -> Color32 {
 	return {0, 0, 0, a}
-}
-
-// `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`, whose alpha is not
-// premultiplied; not ok for any other text.
-@(private, require_results)
-color32_from_hex :: proc(text: string) -> (color: Color32, ok: bool) {
-	digits := strings.trim_prefix(text, "#")
-	if len(digits) == len(text) {
-		return {}, false
-	}
-	n: [8]u8
-	if len(digits) > len(n) {
-		return {}, false
-	}
-	for i in 0 ..< len(digits) {
-		switch digit := digits[i]; digit {
-		case '0' ..= '9':
-			n[i] = digit - '0'
-		case 'a' ..= 'f':
-			n[i] = digit - 'a' + 10
-		case 'A' ..= 'F':
-			n[i] = digit - 'A' + 10
-		case:
-			return {}, false
-		}
-	}
-	switch len(digits) {
-	case 3:
-		return color32_from_rgb(n[0] * 17, n[1] * 17, n[2] * 17), true
-	case 4:
-		return color32_from_rgba_unmultiplied(n[0] * 17, n[1] * 17, n[2] * 17, n[3] * 17), true
-	case 6:
-		return color32_from_rgb(n[0] << 4 | n[1], n[2] << 4 | n[3], n[4] << 4 | n[5]), true
-	case 8:
-		return color32_from_rgba_unmultiplied(n[0] << 4 | n[1], n[2] << 4 | n[3], n[4] << 4 | n[5], n[6] << 4 | n[7]),
-			true
-	}
-	return {}, false
 }
 
 // Every channel, alpha included, times `factor`, which is 0 or more.
@@ -2330,7 +2169,7 @@ area_begin :: proc(ctx: ^Ui_Context, area: Area) -> ^Ui {
 	ui^ = {
 		ctx = ctx,
 		id = mu.id_stack.items[mu.id_stack.idx - 1],
-		spacing = {item_spacing = {8.0, 3.0}, slider_width = 100.0},
+		spacing = {item_spacing = {8.0, 4.0}, slider_width = 100.0},
 		enabled = true,
 		area = area,
 		opacity = fade_in(ctx, opened_at),
@@ -2380,8 +2219,6 @@ Align :: enum {
 Layout :: struct {
 	direction:   Direction,
 	cross_align: Align,
-	// Goes on in another row where a widget doesn't fit in one.
-	wrap:        bool,
 }
 
 // The gaps between a `Ui`'s widgets, and how wide a slider is.
@@ -2572,16 +2409,16 @@ ui_end :: proc(child: ^Ui) {
 	ui_advance_after_rect(child.parent, child.min_rect)
 }
 
-// A row: `{row := ui_horizontal(ui); ui_label(row, ..)}`.
+// A row in the direction that `ui` starts from: `{row := ui_horizontal(ui); ui_label(row, ..)}`.
 @(private, require_results, deferred_out = ui_end)
 ui_horizontal :: proc(ui: ^Ui) -> ^Ui {
-	return ui_row(ui, false)
-}
-
-// Rows, each as many widgets as fit.
-@(private, require_results, deferred_out = ui_end)
-ui_horizontal_wrapped :: proc(ui: ^Ui) -> ^Ui {
-	return ui_row(ui, true)
+	to_left :=
+		ui.layout.direction == .Right_To_Left || ui.layout.direction == .Top_Down && ui.layout.cross_align == .Max
+	layout := Layout {
+		direction   = .Right_To_Left if to_left else .Left_To_Right,
+		cross_align = .Center,
+	}
+	return ui_allocate_ui_begin(ui, {rect_width(ui_available_rect(ui)), INTERACT_HEIGHT}, layout)
 }
 
 // A column.
@@ -2654,9 +2491,6 @@ ui_allocate_ui_end :: proc(content: ^Ui) -> Response {
 // How wide the next widget may be.
 @(private, require_results)
 ui_available_width :: proc(ui: ^Ui) -> f32 {
-	if ui.layout.wrap && ui.layout.direction != .Top_Down {
-		return rect_width(ui.max_rect)
-	}
 	return rect_width(layout_available(ui.layout, ui.cursor, ui.max_rect))
 }
 
@@ -2827,7 +2661,7 @@ rich_text_size :: proc(text: Rich_Text) -> [2]f32 {
 }
 
 // `text` broken where it doesn't fit in the width that `ui` has left, but on
-// one line in a row that doesn't wrap.
+// one line in a row.
 @(private)
 ui_label :: proc(ui: ^Ui, text: Rich_Text) -> Response {
 	return ui_text(ui, text, .Hover)
@@ -3954,11 +3788,10 @@ layout_next_frame :: proc(layout: Layout, cursor, max_rect: Rect, size: [2]f32) 
 	size := size
 	if layout.cross_align == .Center {
 		// All of the row's height, or of the column's width.
-		across := cursor if layout.wrap else available
 		if layout.direction == .Top_Down {
-			size.x = max(size.x, rect_width(across))
+			size.x = max(size.x, rect_width(available))
 		} else {
-			size.y = max(size.y, rect_height(across))
+			size.y = max(size.y, rect_height(available))
 		}
 	}
 	aligns: [2]Align
@@ -4044,42 +3877,16 @@ ui_child :: proc(ui: ^Ui, max_rect: Rect, layout: Layout) -> ^Ui {
 	return child
 }
 
-// A row in the direction that `ui` starts from.
-@(private = "file", require_results)
-ui_row :: proc(ui: ^Ui, wrap: bool) -> ^Ui {
-	to_left :=
-		ui.layout.direction == .Right_To_Left || ui.layout.direction == .Top_Down && ui.layout.cross_align == .Max
-	layout := Layout {
-		direction   = .Right_To_Left if to_left else .Left_To_Right,
-		cross_align = .Center,
-		wrap        = wrap,
-	}
-	return ui_allocate_ui_begin(ui, {rect_width(ui_available_rect(ui)), INTERACT_HEIGHT}, layout)
-}
-
 // What `ui` has left in its row or column, on the grid of the layout.
 @(private = "file", require_results)
 ui_available_rect :: proc(ui: ^Ui) -> Rect {
 	return rect_round(layout_available(ui.layout, ui.cursor, ui.max_rect))
 }
 
-// The part that the next widget, of `size`, goes in: in another row where it
-// doesn't fit in this one.
+// The part that the next widget, of `size`, goes in.
 @(private = "file", require_results)
 ui_next_frame :: proc(ui: ^Ui, size: [2]f32) -> Rect {
-	cursor, max_rect := ui.cursor, ui.max_rect
-	if ui.layout.wrap && size.x > rect_width(layout_available(ui.layout, cursor, max_rect)) {
-		height := max(rect_height(cursor), size.y)
-		top := ui.min_rect.max.y + ui.spacing.item_spacing.y
-		if ui.layout.direction == .Left_To_Right && max_rect.min.x < cursor.min.x {
-			cursor = {{max_rect.min.x, top}, {math.INF_F32, top + height}}
-			max_rect.max.y = max(max_rect.max.y, cursor.max.y)
-		} else if ui.layout.direction == .Right_To_Left && cursor.max.x < max_rect.max.x {
-			cursor = {{-math.INF_F32, top}, {max_rect.max.x, top + height}}
-			max_rect.max.y = max(max_rect.max.y, cursor.max.y)
-		}
-	}
-	return layout_next_frame(ui.layout, cursor, max_rect, size)
+	return layout_next_frame(ui.layout, ui.cursor, ui.max_rect, size)
 }
 
 // Where a widget of `size` would go in this row or column.
@@ -4092,19 +3899,7 @@ ui_next_widget_space :: proc(ui: ^Ui, size: [2]f32) -> Rect {
 @(private = "file")
 ui_advance_after_rects :: proc(ui: ^Ui, frame, widget: Rect) {
 	cursor := &ui.cursor
-	if ui.layout.wrap {
-		inner := rect_expand(frame, -1.0)
-		same_row :=
-			cursor.min.x <= inner.max.x &&
-			inner.min.x <= cursor.max.x &&
-			cursor.min.y <= inner.max.y &&
-			inner.min.y <= cursor.max.y
-		if same_row {
-			cursor^ = rect_union(cursor^, frame)
-		} else {
-			cursor^ = {{-math.INF_F32, frame.min.y}, {math.INF_F32, frame.max.y}}
-		}
-	} else if ui.layout.direction == .Top_Down {
+	if ui.layout.direction == .Top_Down {
 		cursor^ = rect_include_x(cursor^, frame.min.x, frame.max.x)
 	} else {
 		cursor^ = rect_include_y(cursor^, frame.min.y, frame.max.y)
@@ -4473,7 +4268,7 @@ ui_painter_lines :: proc(painter: ^Ui_Painter, rect: Rect, text: Rich_Text, line
 
 @(private = "file", require_results)
 ui_text :: proc(ui: ^Ui, text: Rich_Text, sense: Sense) -> Response {
-	wraps := ui.layout.wrap || ui.layout.direction == .Top_Down
+	wraps := ui.layout.direction == .Top_Down
 	lines := rich_text_lines(text, ui_available_width(ui) if wraps else math.INF_F32)
 	rect, response := ui_allocate_exact_size(ui, rich_text_lines_size(text, lines), sense)
 	align := Align.Min

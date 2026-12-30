@@ -28,61 +28,53 @@ OPENFREEMAP_TILES :: "https://tiles.openfreemap.org/planet"
 @(private = "file")
 OPENFREEMAP_GLYPHS :: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf"
 
-// Make it with `image_effects_probe_default`; free it with
-// `image_effects_probe_destroy`.
 @(private)
-Image_Effects_Probe :: struct {
-	probe:      Probe,
-	look:       string, // Owned.
+Image_Effects :: struct {
+	demo:       Demo,
+	look:       string, // A constant.
 	spread:     f64,
 	atmosphere: bool,
-	allocator:  runtime.Allocator,
+}
+
+@(private)
+IMAGE_EFFECTS_DEFAULT :: Image_Effects {
+	look       = "neon",
+	spread     = 11.0,
+	atmosphere = true,
+}
+
+@(private)
+IMAGE_EFFECTS_INFO :: Demo_Info {
+	id          = "image-effects",
+	title       = "Neon & watercolor",
+	icon        = "sparkles",
+	description = "Tokyo neon lights and London watercolor on live map tiles.",
+	base        = Base_Standalone{},
+}
+
+@(private, require_results)
+image_effects_create :: proc(allocator: runtime.Allocator) -> ^Demo {
+	return demo_create(IMAGE_EFFECTS_DEFAULT, &image_effects_vtable, allocator)
 }
 
 @(private = "file", rodata)
-image_effects_probe_vtable := Probe_VTable {
-	meta = image_effects_probe_meta,
-	controls = image_effects_probe_controls,
-	activate = image_effects_probe_activate,
-	on_control = image_effects_probe_on_control,
-	destroy = proc(self: ^Probe) {
-		self := container_of(self, Image_Effects_Probe, "probe")
-		allocator := self.allocator
-		image_effects_probe_destroy(self)
-		free(self, allocator)
-	},
-}
-
-// Returns memory from `allocator`; free it with `image_effects_probe_destroy`.
-@(private, require_results)
-image_effects_probe_default :: proc(allocator := context.allocator) -> Image_Effects_Probe {
-	return {
-		probe = {vtable = &image_effects_probe_vtable},
-		look = strings.clone("neon", allocator),
-		spread = 11.0,
-		atmosphere = true,
-		allocator = allocator,
-	}
-}
-
-@(private)
-image_effects_probe_destroy :: proc(self: ^Image_Effects_Probe) {
-	delete(self.look, self.allocator)
-	self^ = {}
+image_effects_vtable := Demo_VTable {
+	ui   = image_effects_ui,
+	open = image_effects_open,
 }
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private, require_results)
-image_effects_probe_build_style_json :: proc(self: ^Image_Effects_Probe, allocator := context.allocator) -> string {
+image_effects_build_style_json :: proc(self: ^Image_Effects, allocator := context.allocator) -> string {
 	if self.look == "watercolor" {
-		return image_effects_probe_build_watercolor_style(self, allocator)
+		return image_effects_build_watercolor_style(self, allocator)
 	}
-	return image_effects_probe_build_neon_style(self, allocator)
+	return image_effects_build_neon_style(self, allocator)
 }
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private = "file", require_results)
-image_effects_probe_build_neon_style :: proc(self: ^Image_Effects_Probe, allocator := context.allocator) -> string {
+image_effects_build_neon_style :: proc(self: ^Image_Effects, allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
@@ -622,10 +614,7 @@ image_effects_probe_build_neon_style :: proc(self: ^Image_Effects_Probe, allocat
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private = "file", require_results)
-image_effects_probe_build_watercolor_style :: proc(
-	self: ^Image_Effects_Probe,
-	allocator := context.allocator,
-) -> string {
+image_effects_build_watercolor_style :: proc(self: ^Image_Effects, allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
@@ -1567,18 +1556,12 @@ image_effects_probe_build_watercolor_style :: proc(
 }
 
 @(private = "file")
-image_effects_probe_reload :: proc(self: ^Image_Effects_Probe, cx: ^Probe_Cx) {
-	probe_cx_emit(
-		cx,
-		Lab_Effect_Load_Style_Json {
-			json = image_effects_probe_build_style_json(self, cx.effects.allocator),
-			dark = self.look != "watercolor",
-		},
-	)
+image_effects_reload :: proc(self: ^Image_Effects, cx: ^Scene) {
+	scene_load_json(cx, image_effects_build_style_json(self, context.temp_allocator), self.look != "watercolor")
 }
 
 @(private = "file")
-image_effects_probe_move_to_scene :: proc(self: ^Image_Effects_Probe, cx: ^Probe_Cx, animate: bool) {
+image_effects_move_to_scene :: proc(self: ^Image_Effects, cx: ^Scene, animate: bool) {
 	lat, lon, zoom, pitch, bearing: f64
 	if self.look == "watercolor" {
 		lat, lon, zoom, pitch, bearing = 51.5063, -0.1122, 14.2, 55.0, 75.0 // London & River Thames
@@ -1586,7 +1569,7 @@ image_effects_probe_move_to_scene :: proc(self: ^Image_Effects_Probe, cx: ^Probe
 		lat, lon, zoom, pitch, bearing = 35.6905, 139.7005, 14.2, 55.0, -25.0 // Shinjuku, Tokyo
 	}
 	if center, err := mln_style.lat_lng_make(lat, lon); err == nil {
-		probe_cx_camera(
+		scene_camera(
 			cx,
 			{
 				mode = .Ease if animate else .Jump,
@@ -1598,71 +1581,32 @@ image_effects_probe_move_to_scene :: proc(self: ^Image_Effects_Probe, cx: ^Probe
 }
 
 @(private = "file")
-image_effects_probe_meta :: proc(self: ^Probe) -> Probe_Meta {
-	return {
-		id = "image-effects",
-		title = "Neon & watercolor",
-		icon = "sparkles",
-		description = "Tokyo neon lights and London watercolor on live map tiles.",
-		needs_tap = false,
-		owns_style = true,
-	}
-}
-
-@(private = "file")
-image_effects_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtime.Allocator) -> []Control {
-	self := container_of(self, Image_Effects_Probe, "probe")
+image_effects_ui :: proc(self: ^Demo, ui: ^Ui) {
+	self := container_of(self, Image_Effects, "demo")
 	spread_label, atmosphere_label: string
 	if self.look == "watercolor" {
 		spread_label, atmosphere_label = "Wash softness", "Paper & glazes"
 	} else {
 		spread_label, atmosphere_label = "Glow spread", "Outlines & vignette"
 	}
-	looks := make([dynamic]Segment_Option, allocator)
-	append(
-		&looks,
-		segment_option_make("neon", "Neon", allocator),
-		segment_option_make("watercolor", "Watercolor", allocator),
-	)
-	controls := make([dynamic]Control, allocator)
-	append(
-		&controls,
-		control_segmented("look", "Look", self.look, looks[:], allocator),
-		control_slider("spread", spread_label, self.spread, 4.0, 20.0, 1.0, " px", allocator),
-		control_switch("atmosphere", atmosphere_label, self.atmosphere, allocator),
-		control_stat("source", "Live OpenFreeMap vector tiles (OpenStreetMap)", allocator),
-	)
-	return controls[:]
-}
-
-@(private = "file")
-image_effects_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Image_Effects_Probe, "probe")
-	image_effects_probe_reload(self, cx)
-	image_effects_probe_move_to_scene(self, cx, false)
-}
-
-@(private = "file")
-image_effects_probe_on_control :: proc(self: ^Probe, id: string, value: Control_Value, cx: ^Probe_Cx) {
-	self := container_of(self, Image_Effects_Probe, "probe")
-	switch id {
-	case "look":
-		if v, ok := value.(string); ok {
-			probe_set_string(&self.look, v, self.allocator)
-			image_effects_probe_reload(self, cx)
-			image_effects_probe_move_to_scene(self, cx, true)
-		}
-	case "spread":
-		if v, ok := value.(f64); ok {
-			self.spread = v
-			image_effects_probe_reload(self, cx)
-		}
-	case "atmosphere":
-		if v, ok := value.(bool); ok {
-			self.atmosphere = v
-			image_effects_probe_reload(self, cx)
-		}
+	if cx := ui_choice(ui, "look", "Look", &self.look, {{"neon", "Neon"}, {"watercolor", "Watercolor"}}); cx != nil {
+		image_effects_reload(self, cx)
+		image_effects_move_to_scene(self, cx, true)
 	}
+	if cx := ui_slider(ui, "spread", spread_label, &self.spread, 4.0, 20.0, 1.0, " px"); cx != nil {
+		image_effects_reload(self, cx)
+	}
+	if cx := ui_switch(ui, "atmosphere", atmosphere_label, &self.atmosphere); cx != nil {
+		image_effects_reload(self, cx)
+	}
+	ui_stat(ui, "source", "Live OpenFreeMap vector tiles (OpenStreetMap)")
+}
+
+@(private = "file")
+image_effects_open :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Image_Effects, "demo")
+	image_effects_reload(self, cx)
+	image_effects_move_to_scene(self, cx, false)
 }
 
 // The JSON array of copies of `strings_`. Returns memory from `allocator`; free

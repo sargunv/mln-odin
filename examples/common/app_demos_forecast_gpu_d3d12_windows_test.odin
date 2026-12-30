@@ -17,7 +17,7 @@ import "vendor:directx/d3d12"
 // one lives, and the first again once its frames are gone; it draws nothing while
 // frames use all that it may have, and frames outlive it.
 @(test)
-port__lab__probes__forecast__gpu__d3d12__painter_reuses_the_textures_of_dropped_frames :: proc(t: ^testing.T) {
+port__app__demos__forecast__gpu__d3d12__painter_reuses_the_textures_of_dropped_frames :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	device, device_err := mln_d3d12.device_make(nil)
 	if !testing.expectf(t, device_err == nil, "a D3D12 device: %s", device_err.message) do return

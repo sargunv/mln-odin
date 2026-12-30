@@ -2,8 +2,11 @@
 #+private file
 package mln_examples_common
 
+import "core:fmt"
 import "core:math"
+import "core:os"
 import "core:slice"
+import "core:strings"
 import "core:testing"
 import mln_style "mln:style"
 import "mln:support"
@@ -156,16 +159,16 @@ app__demos__landmarks__tests__parses_assets_and_builds_liberty_layers_with_clip 
 	if style_err != nil {
 		testing.fail_now(t, style_err.message)
 	}
-	probe := landmarks_probe_default()
-	defer landmarks_probe_destroy(&probe)
-	layer_specs := landmarks_probe_layer_specs(&probe)
+	demo := landmarks_make()
+	defer landmarks_destroy(&demo)
+	layer_specs := landmarks_layer_specs(&demo)
 	defer specs_destroy(layer_specs)
 	for layer_json in layer_specs {
 		layer_err := mln_style.style_add_layer_json(&style, layer_json, nil)
 		testing.expectf(t, layer_err == nil, "glTF layer parses: %s", layer_json)
 	}
 	building_layers := LIBERTY_BUILDING_LAYERS
-	clip_specs := clip_layer_specs(probe.detail_mode, building_layers[:])
+	clip_specs := clip_layer_specs(demo.detail_mode, building_layers[:])
 	defer specs_destroy(clip_specs)
 	for clip_json in clip_specs {
 		clip_err := mln_style.style_add_layer_json(&style, clip_json, nil)
@@ -200,4 +203,38 @@ app__demos__landmarks__tests__offset_ring_expands_outward_regardless_of_winding 
 		testing.expect(t, low.y < 48.8580)
 		testing.expect(t, high.y > 48.8585)
 	}
+}
+
+@(test)
+port__app__demos__landmarks__assets_golden :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	cases, cases_err := os.read_entire_file(
+		testkit.package_file("testdata/app_demos/landmarks_assets_cases.txt"),
+		context.temp_allocator,
+	)
+	testing.expect(t, cases_err == nil, "landmarks_assets_cases.txt")
+	golden, golden_err := os.read_entire_file(
+		testkit.package_file("testdata/app_demos/landmarks_assets.txt"),
+		context.temp_allocator,
+	)
+	testing.expect(t, golden_err == nil, "landmarks_assets.txt")
+	bodies := string(cases)
+	rest := string(golden)
+	line := 0
+	for body in strings.split_lines_iterator(&bodies) {
+		line += 1
+		loaded, err := parse_assets_channel(body, "Fallback")
+		defer loaded_channel_destroy(&loaded)
+		text: string
+		if message, failed := err.?; failed {
+			text = fmt.tprintf("error %s\n", message)
+		} else {
+			text = fmt.tprintf("channel %s\n%s\n%s\n", loaded.attribution, loaded.source_json, loaded.clip_source_json)
+		}
+		if !testing.expectf(t, strings.has_prefix(rest, text), "case %d: %s\ngot %s", line, body, text) {
+			return
+		}
+		rest = rest[len(text):]
+	}
+	testing.expect_value(t, rest, "")
 }

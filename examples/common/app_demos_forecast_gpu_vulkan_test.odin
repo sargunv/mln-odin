@@ -42,7 +42,7 @@ expect_no_validation_messages :: proc(t: ^testing.T, loc := #caller_location) {
 // first again once its frames are gone; it draws nothing while frames use all that
 // it may have, and frames outlive it.
 @(test)
-port__lab__probes__forecast__gpu__vulkan__painter_reuses_the_images_of_dropped_frames :: proc(t: ^testing.T) {
+port__app__demos__forecast__gpu__vulkan__painter_reuses_the_images_of_dropped_frames :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	device, has_device := vulkan_test_device(t)
 	if !has_device do return

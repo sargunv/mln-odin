@@ -27,7 +27,7 @@ import "mln:support"
 import serde_json "mln:third_party/serde_json"
 
 @(private = "file")
-LEAF_IMAGE_ID :: "lab-weather-leaf"
+LEAF_IMAGE_ID :: "app-weather-leaf"
 @(private = "file")
 FROZEN_TIME_S :: f64(12.5)
 // How long switching effects takes to fade one out and the next in.
@@ -70,7 +70,7 @@ RAIN :: Preset_Spec {
 	effect                = "rain",
 	passes                = []Pass {
 		{
-			id = "lab-weather-rain",
+			id = "app-weather-rain",
 			color = "rgba(195, 222, 255, 0.72)",
 			opacity = 1.0,
 			layer_blend = "normal",
@@ -95,7 +95,7 @@ SNOW :: Preset_Spec {
 	effect                = "snow",
 	passes                = []Pass {
 		{
-			id = "lab-weather-snow",
+			id = "app-weather-snow",
 			color = "rgba(248, 252, 255, 0.92)",
 			opacity = 1.0,
 			layer_blend = "normal",
@@ -122,7 +122,7 @@ EMBERS :: Preset_Spec {
 		// A `particle-blur` of 1 fades from the center out, so the soot and
 		// glow have no solid disc or hard rim.
 		{
-			id = "lab-weather-embers-soot",
+			id = "app-weather-embers-soot",
 			color = "#5a200c",
 			opacity = 0.55,
 			layer_blend = "multiply",
@@ -130,7 +130,7 @@ EMBERS :: Preset_Spec {
 			blur = 1.0,
 		},
 		{
-			id = "lab-weather-embers-glow",
+			id = "app-weather-embers-glow",
 			color = "#ff4a0a",
 			opacity = 0.5,
 			layer_blend = "plus-lighter",
@@ -138,7 +138,7 @@ EMBERS :: Preset_Spec {
 			blur = 1.0,
 		},
 		{
-			id = "lab-weather-embers-core",
+			id = "app-weather-embers-core",
 			color = "#ffd48a",
 			opacity = 1.0,
 			layer_blend = "plus-lighter",
@@ -163,7 +163,7 @@ LEAVES :: Preset_Spec {
 	effect                = "leaves",
 	passes                = []Pass {
 		{
-			id = "lab-weather-leaves",
+			id = "app-weather-leaves",
 			color = "#e06a2b",
 			opacity = 0.92,
 			layer_blend = "normal",
@@ -256,78 +256,79 @@ leaf_sdf_image :: proc(allocator := context.allocator) -> mln_style.Style_Image 
 	return image
 }
 
-// Make it with `weather_probe_default`; free it with `weather_probe_destroy`.
 @(private)
-Weather_Probe :: struct {
-	probe:     Probe,
-	effect:    string, // Owned.
+Weather :: struct {
+	demo:      Demo,
+	effect:    string, // A constant.
 	intensity: f64,
 	wind_dir:  f64,
 	wind:      f64,
 	frozen:    bool,
-	allocator: runtime.Allocator,
 }
 
 @(private)
-weather_probe_destroy :: proc(self: ^Weather_Probe) {
-	delete(self.effect, self.allocator)
-	self^ = {}
+WEATHER_DEFAULT :: Weather {
+	effect    = "rain",
+	intensity = 12.0,
+	wind_dir  = 135.0,
+	wind      = 35.0,
+	frozen    = false,
 }
 
-// Returns memory from `allocator`; free it with `weather_probe_destroy`.
+@(private)
+WEATHER_INFO :: Demo_Info {
+	id          = "weather",
+	title       = "Weather",
+	icon        = "cloud-rain",
+	description = "Rain, snow, embers, and falling leaves over any map.",
+	base        = Base_Current{},
+}
+
 @(private, require_results)
-weather_probe_default :: proc(allocator := context.allocator) -> Weather_Probe {
-	return {
-		probe = {vtable = &weather_probe_vtable},
-		effect = strings.clone("rain", allocator),
-		intensity = 12.0,
-		wind_dir = 135.0,
-		wind = 35.0,
-		frozen = false,
-		allocator = allocator,
-	}
+weather_create :: proc(allocator: runtime.Allocator) -> ^Demo {
+	return demo_create(WEATHER_DEFAULT, &weather_vtable, allocator)
 }
 
 @(private = "file", require_results)
-weather_probe_wind_factor :: proc(self: ^Weather_Probe) -> f64 {
+weather_wind_factor :: proc(self: ^Weather) -> f64 {
 	return support.clamp_nan(self.wind / 100.0, 0.0, 1.0)
 }
 
 @(private = "file", require_results)
-weather_probe_elevation :: proc(self: ^Weather_Probe, s: ^Preset_Spec) -> f64 {
-	return support.clamp_nan(s.base_elevation + s.wind_elevation_shift * weather_probe_wind_factor(self), -90.0, 90.0)
+weather_elevation :: proc(self: ^Weather, s: ^Preset_Spec) -> f64 {
+	return support.clamp_nan(s.base_elevation + s.wind_elevation_shift * weather_wind_factor(self), -90.0, 90.0)
 }
 
 @(private = "file", require_results)
-weather_probe_speed :: proc(self: ^Weather_Probe, s: ^Preset_Spec) -> f64 {
-	return s.base_speed + s.wind_speed_boost * weather_probe_wind_factor(self)
+weather_speed :: proc(self: ^Weather, s: ^Preset_Spec) -> f64 {
+	return s.base_speed + s.wind_speed_boost * weather_wind_factor(self)
 }
 
 @(private = "file", require_results)
-weather_probe_turbulence :: proc(self: ^Weather_Probe, s: ^Preset_Spec) -> f64 {
-	return s.base_turbulence + s.wind_turbulence_boost * weather_probe_wind_factor(self)
+weather_turbulence :: proc(self: ^Weather, s: ^Preset_Spec) -> f64 {
+	return s.base_turbulence + s.wind_turbulence_boost * weather_wind_factor(self)
 }
 
 // The opacity `pass` of `preset` draws at: its own while `preset` is the
 // selected effect, otherwise `0`, which also stops its draws.
 @(private = "file", require_results)
-weather_probe_opacity :: proc(self: ^Weather_Probe, preset: ^Preset_Spec, pass: ^Pass) -> f64 {
+weather_opacity :: proc(self: ^Weather, preset: ^Preset_Spec, pass: ^Pass) -> f64 {
 	return pass.opacity if preset.effect == self.effect else 0.0
 }
 
 @(private = "file", require_results)
-weather_probe_time_value :: proc(self: ^Weather_Probe) -> f64 {
+weather_time_value :: proc(self: ^Weather) -> f64 {
 	return FROZEN_TIME_S if self.frozen else -1.0
 }
 
 // Every preset's layers, bottom to top. The list and each string are from
 // `allocator`, and the caller's to delete.
 @(private, require_results)
-weather_probe_layers_json :: proc(self: ^Weather_Probe, allocator := context.allocator) -> []string {
+weather_layers_json :: proc(self: ^Weather, allocator := context.allocator) -> []string {
 	layers := make([dynamic]string, allocator)
 	for &s in presets {
 		for &pass in s.passes {
-			append(&layers, weather_probe_layer_json(self, &s, &pass, allocator))
+			append(&layers, weather_layer_json(self, &s, &pass, allocator))
 		}
 	}
 	return layers[:]
@@ -335,12 +336,7 @@ weather_probe_layers_json :: proc(self: ^Weather_Probe, allocator := context.all
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private = "file", require_results)
-weather_probe_layer_json :: proc(
-	self: ^Weather_Probe,
-	s: ^Preset_Spec,
-	pass: ^Pass,
-	allocator := context.allocator,
-) -> string {
+weather_layer_json :: proc(self: ^Weather, s: ^Preset_Spec, pass: ^Pass, allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
 	layer := object(
@@ -351,20 +347,20 @@ weather_probe_layer_json :: proc(
 			object(
 				{"particle-density", self.intensity},
 				{"particle-color", pass.color},
-				{"particle-opacity", weather_probe_opacity(self, s, pass)},
+				{"particle-opacity", weather_opacity(self, s, pass)},
 				{"particle-opacity-transition", object({"duration", u64(FADE_MS)}, {"delay", u64(0)})},
 				{"particle-layer-blend", pass.layer_blend},
 				{"particle-size", pass.size},
 				{"particle-blur", pass.blur},
 				{"particle-image", s.image},
 				{"particle-direction", self.wind_dir},
-				{"particle-elevation", weather_probe_elevation(self, s)},
+				{"particle-elevation", weather_elevation(self, s)},
 				{"particle-spread", s.spread},
-				{"particle-speed", weather_probe_speed(self, s)},
+				{"particle-speed", weather_speed(self, s)},
 				{"particle-stretch", s.stretch},
-				{"particle-turbulence", weather_probe_turbulence(self, s)},
+				{"particle-turbulence", weather_turbulence(self, s)},
 				{"particle-spin", s.spin},
-				{"particle-time", weather_probe_time_value(self)},
+				{"particle-time", weather_time_value(self)},
 			),
 		},
 	)
@@ -372,167 +368,120 @@ weather_probe_layer_json :: proc(
 }
 
 @(private = "file")
-weather_probe_attach :: proc(self: ^Weather_Probe, cx: ^Probe_Cx) {
-	probe_cx_set_style_image(cx, leaf_sdf_image(cx.map_.style.style.allocator))
-	weather_probe_remove_layers(cx)
-	for json_ in weather_probe_layers_json(self, context.temp_allocator) {
-		probe_cx_add_layer_json(cx, json_, nil)
+weather_attach :: proc(self: ^Weather, cx: ^Scene) {
+	scene_set_style_image(cx, leaf_sdf_image(cx.map_.style.style.allocator))
+	weather_remove_layers(cx)
+	for json_ in weather_layers_json(self, context.temp_allocator) {
+		scene_add_layer_json(cx, json_, nil)
 	}
 }
 
 @(private = "file")
-weather_probe_remove_layers :: proc(cx: ^Probe_Cx) {
+weather_remove_layers :: proc(cx: ^Scene) {
 	ids: Layer_Ids_Iter
 	for id in layer_ids_next(&ids) {
-		probe_cx_remove_layer(cx, id)
+		scene_remove_layer(cx, id)
 	}
 }
 
 // Sets a property to the same value on every preset's layers, so a hidden
 // preset is current when it fades in.
 @(private = "file")
-weather_probe_set_all :: proc(cx: ^Probe_Cx, property, value_json: string) {
+weather_set_all :: proc(cx: ^Scene, property, value_json: string) {
 	ids: Layer_Ids_Iter
 	for id in layer_ids_next(&ids) {
-		probe_cx_set_layer_property(cx, id, property, value_json)
+		scene_set_layer_property(cx, id, property, value_json)
 	}
 }
 
 // Sets a property to a per-preset value on each preset's layers.
 @(private = "file")
-weather_probe_set_each :: proc(
-	self: ^Weather_Probe,
-	cx: ^Probe_Cx,
+weather_set_each :: proc(
+	self: ^Weather,
+	cx: ^Scene,
 	property: string,
-	value: proc(self: ^Weather_Probe, preset: ^Preset_Spec) -> f64,
+	value: proc(self: ^Weather, preset: ^Preset_Spec) -> f64,
 ) {
 	for &preset in presets {
 		value_json := fixed_text(value(self, &preset), 1)
 		for pass in preset.passes {
-			probe_cx_set_layer_property(cx, pass.id, property, value_json)
+			scene_set_layer_property(cx, pass.id, property, value_json)
 		}
 	}
 }
 
 // Fades the selected preset's layers in and every other preset's out.
 @(private = "file")
-weather_probe_show_selected :: proc(self: ^Weather_Probe, cx: ^Probe_Cx) {
+weather_show_selected :: proc(self: ^Weather, cx: ^Scene) {
 	for &preset in presets {
 		for &pass in preset.passes {
-			probe_cx_set_layer_property(
+			scene_set_layer_property(
 				cx,
 				pass.id,
 				"particle-opacity",
-				fixed_text(weather_probe_opacity(self, &preset, &pass), 2),
+				fixed_text(weather_opacity(self, &preset, &pass), 2),
 			)
 		}
 	}
 }
 
 @(private = "file", rodata)
-weather_probe_vtable := Probe_VTable {
-	meta = weather_probe_meta,
-	controls = weather_probe_controls,
-	activate = weather_probe_activate,
-	on_style_loaded = weather_probe_on_style_loaded,
-	on_control = weather_probe_on_control,
-	deactivate = weather_probe_deactivate,
-	destroy = proc(self: ^Probe) {
-		self := container_of(self, Weather_Probe, "probe")
-		allocator := self.allocator
-		weather_probe_destroy(self)
-		free(self, allocator)
-	},
+weather_vtable := Demo_VTable {
+	ui    = weather_ui,
+	setup = weather_setup,
+	close = weather_close,
 }
 
 @(private = "file")
-weather_probe_meta :: proc(self: ^Probe) -> Probe_Meta {
-	return {
-		id = "weather",
-		title = "Weather",
-		icon = "cloud-rain",
-		description = "Rain, snow, embers, and falling leaves over any map.",
-		needs_tap = false,
-		owns_style = false,
-	}
-}
-
-@(private = "file")
-weather_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtime.Allocator) -> []Control {
-	self := container_of(self, Weather_Probe, "probe")
+weather_ui :: proc(self: ^Demo, ui: ^Ui) {
+	self := container_of(self, Weather, "demo")
 	intensity_display := "Off"
 	if !(self.intensity <= 0.0) {
 		intensity_display = fmt.tprintf("%d", support.saturating_cast(u32, math.round(self.intensity)))
 	}
-	effects := make([dynamic]Segment_Option, 0, 4, allocator)
-	append(
-		&effects,
-		segment_option_make("rain", "Rain", allocator),
-		segment_option_make("snow", "Snow", allocator),
-		segment_option_make("embers", "Embers", allocator),
-		segment_option_make("leaves", "Leaves", allocator),
-	)
-
-	controls := make([dynamic]Control, 0, 6, allocator)
-	append(
-		&controls,
-		control_segmented_compact("effect", "Effect", self.effect, effects[:], allocator),
-		control_slider_display("intensity", "Intensity", self.intensity, 0.0, 24.0, 1.0, intensity_display, allocator),
-		control_slider("wind_dir", "Wind direction", self.wind_dir, 0.0, 360.0, 5.0, "°", allocator),
-		control_slider("wind", "Wind", self.wind, 0.0, 100.0, 5.0, "%", allocator),
-		control_switch("frozen", "Freeze in mid-air", self.frozen, allocator),
-		control_stat("hint", "Works over any map style, 3D terrain, or globe", allocator),
-	)
-	return controls[:]
-}
-
-@(private = "file")
-weather_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	weather_probe_attach(container_of(self, Weather_Probe, "probe"), cx)
-}
-
-@(private = "file")
-weather_probe_on_style_loaded :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	weather_probe_attach(container_of(self, Weather_Probe, "probe"), cx)
-}
-
-@(private = "file")
-weather_probe_on_control :: proc(self: ^Probe, id: string, value: Control_Value, cx: ^Probe_Cx) {
-	self := container_of(self, Weather_Probe, "probe")
-	switch id {
-	case "effect":
-		if v, ok := value.(string); ok {
-			delete(self.effect, self.allocator)
-			self.effect = strings.clone(v, self.allocator)
-			weather_probe_show_selected(self, cx)
-		}
-	case "intensity":
-		if n, ok := value.(f64); ok {
-			self.intensity = support.clamp_nan(n, 0.0, 24.0)
-			weather_probe_set_all(cx, "particle-density", fixed_text(self.intensity, 2))
-		}
-	case "wind_dir":
-		if n, ok := value.(f64); ok {
-			self.wind_dir = support.clamp_nan(n, 0.0, 360.0)
-			weather_probe_set_all(cx, "particle-direction", fixed_text(self.wind_dir, 1))
-		}
-	case "wind":
-		if n, ok := value.(f64); ok {
-			self.wind = support.clamp_nan(n, 0.0, 100.0)
-			weather_probe_set_each(self, cx, "particle-elevation", weather_probe_elevation)
-			weather_probe_set_each(self, cx, "particle-speed", weather_probe_speed)
-			weather_probe_set_each(self, cx, "particle-turbulence", weather_probe_turbulence)
-		}
-	case "frozen":
-		if b, ok := value.(bool); ok {
-			self.frozen = b
-			weather_probe_set_all(cx, "particle-time", fixed_text(weather_probe_time_value(self), 1))
-		}
+	if cx := ui_choice(
+		ui,
+		"effect",
+		"Effect",
+		&self.effect,
+		{{"rain", "Rain"}, {"snow", "Snow"}, {"embers", "Embers"}, {"leaves", "Leaves"}},
+	); cx != nil {
+		weather_show_selected(self, cx)
 	}
+	if intensity, cx := ui_slider_display(
+		ui,
+		"intensity",
+		"Intensity",
+		self.intensity,
+		0.0,
+		24.0,
+		1.0,
+		intensity_display,
+	); cx != nil {
+		self.intensity = intensity
+		weather_set_all(cx, "particle-density", fixed_text(self.intensity, 2))
+	}
+	if cx := ui_slider(ui, "wind_dir", "Wind direction", &self.wind_dir, 0.0, 360.0, 5.0, "°"); cx != nil {
+		weather_set_all(cx, "particle-direction", fixed_text(self.wind_dir, 1))
+	}
+	if cx := ui_slider(ui, "wind", "Wind", &self.wind, 0.0, 100.0, 5.0, "%"); cx != nil {
+		weather_set_each(self, cx, "particle-elevation", weather_elevation)
+		weather_set_each(self, cx, "particle-speed", weather_speed)
+		weather_set_each(self, cx, "particle-turbulence", weather_turbulence)
+	}
+	if cx := ui_switch(ui, "frozen", "Freeze in mid-air", &self.frozen); cx != nil {
+		weather_set_all(cx, "particle-time", fixed_text(weather_time_value(self), 1))
+	}
+	ui_stat(ui, "hint", "Works over any map style, 3D terrain, or globe")
 }
 
 @(private = "file")
-weather_probe_deactivate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	weather_probe_remove_layers(cx)
-	probe_cx_remove_style_image(cx, LEAF_IMAGE_ID)
+weather_setup :: proc(self: ^Demo, cx: ^Scene) {
+	weather_attach(container_of(self, Weather, "demo"), cx)
+}
+
+@(private = "file")
+weather_close :: proc(self: ^Demo, cx: ^Scene) {
+	weather_remove_layers(cx)
+	scene_remove_style_image(cx, LEAF_IMAGE_ID)
 }

@@ -198,15 +198,18 @@ view__run :: proc(launch: Launch) -> (err: Maybe(string)) {
 	context_options: mln_engine.Context_Options
 	if benchmarking {
 		context_options.asset_path = benchmark_asset_path(benchmark)
-	} else if cache, ok := args.cache.?; ok {
-		context_options.cache_path = cache
 	} else {
-		temp_dir, temp_dir_err := os.temp_directory(context.temp_allocator)
-		if temp_dir_err != nil {
-			// Every Unix has it.
-			temp_dir = "/tmp"
+		context_options.asset_path = mln_example_common.ASSETS_DIR
+		if cache, ok := args.cache.?; ok {
+			context_options.cache_path = cache
+		} else {
+			temp_dir, temp_dir_err := os.temp_directory(context.temp_allocator)
+			if temp_dir_err != nil {
+				// Every Unix has it.
+				temp_dir = "/tmp"
+			}
+			context_options.cache_path = support.path_join(temp_dir, "mln-rs-cache.db", context.temp_allocator)
 		}
-		context_options.cache_path = support.path_join(temp_dir, "mln-rs-cache.db", context.temp_allocator)
 	}
 	registry: ^mln_engine.Registry
 	registry, view.plugin_handles = mln_example_common.registry_with_handles(allocator)
@@ -257,13 +260,16 @@ view__run :: proc(launch: Launch) -> (err: Maybe(string)) {
 			&{max_pitch = mln_engine.pitch_limit_default_with_max(settings.max_pitch)},
 		),
 	)
+	style: mln_example_common.Style_Entry
 	if spec, ok := args.style.?; ok {
-		view.style = mln_example_common.style_for(spec, allocator)
+		style = mln_example_common.style_for(spec, allocator)
 	} else if url, has_url := lookup_env("MLN_STYLE_URL"); has_url {
-		view.style = mln_example_common.style_for(url, allocator)
+		style = mln_example_common.style_for(url, allocator)
 	} else {
-		view.style = mln_example_common.style_entry_clone(mln_example_common.default_style(), allocator)
+		style = mln_example_common.style_entry_clone(mln_example_common.default_style(), allocator)
 	}
+	view.app = mln_example_common.app_with_style(style, allocator)
+	view.active_dark = style.dark
 	camera: mln_engine.Camera_Options
 	if benchmarking {
 		camera = benchmark_start(benchmark)
@@ -280,12 +286,12 @@ view__run :: proc(launch: Launch) -> (err: Maybe(string)) {
 			camera.center = center
 		}
 		// Where the style opens, unless the command line gives a place.
-		if place, ok := view.style.camera.?; ok && args.lon == nil && args.lat == nil && args.zoom == nil {
+		if place, ok := style.camera.?; ok && args.lon == nil && args.lat == nil && args.zoom == nil {
 			camera.center = place.center
 			camera.zoom = place.zoom
 		}
 	}
-	free_bearing := free_bearing_options(settings.free_bearing)
+	free_bearing := mln_example_common.free_bearing_options(settings.free_bearing)
 	log_failure(mln_engine.map_set_camera_settings(map_, &free_bearing))
 	mln_engine.map_update_camera(map_, &{camera = camera})
 
@@ -333,17 +339,17 @@ view__run :: proc(launch: Launch) -> (err: Maybe(string)) {
 		}
 	}
 
-	view.lab = mln_example_common.lab_make(allocator)
 	{
 		snapshot := mln_engine.map_snapshot(map_, context.temp_allocator)
 		defer mln_engine.map_snapshot_destroy(&snapshot)
-		mln_example_common.lab_sync_camera_settings(&view.lab, &snapshot.camera_settings)
+		mln_example_common.app_sync_camera_settings(&view.app, &snapshot.camera_settings)
 	}
-	view.controls = controls_default(allocator)
-	if args.probe != nil {
-		controls_open_lab(&view.controls)
+	view.controls = CONTROLS_DEFAULT
+	if args.demo != nil {
+		controls_open_gallery(&view.controls)
 	}
-	view.lab_snapshot = mln_example_common.lab_snapshot(&view.lab, virtual.arena_allocator(&view.lab_snapshot_arena))
+	view.gallery = mln_example_common.app_gallery(virtual.arena_allocator(&view.gallery_arena))
+	view.app_snapshot = mln_example_common.app_snapshot(&view.app, virtual.arena_allocator(&view.app_snapshot_arena))
 
 	view.start = launch.start
 	view.pacing = {
@@ -360,10 +366,7 @@ view__run :: proc(launch: Launch) -> (err: Maybe(string)) {
 	view.style_info = {
 		allocator = allocator,
 	}
-	view.styles = mln_example_common.styles()
-	view.active_dark = view.style.dark
-	view.last_lab_tick = mln_style.clock_now(nil)
-	view.lab_fetches = make(map[u64]mln_engine.Request, allocator)
+	view.app_fetches = make(map[u64]mln_engine.Request, allocator)
 	view.pixel_ratio = pixel_ratio
 	view.physical_size = size
 	view.size = map_size
@@ -400,24 +403,14 @@ view__run :: proc(launch: Launch) -> (err: Maybe(string)) {
 		}
 		event_loop_proxy_send_event(&view.proxy, User_Event_Set_Title(title))
 	} else {
-		view_load_style(&view, mln_example_common.style_entry_clone(&view.style, allocator))
-		if args.probe != nil {
-			effects := mln_example_common.lab_select_probe(&view.lab, args.probe, map_, allocator)
+		view_load_style(&view, &{})
+		if args.demo != nil {
+			requests := mln_example_common.app_select_demo(&view.app, args.demo, map_, allocator)
 			// A camera given on the command line outranks the showcase's opening view.
 			if args_places_camera(args) {
-				kept := 0
-				for &effect in effects {
-					#partial switch _ in effect {
-					case ^mln_engine.Camera_Update, mln_example_common.Lab_Effect_Fit_Bounds:
-						mln_example_common.lab_effect_destroy(&effect, effects.allocator)
-					case:
-						effects[kept] = effect
-						kept += 1
-					}
-				}
-				resize(&effects, kept)
+				mln_example_common.app_override_camera(&view.app, {camera = camera})
 			}
-			view_run_lab_effects(&view, effects)
+			view_handle_requests(&view, requests)
 		}
 	}
 
@@ -606,20 +599,19 @@ View :: struct {
 	ui_shapes:            [dynamic]Clipped_Shape, // Owned, as each shape is.
 	paint:                Shared_Paint, // Strong.
 	style_info:           Style_Info, // Owned.
-	styles:               []mln_example_common.Style_Entry, // Borrowed: the catalog's.
-	style:                mln_example_common.Style_Entry, // Owned.
-	// Whether the currently displayed style (catalog or probe) is dark.
+	gallery:              mln_example_common.Gallery, // Its lists are in `gallery_arena`.
+	gallery_arena:        virtual.Arena, // Owned.
+	// Whether the currently displayed style (catalog or demo) is dark.
 	active_dark:          bool,
-	// The projection override picked in the Lab, applied to each style.
+	// The projection override picked in the app, applied to each style.
 	projection:           mln_example_common.Projection_Override,
-	lab:                  mln_example_common.Lab, // Owned.
-	lab_snapshot:         mln_example_common.Lab_Snapshot, // All of it in `lab_snapshot_arena`.
-	lab_snapshot_arena:   virtual.Arena, // Owned.
-	lab_snapshot_rev:     u64,
-	last_lab_tick:        time.Tick,
-	// Lazy HTTP source and in-flight requests for `Lab_Effect_Fetch_Json`.
-	lab_http:             Maybe(View_Lab_Http), // Owned.
-	lab_fetches:          map[u64]mln_engine.Request, // Owned, as each request is.
+	app:                  mln_example_common.App, // Owned.
+	app_snapshot:         mln_example_common.App_Snapshot, // All of it in `app_snapshot_arena`.
+	app_snapshot_arena:   virtual.Arena, // Owned.
+	app_snapshot_rev:     u64,
+	// Lazy HTTP source and in-flight requests for `Host_Request_Fetch_Json`.
+	app_http:             Maybe(View_App_Http), // Owned.
+	app_fetches:          map[u64]mln_engine.Request, // Owned, as each request is.
 	// The backend the controls asked for, which the next frame switches to.
 	next_backend:         Maybe(Kind),
 	frame_report:         string, // Owned.
@@ -642,9 +634,9 @@ View :: struct {
 	allocator:            runtime.Allocator,
 }
 
-// What loads the lab's requests, and what keeps the network on for it.
+// What loads the app's requests, and what keeps the network on for it.
 @(private = "file")
-View_Lab_Http :: struct {
+View_App_Http :: struct {
 	network_guard: mln_engine.Network_Guard, // Owned.
 	source:        ^mln_engine.Online_File_Source, // Strong.
 }
@@ -663,7 +655,6 @@ view_destroy :: proc(self: ^View) {
 	if self.ui != nil {
 		support.arc_release(self.ui)
 	}
-	controls_destroy(&self.controls)
 	if input, ok := &self.ui_input.?; ok {
 		raw_input_destroy(input)
 	}
@@ -673,17 +664,17 @@ view_destroy :: proc(self: ^View) {
 		support.arc_release(self.paint)
 	}
 	style_info_destroy(&self.style_info)
-	mln_example_common.style_entry_destroy(&self.style)
-	mln_example_common.lab_destroy(&self.lab)
-	virtual.arena_destroy(&self.lab_snapshot_arena)
-	if http, ok := &self.lab_http.?; ok {
+	mln_example_common.app_destroy(&self.app)
+	virtual.arena_destroy(&self.app_snapshot_arena)
+	virtual.arena_destroy(&self.gallery_arena)
+	if http, ok := &self.app_http.?; ok {
 		mln_engine.network_guard_destroy(&http.network_guard)
 		support.arc_release(http.source)
 	}
-	for _, &request in self.lab_fetches {
+	for _, &request in self.app_fetches {
 		mln_engine.request_destroy(&request)
 	}
-	delete(self.lab_fetches)
+	delete(self.app_fetches)
 	delete(self.frame_report, self.allocator)
 	if benchmark, ok := &self.benchmark.?; ok {
 		benchmark_destroy(benchmark)
@@ -713,61 +704,28 @@ view_ms :: proc(self: ^View, at: time.Tick) -> f64 {
 	return time.duration_seconds(saturating_duration_since(at, self.start)) * 1000.0
 }
 
-// Loads `style` and names the window after it. Takes ownership of `style`.
+// Starts loading what `load` says, and names the window after it. The texts of
+// `load` are borrowed for the call.
 @(private)
-view_load_style :: proc(self: ^View, style: mln_example_common.Style_Entry) {
-	style := style
-	switch source in style.source {
-	case mln_example_common.Style_Source_Url:
-		mln_engine.map_set_style_url(view_map(self), string(source))
-	case mln_example_common.Style_Source_Json:
-		if err := mln_engine.map_set_style_json(view_map(self), string(source)); err != nil {
-			support.log_event(.Error, LOG_TARGET, "Failed to load the style", {"error", style_load_error_text(err)})
-		}
-	}
+view_load_style :: proc(self: ^View, load: ^mln_example_common.Style_Load) {
+	demo_dark, is_demo := mln_example_common.style_load_demo_dark(load)
+	mln_example_common.app_load_style(&self.app, load, view_map(self))
+	self.style_loaded = false
+	style := &self.app.style
+	self.active_dark = demo_dark if is_demo else style.dark
+	id, active := mln_example_common.app_active_demo_id(&self.app).?
 	name := "custom style"
-	if style.name != "" {
+	if is_demo && active {
+		name = id
+	} else if style.name != "" {
 		name = style.name
 	} else if url, ok := style.source.(mln_example_common.Style_Source_Url); ok {
 		name = string(url)
 	}
 	event_loop_proxy_send_event(
 		&self.proxy,
-		User_Event_Set_Title(fmt.aprintf("mln-rs Lab: %s", name, allocator = support.process_allocator())),
+		User_Event_Set_Title(fmt.aprintf("mln-rs: %s", name, allocator = support.process_allocator())),
 	)
-	self.active_dark = style.dark
-	mln_example_common.style_entry_destroy(&self.style)
-	self.style = style
-	self.style_loaded = false
-}
-
-// Adds the style's terrain to the style that loaded, and draws it with
-// the projection the Lab picked.
-@(private = "file")
-view_customize_style :: proc(self: ^View) {
-	terrain: ^mln_example_common.Terrain
-	if !mln_example_common.lab_active_owns_style(&self.lab) {
-		terrain, _ = &self.style.terrain.?
-	}
-	projection := self.projection
-	if terrain == nil && projection == .Style {
-		return
-	}
-	// Ends at the first failure.
-	customize :: proc(
-		core: ^mln_engine.Map,
-		terrain: ^mln_example_common.Terrain,
-		projection: mln_example_common.Projection_Override,
-	) -> mln_style.Error {
-		if terrain != nil {
-			mln_example_common.add_terrain(core, terrain) or_return
-		}
-		if projection != .Style {
-			mln_example_common.projection_override_apply(projection, core) or_return
-		}
-		return nil
-	}
-	log_edit_failure(customize(view_map(self), terrain, projection))
 }
 
 @(private = "file", require_results)
@@ -776,82 +734,28 @@ view_live_camera :: proc(self: ^View) -> mln_example_common.Live_Camera {
 	return mln_example_common.live_camera_from_camera(&options)
 }
 
-// Takes ownership of `effects`, the list and each effect in it, whose memory
+// Takes ownership of `requests`, the list and each request in it, whose memory
 // is the list's allocator's.
 @(private)
-view_run_lab_effects :: proc(self: ^View, effects: [dynamic]mln_example_common.Lab_Effect) {
-	queue := effects
-	allocator := queue.allocator
-	defer delete(queue)
-	for i := 0; i < len(queue); i += 1 {
-		effect := queue[i]
-		queue[i] = {}
-		defer mln_example_common.lab_effect_destroy(&effect, allocator)
-		switch value in effect {
-		case mln_example_common.Lab_Effect_Load_Style_Json:
-			self.active_dark = value.dark
-			self.style_loaded = false
-			if err := mln_engine.map_set_style_json(view_map(self), value.json); err != nil {
-				support.log_event(
-					.Warn,
-					LOG_TARGET,
-					"Loading showcase style JSON failed",
-					{"error", style_load_error_text(err)},
-				)
-			}
-		case mln_example_common.Lab_Effect_Load_Catalog_Style:
-			if key, ok := self.style.key.?; !ok || key != string(value) {
-				view_load_style(self, mln_example_common.style_for(string(value), self.allocator))
-			}
-		case mln_example_common.Lab_Effect_Restore_Catalog_Style:
-			view_load_style(self, mln_example_common.style_entry_clone(&self.style, self.allocator))
-		case ^mln_engine.Camera_Update:
-			mln_engine.map_update_camera(view_map(self), value)
-		case mln_example_common.Lab_Effect_Fit_Bounds:
-			update := mln_example_common.fit_bounds_update(value.margin, value.mode, value.duration_ms)
-			area := mln_engine.Camera_Fit_Area(value.bounds)
-			_, err := mln_engine.map_fit_camera(view_map(self), &area, &update)
-			log_failure(err)
-		case mln_example_common.Lab_Effect_Set_Projection:
+view_handle_requests :: proc(self: ^View, requests: [dynamic]mln_example_common.Host_Request) {
+	requests := requests
+	defer mln_example_common.host_requests_destroy(&requests)
+	for &request in requests {
+		switch &value in request {
+		case mln_example_common.Host_Request_Load_Style:
+			view_load_style(self, &value.load)
+		case mln_example_common.Host_Request_Set_Projection:
 			spec, ok := value.name.?
 			self.projection = mln_example_common.projection_override_from_key(spec) if ok else .Style
 			log_edit_failure(mln_example_common.projection_override_apply(self.projection, view_map(self)))
-		case mln_example_common.Lab_Effect_Set_Globe_Trackball:
-		case mln_example_common.Lab_Effect_Set_Center_Anchored_Zoom:
+		case mln_example_common.Host_Request_Set_Globe_Trackball:
+		case mln_example_common.Host_Request_Set_Center_Anchored_Zoom:
 			self.center_anchored_zoom = bool(value)
-			options := self.gestures.options
-			mln_example_common.apply_follow_anchors(&options, bool(value))
-			_ = mln_engine.gesture_recognizer_set_options(&self.gestures, options)
-		case mln_example_common.Lab_Effect_Set_Opening_Hours_Clock:
+			mln_example_common.set_follow(&self.gestures, bool(value))
+		case mln_example_common.Host_Request_Sync_Opening_Hours_Clock:
 			mln_example_common.plugin_handles_set_opening_hours_unix_seconds(&self.plugin_handles, i64(value))
 			mln_engine.map_invalidate_expression_functions(view_map(self), {mln_opening_hours.IS_OPEN_NOW_EXPRESSION})
-		case mln_example_common.Lab_Effect_Query_Rendered_Features:
-			// The options take the layers over, so the effect lets go of them.
-			screen := value.screen
-			options := mln_engine.rendered_query_options_make(value.layers, nil, allocator)
-			defer mln_engine.rendered_query_options_destroy(&options)
-			effect = {}
-			geometry := mln_engine.Rendered_Query_Geometry(screen)
-			features, err := mln_engine.map_query_rendered_features(
-				view_map(self),
-				&geometry,
-				&options,
-				self.allocator,
-			)
-			if err != nil {
-				support.log_event(.Debug, LOG_TARGET, "rendered query failed", {"error", err.message})
-				continue
-			}
-			hits := make([dynamic]mln_example_common.Query_Hit, 0, len(features), self.allocator)
-			for &feature in features {
-				append(&hits, mln_example_common.query_hit_from_feature(&feature, self.allocator))
-			}
-			more := mln_example_common.lab_on_query_result(&self.lab, screen, hits[:], view_map(self), allocator)
-			append(&queue, ..more[:])
-			delete(more)
-			support.destroy_list(&hits, mln_example_common.query_hit_destroy)
-			support.destroy_list(&features, mln_engine.tile_feature_destroy)
-		case mln_example_common.Lab_Effect_Fetch_Json:
+		case mln_example_common.Host_Request_Fetch_Json:
 			view_fetch_json(self, value.request_id, value.url)
 		}
 	}
@@ -859,7 +763,7 @@ view_run_lab_effects :: proc(self: ^View, effects: [dynamic]mln_example_common.L
 	self.dirty = true
 }
 
-// What the callback of a Lab fetch captures.
+// What the callback of a fetch for the app captures.
 @(private = "file")
 Fetch_Env :: struct {
 	inbox:      ^Inbox, // Strong.
@@ -872,13 +776,13 @@ Fetch_Env :: struct {
 view_fetch_json :: proc(self: ^View, request_id: u64, url: string) {
 	// The source's thread and its callbacks free to it.
 	allocator := support.process_allocator()
-	if self.lab_http == nil {
+	if self.app_http == nil {
 		controller := mln_engine.network_controller_global()
 		guard := mln_engine.network_controller_acquire(controller)
 		online := mln_engine.online_file_source_create(support.arc_clone(controller.status), allocator)
-		self.lab_http = View_Lab_Http{guard, online}
+		self.app_http = View_App_Http{guard, online}
 	}
-	online := self.lab_http.?.source
+	online := self.app_http.?.source
 	resource := mln_engine.resource_source(url, allocator)
 	defer mln_engine.resource_destroy(&resource)
 	callback := support.closure_create(
@@ -909,10 +813,10 @@ view_fetch_json :: proc(self: ^View, request_id: u64, url: string) {
 		allocator,
 	)
 	request := mln_engine.file_source_ext_request(&online.file_source, &resource, callback, allocator)
-	if old, ok := &self.lab_fetches[request_id]; ok {
+	if old, ok := &self.app_fetches[request_id]; ok {
 		mln_engine.request_destroy(old)
 	}
-	self.lab_fetches[request_id] = request
+	self.app_fetches[request_id] = request
 }
 
 // Reads what the controls show of the map's style.
@@ -941,28 +845,32 @@ view_process_map_events :: proc(self: ^View) {
 			event_loop_proxy_send_event(&self.proxy, User_Event_Notch{})
 		case mln_engine.Map_Event_Style_Loaded:
 			self.style_loaded = true
-			view_customize_style(self)
-			view_run_lab_effects(self, mln_example_common.lab_on_style_loaded(&self.lab, map_, self.allocator))
+			projection := mln_example_common.projection_override_spec_type(self.projection)
+			view_handle_requests(
+				self,
+				mln_example_common.app_finish_style(&self.app, map_, projection, self.allocator),
+			)
 			view_refresh_style_info(self, true)
 		case mln_engine.Map_Event_Source_Changed:
 			view_refresh_style_info(self, false)
 		case mln_engine.Map_Event_Camera_Will_Change:
-			prev_rev := self.lab.revision
-			view_run_lab_effects(
+			prev_rev := self.app.revision
+			view_handle_requests(
 				self,
-				mln_example_common.lab_on_camera_change(
-					&self.lab,
+				mln_example_common.app_on_camera_change(
+					&self.app,
 					mln_engine.Camera_Change(value),
 					map_,
 					self.allocator,
 				),
 			)
-			if self.lab.revision != prev_rev {
+			if self.app.revision != prev_rev {
 				self.ui_repaint_at = mln_style.clock_now(nil)
 			}
 		case mln_engine.Map_Event_Idle:
 			self.idle = true
 		case mln_engine.Map_Event_Loading_Failed:
+			mln_example_common.app_style_failed(&self.app)
 			support.log_event(
 				.Error,
 				LOG_TARGET,
@@ -1015,7 +923,7 @@ view_frame_due :: proc(self: ^View, now: time.Tick) -> bool {
 	return(
 		view_needs_frame(self) ||
 		self.gestures_animating ||
-		mln_example_common.lab_needs_tick(&self.lab) ||
+		mln_example_common.app_needs_tick(&self.app) ||
 		!inbox_is_empty(self.inbox) ||
 		self.ui_input != nil ||
 		tick_is_due(view_next_deadline(self), now) ||
@@ -1071,18 +979,7 @@ view_frame :: proc(self: ^View) {
 	view_answer_events(self)
 	view_process_map_events(self)
 
-	if mln_example_common.lab_needs_tick(&self.lab) {
-		dt_ms := time.duration_seconds(saturating_duration_since(now, self.last_lab_tick)) * 1000.0
-		self.last_lab_tick = now
-		if dt_ms > 0.0 {
-			view_run_lab_effects(
-				self,
-				mln_example_common.lab_tick(&self.lab, support.min_num(dt_ms, 100.0), view_map(self), self.allocator),
-			)
-		}
-	} else {
-		self.last_lab_tick = now
-	}
+	view_handle_requests(self, mln_example_common.app_frame(&self.app, ms, view_map(self), self.allocator))
 
 	controls_due := self.ui_input != nil || view_needs_frame(self) || tick_is_due(self.ui_repaint_at, now)
 	if controls_due && self.benchmark == nil {
@@ -1196,15 +1093,15 @@ view_handle :: proc(self: ^View, message: Message) {
 	case Message_Close:
 		self.quit = true
 	case Message_Fetch_Result:
-		if request, ok := &self.lab_fetches[value.request_id]; ok {
+		if request, ok := &self.app_fetches[value.request_id]; ok {
 			mln_engine.request_destroy(request)
-			delete_key(&self.lab_fetches, value.request_id)
+			delete_key(&self.app_fetches, value.request_id)
 		}
 		self.idle = false
-		view_run_lab_effects(
+		view_handle_requests(
 			self,
-			mln_example_common.lab_on_fetch_result(
-				&self.lab,
+			mln_example_common.app_on_fetch_result(
+				&self.app,
 				value.request_id,
 				value.result.value,
 				value.result.err,
@@ -1259,7 +1156,7 @@ view_schedule_tick :: proc(self: ^View, next: Maybe(mln_engine.Next_Tick)) {
 	}
 }
 
-// Primary single taps dismiss transient popovers and go to the Lab.
+// Primary single taps dismiss transient popovers and go to the app.
 @(private = "file")
 view_answer_events :: proc(self: ^View) {
 	taps := make([dynamic]mln_engine.Screen_Coordinate, context.temp_allocator)
@@ -1284,9 +1181,9 @@ view_answer_events :: proc(self: ^View) {
 				lng_lat = location
 			}
 		}
-		view_run_lab_effects(
+		view_handle_requests(
 			self,
-			mln_example_common.lab_on_tap(&self.lab, {screen, lng_lat}, view_map(self), self.allocator),
+			mln_example_common.app_on_tap(&self.app, {screen, lng_lat}, view_map(self), self.allocator),
 		)
 	}
 }
@@ -1321,7 +1218,7 @@ view_on_key :: proc(self: ^View, code: Key_Code, pressed, repeat: bool, modifier
 	}
 	if (code == .Key_L || code == .Key_D) && !repeat && modifiers & {.Control, .Super, .Alt} == {} {
 		if code == .Key_L {
-			controls_toggle_lab(&self.controls)
+			controls_toggle_gallery(&self.controls)
 		} else {
 			controls_toggle_perf(&self.controls)
 		}
@@ -1399,15 +1296,15 @@ view_controls_frame :: proc(self: ^View, now: time.Tick) {
 	input.time = time.duration_seconds(saturating_duration_since(now, self.start))
 
 	live_camera := view_live_camera(self)
-	mln_example_common.lab_set_live_camera(&self.lab, live_camera)
-	mln_example_common.lab_sync_lod(&self.lab, view_map(self))
-	if self.lab_snapshot_rev != self.lab.revision {
-		virtual.arena_free_all(&self.lab_snapshot_arena)
-		self.lab_snapshot = mln_example_common.lab_snapshot(
-			&self.lab,
-			virtual.arena_allocator(&self.lab_snapshot_arena),
+	mln_example_common.app_set_live_camera(&self.app, live_camera)
+	mln_example_common.app_sync_lod(&self.app, view_map(self))
+	if self.app_snapshot_rev != self.app.revision {
+		virtual.arena_free_all(&self.app_snapshot_arena)
+		self.app_snapshot = mln_example_common.app_snapshot(
+			&self.app,
+			virtual.arena_allocator(&self.app_snapshot_arena),
 		)
-		self.lab_snapshot_rev = self.lab.revision
+		self.app_snapshot_rev = self.app.revision
 	}
 	adapter := view_adapter_name(self, context.temp_allocator)
 	snapshot := mln_engine.map_snapshot(view_map(self), context.temp_allocator)
@@ -1415,8 +1312,8 @@ view_controls_frame :: proc(self: ^View, now: time.Tick) {
 	mln_engine.map_snapshot_destroy(&snapshot)
 	kinds := KIND_ALL
 	shown := Shown {
-		styles                 = self.styles,
-		style                  = &self.style,
+		gallery                = &self.gallery,
+		style                  = &self.app.style,
 		dark                   = self.active_dark,
 		style_name             = self.style_info.name,
 		projection             = self.projection,
@@ -1431,7 +1328,7 @@ view_controls_frame :: proc(self: ^View, now: time.Tick) {
 		adapter                = adapter,
 		frame_report           = self.frame_report,
 		box_zoom               = self.box_zoom,
-		lab                    = &self.lab_snapshot,
+		app                    = &self.app_snapshot,
 	}
 	// The window's thread frees the platform's output.
 	ui_context_begin_pass(self.ui, input, support.process_allocator())
@@ -1490,65 +1387,29 @@ view_apply :: proc(self: ^View, action: Action, now: time.Tick) {
 		}
 		mln_engine.gesture_recognizer_step_to(&self.gestures, &north)
 	case Action_Select_Style:
-		if value < 0 || int(value) >= len(self.styles) {
-			return
-		}
-		style := mln_example_common.style_entry_clone(&self.styles[value], self.allocator)
-		camera, has_camera := style.camera.?
-		if mln_example_common.lab_active_owns_style(&self.lab) {
-			deferred: Maybe(mln_engine.Camera_Update)
-			if has_camera {
-				deferred = mln_engine.Camera_Update {
-					camera = mln_example_common.style_camera_options(camera),
-				}
-			}
-			view_run_lab_effects(
-				self,
-				mln_example_common.lab_dismiss_style_probe(&self.lab, map_, deferred, self.allocator),
-			)
-			view_load_style(self, style)
-		} else {
-			view_load_style(self, style)
-			if has_camera {
-				mln_engine.gesture_recognizer_step_to(
-					&self.gestures,
-					&{camera = mln_example_common.style_camera_options(camera)},
-				)
-			}
-		}
+		view_handle_requests(
+			self,
+			mln_example_common.app_pick_style(
+				&self.app,
+				mln_example_common.style_for(string(value), self.allocator),
+				map_,
+				self.allocator,
+			),
+		)
 	case Action_Set_Projection:
 		self.projection = mln_example_common.Projection_Override(value)
 		log_edit_failure(mln_example_common.projection_override_apply(self.projection, map_))
-	case Action_Select_Probe:
-		view_run_lab_effects(self, mln_example_common.lab_select_probe(&self.lab, value.id, map_, self.allocator))
+	case Action_Select_Demo:
+		view_handle_requests(self, mln_example_common.app_select_demo(&self.app, value.id, map_, self.allocator))
 		self.ui_repaint_at = mln_style.clock_now(nil)
-	case Action_Set_Probe_Control:
-		view_run_lab_effects(
+	case Action_Edit:
+		view_handle_requests(
 			self,
-			mln_example_common.lab_set_control(&self.lab, value.id, value.value, map_, self.allocator),
-		)
-		self.ui_repaint_at = mln_style.clock_now(nil)
-	case Action_Set_Camera_Control:
-		view_run_lab_effects(
-			self,
-			mln_example_common.lab_set_camera_control(&self.lab, value.id, value.value, map_, self.allocator),
-		)
-		self.ui_repaint_at = mln_style.clock_now(nil)
-	case Action_Set_Lod_Control:
-		control := value.value
-		view_run_lab_effects(
-			self,
-			mln_example_common.lab_set_lod_control(&self.lab, value.id, &control, map_, self.allocator),
-		)
-		self.ui_repaint_at = mln_style.clock_now(nil)
-	case Action_Set_Tool:
-		view_run_lab_effects(
-			self,
-			mln_example_common.lab_set_tool(&self.lab, value.id, value.on, map_, self.allocator),
+			mln_example_common.app_edit(&self.app, mln_example_common.Control_Edit(value), map_, self.allocator),
 		)
 		self.ui_repaint_at = mln_style.clock_now(nil)
 	case Action_Clear_Popup:
-		mln_example_common.lab_clear_popup(&self.lab)
+		mln_example_common.app_clear_popup(&self.app)
 		self.ui_repaint_at = mln_style.clock_now(nil)
 	case Action_Set_Network:
 		self.network = Network(value)
@@ -1666,11 +1527,11 @@ view_log_loaded_style :: proc(self: ^View, info: ^Style_Info) {
 	label := "(unnamed)"
 	if benchmark, ok := &self.benchmark.?; ok {
 		label = fmt.tprintf("\"%s\"", benchmark_name(benchmark))
-	} else if self.style.name != "" {
-		label = fmt.tprintf("\"%s\"", self.style.name)
+	} else if self.app.style.name != "" {
+		label = fmt.tprintf("\"%s\"", self.app.style.name)
 	} else if info.name != "" {
 		label = fmt.tprintf("\"%s\"", info.name)
-	} else if url, has_url := self.style.source.(mln_example_common.Style_Source_Url); has_url && url != "" {
+	} else if url, has_url := self.app.style.source.(mln_example_common.Style_Source_Url); has_url && url != "" {
 		label = string(url)
 	}
 	support.log_event(
@@ -1691,7 +1552,7 @@ view_after_frame :: proc(self: ^View) {
 		view_run_gesture_test(self)
 	}
 
-	if self.readback_path != nil && self.idle && self.style_loaded && len(self.lab_fetches) == 0 {
+	if self.readback_path != nil && self.idle && self.style_loaded && len(self.app_fetches) == 0 {
 		view_read_back(self)
 	}
 
@@ -1917,13 +1778,4 @@ view_run_gesture_test :: proc(self: ^View) {
 @(private = "file", require_results)
 zoom_step :: proc(levels: f64) -> mln_engine.Input {
 	return mln_engine.Input_Delta{discrete = true, zoom = levels}
-}
-
-// The bound options that toggle trackball globe panning and free bearing.
-@(private, require_results)
-free_bearing_options :: proc(free_bearing: bool) -> mln_engine.Camera_Settings_Options {
-	return {
-		globe_pan_mode = .Trackball if free_bearing else .Turntable,
-		bearing = mln_engine.Bearing_Limit(mln_engine.Bearing_Limit_Free{}) if free_bearing else mln_engine.BEARING_LIMIT_DEFAULT,
-	}
 }

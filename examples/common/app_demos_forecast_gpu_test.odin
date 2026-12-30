@@ -18,7 +18,7 @@ import "mln:support/testkit"
 when HAS_METAL {
 	// The expected texts are those that the oracle prints, without their `userInfo`.
 	@(test)
-	port__lab__probes__forecast__gpu__metal__an_error_reads_as_rusts :: proc(t: ^testing.T) {
+	port__app__demos__forecast__gpu__metal__an_error_reads_as_rusts :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		support.autorelease_scope()
 		text_of :: proc(domain, description: string, code: NS.Integer) -> string {
@@ -52,7 +52,7 @@ when HAS_METAL {
 	// The painter draws every cell, takes another texture while a frame of the
 	// last one lives, and takes the first again once its frames are gone.
 	@(test)
-	port__lab__probes__forecast__gpu__metal__painter_reuses_the_textures_of_dropped_frames :: proc(t: ^testing.T) {
+	port__app__demos__forecast__gpu__metal__painter_reuses_the_textures_of_dropped_frames :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		device, device_err := mln_mtl.device_make(nil)
 		has_device := device_err == nil || device_err.message != "No Metal device"
@@ -96,7 +96,7 @@ when HAS_METAL {
 	// A frame is its cell of the sheet, five cells to a row and the pattern after
 	// the icons, and waits for the GPU to draw the sheet.
 	@(test)
-	port__lab__probes__forecast__gpu__frames_are_the_cells_of_one_sheet :: proc(t: ^testing.T) {
+	port__app__demos__forecast__gpu__frames_are_the_cells_of_one_sheet :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		device, device_err := mln_mtl.device_make(nil)
 		has_device := device_err == nil || device_err.message != "No Metal device"

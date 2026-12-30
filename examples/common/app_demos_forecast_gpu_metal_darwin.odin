@@ -102,7 +102,7 @@ metal_painter_make :: proc(
 	if library == nil {
 		support.log_event(
 			.Warn,
-			"mln_example::lab",
+			"mln_example::app",
 			"Cannot compile Metal forecast shader",
 			{"error", metal_error_text(library_error)},
 		)
@@ -120,7 +120,7 @@ metal_painter_make :: proc(
 	if pipeline == nil {
 		support.log_event(
 			.Warn,
-			"mln_example::lab",
+			"mln_example::app",
 			"Cannot build Metal forecast pipeline",
 			{"error", metal_error_text(pipeline_error)},
 		)

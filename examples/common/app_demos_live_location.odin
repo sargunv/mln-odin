@@ -9,7 +9,6 @@ package mln_examples_common
 
 import "base:runtime"
 import "core:math"
-import "core:strings"
 import "core:time"
 import mln_engine "mln:engine"
 import mln_location_puck "mln:plugins/location_puck"
@@ -18,20 +17,23 @@ import "mln:support"
 import serde_json "mln:third_party/serde_json"
 
 @(private = "file")
-PUCK_LAYER :: "lab-live-location-puck"
+PUCK_LAYER :: "app-live-location-puck"
 @(private = "file")
-ROUTE_SOURCE :: "lab-live-location-route"
+ROUTE_SOURCE :: "app-live-location-route"
 @(private = "file")
-ROUTE_LAYER :: "lab-live-location-route-line"
+ROUTE_LAYER :: "app-live-location-route-line"
 
 // One-shot recenter ease duration when switching into Follow or Heading mode.
 @(private = "file")
 RECENTER_EASE_MS :: f64(280.0)
 
+@(private = "file")
+BROOKLYN_START :: [2]f64{-73.9901, 40.7003}
+
 // Brooklyn Bridge pedestrian promenade waypoints into City Hall Park.
 @(private = "file", rodata)
 brooklyn_walk := [?][2]f64 {
-	{-73.9901, 40.7003},
+	BROOKLYN_START,
 	{-73.9922, 40.7019},
 	{-73.9946, 40.7040},
 	{-73.9969, 40.7061},
@@ -47,66 +49,62 @@ shortest_angle_delta :: proc(current_deg, target_deg: f64) -> f64 {
 	return support.rem_euclid(target_deg - current_deg + 540.0, 360.0) - 180.0
 }
 
-// Make it with `live_location_probe_default`; free it with
-// `live_location_probe_destroy`.
 @(private)
-Live_Location_Probe :: struct {
-	probe:         Probe,
-	place:         string, // Owned.
-	follow:        string, // Owned.
-	signal:        string, // Owned.
+Live_Location :: struct {
+	demo:          Demo,
+	place:         string, // A constant.
+	follow:        string, // A constant.
+	signal:        string, // A constant.
 	playing:       bool,
 	position:      [2]f64,
 	bearing:       f64,
 	walk_progress: f64,
 	// Remaining ms of a one-shot Ease onto the puck before per-frame Jump tracking takes over.
 	recenter_ms:   f64,
-	allocator:     runtime.Allocator,
 }
 
 @(private)
-live_location_probe_destroy :: proc(self: ^Live_Location_Probe) {
-	delete(self.place, self.allocator)
-	delete(self.follow, self.allocator)
-	delete(self.signal, self.allocator)
-	self^ = {}
+LIVE_LOCATION_DEFAULT :: Live_Location {
+	place    = "brooklyn",
+	follow   = "free",
+	signal   = "strong",
+	playing  = true,
+	position = BROOKLYN_START,
+	bearing  = 318.0,
 }
 
-// Returns memory from `allocator`; free it with `live_location_probe_destroy`.
+@(private)
+LIVE_LOCATION_INFO :: Demo_Info {
+	id          = "live-location",
+	title       = "Live location",
+	icon        = "navigation",
+	description = "Simulated walk across the Brooklyn Bridge or tap anywhere.",
+	base        = Base_Current{},
+}
+
 @(private, require_results)
-live_location_probe_default :: proc(allocator := context.allocator) -> Live_Location_Probe {
-	return {
-		probe = {vtable = &live_location_probe_vtable},
-		place = strings.clone("brooklyn", allocator),
-		follow = strings.clone("free", allocator),
-		signal = strings.clone("strong", allocator),
-		playing = true,
-		position = brooklyn_walk[0],
-		bearing = 318.0,
-		walk_progress = 0.0,
-		recenter_ms = 0.0,
-		allocator = allocator,
-	}
+live_location_create :: proc(allocator: runtime.Allocator) -> ^Demo {
+	return demo_create(LIVE_LOCATION_DEFAULT, &live_location_vtable, allocator)
 }
 
 @(private = "file")
-live_location_probe_is_following :: proc(self: ^Live_Location_Probe) -> bool {
+live_location_is_following :: proc(self: ^Live_Location) -> bool {
 	return self.follow != "free"
 }
 
 @(private = "file")
-live_location_probe_accuracy_m :: proc(self: ^Live_Location_Probe) -> f64 {
+live_location_accuracy_m :: proc(self: ^Live_Location) -> f64 {
 	return 110.0 if self.signal == "weak" else 36.0
 }
 
 @(private = "file")
-live_location_probe_bearing_accuracy :: proc(self: ^Live_Location_Probe) -> f64 {
+live_location_bearing_accuracy :: proc(self: ^Live_Location) -> f64 {
 	return 75.0 if self.signal == "weak" else 32.0
 }
 
 // Returns memory from `allocator`.
 @(private = "file")
-live_location_probe_route_json :: proc(allocator := context.allocator) -> string {
+live_location_route_json :: proc(allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
 	source := object(
@@ -125,7 +123,7 @@ live_location_probe_route_json :: proc(allocator := context.allocator) -> string
 
 // Returns memory from `allocator`.
 @(private, require_results)
-live_location_probe_puck_layer_json :: proc(self: ^Live_Location_Probe, allocator := context.allocator) -> string {
+live_location_puck_layer_json :: proc(self: ^Live_Location, allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
 	layer := object(
@@ -137,9 +135,9 @@ live_location_probe_puck_layer_json :: proc(self: ^Live_Location_Probe, allocato
 				{"puck-position", json_position(self.position)},
 				{"puck-bearing", serde_json.value_from_f64(self.bearing)},
 				{"puck-bearing-visible", true},
-				{"puck-bearing-accuracy", live_location_probe_bearing_accuracy(self)},
+				{"puck-bearing-accuracy", live_location_bearing_accuracy(self)},
 				{"puck-bearing-accuracy-radius", f64(68.0)},
-				{"puck-accuracy-radius", live_location_probe_accuracy_m(self)},
+				{"puck-accuracy-radius", live_location_accuracy_m(self)},
 				{"puck-accuracy-border-width", f64(1.5)},
 				{"puck-color", "#0F5C99"},
 				{"puck-radius", f64(10.0)},
@@ -154,14 +152,14 @@ live_location_probe_puck_layer_json :: proc(self: ^Live_Location_Probe, allocato
 }
 
 @(private = "file")
-live_location_probe_attach :: proc(self: ^Live_Location_Probe, cx: ^Probe_Cx) {
+live_location_attach :: proc(self: ^Live_Location, cx: ^Scene) {
 	object :: serde_json.json_object
-	probe_cx_remove_layer(cx, PUCK_LAYER)
-	probe_cx_remove_layer(cx, ROUTE_LAYER)
-	probe_cx_remove_source(cx, ROUTE_SOURCE)
+	scene_remove_layer(cx, PUCK_LAYER)
+	scene_remove_layer(cx, ROUTE_LAYER)
+	scene_remove_source(cx, ROUTE_SOURCE)
 
 	if self.place == "brooklyn" {
-		probe_cx_add_source_json(cx, ROUTE_SOURCE, live_location_probe_route_json(context.temp_allocator))
+		scene_add_source_json(cx, ROUTE_SOURCE, live_location_route_json(context.temp_allocator))
 		route: string
 		{
 			context.allocator = context.temp_allocator
@@ -183,22 +181,22 @@ live_location_probe_attach :: proc(self: ^Live_Location_Probe, cx: ^Probe_Cx) {
 				),
 			)
 		}
-		probe_cx_add_layer_json(cx, route, nil)
+		scene_add_layer_json(cx, route, nil)
 	}
 
-	probe_cx_add_layer_json(cx, live_location_probe_puck_layer_json(self, context.temp_allocator), nil)
+	scene_add_layer_json(cx, live_location_puck_layer_json(self, context.temp_allocator), nil)
 }
 
 @(private = "file")
-live_location_probe_sync_puck_layer :: proc(self: ^Live_Location_Probe, cx: ^Probe_Cx) {
+live_location_sync_puck_layer :: proc(self: ^Live_Location, cx: ^Scene) {
 	position := serde_json.to_string(json_position(self.position, context.temp_allocator), context.temp_allocator)
-	probe_cx_set_layer_property(cx, PUCK_LAYER, "puck-position", position)
-	probe_cx_set_layer_property(cx, PUCK_LAYER, "puck-bearing", fixed_text(self.bearing, 2))
+	scene_set_layer_property(cx, PUCK_LAYER, "puck-position", position)
+	scene_set_layer_property(cx, PUCK_LAYER, "puck-bearing", fixed_text(self.bearing, 2))
 }
 
 @(private = "file")
-live_location_probe_sync_follow_camera :: proc(self: ^Live_Location_Probe, cx: ^Probe_Cx, ease: bool) {
-	if !live_location_probe_is_following(self) {
+live_location_sync_follow_camera :: proc(self: ^Live_Location, cx: ^Scene, ease: bool) {
+	if !live_location_is_following(self) {
 		return
 	}
 	center, err := mln_style.lat_lng_make(self.position[1], self.position[0])
@@ -207,10 +205,10 @@ live_location_probe_sync_follow_camera :: proc(self: ^Live_Location_Probe, cx: ^
 	}
 	bearing: Maybe(f64)
 	if self.follow == "heading" {
-		bearing = probe_cx_bearing_for_heading_at(cx, &center, self.bearing) or_else self.bearing
+		bearing = scene_bearing_for_heading_at(cx, &center, self.bearing) or_else self.bearing
 	}
 	recenter :: time.Duration(RECENTER_EASE_MS) * time.Millisecond
-	probe_cx_camera(
+	scene_camera(
 		cx,
 		{
 			mode = .Ease if ease else .Jump,
@@ -222,12 +220,20 @@ live_location_probe_sync_follow_camera :: proc(self: ^Live_Location_Probe, cx: ^
 }
 
 @(private = "file")
-live_location_probe_jump_to_place :: proc(self: ^Live_Location_Probe, cx: ^Probe_Cx) {
+live_location_change_place :: proc(self: ^Live_Location, cx: ^Scene) {
+	live_location_jump_to_place(self, cx)
+	if !cx.state.loading {
+		live_location_attach(self, cx)
+	}
+}
+
+@(private = "file")
+live_location_jump_to_place :: proc(self: ^Live_Location, cx: ^Scene) {
 	lon, lat, zoom, pitch, bearing: f64
 	switch self.place {
 	case "alps":
 		self.playing = false
-		probe_cx_emit(cx, Lab_Effect_Load_Catalog_Style("liberty-3d"))
+		scene_load_catalog(cx, "liberty-3d")
 		lon, lat, zoom, pitch, bearing = 7.7491, 46.0207, 13.4, 65.0, 215.0 // Zermatt / Matterhorn
 	case "dateline":
 		self.playing = false
@@ -241,12 +247,11 @@ live_location_probe_jump_to_place :: proc(self: ^Live_Location_Probe, cx: ^Probe
 	self.position = {lon, lat}
 	self.bearing = bearing
 	self.recenter_ms = 0.0
-	live_location_probe_attach(self, cx)
 	center, err := mln_style.lat_lng_make(lat, lon)
 	if err != nil {
 		return
 	}
-	probe_cx_camera(
+	scene_camera(
 		cx,
 		{
 			mode = .Fly,
@@ -258,131 +263,86 @@ live_location_probe_jump_to_place :: proc(self: ^Live_Location_Probe, cx: ^Probe
 }
 
 @(private = "file", rodata)
-live_location_probe_vtable := Probe_VTable {
-	meta = live_location_probe_meta,
-	controls = live_location_probe_controls,
-	activate = live_location_probe_activate,
-	on_style_loaded = live_location_probe_on_style_loaded,
-	on_control = live_location_probe_on_control,
-	on_tap = live_location_probe_on_tap,
-	on_camera_change = live_location_probe_on_camera_change,
-	needs_tick = live_location_probe_needs_tick,
-	tick = live_location_probe_tick,
-	deactivate = live_location_probe_deactivate,
-	destroy = proc(self: ^Probe) {
-		self := container_of(self, Live_Location_Probe, "probe")
-		allocator := self.allocator
-		live_location_probe_destroy(self)
-		free(self, allocator)
-	},
+live_location_vtable := Demo_VTable {
+	ui               = live_location_ui,
+	open             = live_location_open,
+	setup            = live_location_setup,
+	close            = live_location_close,
+	on_tap           = live_location_on_tap,
+	on_camera_change = live_location_on_camera_change,
+	needs_tick       = live_location_needs_tick,
+	tick             = live_location_tick,
 }
 
 @(private = "file")
-live_location_probe_meta :: proc(self: ^Probe) -> Probe_Meta {
-	return {
-		id = "live-location",
-		title = "Live location",
-		icon = "navigation",
-		description = "Simulated walk across the Brooklyn Bridge or tap anywhere.",
-		needs_tap = true,
-		owns_style = false,
-	}
-}
-
-@(private = "file")
-live_location_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtime.Allocator) -> []Control {
-	self := container_of(self, Live_Location_Probe, "probe")
-	context.allocator = allocator
+live_location_ui :: proc(self: ^Demo, ui: ^Ui) {
+	self := container_of(self, Live_Location, "demo")
 	hint := "Simulated GPS walk · Tap map to move puck"
-	if live_location_probe_is_following(self) {
+	if live_location_is_following(self) {
 		hint = "Simulated walk · Zoom stays centered · Pan to unlock"
 	}
 	play_label := "Walk Brooklyn Bridge" if self.place == "alps" else "Walk route"
-	follows := make([dynamic]Segment_Option)
-	append(
-		&follows,
-		segment_option_with_icon(segment_option_make("free", "Free"), "hand"),
-		segment_option_with_icon(segment_option_make("follow", "Follow"), "locate-fixed"),
-		segment_option_with_icon(segment_option_make("heading", "Heading"), "navigation"),
-	)
-	signals := make([dynamic]Segment_Option)
-	append(&signals, segment_option_make("strong", "Strong"), segment_option_make("weak", "Weak"))
-	places := make([dynamic]Segment_Option)
-	append(
-		&places,
-		segment_option_make("brooklyn", "Brooklyn"),
-		segment_option_make("alps", "Alps 3D"),
-		segment_option_make("dateline", "Date Line"),
-	)
-	controls := make([dynamic]Control)
-	append(
-		&controls,
-		control_play("play", play_label, "Pause walk", self.playing),
-		control_segmented("follow", "Camera", self.follow, follows[:]),
-		control_segmented("signal", "GPS signal", self.signal, signals[:]),
-		control_segmented("place", "Location", self.place, places[:]),
-		control_stat("source", hint),
-	)
-	return controls[:]
-}
 
-@(private = "file")
-live_location_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Live_Location_Probe, "probe")
-	probe_cx_emit(cx, Lab_Effect_Set_Center_Anchored_Zoom(live_location_probe_is_following(self)))
-	live_location_probe_jump_to_place(self, cx)
-}
-
-@(private = "file")
-live_location_probe_on_style_loaded :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	live_location_probe_attach(container_of(self, Live_Location_Probe, "probe"), cx)
-}
-
-@(private = "file")
-live_location_probe_on_control :: proc(self: ^Probe, id: string, value: Control_Value, cx: ^Probe_Cx) {
-	self := container_of(self, Live_Location_Probe, "probe")
-	switch id {
-	case "play":
-		#partial switch _ in value {
-		case Control_Value_Trigger, bool:
-			if !self.playing && self.place == "alps" {
-				probe_set_string(&self.place, "brooklyn", self.allocator)
-				live_location_probe_jump_to_place(self, cx)
-			} else {
-				self.playing = !self.playing
-			}
-		}
-	case "follow":
-		if v, ok := value.(string); ok {
-			probe_set_string(&self.follow, v, self.allocator)
-			following := live_location_probe_is_following(self)
-			probe_cx_emit(cx, Lab_Effect_Set_Center_Anchored_Zoom(following))
-			if following {
-				self.recenter_ms = RECENTER_EASE_MS
-				live_location_probe_sync_follow_camera(self, cx, true)
-			} else {
-				self.recenter_ms = 0.0
-			}
-		}
-	case "signal":
-		if v, ok := value.(string); ok {
-			probe_set_string(&self.signal, v, self.allocator)
-			accuracy := fixed_text(live_location_probe_accuracy_m(self), 1)
-			probe_cx_set_layer_property(cx, PUCK_LAYER, "puck-accuracy-radius", accuracy)
-			bearing_accuracy := fixed_text(live_location_probe_bearing_accuracy(self), 1)
-			probe_cx_set_layer_property(cx, PUCK_LAYER, "puck-bearing-accuracy", bearing_accuracy)
-		}
-	case "place":
-		if v, ok := value.(string); ok {
-			probe_set_string(&self.place, v, self.allocator)
-			live_location_probe_jump_to_place(self, cx)
+	if playing, cx := ui_play(ui, "play", play_label, "Pause walk", self.playing); cx != nil {
+		if !self.playing && self.place == "alps" {
+			self.place = "brooklyn"
+			live_location_change_place(self, cx)
+		} else {
+			self.playing = playing
 		}
 	}
+	if cx := ui_choice(
+		ui,
+		"follow",
+		"Camera",
+		&self.follow,
+		{{"free", "Free"}, {"follow", "Follow"}, {"heading", "Heading"}},
+	); cx != nil {
+		following := live_location_is_following(self)
+		scene_emit(cx, Host_Request_Set_Center_Anchored_Zoom(following))
+		if following {
+			self.recenter_ms = RECENTER_EASE_MS
+			live_location_sync_follow_camera(self, cx, true)
+		} else {
+			self.recenter_ms = 0.0
+		}
+	}
+	if cx := ui_choice(ui, "signal", "GPS signal", &self.signal, {{"strong", "Strong"}, {"weak", "Weak"}}); cx != nil {
+		scene_set_layer_property(cx, PUCK_LAYER, "puck-accuracy-radius", fixed_text(live_location_accuracy_m(self), 1))
+		scene_set_layer_property(
+			cx,
+			PUCK_LAYER,
+			"puck-bearing-accuracy",
+			fixed_text(live_location_bearing_accuracy(self), 1),
+		)
+	}
+	if cx := ui_choice(
+		ui,
+		"place",
+		"Location",
+		&self.place,
+		{{"brooklyn", "Brooklyn"}, {"alps", "Alps 3D"}, {"dateline", "Date Line"}},
+	); cx != nil {
+		live_location_change_place(self, cx)
+	}
+	ui_stat(ui, "source", hint)
 }
 
 @(private = "file")
-live_location_probe_on_tap :: proc(self: ^Probe, tap: Tap_Event, cx: ^Probe_Cx) {
-	self := container_of(self, Live_Location_Probe, "probe")
+live_location_open :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Live_Location, "demo")
+	scene_emit(cx, Host_Request_Set_Center_Anchored_Zoom(live_location_is_following(self)))
+	live_location_jump_to_place(self, cx)
+}
+
+@(private = "file")
+live_location_setup :: proc(self: ^Demo, cx: ^Scene) {
+	live_location_attach(container_of(self, Live_Location, "demo"), cx)
+}
+
+@(private = "file")
+live_location_on_tap :: proc(self: ^Demo, tap: Tap_Event, cx: ^Scene) {
+	self := container_of(self, Live_Location, "demo")
 	pos, ok := tap.lng_lat.?
 	if !ok {
 		return
@@ -394,27 +354,27 @@ live_location_probe_on_tap :: proc(self: ^Probe, tap: Tap_Event, cx: ^Probe_Cx) 
 	}
 	self.position = next
 	self.playing = false
-	live_location_probe_sync_puck_layer(self, cx)
-	if live_location_probe_is_following(self) {
+	live_location_sync_puck_layer(self, cx)
+	if live_location_is_following(self) {
 		self.recenter_ms = RECENTER_EASE_MS
-		live_location_probe_sync_follow_camera(self, cx, true)
+		live_location_sync_follow_camera(self, cx, true)
 	}
 }
 
 @(private = "file")
-live_location_probe_on_camera_change :: proc(self: ^Probe, change: mln_engine.Camera_Change, cx: ^Probe_Cx) -> bool {
-	self := container_of(self, Live_Location_Probe, "probe")
+live_location_on_camera_change :: proc(self: ^Demo, change: mln_engine.Camera_Change, cx: ^Scene) -> bool {
+	self := container_of(self, Live_Location, "demo")
 	if change.source != .Gesture {
 		return false
 	}
-	if change.parts.pan && live_location_probe_is_following(self) {
-		probe_set_string(&self.follow, "free", self.allocator)
+	if change.parts.pan && live_location_is_following(self) {
+		self.follow = "free"
 		self.recenter_ms = 0.0
-		probe_cx_emit(cx, Lab_Effect_Set_Center_Anchored_Zoom(false))
+		scene_emit(cx, Host_Request_Set_Center_Anchored_Zoom(false))
 		return true
 	}
 	if change.parts.bearing && self.follow == "heading" {
-		probe_set_string(&self.follow, "follow", self.allocator)
+		self.follow = "follow"
 		self.recenter_ms = 0.0
 		return true
 	}
@@ -422,13 +382,13 @@ live_location_probe_on_camera_change :: proc(self: ^Probe, change: mln_engine.Ca
 }
 
 @(private = "file")
-live_location_probe_needs_tick :: proc(self: ^Probe) -> bool {
-	return container_of(self, Live_Location_Probe, "probe").playing
+live_location_needs_tick :: proc(self: ^Demo) -> bool {
+	return container_of(self, Live_Location, "demo").playing
 }
 
 @(private = "file")
-live_location_probe_tick :: proc(self: ^Probe, dt_ms: f64, cx: ^Probe_Cx) -> bool {
-	self := container_of(self, Live_Location_Probe, "probe")
+live_location_tick :: proc(self: ^Demo, dt_ms: f64, cx: ^Scene) -> bool {
+	self := container_of(self, Live_Location, "demo")
 	dt_s := support.max_num(dt_ms / 1000.0, 0.0)
 	if dt_s == 0.0 {
 		return false
@@ -468,20 +428,20 @@ live_location_probe_tick :: proc(self: ^Probe, dt_ms: f64, cx: ^Probe_Cx) -> boo
 		}
 	}
 
-	live_location_probe_sync_puck_layer(self, cx)
+	live_location_sync_puck_layer(self, cx)
 	if self.recenter_ms <= 0.0 {
-		live_location_probe_sync_follow_camera(self, cx, false)
+		live_location_sync_follow_camera(self, cx, false)
 	}
 	return false
 }
 
 @(private = "file")
-live_location_probe_deactivate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Live_Location_Probe, "probe")
+live_location_close :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Live_Location, "demo")
 	self.playing = false
 	self.recenter_ms = 0.0
-	probe_cx_emit(cx, Lab_Effect_Set_Center_Anchored_Zoom(false))
-	probe_cx_remove_layer(cx, PUCK_LAYER)
-	probe_cx_remove_layer(cx, ROUTE_LAYER)
-	probe_cx_remove_source(cx, ROUTE_SOURCE)
+	scene_emit(cx, Host_Request_Set_Center_Anchored_Zoom(false))
+	scene_remove_layer(cx, PUCK_LAYER)
+	scene_remove_layer(cx, ROUTE_LAYER)
+	scene_remove_source(cx, ROUTE_SOURCE)
 }

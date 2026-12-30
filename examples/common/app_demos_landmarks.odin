@@ -14,8 +14,6 @@ import "core:math"
 import "core:math/linalg"
 import "core:slice"
 import "core:strings"
-import "core:time"
-import mln_engine "mln:engine"
 import mln_clip "mln:plugins/clip"
 import mln_gltf "mln:plugins/gltf"
 import mln_style "mln:style"
@@ -25,26 +23,26 @@ import serde_json "mln:third_party/serde_json"
 @(private = "file")
 OPEN_LANDMARKS_ORIGIN :: "https://open-landmarks.benmaps.fr"
 @(private)
-SOURCE_ID :: "lab-landmarks-source"
+SOURCE_ID :: "app-landmarks-source"
 @(private)
-CLIP_SOURCE_ID :: "lab-landmarks-clip-source"
+CLIP_SOURCE_ID :: "app-landmarks-clip-source"
 @(private = "file")
-LAYER_LOW_MAJOR :: "lab-landmarks-low-major"
+LAYER_LOW_MAJOR :: "app-landmarks-low-major"
 @(private = "file")
-LAYER_DETAIL_MAJOR :: "lab-landmarks-detail-major"
+LAYER_DETAIL_MAJOR :: "app-landmarks-detail-major"
 @(private = "file")
-LAYER_LOW_STD :: "lab-landmarks-low"
+LAYER_LOW_STD :: "app-landmarks-low"
 @(private = "file")
-LAYER_DETAIL_STD :: "lab-landmarks-detail"
+LAYER_DETAIL_STD :: "app-landmarks-detail"
 @(private = "file")
 ALL_LAYERS :: [4]string{LAYER_LOW_MAJOR, LAYER_DETAIL_MAJOR, LAYER_LOW_STD, LAYER_DETAIL_STD}
 
 @(private = "file")
-LAYER_CLIP_ALL :: "lab-landmarks-clip"
+LAYER_CLIP_ALL :: "app-landmarks-clip"
 @(private)
-LAYER_CLIP_MAJOR :: "lab-landmarks-clip-major"
+LAYER_CLIP_MAJOR :: "app-landmarks-clip-major"
 @(private)
-LAYER_CLIP_STD :: "lab-landmarks-clip-standard"
+LAYER_CLIP_STD :: "app-landmarks-clip-standard"
 @(private = "file")
 ALL_CLIP_LAYERS :: [3]string{LAYER_CLIP_ALL, LAYER_CLIP_MAJOR, LAYER_CLIP_STD}
 
@@ -177,19 +175,18 @@ Fetch_Step :: enum {
 	Assets,
 }
 
-// It holds no allocator: `pending_fetch_destroy` takes that of its strings.
+// It holds no allocator: `pending_fetch_destroy` takes that of `attribution`.
 @(private = "file")
 Pending_Fetch :: struct {
 	request_id:  u64,
-	channel:     string, // Owned.
+	channel:     string, // A constant.
 	step:        Fetch_Step,
 	attribution: string, // Owned.
 }
 
-// Frees the strings, which came from `allocator`.
+// Frees `attribution`, which came from `allocator`.
 @(private = "file")
 pending_fetch_destroy :: proc(self: ^Pending_Fetch, allocator := context.allocator) {
-	delete(self.channel, allocator)
 	delete(self.attribution, allocator)
 	self^ = {}
 }
@@ -548,83 +545,81 @@ footprint_polygons_destroy :: proc(self: ^[dynamic][dynamic][dynamic][2]f64) {
 	self^ = {}
 }
 
-// Make it with `landmarks_probe_default`, never from the zero value, and free
-// it with `landmarks_probe_destroy`. `probe_destroy(&self.probe)` frees one
-// that is in a box from its own allocator.
+// Make it with `landmarks_make`; free it with `landmarks_destroy`.
 @(private)
-Landmarks_Probe :: struct {
-	probe:            Probe,
-	channel:          string, // Owned.
-	detail_mode:      string, // Owned.
+Landmarks :: struct {
+	demo:             Demo,
+	channel:          string, // A constant.
+	detail_mode:      string, // A constant.
 	carve_out:        bool,
 	shadow_intensity: f64,
 	sun_azimuth:      f64,
 	sun_polar:        f64,
-	active_place:     Maybe(string), // Owned.
-	// By channel.
-	cache:            map[string]Loaded_Channel, // Owned, as each key and value is.
+	active_place:     Maybe(string), // A constant.
+	// By channel, a constant.
+	cache:            map[string]Loaded_Channel, // Owned, as each value is.
 	pending:          Maybe(Pending_Fetch), // Owned.
 	last_error:       Maybe(string), // Owned.
 	allocator:        runtime.Allocator,
 }
 
-@(private = "file", rodata)
-landmarks_probe_vtable := Probe_VTable {
-	meta = landmarks_probe_meta,
-	controls = landmarks_probe_controls,
-	activate = landmarks_probe_activate,
-	on_style_loaded = landmarks_probe_on_style_loaded,
-	on_control = landmarks_probe_on_control,
-	on_fetch_result = landmarks_probe_on_fetch_result,
-	on_tap = landmarks_probe_on_tap,
-	on_query_result = landmarks_probe_on_query_result,
-	deactivate = landmarks_probe_deactivate,
-	destroy = proc(self: ^Probe) {
-		self := container_of(self, Landmarks_Probe, "probe")
-		allocator := self.allocator
-		landmarks_probe_destroy(self)
-		free(self, allocator)
-	},
+@(private)
+LANDMARKS_INFO :: Demo_Info {
+	id          = "landmarks",
+	title       = "3D Landmarks",
+	icon        = "landmark",
+	description = "Open Landmarks overlaid on Liberty with building cutouts.",
+	base        = Base_Catalog(BASE_STYLE),
 }
 
-// Returns memory from `allocator`; free it with `landmarks_probe_destroy`.
 @(private, require_results)
-landmarks_probe_default :: proc(allocator := context.allocator) -> Landmarks_Probe {
+landmarks_create :: proc(allocator: runtime.Allocator) -> ^Demo {
+	return demo_create(landmarks_make(allocator), &landmarks_vtable, allocator)
+}
+
+@(private = "file", rodata)
+landmarks_vtable := Demo_VTable {
+	ui = landmarks_ui,
+	open = landmarks_open,
+	setup = landmarks_setup,
+	close = landmarks_close,
+	popup = landmarks_popup,
+	on_fetch_result = landmarks_on_fetch_result,
+	destroy = proc(self: ^Demo) {landmarks_destroy(container_of(self, Landmarks, "demo"))},
+	pick_layers = []string{LAYER_LOW_MAJOR, LAYER_DETAIL_MAJOR, LAYER_LOW_STD, LAYER_DETAIL_STD},
+}
+
+// Returns memory from `allocator`; free it with `landmarks_destroy`.
+@(private, require_results)
+landmarks_make :: proc(allocator := context.allocator) -> Landmarks {
 	return {
-		probe = {vtable = &landmarks_probe_vtable},
-		channel = strings.clone("latest", allocator),
-		detail_mode = strings.clone("auto", allocator),
+		channel = "latest",
+		detail_mode = "auto",
 		carve_out = true,
 		shadow_intensity = 0.75,
 		sun_azimuth = 225.0,
 		sun_polar = 52.0,
-		active_place = strings.clone("eiffel", allocator),
+		active_place = "eiffel",
 		cache = make(map[string]Loaded_Channel, allocator),
-		pending = nil,
-		last_error = nil,
 		allocator = allocator,
 	}
 }
 
 @(private)
-landmarks_probe_destroy :: proc(self: ^Landmarks_Probe) {
-	delete(self.channel, self.allocator)
-	delete(self.detail_mode, self.allocator)
-	delete(self.active_place.? or_else "", self.allocator)
-	for channel, &data in self.cache {
-		delete(channel, self.allocator)
+landmarks_destroy :: proc(self: ^Landmarks) {
+	for _, &data in self.cache {
 		loaded_channel_destroy(&data, self.allocator)
 	}
 	delete(self.cache)
-	landmarks_probe_set_pending(self, nil)
-	landmarks_probe_set_last_error(self, nil)
+	landmarks_set_pending(self, nil)
+	landmarks_set_last_error(self, nil)
 	self^ = {}
 }
 
 // Replaces `self.pending`, freeing the old one. Takes ownership of `pending`,
-// whose strings come from `self.allocator`.
+// whose attribution comes from `self.allocator`.
 @(private = "file")
-landmarks_probe_set_pending :: proc(self: ^Landmarks_Probe, pending: Maybe(Pending_Fetch)) {
+landmarks_set_pending :: proc(self: ^Landmarks, pending: Maybe(Pending_Fetch)) {
 	if old, ok := &self.pending.?; ok {
 		pending_fetch_destroy(old, self.allocator)
 	}
@@ -633,7 +628,7 @@ landmarks_probe_set_pending :: proc(self: ^Landmarks_Probe, pending: Maybe(Pendi
 
 // Replaces `self.last_error`, freeing the old one, with a copy of `message`.
 @(private = "file")
-landmarks_probe_set_last_error :: proc(self: ^Landmarks_Probe, message: Maybe(string)) {
+landmarks_set_last_error :: proc(self: ^Landmarks, message: Maybe(string)) {
 	delete(self.last_error.? or_else "", self.allocator)
 	self.last_error = nil
 	if text, ok := message.?; ok {
@@ -643,7 +638,7 @@ landmarks_probe_set_last_error :: proc(self: ^Landmarks_Probe, message: Maybe(st
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-landmarks_probe_light_json :: proc(self: ^Landmarks_Probe, allocator := context.allocator) -> serde_json.Value {
+landmarks_light_json :: proc(self: ^Landmarks, allocator := context.allocator) -> serde_json.Value {
 	context.allocator = allocator
 	return serde_json.json_object(
 		{"anchor", "map"},
@@ -655,14 +650,14 @@ landmarks_probe_light_json :: proc(self: ^Landmarks_Probe, allocator := context.
 }
 
 @(private = "file")
-landmarks_probe_apply_light :: proc(self: ^Landmarks_Probe, cx: ^Probe_Cx) {
-	light := landmarks_probe_light_json(self, context.temp_allocator)
-	probe_cx_set_root_property(cx, "light", serde_json.to_string(light, context.temp_allocator))
+landmarks_apply_light :: proc(self: ^Landmarks, cx: ^Scene) {
+	light := landmarks_light_json(self, context.temp_allocator)
+	scene_set_root_property(cx, "light", serde_json.to_string(light, context.temp_allocator))
 }
 
 @(private = "file")
-landmarks_probe_reset_light :: proc(cx: ^Probe_Cx) {
-	probe_cx_set_root_property(
+landmarks_reset_light :: proc(cx: ^Scene) {
+	scene_set_root_property(
 		cx,
 		"light",
 		`{"anchor":"viewport","color":"#ffffff","intensity":0.5,"position":[1.15,210,30],"shadow-intensity":0}`,
@@ -672,50 +667,45 @@ landmarks_probe_reset_light :: proc(cx: ^Probe_Cx) {
 // The loaded data of the current channel, or nil. Borrowed: valid until
 // `self.cache` changes.
 @(private = "file", require_results)
-landmarks_probe_active_data :: proc(self: ^Landmarks_Probe) -> ^Loaded_Channel {
+landmarks_active_data :: proc(self: ^Landmarks) -> ^Loaded_Channel {
 	return &self.cache[self.channel]
 }
 
 @(private = "file")
-landmarks_probe_ensure_channel_loaded :: proc(self: ^Landmarks_Probe, cx: ^Probe_Cx) {
+landmarks_ensure_channel_loaded :: proc(self: ^Landmarks, cx: ^Scene) {
 	if self.channel in self.cache {
 		return
 	}
 	if pending, ok := self.pending.?; ok && pending.channel == self.channel {
 		return
 	}
-	landmarks_probe_set_last_error(self, nil)
+	landmarks_set_last_error(self, nil)
 	url := fmt.tprintf("%s/api/v1/%s.json", OPEN_LANDMARKS_ORIGIN, self.channel)
-	request_id := probe_cx_fetch_json(cx, url)
-	landmarks_probe_set_pending(
-		self,
-		Pending_Fetch{request_id = request_id, channel = strings.clone(self.channel, self.allocator), step = .Pointer},
-	)
+	request_id := scene_fetch_json(cx, url)
+	landmarks_set_pending(self, Pending_Fetch{request_id = request_id, channel = self.channel, step = .Pointer})
 }
 
 @(private = "file")
-landmarks_probe_clear_overlay :: proc(cx: ^Probe_Cx) {
+landmarks_clear_overlay :: proc(cx: ^Scene) {
 	for layer in ALL_LAYERS {
-		probe_cx_remove_layer(cx, layer)
+		scene_remove_layer(cx, layer)
 	}
 	for layer in ALL_CLIP_LAYERS {
-		probe_cx_remove_layer(cx, layer)
+		scene_remove_layer(cx, layer)
 	}
-	probe_cx_remove_source(cx, SOURCE_ID)
-	probe_cx_remove_source(cx, CLIP_SOURCE_ID)
+	scene_remove_source(cx, SOURCE_ID)
+	scene_remove_source(cx, CLIP_SOURCE_ID)
 }
 
 @(private = "file")
-landmarks_probe_apply_carve_outs :: proc(self: ^Landmarks_Probe, cx: ^Probe_Cx) {
+landmarks_apply_carve_outs :: proc(self: ^Landmarks, cx: ^Scene) {
 	for layer in ALL_CLIP_LAYERS {
-		probe_cx_remove_layer(cx, layer)
+		scene_remove_layer(cx, layer)
 	}
-	if !self.carve_out || landmarks_probe_active_data(self) == nil {
+	if !self.carve_out || landmarks_active_data(self) == nil {
 		return
 	}
-	add_clip_layers :: proc(self: ^Landmarks_Probe, map_: ^mln_engine.Map) -> (err: mln_style.Error) {
-		edit := mln_engine.map_edit_loaded_style(map_) or_return
-		style := edit.style
+	scene_edit_style(cx, self, proc(style: ^mln_style.Style, self: ^Landmarks) -> mln_style.Error {
 		if mln_style.style_source(style, CLIP_SOURCE_ID) == nil {
 			return nil
 		}
@@ -732,46 +722,45 @@ landmarks_probe_apply_carve_outs :: proc(self: ^Landmarks_Probe, cx: ^Probe_Cx) 
 			mln_style.style_add_layer_json(style, layer_json, nil) or_return
 		}
 		return nil
-	}
-	log_err(add_clip_layers(self, cx.map_))
+	})
 }
 
 @(private = "file")
-landmarks_probe_attach :: proc(self: ^Landmarks_Probe, cx: ^Probe_Cx) {
-	landmarks_probe_clear_overlay(cx)
-	data := landmarks_probe_active_data(self)
+landmarks_attach :: proc(self: ^Landmarks, cx: ^Scene) {
+	landmarks_clear_overlay(cx)
+	data := landmarks_active_data(self)
 	if data == nil {
 		return
 	}
 
-	probe_cx_add_source_json(cx, SOURCE_ID, data.source_json)
-	probe_cx_add_source_json(cx, CLIP_SOURCE_ID, data.clip_source_json)
+	scene_add_source_json(cx, SOURCE_ID, data.source_json)
+	scene_add_source_json(cx, CLIP_SOURCE_ID, data.clip_source_json)
 	candidates := INSERT_BEFORE_CANDIDATES
-	for layer_json in landmarks_probe_layer_specs(self, context.temp_allocator) {
-		probe_cx_add_layer_json_before_first(cx, layer_json, candidates[:])
+	for layer_json in landmarks_layer_specs(self, context.temp_allocator) {
+		scene_add_layer_json_before_first(cx, layer_json, candidates[:])
 	}
-	landmarks_probe_apply_carve_outs(self, cx)
+	landmarks_apply_carve_outs(self, cx)
 }
 
 @(private = "file")
-landmarks_probe_attach_layers_only :: proc(self: ^Landmarks_Probe, cx: ^Probe_Cx) {
+landmarks_attach_layers_only :: proc(self: ^Landmarks, cx: ^Scene) {
 	for layer in ALL_LAYERS {
-		probe_cx_remove_layer(cx, layer)
+		scene_remove_layer(cx, layer)
 	}
-	if landmarks_probe_active_data(self) == nil {
+	if landmarks_active_data(self) == nil {
 		return
 	}
 	candidates := INSERT_BEFORE_CANDIDATES
-	for layer_json in landmarks_probe_layer_specs(self, context.temp_allocator) {
-		probe_cx_add_layer_json_before_first(cx, layer_json, candidates[:])
+	for layer_json in landmarks_layer_specs(self, context.temp_allocator) {
+		scene_add_layer_json_before_first(cx, layer_json, candidates[:])
 	}
-	landmarks_probe_apply_carve_outs(self, cx)
+	landmarks_apply_carve_outs(self, cx)
 }
 
 // Returns memory from `allocator`: free each string and the list with
 // `delete`.
 @(private, require_results)
-landmarks_probe_layer_specs :: proc(self: ^Landmarks_Probe, allocator := context.allocator) -> []string {
+landmarks_layer_specs :: proc(self: ^Landmarks, allocator := context.allocator) -> []string {
 	context.allocator = allocator
 	specs := make([dynamic]string)
 	switch self.detail_mode {
@@ -792,32 +781,20 @@ landmarks_probe_layer_specs :: proc(self: ^Landmarks_Probe, allocator := context
 }
 
 @(private = "file")
-landmarks_probe_fly_to_preset :: proc(preset: ^Preset, cx: ^Probe_Cx) {
-	center, err := mln_style.lat_lng_make(preset.lat, preset.lon)
-	if err != nil {
-		return
-	}
-	probe_cx_camera(
-		cx,
-		{
-			mode = .Ease,
-			camera = {center = center, zoom = preset.zoom, pitch = preset.pitch, bearing = preset.bearing, roll = 0.0},
-			animation = mln_engine.Animation_Options{duration = 750 * time.Millisecond},
-			phase = .None,
-		},
-	)
+landmarks_fly_to_preset :: proc(preset: ^Preset, cx: ^Scene) {
+	scene_ease_to(cx, preset.lat, preset.lon, preset.zoom, preset.pitch, preset.bearing)
 }
 
 // Returns memory from `allocator`.
 @(private = "file", require_results)
-landmarks_probe_status_text :: proc(self: ^Landmarks_Probe, allocator := context.allocator) -> string {
+landmarks_status_text :: proc(self: ^Landmarks, allocator := context.allocator) -> string {
 	if err, ok := self.last_error.?; ok {
 		return fmt.aprintf("Could not load Open Landmarks (%s)", err, allocator = allocator)
 	}
 	if self.pending != nil {
 		return strings.clone("Fetching Open Landmarks catalogue…", allocator)
 	}
-	data := landmarks_probe_active_data(self)
+	data := landmarks_active_data(self)
 	if data == nil {
 		return strings.clone("Loading Open Landmarks…", allocator)
 	}
@@ -829,161 +806,94 @@ landmarks_probe_status_text :: proc(self: ^Landmarks_Probe, allocator := context
 }
 
 @(private = "file")
-landmarks_probe_meta :: proc(self: ^Probe) -> Probe_Meta {
-	return {
-		id = "landmarks",
-		title = "3D Landmarks",
-		icon = "landmark",
-		description = "Open Landmarks overlaid on Liberty with building cutouts.",
-		needs_tap = true,
-		owns_style = false,
-	}
-}
-
-@(private = "file")
-landmarks_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtime.Allocator) -> []Control {
-	self := container_of(self, Landmarks_Probe, "probe")
-	items := make([dynamic]Place_Item, 0, len(presets), allocator)
-	for p in presets {
-		append(&items, place_item_make(p.id, p.name, p.subtitle, allocator))
+landmarks_ui :: proc(self: ^Demo, ui: ^Ui) {
+	self := container_of(self, Landmarks, "demo")
+	items: [len(presets)]Place_Item
+	for p, i in presets {
+		items[i] = {p.id, p.name, p.subtitle}
 	}
 	shadow_display := "Off"
 	if !(self.shadow_intensity <= 0.005) {
 		percent := support.saturating_cast(i32, math.round(self.shadow_intensity * 100.0))
 		shadow_display = fmt.tprintf("%d%%", percent)
 	}
-	channels := make([dynamic]Segment_Option, allocator)
-	append(
-		&channels,
-		segment_option_make("preview", "Preview", allocator),
-		segment_option_make("latest", "Approved", allocator),
-	)
-	detail_modes := make([dynamic]Segment_Option, allocator)
-	append(
-		&detail_modes,
-		segment_option_make("auto", "Auto", allocator),
-		segment_option_make("low", "Low", allocator),
-		segment_option_make("detail", "Detail", allocator),
-	)
-	status := landmarks_probe_status_text(self, context.temp_allocator)
 
-	controls := make([dynamic]Control, allocator)
-	append(
-		&controls,
-		control_places("places", "Jump to landmark", items, self.active_place, allocator),
-		control_slider_display(
-			"shadow_intensity",
-			"Shadows",
-			self.shadow_intensity,
-			0.0,
-			1.0,
-			0.05,
-			shadow_display,
-			allocator,
-		),
-		control_slider("sun_azimuth", "Sun angle", self.sun_azimuth, 0.0, 360.0, 5.0, "°", allocator),
-		control_slider("sun_polar", "Sun tilt", self.sun_polar, 10.0, 80.0, 5.0, "°", allocator),
-		control_switch("carve-out", "Carve out base buildings", self.carve_out, allocator),
-		control_segmented("channel", "Catalogue", self.channel, channels[:], allocator),
-		control_segmented("detail", "Model detail", self.detail_mode, detail_modes[:], allocator),
-		control_stat("status", status, allocator),
-	)
-	return controls[:]
+	if place, cx := ui_places(ui, "places", "Jump to landmark", items[:], self.active_place); cx != nil {
+		preset := preset_by_id(place)
+		self.active_place = preset.id
+		if preset.requires_preview && self.channel != "preview" {
+			self.channel = "preview"
+			landmarks_ensure_channel_loaded(self, cx)
+			if landmarks_active_data(self) != nil {
+				landmarks_attach(self, cx)
+			}
+		}
+		landmarks_fly_to_preset(preset, cx)
+	}
+	if v, cx := ui_slider_display(
+		ui,
+		"shadow_intensity",
+		"Shadows",
+		self.shadow_intensity,
+		0.0,
+		1.0,
+		0.05,
+		shadow_display,
+	); cx != nil {
+		self.shadow_intensity = v
+		landmarks_apply_light(self, cx)
+	}
+	if cx := ui_slider(ui, "sun_azimuth", "Sun angle", &self.sun_azimuth, 0.0, 360.0, 5.0, "°"); cx != nil {
+		self.sun_azimuth = support.rem_euclid(self.sun_azimuth, 360.0)
+		landmarks_apply_light(self, cx)
+	}
+	if cx := ui_slider(ui, "sun_polar", "Sun tilt", &self.sun_polar, 10.0, 80.0, 5.0, "°"); cx != nil {
+		landmarks_apply_light(self, cx)
+	}
+	if cx := ui_switch(ui, "carve-out", "Carve out base buildings", &self.carve_out); cx != nil {
+		landmarks_apply_carve_outs(self, cx)
+	}
+	if cx := ui_choice(ui, "channel", "Catalogue", &self.channel, {{"preview", "Preview"}, {"latest", "Approved"}});
+	   cx != nil {
+		landmarks_set_last_error(self, nil)
+		landmarks_ensure_channel_loaded(self, cx)
+		if landmarks_active_data(self) != nil {
+			landmarks_attach(self, cx)
+		}
+	}
+	if cx := ui_choice(
+		ui,
+		"detail",
+		"Model detail",
+		&self.detail_mode,
+		{{"auto", "Auto"}, {"low", "Low"}, {"detail", "Detail"}},
+	); cx != nil {
+		landmarks_attach_layers_only(self, cx)
+	}
+	ui_stat(ui, "status", landmarks_status_text(self, context.temp_allocator))
 }
 
 @(private = "file")
-landmarks_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Landmarks_Probe, "probe")
-	probe_cx_emit(cx, Lab_Effect_Load_Catalog_Style(BASE_STYLE))
-	landmarks_probe_apply_light(self, cx)
-	landmarks_probe_ensure_channel_loaded(self, cx)
-	landmarks_probe_attach(self, cx)
+landmarks_open :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Landmarks, "demo")
 	target := preset_by_id(self.active_place.? or_else "")
 	if target == nil {
 		target = &presets[0]
 	}
-	landmarks_probe_fly_to_preset(target, cx)
+	landmarks_fly_to_preset(target, cx)
 }
 
 @(private = "file")
-landmarks_probe_on_style_loaded :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Landmarks_Probe, "probe")
-	landmarks_probe_apply_light(self, cx)
-	landmarks_probe_ensure_channel_loaded(self, cx)
-	landmarks_probe_attach(self, cx)
+landmarks_setup :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Landmarks, "demo")
+	landmarks_apply_light(self, cx)
+	landmarks_ensure_channel_loaded(self, cx)
+	landmarks_attach(self, cx)
 }
 
 @(private = "file")
-landmarks_probe_on_control :: proc(self: ^Probe, id: string, value: Control_Value, cx: ^Probe_Cx) {
-	self := container_of(self, Landmarks_Probe, "probe")
-	switch id {
-	case "places":
-		place := value.(string) or_break
-		preset := preset_by_id(place)
-		if preset == nil {
-			break
-		}
-		delete(self.active_place.? or_else "", self.allocator)
-		self.active_place = strings.clone(place, self.allocator)
-		if preset.requires_preview && self.channel != "preview" {
-			delete(self.channel, self.allocator)
-			self.channel = strings.clone("preview", self.allocator)
-			landmarks_probe_ensure_channel_loaded(self, cx)
-			if landmarks_probe_active_data(self) != nil {
-				landmarks_probe_attach(self, cx)
-			}
-		}
-		landmarks_probe_fly_to_preset(preset, cx)
-	case "shadow_intensity":
-		if v, ok := value.(f64); ok {
-			self.shadow_intensity = support.clamp_nan(v, 0.0, 1.0)
-			landmarks_probe_apply_light(self, cx)
-		}
-	case "sun_azimuth":
-		if v, ok := value.(f64); ok {
-			self.sun_azimuth = support.rem_euclid(v, 360.0)
-			landmarks_probe_apply_light(self, cx)
-		}
-	case "sun_polar":
-		if v, ok := value.(f64); ok {
-			self.sun_polar = support.clamp_nan(v, 10.0, 80.0)
-			landmarks_probe_apply_light(self, cx)
-		}
-	case "carve-out":
-		if on, ok := value.(bool); ok {
-			self.carve_out = on
-			landmarks_probe_apply_carve_outs(self, cx)
-		}
-	case "channel":
-		channel, ok := value.(string)
-		if ok && (channel == "preview" || channel == "latest") && self.channel != channel {
-			delete(self.channel, self.allocator)
-			self.channel = strings.clone(channel, self.allocator)
-			landmarks_probe_set_last_error(self, nil)
-			landmarks_probe_ensure_channel_loaded(self, cx)
-			if landmarks_probe_active_data(self) != nil {
-				landmarks_probe_attach(self, cx)
-			}
-		}
-	case "detail":
-		mode, ok := value.(string)
-		if ok && (mode == "auto" || mode == "low" || mode == "detail") && self.detail_mode != mode {
-			delete(self.detail_mode, self.allocator)
-			self.detail_mode = strings.clone(mode, self.allocator)
-			landmarks_probe_attach_layers_only(self, cx)
-		}
-	}
-}
-
-@(private = "file")
-landmarks_probe_on_fetch_result :: proc(
-	self: ^Probe,
-	request_id: u64,
-	body: string,
-	err: Maybe(string),
-	cx: ^Probe_Cx,
-) -> bool {
-	self := container_of(self, Landmarks_Probe, "probe")
+landmarks_on_fetch_result :: proc(self: ^Demo, request_id: u64, body: string, err: Maybe(string), cx: ^Scene) -> bool {
+	self := container_of(self, Landmarks, "demo")
 	pending := self.pending.? or_return
 	if pending.request_id != request_id {
 		return false
@@ -992,7 +902,7 @@ landmarks_probe_on_fetch_result :: proc(
 	defer pending_fetch_destroy(&pending, self.allocator)
 
 	if message, failed := err.?; failed {
-		landmarks_probe_set_last_error(self, message)
+		landmarks_set_last_error(self, message)
 		return true
 	}
 
@@ -1002,81 +912,65 @@ landmarks_probe_on_fetch_result :: proc(
 		pointer, json_err := serde_json.read_document(string(bytes_), release_pointer_from_json, self.allocator)
 		defer release_pointer_destroy(&pointer, self.allocator)
 		if json_err != nil {
-			landmarks_probe_set_last_error(self, json_error_text("invalid release pointer: ", json_err))
+			landmarks_set_last_error(self, json_error_text("invalid release pointer: ", json_err))
 			break
 		}
 		catalogue_path, has_catalogue := pointer.catalogue.?
 		if pointer.release == nil || !has_catalogue {
-			landmarks_probe_set_last_error(self, "channel has no published release")
+			landmarks_set_last_error(self, "channel has no published release")
 			break
 		}
-		next_id := probe_cx_fetch_json(cx, resolve_url(catalogue_path, context.temp_allocator))
+		next_id := scene_fetch_json(cx, resolve_url(catalogue_path, context.temp_allocator))
 		self.pending = Pending_Fetch {
 			request_id = next_id,
 			channel    = pending.channel,
 			step       = .Catalogue,
 		}
-		pending.channel = "" // moved
 	case .Catalogue:
 		catalogue, json_err := serde_json.read_document(string(bytes_), catalogue_response_from_json, self.allocator)
 		defer catalogue_response_destroy(&catalogue, self.allocator)
 		if json_err != nil {
-			landmarks_probe_set_last_error(self, json_error_text("invalid catalogue: ", json_err))
+			landmarks_set_last_error(self, json_error_text("invalid catalogue: ", json_err))
 			break
 		}
-		next_id := probe_cx_fetch_json(cx, resolve_url(catalogue.assets, context.temp_allocator))
+		next_id := scene_fetch_json(cx, resolve_url(catalogue.assets, context.temp_allocator))
 		self.pending = Pending_Fetch {
 			request_id  = next_id,
 			channel     = pending.channel,
 			step        = .Assets,
 			attribution = catalogue.attribution,
 		}
-		pending.channel = "" // moved
 		catalogue.attribution = "" // moved
 	case .Assets:
 		loaded, parse_err := parse_assets_channel(body, pending.attribution, self.allocator)
 		if message, failed := parse_err.?; failed {
-			landmarks_probe_set_last_error(self, message)
+			landmarks_set_last_error(self, message)
 			break
 		}
-		landmarks_probe_set_last_error(self, nil)
+		landmarks_set_last_error(self, nil)
 		if old := &self.cache[pending.channel]; old != nil {
 			loaded_channel_destroy(old, self.allocator)
 			old^ = loaded
 		} else {
-			self.cache[strings.clone(pending.channel, self.allocator)] = loaded
+			self.cache[pending.channel] = loaded
 		}
 		if pending.channel == self.channel {
-			landmarks_probe_attach(self, cx)
+			landmarks_attach(self, cx)
 		}
 	}
 	return true
 }
 
 @(private = "file")
-landmarks_probe_on_tap :: proc(self: ^Probe, tap: Tap_Event, cx: ^Probe_Cx) {
-	layers := make([dynamic]string, 0, len(ALL_LAYERS), cx.effects.allocator)
-	for layer in ALL_LAYERS {
-		append(&layers, strings.clone(layer, cx.effects.allocator))
-	}
-	probe_cx_emit(cx, Lab_Effect_Query_Rendered_Features{screen = tap.screen, layers = layers})
-}
-
-@(private = "file")
-landmarks_probe_on_query_result :: proc(self: ^Probe, tap: Tap_Event, hits: []Query_Hit, cx: ^Probe_Cx) {
-	allocator := container_of(self, Landmarks_Probe, "probe").allocator
-	hit: ^Query_Hit
-	all_layers := ALL_LAYERS
-	for &h in hits {
-		if slice.contains(all_layers[:], h.layer) {
-			hit = &h
-			break
-		}
-	}
-	if hit == nil {
-		probe_cx_set_popup(cx, nil)
-		return
-	}
+landmarks_popup :: proc(
+	self: ^Demo,
+	tap: Tap_Event,
+	hit: ^Query_Hit,
+	allocator: runtime.Allocator,
+) -> (
+	popup: Map_Popup,
+	ok: bool,
+) {
 	title := query_hit_prop(hit, "name") or_else "Landmark"
 	city := query_hit_prop(hit, "city") or_else "Landmark"
 	height := query_hit_prop(hit, "height_m") or_else "?"
@@ -1084,13 +978,13 @@ landmarks_probe_on_query_result :: proc(self: ^Probe, tap: Tap_Event, hits: []Qu
 	status := "Approved" if approved == "true" else "Preview"
 	subtitle := fmt.aprintf("%s · %s m · %s", city, height, status, allocator = allocator)
 	rows := make([dynamic]Map_Popup_Row, allocator)
-	if z, ok := query_hit_prop(hit, "min_zoom"); ok {
+	if z, has_zoom := query_hit_prop(hit, "min_zoom"); has_zoom {
 		append(
 			&rows,
 			Map_Popup_Row{strings.clone("Visible from", allocator), fmt.aprintf("z%s", z, allocator = allocator)},
 		)
 	}
-	if z, ok := query_hit_prop(hit, "detail_zoom"); ok {
+	if z, has_zoom := query_hit_prop(hit, "detail_zoom"); has_zoom {
 		append(
 			&rows,
 			Map_Popup_Row{strings.clone("Detail from", allocator), fmt.aprintf("z%s", z, allocator = allocator)},
@@ -1098,9 +992,7 @@ landmarks_probe_on_query_result :: proc(self: ^Probe, tap: Tap_Event, hits: []Qu
 	}
 	attribution := query_hit_prop(hit, "attribution") or_else "Open Landmarks; © OpenStreetMap contributors"
 	append(&rows, Map_Popup_Row{strings.clone("Credit", allocator), strings.clone(attribution, allocator)})
-	probe_cx_set_popup(
-		cx,
-		Map_Popup {
+	return Map_Popup {
 			screen_x = tap.screen.x,
 			screen_y = tap.screen.y,
 			title = strings.clone(title, allocator),
@@ -1108,15 +1000,15 @@ landmarks_probe_on_query_result :: proc(self: ^Probe, tap: Tap_Event, hits: []Qu
 			rows = rows,
 			allocator = allocator,
 		},
-	)
+		true
 }
 
 @(private = "file")
-landmarks_probe_deactivate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Landmarks_Probe, "probe")
-	landmarks_probe_set_pending(self, nil)
-	landmarks_probe_clear_overlay(cx)
-	landmarks_probe_reset_light(cx)
+landmarks_close :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Landmarks, "demo")
+	landmarks_set_pending(self, nil)
+	landmarks_clear_overlay(cx)
+	landmarks_reset_light(cx)
 }
 
 // `prefix` and the text of `err`, in temp memory.

@@ -10,7 +10,6 @@ import "base:runtime"
 import "core:fmt"
 import "core:strings"
 import mln_regex "mln:plugins/regex"
-import mln_style "mln:style"
 import "mln:support"
 import serde_json "mln:third_party/serde_json"
 
@@ -19,37 +18,44 @@ HIGHLIGHT_LAYER :: "sn-match-lines"
 @(private = "file")
 LABEL_LAYER :: "sn-street-labels"
 
-// Make it with `street_names_probe_default`; free it with
-// `street_names_probe_destroy`.
+// Make it with `street_names_make`; free it with `street_names_destroy`.
 @(private)
-Street_Names_Probe :: struct {
-	probe:     Probe,
-	naming:    string, // Owned.
+Street_Names :: struct {
+	demo:      Demo,
+	naming:    string, // A constant.
 	query:     string, // Owned.
 	allocator: runtime.Allocator,
 }
 
 @(private)
-street_names_probe_destroy :: proc(self: ^Street_Names_Probe) {
-	delete(self.naming, self.allocator)
+street_names_destroy :: proc(self: ^Street_Names) {
 	delete(self.query, self.allocator)
 	self^ = {}
 }
 
-// Returns memory from `allocator`; free it with `street_names_probe_destroy`.
+// Returns memory from `allocator`; free it with `street_names_destroy`.
 @(private, require_results)
-street_names_probe_default :: proc(allocator := context.allocator) -> Street_Names_Probe {
-	return {
-		probe = {vtable = &street_names_probe_vtable},
-		naming = strings.clone("short", allocator),
-		query = strings.clone("Avenue|Boulevard", allocator),
-		allocator = allocator,
-	}
+street_names_make :: proc(allocator := context.allocator) -> Street_Names {
+	return {naming = "short", query = strings.clone("Avenue|Boulevard", allocator), allocator = allocator}
+}
+
+@(private)
+STREET_NAMES_INFO :: Demo_Info {
+	id          = "street-names",
+	title       = "Street names",
+	icon        = "search",
+	description = "Abbreviate real street labels or highlight by search.",
+	base        = Base_Standalone{},
+}
+
+@(private, require_results)
+street_names_create :: proc(allocator: runtime.Allocator) -> ^Demo {
+	return demo_create(street_names_make(allocator), &street_names_vtable, allocator)
 }
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private = "file", require_results)
-street_names_probe_active_pattern :: proc(self: ^Street_Names_Probe, allocator := context.allocator) -> string {
+street_names_active_pattern :: proc(self: ^Street_Names, allocator := context.allocator) -> string {
 	trimmed := support.trim(self.query)
 	if trimmed == "" {
 		return strings.clone("^$", allocator)
@@ -59,7 +65,7 @@ street_names_probe_active_pattern :: proc(self: ^Street_Names_Probe, allocator :
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-street_names_probe_label_expr :: proc(self: ^Street_Names_Probe, allocator := context.allocator) -> serde_json.Value {
+street_names_label_expr :: proc(self: ^Street_Names, allocator := context.allocator) -> serde_json.Value {
 	array :: serde_json.json_array
 	REPLACE :: mln_regex.REGEX_REPLACE_EXPRESSION
 	context.allocator = allocator
@@ -87,59 +93,47 @@ street_names_probe_label_expr :: proc(self: ^Street_Names_Probe, allocator := co
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-street_names_probe_match_expr :: proc(self: ^Street_Names_Probe, allocator := context.allocator) -> serde_json.Value {
+street_names_match_expr :: proc(self: ^Street_Names, allocator := context.allocator) -> serde_json.Value {
 	array :: serde_json.json_array
 	context.allocator = allocator
 	return array(
 		mln_regex.REGEX_MATCH_EXPRESSION,
 		array("coalesce", array("get", "name"), ""),
-		street_names_probe_active_pattern(self, context.temp_allocator),
+		street_names_active_pattern(self, context.temp_allocator),
 	)
 }
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-street_names_probe_line_color_expr :: proc(
-	self: ^Street_Names_Probe,
-	allocator := context.allocator,
-) -> serde_json.Value {
+street_names_line_color_expr :: proc(self: ^Street_Names, allocator := context.allocator) -> serde_json.Value {
 	context.allocator = allocator
-	return serde_json.json_array("case", street_names_probe_match_expr(self), "#0F5C99", "rgba(100, 116, 139, 0.0)")
+	return serde_json.json_array("case", street_names_match_expr(self), "#0F5C99", "rgba(100, 116, 139, 0.0)")
 }
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-street_names_probe_line_width_expr :: proc(
-	self: ^Street_Names_Probe,
-	allocator := context.allocator,
-) -> serde_json.Value {
+street_names_line_width_expr :: proc(self: ^Street_Names, allocator := context.allocator) -> serde_json.Value {
 	context.allocator = allocator
-	return serde_json.json_array("case", street_names_probe_match_expr(self), 5.5, 0.0)
+	return serde_json.json_array("case", street_names_match_expr(self), 5.5, 0.0)
 }
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-street_names_probe_text_color_expr :: proc(
-	self: ^Street_Names_Probe,
-	allocator := context.allocator,
-) -> serde_json.Value {
+street_names_text_color_expr :: proc(self: ^Street_Names, allocator := context.allocator) -> serde_json.Value {
 	context.allocator = allocator
-	return serde_json.json_array("case", street_names_probe_match_expr(self), "#0F5C99", "#526071")
+	return serde_json.json_array("case", street_names_match_expr(self), "#0F5C99", "#526071")
 }
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-street_names_probe_text_size_expr :: proc(
-	self: ^Street_Names_Probe,
-	allocator := context.allocator,
-) -> serde_json.Value {
+street_names_text_size_expr :: proc(self: ^Street_Names, allocator := context.allocator) -> serde_json.Value {
 	context.allocator = allocator
-	return serde_json.json_array("case", street_names_probe_match_expr(self), 13.0, 11.0)
+	return serde_json.json_array("case", street_names_match_expr(self), 13.0, 11.0)
 }
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private, require_results)
-street_names_probe_build_style_json :: proc(self: ^Street_Names_Probe, allocator := context.allocator) -> string {
+street_names_build_style_json :: proc(self: ^Street_Names, allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
@@ -203,8 +197,8 @@ street_names_probe_build_style_json :: proc(self: ^Street_Names_Probe, allocator
 					{
 						"paint",
 						object(
-							{"line-color", street_names_probe_line_color_expr(self)},
-							{"line-width", street_names_probe_line_width_expr(self)},
+							{"line-color", street_names_line_color_expr(self)},
+							{"line-width", street_names_line_width_expr(self)},
 							{"line-opacity", 0.72},
 						),
 					},
@@ -218,16 +212,16 @@ street_names_probe_build_style_json :: proc(self: ^Street_Names_Probe, allocator
 						"layout",
 						object(
 							{"symbol-placement", "line"},
-							{"text-field", street_names_probe_label_expr(self)},
+							{"text-field", street_names_label_expr(self)},
 							{"text-font", array("Noto Sans Bold")},
-							{"text-size", street_names_probe_text_size_expr(self)},
+							{"text-size", street_names_text_size_expr(self)},
 							{"text-max-angle", u64(30)},
 						),
 					},
 					{
 						"paint",
 						object(
-							{"text-color", street_names_probe_text_color_expr(self)},
+							{"text-color", street_names_text_color_expr(self)},
 							{"text-halo-color", "#ffffff"},
 							{"text-halo-width", 2.0},
 						),
@@ -240,126 +234,45 @@ street_names_probe_build_style_json :: proc(self: ^Street_Names_Probe, allocator
 }
 
 @(private = "file")
-street_names_probe_update_styles :: proc(self: ^Street_Names_Probe, cx: ^Probe_Cx) {
+street_names_update_styles :: proc(self: ^Street_Names, cx: ^Scene) {
 	temp := context.temp_allocator
 	text :: serde_json.to_string
-	probe_cx_set_layer_property(
-		cx,
-		HIGHLIGHT_LAYER,
-		"line-color",
-		text(street_names_probe_line_color_expr(self, temp), temp),
-	)
-	probe_cx_set_layer_property(
-		cx,
-		HIGHLIGHT_LAYER,
-		"line-width",
-		text(street_names_probe_line_width_expr(self, temp), temp),
-	)
-	probe_cx_set_layer_property(cx, LABEL_LAYER, "text-field", text(street_names_probe_label_expr(self, temp), temp))
-	probe_cx_set_layer_property(
-		cx,
-		LABEL_LAYER,
-		"text-color",
-		text(street_names_probe_text_color_expr(self, temp), temp),
-	)
-	probe_cx_set_layer_property(
-		cx,
-		LABEL_LAYER,
-		"text-size",
-		text(street_names_probe_text_size_expr(self, temp), temp),
-	)
+	scene_set_layer_property(cx, HIGHLIGHT_LAYER, "line-color", text(street_names_line_color_expr(self, temp), temp))
+	scene_set_layer_property(cx, HIGHLIGHT_LAYER, "line-width", text(street_names_line_width_expr(self, temp), temp))
+	scene_set_layer_property(cx, LABEL_LAYER, "text-field", text(street_names_label_expr(self, temp), temp))
+	scene_set_layer_property(cx, LABEL_LAYER, "text-color", text(street_names_text_color_expr(self, temp), temp))
+	scene_set_layer_property(cx, LABEL_LAYER, "text-size", text(street_names_text_size_expr(self, temp), temp))
 }
 
 @(private = "file", rodata)
-street_names_probe_vtable := Probe_VTable {
-	meta = street_names_probe_meta,
-	controls = street_names_probe_controls,
-	activate = street_names_probe_activate,
-	on_control = street_names_probe_on_control,
-	destroy = proc(self: ^Probe) {
-		self := container_of(self, Street_Names_Probe, "probe")
-		allocator := self.allocator
-		street_names_probe_destroy(self)
-		free(self, allocator)
-	},
+street_names_vtable := Demo_VTable {
+	ui = street_names_ui,
+	open = street_names_open,
+	destroy = proc(self: ^Demo) {street_names_destroy(container_of(self, Street_Names, "demo"))},
 }
 
 @(private = "file")
-street_names_probe_meta :: proc(self: ^Probe) -> Probe_Meta {
-	return {
-		id = "street-names",
-		title = "Street names",
-		icon = "search",
-		description = "Abbreviate real street labels or highlight by search.",
-		needs_tap = false,
-		owns_style = true,
-	}
-}
-
-@(private = "file")
-street_names_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtime.Allocator) -> []Control {
-	self := container_of(self, Street_Names_Probe, "probe")
+street_names_ui :: proc(self: ^Demo, ui: ^Ui) {
+	self := container_of(self, Street_Names, "demo")
 	stat := "Live OpenFreeMap street labels · Type to highlight"
 	if query := support.trim(self.query); query != "" {
 		stat = fmt.tprintf("Live OpenFreeMap streets · matching \"%s\"", query)
 	}
-	namings := make([dynamic]Segment_Option, 0, 2, allocator)
-	append(
-		&namings,
-		segment_option_make("full", "Market Street", allocator),
-		segment_option_make("short", "Market St", allocator),
-	)
-
-	controls := make([dynamic]Control, 0, 3, allocator)
-	append(
-		&controls,
-		control_segmented("naming", "Label style", self.naming, namings[:], allocator),
-		control_search("query", "Find streets", self.query, "e.g. Avenue|Boulevard or ^M", allocator),
-		control_stat("status", stat, allocator),
-	)
-	return controls[:]
+	if cx := ui_choice(ui, "naming", "Label style", &self.naming, {{"full", "Market Street"}, {"short", "Market St"}});
+	   cx != nil {
+		street_names_update_styles(self, cx)
+	}
+	if query, cx := ui_search(ui, "query", "Find streets", self.query, "e.g. Avenue|Boulevard or ^M"); cx != nil {
+		delete(self.query, self.allocator)
+		self.query = strings.clone(query, self.allocator)
+		street_names_update_styles(self, cx)
+	}
+	ui_stat(ui, "status", stat)
 }
 
 @(private = "file")
-street_names_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Street_Names_Probe, "probe")
-	probe_cx_emit(
-		cx,
-		Lab_Effect_Load_Style_Json {
-			json = street_names_probe_build_style_json(self, cx.effects.allocator),
-			dark = false,
-		},
-	)
-	center, err := mln_style.lat_lng_make(37.7885, -122.4085)
-	if err != nil {
-		return
-	}
-	probe_cx_camera(
-		cx,
-		{
-			mode = .Jump,
-			camera = {center = center, zoom = 14.5, pitch = 0.0, bearing = 0.0},
-			animation = {},
-			phase = .None,
-		},
-	)
-}
-
-@(private = "file")
-street_names_probe_on_control :: proc(self: ^Probe, id: string, value: Control_Value, cx: ^Probe_Cx) {
-	self := container_of(self, Street_Names_Probe, "probe")
-	switch id {
-	case "naming":
-		if v, ok := value.(string); ok {
-			delete(self.naming, self.allocator)
-			self.naming = strings.clone(v, self.allocator)
-			street_names_probe_update_styles(self, cx)
-		}
-	case "query":
-		if v, ok := value.(string); ok {
-			delete(self.query, self.allocator)
-			self.query = strings.clone(v, self.allocator)
-			street_names_probe_update_styles(self, cx)
-		}
-	}
+street_names_open :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Street_Names, "demo")
+	scene_load_json(cx, street_names_build_style_json(self, context.temp_allocator), false)
+	scene_top_down(cx, 37.7885, -122.4085, 14.5)
 }

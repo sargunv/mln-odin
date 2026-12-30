@@ -9,7 +9,7 @@ import "mln:support"
 import vk "vendor:vulkan"
 
 // naga's translation of the sheet's WGSL shader, from
-// examples/common/src/lab/probes/forecast/sheet.wgsl as examples/common/build.rs
+// examples/common/src/app/demos/forecast/sheet.wgsl as examples/common/build.rs
 // runs it. To make it again:
 //     cargo build -p mln-rs-example-common --features vulkan
 // and copy the build's out/forecast_sheet.spv.

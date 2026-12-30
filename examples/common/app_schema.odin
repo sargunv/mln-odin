@@ -1,13 +1,12 @@
 package mln_examples_common
 
-// Serializable UI schema shared between the showcase state machine and the web
-// (React/Radix) and desktop (`egui`) hosts.
+// Serializable UI schema shared between the showcase state machine and its web
+// and desktop hosts.
 
 import "base:runtime"
 import "core:fmt"
 import "core:slice"
 import "core:strings"
-import "core:time"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
@@ -44,24 +43,6 @@ live_camera_from_camera :: proc(camera: ^mln_engine.Camera_Options) -> Live_Came
 	}
 }
 
-// Builds a `mln_engine.Camera_Fit_Update` from a `Lab_Effect_Fit_Bounds` payload.
-@(require_results)
-fit_bounds_update :: proc(
-	margin: mln_engine.Edge_Insets,
-	mode: mln_engine.Camera_Update_Mode,
-	duration_ms: Maybe(u64),
-) -> mln_engine.Camera_Fit_Update {
-	animation: mln_engine.Animation_Options
-	if ms, ok := duration_ms.?; ok {
-		// A longer one becomes the longest that a `time.Duration` holds.
-		duration := time.Duration(min(ms, u64(max(time.Duration) / time.Millisecond))) * time.Millisecond
-		animation = mln_engine.Animation_Options {
-			duration = duration,
-		}
-	}
-	return mln_engine.Camera_Fit_Update{mode = mode, fit = {margin = margin}, animation = animation}
-}
-
 LIVE_CAMERA_DEFAULT :: Live_Camera {
 	latitude  = 0.0,
 	longitude = 0.0,
@@ -72,100 +53,15 @@ LIVE_CAMERA_DEFAULT :: Live_Camera {
 	fov       = 36.87,
 }
 
-// Pitch-limit preset shown in the Camera popover.
-Pitch_Limit_Preset :: enum {
-	// Zoom-curved ceiling (`0°` at orbital zoom rising smoothly to the demo's max pitch).
-	Dynamic,
-	// Constant ceiling up to the demo's max pitch at every zoom.
-	Fixed,
-	// Flat top-down map (`0°` max pitch).
-	Flat,
-}
-
-@(require_results)
-pitch_limit_preset_as_str :: proc(self: Pitch_Limit_Preset) -> string {
-	@(static, rodata)
-	names := [Pitch_Limit_Preset]string {
-		.Dynamic = "dynamic",
-		.Fixed   = "fixed",
-		.Flat    = "flat",
-	}
-	return names[self]
-}
-
-@(require_results)
-pitch_limit_preset_parse :: proc(value: string) -> (preset: Pitch_Limit_Preset, ok: bool) {
-	switch value {
-	case "dynamic":
-		return .Dynamic, true
-	case "fixed":
-		return .Fixed, true
-	case "flat":
-		return .Flat, true
-	}
-	return {}, false
-}
-
-// Bearing-limit preset shown in the Camera popover.
-Bearing_Limit_Preset :: enum {
-	// North-up below zoom 5.5, free above (`mln_engine.BEARING_LIMIT_DEFAULT`).
-	Auto,
-	// Free rotation at every zoom (`mln_engine.Bearing_Limit_Free`).
-	Free,
-	// Always locked north-up (`mln_engine.Bearing_Limit_Locked{bearing = 0.0}`).
-	Locked,
-}
-
-@(require_results)
-bearing_limit_preset_as_str :: proc(self: Bearing_Limit_Preset) -> string {
-	@(static, rodata)
-	names := [Bearing_Limit_Preset]string {
-		.Auto   = "auto",
-		.Free   = "free",
-		.Locked = "locked",
-	}
-	return names[self]
-}
-
-@(require_results)
-bearing_limit_preset_parse :: proc(value: string) -> (preset: Bearing_Limit_Preset, ok: bool) {
-	switch value {
-	case "auto":
-		return .Auto, true
-	case "free":
-		return .Free, true
-	case "locked":
-		return .Locked, true
-	}
-	return {}, false
-}
-
-// Host-owned state mirrored into `Lab` so controls stay in sync with
-// user gestures and host toggles.
-//
-// The default is `HOST_STATE_DEFAULT`, not the zero value.
-Host_State :: struct {
-	camera: Live_Camera,
-}
-
-HOST_STATE_DEFAULT :: Host_State {
-	camera = LIVE_CAMERA_DEFAULT,
-}
-
 // Static metadata describing one showcase. Its strings are constants.
-Probe_Meta :: struct {
+Demo_Info :: struct {
 	id:          string,
 	title:       string,
 	// Lucide icon name (e.g. `"clock"`, `"sparkles"`, `"compass"`).
 	icon:        string,
 	// Plain-English one-line description (<= 70 characters, zero jargon).
 	description: string,
-	// When true, tapping the map forwards `Tap_Event` to this showcase even
-	// if global Tap inspect is off.
-	needs_tap:   bool,
-	// When true, this showcase loads its own standalone style JSON and leaves
-	// the user's catalog style untouched until deactivation.
-	owns_style:  bool,
+	base:        Base,
 }
 
 // One option inside a segmented pill bar.
@@ -173,37 +69,6 @@ Probe_Meta :: struct {
 Segment_Option :: struct {
 	value: string,
 	label: string,
-	icon:  Maybe(string) `json:",omitempty"`,
-}
-
-@(require_results)
-segment_option_equal :: proc(a, b: ^Segment_Option) -> bool {
-	return a.value == b.value && a.label == b.label && a.icon == b.icon
-}
-
-// Copies its arguments to `allocator`.
-@(require_results)
-segment_option_make :: proc(value, label: string, allocator := context.allocator) -> Segment_Option {
-	return Segment_Option{value = strings.clone(value, allocator), label = strings.clone(label, allocator), icon = nil}
-}
-
-// `self` with a copy of `icon`, from `allocator`.
-@(require_results)
-segment_option_with_icon :: proc(
-	self: Segment_Option,
-	icon: string,
-	allocator := context.allocator,
-) -> Segment_Option {
-	self := self
-	self.icon = strings.clone(icon, allocator)
-	return self
-}
-
-// Visual layout for a segmented control.
-// derive(Json)
-Segment_Style :: enum {
-	Pills,
-	Compact,
 }
 
 // Camera field tracked live on the host so camera sliders move smoothly with
@@ -224,24 +89,6 @@ Place_Item :: struct {
 	subtitle: Maybe(string) `json:",omitempty"`,
 }
 
-@(require_results)
-place_item_equal :: proc(a, b: ^Place_Item) -> bool {
-	return a.id == b.id && a.name == b.name && a.subtitle == b.subtitle
-}
-
-// Copies its arguments to `allocator`; an empty `subtitle` is none.
-@(require_results)
-place_item_make :: proc(id, name, subtitle: string, allocator := context.allocator) -> Place_Item {
-	item := Place_Item {
-		id   = strings.clone(id, allocator),
-		name = strings.clone(name, allocator),
-	}
-	if subtitle != "" {
-		item.subtitle = strings.clone(subtitle, allocator)
-	}
-	return item
-}
-
 // Control primitives rendered identically by the web and desktop shells.
 //
 // In JSON, an object with the variant's name as its member `type` (kebab-case).
@@ -250,7 +97,6 @@ Control_Kind :: union #no_nil {
 	Control_Kind_Segmented,
 	Control_Kind_Slider,
 	Control_Kind_Switch,
-	Control_Kind_Swatches,
 	Control_Kind_Search,
 	Control_Kind_Places,
 	Control_Kind_Play,
@@ -260,7 +106,6 @@ Control_Kind :: union #no_nil {
 Control_Kind_Segmented :: struct {
 	value:   string,
 	options: []Segment_Option,
-	style:   Segment_Style `json:",optional"`,
 }
 
 Control_Kind_Slider :: struct {
@@ -268,7 +113,7 @@ Control_Kind_Slider :: struct {
 	min:     f64,
 	max:     f64,
 	step:    f64,
-	unit:    string `json:",optional"`,
+	unit:    string,
 	display: Maybe(string) `json:",omitempty"`,
 	live:    Maybe(Camera_Field) `json:",omitempty"`,
 }
@@ -277,18 +122,13 @@ Control_Kind_Switch :: struct {
 	value: bool,
 }
 
-Control_Kind_Swatches :: struct {
-	value:   string,
-	presets: [dynamic]string,
-}
-
 Control_Kind_Search :: struct {
 	value:       string,
-	placeholder: string `json:",optional"`,
+	placeholder: string,
 }
 
 Control_Kind_Places :: struct {
-	items:  [dynamic]Place_Item,
+	items:  []Place_Item,
 	active: Maybe(string) `json:",omitempty"`,
 }
 
@@ -302,209 +142,65 @@ Control_Kind_Stat :: struct {
 	text: string,
 }
 
-@(require_results)
-control_kind_equal :: proc(a, b: ^Control_Kind) -> bool {
-	switch &x in a {
-	case Control_Kind_Segmented:
-		y := b.(Control_Kind_Segmented) or_return
-		return x.value == y.value && list_equal(x.options, y.options, segment_option_equal) && x.style == y.style
-	case Control_Kind_Slider:
-		return x == (b.(Control_Kind_Slider) or_return)
-	case Control_Kind_Switch:
-		return x == (b.(Control_Kind_Switch) or_return)
-	case Control_Kind_Swatches:
-		y := b.(Control_Kind_Swatches) or_return
-		return x.value == y.value && slice.equal(x.presets[:], y.presets[:])
-	case Control_Kind_Search:
-		return x == (b.(Control_Kind_Search) or_return)
-	case Control_Kind_Places:
-		y := b.(Control_Kind_Places) or_return
-		return list_equal(x.items[:], y.items[:], place_item_equal) && x.active == y.active
-	case Control_Kind_Play:
-		return x == (b.(Control_Kind_Play) or_return)
-	case Control_Kind_Stat:
-		return x == (b.(Control_Kind_Stat) or_return)
-	}
-	return false
-}
-
 // One control row in a showcase's sheet.
 //
-// In JSON, the members of `kind` follow its own.
-//
-// It is part of a `Lab_Snapshot`, and is freed with that. Its constructors copy
-// the strings they are given to their `allocator`, and keep a list they are
-// given.
+// It is part of an `App_Snapshot`, and is freed with that.
 // derive(Json)
 Control :: struct {
 	id:    string,
 	label: string,
-	kind:  Control_Kind `json:",flatten"`,
+	kind:  Control_Kind,
 }
 
+// The panel that rendered a control. Each new visit has a distinct identity.
+//
+// The zero value is the panel of a visit that never is the active one.
+// derive(Json)
+Panel :: union #no_nil {
+	Panel_Demo,
+	Panel_Tools,
+	Panel_Camera,
+	Panel_Lod,
+}
+
+// The sheet of the showcase opened as this visit.
+Panel_Demo :: distinct u32
+
+Panel_Tools :: struct {}
+
+Panel_Camera :: struct {}
+
+Panel_Lod :: struct {}
+
+// An edit sent from a host to `app_edit`.
+//
+// It holds no allocator: `control_edit_destroy` takes that of its texts.
+// derive(Json)
+Control_Edit :: struct {
+	panel: Panel,
+	id:    string, // Owned, by whoever cloned or read the edit.
+	value: Control_Value, // Owned.
+}
+
+// Returns memory from `allocator`; free it with `control_edit_destroy`.
 @(require_results)
-control_equal :: proc(a, b: ^Control) -> bool {
-	return a.id == b.id && a.label == b.label && control_kind_equal(&a.kind, &b.kind)
+control_edit_clone :: proc(self: ^Control_Edit, allocator := context.allocator) -> Control_Edit {
+	edit := self^
+	edit.id = strings.clone(self.id, allocator)
+	if text, ok := self.value.(string); ok {
+		edit.value = strings.clone(text, allocator)
+	}
+	return edit
 }
 
-// Keeps `options`.
-@(require_results)
-control_segmented :: proc(
-	id, label, value: string,
-	options: []Segment_Option,
-	allocator := context.allocator,
-) -> Control {
-	return Control {
-		id = strings.clone(id, allocator),
-		label = strings.clone(label, allocator),
-		kind = Control_Kind_Segmented{value = strings.clone(value, allocator), options = options, style = .Pills},
-	}
+// Frees the texts, which came from `allocator`.
+control_edit_destroy :: proc(self: ^Control_Edit, allocator := context.allocator) {
+	delete(self.id, allocator)
+	control_value_destroy(&self.value, allocator)
+	self^ = {}
 }
 
-// Keeps `options`.
-@(require_results)
-control_segmented_compact :: proc(
-	id, label, value: string,
-	options: []Segment_Option,
-	allocator := context.allocator,
-) -> Control {
-	return Control {
-		id = strings.clone(id, allocator),
-		label = strings.clone(label, allocator),
-		kind = Control_Kind_Segmented{value = strings.clone(value, allocator), options = options, style = .Compact},
-	}
-}
-
-@(require_results)
-control_slider :: proc(
-	id, label: string,
-	value, min_, max_, step: f64,
-	unit: string,
-	allocator := context.allocator,
-) -> Control {
-	return Control {
-		id = strings.clone(id, allocator),
-		label = strings.clone(label, allocator),
-		kind = Control_Kind_Slider {
-			value = value,
-			min = min_,
-			max = max_,
-			step = step,
-			unit = strings.clone(unit, allocator),
-			display = nil,
-			live = nil,
-		},
-	}
-}
-
-// `self`, a slider, following `field`.
-@(require_results)
-control_with_live :: proc(self: Control, field: Camera_Field) -> Control {
-	self := self
-	if slider, ok := &self.kind.(Control_Kind_Slider); ok {
-		slider.live = field
-	}
-	return self
-}
-
-@(require_results)
-control_slider_display :: proc(
-	id, label: string,
-	value, min_, max_, step: f64,
-	display: string,
-	allocator := context.allocator,
-) -> Control {
-	return Control {
-		id = strings.clone(id, allocator),
-		label = strings.clone(label, allocator),
-		kind = Control_Kind_Slider {
-			value = value,
-			min = min_,
-			max = max_,
-			step = step,
-			unit = "",
-			display = strings.clone(display, allocator),
-			live = nil,
-		},
-	}
-}
-
-@(require_results)
-control_switch :: proc(id, label: string, value: bool, allocator := context.allocator) -> Control {
-	return Control {
-		id = strings.clone(id, allocator),
-		label = strings.clone(label, allocator),
-		kind = Control_Kind_Switch{value = value},
-	}
-}
-
-// Copies `presets`.
-@(require_results)
-control_swatches :: proc(id, label, value: string, presets: []string, allocator := context.allocator) -> Control {
-	return Control {
-		id = strings.clone(id, allocator),
-		label = strings.clone(label, allocator),
-		kind = Control_Kind_Swatches {
-			value = strings.clone(value, allocator),
-			presets = strings_clone(presets, allocator),
-		},
-	}
-}
-
-@(require_results)
-control_search :: proc(id, label, value, placeholder: string, allocator := context.allocator) -> Control {
-	return Control {
-		id = strings.clone(id, allocator),
-		label = strings.clone(label, allocator),
-		kind = Control_Kind_Search {
-			value = strings.clone(value, allocator),
-			placeholder = strings.clone(placeholder, allocator),
-		},
-	}
-}
-
-// Keeps `items`.
-@(require_results)
-control_places :: proc(
-	id, label: string,
-	items: [dynamic]Place_Item,
-	active: Maybe(string),
-	allocator := context.allocator,
-) -> Control {
-	active := active
-	if text, ok := active.?; ok {
-		active = strings.clone(text, allocator)
-	}
-	return Control {
-		id = strings.clone(id, allocator),
-		label = strings.clone(label, allocator),
-		kind = Control_Kind_Places{items = items, active = active},
-	}
-}
-
-@(require_results)
-control_play :: proc(id, play_label, pause_label: string, playing: bool, allocator := context.allocator) -> Control {
-	return Control {
-		id = strings.clone(id, allocator),
-		label = "",
-		kind = Control_Kind_Play {
-			playing = playing,
-			play_label = strings.clone(play_label, allocator),
-			pause_label = strings.clone(pause_label, allocator),
-		},
-	}
-}
-
-@(require_results)
-control_stat :: proc(id, text: string, allocator := context.allocator) -> Control {
-	return Control {
-		id = strings.clone(id, allocator),
-		label = "",
-		kind = Control_Kind_Stat{text = strings.clone(text, allocator)},
-	}
-}
-
-// User interaction value sent from a host back to `lab_set_control`.
+// User interaction value sent from a host back to `app_edit`.
 //
 // In JSON, an object with the variant's name as its member `type` (kebab-case)
 // and the payload as its member `value`.
@@ -702,17 +398,6 @@ map_popup_destroy :: proc(self: ^Map_Popup) {
 	self^ = {}
 }
 
-@(require_results)
-map_popup_equal :: proc(a, b: ^Map_Popup) -> bool {
-	return(
-		a.screen_x == b.screen_x &&
-		a.screen_y == b.screen_y &&
-		a.title == b.title &&
-		a.subtitle == b.subtitle &&
-		slice.equal(a.rows[:], b.rows[:]) \
-	)
-}
-
 @(private = "file")
 map_popup_row_clone :: proc(self: ^Map_Popup_Row, allocator := context.allocator) -> Map_Popup_Row {
 	return Map_Popup_Row{strings.clone(self.name, allocator), strings.clone(self.value, allocator)}
@@ -764,72 +449,60 @@ map_popup_row_from_json :: proc(
 	return result, nil
 }
 
-// Summary row for the showcase gallery.
-// derive(Json)
-Probe_List_Item :: struct {
-	id:          string,
-	title:       string,
-	icon:        string,
-	description: string,
+// A popover in the map's instrument column.
+Instrument :: enum {
+	Tools,
+	Camera,
+	Lod,
 }
 
-@(require_results)
-probe_list_item_equal :: proc(a, b: ^Probe_List_Item) -> bool {
-	return a^ == b^
+// The gallery and toolbar layout, read once per host.
+//
+// Its lists come from the allocator of the `app_gallery` that made it, an arena
+// or temp memory. The strings are borrowed: valid for the process.
+Gallery :: struct {
+	showcases:    []Demo_Info,
+	style_groups: []Style_Group,
+	instruments:  []Instrument_Item,
+}
+
+// Styles from a single provider, or the group of one-off providers.
+Style_Group :: struct {
+	heading: string,
+	keys:    [dynamic]string,
+}
+
+// An instrument and its label.
+Instrument_Item :: struct {
+	instrument: Instrument,
+	label:      string,
 }
 
 // Full UI state for the currently active showcase.
 // derive(Json)
-Active_Probe_Snapshot :: struct {
-	id:          string,
-	title:       string,
-	icon:        string,
-	description: string,
-	controls:    []Control,
-	needs_tap:   bool,
-	owns_style:  bool,
+Active_Demo_Snapshot :: struct {
+	id:         string,
+	controls:   []Control,
+	visit:      u32,
+	owns_style: bool,
 }
 
-@(require_results)
-active_probe_snapshot_equal :: proc(a, b: ^Active_Probe_Snapshot) -> bool {
-	return(
-		a.id == b.id &&
-		a.title == b.title &&
-		a.icon == b.icon &&
-		a.description == b.description &&
-		list_equal(a.controls, b.controls, control_equal) &&
-		a.needs_tap == b.needs_tap &&
-		a.owns_style == b.owns_style \
-	)
-}
-
-// Complete serializable snapshot of the Showcase & Tools UI state.
+// Mutable UI state. Titles and descriptions live in the gallery.
 //
 // All of it is in one arena, or in temp memory, and is freed with that: no part
 // of it is freed on its own.
 // derive(Json)
-Lab_Snapshot :: struct {
-	showcases: [dynamic]Probe_List_Item,
-	active:    Maybe(Active_Probe_Snapshot),
+App_Snapshot :: struct {
+	active:        Maybe(Active_Demo_Snapshot),
 	// The Camera popover's controls, independent of the active showcase.
-	camera:    []Control,
+	camera:        []Control,
 	// The Level of detail popover's controls, independent of the active
 	// showcase.
-	lod:       []Control,
-	tools:     Tool_State,
-	popup:     Maybe(Map_Popup) `json:",omitempty"`,
-}
-
-@(require_results)
-lab_snapshot_equal :: proc(a, b: ^Lab_Snapshot) -> bool {
-	return(
-		list_equal(a.showcases[:], b.showcases[:], probe_list_item_equal) &&
-		maybe_equal(&a.active, &b.active, active_probe_snapshot_equal) &&
-		list_equal(a.camera, b.camera, control_equal) &&
-		list_equal(a.lod, b.lod, control_equal) &&
-		a.tools == b.tools &&
-		maybe_equal(&a.popup, &b.popup, map_popup_equal) \
-	)
+	lod:           []Control,
+	lod_settings:  Lod_State,
+	tool_controls: []Control,
+	tools:         Tool_State,
+	popup:         Maybe(Map_Popup) `json:",omitempty"`,
 }
 
 // A single tap on the map canvas, in logical pixels and (when projectable)
@@ -1088,15 +761,6 @@ location_row :: proc(pos: mln_style.Lat_Lng, allocator: runtime.Allocator) -> Ma
 }
 
 @(private = "file")
-strings_clone :: proc(self: []string, allocator: runtime.Allocator) -> [dynamic]string {
-	clone := make([dynamic]string, 0, len(self), allocator)
-	for text in self {
-		append(&clone, strings.clone(text, allocator))
-	}
-	return clone
-}
-
-@(private = "file")
 list_clone :: proc(
 	self: ^[dynamic]$T,
 	clone_item: proc(item: ^T, allocator: runtime.Allocator) -> T,
@@ -1124,25 +788,4 @@ list_destroy :: proc(
 	}
 	delete(self^)
 	self^ = {}
-}
-
-@(private = "file")
-list_equal :: proc(a, b: []$T, equal: proc(a, b: ^T) -> bool) -> bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for &item, i in a {
-		if !equal(&item, &b[i]) {
-			return false
-		}
-	}
-	return true
-}
-
-// Whether both are nil, or neither is and `equal` holds for the values.
-@(private = "file")
-maybe_equal :: proc(a, b: ^Maybe($T), equal: proc(a, b: ^T) -> bool) -> bool {
-	x, has_x := &a.?
-	y, has_y := &b.?
-	return has_x == has_y && (!has_x || equal(x, y))
 }

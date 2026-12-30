@@ -5,10 +5,29 @@ package mln_examples_common
 // `Camera_Limits`, per-axis `Camera_Elasticity`, and `Camera_Detents`.
 
 import "core:math"
+import "core:strings"
 import "core:time"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
+
+@(private = "file")
+Pitch_Limit_Preset :: enum {
+	// A ceiling that rises smoothly with the zoom.
+	Dynamic,
+	// One ceiling at every zoom.
+	Fixed,
+	// A flat top-down map.
+	Flat,
+}
+
+@(private = "file")
+Bearing_Limit_Preset :: enum {
+	// North-up below a zoom, free above.
+	Auto,
+	Free,
+	Locked,
+}
 
 // Active tab of the Camera popover.
 @(private = "file")
@@ -19,63 +38,12 @@ Camera_Tab :: enum {
 	Detents,
 }
 
-@(private = "file")
-camera_tab_as_str :: proc(self: Camera_Tab) -> string {
-	@(static, rodata)
-	names := [Camera_Tab]string {
-		.Pose    = "pose",
-		.Limits  = "limits",
-		.Elastic = "elastic",
-		.Detents = "detents",
-	}
-	return names[self]
-}
-
-@(private = "file")
-camera_tab_parse :: proc(value: string) -> (tab: Camera_Tab, ok: bool) {
-	switch value {
-	case "pose":
-		return .Pose, true
-	case "limits":
-		return .Limits, true
-	case "elastic":
-		return .Elastic, true
-	case "detents":
-		return .Detents, true
-	}
-	return {}, false
-}
-
 // Selected axis in the `Detents` tab.
 @(private = "file")
 Detent_Axis :: enum {
 	Bearing,
 	Zoom,
 	Pitch,
-}
-
-@(private = "file")
-detent_axis_as_str :: proc(self: Detent_Axis) -> string {
-	@(static, rodata)
-	names := [Detent_Axis]string {
-		.Bearing = "bearing",
-		.Zoom    = "zoom",
-		.Pitch   = "pitch",
-	}
-	return names[self]
-}
-
-@(private = "file")
-detent_axis_parse :: proc(value: string) -> (axis: Detent_Axis, ok: bool) {
-	switch value {
-	case "bearing":
-		return .Bearing, true
-	case "zoom":
-		return .Zoom, true
-	case "pitch":
-		return .Pitch, true
-	}
-	return {}, false
 }
 
 @(private = "file")
@@ -125,33 +93,6 @@ Elastic_Axis :: enum {
 }
 
 @(private = "file")
-elastic_axis_as_str :: proc(self: Elastic_Axis) -> string {
-	@(static, rodata)
-	names := [Elastic_Axis]string {
-		.Pan     = "pan",
-		.Zoom    = "zoom",
-		.Pitch   = "pitch",
-		.Bearing = "bearing",
-	}
-	return names[self]
-}
-
-@(private = "file")
-elastic_axis_parse :: proc(value: string) -> (axis: Elastic_Axis, ok: bool) {
-	switch value {
-	case "pan":
-		return .Pan, true
-	case "zoom":
-		return .Zoom, true
-	case "pitch":
-		return .Pitch, true
-	case "bearing":
-		return .Bearing, true
-	}
-	return {}, false
-}
-
-@(private = "file")
 elastic_axis_overscroll_range :: proc(self: Elastic_Axis) -> (min_, max_, step: f64, unit: string) {
 	switch self {
 	case .Pan:
@@ -164,21 +105,6 @@ elastic_axis_overscroll_range :: proc(self: Elastic_Axis) -> (min_, max_, step: 
 		return 1.0, 45.0, 1.0, "°"
 	}
 	return
-}
-
-@(private = "file")
-elastic_axis_default_axis :: proc(self: Elastic_Axis) -> mln_engine.Axis_Elasticity {
-	switch self {
-	case .Pan:
-		return mln_engine.AXIS_ELASTICITY_DEFAULT_PAN
-	case .Zoom:
-		return mln_engine.AXIS_ELASTICITY_DEFAULT_ZOOM
-	case .Pitch:
-		return mln_engine.AXIS_ELASTICITY_DEFAULT_PITCH
-	case .Bearing:
-		return mln_engine.AXIS_ELASTICITY_DEFAULT_BEARING
-	}
-	return {}
 }
 
 // Camera popover state mirrored from the host map's `mln_engine.Camera_Settings`.
@@ -288,324 +214,200 @@ camera_panel_state_sync_bounds :: proc(self: ^Camera_Panel_State, bounds: ^mln_e
 	return self^ != before
 }
 
-// The controls for the active tab, with live camera sliders following
-// `host.camera`. All of it is from `allocator`, an arena or temp
-// memory.
-@(private, require_results)
-camera_panel_state_controls :: proc(
-	self: ^Camera_Panel_State,
-	host: ^Host_State,
-	allocator := context.allocator,
-) -> []Control {
-	context.allocator = allocator
-	out := make([dynamic]Control)
-	append(
-		&out,
-		control_segmented_compact(
-			"camera-tab",
-			"",
-			camera_tab_as_str(self.tab),
-			segment_options({{"pose", "Pose"}, {"limits", "Limits"}, {"elastic", "Elastic"}, {"detents", "Detents"}}),
-		),
+@(private)
+camera_panel_state_ui :: proc(self: ^Camera_Panel_State, ui: ^Ui) {
+	ui_select(
+		ui,
+		"camera-tab",
+		"",
+		&self.tab,
+		{
+			{.Pose, "pose", "Pose"},
+			{.Limits, "limits", "Limits"},
+			{.Elastic, "elastic", "Elastic"},
+			{.Detents, "detents", "Detents"},
+		},
 	)
 	switch self.tab {
 	case .Pose:
-		cam := host.camera
-		append(
-			&out,
-			control_with_live(control_slider("pitch", "Tilt", cam.pitch, 0.0, 85.0, 1.0, "°"), .Pitch),
-			control_with_live(control_slider("bearing", "Bearing", cam.bearing, -180.0, 180.0, 1.0, "°"), .Bearing),
-			control_with_live(control_slider("roll", "Roll", cam.roll, -45.0, 45.0, 1.0, "°"), .Roll),
-			control_with_live(control_slider("fov", "Field of view", cam.fov, 20.0, 70.0, 1.0, "°"), .Fov),
-			control_segmented_compact(
-				"globe-pan",
-				"Globe pan",
-				"trackball" if self.globe_trackball else "turntable",
-				segment_options({{"turntable", "Turntable"}, {"trackball", "Trackball"}}),
-			),
-		)
+		camera_panel_state_pose(self, ui)
 	case .Limits:
-		append(
-			&out,
-			control_slider("min-zoom", "Min zoom", self.min_zoom, 0.0, 22.0, 0.5, ""),
-			control_slider("max-zoom", "Max zoom", self.max_zoom, 0.0, 22.0, 0.5, ""),
-			control_segmented_compact(
-				"pitch-limit",
-				"Pitch limit",
-				pitch_limit_preset_as_str(self.pitch_preset),
-				segment_options({{"dynamic", "Dynamic"}, {"fixed", "Fixed"}, {"flat", "Flat"}}),
-			),
-		)
-		switch self.pitch_preset {
-		case .Dynamic:
-			append(
-				&out,
-				control_slider("pitch-high", "Max pitch", self.pitch_high, 0.0, 85.0, 1.0, "°"),
-				control_slider("pitch-low-zoom", "Ramp start", self.pitch_low_zoom, 0.0, 20.0, 0.5, ""),
-				control_slider("pitch-high-zoom", "Ramp end", self.pitch_high_zoom, 0.5, 22.0, 0.5, ""),
-			)
-		case .Fixed:
-			append(&out, control_slider("pitch-high", "Max pitch", self.pitch_high, 0.0, 85.0, 1.0, "°"))
-		case .Flat:
-		}
-		append(
-			&out,
-			control_segmented_compact(
-				"bearing-limit",
-				"Bearing limit",
-				bearing_limit_preset_as_str(self.bearing_preset),
-				segment_options({{"auto", "Auto"}, {"free", "Free"}, {"locked", "North"}}),
-			),
-		)
-		if self.bearing_preset == .Auto {
-			append(
-				&out,
-				control_slider("bearing-min-zoom", "Lock below zoom", self.bearing_min_zoom, 0.0, 16.0, 0.5, ""),
-			)
-		}
+		camera_panel_state_limits(self, ui)
 	case .Elastic:
-		axis := camera_panel_state_selected_elastic_axis(self)
-		enabled := mln_engine.axis_elasticity_is_enabled(axis)
-		append(
-			&out,
-			control_segmented_compact(
-				"elastic-axis",
-				"Axis",
-				elastic_axis_as_str(self.elastic_axis),
-				segment_options({{"pan", "Pan"}, {"zoom", "Zoom"}, {"pitch", "Pitch"}, {"bearing", "Bearing"}}),
-			),
-			control_switch("elastic-enabled", "Enabled", enabled),
-		)
-		if enabled {
-			min_o, max_o, step_o, unit_o := elastic_axis_overscroll_range(self.elastic_axis)
-			response_ms := time.duration_seconds(axis.response) * 1000.0
-			append(
-				&out,
-				control_slider("elastic-overscroll", "Overscroll", axis.max_overscroll, min_o, max_o, step_o, unit_o),
-				control_slider("elastic-resistance", "Resistance", axis.resistance, 0.10, 1.00, 0.05, ""),
-				control_slider("elastic-response", "Response", response_ms, 100.0, 800.0, 20.0, " ms"),
-				control_slider("elastic-damping", "Damping", axis.damping_ratio, 0.20, 1.50, 0.05, ""),
-			)
-		}
+		camera_panel_state_elastic(self, ui)
 	case .Detents:
-		detent := self.detents[detent_axis_index(self.detent_axis)]
-		append(
-			&out,
-			control_segmented_compact(
-				"detent-axis",
-				"Axis",
-				detent_axis_as_str(self.detent_axis),
-				segment_options({{"bearing", "Bearing"}, {"zoom", "Zoom"}, {"pitch", "Pitch"}}),
-			),
-			control_switch("detent-enabled", "Enabled", mln_engine.detent_is_enabled(&detent)),
-		)
-		if mln_engine.detent_is_enabled(&detent) {
-			min_s, max_s, step_s, unit_s := detent_axis_spacing_range(self.detent_axis)
-			min_w, max_w, step_w, unit_w := detent_axis_width_range(self.detent_axis)
-			spacing_slider: Control
-			if self.detent_axis == .Zoom {
-				spacing_slider = control_slider_display(
-					"detent-spacing",
-					"Spacing",
-					detent.spacing,
-					min_s,
-					max_s,
-					step_s,
-					fixed_text(detent.spacing, 2),
-				)
-			} else {
-				spacing_slider = control_slider(
-					"detent-spacing",
-					"Spacing",
-					detent.spacing,
-					min_s,
-					max_s,
-					step_s,
-					unit_s,
-				)
-			}
-			append(
-				&out,
-				spacing_slider,
-				control_slider("detent-width", "Width", detent.width, min_w, max_w, step_w, unit_w),
-				control_slider("detent-strength", "Strength", detent.strength, 0.05, 1.00, 0.05, ""),
-			)
-		}
+		camera_panel_state_detents(self, ui)
 	}
-	return out[:]
 }
 
-// Applies one Camera popover control change directly to `map_`, returning
-// whether the state changed and the effects. The text of `value` is borrowed
-// for the call; the effects are from `allocator`, freed with
-// `lab_effects_destroy`.
-@(private)
-camera_panel_state_on_control :: proc(
-	self: ^Camera_Panel_State,
-	id: string,
-	value: Control_Value,
-	map_: ^mln_engine.Map,
-	allocator := context.allocator,
-) -> (
-	changed: bool,
-	effects: [dynamic]Lab_Effect,
-) {
-	effects = make([dynamic]Lab_Effect, allocator)
-	switch v in value {
-	case string:
-		switch id {
-		case "camera-tab":
-			if next, ok := camera_tab_parse(v); ok {
-				changed = self.tab != next
-				self.tab = next
-			}
-		case "elastic-axis":
-			if next, ok := elastic_axis_parse(v); ok {
-				changed = self.elastic_axis != next
-				self.elastic_axis = next
-			}
-		case "detent-axis":
-			if next, ok := detent_axis_parse(v); ok {
-				changed = self.detent_axis != next
-				self.detent_axis = next
-			}
-		case "globe-pan":
-			if v != "turntable" && v != "trackball" {
-				return
-			}
-			trackball := v == "trackball"
-			self.globe_trackball = trackball
-			bounds := mln_engine.Camera_Settings_Options {
-				globe_pan_mode = mln_engine.Globe_Pan_Mode.Trackball if trackball else .Turntable,
-			}
-			if trackball {
-				self.bearing_preset = .Free
-				bounds.bearing = mln_engine.Bearing_Limit_Free{}
-			}
-			camera_panel_state_apply(self, map_, bounds)
-			append(&effects, Lab_Effect_Set_Globe_Trackball(trackball))
-			changed = true
-		case "pitch-limit":
-			if preset, ok := pitch_limit_preset_parse(v); ok {
-				self.pitch_preset = preset
-				camera_panel_state_apply_pitch_limit(self, map_, true)
-				changed = true
-			}
-		case "bearing-limit":
-			if preset, ok := bearing_limit_preset_parse(v); ok {
-				self.bearing_preset = preset
-				camera_panel_state_apply_bearing_limit(self, map_, true)
-				changed = true
-			}
-		}
-	case f64:
-		changed = true
-		switch id {
-		// Pose sliders emit a jump effect so host follow/camera pipelines stay unified.
-		case "pitch":
-			append(&effects, jump_effect({pitch = v}, allocator))
-			changed = false
-		case "bearing":
-			append(&effects, jump_effect({bearing = v}, allocator))
-			changed = false
-		case "roll":
-			append(&effects, jump_effect({roll = v}, allocator))
-			changed = false
-		case "fov":
-			append(&effects, jump_effect({fov = v}, allocator))
-			changed = false
-		// Limits controls
-		case "min-zoom":
-			min_z := support.clamp_nan(v, 0.0, 22.0)
-			max_z := support.max_num(self.max_zoom, min_z)
-			self.min_zoom = min_z
-			self.max_zoom = max_z
-			camera_panel_state_apply(self, map_, {min_zoom = min_z, max_zoom = max_z})
-		case "max-zoom":
-			max_z := support.clamp_nan(v, 0.0, 22.0)
-			min_z := support.min_num(self.min_zoom, max_z)
-			self.min_zoom = min_z
-			self.max_zoom = max_z
-			camera_panel_state_apply(self, map_, {min_zoom = min_z, max_zoom = max_z})
-		case "pitch-high":
-			self.pitch_high = support.clamp_nan(v, 0.0, 85.0)
-			self.pitch_low = support.min_num(self.pitch_low, self.pitch_high)
-			camera_panel_state_apply_pitch_limit(self, map_, false)
-		case "pitch-low-zoom":
-			self.pitch_low_zoom = support.clamp_nan(v, 0.0, 21.5)
-			if self.pitch_high_zoom <= self.pitch_low_zoom {
-				self.pitch_high_zoom = support.min_num(self.pitch_low_zoom + 0.5, 22.0)
-			}
-			camera_panel_state_apply_pitch_limit(self, map_, false)
-		case "pitch-high-zoom":
-			self.pitch_high_zoom = support.clamp_nan(v, 0.5, 22.0)
-			if self.pitch_low_zoom >= self.pitch_high_zoom {
-				self.pitch_low_zoom = support.max_num(self.pitch_high_zoom - 0.5, 0.0)
-			}
-			camera_panel_state_apply_pitch_limit(self, map_, false)
-		case "bearing-min-zoom":
-			self.bearing_min_zoom = support.clamp_nan(v, 0.0, 16.0)
-			camera_panel_state_apply_bearing_limit(self, map_, false)
-		// Per-axis elasticity controls
-		case "elastic-overscroll":
-			min_o, max_o, _, _ := elastic_axis_overscroll_range(self.elastic_axis)
-			axis := camera_panel_state_selected_elastic_axis(self)
-			axis.max_overscroll = support.clamp_nan(v, min_o, max_o)
-			camera_panel_state_set_selected_elastic_axis(self, axis)
-			camera_panel_state_apply_elasticity(self, map_)
-		case "elastic-resistance":
-			axis := camera_panel_state_selected_elastic_axis(self)
-			axis.resistance = support.clamp_nan(v, 0.10, 1.0)
-			camera_panel_state_set_selected_elastic_axis(self, axis)
-			camera_panel_state_apply_elasticity(self, map_)
-		case "elastic-response":
-			axis := camera_panel_state_selected_elastic_axis(self)
-			ms := support.saturating_cast(u64, math.round(support.clamp_nan(v, 100.0, 800.0)))
-			axis.response = time.Duration(ms) * time.Millisecond
-			camera_panel_state_set_selected_elastic_axis(self, axis)
-			camera_panel_state_apply_elasticity(self, map_)
-		case "elastic-damping":
-			axis := camera_panel_state_selected_elastic_axis(self)
-			axis.damping_ratio = support.clamp_nan(v, 0.20, 1.50)
-			camera_panel_state_set_selected_elastic_axis(self, axis)
-			camera_panel_state_apply_elasticity(self, map_)
-		case "detent-spacing", "detent-width", "detent-strength":
-			detent := self.remembered_detents[detent_axis_index(self.detent_axis)]
-			switch id {
-			case "detent-spacing":
-				min_s, max_s, _, _ := detent_axis_spacing_range(self.detent_axis)
-				detent.spacing = support.clamp_nan(v, min_s, max_s)
-			case "detent-width":
-				min_w, max_w, _, _ := detent_axis_width_range(self.detent_axis)
-				detent.width = support.clamp_nan(v, min_w, max_w)
-			case:
-				detent.strength = support.clamp_nan(v, 0.05, 1.0)
-			}
-			camera_panel_state_apply_detent(self, map_, detent)
-		case:
-			changed = false
-		}
-	case bool:
-		switch id {
-		case "elastic-enabled":
-			restored := camera_panel_state_remembered_axis(self)
-			next := mln_engine.AXIS_ELASTICITY_NONE
-			if v {
-				next =
-					restored if mln_engine.axis_elasticity_is_enabled(restored) else elastic_axis_default_axis(self.elastic_axis)
-			}
-			camera_panel_state_set_selected_elastic_axis(self, next)
-			camera_panel_state_apply_elasticity(self, map_)
-			changed = true
-		case "detent-enabled":
-			remembered := self.remembered_detents[detent_axis_index(self.detent_axis)]
-			detent := remembered if v else mln_engine.DETENT_DISABLED
-			camera_panel_state_apply_detent(self, map_, detent)
-			changed = true
-		}
-	case Control_Value_Trigger:
+@(private = "file")
+camera_panel_state_pose :: proc(self: ^Camera_Panel_State, ui: ^Ui) {
+	if value, cx := ui_live_slider(ui, "pitch", "Tilt", .Pitch, 0.0, 85.0); cx != nil {
+		mln_engine.map_jump_to(cx.map_, &{pitch = value})
 	}
-	return changed, effects
+	if value, cx := ui_live_slider(ui, "bearing", "Bearing", .Bearing, -180.0, 180.0); cx != nil {
+		mln_engine.map_jump_to(cx.map_, &{bearing = value})
+	}
+	if value, cx := ui_live_slider(ui, "roll", "Roll", .Roll, -45.0, 45.0); cx != nil {
+		mln_engine.map_jump_to(cx.map_, &{roll = value})
+	}
+	if value, cx := ui_live_slider(ui, "fov", "Field of view", .Fov, 20.0, 70.0); cx != nil {
+		mln_engine.map_jump_to(cx.map_, &{fov = value})
+	}
+	if cx := ui_select(
+		ui,
+		"globe-pan",
+		"Globe pan",
+		&self.globe_trackball,
+		{{false, "turntable", "Turntable"}, {true, "trackball", "Trackball"}},
+	); cx != nil {
+		trackball := self.globe_trackball
+		options := mln_engine.Camera_Settings_Options {
+			globe_pan_mode = mln_engine.Globe_Pan_Mode.Trackball if trackball else .Turntable,
+		}
+		if trackball {
+			options.bearing = mln_engine.Bearing_Limit_Free{}
+		}
+		camera_panel_state_apply(self, cx.map_, options)
+		scene_emit(cx, Host_Request_Set_Globe_Trackball(self.globe_trackball))
+	}
+}
+
+@(private = "file")
+camera_panel_state_limits :: proc(self: ^Camera_Panel_State, ui: ^Ui) {
+	if cx := ui_slider(ui, "min-zoom", "Min zoom", &self.min_zoom, 0.0, 22.0, 0.5, ""); cx != nil {
+		self.max_zoom = support.max_num(self.max_zoom, self.min_zoom)
+		camera_panel_state_apply(self, cx.map_, {min_zoom = self.min_zoom, max_zoom = self.max_zoom})
+	}
+	if cx := ui_slider(ui, "max-zoom", "Max zoom", &self.max_zoom, 0.0, 22.0, 0.5, ""); cx != nil {
+		self.min_zoom = support.min_num(self.min_zoom, self.max_zoom)
+		camera_panel_state_apply(self, cx.map_, {min_zoom = self.min_zoom, max_zoom = self.max_zoom})
+	}
+	if cx := ui_select(
+		ui,
+		"pitch-limit",
+		"Pitch limit",
+		&self.pitch_preset,
+		{{.Dynamic, "dynamic", "Dynamic"}, {.Fixed, "fixed", "Fixed"}, {.Flat, "flat", "Flat"}},
+	); cx != nil {
+		camera_panel_state_apply_pitch_limit(self, cx.map_, true)
+	}
+	if self.pitch_preset != .Flat {
+		if cx := ui_slider(ui, "pitch-high", "Max pitch", &self.pitch_high, 0.0, 85.0, 1.0, "°"); cx != nil {
+			self.pitch_low = support.min_num(self.pitch_low, self.pitch_high)
+			camera_panel_state_apply_pitch_limit(self, cx.map_, false)
+		}
+	}
+	if self.pitch_preset == .Dynamic {
+		if cx := ui_slider(ui, "pitch-low-zoom", "Ramp start", &self.pitch_low_zoom, 0.0, 21.5, 0.5, ""); cx != nil {
+			self.pitch_high_zoom = support.max_num(self.pitch_high_zoom, self.pitch_low_zoom + 0.5)
+			camera_panel_state_apply_pitch_limit(self, cx.map_, false)
+		}
+		if cx := ui_slider(ui, "pitch-high-zoom", "Ramp end", &self.pitch_high_zoom, 0.5, 22.0, 0.5, ""); cx != nil {
+			self.pitch_low_zoom = support.min_num(self.pitch_low_zoom, self.pitch_high_zoom - 0.5)
+			camera_panel_state_apply_pitch_limit(self, cx.map_, false)
+		}
+	}
+	if cx := ui_select(
+		ui,
+		"bearing-limit",
+		"Bearing limit",
+		&self.bearing_preset,
+		{{.Auto, "auto", "Auto"}, {.Free, "free", "Free"}, {.Locked, "locked", "North"}},
+	); cx != nil {
+		camera_panel_state_apply_bearing_limit(self, cx.map_, true)
+	}
+	if self.bearing_preset == .Auto {
+		if cx := ui_slider(ui, "bearing-min-zoom", "Lock below zoom", &self.bearing_min_zoom, 0.0, 16.0, 0.5, "");
+		   cx != nil {
+			camera_panel_state_apply_bearing_limit(self, cx.map_, false)
+		}
+	}
+}
+
+@(private = "file")
+camera_panel_state_elastic :: proc(self: ^Camera_Panel_State, ui: ^Ui) {
+	ui_select(
+		ui,
+		"elastic-axis",
+		"Axis",
+		&self.elastic_axis,
+		{{.Pan, "pan", "Pan"}, {.Zoom, "zoom", "Zoom"}, {.Pitch, "pitch", "Pitch"}, {.Bearing, "bearing", "Bearing"}},
+	)
+	axis := elasticity_axis(&self.elasticity, self.elastic_axis)^
+	enabled := mln_engine.axis_elasticity_is_enabled(axis)
+	if cx := ui_switch(ui, "elastic-enabled", "Enabled", &enabled); cx != nil {
+		next := mln_engine.AXIS_ELASTICITY_NONE
+		if enabled {
+			next = elasticity_axis(&self.remembered_elasticity, self.elastic_axis)^
+		}
+		camera_panel_state_apply_elasticity(self, cx.map_, next)
+	}
+	if !enabled {
+		return
+	}
+	min_, max_, step, unit := elastic_axis_overscroll_range(self.elastic_axis)
+	if cx := ui_slider(ui, "elastic-overscroll", "Overscroll", &axis.max_overscroll, min_, max_, step, unit);
+	   cx != nil {
+		camera_panel_state_apply_elasticity(self, cx.map_, axis)
+	}
+	if cx := ui_slider(ui, "elastic-resistance", "Resistance", &axis.resistance, 0.10, 1.0, 0.05, ""); cx != nil {
+		camera_panel_state_apply_elasticity(self, cx.map_, axis)
+	}
+	ms := time.duration_seconds(axis.response) * 1000.0
+	if cx := ui_slider(ui, "elastic-response", "Response", &ms, 100.0, 800.0, 20.0, " ms"); cx != nil {
+		axis.response = time.Duration(support.saturating_cast(u64, math.round(ms))) * time.Millisecond
+		camera_panel_state_apply_elasticity(self, cx.map_, axis)
+	}
+	if cx := ui_slider(ui, "elastic-damping", "Damping", &axis.damping_ratio, 0.20, 1.50, 0.05, ""); cx != nil {
+		camera_panel_state_apply_elasticity(self, cx.map_, axis)
+	}
+}
+
+@(private = "file")
+camera_panel_state_detents :: proc(self: ^Camera_Panel_State, ui: ^Ui) {
+	ui_select(
+		ui,
+		"detent-axis",
+		"Axis",
+		&self.detent_axis,
+		{{.Bearing, "bearing", "Bearing"}, {.Zoom, "zoom", "Zoom"}, {.Pitch, "pitch", "Pitch"}},
+	)
+	index := detent_axis_index(self.detent_axis)
+	detent := self.detents[index]
+	enabled := mln_engine.detent_is_enabled(&detent)
+	if cx := ui_switch(ui, "detent-enabled", "Enabled", &enabled); cx != nil {
+		camera_panel_state_apply_detent(
+			self,
+			cx.map_,
+			self.remembered_detents[index] if enabled else mln_engine.DETENT_DISABLED,
+		)
+	}
+	if !enabled {
+		return
+	}
+	min_, max_, step, unit := detent_axis_spacing_range(self.detent_axis)
+	display: string
+	if self.detent_axis == .Zoom {
+		display = fixed_text(detent.spacing, 2)
+	} else {
+		b := strings.builder_make(context.temp_allocator)
+		support.write_rust_display_f64(&b, detent.spacing)
+		strings.write_string(&b, unit)
+		display = strings.to_string(b)
+	}
+	if spacing, cx := ui_slider_display(ui, "detent-spacing", "Spacing", detent.spacing, min_, max_, step, display);
+	   cx != nil {
+		detent.spacing = spacing
+		camera_panel_state_apply_detent(self, cx.map_, detent)
+	}
+	min_, max_, step, unit = detent_axis_width_range(self.detent_axis)
+	if cx := ui_slider(ui, "detent-width", "Width", &detent.width, min_, max_, step, unit); cx != nil {
+		camera_panel_state_apply_detent(self, cx.map_, detent)
+	}
+	if cx := ui_slider(ui, "detent-strength", "Strength", &detent.strength, 0.05, 1.0, 0.05, ""); cx != nil {
+		camera_panel_state_apply_detent(self, cx.map_, detent)
+	}
 }
 
 @(private = "file")
@@ -648,7 +450,12 @@ camera_panel_state_apply_bearing_limit :: proc(self: ^Camera_Panel_State, map_: 
 }
 
 @(private = "file")
-camera_panel_state_apply_elasticity :: proc(self: ^Camera_Panel_State, map_: ^mln_engine.Map) {
+camera_panel_state_apply_elasticity :: proc(
+	self: ^Camera_Panel_State,
+	map_: ^mln_engine.Map,
+	axis: mln_engine.Axis_Elasticity,
+) {
+	elasticity_axis(&self.elasticity, self.elastic_axis)^ = axis
 	camera_panel_state_apply(self, map_, {elasticity = self.elasticity})
 }
 
@@ -666,30 +473,6 @@ camera_panel_state_apply_detent :: proc(self: ^Camera_Panel_State, map_: ^mln_en
 		detents.pitch = value
 	}
 	camera_panel_state_apply(self, map_, {detents = detents})
-}
-
-@(private = "file")
-camera_panel_state_selected_elastic_axis :: proc(self: ^Camera_Panel_State) -> mln_engine.Axis_Elasticity {
-	return elasticity_axis(&self.elasticity, self.elastic_axis)^
-}
-
-@(private = "file")
-camera_panel_state_remembered_axis :: proc(self: ^Camera_Panel_State) -> mln_engine.Axis_Elasticity {
-	return elasticity_axis(&self.remembered_elasticity, self.elastic_axis)^
-}
-
-@(private = "file")
-camera_panel_state_set_selected_elastic_axis :: proc(self: ^Camera_Panel_State, axis: mln_engine.Axis_Elasticity) {
-	elasticity_axis(&self.elasticity, self.elastic_axis)^ = axis
-	if mln_engine.axis_elasticity_is_enabled(axis) {
-		elasticity_axis(&self.remembered_elasticity, self.elastic_axis)^ = axis
-	}
-}
-
-// A `Lab_Effect` that jumps to `camera`, from `allocator`.
-@(private = "file")
-jump_effect :: proc(camera: mln_engine.Camera_Options, allocator := context.allocator) -> Lab_Effect {
-	return new_clone(mln_engine.Camera_Update{mode = .Jump, camera = camera}, allocator)
 }
 
 // Sets `options` on `map_`, ignoring a rejection, then shows what the map has
@@ -732,12 +515,11 @@ elasticity_axis :: proc(elasticity: ^mln_engine.Camera_Elasticity, axis: Elastic
 	return nil
 }
 
-// The options of `{value, label}` pairs, from `allocator`.
-@(private = "file")
-segment_options :: proc(pairs: [][2]string, allocator := context.allocator) -> []Segment_Option {
-	options := make([dynamic]Segment_Option, 0, len(pairs), allocator)
-	for pair in pairs {
-		append(&options, segment_option_make(pair[0], pair[1], allocator))
+// The bound options that toggle trackball globe panning and free bearing.
+@(require_results)
+free_bearing_options :: proc(free_bearing: bool) -> mln_engine.Camera_Settings_Options {
+	return {
+		globe_pan_mode = .Trackball if free_bearing else .Turntable,
+		bearing = mln_engine.Bearing_Limit(mln_engine.Bearing_Limit_Free{}) if free_bearing else mln_engine.BEARING_LIMIT_DEFAULT,
 	}
-	return options[:]
 }

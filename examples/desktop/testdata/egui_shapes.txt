@@ -128,7 +128,7 @@ rect 10.00 10.00 82.00 44.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Ins
 scene shell, fading in: 2
 rect 10.00 14.00 82.00 48.00 radius 12.00 fill 0000000e stroke - blur 18.00
 rect 10.00 10.00 82.00 44.00 radius 12.00 fill 7b7c7d7f stroke 1.00 6b6e727f Inside blur 0.00
-scene columns of a frame: 28
+scene columns of a frame: 10
 rect 22.00 16.00 146.00 50.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
 text A top 26.00 size 12.00 fill 141b24ff
 rect 154.00 16.00 278.00 50.00 radius 8.00 fill 020d1524 stroke 1.00 0f5c99ff Inside blur 0.00
@@ -138,26 +138,8 @@ rect 242.00 71.00 278.00 91.00 radius 10.00 fill 0f5c99ff stroke - blur 0.00
 circle 268.00 81.00 radius 7.50 fill ffffffff stroke -
 line 216.50 86.20 221.00 81.80 stroke 1.60 556272ff
 line 221.00 81.80 225.50 86.20 stroke 1.60 556272ff
-line 30.50 122.20 35.00 117.80 stroke 1.60 556272ff
-line 35.00 117.80 39.50 122.20 stroke 1.60 556272ff
-line 64.50 122.20 69.00 117.80 stroke 1.60 556272ff
-line 69.00 117.80 73.50 122.20 stroke 1.60 556272ff
-line 98.50 122.20 103.00 117.80 stroke 1.60 556272ff
-line 103.00 117.80 107.50 122.20 stroke 1.60 556272ff
-line 132.50 122.20 137.00 117.80 stroke 1.60 556272ff
-line 137.00 117.80 141.50 122.20 stroke 1.60 556272ff
-line 166.50 122.20 171.00 117.80 stroke 1.60 556272ff
-line 171.00 117.80 175.50 122.20 stroke 1.60 556272ff
-line 200.50 122.20 205.00 117.80 stroke 1.60 556272ff
-line 205.00 117.80 209.50 122.20 stroke 1.60 556272ff
-line 234.50 122.20 239.00 117.80 stroke 1.60 556272ff
-line 239.00 117.80 243.50 122.20 stroke 1.60 556272ff
-line 30.50 156.20 35.00 151.80 stroke 1.60 556272ff
-line 35.00 151.80 39.50 156.20 stroke 1.60 556272ff
-line 64.50 156.20 69.00 151.80 stroke 1.60 556272ff
-line 69.00 151.80 73.50 156.20 stroke 1.60 556272ff
-line 22.00 177.50 278.00 177.50 stroke 1.00 d6dce5ff
-scene columns of a frame, hovered: 28
+line 22.00 107.50 278.00 107.50 stroke 1.00 d6dce5ff
+scene columns of a frame, hovered: 10
 rect 22.00 16.00 146.00 50.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
 text A top 26.00 size 12.00 fill 141b24ff
 rect 154.00 16.00 278.00 50.00 radius 8.00 fill 020d1524 stroke 1.00 0f5c99ff Inside blur 0.00
@@ -167,26 +149,8 @@ rect 242.00 71.00 278.00 91.00 radius 10.00 fill 0f5c99ff stroke - blur 0.00
 circle 268.00 81.00 radius 7.50 fill ffffffff stroke -
 line 216.50 86.20 221.00 81.80 stroke 1.60 556272ff
 line 221.00 81.80 225.50 86.20 stroke 1.60 556272ff
-line 30.50 122.20 35.00 117.80 stroke 1.60 556272ff
-line 35.00 117.80 39.50 122.20 stroke 1.60 556272ff
-line 64.50 122.20 69.00 117.80 stroke 1.60 556272ff
-line 69.00 117.80 73.50 122.20 stroke 1.60 556272ff
-line 98.50 122.20 103.00 117.80 stroke 1.60 556272ff
-line 103.00 117.80 107.50 122.20 stroke 1.60 556272ff
-line 132.50 122.20 137.00 117.80 stroke 1.60 556272ff
-line 137.00 117.80 141.50 122.20 stroke 1.60 556272ff
-line 166.50 122.20 171.00 117.80 stroke 1.60 556272ff
-line 171.00 117.80 175.50 122.20 stroke 1.60 556272ff
-line 200.50 122.20 205.00 117.80 stroke 1.60 556272ff
-line 205.00 117.80 209.50 122.20 stroke 1.60 556272ff
-line 234.50 122.20 239.00 117.80 stroke 1.60 556272ff
-line 239.00 117.80 243.50 122.20 stroke 1.60 556272ff
-line 30.50 156.20 35.00 151.80 stroke 1.60 556272ff
-line 35.00 151.80 39.50 156.20 stroke 1.60 556272ff
-line 64.50 156.20 69.00 151.80 stroke 1.60 556272ff
-line 69.00 151.80 73.50 156.20 stroke 1.60 556272ff
-line 22.00 177.50 278.00 177.50 stroke 1.00 d6dce5ff
-scene columns of a frame, fading in: 28
+line 22.00 107.50 278.00 107.50 stroke 1.00 d6dce5ff
+scene columns of a frame, fading in: 10
 rect 22.00 16.00 146.00 50.00 radius 8.00 fill 7f7f7f7f stroke 1.00 6b6e727f Inside blur 0.00
 text A top 26.00 size 12.00 fill 0a0d127f
 rect 154.00 16.00 278.00 50.00 radius 8.00 fill 01060a12 stroke 1.00 072e4c7f Inside blur 0.00
@@ -196,25 +160,7 @@ rect 242.00 71.00 278.00 91.00 radius 10.00 fill 072e4c7f stroke - blur 0.00
 circle 268.00 81.00 radius 7.50 fill 7f7f7f7f stroke -
 line 216.50 86.20 221.00 81.80 stroke 1.60 2a31397f
 line 221.00 81.80 225.50 86.20 stroke 1.60 2a31397f
-line 30.50 122.20 35.00 117.80 stroke 1.60 2a31397f
-line 35.00 117.80 39.50 122.20 stroke 1.60 2a31397f
-line 64.50 122.20 69.00 117.80 stroke 1.60 2a31397f
-line 69.00 117.80 73.50 122.20 stroke 1.60 2a31397f
-line 98.50 122.20 103.00 117.80 stroke 1.60 2a31397f
-line 103.00 117.80 107.50 122.20 stroke 1.60 2a31397f
-line 132.50 122.20 137.00 117.80 stroke 1.60 2a31397f
-line 137.00 117.80 141.50 122.20 stroke 1.60 2a31397f
-line 166.50 122.20 171.00 117.80 stroke 1.60 2a31397f
-line 171.00 117.80 175.50 122.20 stroke 1.60 2a31397f
-line 200.50 122.20 205.00 117.80 stroke 1.60 2a31397f
-line 205.00 117.80 209.50 122.20 stroke 1.60 2a31397f
-line 234.50 122.20 239.00 117.80 stroke 1.60 2a31397f
-line 239.00 117.80 243.50 122.20 stroke 1.60 2a31397f
-line 30.50 156.20 35.00 151.80 stroke 1.60 2a31397f
-line 35.00 151.80 39.50 156.20 stroke 1.60 2a31397f
-line 64.50 156.20 69.00 151.80 stroke 1.60 2a31397f
-line 69.00 151.80 73.50 156.20 stroke 1.60 2a31397f
-line 22.00 177.50 278.00 177.50 stroke 1.00 6b6e727f
+line 22.00 107.50 278.00 107.50 stroke 1.00 6b6e727f
 scene instruments: 36
 rect 1222.00 16.00 1268.00 100.00 radius 12.00 fill 0000001c stroke - blur 18.00
 rect 1222.00 12.00 1268.00 96.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
@@ -348,6 +294,15 @@ scene instruments with tile colors: 37
 circle 1257.00 197.00 radius 3.00 fill 0f5c99ff stroke -
 scene instruments with tile borders: 37
 circle 1257.00 197.00 radius 3.00 fill 0f5c99ff stroke -
+scene instruments rolled: 37
+circle 1257.00 156.00 radius 3.00 fill 0f5c99ff stroke -
+scene instruments rolled a little: 36
+scene instruments with a narrow field of view: 37
+circle 1257.00 156.00 radius 3.00 fill 0f5c99ff stroke -
+scene instruments with a zoom shift: 37
+circle 1257.00 197.00 radius 3.00 fill 0f5c99ff stroke -
+scene instruments with a zoom tolerance: 37
+circle 1257.00 197.00 radius 3.00 fill 0f5c99ff stroke -
 scene instruments under the pointer: flat: 37
 rect 1227.00 17.00 1263.00 53.00 radius 8.00 fill 0000000e stroke - blur 0.00
 rect 1237.50 29.50 1252.50 40.50 radius 2.00 fill 00000000 stroke 1.50 141b24ff Middle blur 0.00
@@ -378,158 +333,151 @@ text Beta top 21.00 size 13.50 fill 141b24ff
 text Beta top 38.00 size 11.00 fill 556272ff
 line 319.50 33.80 324.00 38.20 stroke 1.60 556272ff
 line 324.00 38.20 328.50 33.80 stroke 1.60 556272ff
-scene dock with a showcase: 51
-rect 12.00 16.00 350.00 702.00 radius 12.00 fill 0000001c stroke - blur 18.00
-rect 12.00 12.00 350.00 698.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
+scene dock with a showcase: 44
+rect 12.00 16.00 350.00 652.00 radius 12.00 fill 0000001c stroke - blur 18.00
+rect 12.00 12.00 350.00 648.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
 text Beta top 21.00 size 13.50 fill 141b24ff
 text Beta top 38.00 size 11.00 fill 556272ff
 line 319.50 38.20 324.00 33.80 stroke 1.60 556272ff
 line 324.00 33.80 328.50 38.20 stroke 1.60 556272ff
-line 13.00 62.50 349.00 62.50 stroke 1.00 d6dce5ff
-rect 25.00 74.00 337.00 108.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-rect 28.00 77.00 177.00 105.00 radius 6.00 fill ffffffff stroke - blur 0.00
-rect 28.00 77.00 177.00 105.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
-text Showcases top 84.00 size 12.00 fill 141b24ff
-text Styles top 84.00 size 12.00 fill 556272ff
-text <Allshowcases top 128.00 size 12.00 fill 556272ff
-text Stop top 129.00 size 11.50 fill 556272ff
-text Beta top 152.00 size 16.00 fill 141b24ff
-text Itstext top 175.00 size 12.00 fill 556272ff
-line 25.00 202.50 337.00 202.50 stroke 1.00 d6dce5ff
-rect 25.00 216.00 337.00 250.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-rect 28.00 219.00 177.00 247.00 radius 6.00 fill ffffffff stroke - blur 0.00
-rect 28.00 219.00 177.00 247.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
-text First top 226.00 size 12.00 fill 141b24ff
-text Second top 226.00 size 12.00 fill 556272ff
-text Mode top 265.00 size 12.00 fill 556272ff
-rect 25.00 286.00 337.00 320.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-rect 28.00 289.00 177.00 317.00 radius 6.00 fill ffffffff stroke - blur 0.00
-rect 28.00 289.00 177.00 317.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
-text First top 296.00 size 12.00 fill 141b24ff
-text Second top 296.00 size 12.00 fill 556272ff
-text Switch top 338.00 size 13.00 fill 141b24ff
-rect 301.00 335.00 337.00 355.00 radius 10.00 fill 0f5c99ff stroke - blur 0.00
-circle 327.00 345.00 radius 7.50 fill ffffffff stroke -
-text Color top 370.00 size 12.00 fill 556272ff
-rect 29.00 394.00 55.00 420.00 radius 6.00 fill ff0000ff stroke - blur 0.00
-rect 27.00 392.00 57.00 422.00 radius 8.00 fill 00000000 stroke 2.00 0f5c99ff Outside blur 0.00
-rect 63.00 394.00 89.00 420.00 radius 6.00 fill 00ff00ff stroke - blur 0.00
-rect 63.00 394.00 89.00 420.00 radius 6.00 fill 00000000 stroke 1.00 0000002d Inside blur 0.00
-rect 97.00 394.00 123.00 420.00 radius 6.00 fill 0f5c99ff stroke - blur 0.00
-rect 97.00 394.00 123.00 420.00 radius 6.00 fill 00000000 stroke 1.00 0000002d Inside blur 0.00
-text Places top 438.00 size 12.00 fill 556272ff
-rect 25.00 459.00 337.00 536.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-rect 28.00 462.00 334.00 494.00 radius 6.00 fill 020b121f stroke - blur 0.00
-text Here top 471.00 size 13.00 fill 0f5c99ff
-text Near top 472.00 size 11.00 fill 556272ff
-line 28.00 497.50 334.00 497.50 stroke 1.00 d6dce5ff
-text There top 510.00 size 13.00 fill 141b24ff
-rect 25.00 551.00 337.00 585.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-text Pause top 561.00 size 13.00 fill 141b24ff
-rect 25.00 600.00 337.00 634.00 radius 8.00 fill 0f5c99ff stroke - blur 0.00
-text Start top 610.00 size 13.00 fill ffffffff
-rect 25.00 649.00 337.00 676.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-text Anumber top 656.00 size 11.50 fill 556272ff
+line 13.00 63.50 349.00 63.50 stroke 1.00 d6dce5ff
+rect 25.00 76.00 337.00 110.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+rect 28.00 79.00 177.00 107.00 radius 6.00 fill ffffffff stroke - blur 0.00
+rect 28.00 79.00 177.00 107.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
+text Showcases top 86.00 size 12.00 fill 141b24ff
+text Styles top 86.00 size 12.00 fill 556272ff
+text <Allshowcases top 131.00 size 12.00 fill 556272ff
+text Stop top 132.00 size 11.50 fill 556272ff
+text Beta top 156.00 size 16.00 fill 141b24ff
+text Thesecond top 180.00 size 12.00 fill 556272ff
+line 25.00 208.50 337.00 208.50 stroke 1.00 d6dce5ff
+rect 25.00 223.00 337.00 257.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+rect 28.00 226.00 177.00 254.00 radius 6.00 fill ffffffff stroke - blur 0.00
+rect 28.00 226.00 177.00 254.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
+text First top 233.00 size 12.00 fill 141b24ff
+text Second top 233.00 size 12.00 fill 556272ff
+text Mode top 273.00 size 12.00 fill 556272ff
+rect 25.00 295.00 337.00 329.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+rect 28.00 298.00 177.00 326.00 radius 6.00 fill ffffffff stroke - blur 0.00
+rect 28.00 298.00 177.00 326.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
+text First top 305.00 size 12.00 fill 141b24ff
+text Second top 305.00 size 12.00 fill 556272ff
+text Switch top 348.00 size 13.00 fill 141b24ff
+rect 301.00 345.00 337.00 365.00 radius 10.00 fill 0f5c99ff stroke - blur 0.00
+circle 327.00 355.00 radius 7.50 fill ffffffff stroke -
+text Places top 381.00 size 12.00 fill 556272ff
+rect 25.00 403.00 337.00 482.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
+rect 28.00 406.00 334.00 438.00 radius 6.00 fill 020b121f stroke - blur 0.00
+text Here top 415.00 size 13.00 fill 0f5c99ff
+text Near top 416.00 size 11.00 fill 556272ff
+line 28.00 442.50 334.00 442.50 stroke 1.00 d6dce5ff
+text There top 456.00 size 13.00 fill 141b24ff
+rect 25.00 498.00 337.00 532.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
+text Pause top 508.00 size 13.00 fill 141b24ff
+rect 25.00 548.00 337.00 582.00 radius 8.00 fill 0f5c99ff stroke - blur 0.00
+text Start top 558.00 size 13.00 fill ffffffff
+rect 25.00 598.00 337.00 625.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+text Anumber top 605.00 size 11.50 fill 556272ff
 scene dock with the showcases: 17
-rect 12.00 16.00 352.00 234.00 radius 12.00 fill 0000001c stroke - blur 18.00
-rect 12.00 12.00 352.00 230.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
+rect 12.00 16.00 352.00 237.00 radius 12.00 fill 0000001c stroke - blur 18.00
+rect 12.00 12.00 352.00 233.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
 text Beta top 21.00 size 13.50 fill 141b24ff
 text Beta top 38.00 size 11.00 fill 556272ff
 line 319.50 38.20 324.00 33.80 stroke 1.60 556272ff
 line 324.00 33.80 328.50 38.20 stroke 1.60 556272ff
-line 13.00 62.50 349.00 62.50 stroke 1.00 d6dce5ff
-rect 25.00 74.00 337.00 108.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-rect 28.00 77.00 177.00 105.00 radius 6.00 fill ffffffff stroke - blur 0.00
-rect 28.00 77.00 177.00 105.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
-text Showcases top 84.00 size 12.00 fill 141b24ff
-text Styles top 84.00 size 12.00 fill 556272ff
-text Alpha top 133.00 size 13.00 fill 141b24ff
-text Thefirst top 150.00 size 11.50 fill 556272ff
-rect 25.00 175.00 339.00 223.00 radius 8.00 fill 020d1524 stroke 1.00 0f5c99ff Inside blur 0.00
-text Beta top 184.00 size 13.00 fill 0f5c99ff
-text Thesecond top 201.00 size 11.50 fill 556272ff
+line 13.00 63.50 349.00 63.50 stroke 1.00 d6dce5ff
+rect 25.00 76.00 337.00 110.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+rect 28.00 79.00 177.00 107.00 radius 6.00 fill ffffffff stroke - blur 0.00
+rect 28.00 79.00 177.00 107.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
+text Showcases top 86.00 size 12.00 fill 141b24ff
+text Styles top 86.00 size 12.00 fill 556272ff
+text Alpha top 136.00 size 13.00 fill 141b24ff
+text Thefirst top 153.00 size 11.50 fill 556272ff
+rect 25.00 178.00 339.00 226.00 radius 8.00 fill 020d1524 stroke 1.00 0f5c99ff Inside blur 0.00
+text Beta top 187.00 size 13.00 fill 0f5c99ff
+text Thesecond top 204.00 size 11.50 fill 556272ff
 scene dock with the showcases, the first hovered: 17
-rect 12.00 16.00 350.00 232.00 radius 12.00 fill 0000001c stroke - blur 18.00
-rect 12.00 12.00 350.00 228.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
+rect 12.00 16.00 350.00 235.00 radius 12.00 fill 0000001c stroke - blur 18.00
+rect 12.00 12.00 350.00 231.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
 text Showcases top 21.00 size 13.50 fill 141b24ff
-text One top 38.00 size 11.00 fill 556272ff
+text Liberty top 38.00 size 11.00 fill 556272ff
 line 319.50 38.20 324.00 33.80 stroke 1.60 556272ff
 line 324.00 33.80 328.50 38.20 stroke 1.60 556272ff
-line 13.00 62.50 349.00 62.50 stroke 1.00 d6dce5ff
-rect 25.00 74.00 337.00 108.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-rect 28.00 77.00 177.00 105.00 radius 6.00 fill ffffffff stroke - blur 0.00
-rect 28.00 77.00 177.00 105.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
-text Showcases top 84.00 size 12.00 fill 141b24ff
-text Styles top 84.00 size 12.00 fill 556272ff
-rect 25.00 125.00 337.00 171.00 radius 8.00 fill 0000000e stroke - blur 0.00
-text Alpha top 133.00 size 13.00 fill 141b24ff
-text Thefirst top 150.00 size 11.50 fill 556272ff
-text Beta top 183.00 size 13.00 fill 141b24ff
-text Thesecond top 200.00 size 11.50 fill 556272ff
+line 13.00 63.50 349.00 63.50 stroke 1.00 d6dce5ff
+rect 25.00 76.00 337.00 110.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+rect 28.00 79.00 177.00 107.00 radius 6.00 fill ffffffff stroke - blur 0.00
+rect 28.00 79.00 177.00 107.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
+text Showcases top 86.00 size 12.00 fill 141b24ff
+text Styles top 86.00 size 12.00 fill 556272ff
+rect 25.00 128.00 337.00 174.00 radius 8.00 fill 0000000e stroke - blur 0.00
+text Alpha top 136.00 size 13.00 fill 141b24ff
+text Thefirst top 153.00 size 11.50 fill 556272ff
+text Beta top 186.00 size 13.00 fill 141b24ff
+text Thesecond top 203.00 size 11.50 fill 556272ff
 scene dock with the styles: 30
-rect 12.00 16.00 350.00 362.00 radius 12.00 fill 0000001c stroke - blur 18.00
-rect 12.00 12.00 350.00 358.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
+rect 12.00 16.00 350.00 371.00 radius 12.00 fill 0000001c stroke - blur 18.00
+rect 12.00 12.00 350.00 367.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
 text Showcases top 21.00 size 13.50 fill 141b24ff
-text One top 38.00 size 11.00 fill 556272ff
+text Liberty top 38.00 size 11.00 fill 556272ff
 line 319.50 38.20 324.00 33.80 stroke 1.60 556272ff
 line 324.00 33.80 328.50 38.20 stroke 1.60 556272ff
-line 13.00 62.50 349.00 62.50 stroke 1.00 d6dce5ff
-rect 25.00 74.00 337.00 108.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-text Showcases top 84.00 size 12.00 fill 556272ff
-rect 185.00 77.00 334.00 105.00 radius 6.00 fill ffffffff stroke - blur 0.00
-rect 185.00 77.00 334.00 105.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
-text Styles top 84.00 size 12.00 fill 141b24ff
-text Maker top 125.00 size 12.00 fill 556272ff
-rect 25.00 146.00 337.00 182.00 radius 8.00 fill 020d1524 stroke 1.00 0f5c99ff Inside blur 0.00
-circle 41.00 164.00 radius 4.50 fill e2e8f0ff stroke -
-circle 41.00 164.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
-text One top 157.00 size 13.00 fill 0f5c99ff
+line 13.00 63.50 349.00 63.50 stroke 1.00 d6dce5ff
+rect 25.00 76.00 337.00 110.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+text Showcases top 86.00 size 12.00 fill 556272ff
+rect 185.00 79.00 334.00 107.00 radius 6.00 fill ffffffff stroke - blur 0.00
+rect 185.00 79.00 334.00 107.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
+text Styles top 86.00 size 12.00 fill 141b24ff
+text Maker top 128.00 size 12.00 fill 556272ff
+rect 25.00 150.00 337.00 186.00 radius 8.00 fill 020d1524 stroke 1.00 0f5c99ff Inside blur 0.00
+circle 41.00 168.00 radius 4.50 fill e2e8f0ff stroke -
+circle 41.00 168.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
+text Liberty top 161.00 size 13.00 fill 0f5c99ff
+rect 25.00 194.00 337.00 230.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
+circle 41.00 212.00 radius 4.50 fill e2e8f0ff stroke -
+circle 41.00 212.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
+text Positron top 205.00 size 13.00 fill 141b24ff
+text Other top 244.00 size 12.00 fill 556272ff
+rect 25.00 266.00 337.00 302.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
+circle 41.00 284.00 radius 4.50 fill e2e8f0ff stroke -
+circle 41.00 284.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
+text Gray top 277.00 size 13.00 fill 141b24ff
+rect 25.00 310.00 337.00 346.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
+circle 41.00 328.00 radius 4.50 fill 1e293bff stroke -
+circle 41.00 328.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
+text DarkMatter top 321.00 size 13.00 fill 141b24ff
+scene dock with the styles of a showcase: 32
+rect 12.00 16.00 350.00 410.00 radius 12.00 fill 0000001c stroke - blur 18.00
+rect 12.00 12.00 350.00 406.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
+text Beta top 21.00 size 13.50 fill 141b24ff
+text Beta top 38.00 size 11.00 fill 556272ff
+line 319.50 38.20 324.00 33.80 stroke 1.60 556272ff
+line 324.00 33.80 328.50 38.20 stroke 1.60 556272ff
+line 13.00 63.50 349.00 63.50 stroke 1.00 d6dce5ff
+rect 25.00 76.00 337.00 110.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+text Showcases top 86.00 size 12.00 fill 556272ff
+rect 185.00 79.00 334.00 107.00 radius 6.00 fill ffffffff stroke - blur 0.00
+rect 185.00 79.00 334.00 107.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
+text Styles top 86.00 size 12.00 fill 141b24ff
+rect 25.00 128.00 337.00 155.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+text Choosingastyleendsthecurrentshowcase. top 135.00 size 11.50 fill 556272ff
+text Maker top 167.00 size 12.00 fill 556272ff
 rect 25.00 189.00 337.00 225.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
 circle 41.00 207.00 radius 4.50 fill e2e8f0ff stroke -
 circle 41.00 207.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
-text Two top 200.00 size 13.00 fill 141b24ff
-text Other top 238.00 size 12.00 fill 556272ff
-rect 25.00 259.00 337.00 295.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-circle 41.00 277.00 radius 4.50 fill e2e8f0ff stroke -
-circle 41.00 277.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
-text Lone top 270.00 size 13.00 fill 141b24ff
-rect 25.00 302.00 337.00 338.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-circle 41.00 320.00 radius 4.50 fill 1e293bff stroke -
-circle 41.00 320.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
-text Solo top 313.00 size 13.00 fill 141b24ff
-scene dock with the styles of a showcase: 32
-rect 12.00 16.00 350.00 400.00 radius 12.00 fill 0000001c stroke - blur 18.00
-rect 12.00 12.00 350.00 396.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
-text Beta top 21.00 size 13.50 fill 141b24ff
-text Beta top 38.00 size 11.00 fill 556272ff
-line 319.50 38.20 324.00 33.80 stroke 1.60 556272ff
-line 324.00 33.80 328.50 38.20 stroke 1.60 556272ff
-line 13.00 62.50 349.00 62.50 stroke 1.00 d6dce5ff
-rect 25.00 74.00 337.00 108.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-text Showcases top 84.00 size 12.00 fill 556272ff
-rect 185.00 77.00 334.00 105.00 radius 6.00 fill ffffffff stroke - blur 0.00
-rect 185.00 77.00 334.00 105.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
-text Styles top 84.00 size 12.00 fill 141b24ff
-rect 25.00 125.00 337.00 152.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-text Choosingastyleendsthecurrentshowcase. top 132.00 size 11.50 fill 556272ff
-text Maker top 163.00 size 12.00 fill 556272ff
-rect 25.00 184.00 337.00 220.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-circle 41.00 202.00 radius 4.50 fill e2e8f0ff stroke -
-circle 41.00 202.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
-text One top 195.00 size 13.00 fill 141b24ff
-rect 25.00 227.00 337.00 263.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-circle 41.00 245.00 radius 4.50 fill e2e8f0ff stroke -
-circle 41.00 245.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
-text Two top 238.00 size 13.00 fill 141b24ff
-text Other top 276.00 size 12.00 fill 556272ff
-rect 25.00 297.00 337.00 333.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-circle 41.00 315.00 radius 4.50 fill e2e8f0ff stroke -
-circle 41.00 315.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
-text Lone top 308.00 size 13.00 fill 141b24ff
-rect 25.00 340.00 337.00 376.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-circle 41.00 358.00 radius 4.50 fill 1e293bff stroke -
-circle 41.00 358.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
-text Solo top 351.00 size 13.00 fill 141b24ff
+text Liberty top 200.00 size 13.00 fill 141b24ff
+rect 25.00 233.00 337.00 269.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
+circle 41.00 251.00 radius 4.50 fill e2e8f0ff stroke -
+circle 41.00 251.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
+text Positron top 244.00 size 13.00 fill 141b24ff
+text Other top 283.00 size 12.00 fill 556272ff
+rect 25.00 305.00 337.00 341.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
+circle 41.00 323.00 radius 4.50 fill e2e8f0ff stroke -
+circle 41.00 323.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
+text Gray top 316.00 size 13.00 fill 141b24ff
+rect 25.00 349.00 337.00 385.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
+circle 41.00 367.00 radius 4.50 fill 1e293bff stroke -
+circle 41.00 367.00 radius 4.50 fill 00000000 stroke 1.00 d6dce5ff
+text DarkMatter top 360.00 size 13.00 fill 141b24ff
 scene instruments in a small window: 28
 rect 142.00 4.00 188.00 88.00 radius 12.00 fill 0000001c stroke - blur 18.00
 rect 142.00 0.00 188.00 84.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
@@ -559,35 +507,37 @@ line 165.00 189.50 165.00 204.50 stroke 1.50 141b24ff
 line 157.50 197.00 172.50 197.00 stroke 1.50 141b24ff
 line 168.75 189.50 168.75 197.00 stroke 1.00 141b24ff
 line 165.00 193.25 172.50 193.25 stroke 1.00 141b24ff
-scene tools: 18
-rect 944.00 118.00 1068.00 152.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-text Labelboxes top 128.00 size 12.00 fill 141b24ff
-rect 1076.00 118.00 1200.00 152.00 radius 8.00 fill 020d1524 stroke 1.00 0f5c99ff Inside blur 0.00
-text Inspect top 128.00 size 12.00 fill 0f5c99ff
-rect 944.00 162.00 1068.00 196.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
-text Performance top 172.00 size 12.00 fill 141b24ff
-line 944.00 206.50 1200.00 206.50 stroke 1.00 d6dce5ff
-text Network top 217.00 size 12.00 fill 556272ff
-rect 944.00 241.00 1200.00 275.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
-text On top 251.00 size 12.00 fill 556272ff
-rect 998.59 244.00 1042.19 272.00 radius 6.00 fill ffffffff stroke - blur 0.00
-rect 998.59 244.00 1042.19 272.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
-text 4G top 251.00 size 12.00 fill 141b24ff
-text Slow top 251.00 size 12.00 fill 556272ff
-text 3G top 251.00 size 12.00 fill 556272ff
-text Off top 251.00 size 12.00 fill 556272ff
-text city top 245.00 size 11.00 fill 141b24ff
-text 1 top 268.00 size 11.00 fill 141b24ff
+scene tools: 20
+text Labelboxes top 121.00 size 13.00 fill 141b24ff
+rect 1164.00 118.00 1200.00 138.00 radius 10.00 fill ebeef3ff stroke - blur 0.00
+circle 1174.00 128.00 radius 7.50 fill ffffffff stroke -
+text Inspect top 151.00 size 13.00 fill 141b24ff
+rect 1164.00 148.00 1200.00 168.00 radius 10.00 fill 0f5c99ff stroke - blur 0.00
+circle 1190.00 158.00 radius 7.50 fill ffffffff stroke -
+rect 944.00 178.00 1200.00 212.00 radius 8.00 fill ffffffff stroke 1.00 d6dce5ff Inside blur 0.00
+text Performance top 188.00 size 12.00 fill 141b24ff
+line 944.00 222.50 1200.00 222.50 stroke 1.00 d6dce5ff
+text Network top 233.00 size 12.00 fill 556272ff
+rect 944.00 257.00 1200.00 291.00 radius 8.00 fill ebeef3ff stroke - blur 0.00
+text On top 267.00 size 12.00 fill 556272ff
+rect 998.59 260.00 1042.19 288.00 radius 6.00 fill ffffffff stroke - blur 0.00
+rect 998.59 260.00 1042.19 288.00 radius 6.00 fill 00000000 stroke 1.00 d6dce5ff Inside blur 0.00
+text 4G top 267.00 size 12.00 fill 141b24ff
+text Slow top 267.00 size 12.00 fill 556272ff
+text 3G top 267.00 size 12.00 fill 556272ff
+text Off top 267.00 size 12.00 fill 556272ff
+text city top 247.00 size 11.00 fill 141b24ff
+text 1 top 271.00 size 11.00 fill 141b24ff
 scene popup: 9
-rect 700.00 184.00 966.00 301.00 radius 12.00 fill 0000001c stroke - blur 18.00
-rect 700.00 180.00 966.00 297.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
+rect 700.00 184.00 966.00 304.00 radius 12.00 fill 0000001c stroke - blur 18.00
+rect 700.00 180.00 966.00 300.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
 text Oslo top 193.00 size 13.00 fill 141b24ff
 text City top 209.00 size 11.00 fill 556272ff
-line 713.00 231.50 953.00 231.50 stroke 1.00 d6dce5ff
-text class top 245.00 size 11.00 fill 556272ff
-text city top 245.00 size 11.00 fill 141b24ff
-text rank top 268.00 size 11.00 fill 556272ff
-text 1 top 268.00 size 11.00 fill 141b24ff
+line 713.00 232.50 953.00 232.50 stroke 1.00 d6dce5ff
+text class top 247.00 size 11.00 fill 556272ff
+text city top 247.00 size 11.00 fill 141b24ff
+text rank top 271.00 size 11.00 fill 556272ff
+text 1 top 271.00 size 11.00 fill 141b24ff
 scene popup without rows: 4
 rect 700.00 184.00 966.00 239.00 radius 12.00 fill 0000001c stroke - blur 18.00
 rect 700.00 180.00 966.00 235.00 radius 12.00 fill f7f8faff stroke 1.00 d6dce5ff Inside blur 0.00
@@ -596,63 +546,63 @@ text City top 209.00 size 11.00 fill 556272ff
 scene sliders: 13
 text A top 162.00 size 13.00 fill 141b24ff
 text 0 top 163.00 size 11.50 fill 556272ff
-rect 944.00 190.00 1192.00 198.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
-rect 944.00 186.00 956.00 202.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
-text B top 222.00 size 13.00 fill 141b24ff
-text 25 top 223.00 size 11.50 fill 556272ff
-rect 944.00 250.00 1192.00 258.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
-rect 1003.00 246.00 1015.00 262.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
-text C top 282.00 size 13.00 fill 141b24ff
-text 60 top 283.00 size 11.50 fill 556272ff
-rect 944.00 310.00 1192.00 318.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
-rect 1180.00 306.00 1192.00 322.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
-text 1 top 268.00 size 11.00 fill 141b24ff
+rect 944.00 191.00 1192.00 199.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
+rect 944.00 187.00 956.00 203.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
+text B top 224.00 size 13.00 fill 141b24ff
+text 25 top 225.00 size 11.50 fill 556272ff
+rect 944.00 253.00 1192.00 261.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
+rect 1003.00 249.00 1015.00 265.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
+text C top 286.00 size 13.00 fill 141b24ff
+text 60 top 287.00 size 11.50 fill 556272ff
+rect 944.00 315.00 1192.00 323.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
+rect 1180.00 311.00 1192.00 327.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
+text 1 top 271.00 size 11.00 fill 141b24ff
 scene sliders, the first hovered: 13
 text A top 162.00 size 13.00 fill 141b24ff
 text 0 top 163.00 size 11.50 fill 556272ff
-rect 944.00 190.00 1192.00 198.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
-rect 944.00 186.00 956.00 202.00 radius 6.00 fill 0000000e stroke 1.50 000000ff Inside blur 0.00
-text B top 222.00 size 13.00 fill 141b24ff
-text 25 top 223.00 size 11.50 fill 556272ff
-rect 944.00 250.00 1192.00 258.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
-rect 1003.00 246.00 1015.00 262.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
-text C top 282.00 size 13.00 fill 141b24ff
-text 60 top 283.00 size 11.50 fill 556272ff
-rect 944.00 310.00 1192.00 318.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
-rect 1180.00 306.00 1192.00 322.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
-text 1 top 268.00 size 11.00 fill 141b24ff
+rect 944.00 191.00 1192.00 199.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
+rect 944.00 187.00 956.00 203.00 radius 6.00 fill 0000000e stroke 1.50 000000ff Inside blur 0.00
+text B top 224.00 size 13.00 fill 141b24ff
+text 25 top 225.00 size 11.50 fill 556272ff
+rect 944.00 253.00 1192.00 261.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
+rect 1003.00 249.00 1015.00 265.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
+text C top 286.00 size 13.00 fill 141b24ff
+text 60 top 287.00 size 11.50 fill 556272ff
+rect 944.00 315.00 1192.00 323.00 radius 6.00 fill ebeef3ff stroke - blur 0.00
+rect 1180.00 311.00 1192.00 327.00 radius 6.00 fill ebeef3ff stroke 1.00 3c3c3cff Inside blur 0.00
+text 1 top 271.00 size 11.00 fill 141b24ff
 scene sliders, the first pressed: 13
-text 1 top 268.00 size 11.00 fill eaf0f6ff
+text 1 top 271.00 size 11.00 fill eaf0f6ff
 text A top 162.00 size 13.00 fill eaf0f6ff
 text 0 top 163.00 size 11.50 fill 8b9aa9ff
-rect 944.00 190.00 1192.00 198.00 radius 6.00 fill 0e131aff stroke - blur 0.00
-rect 995.13 186.00 1007.13 202.00 radius 6.00 fill 4fa3e3ff stroke 2.00 ffffffff Inside blur 0.00
-text B top 222.00 size 13.00 fill eaf0f6ff
-text 25 top 223.00 size 11.50 fill 8b9aa9ff
-rect 944.00 250.00 1192.00 258.00 radius 6.00 fill 0e131aff stroke - blur 0.00
-rect 1003.00 246.00 1015.00 262.00 radius 6.00 fill 0e131aff stroke 1.00 d7d7d7ff Inside blur 0.00
-text C top 282.00 size 13.00 fill eaf0f6ff
-text 60 top 283.00 size 11.50 fill 8b9aa9ff
-rect 944.00 310.00 1192.00 318.00 radius 6.00 fill 0e131aff stroke - blur 0.00
-rect 1180.00 306.00 1192.00 322.00 radius 6.00 fill 0e131aff stroke 1.00 d7d7d7ff Inside blur 0.00
+rect 944.00 191.00 1192.00 199.00 radius 6.00 fill 0e131aff stroke - blur 0.00
+rect 995.13 187.00 1007.13 203.00 radius 6.00 fill 4fa3e3ff stroke 2.00 ffffffff Inside blur 0.00
+text B top 224.00 size 13.00 fill eaf0f6ff
+text 25 top 225.00 size 11.50 fill 8b9aa9ff
+rect 944.00 253.00 1192.00 261.00 radius 6.00 fill 0e131aff stroke - blur 0.00
+rect 1003.00 249.00 1015.00 265.00 radius 6.00 fill 0e131aff stroke 1.00 d7d7d7ff Inside blur 0.00
+text C top 286.00 size 13.00 fill eaf0f6ff
+text 60 top 287.00 size 11.50 fill 8b9aa9ff
+rect 944.00 315.00 1192.00 323.00 radius 6.00 fill 0e131aff stroke - blur 0.00
+rect 1180.00 311.00 1192.00 327.00 radius 6.00 fill 0e131aff stroke 1.00 d7d7d7ff Inside blur 0.00
 scene searches: 6
 rect 944.00 200.00 1200.00 227.00 radius 6.00 fill ffffffff stroke - blur 0.00
 text abc top 206.00 size 13.00 fill 141b24ff
-text E top 242.00 size 12.00 fill 556272ff
-rect 944.00 263.00 1200.00 290.00 radius 6.00 fill ffffffff stroke - blur 0.00
-text Name top 269.00 size 13.00 fill 0c101699
-text 1 top 268.00 size 11.00 fill 141b24ff
+text E top 243.00 size 12.00 fill 556272ff
+rect 944.00 265.00 1200.00 292.00 radius 6.00 fill ffffffff stroke - blur 0.00
+text Name top 271.00 size 13.00 fill 0c101699
+text 1 top 271.00 size 11.00 fill 141b24ff
 scene searches, the first hovered: 6
 rect 944.00 200.00 1200.00 227.00 radius 6.00 fill ffffffff stroke 1.00 696969ff Inside blur 0.00
 text abc top 206.00 size 13.00 fill 141b24ff
-text E top 242.00 size 12.00 fill 556272ff
-rect 944.00 263.00 1200.00 290.00 radius 6.00 fill ffffffff stroke - blur 0.00
-text Name top 269.00 size 13.00 fill 0c101699
-text 1 top 268.00 size 11.00 fill 141b24ff
+text E top 243.00 size 12.00 fill 556272ff
+rect 944.00 265.00 1200.00 292.00 radius 6.00 fill ffffffff stroke - blur 0.00
+text Name top 271.00 size 13.00 fill 0c101699
+text 1 top 271.00 size 11.00 fill 141b24ff
 scene searches, the second clicked: 6
-text 1 top 268.00 size 11.00 fill 141b24ff
+text 1 top 271.00 size 11.00 fill 141b24ff
 rect 944.00 200.00 1200.00 227.00 radius 6.00 fill ffffffff stroke - blur 0.00
 text abc top 206.00 size 13.00 fill 141b24ff
-text E top 242.00 size 12.00 fill 556272ff
-rect 944.00 263.00 1200.00 290.00 radius 6.00 fill ffffffff stroke 1.00 ffffffff Inside blur 0.00
-text Name top 269.00 size 13.00 fill 0c101699
+text E top 243.00 size 12.00 fill 556272ff
+rect 944.00 265.00 1200.00 292.00 radius 6.00 fill ffffffff stroke 1.00 ffffffff Inside blur 0.00
+text Name top 271.00 size 13.00 fill 0c101699

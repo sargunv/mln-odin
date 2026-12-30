@@ -20,9 +20,9 @@ import "mln:support"
 import serde_json "mln:third_party/serde_json"
 
 @(private = "file")
-SOURCE :: "lab-forecast"
+SOURCE :: "app-forecast"
 @(private = "file")
-LAYER :: "lab-forecast"
+LAYER :: "app-forecast"
 @(private = "file")
 WATER_LAYER :: "ocean"
 @(private = "file")
@@ -151,16 +151,10 @@ place_properties_destroy :: proc(self: ^Place_Properties, allocator := context.a
 // The list and its names are from `allocator`; `ok` is false for a body that
 // can't be read or has no place.
 @(private = "file")
-parse_cities :: proc(
-	body: string,
-	allocator := context.allocator,
-) -> (
-	cities: [dynamic]Forecast_Probe_City,
-	ok: bool,
-) {
+parse_cities :: proc(body: string, allocator := context.allocator) -> (cities: [dynamic]Forecast_City, ok: bool) {
 	Ranked :: struct {
 		population: f64,
-		city:       Forecast_Probe_City, // Owned.
+		city:       Forecast_City, // Owned.
 	}
 	round :: proc(v: f64) -> f64 {
 		return math.round(v * 100.0) / 100.0
@@ -185,7 +179,7 @@ parse_cities :: proc(
 	slice.sort_by_cmp(ranked[:], proc(a, b: Ranked) -> slice.Ordering {
 		return support.total_cmp(b.population, a.population)
 	})
-	cities = make([dynamic]Forecast_Probe_City, 0, len(ranked), allocator)
+	cities = make([dynamic]Forecast_City, 0, len(ranked), allocator)
 	for entry in ranked {
 		append(&cities, entry.city)
 	}
@@ -285,7 +279,7 @@ sheet_destroy_gpu :: proc(self: ^Sheet) {
 }
 
 @(private = "file")
-sheet_register :: proc(self: ^Sheet, cx: ^Probe_Cx) {
+sheet_register :: proc(self: ^Sheet, cx: ^Scene) {
 	size := mln_style.Size{u32(FORECAST_SIDE), u32(FORECAST_SIDE)}
 	for id in sheet_image_ids(self) {
 		image, err := mln_style.style_image_make(
@@ -301,13 +295,13 @@ sheet_register :: proc(self: ^Sheet, cx: ^Probe_Cx) {
 			self.allocator,
 		)
 		if err == nil {
-			probe_cx_set_style_image(cx, image)
+			scene_set_style_image(cx, image)
 		}
 	}
 }
 
 @(private = "file")
-sheet_publish :: proc(self: ^Sheet, cx: ^Probe_Cx) {
+sheet_publish :: proc(self: ^Sheet, cx: ^Scene) {
 	if !cx.map_.loader.document_loaded {
 		return
 	}
@@ -357,19 +351,18 @@ sheet_publish :: proc(self: ^Sheet, cx: ^Probe_Cx) {
 }
 
 @(private = "file")
-sheet_remove :: proc(self: ^Sheet, cx: ^Probe_Cx) {
+sheet_remove :: proc(self: ^Sheet, cx: ^Scene) {
 	for id in sheet_image_ids(self) {
-		probe_cx_remove_style_image(cx, id)
+		scene_remove_style_image(cx, id)
 	}
 	sheet_destroy_gpu(self)
 }
 
-// Make it with `forecast_probe_default`; free it with
-// `forecast_probe_destroy`.
+// Make it with `forecast_make`; free it with `forecast_destroy`.
 @(private)
-Forecast_Probe :: struct {
-	probe:             Probe,
-	cities:            [dynamic]Forecast_Probe_City, // Owned, as each city's name is.
+Forecast :: struct {
+	demo:              Demo,
+	cities:            [dynamic]Forecast_City, // Owned, as each city's name is.
 	sheet:             Sheet, // Owned.
 	// The hours of the loaded forecast, as Unix seconds.
 	hours:             [dynamic]i64, // Owned.
@@ -387,25 +380,25 @@ Forecast_Probe :: struct {
 
 // A city's name, longitude and latitude.
 @(private = "file")
-Forecast_Probe_City :: struct {
+Forecast_City :: struct {
 	name:      string, // Owned.
 	longitude: f64,
 	latitude:  f64,
 }
 
 @(private)
-forecast_probe_destroy :: proc(self: ^Forecast_Probe) {
-	forecast_probe_clear_cities(self)
+forecast_destroy :: proc(self: ^Forecast) {
+	forecast_clear_cities(self)
 	delete(self.cities)
 	sheet_destroy(&self.sheet)
 	delete(self.hours)
-	forecast_probe_clear_features(self)
+	forecast_clear_features(self)
 	self^ = {}
 }
 
 // Frees the cities' names and empties the list.
 @(private = "file")
-forecast_probe_clear_cities :: proc(self: ^Forecast_Probe) {
+forecast_clear_cities :: proc(self: ^Forecast) {
 	for city in self.cities {
 		delete(city.name, self.allocator)
 	}
@@ -413,7 +406,7 @@ forecast_probe_clear_cities :: proc(self: ^Forecast_Probe) {
 }
 
 @(private = "file")
-forecast_probe_clear_features :: proc(self: ^Forecast_Probe) {
+forecast_clear_features :: proc(self: ^Forecast) {
 	if features, ok := self.features.?; ok {
 		delete(features, self.allocator)
 	}
@@ -422,21 +415,34 @@ forecast_probe_clear_features :: proc(self: ^Forecast_Probe) {
 
 // Returns memory from `allocator`, which must be thread-safe, as the renderer
 // lets go of the sheet's images on its own thread; free it with
-// `forecast_probe_destroy`.
+// `forecast_destroy`.
 @(private, require_results)
-forecast_probe_default :: proc(allocator := context.allocator) -> Forecast_Probe {
-	return Forecast_Probe {
-		probe = {vtable = &forecast_probe_vtable},
-		cities = make([dynamic]Forecast_Probe_City, allocator),
+forecast_make :: proc(allocator := context.allocator) -> Forecast {
+	return Forecast {
+		cities = make([dynamic]Forecast_City, allocator),
 		sheet = sheet_make(allocator),
 		hours = make([dynamic]i64, allocator),
 		allocator = allocator,
 	}
 }
 
+@(private)
+FORECAST_INFO :: Demo_Info {
+	id          = "forecast",
+	title       = "Forecast",
+	icon        = "cloud-sun",
+	description = "Standard symbol icons and fill-pattern water from one GPU texture.",
+	base        = Base_Standalone{},
+}
+
+@(private, require_results)
+forecast_create :: proc(allocator: runtime.Allocator) -> ^Demo {
+	return demo_create(forecast_make(allocator), &forecast_vtable, allocator)
+}
+
 // Returns memory from `allocator`.
 @(private, require_results)
-forecast_probe_build_style_json :: proc(allocator := context.allocator) -> string {
+forecast_build_style_json :: proc(allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
@@ -480,8 +486,8 @@ forecast_probe_build_style_json :: proc(allocator := context.allocator) -> strin
 
 // Returns memory from `allocator`.
 @(private = "file")
-forecast_probe_forecast_url :: proc(self: ^Forecast_Probe, allocator := context.allocator) -> string {
-	join :: proc(b: ^strings.Builder, cities: []Forecast_Probe_City, pick: proc(city: ^Forecast_Probe_City) -> f64) {
+forecast_forecast_url :: proc(self: ^Forecast, allocator := context.allocator) -> string {
+	join :: proc(b: ^strings.Builder, cities: []Forecast_City, pick: proc(city: ^Forecast_City) -> f64) {
 		for &city, i in cities {
 			if i > 0 {
 				strings.write_byte(b, ',')
@@ -491,9 +497,9 @@ forecast_probe_forecast_url :: proc(self: ^Forecast_Probe, allocator := context.
 	}
 	b := strings.builder_make(allocator)
 	strings.write_string(&b, "https://api.open-meteo.com/v1/forecast?latitude=")
-	join(&b, self.cities[:], proc(city: ^Forecast_Probe_City) -> f64 {return city.latitude})
+	join(&b, self.cities[:], proc(city: ^Forecast_City) -> f64 {return city.latitude})
 	strings.write_string(&b, "&longitude=")
-	join(&b, self.cities[:], proc(city: ^Forecast_Probe_City) -> f64 {return city.longitude})
+	join(&b, self.cities[:], proc(city: ^Forecast_City) -> f64 {return city.longitude})
 	strings.write_string(&b, "&hourly=temperature_2m,weather_code,is_day&forecast_hours=48&timeformat=unixtime")
 	return strings.to_string(b)
 }
@@ -502,7 +508,7 @@ forecast_probe_forecast_url :: proc(self: ^Forecast_Probe, allocator := context.
 // switching hours updates only two layout properties. Returns whether `body`
 // has a forecast.
 @(private = "file")
-forecast_probe_load_forecast :: proc(self: ^Forecast_Probe, body: string) -> bool {
+forecast_load_forecast :: proc(self: ^Forecast, body: string) -> bool {
 	object :: serde_json.json_object
 	places, err := serde_json.read_document(body, dynamic_place_from_json, self.allocator)
 	if err != nil {
@@ -550,7 +556,7 @@ forecast_probe_load_forecast :: proc(self: ^Forecast_Probe, body: string) -> boo
 		)
 	}
 	collection := object({"type", "FeatureCollection"}, {"features", features}, allocator = context.temp_allocator)
-	forecast_probe_clear_features(self)
+	forecast_clear_features(self)
 	self.features = serde_json.to_string(collection, self.allocator)
 	delete(self.hours)
 	self.hours = hours
@@ -559,7 +565,7 @@ forecast_probe_load_forecast :: proc(self: ^Forecast_Probe, body: string) -> boo
 }
 
 @(private = "file")
-forecast_probe_ensure_images :: proc(self: ^Forecast_Probe, cx: ^Probe_Cx) {
+forecast_ensure_images :: proc(self: ^Forecast, cx: ^Scene) {
 	if self.images_registered || !cx.map_.loader.document_loaded {
 		return
 	}
@@ -569,13 +575,13 @@ forecast_probe_ensure_images :: proc(self: ^Forecast_Probe, cx: ^Probe_Cx) {
 }
 
 @(private = "file")
-forecast_probe_attach :: proc(self: ^Forecast_Probe, cx: ^Probe_Cx) {
-	forecast_probe_ensure_images(self, cx)
+forecast_attach :: proc(self: ^Forecast, cx: ^Scene) {
+	forecast_ensure_images(self, cx)
 	features, ok := self.features.?
 	if !ok || self.attached || !cx.map_.loader.document_loaded {
 		return
 	}
-	probe_cx_add_source_json(
+	scene_add_source_json(
 		cx,
 		SOURCE,
 		strings.concatenate(
@@ -583,14 +589,14 @@ forecast_probe_attach :: proc(self: ^Forecast_Probe, cx: ^Probe_Cx) {
 			context.temp_allocator,
 		),
 	)
-	probe_cx_add_layer_json(cx, forecast_probe_layer_json(self, context.temp_allocator), nil)
+	scene_add_layer_json(cx, forecast_layer_json(self, context.temp_allocator), nil)
 	self.attached = true
 	sheet_publish(&self.sheet, cx)
 }
 
 // The symbol layer's JSON, from `allocator`.
 @(private = "file")
-forecast_probe_layer_json :: proc(self: ^Forecast_Probe, allocator := context.allocator) -> string {
+forecast_layer_json :: proc(self: ^Forecast, allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
@@ -618,20 +624,20 @@ forecast_probe_layer_json :: proc(self: ^Forecast_Probe, allocator := context.al
 }
 
 @(private = "file")
-forecast_probe_show_hour :: proc(self: ^Forecast_Probe, hour: int, cx: ^Probe_Cx) {
+forecast_show_hour :: proc(self: ^Forecast, hour: int, cx: ^Scene) {
 	if hour == self.hour || hour >= len(self.hours) {
 		return
 	}
 	self.hour = hour
 	icon_image := icon_image_expr(self.sheet.ids[:], self.hour, context.temp_allocator)
-	probe_cx_set_layer_property(cx, LAYER, "icon-image", serde_json.to_string(icon_image, context.temp_allocator))
+	scene_set_layer_property(cx, LAYER, "icon-image", serde_json.to_string(icon_image, context.temp_allocator))
 	text_field := text_field_expr(self.hour, context.temp_allocator)
-	probe_cx_set_layer_property(cx, LAYER, "text-field", serde_json.to_string(text_field, context.temp_allocator))
+	scene_set_layer_property(cx, LAYER, "text-field", serde_json.to_string(text_field, context.temp_allocator))
 }
 
 // "Wed 14:00 UTC" for the selected hour. Returns memory from `allocator`.
 @(private = "file")
-forecast_probe_hour_label :: proc(self: ^Forecast_Probe, allocator := context.allocator) -> string {
+forecast_hour_label :: proc(self: ^Forecast, allocator := context.allocator) -> string {
 	if self.hour >= len(self.hours) {
 		return strings.clone("", allocator)
 	}
@@ -671,112 +677,76 @@ text_field_expr :: proc(hour: int, allocator := context.allocator) -> serde_json
 }
 
 @(private = "file", rodata)
-forecast_probe_vtable := Probe_VTable {
-	meta = forecast_probe_meta,
-	controls = forecast_probe_controls,
-	activate = forecast_probe_activate,
-	on_style_loaded = forecast_probe_on_style_loaded,
-	on_fetch_result = forecast_probe_on_fetch_result,
-	on_control = forecast_probe_on_control,
-	needs_tick = forecast_probe_needs_tick,
-	tick = forecast_probe_tick,
-	deactivate = forecast_probe_deactivate,
-	destroy = proc(self: ^Probe) {
-		self := container_of(self, Forecast_Probe, "probe")
-		allocator := self.allocator
-		forecast_probe_destroy(self)
-		free(self, allocator)
-	},
+forecast_vtable := Demo_VTable {
+	ui = forecast_ui,
+	open = forecast_open,
+	setup = forecast_setup,
+	close = forecast_close,
+	on_fetch_result = forecast_on_fetch_result,
+	needs_tick = forecast_needs_tick,
+	tick = forecast_tick,
+	destroy = proc(self: ^Demo) {forecast_destroy(container_of(self, Forecast, "demo"))},
 }
 
 @(private = "file")
-forecast_probe_meta :: proc(self: ^Probe) -> Probe_Meta {
-	return {
-		id = "forecast",
-		title = "Forecast",
-		icon = "cloud-sun",
-		description = "Standard symbol icons and fill-pattern water from one GPU texture.",
-		needs_tap = false,
-		owns_style = true,
-	}
-}
-
-@(private = "file")
-forecast_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtime.Allocator) -> []Control {
-	self := container_of(self, Forecast_Probe, "probe")
-	controls := make([dynamic]Control, allocator)
+forecast_ui :: proc(self: ^Demo, ui: ^Ui) {
+	self := container_of(self, Forecast, "demo")
 	if len(self.hours) == 0 {
-		status := "The forecast could not be loaded" if self.failed else "Loading the forecast…"
-		append(&controls, control_stat("status", status, allocator))
-		return controls[:]
+		ui_stat(ui, "status", "The forecast could not be loaded" if self.failed else "Loading the forecast…")
+		return
 	}
-	append(
-		&controls,
-		control_slider_display(
-			"hour",
-			"Time",
-			f64(self.hour),
-			0.0,
-			f64(len(self.hours) - 1),
-			1.0,
-			forecast_probe_hour_label(self, context.temp_allocator),
-			allocator,
-		),
-		control_play("play", "Play", "Pause", self.playing, allocator),
-		control_stat("credit", "Open-Meteo · Natural Earth", allocator),
-	)
-	return controls[:]
+	if hour, cx := ui_slider_display(
+		ui,
+		"hour",
+		"Time",
+		f64(self.hour),
+		0.0,
+		f64(len(self.hours) - 1),
+		1.0,
+		forecast_hour_label(self, context.temp_allocator),
+	); cx != nil {
+		self.playing = false
+		forecast_show_hour(self, support.saturating_cast(int, support.max_num(math.round(hour), 0.0)), cx)
+	}
+	if playing, cx := ui_play(ui, "play", "Play", "Pause", self.playing); cx != nil {
+		self.playing = playing
+		self.since_hour = 0.0
+	}
+	ui_stat(ui, "credit", "Open-Meteo · Natural Earth")
 }
 
 @(private = "file")
-forecast_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Forecast_Probe, "probe")
-	self.cities_request = probe_cx_fetch_json(cx, CITIES_URL)
-	probe_cx_emit(cx, Lab_Effect_Set_Projection{nil})
-	probe_cx_emit(
-		cx,
-		Lab_Effect_Load_Style_Json{json = forecast_probe_build_style_json(cx.effects.allocator), dark = true},
-	)
-	camera := mln_engine.Camera_Options {
-		zoom    = 3.4,
-		pitch   = 0.0,
-		bearing = 0.0,
-	}
-	if center, err := mln_style.lat_lng_make(48.0, 9.0); err == nil {
-		camera.center = center
-	}
-	probe_cx_camera(cx, {mode = .Jump, camera = camera})
+forecast_open :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Forecast, "demo")
+	self.cities_request = scene_fetch_json(cx, CITIES_URL)
+	scene_emit(cx, Host_Request_Set_Projection{nil})
+	scene_load_json(cx, forecast_build_style_json(context.temp_allocator), true)
+	scene_top_down(cx, 48.0, 9.0, 3.4)
 }
 
 @(private = "file")
-forecast_probe_on_style_loaded :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Forecast_Probe, "probe")
+forecast_setup :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Forecast, "demo")
 	self.images_registered = false
 	self.attached = false
-	forecast_probe_attach(self, cx)
+	forecast_attach(self, cx)
 }
 
 @(private = "file")
-forecast_probe_on_fetch_result :: proc(
-	self: ^Probe,
-	request_id: u64,
-	body: string,
-	err: Maybe(string),
-	cx: ^Probe_Cx,
-) -> bool {
-	self := container_of(self, Forecast_Probe, "probe")
+forecast_on_fetch_result :: proc(self: ^Demo, request_id: u64, body: string, err: Maybe(string), cx: ^Scene) -> bool {
+	self := container_of(self, Forecast, "demo")
 	if self.cities_request == request_id {
 		self.cities_request = nil
-		cities: [dynamic]Forecast_Probe_City
+		cities: [dynamic]Forecast_City
 		ok := false
 		if err == nil {
 			cities, ok = parse_cities(body, self.allocator)
 		}
 		if ok {
-			forecast_probe_clear_cities(self)
+			forecast_clear_cities(self)
 			delete(self.cities)
 			self.cities = cities
-			self.forecast_request = probe_cx_fetch_json(cx, forecast_probe_forecast_url(self, context.temp_allocator))
+			self.forecast_request = scene_fetch_json(cx, forecast_forecast_url(self, context.temp_allocator))
 		} else {
 			self.failed = true
 		}
@@ -784,40 +754,22 @@ forecast_probe_on_fetch_result :: proc(
 	}
 	if self.forecast_request == request_id {
 		self.forecast_request = nil
-		self.failed = !(err == nil && forecast_probe_load_forecast(self, body))
-		forecast_probe_attach(self, cx)
+		self.failed = !(err == nil && forecast_load_forecast(self, body))
+		forecast_attach(self, cx)
 		return true
 	}
 	return false
 }
 
 @(private = "file")
-forecast_probe_on_control :: proc(self: ^Probe, id: string, value: Control_Value, cx: ^Probe_Cx) {
-	self := container_of(self, Forecast_Probe, "probe")
-	switch id {
-	case "play":
-		#partial switch _ in value {
-		case Control_Value_Trigger, bool:
-			self.playing = !self.playing
-			self.since_hour = 0.0
-		}
-	case "hour":
-		if hour, ok := value.(f64); ok {
-			self.playing = false
-			forecast_probe_show_hour(self, support.saturating_cast(int, support.max_num(math.round(hour), 0.0)), cx)
-		}
-	}
-}
-
-@(private = "file")
-forecast_probe_needs_tick :: proc(self: ^Probe) -> bool {
-	self := container_of(self, Forecast_Probe, "probe")
+forecast_needs_tick :: proc(self: ^Demo) -> bool {
+	self := container_of(self, Forecast, "demo")
 	return self.images_registered && !self.failed
 }
 
 @(private = "file")
-forecast_probe_tick :: proc(self: ^Probe, dt_ms: f64, cx: ^Probe_Cx) -> bool {
-	self := container_of(self, Forecast_Probe, "probe")
+forecast_tick :: proc(self: ^Demo, dt_ms: f64, cx: ^Scene) -> bool {
+	self := container_of(self, Forecast, "demo")
 	self.sheet.seconds += dt_ms / 1000.0
 	if self.images_registered {
 		sheet_publish(&self.sheet, cx)
@@ -829,7 +781,7 @@ forecast_probe_tick :: proc(self: ^Probe, dt_ms: f64, cx: ^Probe_Cx) -> bool {
 			// turn negative.
 			steps := support.saturating_cast(u64, self.since_hour / HOUR_SECONDS)
 			self.since_hour = math.mod(self.since_hour, HOUR_SECONDS)
-			forecast_probe_show_hour(self, int((u64(self.hour) + steps) % u64(len(self.hours))), cx)
+			forecast_show_hour(self, int((u64(self.hour) + steps) % u64(len(self.hours))), cx)
 			return true
 		}
 	}
@@ -837,25 +789,13 @@ forecast_probe_tick :: proc(self: ^Probe, dt_ms: f64, cx: ^Probe_Cx) -> bool {
 }
 
 @(private = "file")
-forecast_probe_deactivate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Forecast_Probe, "probe")
-	self.cities_request = nil
-	self.forecast_request = nil
+forecast_close :: proc(self: ^Demo, cx: ^Scene) {
+	self := container_of(self, Forecast, "demo")
 	if self.attached {
-		probe_cx_remove_layer(cx, LAYER)
-		probe_cx_remove_source(cx, SOURCE)
+		scene_remove_layer(cx, LAYER)
+		scene_remove_source(cx, SOURCE)
 	}
 	if self.images_registered {
 		sheet_remove(&self.sheet, cx)
 	}
-	forecast_probe_clear_cities(self)
-	clear(&self.hours)
-	forecast_probe_clear_features(self)
-	self.images_registered = false
-	self.attached = false
-	self.failed = false
-	self.hour = 0
-	self.playing = false
-	self.since_hour = 0.0
-	probe_cx_emit(cx, Lab_Effect_Restore_Catalog_Style{})
 }

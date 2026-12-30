@@ -66,13 +66,14 @@ area_rect :: proc(t: ^testing.T, ctx: ^Ui_Context, name, message: string, loc :=
 ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	styles := mln_example_common.styles()
-	lab_ := mln_example_common.lab_make()
-	defer mln_example_common.lab_destroy(&lab_)
-	lab := mln_example_common.lab_snapshot(&lab_, context.temp_allocator)
+	state := mln_example_common.app_make()
+	defer mln_example_common.app_destroy(&state)
+	gallery := mln_example_common.app_gallery(context.temp_allocator)
+	app := mln_example_common.app_snapshot(&state, context.temp_allocator)
 	attributions := []string{`<a href="https://openfreemap.org">OpenFreeMap</a>`}
 	kinds := KIND_ALL
 	shown := Shown {
-		styles                 = styles,
+		gallery                = &gallery,
 		style                  = &styles[0],
 		dark                   = false,
 		style_name             = "Liberty",
@@ -88,13 +89,12 @@ ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc
 		adapter                = "Test GPU",
 		frame_report           = "120 fps",
 		box_zoom               = nil,
-		lab                    = &lab,
+		app                    = &app,
 	}
 
 	ctx := ui_context_create()
 	defer support.arc_release(ctx)
-	controls := controls_default()
-	defer controls_destroy(&controls)
+	controls := CONTROLS_DEFAULT
 	testing.expect(t, controls.attribution_open, "OSM attribution must be visible initially without interaction")
 
 	// Start collapsed (as on launch), then expand Showcases and open Tools.
@@ -104,7 +104,7 @@ ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc
 	testing.expectf(t, rect_width(collapsed) <= SHEET_WIDTH + 8.0, "dock width overflow: %v", collapsed)
 
 	controls.sheet_open = true
-	controls.tools_open = true
+	controls.popover = .Tools
 	run_frames_ignored(ctx, &controls, &shown, 3)
 
 	expanded := area_rect(t, ctx, "dock_sheet", "expanded dock_sheet rect")
@@ -136,8 +136,7 @@ ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc
 
 	// The Camera popover replaces Tools beside the instrument column, and
 	// passive repaints with fractional live values must not emit camera actions.
-	controls.tools_open = false
-	controls.camera_open = true
+	controls.popover = .Camera
 	shown.camera.pitch = 33.4
 	shown.camera.bearing = 17.6
 	camera_actions := run_frames(ctx, &controls, &shown, 3)
@@ -148,10 +147,9 @@ ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc
 	testing.expectf(t, rect_width(camera) <= 300.0, "camera popover width overflow: %v", camera)
 	testing.expect(t, camera.max.x <= instruments.min.x, "camera popover should sit left of instruments")
 	testing.expectf(t, rect_height(camera) > 200.0, "camera popover should show its sliders: %v", camera)
-	controls.camera_open = false
 
 	// So does the Level of detail popover.
-	controls.lod_open = true
+	controls.popover = .Lod
 	run_frames_ignored(ctx, &controls, &shown, 3)
 	lod := area_rect(t, ctx, "lod_popover", "lod_popover rect")
 	testing.expectf(t, rect_width(lod) <= 300.0, "level of detail popover width overflow: %v", lod)
@@ -162,7 +160,7 @@ ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc
 		"level of detail popover should show its sliders and switches: %v",
 		lod,
 	)
-	controls.lod_open = false
+	controls.popover = nil
 
 	// Switch to Styles tab and verify it also stays tall and bounded.
 	controls.tab = .Styles
@@ -178,20 +176,14 @@ ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc
 	testing.expectf(t, rect_height(recollapsed) < 80.0, "recollapsed dock should shrink back: %v", recollapsed)
 
 	// Verify a short active showcase shrinks to its content rather than leaving blank scroll area.
-	short_lab := lab
-	short_controls := make([dynamic]mln_example_common.Control, context.temp_allocator)
-	append(&short_controls, mln_example_common.control_switch("s", "Toggle", true, context.temp_allocator))
-	short_lab.active = mln_example_common.Active_Probe_Snapshot {
-		id          = "short",
-		title       = "Short",
-		description = "Just one switch.",
-		icon        = "sparkles",
-		owns_style  = false,
-		needs_tap   = false,
-		controls    = short_controls[:],
+	short_app := app
+	short_app.active = mln_example_common.Active_Demo_Snapshot {
+		id       = gallery.showcases[0].id,
+		visit    = 1,
+		controls = slice_of(Control{"s", "Toggle", mln_example_common.Control_Kind_Switch{true}}),
 	}
 	short_shown := shown
-	short_shown.lab = &short_lab
+	short_shown.app = &short_app
 	controls.tab = .Showcases
 	controls.sheet_open = true
 	run_frames_ignored(ctx, &controls, &short_shown, 3)
@@ -203,7 +195,7 @@ ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc
 		short_sheet,
 	)
 
-	// Clicking the Dock `×` button on an active showcase must emit `Action_Select_Probe{nil}`
+	// Clicking the Dock `×` button on an active showcase must emit `Action_Select_Demo{nil}`
 	// rather than being swallowed by an outer header click handler.
 	close_pos := [2]f32{short_sheet.max.x - 12.0 - 26.0 - 4.0 - 13.0, short_sheet.min.y + 24.0}
 	emitted := make([dynamic]Action)
@@ -219,10 +211,10 @@ ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc
 	}
 	stopped := false
 	for action in emitted {
-		select, is_select := action.(Action_Select_Probe)
+		select, is_select := action.(Action_Select_Demo)
 		stopped ||= is_select && select.id == nil
 	}
-	testing.expect(t, stopped, "clicking the Dock close button must emit Action_Select_Probe{nil}")
+	testing.expect(t, stopped, "clicking the Dock close button must emit Action_Select_Demo{nil}")
 }
 
 @(test)
@@ -234,17 +226,6 @@ port__ui__colors_are_eguis :: proc(t: ^testing.T) {
 	testing.expect_value(t, color32_from_white_alpha(18), Color32{18, 18, 18, 18})
 	testing.expect_value(t, color32_from_black_alpha(14), Color32{0, 0, 0, 14})
 	testing.expect_value(t, color32_gamma_multiply({255, 100, 0, 255}, 0.5), Color32{128, 50, 0, 128})
-
-	hex, ok := color32_from_hex("#3B82f6")
-	testing.expect(t, ok, "six digits are a color")
-	testing.expect_value(t, hex, Color32{0x3b, 0x82, 0xf6, 255})
-	short: bool
-	hex, short = color32_from_hex("#0af")
-	testing.expect(t, short, "three digits are a color")
-	testing.expect_value(t, hex, Color32{0, 0xaa, 0xff, 255})
-	testing.expect(t, testkit.maybe(color32_from_hex("3b82f6")) == nil)
-	testing.expect(t, testkit.maybe(color32_from_hex("#3b82f")) == nil)
-	testing.expect(t, testkit.maybe(color32_from_hex("#3b82fg")) == nil)
 }
 
 @(test)
@@ -953,8 +934,6 @@ port__ui__clicks_in_a_row_select_a_word_and_a_line_as_eguis_do :: proc(t: ^testi
 	testing.expect_value(t, output.repaint_delay, max(time.Duration))
 }
 
-// What `port__controls__*` click through: the controls over a lab of temp
-// memory, which nothing frees.
 // The answers are egui 0.37.0's, by the program `widgets` that
 // testdata/README.md names.
 @(test)
@@ -1059,11 +1038,14 @@ port__ui__a_tooltip_shows_as_eguis_does :: proc(t: ^testing.T) {
 	}
 }
 
+// What `port__controls__*` click through: the controls over an app of temp
+// memory, which nothing frees.
 Desk :: struct {
 	ctx:      ^Ui_Context,
 	controls: Controls,
 	shown:    Shown,
-	lab:      mln_example_common.Lab_Snapshot,
+	gallery:  mln_example_common.Gallery,
+	app:      mln_example_common.App_Snapshot,
 	// Of the last pass, in temp memory.
 	output:   Full_Output,
 	time:     f64,
@@ -1073,42 +1055,34 @@ Desk :: struct {
 desk_init :: proc(self: ^Desk) {
 	self^ = {
 		ctx      = ui_context_create(),
-		controls = controls_default(),
+		controls = CONTROLS_DEFAULT,
 		window   = {1280.0, 800.0},
 	}
-	styles := make([]mln_example_common.Style_Entry, 4, context.temp_allocator)
-	styles[0] = {
-		key      = "one",
-		name     = "One",
-		provider = "Maker",
-	}
-	styles[1] = {
-		key      = "lone",
-		name     = "Lone",
-		provider = "Lonely",
-	}
-	styles[2] = {
-		name     = "Two",
-		provider = "Maker",
-	}
-	styles[3] = {
-		key      = "solo",
-		name     = "Solo",
-		provider = "Single",
-	}
+	Info :: mln_example_common.Demo_Info
+	Group :: mln_example_common.Style_Group
+	self.gallery = mln_example_common.app_gallery(context.temp_allocator)
+	self.gallery.showcases = slice_of(
+		Info{id = "a", title = "Alpha", description = "The first"},
+		Info{id = "b", title = "Beta", description = "The second"},
+	)
+	self.gallery.style_groups = slice_of(
+		Group{"Maker", list_of("liberty", "positron")},
+		Group{"Other", list_of("gray", "dark")},
+	)
+	self.app.lod_settings = mln_example_common.LOD_STATE_DEFAULT
 	self.shown = {
-		styles                 = styles,
-		style                  = &styles[0],
+		gallery                = &self.gallery,
+		style                  = &mln_example_common.styles()[0],
+		camera                 = mln_example_common.LIVE_CAMERA_DEFAULT,
 		projection_overridable = true,
 		north_direction        = f64(0.0),
 		adapter                = "Test GPU",
 		frame_report           = "120 fps",
-		lab                    = &self.lab,
+		app                    = &self.app,
 	}
 }
 
 desk_destroy :: proc(self: ^Desk) {
-	controls_destroy(&self.controls)
 	support.arc_release(self.ctx)
 }
 
@@ -1133,19 +1107,23 @@ desk_pass :: proc(self: ^Desk, events: []Event = {}, seconds: f64 = 0.01) -> str
 		case Action_Zoom_In, Action_Zoom_Out, Action_Reset_North, Action_Clear_Popup, Action_Reset_Cache:
 			fmt.sbprint(&text, a)
 		case Action_Select_Style:
-			fmt.sbprintf(&text, "style %d", a)
+			fmt.sbprintf(&text, "style %s", a)
 		case Action_Set_Projection:
 			fmt.sbprintf(&text, "projection %v", a)
-		case Action_Select_Probe:
-			fmt.sbprintf(&text, "probe %v", a.id.? or_else "none")
-		case Action_Set_Probe_Control:
+		case Action_Select_Demo:
+			fmt.sbprintf(&text, "demo %v", a.id.? or_else "none")
+		case Action_Edit:
+			switch panel in a.panel {
+			case mln_example_common.Panel_Demo:
+				fmt.sbprintf(&text, "%d ", panel)
+			case mln_example_common.Panel_Tools:
+				strings.write_string(&text, "tool ")
+			case mln_example_common.Panel_Camera:
+				strings.write_string(&text, "camera ")
+			case mln_example_common.Panel_Lod:
+				strings.write_string(&text, "lod ")
+			}
 			fmt.sbprintf(&text, "%s = %v", a.id, a.value)
-		case Action_Set_Camera_Control:
-			fmt.sbprintf(&text, "camera %s = %v", a.id, a.value)
-		case Action_Set_Lod_Control:
-			fmt.sbprintf(&text, "lod %s = %v", a.id, a.value)
-		case Action_Set_Tool:
-			fmt.sbprintf(&text, "tool %s %v", a.id, a.on)
 		case Action_Set_Network:
 			fmt.sbprintf(&text, "network %v", a)
 		case Action_Disable_Cache:
@@ -1231,10 +1209,9 @@ slice_of :: proc(items: ..$T) -> []T {
 
 Control :: mln_example_common.Control
 
-// A lab with every kind of control, as the oracle of testdata/egui_shapes.txt
+// An app with every kind of control, as the oracle of testdata/egui_shapes.txt
 // has it, in temp memory.
-full_lab :: proc() -> mln_example_common.Lab_Snapshot {
-	Item :: mln_example_common.Probe_List_Item
+full_app :: proc() -> mln_example_common.App_Snapshot {
 	Slider :: mln_example_common.Control_Kind_Slider
 	Search :: mln_example_common.Control_Kind_Search
 	Play :: mln_example_common.Control_Kind_Play
@@ -1246,32 +1223,19 @@ full_lab :: proc() -> mln_example_common.Lab_Snapshot {
 		),
 	}
 	return {
-		showcases = list_of(
-			Item{id = "a", title = "Alpha", description = "The first"},
-			Item{id = "b", title = "Beta", description = "The second"},
-		),
-		active = mln_example_common.Active_Probe_Snapshot {
+		active = mln_example_common.Active_Demo_Snapshot {
 			id = "b",
-			title = "Beta",
-			description = "Its text",
+			visit = 1,
 			owns_style = true,
 			controls = slice_of(
 				Control{"mode", "", segments},
 				Control{"named", "Mode", segments},
 				Control{"on", "Switch", mln_example_common.Control_Kind_Switch{true}},
 				Control {
-					"color",
-					"Color",
-					mln_example_common.Control_Kind_Swatches {
-						value = "#ff0000",
-						presets = list_of("#FF0000", "#00ff00", "blue"),
-					},
-				},
-				Control {
 					"place",
 					"Places",
 					mln_example_common.Control_Kind_Places {
-						items = list_of(
+						items = slice_of(
 							mln_example_common.Place_Item{id = "p1", name = "Here", subtitle = "Near"},
 							mln_example_common.Place_Item{id = "p2", name = "There"},
 						),
@@ -1289,6 +1253,11 @@ full_lab :: proc() -> mln_example_common.Lab_Snapshot {
 			Control{"c", "C", Slider{value = 80, max = 60, step = 1}},
 		),
 		lod = slice_of(Control{"d", "", Search{"abc", "Name"}}, Control{"e", "E", Search{"", "Name"}}),
+		lod_settings = mln_example_common.LOD_STATE_DEFAULT,
+		tool_controls = slice_of(
+			Control{"label-boxes", "Label boxes", mln_example_common.Control_Kind_Switch{false}},
+			Control{"inspect", "Inspect", mln_example_common.Control_Kind_Switch{true}},
+		),
 		tools = {inspect = true},
 		popup = mln_example_common.Map_Popup {
 			screen_x = 700.0,
@@ -1309,11 +1278,10 @@ port__controls__each_kind_of_control_sets_its_value :: proc(t: ^testing.T) {
 	desk: Desk
 	desk_init(&desk)
 	defer desk_destroy(&desk)
-	desk.lab.active = mln_example_common.Active_Probe_Snapshot {
-		id          = "probe",
-		title       = "Probe",
-		description = "Its text.",
-		controls    = slice_of(
+	desk.app.active = mln_example_common.Active_Demo_Snapshot {
+		id       = "a",
+		visit    = 7,
+		controls = slice_of(
 			Control {
 				id = "mode",
 				kind = mln_example_common.Control_Kind_Segmented {
@@ -1326,18 +1294,10 @@ port__controls__each_kind_of_control_sets_its_value :: proc(t: ^testing.T) {
 			},
 			Control{id = "on", label = "Switch", kind = mln_example_common.Control_Kind_Switch{true}},
 			Control {
-				id = "color",
-				label = "Color",
-				kind = mln_example_common.Control_Kind_Swatches {
-					value = "#ff0000",
-					presets = list_of("#FF0000", "#00ff00", "blue"),
-				},
-			},
-			Control {
 				id = "place",
 				label = "Places",
 				kind = mln_example_common.Control_Kind_Places {
-					items = list_of(
+					items = slice_of(
 						mln_example_common.Place_Item{id = "p1", name = "Here", subtitle = "Near"},
 						mln_example_common.Place_Item{id = "p2", name = "There"},
 					),
@@ -1350,24 +1310,18 @@ port__controls__each_kind_of_control_sets_its_value :: proc(t: ^testing.T) {
 	}
 	desk.controls.sheet_open = true
 	testing.expect_value(t, desk_click(t, &desk, "First"), "") // It is the one already.
-	testing.expect_value(t, desk_click(t, &desk, "Second"), "mode = b")
-	testing.expect_value(t, desk_click(t, &desk, "There"), "place = p2")
-	testing.expect_value(t, desk_click(t, &desk, "Near"), "place = p1")
+	testing.expect_value(t, desk_click(t, &desk, "Second"), "7 mode = b")
+	testing.expect_value(t, desk_click(t, &desk, "There"), "7 place = p2")
+	testing.expect_value(t, desk_click(t, &desk, "Near"), "7 place = p1")
 	testing.expect(t, testkit.maybe(desk_find(&desk, "Start")) == nil, "it plays")
-	testing.expect_value(t, desk_click(t, &desk, "Pause"), "play = Control_Value_Trigger{}")
+	testing.expect_value(t, desk_click(t, &desk, "Pause"), "7 play = Control_Value_Trigger{}")
 	testing.expect_value(t, desk_click(t, &desk, "A number"), "")
 
 	desk_settle(t, &desk)
-	// The switch is at the right end of its label's row, and the swatches are
-	// in a row under theirs.
+	// The switch is at the right end of its label's row.
 	label, _ := desk_find(&desk, "Switch")
 	testing.expect_value(t, desk_click_at(t, &desk, label), "")
-	testing.expect_value(t, desk_click_at(t, &desk, {12.0 + SHEET_WIDTH - 12.0 - 18.0, label.y}), "on = false")
-	label, _ = desk_find(&desk, "Color")
-	swatch := [2]f32{12.0 + 12.0 + 4.0 + 13.0, label.y + 30.0}
-	testing.expect_value(t, desk_click_at(t, &desk, swatch), "color = #FF0000")
-	testing.expect_value(t, desk_click_at(t, &desk, swatch + {34.0, 0.0}), "color = #00ff00")
-	testing.expect_value(t, desk_click_at(t, &desk, swatch + {68.0, 0.0}), "color = blue")
+	testing.expect_value(t, desk_click_at(t, &desk, {12.0 + SHEET_WIDTH - 12.0 - 18.0, label.y}), "7 on = false")
 }
 
 @(test)
@@ -1383,17 +1337,17 @@ port__controls__sliders_and_searches_set_what_they_show :: proc(t: ^testing.T) {
 		roll    = -5.0,
 		fov     = 90.0,
 	}
-	desk.lab.camera = slice_of(
+	desk.app.camera = slice_of(
 		Control{"pitch", "Pitch", Slider{value = 1, max = 60, step = 1, unit = " deg", live = .Pitch}},
 		Control{"bearing", "Bearing", Slider{value = 1, min = -180, max = 180, step = 0.5, live = .Bearing}},
 		Control{"roll", "Roll", Slider{value = 1, max = 10, step = 0.05, live = .Roll}},
 		Control{"fov", "Field", Slider{value = 1, max = 60, step = 0.1, live = .Fov}},
 	)
-	desk.lab.lod = slice_of(
+	desk.app.lod = slice_of(
 		Control{"scale", "Scale", Slider{value = 2, max = 4, step = 0.5, display = "twice"}},
 		Control{"find", "Find", mln_example_common.Control_Kind_Search{value = "abc", placeholder = "Type a name"}},
 	)
-	desk.controls.camera_open = true
+	desk.controls.popover = .Camera
 	desk_settle(t, &desk)
 	for text in ([]string{"33 deg", "-162.4", "0.00", "60.0"}) {
 		testing.expectf(t, testkit.maybe(desk_find(&desk, text)) != nil, "%q isn't shown", text)
@@ -1402,7 +1356,7 @@ port__controls__sliders_and_searches_set_what_they_show :: proc(t: ^testing.T) {
 	// The middle of the slider under a label, whose left end is that of the
 	// popover's contents.
 	slider_middle :: proc(desk: ^Desk, label: string) -> [2]f32 {
-		rect, _ := ui_context_area_rect(desk.ctx, "camera_popover" if desk.controls.camera_open else "lod_popover")
+		rect, _ := ui_context_area_rect(desk.ctx, popover_name(desk.controls.popover.? or_else .Lod))
 		pos, _ := desk_find(desk, label)
 		return {rect.min.x + 12.0 + (256.0 - 8.0) * 0.5, pos.y + 20.0}
 	}
@@ -1414,7 +1368,7 @@ port__controls__sliders_and_searches_set_what_they_show :: proc(t: ^testing.T) {
 		desk_pass(&desk, {up})
 	}
 
-	desk.controls.camera_open, desk.controls.lod_open = false, true
+	desk.controls.popover = .Lod
 	desk_settle(t, &desk)
 	testing.expect(t, testkit.maybe(desk_find(&desk, "twice")) != nil, "the slider's own text counts")
 	pos := slider_middle(&desk, "Scale")
@@ -1432,12 +1386,17 @@ port__controls__sliders_and_searches_set_what_they_show :: proc(t: ^testing.T) {
 	backspace := end
 	backspace.key = .Backspace
 	testing.expect_value(t, desk_pass(&desk, {end, Event_Text(strings.clone("d"))}), "lod find = abcd")
-	// The map's answer comes later: the field keeps what was typed.
-	testing.expect_value(t, desk_pass(&desk), "")
+	// The field shows what the app says it has.
+	expect_typed :: proc(t: ^testing.T, desk: ^Desk, text: string) {
+		find := &desk.app.lod[1].kind.(mln_example_common.Control_Kind_Search)
+		find.value = text
+		testing.expect_value(t, desk_pass(desk), "")
+	}
+	expect_typed(t, &desk, "abcd")
 	testing.expect(t, testkit.maybe(desk_find(&desk, "abcd")) != nil)
 	backspace.modifiers = {.Command}
 	testing.expect_value(t, desk_pass(&desk, {backspace}), "lod find = ")
-	testing.expect_value(t, desk_pass(&desk), "")
+	expect_typed(t, &desk, "")
 	testing.expect(t, testkit.maybe(desk_find(&desk, "Type a name")) != nil, "an empty field shows its hint")
 }
 
@@ -1447,34 +1406,27 @@ port__controls__the_dock_opens_and_lists_showcases_and_styles :: proc(t: ^testin
 	desk: Desk
 	desk_init(&desk)
 	defer desk_destroy(&desk)
-	Item :: mln_example_common.Probe_List_Item
-	desk.lab.showcases = list_of(
-		Item{id = "a", title = "Alpha", description = "The first"},
-		Item{id = "b", title = "Beta", description = "The second"},
-	)
-	testing.expect_value(t, desk_click(t, &desk, "One"), "") // The style's name, under the title.
+	testing.expect_value(t, desk_click(t, &desk, "Liberty"), "") // The style's name, under the title.
 	testing.expect(t, desk.controls.sheet_open)
 	testing.expect_value(t, desk.output.platform_output.cursor_icon, Cursor_Icon.Pointing_Hand)
 	testing.expect_value(t, desk_click_at(t, &desk, {12.0 + SHEET_WIDTH - 12.0 - 13.0, 36.0}), "") // The chevron.
 	testing.expect(t, !desk.controls.sheet_open)
 	desk.controls.sheet_open = true
 	desk.controls.browsing_list = true
-	testing.expect_value(t, desk_click(t, &desk, "The second"), "probe b")
+	testing.expect_value(t, desk_click(t, &desk, "The second"), "demo b")
 	testing.expect(t, !desk.controls.browsing_list)
 
-	desk.lab.active = mln_example_common.Active_Probe_Snapshot {
-		id          = "b",
-		title       = "Beta",
-		description = "Running",
-		owns_style  = true,
+	desk.app.active = mln_example_common.Active_Demo_Snapshot {
+		id         = "b",
+		owns_style = true,
 	}
 	testing.expect_value(t, desk_click(t, &desk, "< All showcases"), "")
 	testing.expect(t, desk.controls.browsing_list)
-	testing.expect_value(t, desk_click(t, &desk, "Alpha"), "probe a")
-	testing.expect_value(t, desk_click(t, &desk, "Stop"), "probe none")
+	testing.expect_value(t, desk_click(t, &desk, "Alpha"), "demo a")
+	testing.expect_value(t, desk_click(t, &desk, "Stop"), "demo none")
 	desk.controls.browsing_list = true
 	stop := [2]f32{12.0 + SHEET_WIDTH - 12.0 - 26.0 - 4.0 - 13.0, 36.0} // The cross in the dock.
-	testing.expect_value(t, desk_click_at(t, &desk, stop), "probe none")
+	testing.expect_value(t, desk_click_at(t, &desk, stop), "demo none")
 	testing.expect(t, !desk.controls.browsing_list, "the next showcase opens on its controls")
 
 	desk.controls.browsing_list = true
@@ -1482,17 +1434,15 @@ port__controls__the_dock_opens_and_lists_showcases_and_styles :: proc(t: ^testin
 	testing.expect_value(t, desk.controls.tab, Sheet_Tab.Styles)
 	desk_settle(t, &desk)
 	testing.expect(t, testkit.maybe(desk_find(&desk, "Choosing a style ends the current showcase.")) != nil)
-	testing.expect(t, testkit.maybe(desk_find(&desk, "Lonely")) == nil, "a provider of one style has no heading")
-	testing.expect(t, testkit.maybe(desk_find(&desk, "Other", 1)) == nil, "there is one group of those")
 	previous: f32
-	for text in ([]string{"Maker", "One", "Two", "Other", "Lone", "Solo"}) {
+	for text in ([]string{"Maker", "Liberty", "Positron", "Other", "Gray", "Dark Matter"}) {
 		pos, found := desk_find(&desk, text)
 		testing.expectf(t, found && pos.y > previous, "%s comes next", text)
 		previous = pos.y
 	}
-	testing.expect_value(t, desk_click(t, &desk, "Two"), "style 2")
-	testing.expect_value(t, desk_click(t, &desk, "Lone"), "style 1")
-	testing.expect_value(t, desk_click(t, &desk, "Solo"), "style 3")
+	testing.expect_value(t, desk_click(t, &desk, "Positron"), "style positron")
+	testing.expect_value(t, desk_click(t, &desk, "Gray"), "style gray")
+	testing.expect_value(t, desk_click(t, &desk, "Dark Matter"), "style dark")
 	testing.expect_value(t, desk_click(t, &desk, "Showcases"), "")
 	testing.expect_value(t, desk.controls.tab, Sheet_Tab.Showcases)
 }
@@ -1520,18 +1470,17 @@ port__controls__the_dock_names_the_style_that_shows :: proc(t: ^testing.T) {
 	expect_shown(t, &desk, "Custom style", 1)
 	desk.shown.style_name = "Loaded"
 	expect_shown(t, &desk, "Loaded", 1)
-	desk.shown.style = &desk.shown.styles[0]
-	expect_shown(t, &desk, "One", 1)
+	desk.shown.style = &mln_example_common.styles()[0]
+	expect_shown(t, &desk, "Liberty", 1)
 
-	probe := mln_example_common.Active_Probe_Snapshot {
-		id    = "a",
-		title = "Alpha",
+	demo := mln_example_common.Active_Demo_Snapshot {
+		id = "a",
 	}
-	desk.lab.active = probe
+	desk.app.active = demo
 	expect_shown(t, &desk, "Alpha", 1)
-	expect_shown(t, &desk, "One", 1)
-	probe.owns_style = true
-	desk.lab.active = probe
+	expect_shown(t, &desk, "Liberty", 1)
+	demo.owns_style = true
+	desk.app.active = demo
 	expect_shown(t, &desk, "Loaded", 1)
 
 	// A long title breaks where the buttons begin.
@@ -1574,32 +1523,35 @@ port__controls__the_instruments_open_one_popover_at_a_time :: proc(t: ^testing.T
 	desk.shown.projection_overridable = false
 	testing.expect_value(t, desk_click_at(t, &desk, {x, flat}), "")
 
-	expect_open :: proc(t: ^testing.T, controls: ^Controls, tools, camera, lod: bool, loc := #caller_location) {
-		testing.expect_value(t, controls.tools_open, tools, loc)
-		testing.expect_value(t, controls.camera_open, camera, loc)
-		testing.expect_value(t, controls.lod_open, lod, loc)
+	expect_open :: proc(
+		t: ^testing.T,
+		controls: ^Controls,
+		popover: Maybe(mln_example_common.Instrument),
+		loc := #caller_location,
+	) {
+		testing.expect_value(t, controls.popover, popover, loc)
 	}
 	c := &desk.controls
 	testing.expect_value(t, desk_click_at(t, &desk, {x, tools}), "")
-	expect_open(t, c, true, false, false)
+	expect_open(t, c, .Tools)
 	testing.expect_value(t, desk_click_at(t, &desk, {x, tools + STEP}), "")
-	expect_open(t, c, false, true, false)
+	expect_open(t, c, .Camera)
 	testing.expect_value(t, desk_click_at(t, &desk, {x, tools + 2.0 * STEP}), "")
-	expect_open(t, c, false, false, true)
+	expect_open(t, c, .Lod)
 	testing.expect_value(t, desk_click_at(t, &desk, {x, tools}), "")
-	expect_open(t, c, true, false, false)
+	expect_open(t, c, .Tools)
 	testing.expect_value(t, desk_click_at(t, &desk, {x, tools}), "")
-	expect_open(t, c, false, false, false)
+	expect_open(t, c, nil)
 	testing.expect_value(t, desk_click_at(t, &desk, {x, tools + 2.0 * STEP}), "")
 	testing.expect_value(t, desk_click_at(t, &desk, {x, tools + STEP}), "")
-	expect_open(t, c, false, true, false)
+	expect_open(t, c, .Camera)
 
 	testing.expect_value(t, desk_click_at(t, &desk, {x, zoom_in}), "Action_Zoom_In{}")
 	testing.expect_value(t, desk_click_at(t, &desk, {x, zoom_in + STEP}), "Action_Zoom_Out{}")
 	testing.expect_value(t, desk_click_at(t, &desk, {x, zoom_in + 2.0 * STEP}), "Action_Reset_North{}")
 
 	// Its tip comes after the pointer rested, and goes with it.
-	desk.controls.camera_open = false
+	desk.controls.popover = nil
 	desk_settle(t, &desk)
 	desk_pass(&desk, {Event_Pointer_Moved({x + 1.0, zoom_in})})
 	testing.expect(t, testkit.maybe(desk_find(&desk, "Zoom in")) == nil)
@@ -1659,15 +1611,19 @@ port__controls__the_tools_popover_sets_tools_network_and_cache :: proc(t: ^testi
 	desk: Desk
 	desk_init(&desk)
 	defer desk_destroy(&desk)
-	desk.controls.tools_open = true
-	testing.expect_value(t, desk_click(t, &desk, "Label boxes"), "tool label-boxes true")
-	testing.expect_value(t, desk_click(t, &desk, "Inspect"), "tool inspect true")
-	desk.lab.tools = {
-		label_boxes = true,
-		inspect     = true,
-	}
-	testing.expect_value(t, desk_click(t, &desk, "Label boxes"), "tool label-boxes false")
-	testing.expect_value(t, desk_click(t, &desk, "Inspect"), "tool inspect false")
+	desk.controls.popover = .Tools
+	desk.app.tool_controls = slice_of(
+		Control{"label-boxes", "Label boxes", mln_example_common.Control_Kind_Switch{false}},
+		Control{"inspect", "Inspect", mln_example_common.Control_Kind_Switch{true}},
+	)
+	desk_settle(t, &desk)
+	popover, _ := ui_context_area_rect(desk.ctx, "tools_popover")
+	// The switches are at the right end of their labels' rows.
+	switch_x := popover.max.x - 1.0 - 12.0 - 18.0
+	label, _ := desk_find(&desk, "Label boxes")
+	testing.expect_value(t, desk_click_at(t, &desk, {switch_x, label.y}), "tool label-boxes = true")
+	label, _ = desk_find(&desk, "Inspect")
+	testing.expect_value(t, desk_click_at(t, &desk, {switch_x, label.y}), "tool inspect = false")
 	testing.expect(t, testkit.maybe(desk_find(&desk, "120 fps")) == nil)
 	testing.expect_value(t, desk_click(t, &desk, "Performance"), "")
 	testing.expect(t, desk.controls.perf_open)
@@ -1693,7 +1649,7 @@ port__controls__several_backends_are_there_to_choose_from :: proc(t: ^testing.T)
 	desk: Desk
 	desk_init(&desk)
 	defer desk_destroy(&desk)
-	desk.controls.tools_open = true
+	desk.controls.popover = .Tools
 	desk.shown.backend = .Vulkan
 	desk.shown.backends = {.Vulkan}
 	desk_settle(t, &desk)
@@ -1710,8 +1666,8 @@ port__controls__escape_closes_the_popup_then_the_popovers_then_the_sheet :: proc
 	desk_init(&desk)
 	defer desk_destroy(&desk)
 	desk.controls.sheet_open = true
-	desk.controls.lod_open = true
-	desk.lab.popup = mln_example_common.Map_Popup {
+	desk.controls.popover = .Lod
+	desk.app.popup = mln_example_common.Map_Popup {
 		screen_x = 1270.0,
 		screen_y = 300.0,
 		title    = "Oslo",
@@ -1730,10 +1686,10 @@ port__controls__escape_closes_the_popup_then_the_popovers_then_the_sheet :: proc
 
 	escape := []Event{Event_Key{key = .Escape, pressed = true}}
 	testing.expect_value(t, desk_pass(&desk, escape), "Action_Clear_Popup{}")
-	testing.expect(t, desk.controls.lod_open)
-	desk.lab.popup = nil
+	testing.expect_value(t, desk.controls.popover, mln_example_common.Instrument.Lod)
+	desk.app.popup = nil
 	testing.expect_value(t, desk_pass(&desk, escape), "")
-	testing.expect(t, !desk.controls.lod_open && desk.controls.sheet_open)
+	testing.expect(t, desk.controls.popover == nil && desk.controls.sheet_open)
 	testing.expect_value(t, desk_pass(&desk), "")
 	testing.expect(t, desk.controls.sheet_open, "the key went down once")
 	testing.expect_value(t, desk_pass(&desk, escape), "")
@@ -1776,17 +1732,18 @@ port__controls__the_wheel_scrolls_a_long_list :: proc(t: ^testing.T) {
 	desk: Desk
 	desk_init(&desk)
 	defer desk_destroy(&desk)
+	showcases := make([dynamic]mln_example_common.Demo_Info, context.temp_allocator)
 	for i in 0 ..< 40 {
 		append(
-			&desk.lab.showcases,
-			mln_example_common.Probe_List_Item {
+			&showcases,
+			mln_example_common.Demo_Info {
 				id = fmt.tprint("id", i),
 				title = fmt.tprint("Item", i),
 				description = "Text",
 			},
 		)
 	}
-	defer delete(desk.lab.showcases)
+	desk.gallery.showcases = showcases[:]
 	desk.controls.sheet_open = true
 	desk_settle(t, &desk)
 	sheet, _ := ui_context_area_rect(desk.ctx, "dock_sheet")
@@ -1811,7 +1768,7 @@ port__controls__the_wheel_scrolls_a_long_list :: proc(t: ^testing.T) {
 	desk_settle(t, &desk)
 	after, _ := desk_find(&desk, "Item 3")
 	testing.expectf(t, abs(before.y - 51.0 - after.y) < 0.01, "from %v to %v", before, after)
-	testing.expect_value(t, desk_click(t, &desk, "Item 9"), "probe id 9")
+	testing.expect_value(t, desk_click(t, &desk, "Item 9"), "demo id 9")
 	// It stops at the end, and at the start.
 	desk_pass(&desk, {Event_Mouse_Wheel{delta = {0.0, -1e6}}})
 	desk_settle(t, &desk)
@@ -2059,13 +2016,6 @@ port__widgets__the_shapes_are_eguis :: proc(t: ^testing.T) {
 					_ = pill_switch(right, &checked, p)
 					_ = chevron_chip(right, true, p)
 				}
-				{
-					row := ui_horizontal_wrapped(content)
-					row.spacing.item_spacing = {8.0, 8.0}
-					for _ in 0 ..< 9 {
-						_ = chevron_chip(row, true, p)
-					}
-				}
 				hairline(content, p.rule)
 			}},
 	}
@@ -2128,16 +2078,21 @@ port__controls__the_instruments_shapes_are_eguis :: proc(t: ^testing.T) {
 				desk.shown.north_direction = mln_style.North_Direction_Unavailable{}
 				desk.shown.camera.bearing = 40.0
 			}},
-		{"instruments with tools", nil, proc(desk: ^Desk) {desk.controls.tools_open = true}},
-		{"instruments with the camera", nil, proc(desk: ^Desk) {desk.controls.camera_open = true}},
-		{"instruments with tiles", nil, proc(desk: ^Desk) {desk.controls.lod_open = true}},
+		{"instruments with tools", nil, proc(desk: ^Desk) {desk.controls.popover = .Tools}},
+		{"instruments with the camera", nil, proc(desk: ^Desk) {desk.controls.popover = .Camera}},
+		{"instruments with tiles", nil, proc(desk: ^Desk) {desk.controls.popover = .Lod}},
 		{"instruments measuring", nil, proc(desk: ^Desk) {desk.controls.perf_open = true}},
 		{"instruments offline", nil, proc(desk: ^Desk) {desk.shown.network = .Offline}},
 		{"instruments without a cache", nil, proc(desk: ^Desk) {desk.shown.cache_disabled = true}},
-		{"instruments inspecting", nil, proc(desk: ^Desk) {desk.lab.tools.inspect = true}},
-		{"instruments with label boxes", nil, proc(desk: ^Desk) {desk.lab.tools.label_boxes = true}},
-		{"instruments with tile colors", nil, proc(desk: ^Desk) {desk.lab.tools.tile_colors = true}},
-		{"instruments with tile borders", nil, proc(desk: ^Desk) {desk.lab.tools.tile_borders = true}},
+		{"instruments inspecting", nil, proc(desk: ^Desk) {desk.app.tools.inspect = true}},
+		{"instruments with label boxes", nil, proc(desk: ^Desk) {desk.app.tools.label_boxes = true}},
+		{"instruments with tile colors", nil, proc(desk: ^Desk) {desk.app.tools.tile_colors = true}},
+		{"instruments with tile borders", nil, proc(desk: ^Desk) {desk.app.tools.tile_borders = true}},
+		{"instruments rolled", nil, proc(desk: ^Desk) {desk.shown.camera.roll = -0.05}},
+		{"instruments rolled a little", nil, proc(desk: ^Desk) {desk.shown.camera.roll = 0.04}},
+		{"instruments with a narrow field of view", nil, proc(desk: ^Desk) {desk.shown.camera.fov = 20.0}},
+		{"instruments with a zoom shift", nil, proc(desk: ^Desk) {desk.app.lod_settings.zoom_shift = 1.0}},
+		{"instruments with a zoom tolerance", nil, proc(desk: ^Desk) {desk.app.lod_settings.zoom_tolerance += 1.0}},
 		{"instruments under the pointer: flat", [2]f32{1246.0, 34.0}, proc(desk: ^Desk) {}},
 		{"instruments under the pointer: globe", [2]f32{1246.0, 72.0}, proc(desk: ^Desk) {}},
 		{"instruments under the pointer: tools", [2]f32{1246.0, 122.0}, proc(desk: ^Desk) {}},
@@ -2170,7 +2125,7 @@ port__controls__the_panels_shapes_are_eguis :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	golden := string(#load("testdata/egui_shapes.txt"))
 	DOCK :: Rect{{0.0, 0.0}, {400.0, 760.0}}
-	TOOLS :: Rect{{900.0, 0.0}, {1201.0, 284.0}} // But the row whose places the texts decide.
+	TOOLS :: Rect{{900.0, 0.0}, {1201.0, 300.0}} // But the row whose places the texts decide.
 	POPUP :: Rect{{400.0, 0.0}, {980.0, 760.0}}
 	SLIDERS :: Rect{{940.0, 0.0}, {1201.0, 760.0}}
 	Scene :: struct {
@@ -2180,33 +2135,33 @@ port__controls__the_panels_shapes_are_eguis :: proc(t: ^testing.T) {
 		edit:    proc(desk: ^Desk),
 	}
 	open_camera :: proc(desk: ^Desk) {
-		desk.controls.camera_open = true
+		desk.controls.popover = .Camera
 	}
 	open_lod :: proc(desk: ^Desk) {
-		desk.controls.lod_open = true
+		desk.controls.popover = .Lod
 	}
 	scenes := []Scene {
 		{"dock closed", DOCK, nil, proc(desk: ^Desk) {desk.controls.sheet_open = false}},
 		{"dock with a showcase", DOCK, nil, proc(desk: ^Desk) {}},
 		{"dock with the showcases", DOCK, nil, proc(desk: ^Desk) {desk.controls.browsing_list = true}},
 		{"dock with the showcases, the first hovered", DOCK, [2]f32{100.0, 130.0}, proc(desk: ^Desk) {
-				desk.lab.active = nil
+				desk.app.active = nil
 			}},
 		{"dock with the styles", DOCK, nil, proc(desk: ^Desk) {
-				desk.lab.active = nil
+				desk.app.active = nil
 				desk.controls.tab = .Styles
 			}},
 		{"dock with the styles of a showcase", DOCK, nil, proc(desk: ^Desk) {desk.controls.tab = .Styles}},
 		// The column is taller than that window.
 		{"instruments in a small window", {{120.0, -400.0}, {210.0, 215.0}}, nil, proc(desk: ^Desk) {
 				desk.window = {200.0, 200.0}
-				desk.lab.active = nil
+				desk.app.active = nil
 				desk.controls.sheet_open = false
 			}},
-		{"tools", TOOLS, nil, proc(desk: ^Desk) {desk.controls.tools_open = true}},
+		{"tools", TOOLS, nil, proc(desk: ^Desk) {desk.controls.popover = .Tools}},
 		{"popup", POPUP, nil, proc(desk: ^Desk) {}},
 		{"popup without rows", POPUP, nil, proc(desk: ^Desk) {
-				popup := &desk.lab.popup.(mln_example_common.Map_Popup)
+				popup := &desk.app.popup.(mln_example_common.Map_Popup)
 				popup.rows = nil
 			}},
 		{"sliders", SLIDERS, nil, open_camera},
@@ -2223,8 +2178,7 @@ port__controls__the_panels_shapes_are_eguis :: proc(t: ^testing.T) {
 		desk: Desk
 		desk_init(&desk)
 		defer desk_destroy(&desk)
-		desk.lab = full_lab()
-		desk.shown.styles[3].dark = true
+		desk.app = full_app()
 		desk.shown.network = .Fast4g
 		desk.shown.cache_disabled = true
 		desk.controls.sheet_open = true
@@ -2262,19 +2216,19 @@ port__controls__the_keyboard_goes_where_eguis_does :: proc(t: ^testing.T) {
 			}
 			desk_init(&desk)
 			started = true
-			desk.lab = full_lab()
+			desk.app = full_app()
 			desk.controls.sheet_open = true
 			switch line[len("keys "):] {
 			case "dock with a showcase":
 			case "dock with the showcases":
 				desk.controls.browsing_list = true
 			case "dock with the styles":
-				desk.lab.active = nil
+				desk.app.active = nil
 				desk.controls.tab = .Styles
 			case "tools":
-				desk.controls.tools_open = true
+				desk.controls.popover = .Tools
 			case "sliders":
-				desk.controls.camera_open = true
+				desk.controls.popover = .Camera
 			case:
 				testing.expectf(t, false, "a scene without a desk: %s", line)
 			}

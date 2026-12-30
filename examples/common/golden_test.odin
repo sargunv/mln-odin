@@ -3,7 +3,7 @@
 package mln_examples_common
 
 // Tests of the package's root (style.odin, catalog.odin, theme.odin, lib.odin)
-// and of the edits that the showcases log as rejected, against the oracle's.
+// against the oracle's.
 
 import "core:fmt"
 import "core:hash"
@@ -237,17 +237,9 @@ edits_lines :: proc(t: ^testing.T, pool: ^mln_engine.Pool, input: serde_json.Val
 images_lines :: proc(t: ^testing.T, pool: ^mln_engine.Pool, lines: ^Lines) {
 	map_ := map_make(t, pool)
 	defer mln_engine.map_destroy(&map_)
-	lab := lab_make()
-	defer lab_destroy(&lab)
-	effects := lab_select_probe(&lab, "starfield", &map_)
-	for effect in effects {
-		if style, ok := effect.(Lab_Effect_Load_Style_Json); ok {
-			load_style(t, &map_, style.json)
-		}
-	}
-	lab_effects_destroy(&effects)
-	effects = lab_on_style_loaded(&lab, &map_)
-	lab_effects_destroy(&effects)
+	app := app_make()
+	defer app_destroy(&app)
+	finish_load(&app, &map_, app_select_demo(&app, "starfield", &map_))
 	for image in map_.style.style.images.image_list {
 		pixels := mln_style.style_image_pixels(image)
 		if pixels == nil {
@@ -320,161 +312,4 @@ port__root__the_package_answers_as_rusts_does :: proc(t: ^testing.T) {
 		}
 	}
 	testing.expect_value(t, cases, 116)
-}
-
-// Writes the events of the Lab in `capture` as the oracle does, equal ones that
-// follow each other as one line, and forgets them.
-write_events :: proc(b: ^strings.Builder, capture: ^support.Capture) {
-	last := ""
-	count := 0
-	flush :: proc(b: ^strings.Builder, line: string, count: int) {
-		if count > 0 {
-			fmt.sbprintf(b, "%d %s\n", count, line)
-		}
-	}
-	for event in capture.events {
-		if event.target != "mln_example::lab" {
-			continue
-		}
-		@(static, rodata)
-		levels := [support.Level]string {
-			.Trace = "TRACE",
-			.Debug = "DEBUG",
-			.Info  = "INFO",
-			.Warn  = "WARN",
-			.Error = "ERROR",
-		}
-		text := strings.builder_make(context.temp_allocator)
-		support.event_write_line(&text, event)
-		one_line, _ := strings.replace_all(strings.to_string(text), "\n", "\\n", context.temp_allocator)
-		line := strings.concatenate({levels[event.level], " message=", one_line}, context.temp_allocator)
-		if line != last {
-			flush(b, last, count)
-			last = line
-			count = 0
-		}
-		count += 1
-	}
-	flush(b, last, count)
-	support.capture_destroy(capture)
-	capture^ = support.capture_make()
-}
-
-// Every value a control can take, as the oracle picks them, in temp memory.
-control_values :: proc(kind: ^Control_Kind) -> []Control_Value {
-	values := make([dynamic]Control_Value, context.temp_allocator)
-	switch &v in kind {
-	case Control_Kind_Segmented:
-		for option in v.options {
-			append(&values, option.value)
-		}
-	case Control_Kind_Slider:
-		append(&values, v.max)
-	case Control_Kind_Switch:
-		append(&values, !v.value, v.value)
-	case Control_Kind_Swatches:
-		for preset in v.presets {
-			append(&values, preset)
-		}
-	case Control_Kind_Search:
-		append(&values, "a")
-	case Control_Kind_Places:
-		for item in v.items {
-			append(&values, item.id)
-		}
-	case Control_Kind_Play:
-		append(&values, Control_Value_Trigger{})
-	case Control_Kind_Stat:
-	}
-	return values[:]
-}
-
-control_value_text :: proc(value: Control_Value) -> string {
-	switch v in value {
-	case bool:
-		return "bool true" if v else "bool false"
-	case f64:
-		return strings.concatenate({"number ", number_text(v)}, context.temp_allocator)
-	case string:
-		return strings.concatenate({"string ", v}, context.temp_allocator)
-	case Control_Value_Trigger:
-		return "trigger"
-	}
-	return ""
-}
-
-// Every showcase on a map without a style, then on one with an empty style,
-// where the map refuses most of its edits.
-@(test)
-port__root__the_showcases_log_the_edits_rusts_do_as_rejected :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	pool := mln_engine.pool_make(1)
-	defer mln_engine.pool_destroy(&pool)
-	capture := support.capture_make()
-	defer support.capture_destroy(&capture)
-	subscriber := support.capture_subscriber(&capture)
-	context.logger = support.subscriber_logger(&subscriber)
-	b := strings.builder_make(context.temp_allocator)
-	list := all_probes()
-	defer delete(list, context.allocator)
-	defer for probe in list {
-		probe_destroy(probe)
-	}
-	for has_style in ([?]bool{false, true}) {
-		for probe in list {
-			id := probe_meta(probe).id
-			map_ := map_make(t, &pool)
-			defer mln_engine.map_destroy(&map_)
-			if has_style {
-				load_style(t, &map_, `{"version":8,"sources":{},"layers":[]}`)
-			}
-			lab := lab_make()
-			defer lab_destroy(&lab)
-			support.capture_destroy(&capture)
-			capture = support.capture_make()
-			fmt.sbprintf(&b, "> select %s %t\n", id, has_style)
-			effects := lab_select_probe(&lab, id, &map_)
-			lab_effects_destroy(&effects)
-			write_events(&b, &capture)
-			strings.write_string(&b, "> loaded\n")
-			effects = lab_on_style_loaded(&lab, &map_)
-			lab_effects_destroy(&effects)
-			write_events(&b, &capture)
-			snapshot := lab_snapshot(&lab, context.temp_allocator)
-			active, ok := snapshot.active.?
-			if !ok {
-				testing.fail_now(t, id)
-			}
-			for &control in active.controls {
-				for value in control_values(&control.kind) {
-					fmt.sbprintf(&b, "> set %s %s\n", control.id, control_value_text(value))
-					effects = lab_set_control(&lab, control.id, value, &map_)
-					lab_effects_destroy(&effects)
-					write_events(&b, &capture)
-				}
-			}
-			strings.write_string(&b, "> tick\n")
-			effects = lab_tick(&lab, 500.0, &map_)
-			lab_effects_destroy(&effects)
-			write_events(&b, &capture)
-			strings.write_string(&b, "> deselect\n")
-			effects = lab_select_probe(&lab, nil, &map_)
-			lab_effects_destroy(&effects)
-			write_events(&b, &capture)
-		}
-	}
-	expected := read_golden(t, "rejected.txt")
-	actual := strings.to_string(b)
-	step := ""
-	for line in strings.split_lines_iterator(&expected) {
-		got, _ := strings.split_lines_iterator(&actual)
-		if strings.has_prefix(line, ">") {
-			step = line
-		}
-		if got != line {
-			testing.expectf(t, false, "after %q\n got %s\nwant %s", step, got, line)
-			return
-		}
-	}
-	testing.expect_value(t, actual, "")
 }

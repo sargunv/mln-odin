@@ -11,13 +11,23 @@ import mln_style "mln:style"
 import serde_json "mln:third_party/serde_json"
 
 @(private = "file")
-TOOL_COLLISION_BOXES_ID :: "lab-tool-collision-boxes"
+TOOL_COLLISION_BOXES_ID :: "app-tool-collision-boxes"
 @(private = "file")
-TOOL_TILE_BOUNDARIES_PREFIX :: "lab-tool-tile-boundaries-"
+TOOL_TILE_BOUNDARIES_PREFIX :: "app-tool-tile-boundaries-"
 @(private = "file")
-TOOL_TILE_TINT_SOURCE :: "lab-tool-tile-tint-source"
+TOOL_TILE_TINT_SOURCE :: "app-tool-tile-tint-source"
 @(private = "file")
-TOOL_TILE_TINT_LAYER :: "lab-tool-tile-tint-layer"
+TOOL_TILE_TINT_LAYER :: "app-tool-tile-tint-layer"
+
+@(private)
+tool_state_ui :: proc(self: ^Tool_State, ui: ^Ui) {
+	if cx := ui_switch(ui, "label-boxes", "Label boxes", &self.label_boxes); cx != nil {
+		apply_tool_overlays(cx.map_, self^)
+	}
+	if cx := ui_switch(ui, "inspect", "Inspect", &self.inspect); cx != nil && !self.inspect {
+		scene_set_popup(cx, nil)
+	}
+}
 
 // Returns whether `layer_id` belongs to a synthetic debug overlay added by
 // `apply_tool_overlays`, so generic feature inspection skips it.

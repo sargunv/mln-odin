@@ -28,10 +28,10 @@ Fetch :: struct {
 }
 
 // Returns temp memory.
-fetch_effects :: proc(effects: []Lab_Effect) -> []Fetch {
+fetch_requests :: proc(effects: []Host_Request) -> []Fetch {
 	fetches := make([dynamic]Fetch, context.temp_allocator)
 	for effect in effects {
-		if fetch, ok := effect.(Lab_Effect_Fetch_Json); ok {
+		if fetch, ok := effect.(Host_Request_Fetch_Json); ok {
 			append(&fetches, Fetch{fetch.request_id, strings.clone(fetch.url, context.temp_allocator)})
 		}
 	}
@@ -39,16 +39,10 @@ fetch_effects :: proc(effects: []Lab_Effect) -> []Fetch {
 }
 
 // Takes ownership of `effects`; returns temp memory.
-take_fetch_effects :: proc(effects: [dynamic]Lab_Effect) -> []Fetch {
+take_fetch_requests :: proc(effects: [dynamic]Host_Request) -> []Fetch {
 	effects := effects
-	defer lab_effects_destroy(&effects)
-	return fetch_effects(effects[:])
-}
-
-// Takes ownership of `effects`.
-destroy_effects :: proc(effects: [dynamic]Lab_Effect) {
-	effects := effects
-	lab_effects_destroy(&effects)
+	defer host_requests_destroy(&effects)
+	return fetch_requests(effects[:])
 }
 
 // The ID of the request for the cities.
@@ -99,16 +93,16 @@ app__demos__forecast__tests__forecast_publishes_dynamic_frames_without_editing_t
 	reader := mln_engine.map_update_reader(&map_)
 	defer mln_engine.update_reader_destroy(&reader)
 
-	lab := lab_make()
-	defer lab_destroy(&lab)
-	fetches := take_fetch_effects(lab_select_probe(&lab, "forecast", &map_))
+	app := app_make()
+	defer app_destroy(&app)
+	fetches := take_fetch_requests(app_select_demo(&app, "forecast", &map_))
 	cities_req := find_cities_request(t, fetches)
 	testing.expect_value(t, len(fetches), 1)
-	destroy_effects(lab_on_style_loaded(&lab, &map_))
-	testing.expect(t, lab_needs_tick(&lab))
+	drop_requests(app_on_style_loaded(&app, &map_))
+	testing.expect(t, app_needs_tick(&app))
 
 	// Deliver cities -> triggers Open-Meteo request ordered by population.
-	after_cities := take_fetch_effects(lab_on_fetch_result(&lab, cities_req, SAMPLE_CITIES, nil, &map_))
+	after_cities := take_fetch_requests(app_on_fetch_result(&app, cities_req, SAMPLE_CITIES, nil, &map_))
 	if len(after_cities) == 0 {
 		testing.fail_now(t, "no request for the forecast")
 	}
@@ -125,19 +119,19 @@ app__demos__forecast__tests__forecast_publishes_dynamic_frames_without_editing_t
             {"hourly":{"time":[1797408000,1797411600],"temperature_2m":[5.4,6.6],"weather_code":[0,63],"is_day":[1,1]}},
             {"hourly":{"time":[1797408000,1797411600],"temperature_2m":[-2.0,null],"weather_code":[73,73],"is_day":[0,0]}}
         ]`
-	destroy_effects(lab_on_fetch_result(&lab, forecast_req, body, nil, &map_))
-	testing.expect(t, lab_needs_tick(&lab))
+	drop_requests(app_on_fetch_result(&app, forecast_req, body, nil, &map_))
+	testing.expect(t, app_needs_tick(&app))
 	first := latest(t, &reader)
 	defer mln_engine.update_destroy(&first)
 	testing.expect_value(t, len(first.parameters.image_frames.image_frames), len(ICONS) + 1)
 
-	destroy_effects(lab_tick(&lab, 100.0, &map_))
+	drop_requests(app_tick(&app, 100.0, &map_))
 	moved := latest(t, &reader)
 	defer mln_engine.update_destroy(&moved)
 	testing.expect(t, first.parameters.style == moved.parameters.style)
 	testing.expect(t, first.generation != moved.generation)
 
-	destroy_effects(lab_set_control(&lab, "hour", 1.0, &map_))
+	app_set_control(&app, "hour", 1.0, &map_)
 	next_hour := latest(t, &reader)
 	defer mln_engine.update_destroy(&next_hour)
 	testing.expect(t, moved.parameters.style != next_hour.parameters.style)
@@ -217,18 +211,18 @@ when HAS_METAL || HAS_VULKAN || HAS_D3D12 {
                     ]
                 }`,
 		)
-		lab := lab_make()
-		defer lab_destroy(&lab)
-		fetches := take_fetch_effects(lab_select_probe(&lab, "forecast", &map_))
+		app := app_make()
+		defer app_destroy(&app)
+		fetches := take_fetch_requests(app_select_demo(&app, "forecast", &map_))
 		cities_req := find_cities_request(t, fetches)
-		destroy_effects(lab_on_style_loaded(&lab, &map_))
-		after_cities := take_fetch_effects(lab_on_fetch_result(&lab, cities_req, SAMPLE_CITIES, nil, &map_))
+		drop_requests(app_on_style_loaded(&app, &map_))
+		after_cities := take_fetch_requests(app_on_fetch_result(&app, cities_req, SAMPLE_CITIES, nil, &map_))
 		if len(after_cities) == 0 {
 			testing.fail_now(t, "no request for the forecast")
 		}
 		forecast_req := after_cities[0].request_id
 		body := `[{"hourly":{"time":[1797408000],"temperature_2m":[5.4],"weather_code":[63],"is_day":[1]}}]`
-		destroy_effects(lab_on_fetch_result(&lab, forecast_req, body, nil, &map_))
+		drop_requests(app_on_fetch_result(&app, forecast_req, body, nil, &map_))
 		camera: mln_engine.Camera_Update
 		if center, center_err := mln_style.lat_lng_make(35.69, 139.75); center_err == nil {
 			camera.camera.center = center
@@ -288,7 +282,7 @@ when HAS_METAL || HAS_VULKAN || HAS_D3D12 {
 		}
 		testing.expectf(t, shared, "%s: frames must share texture", backend)
 
-		destroy_effects(lab_tick(&lab, 400.0, &map_))
+		drop_requests(app_tick(&app, 400.0, &map_))
 		second, second_err := mln_engine.map_render_still(&map_)
 		defer mln_style.bitmap_image_destroy(&second)
 		expect_success(t, second_err)
@@ -314,16 +308,16 @@ app__demos__forecast__tests__a_failed_forecast_says_so :: proc(t: ^testing.T) {
 	map_, map_err := mln_engine.context_create_map(&context_, mln_engine.MAP_OPTIONS_DEFAULT)
 	defer mln_engine.map_destroy(&map_)
 	expect_success(t, map_err)
-	lab := lab_make()
-	defer lab_destroy(&lab)
-	fetches := take_fetch_effects(lab_select_probe(&lab, "forecast", &map_))
+	app := app_make()
+	defer app_destroy(&app)
+	fetches := take_fetch_requests(app_select_demo(&app, "forecast", &map_))
 	cities_req := find_cities_request(t, fetches)
-	destroy_effects(lab_on_fetch_result(&lab, cities_req, "", "offline", &map_))
-	snapshot := lab_snapshot(&lab, context.temp_allocator)
+	drop_requests(app_on_fetch_result(&app, cities_req, "", "offline", &map_))
+	snapshot := app_snapshot(&app, context.temp_allocator)
 	active, is_active := snapshot.active.?
 	if !is_active {
 		testing.fail_now(t, "no showcase is active")
 	}
 	testing.expect_value(t, len(active.controls), 1)
-	testing.expect(t, !lab_needs_tick(&lab))
+	testing.expect(t, !app_needs_tick(&app))
 }

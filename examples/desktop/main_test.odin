@@ -54,7 +54,7 @@ port__main__long_flags_take_their_value_inline_or_from_the_next_argument :: proc
 	testing.expect_value(t, args.network, Network.Offline)
 	testing.expect(t, args.disable_cache)
 	testing.expect_value(t, args.style, "https://example.com/?a=b")
-	testing.expect_value(t, args.probe, "live-location")
+	testing.expect_value(t, args.demo, "live-location")
 	testing.expect_value(t, args.cache, "--odd") // Whatever comes next is the value.
 	testing.expect_value(t, args.lon, 1.5)
 	testing.expect_value(t, args.lat, -2.25)
@@ -85,7 +85,7 @@ port__main__short_flags_take_the_rest_of_their_argument_or_the_next :: proc(t: ^
 	testing.expect_value(t, args.laps, nil)
 	testing.expect_value(t, args.network, Network.Offline)
 	testing.expect_value(t, args.style, "dark")
-	testing.expect_value(t, args.probe, nil)
+	testing.expect_value(t, args.demo, nil)
 	testing.expect_value(t, args.cache, "db")
 	testing.expect_value(t, args.lon, -1.0)
 	testing.expect_value(t, args.lat, 2.0)

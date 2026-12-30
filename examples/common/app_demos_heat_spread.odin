@@ -8,7 +8,6 @@ package mln_examples_common
 
 import "base:runtime"
 import "core:strings"
-import mln_style "mln:style"
 import "mln:support"
 import serde_json "mln:third_party/serde_json"
 
@@ -36,7 +35,7 @@ Data_Earthquakes :: struct {}
 
 // Its strings are constants.
 @(private = "file")
-Scene :: struct {
+Location :: struct {
 	id:         string,
 	name:       string,
 	subtitle:   string,
@@ -53,7 +52,7 @@ Scene :: struct {
 }
 
 @(private = "file", rodata)
-scenes := [3]Scene {
+scenes := [3]Location {
 	{
 		id = "earthquakes",
 		name = "Earthquakes",
@@ -94,7 +93,7 @@ scenes := [3]Scene {
 
 // The scene `id`, or else the first.
 @(private = "file", require_results)
-scene :: proc(id: string) -> ^Scene {
+scene :: proc(id: string) -> ^Location {
 	for &scene in scenes {
 		if scene.id == id {
 			return &scene
@@ -130,63 +129,52 @@ by_road_class :: proc(
 	)
 }
 
-// Make it with `heat_spread_probe_default`; free it with
-// `heat_spread_probe_destroy`.
 @(private)
-Heat_Spread_Probe :: struct {
-	probe:             Probe,
+Heat_Spread :: struct {
+	demo:              Demo,
 	scene:             string, // A constant.
-	mode:              string, // Owned.
+	mode:              string, // A constant.
 	radius:            f64,
 	saturation:        f64,
 	radius_by_feature: bool,
-	allocator:         runtime.Allocator,
 }
 
-@(private = "file", rodata)
-heat_spread_probe_vtable := Probe_VTable {
-	meta = heat_spread_probe_meta,
-	controls = heat_spread_probe_controls,
-	activate = heat_spread_probe_activate,
-	on_control = heat_spread_probe_on_control,
-	destroy = proc(self: ^Probe) {
-		self := container_of(self, Heat_Spread_Probe, "probe")
-		allocator := self.allocator
-		heat_spread_probe_destroy(self)
-		free(self, allocator)
-	},
-}
-
-// Returns memory from `allocator`; free it with `heat_spread_probe_destroy`.
 @(private, require_results)
-heat_spread_probe_default :: proc(allocator := context.allocator) -> Heat_Spread_Probe {
+heat_spread_default :: proc() -> Heat_Spread {
 	first := &scenes[0]
-	return {
-		probe = {vtable = &heat_spread_probe_vtable},
-		scene = first.id,
-		mode = strings.clone(first.mode, allocator),
-		radius = first.radius,
-		saturation = first.saturation,
-		allocator = allocator,
-	}
+	return {scene = first.id, mode = first.mode, radius = first.radius, saturation = first.saturation}
 }
 
 @(private)
-heat_spread_probe_destroy :: proc(self: ^Heat_Spread_Probe) {
-	delete(self.mode, self.allocator)
-	self^ = {}
+HEAT_SPREAD_INFO :: Demo_Info {
+	id          = "heat-spread",
+	title       = "Line and area heatmaps",
+	icon        = "flame",
+	description = "Heat along roads and over buildings, not only at points.",
+	base        = Base_Standalone{},
+}
+
+@(private, require_results)
+heat_spread_create :: proc(allocator: runtime.Allocator) -> ^Demo {
+	return demo_create(heat_spread_default(), &heat_spread_vtable, allocator)
+}
+
+@(private = "file", rodata)
+heat_spread_vtable := Demo_VTable {
+	ui   = heat_spread_ui,
+	open = heat_spread_open,
 }
 
 @(private = "file", require_results)
-heat_spread_probe_scene :: proc(self: ^Heat_Spread_Probe) -> ^Scene {
+heat_spread_scene :: proc(self: ^Heat_Spread) -> ^Location {
 	return scene(self.scene)
 }
 
 // The scene's filter, if it draws only some of its source's features. Returns
 // memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-heat_spread_probe_filter :: proc(
-	self: ^Heat_Spread_Probe,
+heat_spread_filter :: proc(
+	self: ^Heat_Spread,
 	allocator := context.allocator,
 ) -> (
 	filter: serde_json.Value,
@@ -204,7 +192,7 @@ heat_spread_probe_filter :: proc(
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-heat_spread_probe_weight :: proc(self: ^Heat_Spread_Probe, allocator := context.allocator) -> serde_json.Value {
+heat_spread_weight :: proc(self: ^Heat_Spread, allocator := context.allocator) -> serde_json.Value {
 	array :: serde_json.json_array
 	context.allocator = allocator
 	switch self.scene {
@@ -219,7 +207,7 @@ heat_spread_probe_weight :: proc(self: ^Heat_Spread_Probe, allocator := context.
 // How much larger or smaller than the radius a feature's kernel is. Returns
 // memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-heat_spread_probe_radius_factor :: proc(self: ^Heat_Spread_Probe, allocator := context.allocator) -> serde_json.Value {
+heat_spread_radius_factor :: proc(self: ^Heat_Spread, allocator := context.allocator) -> serde_json.Value {
 	array :: serde_json.json_array
 	context.allocator = allocator
 	switch self.scene {
@@ -241,17 +229,17 @@ heat_spread_probe_radius_factor :: proc(self: ^Heat_Spread_Probe, allocator := c
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-heat_spread_probe_radius_json :: proc(self: ^Heat_Spread_Probe, allocator := context.allocator) -> serde_json.Value {
+heat_spread_radius_json :: proc(self: ^Heat_Spread, allocator := context.allocator) -> serde_json.Value {
 	context.allocator = allocator
 	if self.radius_by_feature {
-		return serde_json.json_array("*", self.radius, heat_spread_probe_radius_factor(self))
+		return serde_json.json_array("*", self.radius, heat_spread_radius_factor(self))
 	}
 	return self.radius
 }
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file", require_results)
-heat_spread_probe_heat_layer :: proc(self: ^Heat_Spread_Probe, allocator := context.allocator) -> serde_json.Value {
+heat_spread_heat_layer :: proc(self: ^Heat_Spread, allocator := context.allocator) -> serde_json.Value {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 	context.allocator = allocator
@@ -262,8 +250,8 @@ heat_spread_probe_heat_layer :: proc(self: ^Heat_Spread_Probe, allocator := cont
 		{
 			"paint",
 			object(
-				{"heatmap-weight", heat_spread_probe_weight(self)},
-				{"heatmap-radius", heat_spread_probe_radius_json(self)},
+				{"heatmap-weight", heat_spread_weight(self)},
+				{"heatmap-radius", heat_spread_radius_json(self)},
 				{"heatmap-intensity", 1.0 / self.saturation},
 				{"heatmap-opacity", 0.85},
 				{
@@ -289,14 +277,14 @@ heat_spread_probe_heat_layer :: proc(self: ^Heat_Spread_Probe, allocator := cont
 			),
 		},
 	).(serde_json.Object)
-	switch data in heat_spread_probe_scene(self).data {
+	switch data in heat_spread_scene(self).data {
 	case Data_Earthquakes:
 		object_set(&layer, "source", "earthquakes")
 	case Data_Tile_Layer:
 		object_set(&layer, "source", "openmaptiles")
 		object_set(&layer, "source-layer", string(data))
 	}
-	if filter, ok := heat_spread_probe_filter(self); ok {
+	if filter, ok := heat_spread_filter(self); ok {
 		object_set(&layer, "filter", filter)
 	}
 	return layer
@@ -304,14 +292,14 @@ heat_spread_probe_heat_layer :: proc(self: ^Heat_Spread_Probe, allocator := cont
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private, require_results)
-heat_spread_probe_build_style_json :: proc(self: ^Heat_Spread_Probe, allocator := context.allocator) -> string {
+heat_spread_build_style_json :: proc(self: ^Heat_Spread, allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
 
 	sources := serde_json.object_make()
 	object_set(&sources, "openmaptiles", object({"type", "vector"}, {"url", "https://tiles.openfreemap.org/planet"}))
-	if _, ok := heat_spread_probe_scene(self).data.(Data_Earthquakes); ok {
+	if _, ok := heat_spread_scene(self).data.(Data_Earthquakes); ok {
 		object_set(&sources, "earthquakes", object({"type", "geojson"}, {"data", EARTHQUAKES_URL}))
 	}
 
@@ -373,7 +361,7 @@ heat_spread_probe_build_style_json :: proc(self: ^Heat_Spread_Probe, allocator :
 			},
 			{"paint", object({"line-color", "#a3acb6"}, {"line-width", 0.7})},
 		),
-		heat_spread_probe_heat_layer(self),
+		heat_spread_heat_layer(self),
 		object(
 			{"id", "places"},
 			{"type", "symbol"},
@@ -406,122 +394,74 @@ heat_spread_probe_build_style_json :: proc(self: ^Heat_Spread_Probe, allocator :
 }
 
 @(private = "file")
-heat_spread_probe_jump_to_scene :: proc(self: ^Heat_Spread_Probe, cx: ^Probe_Cx) {
-	scene := heat_spread_probe_scene(self)
-	if center, err := mln_style.lat_lng_make(scene.lat, scene.lng); err == nil {
-		probe_cx_camera(cx, {mode = .Jump, camera = {center = center, zoom = scene.zoom, pitch = 0.0, bearing = 0.0}})
+heat_spread_load :: proc(self: ^Heat_Spread, cx: ^Scene) {
+	scene_load_json(cx, heat_spread_build_style_json(self, context.temp_allocator), false)
+	scene := heat_spread_scene(self)
+	scene_top_down(cx, scene.lat, scene.lng, scene.zoom)
+}
+
+@(private = "file")
+heat_spread_sync_radius :: proc(self: ^Heat_Spread, cx: ^Scene) {
+	radius := heat_spread_radius_json(self, context.temp_allocator)
+	scene_set_layer_property(cx, HEAT_LAYER, "heatmap-radius", serde_json.to_string(radius, context.temp_allocator))
+}
+
+@(private = "file")
+heat_spread_ui :: proc(self: ^Demo, ui: ^Ui) {
+	self := container_of(self, Heat_Spread, "demo")
+	places: [len(scenes)]Place_Item
+	for scene, i in scenes {
+		places[i] = {scene.id, scene.name, scene.subtitle}
 	}
-}
-
-@(private = "file")
-heat_spread_probe_load :: proc(self: ^Heat_Spread_Probe, cx: ^Probe_Cx) {
-	probe_cx_emit(
-		cx,
-		Lab_Effect_Load_Style_Json {
-			json = heat_spread_probe_build_style_json(self, cx.effects.allocator),
-			dark = false,
-		},
-	)
-	heat_spread_probe_jump_to_scene(self, cx)
-}
-
-// Sets `property` of the heat layer on the map.
-@(private = "file")
-heat_spread_probe_set_heat_property :: proc(self: ^Heat_Spread_Probe, cx: ^Probe_Cx, property: string) {
-	layer := heat_spread_probe_heat_layer(self, context.temp_allocator)
-	layout, paint := serde_json.value_index(layer, "layout"), serde_json.value_index(layer, "paint")
-	value := serde_json.value_get(layout, property) or_else serde_json.value_index(paint, property)
-	probe_cx_set_layer_property(cx, HEAT_LAYER, property, serde_json.to_string(value, context.temp_allocator))
-}
-
-@(private = "file")
-heat_spread_probe_meta :: proc(self: ^Probe) -> Probe_Meta {
-	return {
-		id = "heat-spread",
-		title = "Line and area heatmaps",
-		icon = "flame",
-		description = "Heat along roads and over buildings, not only at points.",
-		needs_tap = false,
-		owns_style = true,
+	if id, cx := ui_places(ui, "scene", "Data", places[:], self.scene); cx != nil {
+		next := scene(id)
+		self.scene = next.id
+		self.mode = next.mode
+		self.radius = next.radius
+		self.saturation = next.saturation
+		heat_spread_load(self, cx)
 	}
-}
-
-@(private = "file")
-heat_spread_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtime.Allocator) -> []Control {
-	self := container_of(self, Heat_Spread_Probe, "probe")
-	places := make([dynamic]Place_Item, 0, len(scenes), allocator)
-	for scene in scenes {
-		append(&places, place_item_make(scene.id, scene.name, scene.subtitle, allocator))
+	if cx := ui_choice(
+		ui,
+		"mode",
+		"Spread heat",
+		&self.mode,
+		{{"point", "At points"}, {"line", "Along lines"}, {"polygon", "Over areas"}},
+	); cx != nil {
+		scene_set_layer_property(
+			cx,
+			HEAT_LAYER,
+			"heatmap-geometry-mode",
+			serde_json.to_string(self.mode, context.temp_allocator),
+		)
 	}
-	modes := make([dynamic]Segment_Option, allocator)
-	append(
-		&modes,
-		segment_option_make("point", "At points", allocator),
-		segment_option_make("line", "Along lines", allocator),
-		segment_option_make("polygon", "Over areas", allocator),
-	)
+	if cx := ui_slider(ui, "radius", "Radius", &self.radius, 1.0, 60.0, 1.0, "px"); cx != nil {
+		heat_spread_sync_radius(self, cx)
+	}
+	if cx := ui_switch(ui, "by-feature", "Radius by feature size", &self.radius_by_feature); cx != nil {
+		heat_spread_sync_radius(self, cx)
+	}
 	display := strings.builder_make(context.temp_allocator)
 	support.write_rust_display_f64(&display, self.saturation)
 	strings.write_string(&display, " overlapping")
-
-	controls := make([dynamic]Control, allocator)
-	append(
-		&controls,
-		control_places("scene", "Data", places, self.scene, allocator),
-		control_segmented("mode", "Spread heat", self.mode, modes[:], allocator),
-		control_slider("radius", "Radius", self.radius, 1.0, 60.0, 1.0, "px", allocator),
-		control_switch("by-feature", "Radius by feature size", self.radius_by_feature, allocator),
-		control_slider_display(
-			"saturation",
-			"Full heat at",
-			self.saturation,
-			1.0,
-			100.0,
-			1.0,
-			strings.to_string(display),
-			allocator,
-		),
-	)
-	return controls[:]
-}
-
-@(private = "file")
-heat_spread_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	heat_spread_probe_load(container_of(self, Heat_Spread_Probe, "probe"), cx)
-}
-
-@(private = "file")
-heat_spread_probe_on_control :: proc(self: ^Probe, id: string, value: Control_Value, cx: ^Probe_Cx) {
-	self := container_of(self, Heat_Spread_Probe, "probe")
-	switch id {
-	case "scene":
-		if name, ok := value.(string); ok {
-			next := scene(name)
-			self.scene = next.id
-			probe_set_string(&self.mode, next.mode, self.allocator)
-			self.radius = next.radius
-			self.saturation = next.saturation
-			heat_spread_probe_load(self, cx)
-		}
-	case "mode":
-		if mode, ok := value.(string); ok {
-			probe_set_string(&self.mode, mode, self.allocator)
-			heat_spread_probe_set_heat_property(self, cx, "heatmap-geometry-mode")
-		}
-	case "radius":
-		if radius, ok := value.(f64); ok {
-			self.radius = radius
-			heat_spread_probe_set_heat_property(self, cx, "heatmap-radius")
-		}
-	case "by-feature":
-		if on, ok := value.(bool); ok {
-			self.radius_by_feature = on
-			heat_spread_probe_set_heat_property(self, cx, "heatmap-radius")
-		}
-	case "saturation":
-		if saturation, ok := value.(f64); ok {
-			self.saturation = support.max_num(saturation, 1.0)
-			heat_spread_probe_set_heat_property(self, cx, "heatmap-intensity")
-		}
+	if saturation, cx := ui_slider_display(
+		ui,
+		"saturation",
+		"Full heat at",
+		self.saturation,
+		1.0,
+		100.0,
+		1.0,
+		strings.to_string(display),
+	); cx != nil {
+		self.saturation = saturation
+		intensity := strings.builder_make(context.temp_allocator)
+		support.write_rust_display_f64(&intensity, 1.0 / self.saturation)
+		scene_set_layer_property(cx, HEAT_LAYER, "heatmap-intensity", strings.to_string(intensity))
 	}
+}
+
+@(private = "file")
+heat_spread_open :: proc(self: ^Demo, cx: ^Scene) {
+	heat_spread_load(container_of(self, Heat_Spread, "demo"), cx)
 }

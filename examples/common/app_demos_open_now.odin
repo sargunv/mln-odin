@@ -16,28 +16,27 @@ import "mln:support"
 import serde_json "mln:third_party/serde_json"
 
 @(private = "file")
-SOURCE_ID :: "lab-open-now-venues"
+SOURCE_ID :: "app-open-now-venues"
 @(private = "file")
-CIRCLE_LAYER :: "lab-open-now-circles"
+CIRCLE_LAYER :: "app-open-now-circles"
 @(private = "file")
-LABEL_LAYER :: "lab-open-now-labels"
+LABEL_LAYER :: "app-open-now-labels"
 
 // Monday 2024-01-08 00:00:00 UTC (a normal non-holiday week).
 @(private = "file")
 MONDAY_MIDNIGHT_UNIX :: i64(1_704_672_000)
 
-// A day's option value and its label. Constants.
-@(private = "file")
-Day_Option :: struct {
-	value: string,
-	label: string,
+// The days by `Open_Now.day_index`.
+@(private = "file", rodata)
+days := [7]Ui_Option(u32) {
+	{0, "Monday", "M"},
+	{1, "Tuesday", "T"},
+	{2, "Wednesday", "W"},
+	{3, "Thursday", "T"},
+	{4, "Friday", "F"},
+	{5, "Saturday", "S"},
+	{6, "Sunday", "S"},
 }
-
-@(private = "file")
-DAYS :: [7]Day_Option{{"0", "M"}, {"1", "T"}, {"2", "W"}, {"3", "T"}, {"4", "F"}, {"5", "S"}, {"6", "S"}}
-
-@(private = "file")
-DAY_NAMES :: [7]string{"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
 
 // Its strings are constants.
 @(private = "file")
@@ -112,57 +111,57 @@ venues := [?]Venue {
 	{name = "OLVG Apotheek", category = "Pharmacy", hours = "24/7", lon = 4.9209, lat = 52.3578},
 }
 
-// Make it with `open_now_probe_default`. It owns nothing, so it needs no
-// destroy; the `destroy` slot of its vtable frees a box of it to `allocator`.
 @(private)
-Open_Now_Probe :: struct {
-	probe:         Probe,
+Open_Now :: struct {
+	demo:          Demo,
 	// 0 = Monday .. 6 = Sunday.
 	day_index:     u32,
 	// Minutes past midnight, 0..=1425 in 15-minute steps.
 	minute_of_day: u32,
 	playing:       bool,
 	elapsed_ms:    f64,
-	allocator:     runtime.Allocator,
 }
 
-// `allocator` is only that of the box that may hold the result.
-@(private, require_results)
-open_now_probe_default :: proc(allocator := context.allocator) -> Open_Now_Probe {
-	return {
-		probe = {vtable = &open_now_probe_vtable},
-		day_index = 2,
-		minute_of_day = 14 * 60 + 30,
-		playing = false,
-		elapsed_ms = 0.0,
-		allocator = allocator,
-	}
+@(private)
+OPEN_NOW_DEFAULT :: Open_Now {
+	day_index     = 2,
+	minute_of_day = 14 * 60 + 30,
+}
+
+@(private)
+OPEN_NOW_INFO :: Demo_Info {
+	id          = "open-now",
+	title       = "Open now",
+	icon        = "clock",
+	description = "Cafés, markets, and museums in Amsterdam at any hour.",
+	base        = Base_Current{},
 }
 
 @(private, require_results)
-open_now_probe_unix_seconds :: proc(self: ^Open_Now_Probe) -> i64 {
+open_now_create :: proc(allocator: runtime.Allocator) -> ^Demo {
+	return demo_create(OPEN_NOW_DEFAULT, &open_now_vtable, allocator)
+}
+
+@(private, require_results)
+open_now_unix_seconds :: proc(self: ^Open_Now) -> i64 {
 	return MONDAY_MIDNIGHT_UNIX + i64(self.day_index) * 86_400 + i64(self.minute_of_day) * 60
 }
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private = "file", require_results)
-open_now_probe_formatted_time :: proc(self: ^Open_Now_Probe, allocator := context.allocator) -> string {
+open_now_formatted_time :: proc(self: ^Open_Now, allocator := context.allocator) -> string {
 	return fmt.aprintf("%02d:%02d", self.minute_of_day / 60, self.minute_of_day % 60, allocator = allocator)
 }
 
 // A constant.
 @(private = "file", require_results)
-open_now_probe_day_name :: proc(self: ^Open_Now_Probe) -> string {
-	day_names := DAY_NAMES
-	if int(self.day_index) >= len(day_names) {
-		return "Monday"
-	}
-	return day_names[self.day_index]
+open_now_day_name :: proc(self: ^Open_Now) -> string {
+	return days[self.day_index].key
 }
 
 // Returns memory from `allocator`; free it with `delete`.
 @(private, require_results)
-open_now_probe_source_json :: proc(allocator := context.allocator) -> string {
+open_now_source_json :: proc(allocator := context.allocator) -> string {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 	context.allocator = context.temp_allocator // the tree that `to_string` writes
@@ -184,15 +183,15 @@ open_now_probe_source_json :: proc(allocator := context.allocator) -> string {
 }
 
 @(private = "file")
-open_now_probe_attach :: proc(cx: ^Probe_Cx) {
+open_now_attach :: proc(cx: ^Scene) {
 	object :: serde_json.json_object
 	array :: serde_json.json_array
 
-	probe_cx_remove_layer(cx, LABEL_LAYER)
-	probe_cx_remove_layer(cx, CIRCLE_LAYER)
-	probe_cx_remove_source(cx, SOURCE_ID)
+	scene_remove_layer(cx, LABEL_LAYER)
+	scene_remove_layer(cx, CIRCLE_LAYER)
+	scene_remove_source(cx, SOURCE_ID)
 
-	probe_cx_add_source_json(cx, SOURCE_ID, open_now_probe_source_json(context.temp_allocator))
+	scene_add_source_json(cx, SOURCE_ID, open_now_source_json(context.temp_allocator))
 
 	// The trees live in temp memory, where nothing is destroyed, so they can
 	// share `is_open`. The style's edits run with the caller's allocator.
@@ -245,159 +244,102 @@ open_now_probe_attach :: proc(cx: ^Probe_Cx) {
 			),
 		)
 	}
-	probe_cx_add_layer_json(cx, circles, nil)
-	probe_cx_add_layer_json(cx, labels, nil)
+	scene_add_layer_json(cx, circles, nil)
+	scene_add_layer_json(cx, labels, nil)
 }
 
 @(private = "file")
-open_now_probe_sync_clock :: proc(self: ^Open_Now_Probe, cx: ^Probe_Cx) {
-	probe_cx_emit(cx, Lab_Effect_Set_Opening_Hours_Clock(open_now_probe_unix_seconds(self)))
+open_now_sync_clock :: proc(self: ^Open_Now, cx: ^Scene) {
+	scene_emit(cx, Host_Request_Sync_Opening_Hours_Clock(open_now_unix_seconds(self)))
 }
 
 @(private = "file", rodata)
-open_now_probe_vtable := Probe_VTable {
-	meta = open_now_probe_meta,
-	controls = open_now_probe_controls,
-	activate = open_now_probe_activate,
-	on_style_loaded = open_now_probe_on_style_loaded,
-	on_control = open_now_probe_on_control,
-	on_tap = open_now_probe_on_tap,
-	on_query_result = open_now_probe_on_query_result,
-	needs_tick = open_now_probe_needs_tick,
-	tick = open_now_probe_tick,
-	deactivate = open_now_probe_deactivate,
-	destroy = proc(self: ^Probe) {
-		self := container_of(self, Open_Now_Probe, "probe")
-		free(self, self.allocator)
-	},
+open_now_vtable := Demo_VTable {
+	ui          = open_now_ui,
+	open        = open_now_open,
+	setup       = open_now_setup,
+	close       = open_now_close,
+	popup       = open_now_popup,
+	needs_tick  = open_now_needs_tick,
+	tick        = open_now_tick,
+	pick_layers = []string{CIRCLE_LAYER, LABEL_LAYER},
 }
 
 @(private = "file")
-open_now_probe_meta :: proc(self: ^Probe) -> Probe_Meta {
-	return {
-		id = "open-now",
-		title = "Open now",
-		icon = "clock",
-		description = "Cafés, markets, and museums in Amsterdam at any hour.",
-		needs_tap = true,
-		owns_style = false,
-	}
-}
-
-@(private = "file")
-open_now_probe_controls :: proc(self: ^Probe, _: ^Host_State, allocator: runtime.Allocator) -> []Control {
-	self := container_of(self, Open_Now_Probe, "probe")
-	time_ := open_now_probe_formatted_time(self, context.temp_allocator)
+open_now_ui :: proc(self: ^Demo, ui: ^Ui) {
+	self := container_of(self, Open_Now, "demo")
 	status := fmt.tprintf(
 		"Sampled OpenStreetMap hours · %s %s · %d places",
-		open_now_probe_day_name(self),
-		time_,
+		open_now_day_name(self),
+		open_now_formatted_time(self, context.temp_allocator),
 		len(venues),
 	)
-	days := make([dynamic]Segment_Option, 0, len(DAYS), allocator)
-	for day in DAYS {
-		append(&days, segment_option_make(day.value, day.label, allocator))
+	if cx := ui_select(ui, "day", "Day", &self.day_index, days[:]); cx != nil {
+		open_now_sync_clock(self, cx)
 	}
-
-	controls := make([dynamic]Control, 0, 4, allocator)
-	append(
-		&controls,
-		control_segmented_compact("day", "Day", fmt.tprintf("%d", self.day_index), days[:], allocator),
-		control_slider_display("time", "Local time", f64(self.minute_of_day), 0.0, 1425.0, 15.0, time_, allocator),
-		control_play("play", "Play time-lapse", "Pause time-lapse", self.playing, allocator),
-		control_stat("summary", status, allocator),
-	)
-	return controls[:]
-}
-
-@(private = "file")
-open_now_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Open_Now_Probe, "probe")
-	open_now_probe_sync_clock(self, cx)
-	open_now_probe_attach(cx)
-	center, err := mln_style.lat_lng_make(52.3695, 4.8920)
-	if err != nil {
-		return
+	if value, cx := ui_slider_display(
+		ui,
+		"time",
+		"Local time",
+		f64(self.minute_of_day),
+		0.0,
+		1425.0,
+		15.0,
+		open_now_formatted_time(self, context.temp_allocator),
+	); cx != nil {
+		self.minute_of_day = min(support.saturating_cast(u32, math.round(value / 15.0)) * 15, 1425)
+		open_now_sync_clock(self, cx)
 	}
-	probe_cx_camera(
-		cx,
-		{
-			mode = .Ease,
-			camera = {center = center, zoom = 13.2, pitch = 0.0, bearing = 0.0},
-			animation = mln_engine.Animation_Options{duration = 550 * time.Millisecond},
-			phase = .None,
-		},
-	)
+	if playing, cx := ui_play(ui, "play", "Play time-lapse", "Pause time-lapse", self.playing); cx != nil {
+		self.playing = playing
+		self.elapsed_ms = 0.0
+	}
+	ui_stat(ui, "summary", status)
 }
 
 @(private = "file")
-open_now_probe_on_style_loaded :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Open_Now_Probe, "probe")
-	open_now_probe_sync_clock(self, cx)
-	open_now_probe_attach(cx)
-}
-
-@(private = "file")
-open_now_probe_on_control :: proc(self: ^Probe, id: string, value: Control_Value, cx: ^Probe_Cx) {
-	self := container_of(self, Open_Now_Probe, "probe")
-	switch id {
-	case "day":
-		v := value.(string) or_break
-		if day, ok := support.parse_int(u32, v); ok {
-			self.day_index = min(day, 6)
-			open_now_probe_sync_clock(self, cx)
-		}
-	case "time":
-		if v, ok := value.(f64); ok {
-			self.minute_of_day = min(support.saturating_cast(u32, math.round(v / 15.0)) * 15, 1425)
-			open_now_probe_sync_clock(self, cx)
-		}
-	case "play":
-		#partial switch _ in value {
-		case Control_Value_Trigger, bool:
-			self.playing = !self.playing
-			self.elapsed_ms = 0.0
-		}
+open_now_open :: proc(self: ^Demo, cx: ^Scene) {
+	if center, err := mln_style.lat_lng_make(52.3695, 4.8920); err == nil {
+		scene_camera(
+			cx,
+			{
+				mode = .Ease,
+				camera = {center = center, zoom = 13.2, pitch = 0.0, bearing = 0.0},
+				animation = mln_engine.Animation_Options{duration = 550 * time.Millisecond},
+			},
+		)
 	}
 }
 
 @(private = "file")
-open_now_probe_on_tap :: proc(self: ^Probe, tap: Tap_Event, cx: ^Probe_Cx) {
-	allocator := cx.effects.allocator
-	layers := make([dynamic]string, 0, 2, allocator)
-	append(&layers, strings.clone(CIRCLE_LAYER, allocator), strings.clone(LABEL_LAYER, allocator))
-	probe_cx_emit(cx, Lab_Effect_Query_Rendered_Features{screen = tap.screen, layers = layers})
+open_now_setup :: proc(self: ^Demo, cx: ^Scene) {
+	open_now_sync_clock(container_of(self, Open_Now, "demo"), cx)
+	open_now_attach(cx)
 }
 
 @(private = "file")
-open_now_probe_on_query_result :: proc(self: ^Probe, tap: Tap_Event, hits: []Query_Hit, cx: ^Probe_Cx) {
-	self := container_of(self, Open_Now_Probe, "probe")
-	allocator := self.allocator
-	hit: ^Query_Hit
-	for &h in hits {
-		if h.layer == CIRCLE_LAYER || h.layer == LABEL_LAYER {
-			hit = &h
-			break
-		}
-	}
-	if hit == nil {
-		probe_cx_set_popup(cx, nil)
-		return
-	}
+open_now_popup :: proc(
+	self: ^Demo,
+	tap: Tap_Event,
+	hit: ^Query_Hit,
+	allocator: runtime.Allocator,
+) -> (
+	popup: Map_Popup,
+	ok: bool,
+) {
+	self := container_of(self, Open_Now, "demo")
 	title := query_hit_prop(hit, "name") or_else "Place"
 	subtitle := query_hit_prop(hit, "category") or_else "Venue"
 	hours := query_hit_prop(hit, "opening_hours") or_else "Unknown"
-	time_ := open_now_probe_formatted_time(self, context.temp_allocator)
-	checked_at := fmt.aprintf("%s %s", open_now_probe_day_name(self), time_, allocator = allocator)
+	time_ := open_now_formatted_time(self, context.temp_allocator)
+	checked_at := fmt.aprintf("%s %s", open_now_day_name(self), time_, allocator = allocator)
 	rows := make([dynamic]Map_Popup_Row, 0, 2, allocator)
 	append(
 		&rows,
 		Map_Popup_Row{strings.clone("Hours", allocator), strings.clone(hours, allocator)},
 		Map_Popup_Row{strings.clone("Checked at", allocator), checked_at},
 	)
-	probe_cx_set_popup(
-		cx,
-		Map_Popup {
+	return Map_Popup {
 			screen_x = tap.screen.x,
 			screen_y = tap.screen.y,
 			title = strings.clone(title, allocator),
@@ -405,17 +347,17 @@ open_now_probe_on_query_result :: proc(self: ^Probe, tap: Tap_Event, hits: []Que
 			rows = rows,
 			allocator = allocator,
 		},
-	)
+		true
 }
 
 @(private = "file")
-open_now_probe_needs_tick :: proc(self: ^Probe) -> bool {
-	return container_of(self, Open_Now_Probe, "probe").playing
+open_now_needs_tick :: proc(self: ^Demo) -> bool {
+	return container_of(self, Open_Now, "demo").playing
 }
 
 @(private = "file")
-open_now_probe_tick :: proc(self: ^Probe, dt_ms: f64, cx: ^Probe_Cx) -> bool {
-	self := container_of(self, Open_Now_Probe, "probe")
+open_now_tick :: proc(self: ^Demo, dt_ms: f64, cx: ^Scene) -> bool {
+	self := container_of(self, Open_Now, "demo")
 	self.elapsed_ms += dt_ms
 	if self.elapsed_ms >= 300.0 {
 		self.elapsed_ms = 0.0
@@ -424,17 +366,15 @@ open_now_probe_tick :: proc(self: ^Probe, dt_ms: f64, cx: ^Probe_Cx) -> bool {
 			self.minute_of_day = 0
 			self.day_index = (self.day_index + 1) % 7
 		}
-		open_now_probe_sync_clock(self, cx)
+		open_now_sync_clock(self, cx)
 		return true
 	}
 	return false
 }
 
 @(private = "file")
-open_now_probe_deactivate :: proc(self: ^Probe, cx: ^Probe_Cx) {
-	self := container_of(self, Open_Now_Probe, "probe")
-	self.playing = false
-	probe_cx_remove_layer(cx, LABEL_LAYER)
-	probe_cx_remove_layer(cx, CIRCLE_LAYER)
-	probe_cx_remove_source(cx, SOURCE_ID)
+open_now_close :: proc(self: ^Demo, cx: ^Scene) {
+	scene_remove_layer(cx, LABEL_LAYER)
+	scene_remove_layer(cx, CIRCLE_LAYER)
+	scene_remove_source(cx, SOURCE_ID)
 }

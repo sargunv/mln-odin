@@ -91,7 +91,7 @@ Args :: struct {
 	network:         Network,
 	disable_cache:   bool,
 	style:           Maybe(string),
-	probe:           Maybe(string),
+	demo:            Maybe(string),
 	cache:           Maybe(string),
 	lon:             Maybe(f64),
 	lat:             Maybe(f64),
@@ -183,7 +183,7 @@ parse_args :: proc(arguments: []string) -> (args: Args, err: Maybe(string)) {
 		case "s", "style":
 			parsed.style = flag_value(inline, &it, name) or_return
 		case "probe":
-			parsed.probe = flag_value(inline, &it, name) or_return
+			parsed.demo = flag_value(inline, &it, name) or_return
 		case "c", "cache":
 			parsed.cache = flag_value(inline, &it, name) or_return
 		case "x", "lon":

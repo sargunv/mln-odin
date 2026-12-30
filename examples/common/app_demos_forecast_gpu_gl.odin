@@ -124,7 +124,7 @@ gl_program :: proc(functions: ^mln_gl.Gl) -> (program: u32, ok: bool) {
 		if compiled == 0 {
 			functions.GetShaderInfoLog(shader, len(info_log), &length, &info_log[0])
 			log := string(info_log[:length])
-			support.log_event(.Warn, "mln_example::lab", "Cannot compile GL forecast shader", {"log", log})
+			support.log_event(.Warn, "mln_example::app", "Cannot compile GL forecast shader", {"log", log})
 			return program, false
 		}
 		functions.AttachShader(program, shader)
@@ -135,7 +135,7 @@ gl_program :: proc(functions: ^mln_gl.Gl) -> (program: u32, ok: bool) {
 	if linked == 0 {
 		functions.GetProgramInfoLog(program, len(info_log), &length, &info_log[0])
 		log := string(info_log[:length])
-		support.log_event(.Warn, "mln_example::lab", "Cannot link GL forecast shader", {"log", log})
+		support.log_event(.Warn, "mln_example::app", "Cannot link GL forecast shader", {"log", log})
 		return program, false
 	}
 	return program, true

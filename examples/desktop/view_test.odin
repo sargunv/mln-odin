@@ -4,6 +4,7 @@ package mln_examples_desktop
 
 import "core:fmt"
 import "core:math"
+import "core:mem/virtual"
 import "core:net"
 import "core:os"
 import "core:strings"
@@ -18,8 +19,7 @@ import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
 
-// The view of these tests has a map without a window, and a Lab without
-// showcases.
+// The view of these tests has a map without a window, and an app without a style.
 
 // A size, in physical pixels, of 400 by 300 logical ones.
 SIZE :: Physical_Size{800, 600}
@@ -76,11 +76,9 @@ view_open :: proc(t: ^testing.T, view: ^View) -> bool {
 	view.ui = ui_context_create()
 	view.ui_window = raw_input_default()
 	view.ui_shapes = make([dynamic]Clipped_Shape)
-	view.controls = controls_default()
-	view.lab = {
-		revision  = 1,
-		allocator = context.allocator,
-	}
+	view.controls = CONTROLS_DEFAULT
+	view.gallery = mln_example_common.app_gallery(virtual.arena_allocator(&view.gallery_arena))
+	view.app = mln_example_common.app_with_style({allocator = context.allocator})
 	view.style_info.allocator = context.allocator
 	view.last_pointer_primary = true
 	view.pixel_ratio = 2.0
@@ -88,7 +86,6 @@ view_open :: proc(t: ^testing.T, view: ^View) -> bool {
 	view.size = {400, 300}
 	now := mln_style.clock_now(nil)
 	view.start = time.tick_add(now, -100 * time.Second)
-	view.last_lab_tick = now
 	view.last_reported = now
 	view.pacing = mln_engine.Frame_Gate {
 		refreshes     = nil,
@@ -96,21 +93,6 @@ view_open :: proc(t: ^testing.T, view: ^View) -> bool {
 		next_frame_at = now,
 	}
 	return true
-}
-
-// A style of `json_` named `name`. Free it with `style_entry_destroy`.
-style_entry :: proc(
-	json_: string,
-	name := "",
-	camera: Maybe(mln_example_common.Style_Camera) = nil,
-) -> mln_example_common.Style_Entry {
-	entry := mln_example_common.Style_Entry {
-		name      = name,
-		source    = mln_example_common.Style_Source_Json(json_),
-		camera    = camera,
-		allocator = context.temp_allocator,
-	}
-	return mln_example_common.style_entry_clone(&entry)
 }
 
 at_ms :: proc(view: ^View, ms: int) -> time.Tick {
@@ -257,7 +239,7 @@ port__view__the_wheel_stops_at_the_zoom_limits_unless_it_is_eased :: proc(t: ^te
 	wheel(&view, false, 0.5)
 	expect_camera(t, &view, pan(ZOOM + 0.25), ZOOM + 0.25, 0.0, 0.0)
 
-	// Around the camera's center, when the Lab asks.
+	// Around the camera's center, when the app asks.
 	view.center_anchored_zoom = true
 	wheel(&view, false, -1.0)
 	expect_camera(t, &view, pan(ZOOM + 0.25), ZOOM - 0.75, 0.0, 0.0)
@@ -325,7 +307,7 @@ port__view__a_primary_tap_closes_the_popovers :: proc(t: ^testing.T) {
 		if !view_open(t, &view) {
 			return
 		}
-		view.controls.tools_open = true
+		view.controls.popover = .Tools
 		position := mln_engine.Screen_Coordinate{100.0, 100.0}
 		inbox_send(
 			view.inbox,
@@ -339,13 +321,28 @@ port__view__a_primary_tap_closes_the_popovers :: proc(t: ^testing.T) {
 			Message_Input{mln_engine.Input_Pointer_Up{id = 0, position = position}, at_ms(&view, 20)},
 		)
 		view_frame(&view)
-		testing.expect_value(t, view.controls.tools_open, drag_action == .Rotate)
+		testing.expect_value(t, view.controls.popover != nil, drag_action == .Rotate)
 	}
 }
 
 // Loads `json_` in `view` and handles the map's events until it has.
 load :: proc(view: ^View, json_: string, name := "") {
-	view_load_style(view, style_entry(json_, name))
+	start_loading(view, json_, name)
+	wait_for_style(view)
+}
+
+start_loading :: proc(view: ^View, json_: string, name: string) {
+	entry := mln_example_common.Style_Entry {
+		name   = name,
+		source = mln_example_common.Style_Source_Json(json_),
+	}
+	mln_example_common.style_entry_destroy(&view.app.style)
+	view.app.style = mln_example_common.style_entry_clone(&entry)
+	view_load_style(view, &{})
+}
+
+// Handles the map's events until the style that is loading has.
+wait_for_style :: proc(view: ^View) {
 	for !view.style_loaded {
 		view_process_map_events(view)
 		if !view.style_loaded {
@@ -363,7 +360,7 @@ port__view__a_loaded_style_is_shown_and_restored :: proc(t: ^testing.T) {
 		return
 	}
 	load(&view, RED, "Red")
-	testing.expect_value(t, view.style.name, "Red")
+	testing.expect_value(t, view.app.style.name, "Red")
 	testing.expect_value(t, view.style_info.name, "red")
 	testing.expect_value(t, view.style_info.layers, 1)
 	testing.expect_value(t, view.style_info.sources, 1)
@@ -371,33 +368,27 @@ port__view__a_loaded_style_is_shown_and_restored :: proc(t: ^testing.T) {
 		testing.expect_value(t, view.style_info.attributions[0], "me")
 	}
 
-	// The effects run in order, and own what they hold.
-	effects := make([dynamic]mln_example_common.Lab_Effect)
-	json := support_text(`{"version": 8, "name": "lab", "sources": {}, "layers": []}`)
-	append(&effects, mln_example_common.Lab_Effect_Load_Style_Json{json = json, dark = true})
-	update := new_clone(mln_engine.Camera_Update{camera = {zoom = 6.0}})
-	append(&effects, mln_example_common.Lab_Effect(update))
-	append(&effects, mln_example_common.Lab_Effect_Set_Center_Anchored_Zoom(true))
-	view_run_lab_effects(&view, effects)
+	// The requests are met in order, and own what they hold.
+	requests := make([dynamic]mln_example_common.Host_Request)
+	json := support_text(`{"version": 8, "name": "demo", "sources": {}, "layers": []}`)
+	demo := mln_example_common.Style_Load_Demo{json, true}
+	append(&requests, mln_example_common.Host_Request_Load_Style{demo})
+	append(&requests, mln_example_common.Host_Request_Set_Center_Anchored_Zoom(true))
+	view_handle_requests(&view, requests)
+	mln_example_common.app_override_camera(&view.app, {camera = {zoom = 6.0}})
 	testing.expect(t, view.active_dark)
 	testing.expect(t, view.dirty)
 	testing.expect(t, view.center_anchored_zoom)
 	testing.expect(t, !view.style_loaded)
+	expect_camera(t, &view, 0.0, ZOOM, 0.0, 0.0)
+	wait_for_style(&view)
 	expect_camera(t, &view, 0.0, 6.0, 0.0, 0.0)
-	for !view.style_loaded {
-		view_process_map_events(&view)
-		if !view.style_loaded {
-			inbox_wait(view.inbox, nil)
-		}
-	}
-	testing.expect_value(t, view.style_info.name, "lab")
-	testing.expect_value(t, view.style.name, "Red")
+	testing.expect_value(t, view.style_info.name, "demo")
+	testing.expect_value(t, view.app.style.name, "Red")
 
-	effects = make([dynamic]mln_example_common.Lab_Effect)
-	append(&effects, mln_example_common.Lab_Effect_Restore_Catalog_Style{})
-	view_run_lab_effects(&view, effects)
+	run_request(&view, mln_example_common.Host_Request_Load_Style{mln_example_common.Style_Load_Current{}})
 	testing.expect(t, !view.active_dark)
-	view_process_map_events(&view)
+	wait_for_style(&view)
 	testing.expect_value(t, view.style_info.name, "red")
 }
 
@@ -411,38 +402,30 @@ port__view__a_showcase_picks_a_style_and_a_projection :: proc(t: ^testing.T) {
 	}
 	load(&view, RED, "Red")
 
-	// A key of the style on screen loads nothing.
-	view.style.key = support_text("mine")
-	run_effect(&view, "mine")
-	testing.expect(t, view.style_loaded)
-	testing.expect_value(t, view.style.name, "Red")
-	run_effect(&view, "/no/such/style.json")
+	no_such := mln_example_common.Style_Load_Catalog("/no/such/style.json")
+	run_request(&view, mln_example_common.Host_Request_Load_Style{no_such})
 	testing.expect(t, !view.style_loaded)
-	testing.expect_value(t, view.style.name, "")
-	url, _ := view.style.source.(mln_example_common.Style_Source_Url)
+	testing.expect_value(t, view.app.style.name, "")
+	url, _ := view.app.style.source.(mln_example_common.Style_Source_Url)
 	testing.expect_value(t, string(url), "file:///no/such/style.json")
-	// Neither does the lack of a key match one.
-	run_effect(&view, "/no/other/style.json")
-	url, _ = view.style.source.(mln_example_common.Style_Source_Url)
-	testing.expect_value(t, string(url), "file:///no/other/style.json")
 
 	// The projection stays on top of the styles that load after it.
 	load(&view, RED, "Red")
-	run_effect(&view, mln_example_common.Lab_Effect_Set_Projection{support_text("globe")})
+	run_request(&view, mln_example_common.Host_Request_Set_Projection{"globe"})
 	testing.expect_value(t, view.projection, mln_example_common.Projection_Override.Globe)
 	testing.expect_value(t, projection_json(&view), `{"type":"globe"}`)
 	load(&view, RED, "Red")
 	testing.expect_value(t, projection_json(&view), `{"type":"globe"}`)
-	run_effect(&view, mln_example_common.Lab_Effect_Set_Projection{})
+	run_request(&view, mln_example_common.Host_Request_Set_Projection{})
 	testing.expect_value(t, view.projection, mln_example_common.Projection_Override.Style)
 	testing.expect(t, projection_json(&view) != `{"type":"globe"}`)
 }
 
-// Runs `effect`, and takes ownership of it.
-run_effect :: proc(view: ^View, effect: mln_example_common.Lab_Effect) {
-	effects := make([dynamic]mln_example_common.Lab_Effect)
-	append(&effects, effect)
-	view_run_lab_effects(view, effects)
+// Meets `request`, and takes ownership of it.
+run_request :: proc(view: ^View, request: mln_example_common.Host_Request) {
+	requests := make([dynamic]mln_example_common.Host_Request)
+	append(&requests, request)
+	view_handle_requests(view, requests)
 }
 
 // The style's `projection`, as JSON in temp memory.
@@ -472,39 +455,34 @@ view_lines :: proc(capture: ^support.Capture) -> []string {
 }
 
 @(test)
-port__view__a_picked_style_opens_at_its_place :: proc(t: ^testing.T) {
+port__view__the_controls_actions_reach_the_app_and_the_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	view: View
 	defer view_destroy(&view)
 	if !view_open(t, &view) {
 		return
 	}
-	center, _ := mln_style.lat_lng_make(10.0, 20.0)
-	styles := []mln_example_common.Style_Entry {
-		style_entry(RED, "First"),
-		style_entry(RED, "Second", mln_example_common.Style_Camera{center, 7.0}),
-	}
-	defer for &style in styles {
-		mln_example_common.style_entry_destroy(&style)
-	}
-	view.styles = styles
 	now := at_ms(&view, 10)
-	view_apply(&view, Action_Select_Style(2), now)
-	testing.expect_value(t, view.style.name, "")
-	view_apply(&view, Action_Select_Style(0), now)
-	testing.expect_value(t, view.style.name, "First")
-	expect_camera(t, &view, 0.0, ZOOM, 0.0, 0.0)
-	view_apply(&view, Action_Select_Style(1), now)
-	testing.expect_value(t, view.style.name, "Second")
-	expect_camera(t, &view, 20.0, 7.0, 0.0, 0.0)
+	// First, so that the demo asks no server for its tiles.
+	view_apply(&view, Action_Set_Network(.Offline), now)
+	testing.expect_value(t, view.network, Network.Offline)
+	view_apply(&view, Action_Select_Style(support_text("/no/such/style.json")), now)
+	url, _ := view.app.style.source.(mln_example_common.Style_Source_Url)
+	testing.expect_value(t, string(url), "file:///no/such/style.json")
+	testing.expect(t, !view.style_loaded)
+	view_apply(&view, Action_Edit{mln_example_common.Panel_Tools{}, support_text("inspect"), true}, now)
+	testing.expect(t, view.app.tools.inspect)
+	view_apply(&view, Action_Select_Demo{support_text("true-width")}, now)
+	testing.expect_value(t, mln_example_common.app_active_demo_id(&view.app), "true-width")
+	view_apply(&view, Action_Select_Demo{}, now)
+	testing.expect_value(t, mln_example_common.app_active_demo_id(&view.app), nil)
+	mln_engine.map_update_camera(view_map(&view), &{camera = {center = mln_style.Lat_Lng{}, zoom = ZOOM}})
 
 	view_apply(&view, Action_Zoom_Out{}, now)
 	settle(&view)
-	expect_camera(t, &view, 20.0, 6.0, 0.0, 0.0)
+	expect_camera(t, &view, 0.0, ZOOM - 1.0, 0.0, 0.0)
 	view_apply(&view, Action_Disable_Cache(true), now)
 	testing.expect(t, view.cache_disabled)
-	view_apply(&view, Action_Set_Network(.Offline), now)
-	testing.expect_value(t, view.network, Network.Offline)
 	view.dirty = false
 	view_apply(&view, Action_Set_Backend(.Metal), now)
 	testing.expect_value(t, view.next_backend, Kind.Metal)
@@ -542,7 +520,7 @@ port__view__the_controls_paint_when_they_change :: proc(t: ^testing.T) {
 	testing.expect_value(t, view.ui_window.screen_rect, rect_from_min_size({0.0, 0.0}, {410.0, 300.0}))
 	testing.expect(t, view.dirty)
 	testing.expect_value(t, view.paint.pixels_per_point, 2.0)
-	testing.expect_value(t, view.lab_snapshot_rev, 1)
+	testing.expect_value(t, view.app_snapshot_rev, 1)
 
 	// Until nothing changes, which draws the map no more.
 	for _ in 0 ..< 5 {
@@ -746,7 +724,7 @@ port__view__frames_draw_until_everything_loaded_and_then_read_back :: proc(t: ^t
 		mln_engine.Map_Target_Offscreen{size = view.size, device = device},
 	)
 	testing.expect_value(t, err, nil)
-	view_load_style(&view, style_entry(RED, "Red"))
+	start_loading(&view, RED, "Red")
 	path := support.path_join(testkit.temp_dir(t), "map.png", context.temp_allocator)
 	view.readback_path = path
 	view.target_not_ready = true
@@ -805,14 +783,14 @@ port__view__a_fetch_answers_with_the_text_or_the_reason_for_none :: proc(t: ^tes
 		defer thread.destroy(server)
 		view.idle = true
 		id := u64(i) + 7
-		run_effect(
+		run_request(
 			&view,
-			mln_example_common.Lab_Effect_Fetch_Json {
+			mln_example_common.Host_Request_Fetch_Json {
 				request_id = id,
 				url = support_text(fmt.tprintf("http://127.0.0.1:%d/%d", endpoint.port, i)),
 			},
 		)
-		testing.expect_value(t, len(view.lab_fetches), 1)
+		testing.expect_value(t, len(view.app_fetches), 1)
 		messages := inbox_take(view.inbox)
 		for len(messages) == 0 {
 			delete(messages)
@@ -829,7 +807,7 @@ port__view__a_fetch_answers_with_the_text_or_the_reason_for_none :: proc(t: ^tes
 			view_handle(&view, message)
 		}
 		delete(messages)
-		testing.expect_value(t, len(view.lab_fetches), 0)
+		testing.expect_value(t, len(view.app_fetches), 0)
 		testing.expect(t, !view.idle)
 	}
 }
@@ -874,18 +852,4 @@ serve_once :: proc(listener: net.TCP_Socket, answer: string) {
 default_offscreen_device :: proc() -> (device: mln_engine.Target_Device, err: mln_style.Error) {
 	BACKEND :: mln_gfx.Type.Metal when ODIN_OS == .Darwin else mln_gfx.Type.Vulkan
 	return mln_engine.target_device_with_backend(BACKEND, mln_engine.DEVICE_OPTIONS_DEFAULT)
-}
-
-@(test)
-port__view__free_bearing_turns_the_globe_freely :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	free := free_bearing_options(true)
-	testing.expect_value(t, free.globe_pan_mode, mln_engine.Globe_Pan_Mode.Trackball)
-	_, is_free := free.bearing.?.(mln_engine.Bearing_Limit_Free)
-	testing.expect(t, is_free)
-	fixed := free_bearing_options(false)
-	testing.expect_value(t, fixed.globe_pan_mode, mln_engine.Globe_Pan_Mode.Turntable)
-	_, is_free = fixed.bearing.?.(mln_engine.Bearing_Limit_Free)
-	testing.expect(t, !is_free)
-	testing.expect_value(t, fixed.max_pitch, nil)
 }

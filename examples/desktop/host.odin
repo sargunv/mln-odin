@@ -882,7 +882,7 @@ Message_Focused :: struct {
 @(private)
 Message_Close :: struct {}
 
-// Completed HTTP JSON fetch for a Lab showcase.
+// Completed HTTP JSON fetch for a demo.
 @(private)
 Message_Fetch_Result :: struct {
 	request_id: u64,

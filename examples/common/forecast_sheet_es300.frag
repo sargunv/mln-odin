@@ -1,5 +1,5 @@
 // naga's translation of the sheet's WGSL shader, from
-// examples/common/src/lab/probes/forecast/sheet.wgsl as examples/common/build.rs
+// examples/common/src/app/demos/forecast/sheet.wgsl as examples/common/build.rs
 // runs it, without its `#version` line and with the time in a uniform block, which
 // OpenGL ES 3.00 and OpenGL 3.30 both read. To make it again:
 //     cargo build -p mln-rs-example-common --features gl

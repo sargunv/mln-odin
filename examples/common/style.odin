@@ -15,7 +15,7 @@ import serde_json "mln:third_party/serde_json"
 TERRAIN_SOURCE :: "terrain"
 
 // The ID of the hillshade layer that `add_terrain` adds.
-@(private = "file")
+@(private)
 TERRAIN_HILLSHADE :: "terrain-hillshade"
 
 // 3D terrain that the example apps add to a style that has none, from a

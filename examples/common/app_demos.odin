@@ -1,30 +1,25 @@
 package mln_examples_common
 
-// Registered showcases, one self-contained file per scene.
-
-// Returns every registered showcase in gallery display order.
-//
-// Each probe is an owned box from `allocator`: free it with `probe_destroy`,
-// then the list with `delete`.
-@(private, require_results)
-all_probes :: proc(allocator := context.allocator) -> []^Probe {
-	probes := make([dynamic]^Probe, 0, 14, allocator)
-	append(
-		&probes,
-		&new_clone(landmarks_probe_default(allocator), allocator).probe,
-		&new_clone(live_location_probe_default(allocator), allocator).probe,
-		&new_clone(global_atmosphere_probe_default(allocator), allocator).probe,
-		&new_clone(aerial_video_probe_default(allocator), allocator).probe,
-		&new_clone(forecast_probe_default(allocator), allocator).probe,
-		&new_clone(weather_probe_default(allocator), allocator).probe,
-		&new_clone(starfield_probe_default(allocator), allocator).probe,
-		&new_clone(image_effects_probe_default(allocator), allocator).probe,
-		&new_clone(true_width_probe_default(allocator), allocator).probe,
-		&new_clone(street_names_probe_default(allocator), allocator).probe,
-		&new_clone(open_now_probe_default(allocator), allocator).probe,
-		&new_clone(city_flights_probe_default(allocator), allocator).probe,
-		&new_clone(roof_gallery_probe_default(allocator), allocator).probe,
-		&new_clone(heat_spread_probe_default(allocator), allocator).probe,
-	)
-	return probes[:]
+// Every demo, in gallery order.
+@(private, rodata)
+gallery := [?]Entry {
+	{LANDMARKS_INFO, landmarks_create},
+	{SUNLIGHT_INFO, sunlight_create},
+	{LIVE_LOCATION_INFO, live_location_create},
+	{GLOBAL_ATMOSPHERE_INFO, global_atmosphere_create},
+	{ELEVATED_STREETS_INFO, elevated_streets_create},
+	{DRONE_FLIGHT_INFO, drone_flight_create},
+	{AERIAL_VIDEO_INFO, aerial_video_create},
+	{FORECAST_INFO, forecast_create},
+	{WEATHER_INFO, weather_create},
+	{STARFIELD_INFO, starfield_create},
+	{IMAGE_EFFECTS_INFO, image_effects_create},
+	{DATA_DRIVEN_INFO, data_driven_create},
+	{TRUE_WIDTH_INFO, true_width_create},
+	{STREET_NAMES_INFO, street_names_create},
+	{HIGHWAY_SHIELDS_INFO, highway_shields_create},
+	{OPEN_NOW_INFO, open_now_create},
+	{CITY_FLIGHTS_INFO, city_flights_create},
+	{ROOF_GALLERY_INFO, roof_gallery_create},
+	{HEAT_SPREAD_INFO, heat_spread_create},
 }
