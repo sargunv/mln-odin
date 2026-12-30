@@ -315,7 +315,14 @@ render_terrain_update :: proc(
 		return nil
 	}
 	max_overscale := source.common.max_overscale_factor
-	elevation_ranges_update(&ranges, tiles, dem_zooms, max_overscale, f64(terrain.exaggeration))
+	elevation_ranges_update(
+		&ranges,
+		tiles,
+		dem_zooms,
+		dem_zoom_delta(cover.tile_size),
+		max_overscale,
+		f64(terrain.exaggeration),
+	)
 	self.cover = terrain_cover_make(view, terrain.source, cover.tile_size, dem_zooms, ranges, self.allocator)
 	ranges = {} // The cover owns them.
 	return render_terrain_cover(self)

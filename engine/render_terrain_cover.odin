@@ -11,32 +11,72 @@ import "mln:support"
 // elevation ranges that cull them and every source's tiles while terrain
 // draws.
 
-// The zoom levels terrain tiles have.
+// The zoom levels of terrain tiles over a DEM that is one zoom coarser
+// (`terrain_zoom_range`).
 @(private = "file")
 TERRAIN_ZOOM_RANGE :: mln_style.Range(u8) {
 	min = 0,
 	max = 22,
 }
 
+// The highest zoom of any terrain tile: the tiles across a zoom fit a u32.
+@(private = "file")
+MAX_TERRAIN_ZOOM :: u8(31)
+
 // The deepest zoom of the coarse DEM tiles the terrain loads for culling,
 // so that a far, coarse tile has a range before its own DEM tile loads.
 @(private = "file")
 CULLING_DEM_MAX_ZOOM :: u8(5)
 
-// The size in pixels of a terrain tile over a DEM of `dem_tile_size`: twice
-// as wide, so a tile at zoom z reads the DEM at z − 1.
-@(private, require_results)
-terrain_tile_size :: proc(dem_tile_size: u16) -> u16 {
-	return support.saturating_mul(dem_tile_size, 2)
+// The most pixels a side of a terrain tile. Such tiles line up with vector tiles
+// of 512 pixels, and their drapes stay small over DEMs of large tiles. Over
+// smaller DEM tiles terrain tiles are smaller too, so that each reads one DEM
+// tile.
+@(private = "file")
+MAX_TERRAIN_TILE_SIZE :: u32(512)
+
+// How many zooms deeper than tiles twice as wide as the DEM's terrain tiles are,
+// to have at most `MAX_TERRAIN_TILE_SIZE` pixels a side: 0 over DEM tiles of up
+// to 256 pixels, 1 up to 512, 2 up to 1024, and so on.
+@(private = "file", require_results)
+terrain_zoom_shift :: proc(dem_tile_size: u16) -> u8 {
+	size := u32(dem_tile_size) * 2
+	shift := u8(0)
+	for size > MAX_TERRAIN_TILE_SIZE {
+		size = support.div_ceil(size, 2)
+		shift += 1
+	}
+	return shift
 }
 
-// The zoom of the DEM tile that a tile at zoom `z` reads: z − 1, within
+// The size in pixels of a terrain tile over a DEM of `dem_tile_size`: twice
+// as wide, halved until it is at most `MAX_TERRAIN_TILE_SIZE`.
+@(private, require_results)
+terrain_tile_size :: proc(dem_tile_size: u16) -> u16 {
+	return u16(max(support.div_ceil(u32(dem_tile_size) * 2, u32(1) << terrain_zoom_shift(dem_tile_size)), 1))
+}
+
+// How many zooms coarser than a terrain tile the DEM tile that it reads is: 1
+// for DEM tiles of up to 256 pixels, 2 up to 512, 3 up to 1024, and so on.
+@(private, require_results)
+dem_zoom_delta :: proc(dem_tile_size: u16) -> u8 {
+	return 1 + terrain_zoom_shift(dem_tile_size)
+}
+
+// The zoom levels of terrain tiles over a DEM of `dem_tile_size`, as much deeper
+// as the tiles are, so that the deepest read the same DEM zoom.
+@(private = "file", require_results)
+terrain_zoom_range :: proc(dem_tile_size: u16) -> mln_style.Range(u8) {
+	return {TERRAIN_ZOOM_RANGE.min, min(TERRAIN_ZOOM_RANGE.max + terrain_zoom_shift(dem_tile_size), MAX_TERRAIN_ZOOM)}
+}
+
+// The zoom of the DEM tile that a tile at zoom `z` reads: z − `delta`, within
 // the DEM's zoom levels `dem_zooms`. `ok` is false where the DEM's lowest zoom is
 // deeper than the tile, which then reads no DEM, and for a DEM whose lowest
 // zoom is above its highest, which has no zoom to read.
 @(private, require_results)
-dem_zoom :: proc(z: u8, dem_zooms: mln_style.Range(u8)) -> (zoom: u8, ok: bool) {
-	zoom = max(min(intrinsics.saturating_sub(z, 1), dem_zooms.max), dem_zooms.min)
+dem_zoom :: proc(z, delta: u8, dem_zooms: mln_style.Range(u8)) -> (zoom: u8, ok: bool) {
+	zoom = max(min(intrinsics.saturating_sub(z, delta), dem_zooms.max), dem_zooms.min)
 	return zoom, zoom <= z && zoom <= dem_zooms.max
 }
 
@@ -132,15 +172,18 @@ REMEMBERED_RANGES :: 8192
 Elevation_Ranges :: struct {
 	// The source of the DEM tiles whose ranges it holds, and the version
 	// of its data (`Source_Info.data_version`).
-	made_of:       Maybe(Elevation_Ranges_Made_Of),
-	dem_tiles:     map[mln_style.Canonical_Tile_ID]Observation,
+	made_of:        Maybe(Elevation_Ranges_Made_Of),
+	dem_tiles:      map[mln_style.Canonical_Tile_ID]Observation,
 	// Bounds of all observations at or below each quadtree node, including
 	// sea level for descendants that draw flat. Only widen until eviction.
-	bounds:        map[mln_style.Canonical_Tile_ID][2]f32,
+	bounds:         map[mln_style.Canonical_Tile_ID][2]f32,
 	// The zoom levels of the DEM.
-	dem_zooms:     mln_style.Range(u8),
-	max_overscale: Maybe(u8),
-	exaggeration:  f64,
+	dem_zooms:      mln_style.Range(u8),
+	// How many zooms coarser than a terrain tile its DEM tile is
+	// (`dem_zoom_delta`).
+	dem_zoom_delta: u8,
+	max_overscale:  Maybe(u8),
+	exaggeration:   f64,
 }
 
 // A source and the version of its data.
@@ -158,6 +201,7 @@ elevation_ranges_default :: proc(allocator := context.allocator) -> Elevation_Ra
 		dem_tiles = make(map[mln_style.Canonical_Tile_ID]Observation, allocator),
 		bounds = make(map[mln_style.Canonical_Tile_ID][2]f32, allocator),
 		dem_zooms = TERRAIN_ZOOM_RANGE,
+		dem_zoom_delta = 1,
 		exaggeration = 1.0,
 	}
 }
@@ -176,6 +220,7 @@ elevation_ranges_update :: proc(
 	self: ^Elevation_Ranges,
 	dem: ^Source_Tiles,
 	dem_zooms: mln_style.Range(u8),
+	dem_zoom_delta: u8,
 	max_overscale: Maybe(u8),
 	exaggeration: f64,
 ) {
@@ -187,6 +232,7 @@ elevation_ranges_update :: proc(
 		clear(&self.bounds)
 		self.dem_zooms = dem_zooms
 	}
+	self.dem_zoom_delta = dem_zoom_delta
 	self.exaggeration = exaggeration
 	self.max_overscale = max_overscale
 	if len(self.dem_tiles) > REMEMBERED_RANGES {
@@ -226,7 +272,7 @@ elevation_ranges_range :: proc(
 	low, high: f64,
 	ok: bool,
 ) {
-	zoom := dem_zoom(tile.z, self.dem_zooms) or_return
+	zoom := dem_zoom(tile.z, self.dem_zoom_delta, self.dem_zooms) or_return
 	// Not `canonical_tile_id_scaled_to`, as in `elevation_ranges_record`.
 	own := source_tiles_scaled_to(tile, zoom)
 	stand_in: Stand_In = Stand_In_Normal{}
@@ -351,10 +397,14 @@ Terrain_Tile_Dem_Reads_Iter :: struct {
 // a coarser one whose range culls it while that loads. Loop with `for id in
 // terrain_tile_dem_reads_next(&it)`.
 @(private = "file", require_results)
-terrain_tile_dem_reads :: proc(self: ^Terrain_Tile, dem_zooms: mln_style.Range(u8)) -> Terrain_Tile_Dem_Reads_Iter {
+terrain_tile_dem_reads :: proc(
+	self: ^Terrain_Tile,
+	delta: u8,
+	dem_zooms: mln_style.Range(u8),
+) -> Terrain_Tile_Dem_Reads_Iter {
 	z := self.id.canonical.z
 	read, culling: Maybe(u8)
-	if read_zoom, reads := dem_zoom(z, dem_zooms); reads {
+	if read_zoom, reads := dem_zoom(z, delta, dem_zooms); reads {
 		read = read_zoom
 		// Not a clamp, which means nothing on a DEM whose lowest zoom is above
 		// its highest; that one has no `read`.
@@ -381,9 +431,9 @@ terrain_tile_dem_reads_next :: proc(it: ^Terrain_Tile_Dem_Reads_Iter) -> (id: Da
 // `dem` is nil where the terrain's source has no tiles: the tile then binds
 // none.
 @(private = "file")
-terrain_tile_bind :: proc(self: ^Terrain_Tile, dem: ^Source_Tiles, dem_zooms: mln_style.Range(u8)) {
+terrain_tile_bind :: proc(self: ^Terrain_Tile, dem: ^Source_Tiles, delta: u8, dem_zooms: mln_style.Range(u8)) {
 	self.dem = nil
-	own, reads := dem_zoom(self.id.canonical.z, dem_zooms)
+	own, reads := dem_zoom(self.id.canonical.z, delta, dem_zooms)
 	if !reads || dem == nil {
 		return
 	}
@@ -450,6 +500,7 @@ terrain_cover_make :: proc(
 	allocator := context.allocator,
 ) -> Terrain_Cover {
 	ranges := ranges
+	ranges.dem_zoom_delta = dem_zoom_delta(dem_tile_size)
 	covering := cover_tiles(view, dem_tile_size, &ranges, context.temp_allocator)
 	tiles := make([dynamic]Terrain_Tile, 0, len(covering), allocator)
 	for id in covering {
@@ -480,11 +531,12 @@ terrain_cover_make :: proc(
 	}
 	add_dem_reads :: proc(
 		tile: ^Terrain_Tile,
+		delta: u8,
 		dem_zooms: mln_style.Range(u8),
 		seen: ^map[Data_Tile_ID]struct{},
 		dem_tiles: ^[dynamic]Data_Tile_ID,
 	) {
-		reads := terrain_tile_dem_reads(tile, dem_zooms)
+		reads := terrain_tile_dem_reads(tile, delta, dem_zooms)
 		for id in terrain_tile_dem_reads_next(&reads) {
 			if id not_in seen {
 				seen[id] = {}
@@ -495,10 +547,10 @@ terrain_cover_make :: proc(
 	seen := make(map[Data_Tile_ID]struct{}, context.temp_allocator)
 	dem_tiles := make([dynamic]Data_Tile_ID, allocator)
 	for &tile in tiles {
-		add_dem_reads(&tile, dem_zooms, &seen, &dem_tiles)
+		add_dem_reads(&tile, ranges.dem_zoom_delta, dem_zooms, &seen, &dem_tiles)
 	}
 	if tile, uncovered := &center.?; uncovered {
-		add_dem_reads(tile, dem_zooms, &seen, &dem_tiles)
+		add_dem_reads(tile, ranges.dem_zoom_delta, dem_zooms, &seen, &dem_tiles)
 	}
 	return {
 		source_id = strings.clone(source_id, allocator),
@@ -529,19 +581,33 @@ terrain_cover_destroy :: proc(self: ^Terrain_Cover) {
 @(private)
 terrain_cover_bind :: proc(self: ^Terrain_Cover, dem: ^Source_Tiles) {
 	for &tile in self.tiles {
-		terrain_tile_bind(&tile, dem, self.ranges.dem_zooms)
+		terrain_tile_bind(&tile, dem, self.ranges.dem_zoom_delta, self.ranges.dem_zooms)
 	}
 	if tile, uncovered := &self.center.?; uncovered {
-		terrain_tile_bind(tile, dem, self.ranges.dem_zooms)
+		terrain_tile_bind(tile, dem, self.ranges.dem_zoom_delta, self.ranges.dem_zooms)
 	}
+}
+
+// The zoom, with its fraction, that the terrain covers `view` at, over a DEM of
+// `dem_tile_size`: that of tiles twice as wide as the DEM's, and as many zooms
+// deeper as `terrain_zoom_shift` says, so that tiles read the DEM zooms that they
+// would without it, whatever the DEM's size.
+@(private = "file", require_results)
+requested_terrain_zoom :: proc(view: ^View, dem_tile_size: u16) -> f64 {
+	natural := max(u32(dem_tile_size) * 2, 1)
+	return(
+		view_zoom(view) +
+		support.log2(mln_style.TILE_SIZE_D / f64(natural)) +
+		f64(terrain_zoom_shift(dem_tile_size)) \
+	)
 }
 
 // The zoom the terrain covers `view` at, over a DEM of `dem_tile_size`,
 // before its tiles get coarser away from the camera.
 @(private = "file", require_results)
 cover_zoom :: proc(view: ^View, dem_tile_size: u16) -> u8 {
-	tile_size := terrain_tile_size(dem_tile_size)
-	return u8(clamp(covering_zoom_level(view_zoom(view), false, tile_size), 0, i32(TERRAIN_ZOOM_RANGE.max)))
+	requested := support.saturating_cast(i32, support.floor(requested_terrain_zoom(view, dem_tile_size)))
+	return u8(clamp(requested, 0, i32(terrain_zoom_range(dem_tile_size).max)))
 }
 
 // The terrain tiles of `view` over a DEM of `dem_tile_size`, culled by
@@ -553,13 +619,11 @@ cover_tiles :: proc(
 	ranges: ^Elevation_Ranges,
 	allocator := context.allocator,
 ) -> []Overscaled_Tile_ID {
-	tile_size := terrain_tile_size(dem_tile_size)
-	zoom := view_zoom(view)
 	z := cover_zoom(view, dem_tile_size)
 	parameters := tile_cover_parameters_make(view)
 	// The surface is as fine as each tile's size on screen calls for,
 	// whatever detail the map keeps of its sources.
 	parameters.zoom_tolerance = 0.0
-	parameters.requested_zoom = zoom + support.log2(mln_style.TILE_SIZE_D / f64(tile_size))
-	return terrain_tile_cover(&parameters, z, TERRAIN_ZOOM_RANGE, nil, ranges, allocator)
+	parameters.requested_zoom = requested_terrain_zoom(view, dem_tile_size)
+	return terrain_tile_cover(&parameters, z, terrain_zoom_range(dem_tile_size), nil, ranges, allocator)
 }

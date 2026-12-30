@@ -173,18 +173,46 @@ terrain_zooms :: proc(style: mln_style.Style, transform_: ^Transform, mode: Map_
 }
 
 @(test)
-render__tests__terrain__terrain_tiles_are_twice_as_wide_as_the_dem_tiles :: proc(t: ^testing.T) {
+render__tests__terrain__terrain_tiles_cap_at_512_px_while_preserving_dem_zoom :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	transform_ := transform()
 	defer transform_destroy(&transform_)
-	// Terrain tiles of 512 px cover zoom 10.5 at zoom 10, of 1024 px at 9.
 	dem :: proc(tile_size: u16) -> mln_style.Source {
 		return ready(mln_style.raster_dem_source("dem", nil, tiles(), tile_size))
 	}
-	zooms, ok := terrain_zooms(style_with(dem(256)), &transform_, .Static)
-	testing.expectf(t, ok && slice.equal(zooms, []u8{10}), "%v", zooms)
-	zooms, ok = terrain_zooms(style_with(dem(512)), &transform_, .Continuous)
-	testing.expectf(t, ok && slice.equal(zooms, []u8{9}), "%v", zooms)
+	expect_zoom :: proc(
+		t: ^testing.T,
+		transform_: ^Transform,
+		tile_size: u16,
+		mode: Map_Mode,
+		zoom: u8,
+		loc := #caller_location,
+	) {
+		zooms, ok := terrain_zooms(style_with(dem(tile_size)), transform_, mode)
+		testing.expectf(t, ok && slice.equal(zooms, []u8{zoom}), "%v px: %v", tile_size, zooms, loc = loc)
+	}
+	// Terrain tiles of 128 px cover zoom 10.5 at zoom 12, and of 512 px, the
+	// widest, at 10.
+	expect_zoom(t, &transform_, 64, .Static, 12)
+	expect_zoom(t, &transform_, 256, .Static, 10)
+	expect_zoom(t, &transform_, 512, .Continuous, 10)
+	expect_zoom(t, &transform_, 1024, .Continuous, 10)
+
+	// Over tiles of 512 px they read the DEM two zooms coarser.
+	terrain := render_terrain_default()
+	defer render_terrain_destroy(&terrain)
+	parameters := update_parameters(style_with(dem(512)), &transform_, .Static)
+	defer update_parameters_destroy(&parameters)
+	cover := update_terrain(&terrain, &parameters)
+	if !testing.expect(t, cover != nil, "terrain") {
+		return
+	}
+	testing.expect_value(t, cover.tile_size, 512)
+	dem_zooms := make([dynamic]u8, context.temp_allocator)
+	for id in cover.dem_tiles {
+		set_insert(&dem_zooms, id.canonical.z)
+	}
+	testing.expectf(t, set_equal(dem_zooms[:], []u8{5, 8}), "%v", dem_zooms)
 }
 
 @(test)
@@ -402,15 +430,15 @@ Terrain_Load :: struct {
 	grounded:      bool,
 }
 
-// A terrain exaggerated by `exaggeration`, over a Terrarium DEM of 256
-// px tiles of the zoom levels `zooms`.
+// A terrain exaggerated by `exaggeration`, over a Terrarium DEM of tiles of
+// `tile_size` pixels, of the zoom levels `zooms`.
 @(require_results)
-terrain_load_make :: proc(zooms: [2]u8, exaggeration: f32) -> Terrain_Load {
+terrain_load_make :: proc(zooms: [2]u8, exaggeration: f32, tile_size := u16(256)) -> Terrain_Load {
 	tileset := tiles()
 	tileset.min_zoom = zooms[0]
 	tileset.max_zoom = zooms[1]
 	tileset.raster_encoding = mln_style.Raster_Encoding(mln_style.Raster_Encoding_Terrarium{})
-	source := ready(mln_style.raster_dem_source("dem", nil, tileset, 256))
+	source := ready(mln_style.raster_dem_source("dem", nil, tileset, tile_size))
 	style := style_with(mln_style.source_clone(&source))
 	apply(&style, set_exaggerated(exaggeration))
 	threads := pool()
@@ -736,6 +764,37 @@ render__tests__terrain__a_terrain_only_dem_source_loads_the_dem_tiles_the_terrai
 		requested,
 	)
 	testing.expect_value(t, load.errors, 0)
+}
+
+// Over a DEM of 512 px tiles, terrain tiles of 512 px at zoom 10 each read a
+// sixteenth of a DEM tile at zoom 8.
+@(test)
+render__tests__terrain__a_512px_dem_binds_sub_rects_two_zooms_coarser :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	load := terrain_load_make({0, 14}, 1.0, tile_size = 512)
+	defer terrain_load_destroy(&load)
+	cover := terrain_load_frame(&load)
+	testing.expect_value(t, cover.tile_size, 512)
+	tiles_ := make([dynamic]Overscaled_Tile_ID, context.temp_allocator)
+	expected_dems := make([dynamic]mln_style.Canonical_Tile_ID, context.temp_allocator)
+	for tile in cover.tiles {
+		testing.expect_value(t, tile.id.canonical.z, 10)
+		append(&tiles_, tile.id)
+		set_insert(&expected_dems, overscaled_tile_id_scaled_to(tile.id, 8).canonical)
+		set_insert(&expected_dems, overscaled_tile_id_scaled_to(tile.id, 5).canonical)
+	}
+	requested := dem_tiles_requested(&load.tiles)
+	testing.expectf(t, set_equal(expected_dems[:], requested), "expected %v, got %v", expected_dems, requested)
+
+	terrain_load_answer(&load, every_at(200))
+	testing.expect(t, terrain_load_is_loaded(&load))
+	bindings := terrain_load_bindings(&load)
+	testing.expect_value(t, len(bindings), len(tiles_))
+	for binding, i in bindings {
+		testing.expect_value(t, binding, Terrain_Load_Bindings_Result{8, sub_rect(tiles_[i], 2)})
+	}
+	low, high, ok := elevation_ranges_range(&terrain_load_frame(&load).ranges, tiles_[0].canonical)
+	testing.expect(t, ok && low == 200.0 && high == 200.0)
 }
 
 // A DEM tile the tileset doesn't have settles: the terrain loads, and the
@@ -1264,7 +1323,7 @@ render__tests__terrain__the_ranges_forget_the_dem_tiles_let_go_past_their_bound 
 
 	ranges := elevation_ranges_default()
 	defer elevation_ranges_destroy(&ranges)
-	elevation_ranges_update(&ranges, source, dem_zooms, nil, 1.0)
+	elevation_ranges_update(&ranges, source, dem_zooms, 1, nil, 1.0)
 	held := elevation_ranges_len(&ranges)
 	let_go :: proc(i: int) -> mln_style.Canonical_Tile_ID {
 		return mln_style.canonical_tile_id_make(14, u32(i), 0)
@@ -1272,10 +1331,10 @@ render__tests__terrain__the_ranges_forget_the_dem_tiles_let_go_past_their_bound 
 	for i in held ..< REMEMBERED_RANGES {
 		elevation_ranges_insert(&ranges, let_go(i), 0.0, 1.0)
 	}
-	elevation_ranges_update(&ranges, source, dem_zooms, nil, 1.0)
+	elevation_ranges_update(&ranges, source, dem_zooms, 1, nil, 1.0)
 	testing.expect(t, elevation_ranges_len(&ranges) == REMEMBERED_RANGES, "the ranges within their bound")
 	elevation_ranges_insert(&ranges, let_go(REMEMBERED_RANGES), 0.0, 1.0)
-	elevation_ranges_update(&ranges, source, dem_zooms, nil, 1.0)
+	elevation_ranges_update(&ranges, source, dem_zooms, 1, nil, 1.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), held)
 	testing.expect_value(t, range_of(&ranges, tile), [2]f64{425.0, 425.0})
 	testing.expect_value(t, range_of(&ranges, mln_style.canonical_tile_id_make(15, 0, 0)), nil)

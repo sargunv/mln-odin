@@ -966,7 +966,7 @@ port__render__terrain__elevation__cover_matches_rust :: proc(t: ^testing.T) {
 		z := u8(rng_below(&r, 33))
 		min_ := u8(rng_below(&r, 24))
 		max_ := u8(rng_below(&r, 24))
-		zoom, reads := dem_zoom(z, mln_style.Range(u8){min = min_, max = max_})
+		zoom, reads := dem_zoom(z, 1, mln_style.Range(u8){min = min_, max = max_})
 		hash_maybe(&zooms, f64(zoom), reads)
 	}
 	expect_hash(t, "place_in", places, 0x57590c22572fb323)
@@ -1117,13 +1117,13 @@ expect_covers :: proc(t: ^testing.T, ranged: bool, expected_covers, expected_ran
 @(test)
 port__render__terrain__elevation__flat_covers_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_covers(t, false, 0xdcbaedcd6400b005, HASH_START)
+	expect_covers(t, false, 0x2ac62825eccab49c, HASH_START)
 }
 
 @(test)
 port__render__terrain__elevation__covers_over_ranges_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_covers(t, true, 0x9c42c03764a9e8c7, 0x286688adbe020d81)
+	expect_covers(t, true, 0x3177448c8d7af292, 0x286688adbe020d81)
 }
 
 // Two grounds draw alike where nothing that `terrain_elevation_draws_as`
@@ -1312,7 +1312,7 @@ port__render__terrain__cover__the_ranges_are_those_of_what_the_dem_tiles_show ::
 	show_dem(t, &source, 1, 1, 1, .No_Data)
 	show_dem(t, &source, 2, 0, 0, .Missing)
 	show_dem(t, &source, 2, 2, 0, .Missing)
-	elevation_ranges_update(&ranges, &source, zooms, nil, 2.0)
+	elevation_ranges_update(&ranges, &source, zooms, 1, nil, 2.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), 4)
 	expect_range(t, &ranges, id(1, 0, 0), [2]f64{20.0, 40.0})
 	expect_range(t, &ranges, id(2, 2, 0), [2]f64{0.0, 0.0})
@@ -1326,7 +1326,7 @@ port__render__terrain__cover__the_ranges_are_those_of_what_the_dem_tiles_show ::
 	show_dem(t, &source, 1, 0, 0, .Heights)
 	// A tile takes no ancestor's more than one zoom up, and the exaggeration is
 	// the update's.
-	elevation_ranges_update(&ranges, &source, zooms, u8(1), 3.0)
+	elevation_ranges_update(&ranges, &source, zooms, 1, u8(1), 3.0)
 	expect_range(t, &ranges, id(3, 0, 0), [2]f64{30.0, 60.0})
 	expect_range(t, &ranges, id(2, 0, 2), [2]f64{30.0, 60.0})
 	expect_range(t, &ranges, id(3, 0, 4), nil)
@@ -1338,7 +1338,7 @@ port__render__terrain__cover__the_ranges_are_those_of_what_the_dem_tiles_show ::
 	// The source lets go of its tiles; what they showed is remembered.
 	let_go := dem_source(7)
 	defer source_tiles_destroy(&let_go)
-	elevation_ranges_update(&ranges, &let_go, zooms, nil, 1.0)
+	elevation_ranges_update(&ranges, &let_go, zooms, 1, nil, 1.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), 5)
 	expect_range(t, &ranges, id(1, 0, 0), [2]f64{10.0, 20.0})
 
@@ -1346,20 +1346,20 @@ port__render__terrain__cover__the_ranges_are_those_of_what_the_dem_tiles_show ::
 	changed := dem_source(7, data_version = 1)
 	defer source_tiles_destroy(&changed)
 	show_dem(t, &changed, 1, 1, 1, .Empty)
-	elevation_ranges_update(&ranges, &changed, zooms, nil, 1.0)
+	elevation_ranges_update(&ranges, &changed, zooms, 1, nil, 1.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), 1)
 	testing.expect(t, is_culled(&ranges, id(0, 0, 0)) && !is_culled(&ranges, id(1, 0, 0)))
 	elevation_ranges_insert(&ranges, id(1, 0, 0), 1.0, 2.0)
-	elevation_ranges_update(&ranges, &changed, zooms, nil, 1.0)
+	elevation_ranges_update(&ranges, &changed, zooms, 1, nil, 1.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), 2)
 	other := dem_source(8, data_version = 1)
 	defer source_tiles_destroy(&other)
 	show_dem(t, &other, 1, 1, 1, .Empty)
-	elevation_ranges_update(&ranges, &other, zooms, nil, 1.0)
+	elevation_ranges_update(&ranges, &other, zooms, 1, nil, 1.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), 1)
 	testing.expect(t, !is_culled(&ranges, id(1, 0, 0)))
 	elevation_ranges_insert(&ranges, id(1, 0, 0), 1.0, 2.0)
-	elevation_ranges_update(&ranges, &other, mln_style.Range(u8){min = 1, max = 14}, nil, 1.0)
+	elevation_ranges_update(&ranges, &other, mln_style.Range(u8){min = 1, max = 14}, 1, nil, 1.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), 1)
 	expect_range(t, &ranges, id(0, 0, 0), nil)
 
@@ -1368,10 +1368,10 @@ port__render__terrain__cover__the_ranges_are_those_of_what_the_dem_tiles_show ::
 		elevation_ranges_insert(&ranges, id(7, u32(i % 128), u32(i / 128)), 1.0, 2.0)
 	}
 	testing.expect_value(t, elevation_ranges_len(&ranges), REMEMBERED_RANGES)
-	elevation_ranges_update(&ranges, &other, mln_style.Range(u8){min = 1, max = 14}, nil, 1.0)
+	elevation_ranges_update(&ranges, &other, mln_style.Range(u8){min = 1, max = 14}, 1, nil, 1.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), REMEMBERED_RANGES)
 	elevation_ranges_insert(&ranges, id(8, 0, 0), 1.0, 2.0)
-	elevation_ranges_update(&ranges, &other, mln_style.Range(u8){min = 1, max = 14}, nil, 1.0)
+	elevation_ranges_update(&ranges, &other, mln_style.Range(u8){min = 1, max = 14}, 1, nil, 1.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), 1)
 	testing.expect(t, is_culled(&ranges, id(1, 1, 1)) && !is_culled(&ranges, id(1, 0, 0)))
 }
@@ -1389,7 +1389,7 @@ port__render__terrain__cover__a_dem_tile_past_zoom_32_is_no_crash :: proc(t: ^te
 	show_dem(t, &source, 34, 5, 6, .Heights)
 	ranges := elevation_ranges_default()
 	defer elevation_ranges_destroy(&ranges)
-	elevation_ranges_update(&ranges, &source, zooms, nil, 1.0)
+	elevation_ranges_update(&ranges, &source, zooms, 1, nil, 1.0)
 	testing.expect_value(t, elevation_ranges_len(&ranges), 1)
 	low, high, ok := elevation_ranges_culling_range(&ranges, mln_style.canonical_tile_id_make(0, 0, 0))
 	testing.expect(t, ok && low == 0.0 && high == 20.0)

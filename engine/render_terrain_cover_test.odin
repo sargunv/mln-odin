@@ -117,6 +117,82 @@ render__terrain__cover__tests__dem_tiles_deduplicate_across_world_copies :: proc
 	testing.expectf(t, slice.equal(cover.dem_tiles[:], expected), "expected %v, got %v", expected, cover.dem_tiles)
 }
 
+@(test)
+render__terrain__cover__tests__terrain_tile_size_caps_at_512_and_shifts_dem_zoom_delta :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	testing.expect(t, terrain_tile_size(64) == 128 && dem_zoom_delta(64) == 1)
+	testing.expect(t, terrain_tile_size(128) == 256 && dem_zoom_delta(128) == 1)
+	testing.expect(t, terrain_tile_size(256) == 512 && dem_zoom_delta(256) == 1)
+	testing.expect(t, terrain_tile_size(384) == 384 && dem_zoom_delta(384) == 2)
+	testing.expect(t, terrain_tile_size(512) == 512 && dem_zoom_delta(512) == 2)
+	testing.expect(t, terrain_tile_size(513) == 257 && dem_zoom_delta(513) == 3)
+	testing.expect(t, terrain_tile_size(768) == 384 && dem_zoom_delta(768) == 3)
+	testing.expect(t, terrain_tile_size(1024) == 512 && dem_zoom_delta(1024) == 3)
+	testing.expect(t, terrain_tile_size(0) == 1 && dem_zoom_delta(0) == 1)
+}
+
+// The cover of a view of 512 × 512 pixels at `zoom` over the DEM. Free it with
+// `terrain_cover_destroy`.
+cover_at :: proc(t: ^testing.T, zoom: f64, dem_tile_size: u16, dem_max_zoom: u8) -> Terrain_Cover {
+	transform := transform_make(.Height_Only)
+	defer transform_destroy(&transform)
+	resize_err := transform_resize(&transform, {512, 512})
+	testing.expectf(t, resize_err == nil, "resizes: %v", resize_err)
+	limits := transform.state.limits
+	limits.max_zoom = MAX_ZOOM
+	limits_err := transform_set_limits(&transform, limits)
+	testing.expectf(t, limits_err == nil, "limits: %v", limits_err)
+	center, center_err := mln_style.lat_lng_make(0.0, 0.0)
+	testing.expectf(t, center_err == nil, "a location: %v", center_err)
+	camera := Camera_Options {
+		center = center,
+		zoom   = zoom,
+	}
+	transform_jump_to(&transform, &camera)
+	return terrain_cover_make(
+		&transform.state.view,
+		"dem",
+		dem_tile_size,
+		mln_style.Range(u8){min = 0, max = dem_max_zoom},
+		elevation_ranges_default(),
+	)
+}
+
+// The highest zoom of the DEM tiles of `cover`.
+max_dem_zoom :: proc(cover: ^Terrain_Cover) -> (zoom: u8) {
+	for id in cover.dem_tiles {
+		zoom = max(zoom, id.canonical.z)
+	}
+	return
+}
+
+// Tiles of twice 384 pixels cover zoom 10.5 at zoom 9 and read the DEM at 8. So
+// do those of 384 pixels, at zoom 10.
+@(test)
+render__terrain__cover__tests__non_power_of_two_dem_preserves_dem_zoom_selection :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	cover := cover_at(t, 10.5, 384, 14)
+	defer terrain_cover_destroy(&cover)
+	testing.expect_value(t, cover.tile_size, 384)
+	for tile in cover.tiles {
+		testing.expect_value(t, tile.id.canonical.z, 10)
+	}
+	testing.expect_value(t, max_dem_zoom(&cover), 8)
+}
+
+// Terrain tiles over a DEM of 512 pixels go down to zoom 23, so that they read
+// its zoom 21.
+@(test)
+render__terrain__cover__tests__high_zoom_view_preserves_deepest_dem_zoom :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	cover := cover_at(t, 23.5, 512, 21)
+	defer terrain_cover_destroy(&cover)
+	for tile in cover.tiles {
+		testing.expect_value(t, tile.id.canonical.z, 23)
+	}
+	testing.expect_value(t, max_dem_zoom(&cover), 21)
+}
+
 // The range that culls a tile holds sea level, the DEM tile it reads and those
 // of the finer tiles in it, raised.
 @(test)
