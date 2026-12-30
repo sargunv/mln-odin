@@ -138,6 +138,7 @@ API_NAMES :: []Api_Name {
 	{.Gfx, "Member_Type_Vec2"},
 	{.Gfx, "Member_Type_Vec3"},
 	{.Gfx, "Member_Type_Vec4"},
+	{.Gfx, "Member_Type_Uvec4"},
 	{.Gfx, "Member_Type_Mat4"},
 	{.Serde_Json, "Serializer"},
 	{.Serde_Json, "Source"},

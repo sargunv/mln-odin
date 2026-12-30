@@ -2,7 +2,7 @@ package mln_builtins
 
 // The fill extrusions' blocks.
 
-// The fill extrusion shader's per-drawable uniform block (`112` bytes).
+// The fill extrusion shader's per-drawable uniform block (`144` bytes).
 // derive(UniformBlock)
 Fill_Extrusion_Drawable_UBO :: struct #align (16) {
 	pixel_coord_upper:          [2]f32,
@@ -33,6 +33,11 @@ Fill_Extrusion_Drawable_UBO :: struct #align (16) {
 	shadow_globe:               [4]f32,
 	// The origin and scale that map the uncovered part to a full tile.
 	tile_part:                  [4]f32,
+	// Rows 0 to 7 of the 16 by 16 bits of the cells that the part draws
+	// (`Tile_Clip`), two to a word.
+	tile_mask_0:                [4]u32,
+	// Rows 8 to 15.
+	tile_mask_1:                [4]u32,
 }
 
 // The fill extrusion shader's per-tile uniform block.

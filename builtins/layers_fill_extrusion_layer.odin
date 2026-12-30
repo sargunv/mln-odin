@@ -1257,6 +1257,7 @@ render_fill_extrusion_layer_prepare :: proc(
 		}
 		mask := &tile.tile.mask
 		clip := !mln_engine.tile_mask_is_whole(mask)
+		clips := tile_clips_of(mask)
 		// A drape holds the ground, not what stands on it.
 		if !in_drape {
 			for &draw_ in cached.draws {
@@ -1288,7 +1289,7 @@ render_fill_extrusion_layer_prepare :: proc(
 					&projection,
 					frame_draw,
 					&uniforms,
-					mask,
+					clips,
 					has_pattern,
 					res,
 				)
@@ -1318,7 +1319,7 @@ render_fill_extrusion_layer_prepare :: proc(
 					&caster_proj,
 					caster_draw,
 					&uniforms,
-					mask,
+					clips,
 					has_pattern,
 					res,
 				)
@@ -1379,9 +1380,9 @@ render_fill_extrusion_layer_prepare :: proc(
 			clip = true,
 		}
 		layouts := []^mln_gfx.Block{&fill_extrusion_drawable_ubo_block}
-		for part in mln_engine.tile_mask_parts(mask) {
+		for part in clips {
 			drawable := uniforms.drawable
-			drawable.tile_part = tile_part_of(part)
+			drawable.tile_part, drawable.tile_mask_0, drawable.tile_mask_1 = part.part, part.mask[0], part.mask[1]
 			mln_engine.group_push_at(
 				mln_engine.draws_target(out, &target),
 				&tile_ground.occluded,
@@ -2089,9 +2090,9 @@ Extrusion_Pattern_Blocks :: struct {
 }
 
 // Pushes `draw` of the extrusions' `mesh`, or its shadow caster's, into `group`
-// with the blocks of its program, for each part of `mask`: a pattern's draw also
+// with the blocks of its program, for each of `clips`: a pattern's draw also
 // reads the tile's patterns. A whole tile keeps its buffered walls and roofs, and
-// only a fallback that finer tiles share cuts its mesh into disjoint parts.
+// only a fallback that finer tiles share needs its fragments clipped.
 @(private = "file")
 push_extrusion_draw :: proc(
 	group: ^mln_engine.Group,
@@ -2100,7 +2101,7 @@ push_extrusion_draw :: proc(
 	projection: ^mln_gfx.Projection_UBO,
 	draw: mln_engine.Draw,
 	uniforms: ^Extrusion_Tile_Uniforms,
-	mask: ^mln_engine.Tile_Mask,
+	clips: []Tile_Clip,
 	has_pattern: bool,
 	res: ^mln_engine.Resources,
 ) {
@@ -2111,8 +2112,9 @@ push_extrusion_draw :: proc(
 		blocks.tile_props = extrusion_tile_uniforms_tile_props(uniforms, mesh, res)
 	}
 	layouts := []^mln_gfx.Block{&fill_extrusion_drawable_ubo_block, &fill_extrusion_tile_props_ubo_block}
-	for part in mln_engine.tile_mask_parts(mask) {
-		blocks.drawable.tile_part = tile_part_of(part)
+	for clip in clips {
+		drawable := &blocks.drawable
+		drawable.tile_part, drawable.tile_mask_0, drawable.tile_mask_1 = clip.part, clip.mask[0], clip.mask[1]
 		if has_pattern {
 			mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, blocks)
 		} else {

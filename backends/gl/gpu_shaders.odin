@@ -485,6 +485,8 @@ member_uniform :: proc(member: mln_gfx.Member, location: i32) -> Block_Uniform {
 		uniform.kind = .Vec3
 	case mln_gfx.Member_Type_Vec4:
 		uniform.kind = .Vec4
+	case mln_gfx.Member_Type_Uvec4:
+		uniform.kind = .Uvec4
 	case mln_gfx.Member_Type_Mat4:
 		uniform.kind = .Mat4
 	case int:

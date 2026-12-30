@@ -953,7 +953,7 @@ port__derive_gen__a_bad_uniform_block_is_an_error :: proc(t: ^testing.T) {
 		t,
 		"package p\n\n// derive(UniformBlock)\nX :: struct #align(16) {\n\tcolor: [4]f64,\n}\n",
 		5,
-		"`[4]f64` isn't a uniform block member type: `f32`, `i32`, `u32`, `[2]f32`, `[3]f32`, `[4]f32`, `[16]f32`, `matrix[4, 4]f32` or `[N][4]f32`",
+		"`[4]f64` isn't a uniform block member type: `f32`, `i32`, `u32`, `[2]f32`, `[3]f32`, `[4]f32`, `[4]u32`, `[16]f32`, `matrix[4, 4]f32` or `[N][4]f32`",
 		set = false,
 	)
 }
@@ -2051,7 +2051,7 @@ port__derive_gen__a_uniform_block_has_its_members_at_their_offsets :: proc(t: ^t
 	// block.rs's `a_block_has_its_members_at_their_offsets`.
 	block := &mln_gfx.test_ubo_block
 	testing.expect_value(t, block.name, "TestUBO")
-	testing.expect_value(t, block.size, 128)
+	testing.expect_value(t, block.size, 144)
 	Want :: struct {
 		name:   string,
 		ty:     mln_gfx.Member_Type,
@@ -2065,6 +2065,7 @@ port__derive_gen__a_uniform_block_has_its_members_at_their_offsets :: proc(t: ^t
 		{"scale", mln_gfx.Member_Type_Vec2{}, 112},
 		{"count", mln_gfx.Member_Type_Uint{}, 120},
 		{"pad1", mln_gfx.Member_Type_Float{}, 124},
+		{"bits", mln_gfx.Member_Type_Uvec4{}, 128},
 	}
 	testing.expect_value(t, len(block.members), len(wants))
 	for want, i in wants {

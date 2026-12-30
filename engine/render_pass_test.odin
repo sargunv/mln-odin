@@ -69,6 +69,8 @@ member_type_text :: proc(ty: mln_gfx.Member_Type) -> string {
 		return "Vec3"
 	case mln_gfx.Member_Type_Vec4:
 		return "Vec4"
+	case mln_gfx.Member_Type_Uvec4:
+		return "UVec4"
 	case mln_gfx.Member_Type_Mat4:
 		return "Mat4"
 	case int:

@@ -163,6 +163,8 @@ declare_struct :: proc(
 			ty = "float3"
 		case mln_gfx.Member_Type_Vec4:
 			ty = "float4"
+		case mln_gfx.Member_Type_Uvec4:
+			ty = "uint4"
 		case mln_gfx.Member_Type_Mat4:
 			ty = "column_major float4x4"
 		case int:

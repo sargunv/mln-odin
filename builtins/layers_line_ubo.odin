@@ -12,6 +12,11 @@ import "base:intrinsics"
 Line_Drawable_UBO :: struct #align (16) {
 	// Origin and XY scale mapping the visible part to a full tile.
 	tile_part:    [4]f32,
+	// Rows 0 to 7 of the 16 by 16 bits of the cells that the part draws
+	// (`Tile_Clip`), two to a word.
+	tile_mask_0:  [4]u32,
+	// Rows 8 to 15.
+	tile_mask_1:  [4]u32,
 	shadow_flat:  [4]f32,
 	shadow_globe: [4]f32,
 	ratio:        f32,
@@ -39,6 +44,11 @@ Line_Drawable_UBO :: struct #align (16) {
 Line_Pattern_Drawable_UBO :: struct #align (16) {
 	// Origin and XY scale mapping the visible part to a full tile.
 	tile_part:      [4]f32,
+	// Rows 0 to 7 of the 16 by 16 bits of the cells that the part draws
+	// (`Tile_Clip`), two to a word.
+	tile_mask_0:    [4]u32,
+	// Rows 8 to 15.
+	tile_mask_1:    [4]u32,
 	shadow_flat:    [4]f32,
 	shadow_globe:   [4]f32,
 	ratio:          f32,
@@ -78,6 +88,11 @@ Line_Pattern_Tile_Props_UBO :: struct #align (16) {
 Line_SDF_Drawable_UBO :: struct #align (16) {
 	// Origin and XY scale mapping the visible part to a full tile.
 	tile_part:               [4]f32,
+	// Rows 0 to 7 of the 16 by 16 bits of the cells that the part draws
+	// (`Tile_Clip`), two to a word.
+	tile_mask_0:             [4]u32,
+	// Rows 8 to 15.
+	tile_mask_1:             [4]u32,
 	shadow_flat:             [4]f32,
 	shadow_globe:            [4]f32,
 	patternscale_a:          [2]f32,
@@ -142,13 +157,13 @@ Line_Shadow_UBO :: struct #align (16) {
 }
 
 // Any line per-drawable uniform block, as large as the largest,
-// `Line_SDF_Drawable_UBO`'s 112 bytes: the element of the buffer that the draws
+// `Line_SDF_Drawable_UBO`'s 144 bytes: the element of the buffer that the draws
 // of a layer's programs write.
 Line_Drawable_Union_UBO :: struct #align (16) {
-	bytes: [112]u8,
+	bytes: [144]u8,
 }
 #assert(!intrinsics.type_struct_has_implicit_padding(Line_Drawable_Union_UBO))
-#assert(size_of(Line_Drawable_Union_UBO) == 7 * 16)
+#assert(size_of(Line_Drawable_Union_UBO) == 9 * 16)
 
 // Any line per-tile uniform block, as large as the largest,
 // `Line_Pattern_Tile_Props_UBO`'s 64 bytes: the element of the buffer that the

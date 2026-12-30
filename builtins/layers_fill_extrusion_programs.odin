@@ -10,10 +10,8 @@ import mln_gfx "mln:gfx"
 // uniform block too: the patterns', and those of the variants that color by
 // elevation, which light each fragment. Not written after start.
 @(private = "file")
-fill_extrusion_drawable := mln_gfx.program_buffer_storage(
-	&fill_extrusion_drawable_ubo_block,
-	"drawableVector",
-	.Vertex,
+fill_extrusion_drawable := mln_gfx.program_buffer_shared_with_fragment(
+	mln_gfx.program_buffer_storage(&fill_extrusion_drawable_ubo_block, "drawableVector", .Vertex),
 )
 
 // Not written after start.

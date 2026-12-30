@@ -28,6 +28,7 @@ Member_Type :: union #no_nil {
 	Member_Type_Vec2,
 	Member_Type_Vec3,
 	Member_Type_Vec4,
+	Member_Type_Uvec4,
 	Member_Type_Mat4,
 	int,
 }
@@ -37,6 +38,7 @@ Member_Type_Uint :: struct {}
 Member_Type_Vec2 :: struct {}
 Member_Type_Vec3 :: struct {}
 Member_Type_Vec4 :: struct {}
+Member_Type_Uvec4 :: struct {}
 Member_Type_Mat4 :: struct {}
 
 // A test block (block.rs's `TestUBO`).
@@ -50,6 +52,7 @@ Test_UBO :: struct #align (16) {
 	scale:   [2]f32,
 	count:   u32,
 	pad1:    f32,
+	bits:    [4]u32,
 }
 
 // The layout of the block that `T` is, for generic code.

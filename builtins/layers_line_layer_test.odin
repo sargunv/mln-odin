@@ -144,7 +144,7 @@ port__layers__line__programs__buffers :: proc(t: ^testing.T) {
 			expected: Maybe(int)
 			switch names[i] {
 			case "drawableVector":
-				expected = 112
+				expected = 144
 			case "tilePropsVector":
 				expected = 64
 			}

@@ -303,6 +303,15 @@ program_buffer_only_in :: proc "contextless" (self: Program_Buffer, variants: Va
 	return buffer
 }
 
+// It, read by the fragment stage too, in the slot that it has: where a uniform
+// block of both stages has the one that `.Both` would give it.
+@(require_results)
+program_buffer_shared_with_fragment :: proc "contextless" (self: Program_Buffer) -> Program_Buffer {
+	buffer := self
+	buffer.stages = .Both
+	return buffer
+}
+
 // The block the shaders read of it, or of each of its elements; nil for a
 // vertex buffer. Borrowed: static.
 @(require_results)

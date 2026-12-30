@@ -281,6 +281,8 @@ write_members :: proc(out: ^strings.Builder, block: ^mln_gfx.Block, stride: int)
 			ty = "vec3"
 		case mln_gfx.Member_Type_Vec4:
 			ty = "vec4"
+		case mln_gfx.Member_Type_Uvec4:
+			ty = "uvec4"
 		case mln_gfx.Member_Type_Mat4:
 			ty = "mat4"
 		case int:

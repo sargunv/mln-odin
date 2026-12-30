@@ -108,6 +108,8 @@ declare_struct :: proc(out: ^strings.Builder, block: ^mln_gfx.Block, size: int) 
 			fmt.sbprintf(out, "    packed_float3 %s;\n", member_name)
 		case mln_gfx.Member_Type_Vec4:
 			fmt.sbprintf(out, "    float4 %s;\n", member_name)
+		case mln_gfx.Member_Type_Uvec4:
+			fmt.sbprintf(out, "    uint4 %s;\n", member_name)
 		case mln_gfx.Member_Type_Mat4:
 			fmt.sbprintf(out, "    float4x4 %s;\n", member_name)
 		case int:

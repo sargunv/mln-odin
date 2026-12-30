@@ -52,7 +52,7 @@ block_has_integers :: proc(block: ^mln_gfx.Block) -> bool {
 			continue
 		}
 		#partial switch _ in member.ty {
-		case mln_gfx.Member_Type_Int, mln_gfx.Member_Type_Uint:
+		case mln_gfx.Member_Type_Int, mln_gfx.Member_Type_Uint, mln_gfx.Member_Type_Uvec4:
 			return true
 		}
 	}
@@ -270,6 +270,8 @@ declare_element :: proc(out: ^strings.Builder, block: ^mln_gfx.Block, name, pref
 			value = floats(fmt.tprintf("%s.xyz", vec), has_integers)
 		case mln_gfx.Member_Type_Vec4:
 			value = floats(vec, has_integers)
+		case mln_gfx.Member_Type_Uvec4:
+			value = vec
 		case mln_gfx.Member_Type_Mat4:
 			columns: [4]string
 			for &column, i in columns {
@@ -309,6 +311,8 @@ declare_member :: proc(
 		ty = "vec3"
 	case mln_gfx.Member_Type_Vec4:
 		ty = "vec4"
+	case mln_gfx.Member_Type_Uvec4:
+		ty = "uvec4"
 	case mln_gfx.Member_Type_Mat4:
 		ty = "mat4"
 	case int:

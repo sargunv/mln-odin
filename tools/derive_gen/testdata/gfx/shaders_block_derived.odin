@@ -11,6 +11,7 @@ import "base:intrinsics"
 #assert(offset_of(Test_UBO, scale) % 8 == 0, "TestUBO::scale is at an offset that the shading languages don't align it to")
 #assert(offset_of(Test_UBO, count) % 4 == 0, "TestUBO::count is at an offset that the shading languages don't align it to")
 #assert(offset_of(Test_UBO, pad1) % 4 == 0, "TestUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Test_UBO, bits) % 16 == 0, "TestUBO::bits is at an offset that the shading languages don't align it to")
 #assert(size_of(Test_UBO) % 16 == 0, "TestUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Test_UBO), "TestUBO has padding: name the gap's members `pad*`")
 
@@ -27,5 +28,6 @@ test_ubo_block := Block {
 		{name = "scale", ty = Member_Type_Vec2{}, offset = int(offset_of(Test_UBO, scale))},
 		{name = "count", ty = Member_Type_Uint{}, offset = int(offset_of(Test_UBO, count))},
 		{name = "pad1", ty = Member_Type_Float{}, offset = int(offset_of(Test_UBO, pad1))},
+		{name = "bits", ty = Member_Type_Uvec4{}, offset = int(offset_of(Test_UBO, bits))},
 	},
 }

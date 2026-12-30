@@ -6,6 +6,8 @@ import mln_gfx "mln:gfx"
 
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Line_Drawable_UBO, tile_part) % 16 == 0, "LineDrawableUBO::tile_part is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Drawable_UBO, tile_mask_0) % 16 == 0, "LineDrawableUBO::tile_mask_0 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Drawable_UBO, tile_mask_1) % 16 == 0, "LineDrawableUBO::tile_mask_1 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Drawable_UBO, shadow_flat) % 16 == 0, "LineDrawableUBO::shadow_flat is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Drawable_UBO, shadow_globe) % 16 == 0, "LineDrawableUBO::shadow_globe is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Drawable_UBO, ratio) % 4 == 0, "LineDrawableUBO::ratio is at an offset that the shading languages don't align it to")
@@ -30,6 +32,8 @@ line_drawable_ubo_block := mln_gfx.Block {
 	size    = size_of(Line_Drawable_UBO),
 	members = {
 		{name = "tile_part", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Drawable_UBO, tile_part))},
+		{name = "tile_mask_0", ty = mln_gfx.Member_Type_Uvec4{}, offset = int(offset_of(Line_Drawable_UBO, tile_mask_0))},
+		{name = "tile_mask_1", ty = mln_gfx.Member_Type_Uvec4{}, offset = int(offset_of(Line_Drawable_UBO, tile_mask_1))},
 		{name = "shadow_flat", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Drawable_UBO, shadow_flat))},
 		{name = "shadow_globe", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Drawable_UBO, shadow_globe))},
 		{name = "ratio", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, ratio))},
@@ -49,6 +53,8 @@ line_drawable_ubo_block := mln_gfx.Block {
 
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Line_Pattern_Drawable_UBO, tile_part) % 16 == 0, "LinePatternDrawableUBO::tile_part is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Pattern_Drawable_UBO, tile_mask_0) % 16 == 0, "LinePatternDrawableUBO::tile_mask_0 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Pattern_Drawable_UBO, tile_mask_1) % 16 == 0, "LinePatternDrawableUBO::tile_mask_1 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, shadow_flat) % 16 == 0, "LinePatternDrawableUBO::shadow_flat is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, shadow_globe) % 16 == 0, "LinePatternDrawableUBO::shadow_globe is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, ratio) % 4 == 0, "LinePatternDrawableUBO::ratio is at an offset that the shading languages don't align it to")
@@ -73,6 +79,8 @@ line_pattern_drawable_ubo_block := mln_gfx.Block {
 	size    = size_of(Line_Pattern_Drawable_UBO),
 	members = {
 		{name = "tile_part", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, tile_part))},
+		{name = "tile_mask_0", ty = mln_gfx.Member_Type_Uvec4{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, tile_mask_0))},
+		{name = "tile_mask_1", ty = mln_gfx.Member_Type_Uvec4{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, tile_mask_1))},
 		{name = "shadow_flat", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, shadow_flat))},
 		{name = "shadow_globe", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, shadow_globe))},
 		{name = "ratio", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, ratio))},
@@ -117,6 +125,8 @@ line_pattern_tile_props_ubo_block := mln_gfx.Block {
 
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Line_SDF_Drawable_UBO, tile_part) % 16 == 0, "LineSDFDrawableUBO::tile_part is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_SDF_Drawable_UBO, tile_mask_0) % 16 == 0, "LineSDFDrawableUBO::tile_mask_0 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_SDF_Drawable_UBO, tile_mask_1) % 16 == 0, "LineSDFDrawableUBO::tile_mask_1 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, shadow_flat) % 16 == 0, "LineSDFDrawableUBO::shadow_flat is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, shadow_globe) % 16 == 0, "LineSDFDrawableUBO::shadow_globe is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, patternscale_a) % 8 == 0, "LineSDFDrawableUBO::patternscale_a is at an offset that the shading languages don't align it to")
@@ -143,6 +153,8 @@ line_sdf_drawable_ubo_block := mln_gfx.Block {
 	size    = size_of(Line_SDF_Drawable_UBO),
 	members = {
 		{name = "tile_part", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_SDF_Drawable_UBO, tile_part))},
+		{name = "tile_mask_0", ty = mln_gfx.Member_Type_Uvec4{}, offset = int(offset_of(Line_SDF_Drawable_UBO, tile_mask_0))},
+		{name = "tile_mask_1", ty = mln_gfx.Member_Type_Uvec4{}, offset = int(offset_of(Line_SDF_Drawable_UBO, tile_mask_1))},
 		{name = "shadow_flat", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_SDF_Drawable_UBO, shadow_flat))},
 		{name = "shadow_globe", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_SDF_Drawable_UBO, shadow_globe))},
 		{name = "patternscale_a", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Line_SDF_Drawable_UBO, patternscale_a))},

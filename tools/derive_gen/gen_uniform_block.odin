@@ -50,6 +50,9 @@ member_kind :: proc(o: ^Out, src: ^Source, type: ^ast.Expr) -> (kind: Member_Kin
 			}
 			return
 		}
+		if n == "4" && text_of(src, t.elem) == "u32" {
+			return unit(o, "Member_Type_Uvec4", 16), true
+		}
 		if inner, is_array := t.elem.derived_expr.(^ast.Array_Type);
 		   is_array && inner.len != nil && text_of(src, inner.len) == "4" && text_of(src, inner.elem) == "f32" {
 			return {strings.concatenate({"int(", n, ")"}), 16}, true
@@ -88,7 +91,7 @@ emit_uniform_block :: proc(o: ^Out, decl: ^Type_Decl) {
 				pkg,
 				src.path,
 				field.type.pos,
-				"`%s` isn't a uniform block member type: `f32`, `i32`, `u32`, `[2]f32`, `[3]f32`, `[4]f32`, `[16]f32`, `matrix[4, 4]f32` or `[N][4]f32`",
+				"`%s` isn't a uniform block member type: `f32`, `i32`, `u32`, `[2]f32`, `[3]f32`, `[4]f32`, `[4]u32`, `[16]f32`, `matrix[4, 4]f32` or `[N][4]f32`",
 				text_of(src, field.type),
 			)
 			ok = false

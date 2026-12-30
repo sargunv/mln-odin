@@ -329,6 +329,8 @@ webgpu_structs_add :: proc(self: ^Webgpu_Structs, block: ^Block, stride: Maybe(i
 			ty = "vec3<f32>"
 		case Member_Type_Vec4:
 			ty = "vec4<f32>"
+		case Member_Type_Uvec4:
+			ty = "vec4<u32>"
 		case Member_Type_Mat4:
 			ty = "mat4x4<f32>"
 		case int:

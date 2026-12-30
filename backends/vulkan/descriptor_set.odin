@@ -34,9 +34,9 @@ buffer_shape :: proc(type: mln_gfx.Descriptor_Set_Type, vertex_buffers: bool) ->
 	return shape
 }
 
-// The stages that read the buffer at `binding` of a set of `type`: all but the
-// fragment stage for a layer's vertex-only buffer and for a vertex buffer, and all
-// but the vertex stage for a layer's fragment-only buffer.
+// The stages that read the buffer at `binding` of a set of `type`: the vertex stage
+// for a layer's projection and for a vertex buffer, the fragment stage for a layer's
+// fragment-only buffer, and both for any other.
 @(private = "file")
 buffer_stages :: proc(type: mln_gfx.Descriptor_Set_Type, binding: u32) -> vk.ShaderStageFlags {
 	id, _ := mln_gfx.descriptor_set_type_buffer_id(type, binding)
@@ -44,7 +44,7 @@ buffer_stages :: proc(type: mln_gfx.Descriptor_Set_Type, binding: u32) -> vk.Sha
 	case mln_gfx.Vertices_Binding:
 		return {.VERTEX}
 	case mln_gfx.Block_Binding:
-		if type == .Layer && buffer == mln_gfx.VERTEX_DRAW_ID {
+		if type == .Layer && buffer == mln_gfx.PROJECTION_ID {
 			return {.VERTEX}
 		} else if type == .Layer && buffer == mln_gfx.FRAGMENT_DRAW_ID {
 			return {.FRAGMENT}

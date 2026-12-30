@@ -1,6 +1,6 @@
 PROGRAM FillExtrusionShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -17,6 +17,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -66,10 +68,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 16350 182c5ff0e4b7f55d
+msl vertexMain fragmentMain true 16889 4cd3c05a90a4ec4f
 PROGRAM FillExtrusionBufferShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -86,6 +88,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -136,10 +140,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 16350 182c5ff0e4b7f55d
+msl vertexMain fragmentMain true 16889 4cd3c05a90a4ec4f
 PROGRAM FillExtrusionInstancedShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -156,6 +160,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -207,10 +213,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 16856 c58e1cac065da84e
+msl vertexMain fragmentMain true 17395 03de7609354f4e74
 PROGRAM FillExtrusionInstancedBufferShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -227,6 +233,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -279,10 +287,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 16856 c58e1cac065da84e
+msl vertexMain fragmentMain true 17395 03de7609354f4e74
 PROGRAM FillExtrusionWallShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -299,6 +307,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -350,10 +360,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-no msl
+msl vertexMain fragmentMain true 17395 03de7609354f4e74
 PROGRAM FillExtrusionWallBufferShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -370,6 +380,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -422,10 +434,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-no msl
+msl vertexMain fragmentMain true 17395 03de7609354f4e74
 PROGRAM FillExtrusionPulledShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -442,6 +454,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 6 false props both All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -488,10 +502,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 17159 d776c94836b46853
+msl vertexMain fragmentMain true 17698 a519da43e0174705
 PROGRAM FillExtrusionPatternShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -508,6 +522,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 5 false tilePropsVector both All
  storage 48 FillExtrusionTilePropsUBO 48
   pattern_from vec4 0
@@ -564,10 +580,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 14175 b5d829a2b4920195
+msl vertexMain fragmentMain true 14714 d8301497594d720d
 PROGRAM FillExtrusionPatternBufferShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -584,6 +600,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 5 false tilePropsVector both All
  storage 48 FillExtrusionTilePropsUBO 48
   pattern_from vec4 0
@@ -641,10 +659,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 14175 b5d829a2b4920195
+msl vertexMain fragmentMain true 14714 d8301497594d720d
 PROGRAM FillExtrusionPatternInstancedShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -661,6 +679,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 5 false tilePropsVector both All
  storage 48 FillExtrusionTilePropsUBO 48
   pattern_from vec4 0
@@ -720,10 +740,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 15579 658c1a16e93c68a3
+msl vertexMain fragmentMain true 16118 081b1ca3adb1f063
 PROGRAM FillExtrusionPatternInstancedBufferShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -740,6 +760,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 5 false tilePropsVector both All
  storage 48 FillExtrusionTilePropsUBO 48
   pattern_from vec4 0
@@ -800,10 +822,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 15579 658c1a16e93c68a3
+msl vertexMain fragmentMain true 16118 081b1ca3adb1f063
 PROGRAM FillExtrusionPatternWallShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -820,6 +842,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 5 false tilePropsVector both All
  storage 48 FillExtrusionTilePropsUBO 48
   pattern_from vec4 0
@@ -879,10 +903,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-no msl
+msl vertexMain fragmentMain true 16118 081b1ca3adb1f063
 PROGRAM FillExtrusionPatternWallBufferShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -899,6 +923,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 5 false tilePropsVector both All
  storage 48 FillExtrusionTilePropsUBO 48
   pattern_from vec4 0
@@ -959,10 +985,10 @@ define SOURCE_ROWS
 source define PARTIAL_TILE
 source define WALL_OCCLUSION
 source define SOURCE_ROWS
-no msl
+msl vertexMain fragmentMain true 16118 081b1ca3adb1f063
 PROGRAM FillExtrusionGroundOcclusionShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -979,6 +1005,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 6 false props vertex All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -1021,10 +1049,10 @@ define OCCLUSION_RESOLVE
 define SOURCE_ROWS
 source define PARTIAL_TILE
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 3469 3effd711c72857d8
+msl vertexMain fragmentMain true 4008 0e4fc29bfd0a7858
 PROGRAM FillExtrusionGroundOcclusionBufferShader
-buffer 2 false drawableVector vertex All
- storage 112 FillExtrusionDrawableUBO 112
+buffer 2 false drawableVector both All
+ storage 144 FillExtrusionDrawableUBO 144
   pixel_coord_upper vec2 0
   pixel_coord_lower vec2 8
   height_factor float 16
@@ -1041,6 +1069,8 @@ buffer 2 false drawableVector vertex All
   shadow_flat vec4 64
   shadow_globe vec4 80
   tile_part vec4 96
+  tile_mask_0 uvec4 112
+  tile_mask_1 uvec4 128
 buffer 6 false props vertex All
  uniform 0 FillExtrusionPropsUBO 208
   color vec4 0
@@ -1083,4 +1113,4 @@ define OCCLUSION_RESOLVE
 define SOURCE_ROWS
 source define PARTIAL_TILE
 source define SOURCE_ROWS
-msl vertexMain fragmentMain true 3469 3effd711c72857d8
+msl vertexMain fragmentMain true 4008 0e4fc29bfd0a7858

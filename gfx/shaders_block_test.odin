@@ -17,6 +17,7 @@ Test_UBO :: struct #align (16) {
 	scale:   [2]f32,
 	count:   u32,
 	pad1:    f32,
+	bits:    [4]u32,
 }
 
 @(test)
@@ -24,7 +25,7 @@ shaders__block__tests__a_block_has_its_members_at_their_offsets :: proc(t: ^test
 	testkit.begin(t)
 	block := &test_ubo_block
 	testing.expect_value(t, block.name, "TestUBO")
-	testing.expect_value(t, block.size, 128)
+	testing.expect_value(t, block.size, 144)
 	Row :: struct {
 		name:   string,
 		ty:     Member_Type,
@@ -43,6 +44,7 @@ shaders__block__tests__a_block_has_its_members_at_their_offsets :: proc(t: ^test
 		{"scale", Member_Type_Vec2{}, 112},
 		{"count", Member_Type_Uint{}, 120},
 		{"pad1", Member_Type_Float{}, 124},
+		{"bits", Member_Type_Uvec4{}, 128},
 	}
 	if testing.expect_value(t, len(members), len(want)) {
 		for row, i in want {

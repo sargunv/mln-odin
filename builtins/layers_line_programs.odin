@@ -67,7 +67,9 @@ LINE_COLOR_RAMP :: mln_gfx.Program_Texture {
 // programs write one buffer of draws and one of tiles.
 @(private = "file", require_results)
 line_drawable :: proc "contextless" (block: ^mln_gfx.Block) -> mln_gfx.Program_Buffer {
-	return mln_gfx.program_buffer_union_storage(block, Line_Drawable_Union_UBO, "drawableVector", .Vertex)
+	return mln_gfx.program_buffer_shared_with_fragment(
+		mln_gfx.program_buffer_union_storage(block, Line_Drawable_Union_UBO, "drawableVector", .Vertex),
+	)
 }
 
 // A line program's buffer of tiles, of `block`s.

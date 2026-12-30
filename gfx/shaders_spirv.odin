@@ -172,6 +172,8 @@ spirv_checksum :: proc(program: ^Program, compressed: []u8) -> (checksum: [sha2.
 			case int:
 				sha2.update(&digest, {7})
 				number(&digest, count)
+			case Member_Type_Uvec4:
+				sha2.update(&digest, {8})
 			}
 		}
 	}

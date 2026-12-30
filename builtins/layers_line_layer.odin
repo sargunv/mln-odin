@@ -301,7 +301,7 @@ Line_Blocks_Sdf :: struct {
 }
 
 // Pushes `draw` of `mesh` of the tile `tile`, with the blocks and
-// `projection`, into `group`, for each part of `mask`.
+// `projection`, into `group`, for each of `clips`.
 @(private = "file")
 line_blocks_push :: proc(
 	self: Line_Blocks,
@@ -310,21 +310,22 @@ line_blocks_push :: proc(
 	tile: mln_engine.Overscaled_Tile_ID,
 	projection: ^mln_gfx.Projection_UBO,
 	draw: mln_engine.Draw,
-	mask: ^mln_engine.Tile_Mask,
+	clips: []Tile_Clip,
 ) {
 	blocks := self
-	for part in mln_engine.tile_mask_parts(mask) {
-		tile_part := tile_part_of(part)
+	for clip in clips {
 		switch &b in blocks {
 		case Line_Drawable_UBO:
-			b.tile_part = tile_part
+			b.tile_part, b.tile_mask_0, b.tile_mask_1 = clip.part, clip.mask[0], clip.mask[1]
 			mln_engine.group_push_at(group, mesh, tile, projection, draw, {&line_drawable_ubo_block}, b)
 		case Line_Blocks_Pattern:
-			b.drawable.tile_part = tile_part
+			d := &b.drawable
+			d.tile_part, d.tile_mask_0, d.tile_mask_1 = clip.part, clip.mask[0], clip.mask[1]
 			layouts := []^mln_gfx.Block{&line_pattern_drawable_ubo_block, &line_pattern_tile_props_ubo_block}
 			mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, b)
 		case Line_Blocks_Sdf:
-			b.drawable.tile_part = tile_part
+			d := &b.drawable
+			d.tile_part, d.tile_mask_0, d.tile_mask_1 = clip.part, clip.mask[0], clip.mask[1]
 			layouts := []^mln_gfx.Block{&line_sdf_drawable_ubo_block, &line_sdf_tile_props_ubo_block}
 			mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, b)
 		}
@@ -851,8 +852,8 @@ render_line_layer_prepare :: proc(
 					}
 				}
 			}
-			mask := &tile.tile.mask if raised else &whole_mask
-			line_blocks_push(blocks, &out.main, &cached.mesh, tile_id, &projection, draw, mask)
+			clips := tile_clips_of(&tile.tile.mask if raised else &whole_mask)
+			line_blocks_push(blocks, &out.main, &cached.mesh, tile_id, &projection, draw, clips)
 			mesh, has_depth := &cached.depth.?
 			draw.depth = mln_engine.Depth_Volume {
 				mask = .Read_Write,
@@ -866,7 +867,7 @@ render_line_layer_prepare :: proc(
 				cast_ := draw
 				cast_.order = mln_engine.objects_mesh_seq(mesh)
 				cast_.opaque = true
-				line_blocks_push(blocks, mln_engine.draws_shadow(out), mesh, tile_id, &caster_projection, cast_, mask)
+				line_blocks_push(blocks, mln_engine.draws_shadow(out), mesh, tile_id, &caster_projection, cast_, clips)
 				casts = true
 			}
 			if has_depth && depth_passes.scene {
@@ -878,7 +879,7 @@ render_line_layer_prepare :: proc(
 					0.0,
 				)
 				late_depth := mln_engine.draws_late_depth(out)
-				line_blocks_push(blocks, late_depth, mesh, tile_id, &depth_projection, draw, mask)
+				line_blocks_push(blocks, late_depth, mesh, tile_id, &depth_projection, draw, clips)
 			}
 		}
 	}

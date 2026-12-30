@@ -214,7 +214,7 @@ to its type, `[N]T` reads T's, and a generic impl reads every type its key match
 # derive(UniformBlock)
 
 A `struct #align(16)` whose members are `f32`, `i32`, `u32`, `[2]f32`, `[3]f32`, `[4]f32`,
-`[16]f32` or `matrix[4, 4]f32`, or `[N][4]f32`. It writes `#assert`s that the shading languages
+`[4]u32`, `[16]f32` or `matrix[4, 4]f32`, or `[N][4]f32`. It writes `#assert`s that the shading languages
 read each member where it is and that nothing is padding, and `<name>_block`, an `@(rodata)`
 `mln_gfx.Block`: the name, size and members that the shader programs and the GPU backends go by.
 The asserts are always written.

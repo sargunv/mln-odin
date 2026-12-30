@@ -16,6 +16,7 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Mixed_Storage_UBO, scalar) % 4 == 0, "MixedStorageUBO::scalar is at an offset that the shading languages don't align it to")
 #assert(offset_of(Mixed_Storage_UBO, pad1) % 8 == 0, "MixedStorageUBO::pad1 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Mixed_Storage_UBO, frames) % 16 == 0, "MixedStorageUBO::frames is at an offset that the shading languages don't align it to")
+#assert(offset_of(Mixed_Storage_UBO, bits) % 16 == 0, "MixedStorageUBO::bits is at an offset that the shading languages don't align it to")
 #assert(size_of(Mixed_Storage_UBO) % 16 == 0, "MixedStorageUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Mixed_Storage_UBO), "MixedStorageUBO has padding: name the gap's members `pad*`")
 
@@ -34,5 +35,6 @@ mixed_storage_ubo_block := mln_gfx.Block {
 		{name = "scalar", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Mixed_Storage_UBO, scalar))},
 		{name = "pad1", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Mixed_Storage_UBO, pad1))},
 		{name = "frames", ty = int(2), offset = int(offset_of(Mixed_Storage_UBO, frames))},
+		{name = "bits", ty = mln_gfx.Member_Type_Uvec4{}, offset = int(offset_of(Mixed_Storage_UBO, bits))},
 	},
 }

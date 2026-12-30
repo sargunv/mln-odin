@@ -17,7 +17,7 @@ package mln_gfx
 //	}
 //
 // A member's type is `f32`, `i32`, `u32`, `[2]f32`, `[3]f32`, `[4]f32`,
-// `[16]f32` or `[N][4]f32`. derive_gen writes the block's layout into the
+// `[4]u32`, `[16]f32` or `[N][4]f32`. derive_gen writes the block's layout into the
 // file's `_derived.odin`, as the variable `<name>_block`, with checks that
 // fail the build unless the layouts that `Block` names all put each member
 // where the struct has it: the struct has no padding, so its size is a
@@ -67,6 +67,8 @@ Member_Type :: union #no_nil {
 	Member_Type_Vec3,
 	// `[4]f32`.
 	Member_Type_Vec4,
+	// `[4]u32`.
+	Member_Type_Uvec4,
 	// `[16]f32`, a column-major 4 by 4 matrix.
 	Member_Type_Mat4,
 	// `[n][4]f32`, by its `n`.
@@ -78,6 +80,7 @@ Member_Type_Uint :: struct {}
 Member_Type_Vec2 :: struct {}
 Member_Type_Vec3 :: struct {}
 Member_Type_Vec4 :: struct {}
+Member_Type_Uvec4 :: struct {}
 Member_Type_Mat4 :: struct {}
 
 // Whether `member` only makes up a gap in its block.

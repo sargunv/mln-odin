@@ -416,6 +416,7 @@ builtins/layers_tessellator_test.odin	crates/core/builtins/src/layers/tessellato
 builtins/layers_test.odin	crates/core/builtins/src/layers/mod.rs	
 builtins/layers_test_support.odin	crates/core/builtins/src/layers/test_support.rs	
 builtins/layers_tile_coverage.odin	crates/core/builtins/src/layers/tile_coverage.rs	
+builtins/layers_tile_coverage_test.odin	crates/core/builtins/src/layers/tile_coverage.rs	
 builtins/lib.odin	crates/core/builtins/src/lib.rs	
 builtins/lib_test.odin	crates/core/builtins/src/tests.rs	
 builtins/line_turn.odin	crates/core/builtins/src/line_turn.rs	
