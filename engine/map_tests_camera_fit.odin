@@ -1581,13 +1581,10 @@ map__tests__camera_fit__a_steep_fit_centers_the_area_s_picture_under_the_horizon
 	a_steep_fit_centers_the_area_s_picture_under_the_horizon(t, 20.0)
 }
 
-// A steep fit whose focal point lies above the horizon leaves no room
-// under the horizon for a spread-out area, so it returns a valid camera at
-// the map's lowest zoom.
+// A steep fit whose focal point is near the top of the view still has room
+// under the horizon, which moves up with the focal point.
 @(test)
-map__tests__camera_fit__a_steep_fit_with_the_focal_point_above_the_horizon_gets_the_lowest_zoom :: proc(
-	t: ^testing.T,
-) {
+map__tests__camera_fit__a_steep_fit_with_a_high_focal_point_draws_every_point :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	run_loop := queue_make(struct {})
 	defer queue_destroy(&run_loop)
@@ -1600,11 +1597,18 @@ map__tests__camera_fit__a_steep_fit_with_the_focal_point_above_the_horizon_gets_
 		focus = Focus{0.5, 0.05},
 	}
 	camera := unwrap(t, map_camera_for_lat_lngs(&map_, points[:], &options))
-	testing.expect_value(t, camera.zoom, Maybe(f64)(transform_state_min_zoom(&map_.transform.state)))
+	testing.expectf(
+		t,
+		(camera.zoom.? or_else 0.0) > transform_state_min_zoom(&map_.transform.state),
+		"at the lowest zoom: %v",
+		camera,
+	)
 	map_jump_to(&map_, &camera)
-	testing.expect_value(t, view_sea_level_reach(&map_.transform.state.view), 0.0)
-	latitude := camera.center.?.lat
-	testing.expect(t, !math.is_nan(latitude) && !math.is_inf(latitude))
+	for &point in points {
+		pixel, is_drawn := drawn(&map_, &point)
+		testing.expectf(t, is_drawn, "%v not drawn by %v", point, camera)
+		testing.expectf(t, in_the_frame(pixel), "%v at %v", point, pixel)
+	}
 }
 
 // A fit around a center on the frame's edge fits a route that starts at

@@ -341,13 +341,13 @@ port__draw__projection__mercator_tiles_match_rust :: proc(t: ^testing.T) {
 		0x1234_5678_9abc_def1,
 		proc(r: ^Rng) -> View_Projection {return view_projection_mercator()},
 		{
-			.Data = 0x7b06bb952766d8e7,
-			.Ubo = 0x4ace8ad9913558af,
-			.Ubo_With_Depth = 0x13d3a8bd979cbaab,
+			.Data = 0x48c5887df06ac5ab,
+			.Ubo = 0x846143fc4f09b5df,
+			.Ubo_With_Depth = 0x98903bb934d8e6c3,
 			.Extrude = 0x3258c146b6d0c8f6,
-			.Relative = 0xa59f0be13ecec0b1,
+			.Relative = 0x533ac6b07964b7a2,
 			.Inv_W = 0xfafd1bbd72fd0caf,
-			.Clip_Depth = 0x58b48bb36c423387,
+			.Clip_Depth = 0x4e627b59bb4743d9,
 		},
 	)
 }
@@ -361,11 +361,11 @@ port__draw__projection__globe_tiles_match_rust :: proc(t: ^testing.T) {
 		0x2234_5678_9abc_def1,
 		proc(r: ^Rng) -> View_Projection {return view_projection_vertical_perspective()},
 		{
-			.Data = 0x64de3b95b70cf238,
-			.Ubo = 0x975f6bfd58a5e531,
-			.Ubo_With_Depth = 0xa616d707fa4b9b3f,
+			.Data = 0x0d84a3ba5d5fbe0d,
+			.Ubo = 0x0501d55db87bceb8,
+			.Ubo_With_Depth = 0xe546c17f9bb00f93,
 			.Extrude = 0x862444ecec1eb1f1,
-			.Relative = 0xb5b011dcf907ab21,
+			.Relative = 0x011277a3bf49d793,
 			.Inv_W = 0x61abc971625950ae,
 			.Clip_Depth = 0x409f11dc8de2f4cd,
 		},
@@ -384,11 +384,11 @@ port__draw__projection__transition_tiles_match_rust :: proc(t: ^testing.T) {
 		assert(err == nil)
 		return between
 	}, {
-		.Data = 0x8ce4906f5fd76048,
-		.Ubo = 0x2d67e00517823177,
-		.Ubo_With_Depth = 0x5bf7766a230aa719,
+		.Data = 0x492659938f9292cb,
+		.Ubo = 0x3680100df3b8fbc4,
+		.Ubo_With_Depth = 0xcb6a9834063850bd,
 		.Extrude = 0x51eb32fb6450335f,
-		.Relative = 0x86c597007e8f1a84,
+		.Relative = 0x0b2671ba1b155c4c,
 		.Inv_W = 0x8d76a89d8df9e9c9,
 		.Clip_Depth = 0x265a99a864c28b6d,
 	})

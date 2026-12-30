@@ -920,15 +920,15 @@ port__camera_gesture__gestures_on_the_flat_map_match_rust :: proc(t: ^testing.T)
 	testkit.begin(t)
 	expected := [Operation]Hash {
 		.Start   = 0x4f7e3a52217061f8,
-		.Delta   = 0x71a5206de552cc8c,
-		.Update  = 0x50cf0a0ff0c72fd2,
-		.Advance = 0x3fc67a819cac0eae,
-		.Plan    = 0x36354848883670cc,
-		.Cancel  = 0xe8af7dec96dab9e9,
-		.Finish  = 0xa010b33ddde1ebf8,
-		.Resize  = 0x97a18a9b1aefd8ff,
-		.Limits  = 0x169773564d59bba7,
-		.Ask     = 0x2c4732b9de5009be,
+		.Delta   = 0x1f0c14edf181a97c,
+		.Update  = 0x0dab9f15665e0a07,
+		.Advance = 0xdbbe102e1e4b16ed,
+		.Plan    = 0x2b5cbf8788368908,
+		.Cancel  = 0xd38f691b29bc04e9,
+		.Finish  = 0x5fd15a472dcdb823,
+		.Resize  = 0x0b2857a69c363ebb,
+		.Limits  = 0xd75ed102d144646b,
+		.Ask     = 0xc194aab2e020efb0,
 	}
 	expect_gestures(t, expected, .Flat, 3_000, 0x1234_5678_9abc_def1)
 }
@@ -956,15 +956,15 @@ port__camera_gesture__gestures_across_the_projections_of_zooms_match_rust :: pro
 	testkit.begin(t)
 	expected := [Operation]Hash {
 		.Start   = 0x4f22dd4cd226a34c,
-		.Delta   = 0xa7ea7bf4a6c7d325,
-		.Update  = 0x77e8fcfcc5d7436f,
-		.Advance = 0x58b9e0a5226ceaf6,
-		.Plan    = 0x9bbe07fdef44d473,
-		.Cancel  = 0x0054107bdbc77da9,
-		.Finish  = 0x58a28d410d1df7e2,
-		.Resize  = 0xf05e868ae4426d9a,
-		.Limits  = 0xa60de9a626b37dc0,
-		.Ask     = 0xdcd0c6c96f5361b0,
+		.Delta   = 0x6e52d26c2022d784,
+		.Update  = 0x8ff00986156cc802,
+		.Advance = 0xcbcfaf0b364bdf98,
+		.Plan    = 0x178ccb1d346950b2,
+		.Cancel  = 0x3e2f00f00a1ee4e9,
+		.Finish  = 0xab0d202aff21cbe7,
+		.Resize  = 0xc62077e9d7cdcb4b,
+		.Limits  = 0xc7eef69b75454c8a,
+		.Ask     = 0xb675df9748b2e044,
 	}
 	expect_gestures(t, expected, .By_Zoom, 1_500, 0x3234_5678_9abc_def1)
 }
@@ -974,15 +974,15 @@ port__camera_gesture__gestures_on_a_plane_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	expected := [Operation]Hash {
 		.Start   = 0x53659f1c7edb7c70,
-		.Delta   = 0xc1eceae052fd1131,
-		.Update  = 0xb2c1be505b53e5a2,
-		.Advance = 0x2d85b5564519c7a9,
-		.Plan    = 0x8b3bc5c13121230b,
-		.Cancel  = 0x2fba499a7e5b23ec,
-		.Finish  = 0xb4c20b6a15f71659,
-		.Resize  = 0xb1eaaef79351c31b,
-		.Limits  = 0xbd53abb874fd451e,
-		.Ask     = 0x04d3b258a2b64838,
+		.Delta   = 0x2da484c8a82562ac,
+		.Update  = 0x1f609a1286066b71,
+		.Advance = 0xf82024b629667355,
+		.Plan    = 0x2a1da085458a9384,
+		.Cancel  = 0x0e216084402d98ba,
+		.Finish  = 0x4757cb4601b4ce8c,
+		.Resize  = 0x71d9bc3fc03a8a1f,
+		.Limits  = 0xf5e2be06e39410ce,
+		.Ask     = 0x57c00de86266caec,
 	}
 	expect_gestures(t, expected, .Identity, 1_500, 0x4234_5678_9abc_def1)
 }

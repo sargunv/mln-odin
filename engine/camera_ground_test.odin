@@ -1006,12 +1006,12 @@ port__camera_fit__mercator_views_match_rust :: proc(t: ^testing.T) {
 		return view_projection_mercator()
 	})
 	expected := [Function]Hash {
-		.Shown      = 0xb103a3fab5550d09,
-		.Bounds     = 0x51b4d7c4bb5d899a,
-		.Places     = 0x466662ecc2f78c1d,
-		.Box        = 0xed57a002d5276f41,
-		.Ground_Box = 0x7b7748055a11995f,
-		.Pixel      = 0xb649d15e10f83a3c,
+		.Shown      = 0xc050e5b54c013dd3,
+		.Bounds     = 0x8bcddcab4819e476,
+		.Places     = 0xdd6ed45b9e8d86b8,
+		.Box        = 0x4530c28883deb093,
+		.Ground_Box = 0x5ab401d2e6d239c0,
+		.Pixel      = 0xcccb856c31b4ad62,
 		.Along      = 0x7e63fe39a7c2d1cc,
 		.Height     = 0x04c33758382ac710,
 	}
@@ -1069,12 +1069,12 @@ port__camera_fit__identity_views_match_rust :: proc(t: ^testing.T) {
 	defer mln_style.map_projection_destroy(&identity_)
 	h := views(5_000, 0x4234_5678_9abc_def1, registered, &identity_)
 	expected := [Function]Hash {
-		.Shown      = 0x35a792c48c2a8521,
-		.Bounds     = 0x88de35eb16f7d42a,
-		.Places     = 0xa8dc0b11ba15e402,
-		.Box        = 0xddcfd7f8cf349e25,
-		.Ground_Box = 0x7a83073e554fab18,
-		.Pixel      = 0x485de5b4603b6245,
+		.Shown      = 0x0da00332a66d54ed,
+		.Bounds     = 0x2362a971fbc10ea4,
+		.Places     = 0xdc27fadfbb69a17f,
+		.Box        = 0x3ad56d38f3722ad1,
+		.Ground_Box = 0x260be858331b9bc6,
+		.Pixel      = 0x4aee3dd3adf11345,
 		.Along      = 0x79349cde45224a95,
 		.Height     = 0x4027cef8b2a5c7ae,
 	}
@@ -1088,12 +1088,12 @@ port__camera_fit__polar_views_match_rust :: proc(t: ^testing.T) {
 	defer mln_style.map_projection_destroy(&polar)
 	h := views(5_000, 0x5234_5678_9abc_def1, registered, &polar)
 	expected := [Function]Hash {
-		.Shown      = 0xacf1b6cec6aa1d99,
-		.Bounds     = 0x40ade1ee43c5254e,
-		.Places     = 0x904b240fb372c9b9,
-		.Box        = 0x731228e87e9815bd,
-		.Ground_Box = 0x8f73bad7c88ff9f9,
-		.Pixel      = 0x49201d1f450d115b,
+		.Shown      = 0xdd907775bbb977e1,
+		.Bounds     = 0x57acae1d4bb11145,
+		.Places     = 0x87d5c0bb40a40943,
+		.Box        = 0x833383c31ece575b,
+		.Ground_Box = 0x123428b365742c52,
+		.Pixel      = 0x1fc7c575a001827a,
 		.Along      = 0xd8796bf3fa363494,
 		.Height     = 0x5e749aace1631e8f,
 	}

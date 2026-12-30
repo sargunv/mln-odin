@@ -951,15 +951,22 @@ view_mercator_horizon :: proc(self: ^View) -> f64 {
 	return support.min_num(distance * (support.tan(PI / 2.0 - pitch) * 0.85), view_horizon_limit(self, distance))
 }
 
+// How far up the map from the focal point a flat map ends and the sky
+// starts, in pixels. A focal point up the map from the viewport center
+// takes the horizon with it, so the sky never covers ground that a
+// centered view shows. One down the map leaves the horizon in place, so
+// the ground fills the room above it as far as it can reach.
+@(private = "file")
+view_focal_to_horizon :: proc(self: ^View) -> f64 {
+	limit := view_horizon_limit(self, view_camera_to_center_distance(self))
+	up := support.max_num(view_focal_to_center_up(self), 0.0)
+	return support.min_num(view_mercator_horizon(self) + up, limit)
+}
+
 // How far up the map from the viewport center the sky starts, in pixels.
-// The horizon stays fixed until the focal point moves far enough that
-// the ground can no longer reach it.
 @(private, require_results)
 view_sky_horizon :: proc(self: ^View) -> f64 {
-	return support.min_num(
-		view_mercator_horizon(self),
-		view_horizon_limit(self, view_camera_to_center_distance(self)) - view_focal_to_center_up(self),
-	)
+	return view_focal_to_horizon(self) - view_focal_to_center_up(self)
 }
 
 @(private, require_results)
@@ -1331,18 +1338,8 @@ view_tan_fov_above_center :: proc(self: ^View) -> f64 {
 // The ground must reach the focal point even when the sky starts below it.
 @(private = "file")
 view_fov_center_to_horizon :: proc(self: ^View) -> f64 {
-	camera_to_center := view_camera_to_center_distance(self)
-	horizon := view_mercator_horizon(self)
-	min_horizon_angle := PI / 2.0 - max_mercator_horizon_angle()
-	if support.atan(horizon / camera_to_center) <= min_horizon_angle {
-		return min_horizon_angle
-	}
-	reach := mln_style.clamp_f64(
-		horizon + view_focal_to_center_up(self),
-		0.0,
-		view_horizon_limit(self, camera_to_center),
-	)
-	return support.atan(reach / camera_to_center)
+	horizon := support.atan(view_focal_to_horizon(self) / view_camera_to_center_distance(self))
+	return support.max_num(horizon, PI / 2.0 - max_mercator_horizon_angle())
 }
 
 // How far up the map from the focal point, in pixels, the view draws a

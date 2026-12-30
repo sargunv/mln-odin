@@ -127,17 +127,17 @@ camera__transform_state__transform_state_test__the_map_ends_at_the_horizon :: pr
 	testing.expect(t, all_past)
 }
 
-// Padding moves the focal point relative to the centered horizon. The far
-// plane reaches that horizon within two limits: ground always reaches the
-// focal point and never extends past 89.25 degrees from straight down.
-// The same limits apply to sea-level terrain.
+// The far plane ends the ground where the sky starts, with sea-level terrain
+// too. Bottom padding moves both up the view with the map's center. Top
+// padding leaves both in place, unless that is past 89.25 degrees from
+// straight down.
 @(test)
 camera__transform_state__transform_state_test__padding_moves_the_map_s_end_with_the_sky_s_horizon :: proc(
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
 	// The top and bottom padding.
-	paddings := [?][2]f64{{0.0, 40.0}, {0.0, 80.0}, {0.0, 160.0}, {40.0, 0.0}}
+	paddings := [?][2]f64{{0.0, 40.0}, {0.0, 160.0}, {0.0, 300.0}, {40.0, 0.0}}
 	for padding in paddings {
 		top, bottom := padding[0], padding[1]
 		state := pitched(85.0)
@@ -152,8 +152,8 @@ camera__transform_state__transform_state_test__padding_moves_the_map_s_end_with_
 		view := &state.view
 		center_row := 256.0 + (top - bottom) / 2.0
 		farthest := view_camera_to_center_distance(view) * support.tan(mln_style.deg2rad(89.25 - 85.0))
-		up := center_row - (256.0 - view_mercator_horizon(view))
-		end_row := center_row - mln_style.clamp_f64(up, 0.0, farthest)
+		end_row := max(min(center_row, 256.0) - view_mercator_horizon(view), center_row - farthest)
+		testkit.expect_relative_eq(t, 256.0 - view_sky_horizon(view), end_row, max_relative = 1e-12)
 		elevations := [?]Maybe(f64){nil, 0.0}
 		for min_elevation in elevations {
 			transform_state_set_terrain_min_elevation(&state, min_elevation)
@@ -2500,27 +2500,27 @@ port__camera_transform_state__mercator_states_match_rust :: proc(t: ^testing.T) 
 	testkit.begin(t)
 	expected := [Operation]Hash {
 		.Start        = 0x7987e5d6c1b78425,
-		.Size         = 0xdbe5ccecce1eba77,
-		.Resolver     = 0xc9a62abc587bb5d9,
-		.Limits       = 0x9e2154d55ad2364d,
-		.Deferred     = 0x6cf2ccdad9c8ab26,
-		.Free_Camera  = 0x12cd17a54d3882f7,
+		.Size         = 0x03db13420c1e6e02,
+		.Resolver     = 0x471367c4b47233d1,
+		.Limits       = 0x461adaf3a09b75c9,
+		.Deferred     = 0xb37cff2219a11422,
+		.Free_Camera  = 0x0792773e3c760489,
 		.Lat_Lng_Zoom = 0xadb8b8fc46d609ad,
-		.Altitude     = 0xdce6b04debbd8e2e,
-		.Raise        = 0x34415efb3483a0d8,
-		.Restore      = 0xcf91a501089877a4,
-		.Trial        = 0x25a7f42748a7a7d3,
-		.Recenter     = 0x20856c8ad7c8cba0,
-		.Hold         = 0x246a299d57186568,
+		.Altitude     = 0x4f583fc63336ec38,
+		.Raise        = 0xe520be4787d5d679,
+		.Restore      = 0xd9ec28f4877274df,
+		.Trial        = 0xb0768dca6329b18c,
+		.Recenter     = 0x4f5ffd3b7666c4af,
+		.Hold         = 0xff4d1612caf62d7c,
 		.Commit       = 0x042597036ba7fc05,
-		.Plan         = 0x1de8bbf2646bb521,
-		.Angles       = 0xa6b737408fc43d21,
-		.Viewport     = 0xf2cf0817121c417c,
-		.Rebase       = 0x6981255e5d9664f0,
-		.Terrain      = 0x75bb6a76e24cb1e2,
-		.Apparent     = 0x5d9194221421fa75,
-		.Answers      = 0xad3b68b583045110,
-		.Equal        = 0x6ffe30d55c9dc574,
+		.Plan         = 0x28df2033b1fee617,
+		.Angles       = 0xae0afa21fa324f26,
+		.Viewport     = 0x98650b69a308157e,
+		.Rebase       = 0xa44700dc277afdc7,
+		.Terrain      = 0x603f5bfce1206753,
+		.Apparent     = 0x7a2115a54a0da4ff,
+		.Answers      = 0x3bad1287e094706f,
+		.Equal        = 0xab05eec39e61870f,
 	}
 	expect_states(t, expected, 4_000, 0, 0x1234_5678_9abc_def1)
 }
@@ -2590,27 +2590,27 @@ port__camera_transform_state__identity_states_match_rust :: proc(t: ^testing.T) 
 	testkit.begin(t)
 	expected := [Operation]Hash {
 		.Start        = 0x7987e5d6c1b78425,
-		.Size         = 0x3eb8f92d984d3b34,
-		.Resolver     = 0x18eceb011c8454f5,
+		.Size         = 0x86280a56d7183bf8,
+		.Resolver     = 0x8f7cdba5436e8332,
 		.Limits       = 0xc6905e9b812fbb0f,
-		.Deferred     = 0xa3c87ff3186c5b27,
-		.Free_Camera  = 0x398ad20055a2c90a,
+		.Deferred     = 0xab40e83b10acf0f9,
+		.Free_Camera  = 0x3b7f6ad35572c4a7,
 		.Lat_Lng_Zoom = 0x46c487f2bdfd13ce,
-		.Altitude     = 0x7de1200ac3c9bd06,
-		.Raise        = 0xe613508ab1594690,
-		.Restore      = 0xaeaf146050e0b357,
-		.Trial        = 0x5319aac2c6cfe26f,
-		.Recenter     = 0x8bd2dc2045c956b3,
-		.Hold         = 0x24fa5b459276c77d,
+		.Altitude     = 0x88ea264480909ec4,
+		.Raise        = 0x6e0ed68e6c696ab0,
+		.Restore      = 0xe1a63e8918b88a2a,
+		.Trial        = 0x59b56874fa3674b4,
+		.Recenter     = 0xc27129c2e5da4de3,
+		.Hold         = 0xbe37b12a2cdc4878,
 		.Commit       = 0xedb75ce768e36151,
-		.Plan         = 0x21b1d9c6e952bca4,
-		.Angles       = 0x63cb7fbfa2e8bcc3,
-		.Viewport     = 0x9af5925e99a6a786,
-		.Rebase       = 0xcb7e32db81f47ac3,
-		.Terrain      = 0x90a8d5f61eb233dc,
-		.Apparent     = 0x7eaee31323ddcdd2,
-		.Answers      = 0xb75e1f5672892500,
-		.Equal        = 0xdb7a376cb6b86205,
+		.Plan         = 0x745197d846701343,
+		.Angles       = 0x8fff10b055fde597,
+		.Viewport     = 0xd2b54f238e5715a8,
+		.Rebase       = 0xcd8d7818cf57f42c,
+		.Terrain      = 0xad4d1045e5016d51,
+		.Apparent     = 0xb0758202269b056b,
+		.Answers      = 0x0c7e3d5861d3b1ea,
+		.Equal        = 0x5a544ec11abdd807,
 	}
 	expect_states(t, expected, 4_000, 3, 0x4234_5678_9abc_def1)
 }
@@ -2620,27 +2620,27 @@ port__camera_transform_state__by_zoom_states_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	expected := [Operation]Hash {
 		.Start        = 0x7890e2bb879ce525,
-		.Size         = 0x3b7878b891d0b160,
-		.Resolver     = 0x24d90859391dbe72,
-		.Limits       = 0x7c113bab3ed32941,
-		.Deferred     = 0x44f3c2c0c9be14a3,
-		.Free_Camera  = 0xc3f132e01808ef7c,
+		.Size         = 0xaddded92f15ba979,
+		.Resolver     = 0xd5d6727a6ccc2ce8,
+		.Limits       = 0x73cc0f60d8cbd95e,
+		.Deferred     = 0xb8e0af15d8da166e,
+		.Free_Camera  = 0x5a9982f70a016745,
 		.Lat_Lng_Zoom = 0x67e4da52bed295d7,
-		.Altitude     = 0x1c9202e71193ee97,
-		.Raise        = 0x10a7386b9c93ccdc,
-		.Restore      = 0x88890732b7eee8ad,
-		.Trial        = 0xb8ac20fcc8385961,
+		.Altitude     = 0x626c389016fd27a0,
+		.Raise        = 0x84e821d5db98884f,
+		.Restore      = 0xb8ecf38a0982b74c,
+		.Trial        = 0x1e6bf50763a8ce89,
 		.Recenter     = 0xb0d509bf23c8d33c,
-		.Hold         = 0x02a7a74399baedc8,
+		.Hold         = 0xaa7a8d865cde00bc,
 		.Commit       = 0x97bfa2482f06032b,
-		.Plan         = 0xb49fdcd825fc4428,
-		.Angles       = 0xa2207aa5c28a7f6f,
-		.Viewport     = 0x98c0da4884f29ee6,
-		.Rebase       = 0xa87e3cbc0ffc37d7,
-		.Terrain      = 0x619c9486cbd99a7c,
-		.Apparent     = 0x227d6dede5eae810,
-		.Answers      = 0xebc69af53984e886,
-		.Equal        = 0xaee9f2be9e9c7b22,
+		.Plan         = 0x139e40fc78ba3e47,
+		.Angles       = 0xad02447fa689fb93,
+		.Viewport     = 0x5faa780c5cc9fd97,
+		.Rebase       = 0xda03616a2e1d5207,
+		.Terrain      = 0x3a5ef99860d536c9,
+		.Apparent     = 0x1f80f05564c81216,
+		.Answers      = 0x257dd6c784c23c8c,
+		.Equal        = 0xc1c15f2e2f4a3f85,
 	}
 	expect_states(t, expected, 8_000, 4, 0x5234_5678_9abc_def1)
 }
@@ -2650,27 +2650,27 @@ port__camera_transform_state__mixed_states_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	expected := [Operation]Hash {
 		.Start        = 0x7890e2bb879ce525,
-		.Size         = 0x2ac7560cce78b3e5,
-		.Resolver     = 0x982fcefd62d1f5d9,
-		.Limits       = 0x3fa2fe37e5e7f3db,
-		.Deferred     = 0x836d142c8a880a01,
-		.Free_Camera  = 0x444a15667fd37558,
-		.Lat_Lng_Zoom = 0x3c2c40cfaae1400a,
-		.Altitude     = 0x14245ba2376dacf9,
-		.Raise        = 0xa8ab2413ed0e4b40,
-		.Restore      = 0x10470698a1609c7d,
-		.Trial        = 0x0f2b498f62123893,
-		.Recenter     = 0x2f0cf7c45cba2450,
-		.Hold         = 0x5958664ee481957e,
-		.Commit       = 0x6798c3a051e5c280,
-		.Plan         = 0xa41c7306b0f72dd0,
-		.Angles       = 0xadb3c8a5a80cb75f,
-		.Viewport     = 0x2f048d5203917057,
-		.Rebase       = 0x30b107f9af51a730,
-		.Terrain      = 0xce4408b71e0c0054,
-		.Apparent     = 0x15a13d37d0c941de,
-		.Answers      = 0xdf4c9de18feff993,
-		.Equal        = 0xd4b1e78a621600fe,
+		.Size         = 0x4be4d1f5cac4cbcf,
+		.Resolver     = 0xc4d8c6d0bc7e0879,
+		.Limits       = 0x4f3d61e120caa561,
+		.Deferred     = 0xcdad6b3e381362f3,
+		.Free_Camera  = 0xac7968364427a326,
+		.Lat_Lng_Zoom = 0x8bcbcef0dd439c7a,
+		.Altitude     = 0x7f65ab607c291ff2,
+		.Raise        = 0x89ae8cf8a5798752,
+		.Restore      = 0x60e922d85bdef680,
+		.Trial        = 0x96e6f9eea75d2d8f,
+		.Recenter     = 0xa848b90a7598fdad,
+		.Hold         = 0x72adabddb7e1fe9a,
+		.Commit       = 0x8976d62abb756934,
+		.Plan         = 0xcc7558f2e3522d5d,
+		.Angles       = 0x5447374fcd1a92da,
+		.Viewport     = 0xb561d3a85126ba0b,
+		.Rebase       = 0xdb0865cbe6aa4b26,
+		.Terrain      = 0xe3d5e2aecd54f4b8,
+		.Apparent     = 0x1ef4f89c0eeb3483,
+		.Answers      = 0xc808ebade6d162d0,
+		.Equal        = 0xec70ff7123278f41,
 	}
 	expect_states(t, expected, 8_000, nil, 0x6234_5678_9abc_def1)
 }

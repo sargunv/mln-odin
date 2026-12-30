@@ -2251,8 +2251,8 @@ port__tile_store__tile_cover__random_views_match_rust :: proc(t: ^testing.T) {
 	}
 	expected := [Kind][Function]Hash {
 		.Mercator = {
-			.Flat = 0x961d599cbebf3c96,
-			.Terrain = 0xa65d7be6213adf1e,
+			.Flat = 0x10612dfa3d7ac125,
+			.Terrain = 0xb9785ed9328250d5,
 			.Level = 0x24e5c1675338c142,
 			.Copies = 0x1d0b43b3711ce889,
 		},
