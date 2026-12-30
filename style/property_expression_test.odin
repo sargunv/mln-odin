@@ -115,6 +115,67 @@ property__expression__tests__captured_global_state_serves_where_the_evaluation_c
 	testing.expect(t, property_expression_base_global_state_refs(&plain.base) == nil)
 }
 
+// The zoom curve gives the same interpolation factors before and after a
+// round trip through the wire: linear, exponential, cubic Bézier, inside a
+// `let`, and of a `step`.
+@(test)
+property__expression__tests__zoom_interpolation_factor_survives_wire_round_trip :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	functions := functions_with_builtins()
+	defer support.arc_release(functions)
+	registry := style_registry_with_builtins()
+	defer support.arc_release(&registry.arc)
+	parts := style_registry_parts(registry)
+	levels := Range(f64){0.0, 2.0}
+	bezier := cubic_bezier_interpolator_make(0.25, 0.1, 0.25, 1.0)
+	Case :: struct {
+		json:     string,
+		expected: f32,
+	}
+	cases := []Case {
+		{`["interpolate", ["linear"], ["zoom"], 0, 0, 2, 10]`, 0.5},
+		{`["interpolate", ["exponential", 2], ["zoom"], 0, 0, 2, 10]`, f32(f64(1.0) / 3.0)},
+		{
+			`["interpolate", ["cubic-bezier", 0.25, 0.1, 0.25, 1.0], ["zoom"], 0, 0, 2, 10]`,
+			f32(cubic_bezier_interpolator_solve(&bezier, 0.5)),
+		},
+		{`["let", "s", 2, ["interpolate", ["exponential", 2], ["zoom"], 0, 0, 2, ["var", "s"]]]`, f32(f64(1.0) / 3.0)},
+		{`["step", ["zoom"], 0, 1, 10]`, 0.0},
+	}
+	for c in cases {
+		json, json_err := serde_json.from_str(c.json)
+		defer serde_json.value_destroy(&json)
+		testing.expect_value(t, json_err, nil)
+		ctx := parsing_context_with_expected(functions, Type_Number{})
+		defer parsing_context_destroy(&ctx)
+		convertible := convertible_from_t(&json)
+		parsed, parsed_ok := parsing_context_parse_layer_property_expression(&ctx, &convertible)
+		if !testing.expect(t, parsed_ok, c.json) {
+			continue
+		}
+		expression := property_expression_make(f32, parsed)
+		defer property_expression_destroy(&expression)
+		factor := property_expression_base_interpolation_factor(&expression.base, levels, 1.0)
+		testing.expectf(t, factor == c.expected, "%s: %v, want %v", c.json, factor, c.expected)
+
+		w := mln_wire.writer_make(context.temp_allocator)
+		property_expression_write(&expression, &w)
+		encoded, write_err := mln_wire.writer_finish(w)
+		testing.expect_value(t, write_err, nil)
+		r := mln_wire.Reader {
+			bytes    = encoded[:],
+			context_ = parts[:],
+		}
+		decoded, read_ok := property_expression_read(Property_Expression(f32), &r)
+		if !testing.expect(t, read_ok, c.json) {
+			continue
+		}
+		defer property_expression_destroy(&decoded)
+		factor = property_expression_base_interpolation_factor(&decoded.base, levels, 1.0)
+		testing.expectf(t, factor == c.expected, "%s after the wire: %v, want %v", c.json, factor, c.expected)
+	}
+}
+
 // The rows of `kind` in the golden of testdata/style-property-01 (see its
 // README), each given to `check` with temp memory of its own.
 golden_rows :: proc {

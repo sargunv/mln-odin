@@ -36,9 +36,7 @@ collect_host_function_refs_shared :: proc(
 	return support.arc_create(Shared_Sorted_Set(string){sorted_set = refs}, shared_sorted_set_destroy, allocator)
 }
 
-// A shared expression plus its precomputed constness flags. The zoom curve
-// isn't cached, since it would borrow from the expression:
-// `find_zoom_curve_checked` finds it each time.
+// A shared expression plus its precomputed constness flags and zoom curve.
 //
 // Free one with `property_expression_base_destroy`.
 Property_Expression_Base :: struct {
@@ -46,6 +44,9 @@ Property_Expression_Base :: struct {
 	captured_global_state: ^Shared_Global_State_Map, // Strong. nil: none.
 	global_state_refs:     ^Shared_Sorted_Set(string), // Strong. nil: none.
 	host_function_refs:    ^Shared_Sorted_Set(string), // Strong. nil: none.
+	// The expression's top-level zoom curve, kept so that an interpolation
+	// between its stops doesn't walk the expression each frame. nil: none.
+	zoom_curve:            Zoom_Curve, // Borrowed: valid while `expression` is held.
 	// Whether the style accepts experimental values from this expression.
 	experimental_style:    bool,
 	use_integer_zoom:      bool,
@@ -83,11 +84,13 @@ property_expression_base_make :: proc(
 	allocator := context.allocator,
 ) -> Property_Expression_Base {
 	expr := &expression.expr
+	is_zoom_constant := !expr_has(expr, .Zoom)
 	return {
 		expression = expression,
 		global_state_refs = collect_global_state_refs_shared(expr, allocator),
 		host_function_refs = collect_host_function_refs_shared(expr, allocator),
-		is_zoom_constant = !expr_has(expr, .Zoom),
+		zoom_curve = nil if is_zoom_constant else find_zoom_curve_checked(expr),
+		is_zoom_constant = is_zoom_constant,
 		is_feature_constant = !expr_has(expr, .Feature),
 		is_runtime_constant = expr.deps & {.Image, .Global_State, .Camera, .Host, .Tile} == {},
 	}
@@ -99,7 +102,7 @@ property_expression_base_interpolation_factor :: proc(
 	input_levels: Range(f64),
 	input_value: f64,
 ) -> f32 {
-	switch curve in find_zoom_curve_checked(&self.expression.expr) {
+	switch curve in self.zoom_curve {
 	case nil:
 		assert(false, "an interpolation of an expression without a zoom curve")
 		return 0.0
@@ -113,7 +116,7 @@ property_expression_base_interpolation_factor :: proc(
 
 @(require_results)
 property_expression_base_covering_stops :: proc(self: ^Property_Expression_Base, lower, upper: f64) -> Range(f64) {
-	switch curve in find_zoom_curve_checked(&self.expression.expr) {
+	switch curve in self.zoom_curve {
 	case nil:
 		assert(false, "the covering stops of an expression without a zoom curve")
 	case ^Interpolate:
@@ -129,7 +132,7 @@ property_expression_base_covering_stops :: proc(self: ^Property_Expression_Base,
 // next's. Empty if it has no zoom curve. Returns memory from `allocator`.
 @(require_results)
 property_expression_base_zoom_stops :: proc(self: ^Property_Expression_Base, allocator := context.allocator) -> []f64 {
-	switch curve in find_zoom_curve_checked(&self.expression.expr) {
+	switch curve in self.zoom_curve {
 	case nil:
 	case ^Interpolate:
 		return slice.clone(curve.stops.keys[:], allocator)
@@ -248,7 +251,7 @@ captured_global_state_read :: proc(r: ^mln_wire.Reader) -> (state: ^Shared_Globa
 }
 
 // Crosses as the expression (shared, see wire.odin) and what was set on it;
-// the flags are derived from the expression again.
+// the flags and the zoom curve are derived from the expression again.
 // impl(Wire)
 property_expression_base_write :: proc(self: ^Property_Expression_Base, w: ^mln_wire.Writer) {
 	mln_wire.write(&shared_expression_type, self.expression, w)
