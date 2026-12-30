@@ -45,6 +45,8 @@ Heatmap_Bucket :: struct {
 	// The row of each vertex's point in `paint_property_binders`, empty where no
 	// layer's paint differs by feature.
 	features:               mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex), // Owned.
+	// The exclusive end point index of each paint row, for clipping after upload.
+	row_ends:               [dynamic]u32, // Owned.
 	vertices:               mln_engine.Geometry_List(Heatmap_Layout_Vertex), // Owned.
 	// The center of each point (one per 4-vertex quad), which the upload keeps
 	// before the vertices move: where the heights of the ground under them are.
@@ -76,6 +78,7 @@ heatmap_bucket_clone :: proc(self: ^Heatmap_Bucket, allocator := context.allocat
 	return {
 		shapes = shapes,
 		features = mln_engine.geometry_list_clone(&self.features, allocator),
+		row_ends = slice.clone_to_dynamic(self.row_ends[:], allocator),
 		vertices = mln_engine.geometry_list_clone(&self.vertices, allocator),
 		centers = slice.clone_to_dynamic(self.centers[:], allocator),
 		segments = slice.clone_to_dynamic(self.segments[:], allocator),
@@ -97,6 +100,7 @@ heatmap_bucket_default :: proc(allocator := context.allocator) -> Heatmap_Bucket
 	return {
 		shapes = make([dynamic]Shape_Bucket, allocator),
 		features = mln_engine.geometry_list_default(mln_engine.Feature_Row_Vertex, allocator),
+		row_ends = make([dynamic]u32, allocator),
 		vertices = mln_engine.geometry_list_default(Heatmap_Layout_Vertex, allocator),
 		centers = make([dynamic][2]i16, allocator),
 		segments = make([dynamic]Segment_Base, allocator),
@@ -110,6 +114,7 @@ heatmap_bucket_default :: proc(allocator := context.allocator) -> Heatmap_Bucket
 heatmap_bucket_destroy :: proc(self: ^Heatmap_Bucket) {
 	support.destroy_list(&self.shapes, shape_bucket_destroy)
 	mln_engine.geometry_list_destroy(&self.features)
+	delete(self.row_ends)
 	mln_engine.geometry_list_destroy(&self.vertices)
 	delete(self.centers)
 	delete(self.segments)
@@ -128,6 +133,7 @@ heatmap_bucket_write :: proc(self: ^Heatmap_Bucket, w: ^mln_wire.Writer) {
 		shape_bucket_write(&shape, w)
 	}
 	mln_engine.geometry_list_write(&self.features, w)
+	row_ends_write(self.row_ends[:], w)
 	mln_engine.geometry_list_write(&self.vertices, w)
 	mln_wire.write_varint(w, u64(len(self.segments)))
 	for &segment in self.segments {
@@ -136,6 +142,25 @@ heatmap_bucket_write :: proc(self: ^Heatmap_Bucket, w: ^mln_wire.Writer) {
 	mln_engine.layer_binders_write(&self.paint_property_binders, w, &heatmap_binders_type)
 	mln_engine.layer_binders_write(&self.lines, w, &heatmap_binders_type)
 	mln_engine.layer_binders_write(&self.polygons, w, &heatmap_binders_type)
+}
+
+@(private)
+row_ends_write :: proc(self: []u32, w: ^mln_wire.Writer) {
+	mln_wire.write_varint(w, u64(len(self)))
+	for &end in self {
+		mln_wire.u32_write(&end, w)
+	}
+}
+
+// Appends what `row_ends_write` wrote to `row_ends`.
+@(private, require_results)
+row_ends_read :: proc(row_ends: ^[dynamic]u32, r: ^mln_wire.Reader) -> (ok: bool) {
+	count := mln_wire.reader_length_of(r, u32) or_return
+	reserve(row_ends, count)
+	for _ in 0 ..< count {
+		append(row_ends, mln_wire.u32_read(u32, r) or_return)
+	}
+	return true
 }
 
 // Reads what `heatmap_bucket_write` wrote, with no centers, into memory from
@@ -152,6 +177,7 @@ heatmap_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Heatmap_Bucket, ok: 
 		features := mln_engine.geometry_list_read(type_of(value.features), r) or_break read
 		mln_engine.geometry_list_destroy(&value.features)
 		value.features = features
+		row_ends_read(&value.row_ends, r) or_break read
 		vertices := mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
 		mln_engine.geometry_list_destroy(&value.vertices)
 		value.vertices = vertices
@@ -305,24 +331,10 @@ heatmap_bucket_upload :: proc(self: ^Heatmap_Bucket, up: ^mln_engine.Upload) {
 		shape_bucket_upload(&shapes, up)
 	}
 	mln_engine.upload_list(up, &self.vertices)
-	upload_features(up, &self.features)
+	if !mln_engine.geometry_list_is_empty(&self.features) {
+		mln_engine.upload_list(up, &self.features)
+	}
 	mln_engine.upload_rows(up, &self.paint_property_binders, &heatmap_binders_type)
 	mln_engine.upload_rows(up, &self.lines, &heatmap_binders_type)
 	mln_engine.upload_rows(up, &self.polygons, &heatmap_binders_type)
-}
-
-// Clipping a sparse parent needs only the row indices. The pieces
-// still read the parent's paint, including later feature-state edits.
-@(private)
-upload_features :: proc(up: ^mln_engine.Upload, features: ^mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex)) {
-	if mln_engine.geometry_list_is_empty(features) {
-		return
-	}
-	if mln_engine.upload_sparse(up) {
-		kept := mln_engine.geometry_list_clone(features)
-		defer mln_engine.geometry_list_destroy(&kept)
-		mln_engine.upload_list(up, &kept)
-	} else {
-		mln_engine.upload_list(up, features)
-	}
 }

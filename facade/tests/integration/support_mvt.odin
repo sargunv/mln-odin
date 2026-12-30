@@ -68,3 +68,46 @@ point_tile :: proc(allocator := context.allocator) -> mln_engine.Response {
 	response.etag = strings.clone("a", allocator)
 	return response
 }
+
+// One buffered polygon covering the whole tile in layer "l". Free it with `delete`.
+@(private, require_results)
+full_tile_with_id :: proc(id: u64) -> [dynamic]u8 {
+	// MoveTo(-64, -64); LineTo(+4224, 0), (0, +4224), (-4224, 0); ClosePath
+	// (zigzag-encoded deltas).
+	return tile_with_features({{id, 3, {9, 127, 127, 26, 8448, 0, 0, 8448, 8447, 0, 15}}})
+}
+
+// A feature's id, MVT type and geometry commands.
+@(private)
+Tile_With_Features_Feature :: struct {
+	id:       u64,
+	kind:     u64,
+	commands: []u64,
+}
+
+// Each feature gives its id, MVT type and geometry commands. Free the tile with
+// `delete`.
+@(private, require_results)
+tile_with_features :: proc(features: []Tile_With_Features_Feature) -> [dynamic]u8 {
+	layer := make([dynamic]u8)
+	defer delete(layer)
+	varint_field(&layer, 15, 2) // version
+	bytes_field(&layer, 1, {'l'})
+	for entry in features {
+		geometry := make([dynamic]u8)
+		defer delete(geometry)
+		for value in entry.commands {
+			varint(&geometry, value)
+		}
+		feature := make([dynamic]u8)
+		defer delete(feature)
+		varint_field(&feature, 1, entry.id)
+		varint_field(&feature, 3, entry.kind)
+		bytes_field(&feature, 4, geometry[:])
+		bytes_field(&layer, 2, feature[:])
+	}
+	varint_field(&layer, 5, 4096) // extent
+	tile := make([dynamic]u8)
+	bytes_field(&tile, 3, layer[:])
+	return tile
+}

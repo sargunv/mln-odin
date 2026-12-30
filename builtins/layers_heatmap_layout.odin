@@ -129,10 +129,6 @@ Shape_Groups :: struct {
 	fill:       u32,
 	// Whether a layer's paint differs by feature.
 	indexed:    bool,
-	// How many features have a row in the paint of the points, lines and polygons.
-	points:     int,
-	line_rows:  int,
-	polygons:   int,
 	lines:      Maybe(Shape_Bucket), // Owned.
 	fills:      Maybe(Shape_Bucket), // Owned.
 	edges:      Maybe(Shape_Bucket), // Owned.
@@ -223,9 +219,9 @@ heatmap_layout_build_feature :: proc(
 	if groups.mode == .Point || kind == .Point {
 		heatmap_bucket_add_points(bucket, geometry)
 		vertices := mln_engine.geometry_list_len(&bucket.vertices)
-		if groups.indexed && add_row(&bucket.features, vertices, groups.points) {
-			groups.points += 1
-			populate(cx, &bucket.paint_property_binders, i, feature, groups.points)
+		if groups.indexed && add_row(&bucket.features, vertices, len(bucket.row_ends)) {
+			append(&bucket.row_ends, u32(vertices / 4))
+			populate(cx, &bucket.paint_property_binders, i, feature, len(bucket.row_ends))
 		}
 	} else if groups.mode == .Polygon && kind == .Polygon {
 		if groups.fills == nil {
@@ -240,13 +236,13 @@ heatmap_layout_build_feature :: proc(
 			for group in ([?]^Shape_Bucket{fills, edges, folds}) {
 				if group != nil {
 					instances := mln_engine.geometry_list_len(&group.instances)
-					added = add_row(&group.features, instances, groups.polygons) || added
+					added = add_row(&group.features, instances, len(fills.row_ends)) || added
 				}
 			}
 		}
 		if added {
-			groups.polygons += 1
-			populate(cx, &bucket.polygons, i, feature, groups.polygons)
+			append(&fills.row_ends, u32(mln_engine.geometry_list_len(&fills.instances)))
+			populate(cx, &bucket.polygons, i, feature, len(fills.row_ends))
 		}
 	} else {
 		if groups.lines == nil {
@@ -255,9 +251,9 @@ heatmap_layout_build_feature :: proc(
 		lines := shape_group(&groups.lines, .Line)
 		shape_bucket_add_lines(lines, geometry, kind == .Polygon, groups.line, groups.clip, groups.south_edge)
 		instances := mln_engine.geometry_list_len(&lines.instances)
-		if groups.indexed && add_row(&lines.features, instances, groups.line_rows) {
-			groups.line_rows += 1
-			populate(cx, &bucket.lines, i, feature, groups.line_rows)
+		if groups.indexed && add_row(&lines.features, instances, len(lines.row_ends)) {
+			append(&lines.row_ends, u32(instances))
+			populate(cx, &bucket.lines, i, feature, len(lines.row_ends))
 		}
 	}
 	mln_engine.build_cx_index(cx, i, geometry)

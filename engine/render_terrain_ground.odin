@@ -44,6 +44,13 @@ frame_ground_destroy :: proc(self: ^Frame_Ground) {
 // Number of grid cells along one edge of a terrain tile.
 FRAME_GROUND_MESH_SIZE :: u32(MESH_SIZE)
 
+// An upper bound in meters on the absolute height of standing features, including
+// exaggeration and samples outside the drawn ground.
+@(require_results)
+frame_ground_height_limit :: proc(self: ^Frame_Ground) -> f32 {
+	return self.elevation.height_limit
+}
+
 // The ground under the points of `tile`. Borrows the ground: valid while
 // `self` lives.
 @(require_results)

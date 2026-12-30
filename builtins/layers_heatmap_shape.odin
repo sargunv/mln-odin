@@ -105,6 +105,8 @@ Shape_Bucket :: struct {
 	// The row of each instance's feature in the bucket's paint of its shape, empty
 	// where no layer's paint differs by feature.
 	features:  mln_engine.Geometry_List(mln_engine.Feature_Row_Vertex), // Owned.
+	// The exclusive end instance index of each paint row of lines or fill triangles.
+	row_ends:  [dynamic]u32, // Owned.
 	// Each instance's start, end and third position, plus its neighbor when
 	// `shape_bucket_has_neighbors`, kept before the instances move so terrain
 	// heights and fallback masks can read them. Owned. Not part of the wire
@@ -121,6 +123,7 @@ shape_bucket_clone :: proc(self: ^Shape_Bucket, allocator := context.allocator) 
 		instances = mln_engine.geometry_list_clone(&self.instances, allocator),
 		neighbors = mln_engine.geometry_list_clone(&self.neighbors, allocator),
 		features = mln_engine.geometry_list_clone(&self.features, allocator),
+		row_ends = slice.clone_to_dynamic(self.row_ends[:], allocator),
 		positions = slice.clone_to_dynamic(self.positions[:], allocator),
 	}
 }
@@ -130,6 +133,7 @@ shape_bucket_destroy :: proc(self: ^Shape_Bucket) {
 	mln_engine.geometry_list_destroy(&self.instances)
 	mln_engine.geometry_list_destroy(&self.neighbors)
 	mln_engine.geometry_list_destroy(&self.features)
+	delete(self.row_ends)
 	delete(self.positions)
 	self^ = {}
 }
@@ -141,18 +145,21 @@ shape_bucket_write :: proc(self: ^Shape_Bucket, w: ^mln_wire.Writer) {
 	mln_engine.geometry_list_write(&self.instances, w)
 	mln_engine.geometry_list_write(&self.neighbors, w)
 	mln_engine.geometry_list_write(&self.features, w)
+	row_ends_write(self.row_ends[:], w)
 }
 
 // Reads what `shape_bucket_write` wrote, with no positions, into memory from
 // `context.allocator`. Free it with `shape_bucket_destroy`.
 @(private)
 shape_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Shape_Bucket, ok: bool) {
+	value.row_ends = make([dynamic]u32)
 	value.positions = make([dynamic][2]i16)
 	read: {
 		value.shape = shape_read(Shape, r) or_break read
 		value.instances = mln_engine.geometry_list_read(type_of(value.instances), r) or_break read
 		value.neighbors = mln_engine.geometry_list_read(type_of(value.neighbors), r) or_break read
 		value.features = mln_engine.geometry_list_read(type_of(value.features), r) or_break read
+		row_ends_read(&value.row_ends, r) or_break read
 		return value, true
 	}
 	shape_bucket_destroy(&value)
@@ -166,6 +173,7 @@ shape_bucket_make :: proc(shape: Shape, allocator := context.allocator) -> Shape
 	return {
 		shape = shape,
 		features = mln_engine.geometry_list_default(mln_engine.Feature_Row_Vertex, allocator),
+		row_ends = make([dynamic]u32, allocator),
 		instances = mln_engine.geometry_list_default(Shape_Instance, allocator),
 		neighbors = mln_engine.geometry_list_default(Neighbor, allocator),
 		positions = make([dynamic][2]i16, allocator),
@@ -205,7 +213,9 @@ shape_bucket_upload :: proc(self: ^Shape_Bucket, up: ^mln_engine.Upload) {
 	if !mln_engine.geometry_list_is_empty(&self.neighbors) {
 		mln_engine.upload_list(up, &self.neighbors)
 	}
-	upload_features(up, &self.features)
+	if !mln_engine.geometry_list_is_empty(&self.features) {
+		mln_engine.upload_list(up, &self.features)
+	}
 }
 
 // Adds the lines of `geometry`, closed if `close`, cut to the tile if `clip`.

@@ -22,22 +22,26 @@ next_image_id :: proc() -> u64 {
 // Copy one with `dem_data_clone`; free it with `dem_data_destroy`. Crosses
 // threads.
 DEM_Data :: struct {
-	dim:        i32,
-	stride:     i32,
-	encoding:   mln_style.Raster_Encoding,
+	dim:               i32,
+	stride:            i32,
+	encoding:          mln_style.Raster_Encoding,
 	// `dem_data_range`, once read: only the terrain reads it, so a map without
 	// terrain never decodes its DEM tiles' heights. The first reader sets
 	// `range`, under `range_once`; nil until then.
-	range_once: sync.Once,
-	range:      Maybe([2]f32),
+	range_once:        sync.Once,
+	range:             Maybe([2]f32),
+	// `dem_data_height_limit`, once read. The first reader sets `height_limit`,
+	// under `height_limit_once`, which a backfill resets.
+	height_limit_once: sync.Once,
+	height_limit:      f32,
 	// The bordered image. A later backfill copies it first if it is shared.
-	image:      ^mln_style.Shared_Premultiplied_Image, // Strong.
+	image:             ^mln_style.Shared_Premultiplied_Image, // Strong.
 	// Monotonic identity of `image`'s contents, bumped on creation and any
 	// border backfill that changes pixels.
-	image_id:   u64,
+	image_id:          u64,
 }
 
-// Shares the image, and keeps a range that was read. Free it with
+// Shares the image, and keeps a range and height limit that were read. Free it with
 // `dem_data_destroy`.
 @(require_results)
 dem_data_clone :: proc(self: ^DEM_Data) -> DEM_Data {
@@ -48,10 +52,16 @@ dem_data_clone :: proc(self: ^DEM_Data) -> DEM_Data {
 		image    = support.arc_clone(self.image),
 		image_id = self.image_id,
 	}
-	// The copy's range is set if this one's is.
+	// What the copy has read is what this one has.
 	if sync.atomic_load_explicit(&self.range_once.done, .Acquire) {
 		cloned.range = self.range
 		cloned.range_once = {
+			done = true,
+		}
+	}
+	if sync.atomic_load_explicit(&self.height_limit_once.done, .Acquire) {
+		cloned.height_limit = self.height_limit
+		cloned.height_limit_once = {
 			done = true,
 		}
 	}
@@ -254,6 +264,37 @@ dem_data_range :: proc(self: ^DEM_Data) -> (low, high: f32) {
 	return range[0], range[1]
 }
 
+// The largest absolute height that a sample can read, in meters, including the
+// border even after the neighbor that filled it has left the cover. Decoded on the
+// first call.
+@(private, require_results)
+dem_data_height_limit :: proc(self: ^DEM_Data) -> f32 {
+	sync.once_do(
+		&self.height_limit_once,
+		proc(data: rawptr) {
+			dem := (^DEM_Data)(data)
+			low, high := dem_data_range(dem)
+			limit := support.max_num(abs(low), abs(high))
+			unpack := dem_unpack_of(dem.encoding)
+			stride, border := int(dem.stride), int(DEM_DATA_BORDER)
+			pixels := dem.image.premultiplied_image.data[:]
+			for y in 0 ..< stride {
+				// The first and last rows are all border.
+				right := stride - border if y >= border && y < stride - border else border
+				for span in ([2][2]int{{0, border}, {right, stride}}) {
+					for x in span[0] ..< span[1] {
+						height := dem_unpack_decode(&unpack, dem_data_pixel(pixels, y * stride + x))
+						limit = support.max_num(limit, abs(height))
+					}
+				}
+			}
+			dem.height_limit = limit
+		},
+		self,
+	)
+	return self.height_limit
+}
+
 // The index of the pixel at `x`, `y` of the bordered image, each from
 // `-DEM_DATA_BORDER` to `dim + DEM_DATA_BORDER - 1`.
 @(private = "file")
@@ -335,6 +376,7 @@ dem_data_backfill_border :: proc(self: ^DEM_Data, border_tile_data: ^DEM_Data, d
 			set_pixel(image.premultiplied_image.data[:], int((y + border) * stride + (x + border)), value)
 		}
 	}
+	self.height_limit_once = {}
 	self.image_id = next_image_id()
 	return true
 }

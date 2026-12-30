@@ -97,6 +97,7 @@ tile__dem_data__tests__range_of_the_interior :: proc(t: ^testing.T) {
 	testing.expectf(t, dem.range == nil, "decoded only when read")
 	expect_range(t, &dem, {0.0, 3.0}, "the interior")
 
+	testing.expect_value(t, dem_data_height_limit(&dem), 3.0)
 	deep_image := mln_style.bitmap_image_make(mln_style.Premultiplied, {2, 2})
 	for i in 0 ..< 4 {
 		texel := [4]u8{0, 0, 0, 255}
@@ -113,6 +114,7 @@ tile__dem_data__tests__range_of_the_interior :: proc(t: ^testing.T) {
 	dem_data_backfill_border(&fresh, &deep, -1, 0)
 	expect_range(t, &fresh, {0.0, 3.0}, "a range read after a backfill")
 	testing.expect_value(t, dem_data_get(&dem, -1, 0), -32768.0)
+	testing.expect_value(t, dem_data_height_limit(&dem), 32768.0)
 	testing.expectf(t, dem_data_get(&shared, -1, 0) == 0.0, "a backfill copies a shared image")
 
 	empty := dem_of(t, mln_style.bitmap_image_default(mln_style.Premultiplied), MAPBOX)

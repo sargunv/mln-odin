@@ -23,47 +23,6 @@ full_tile :: proc() -> [dynamic]u8 {
 	return full_tile_with_id(1)
 }
 
-@(require_results)
-full_tile_with_id :: proc(id: u64) -> [dynamic]u8 {
-	// MoveTo(-64, -64); LineTo(+4224, 0), (0, +4224), (-4224, 0); ClosePath
-	// (zigzag-encoded deltas).
-	return tile_with_features({{id, 3, {9, 127, 127, 26, 8448, 0, 0, 8448, 8447, 0, 15}}})
-}
-
-// A feature's id, MVT type and geometry commands.
-Tile_With_Features_Feature :: struct {
-	id:       u64,
-	kind:     u64,
-	commands: []u64,
-}
-
-// Each feature gives its id, MVT type and geometry commands. Free the tile with
-// `delete`.
-@(require_results)
-tile_with_features :: proc(features: []Tile_With_Features_Feature) -> [dynamic]u8 {
-	layer := make([dynamic]u8)
-	defer delete(layer)
-	varint_field(&layer, 15, 2) // version
-	bytes_field(&layer, 1, {'l'})
-	for entry in features {
-		geometry := make([dynamic]u8)
-		defer delete(geometry)
-		for value in entry.commands {
-			varint(&geometry, value)
-		}
-		feature := make([dynamic]u8)
-		defer delete(feature)
-		varint_field(&feature, 1, entry.id)
-		varint_field(&feature, 3, entry.kind)
-		bytes_field(&feature, 4, geometry[:])
-		bytes_field(&layer, 2, feature[:])
-	}
-	varint_field(&layer, 5, 4096) // extent
-	tile := make([dynamic]u8)
-	bytes_field(&tile, 3, layer[:])
-	return tile
-}
-
 // How tile 1/0/0 answers.
 Answer :: enum {
 	// HTTP 204.
@@ -576,4 +535,66 @@ empty_tiles__a_sparse_heatmap_cuts_lines_and_selects_points_before_spreading_the
 	defer mln_style.bitmap_image_destroy(&updated)
 	expect_pixel(t, &updated, 64, 64, {}, "updated point weight in the parent")
 	expect_pixel(t, &updated, 96, 96, GREEN, "line in the same parent")
+}
+
+// The missing 3/5/3 falls back to the root. Its siblings are empty. Takes
+// `parent`, the root's tile, whose memory the map frees. Free the image with
+// `mln_style.bitmap_image_destroy`.
+@(require_results)
+fallback_heatmap :: proc(camera: string, parent: [dynamic]u8) -> mln_style.Premultiplied_Image {
+	map_ := still_map_still()
+	defer still_map_destroy(&map_)
+	tile := mln_wire.shared_bytes_create(parent)
+	serve_tiles(&map_, answer_with(tile, proc(env: rawptr, zxy: [3]i64) -> mln_engine.Response {
+			switch zxy {
+			case {0, 0, 0}:
+				return ok(env)
+			case {3, 5, 3}, {2, 2, 1}, {1, 1, 0}:
+				return mln_engine.response_absent_tile()
+			}
+			return mln_engine.response_no_content()
+		}))
+	style := fmt.tprintf(
+		`{{
+        "version": 8, "zoom": 3, %s,
+        "sources": {{"tiles": {{"type": "vector", "sparse": true, "tiles": ["{{z}}/{{x}}/{{y}}"]}}}},
+        "layers": [{{"id":"heat","type":"heatmap","source":"tiles","source-layer":"l",
+            "layout":{{"heatmap-geometry-mode":"line"}},
+            "paint":{{"heatmap-radius":24,
+                "heatmap-color":["interpolate",["linear"],["heatmap-density"],0,"transparent",0.2,"lime"]}}}}]
+    }}`,
+		camera,
+	)
+	still_map_load_json(&map_, style)
+	return still_map_render(&map_)
+}
+
+// At zoom 3 the globe anchors the fallback near the camera, away from
+// the middle of its zoom-0 tile. Its kernels stay over their features.
+@(test)
+empty_tiles__a_sparse_globe_heatmap_keeps_the_parent_point_and_line_in_place :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	parent := tile_with_features(
+	{
+		{1, 1, {9, 6016, 3968}}, // (3008, 1984)
+		{2, 2, {9, 5952, 4032, 10, 128, 0}}, // (2976, 2016) to (3040, 2016)
+	},
+	)
+	image := fallback_heatmap(`"center":[84.375,5.615986],"projection":{"type":"vertical-perspective"}`, parent)
+	defer mln_style.bitmap_image_destroy(&image)
+	expect_pixel(t, &image, 128, 128, GREEN, "point at the center")
+	expect_pixel(t, &image, 128, 160, GREEN, "line south of the center")
+}
+
+// The missing 3/5/3 needs the parent. The point is in 3/4/3, five pixels
+// west of the viewport, but the edge of its kernel is on screen.
+@(test)
+empty_tiles__heat_from_an_offscreen_part_of_a_fallback_reaches_the_viewport :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	parent := tile_with_features({{1, 1, {9, 5118, 3168}}}) // (2559, 1584)
+	image := fallback_heatmap(`"center":[56.6015625,37.71859]`, parent)
+	defer mln_style.bitmap_image_destroy(&image)
+	testing.expect_value(t, pixel(&image, 0, 128), GREEN)
 }

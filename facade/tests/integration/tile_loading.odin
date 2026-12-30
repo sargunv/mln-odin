@@ -334,36 +334,47 @@ tile_loading__a_map_loads_its_tiles_again_after_its_render_data_is_cleared :: pr
 }
 
 @(test)
-tile_loading__a_polygon_adds_heat_once_while_its_tiles_load :: proc(t: ^testing.T) {
+tile_loading__a_heatmap_uses_parent_heat_only_where_children_are_still_loading :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	if !testkit.require_device(t, has_device()) do return
 	map_ := display_make(still_options_default())
 	defer display_destroy(&map_)
-	// The same solid polygon covers the parent and each of its four children.
-	ocean := mln_wire.shared_bytes_create(read_bytes("test/fixtures/map/globe_tile_masks/ocean.mvt"))
-	holding := holding_create(ocean)
+	// Parent heat is green, child heat is blue, and counting both would give red.
+	holding := holding_create(mln_wire.shared_bytes_create(full_tile_with_id(2)))
 	defer support.arc_release(holding)
-	holding_install(&map_.context_, holding, proc(env: rawptr, request: mln_rs.Resource_Request) {
-		holding := (^^Holding)(env)^
-		request := request
-		id, ok := request.resource.tile_data.?
-		assert(ok)
-		if id.z == 1 && id.x == 1 && id.y == 1 {
-			sync.guard(&holding.mutex)
-			append(&holding.held, request)
-		} else {
-			_ = mln_engine.resource_request_respond(request, mln_engine.response_ok(support.arc_clone(holding.tile)))
-		}
-	})
+	holding_install(
+		&map_.context_,
+		holding,
+		proc(env: rawptr, request: mln_rs.Resource_Request) {
+			holding := (^^Holding)(env)^
+			request := request
+			id, ok := request.resource.tile_data.?
+			assert(ok)
+			response: mln_engine.Response
+			switch ([3]i64{i64(id.z), i64(id.x), i64(id.y)}) {
+			case {0, 0, 0}:
+				response = mln_engine.response_ok(mln_wire.shared_bytes_create(full_tile_with_id(1)))
+			case {1, 1, 0}:
+				response = point_tile() // No features for this layer.
+			case {1, 1, 1}:
+				sync.guard(&holding.mutex)
+				append(&holding.held, request)
+				return
+			case:
+				response = mln_engine.response_ok(support.arc_clone(holding.tile))
+			}
+			_ = mln_engine.resource_request_respond(request, response)
+		},
+	)
 	still_map_load_json(
 		&map_,
 		`{
         "version": 8,
         "sources": {"a": {"type": "vector", "tiles": ["a/{z}/{x}/{y}"]}},
-        "layers": [{"id":"heat","type":"heatmap","source":"a","source-layer":"water",
+        "layers": [{"id":"heat","type":"heatmap","source":"a","source-layer":"l",
             "layout":{"heatmap-geometry-mode":"polygon"},
-            "paint":{"heatmap-weight":0.8,"heatmap-radius":9,
-                "heatmap-color":["interpolate",["linear"],["heatmap-density"],0,"transparent",0.7,"yellow",1,"red"]}}]
+            "paint":{"heatmap-weight":["case",["==",["id"],1],0.4,0.6],"heatmap-radius":12,
+                "heatmap-color":["interpolate",["linear"],["heatmap-density"],0,"transparent",0.35,"lime",0.45,"lime",0.55,"blue",0.65,"blue",0.75,"red"]}}]
     }`,
 	)
 	still_map_jump(&map_, zoom(0.5))
@@ -406,11 +417,11 @@ tile_loading__a_polygon_adds_heat_once_while_its_tiles_load :: proc(t: ^testing.
 	}
 	render_frame_statuses_destroy(display_settle(&map_))
 	after := sample(&map_)
-	for drawn in before {
-		testing.expectf(t, drawn[0] == 255 && drawn[1] > 128 && drawn[3] == 255, "%v", before)
-	}
-	testing.expect_value(t, after, before)
-	testing.expect_value(t, after, during)
+	GREEN :: [4]u8{0, 255, 0, 255}
+	BLUE :: [4]u8{0, 0, 255, 255}
+	testing.expect_value(t, before, [4][4]u8{GREEN, GREEN, GREEN, GREEN})
+	testing.expect_value(t, during, [4][4]u8{BLUE, {}, BLUE, GREEN})
+	testing.expect_value(t, after, [4][4]u8{BLUE, {}, BLUE, BLUE})
 }
 
 // A tile that has loaded replaces its part of the extrusions of the tile above

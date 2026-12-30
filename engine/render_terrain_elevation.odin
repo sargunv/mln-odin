@@ -237,6 +237,8 @@ Terrain_Elevation :: struct {
 	index:           map[mln_style.Canonical_Tile_ID]int,
 	// Where each drawn tile is in `tiles`, by its world copy.
 	copies:          map[Unwrapped_Tile_ID]int,
+	// Bounds standing samples, including the borders and clearance DEMs.
+	height_limit:    f32,
 	// `elevation_range`'s.
 	range:           Maybe([2]f64),
 	unpack:          Dem_Unpack,
@@ -558,7 +560,10 @@ when FEATURE_BENCH {
 		}
 		tiles := make([dynamic]Drawn_Tile, 0, 1, allocator)
 		append(&tiles, Drawn_Tile{id = tile, dem = dem_tile, drawn = true})
-		return terrain_elevation_of_drawn(tiles, dem_unpack_of(dem.encoding), exaggeration, {}, false, allocator)
+		unpack := dem_unpack_of(dem.encoding)
+		ground := terrain_elevation_of_drawn(tiles, unpack, exaggeration, {}, false, allocator)
+		ground.height_limit = dem_data_height_limit(dem) * abs(exaggeration)
+		return ground
 	}
 }
 
@@ -948,6 +953,8 @@ terrain_elevation_with_clearance :: proc(self: ^Terrain_Elevation, dem: ^Source_
 			data := &contents.dem
 			dim := support.try_int_cast(u32, data.dim) or_continue
 			id := slot.tile.id.canonical
+			height_limit := dem_data_height_limit(data) * abs(self.exaggeration)
+			self.height_limit = support.max_num(self.height_limit, height_limit)
 			if id not_in self.clearance {
 				self.clearance[id] = {support.arc_clone(data.image), dim, data.image_id}
 			}

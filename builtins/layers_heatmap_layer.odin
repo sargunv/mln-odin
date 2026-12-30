@@ -261,15 +261,16 @@ heatmap_tile_clear_masked :: proc(self: ^Heatmap_Tile) {
 // Free it with `masked_destroy`.
 @(private = "file")
 Masked :: struct {
-	mask:     mln_engine.Tile_Mask, // Owned.
-	bucket:   Heatmap_Bucket, // Owned.
-	geometry: mln_engine.Bucket_Geometry, // Owned.
+	bounds:    [][4]i16, // Owned.
+	bucket:    Heatmap_Bucket, // Owned.
+	geometry:  mln_engine.Bucket_Geometry, // Owned.
+	allocator: runtime.Allocator, // That of `bounds`.
 }
 
 // Frees what it owns, but not the box it is in.
 @(private = "file")
 masked_destroy :: proc(self: ^Masked) {
-	mln_engine.tile_mask_destroy(&self.mask)
+	delete(self.bounds, self.allocator)
 	heatmap_bucket_destroy(&self.bucket)
 	mln_engine.bucket_geometry_destroy(&self.geometry)
 	self^ = {}
@@ -936,13 +937,11 @@ render_heatmap_layer_visible_desired_scale :: proc(
 	}
 
 	layer_id := mln_style.erased_layer_style_base(cx.base.style).id
-	min_zoom := least_zoom(render_tiles)
 	min_point_line: Maybe(f32)
 	min_polygon: Maybe(f32)
 	for tile in render_tiles {
 		render_data := mln_engine.frame_tile_data_for_pass(tile, RENDER_PASS) or_continue
-		mask := density_mask(tile, render_data.contents.bucket_geometry.sparse, min_zoom, cx.tiles)
-		if mln_engine.tile_mask_is_empty(mask) {
+		if mln_engine.tile_mask_is_empty(&tile.tile.mask) {
 			continue
 		}
 		pl, poly := heatmap_bucket_min_radius_by_kind(render_data.bucket, layer_id, uniform_radius if uniform else nil)
@@ -981,58 +980,6 @@ desired_scale_of :: proc(texels_per_sigma: f32, radius: f32) -> f32 {
 	return texels_per_sigma / (support.clamp_nan(radius, 1.0, MAX_HEATMAP_RADIUS) / 3.0)
 }
 
-// The lowest zoom of `render_tiles`; 0 for none.
-@(private = "file", require_results)
-least_zoom :: proc(
-	render_tiles: []mln_engine.Frame_Tile(mln_engine.Features(Heatmap_Layout, mln_style.Heatmap, Heatmap_Bucket)),
-) -> u8 {
-	if len(render_tiles) == 0 {
-		return 0
-	}
-	least := max(u8)
-	for tile in render_tiles {
-		least = min(least, mln_engine.frame_tile_id(tile).canonical.z)
-	}
-	return least
-}
-
-@(private = "file")
-whole_mask := mln_engine.Tile_Mask(mln_engine.Tile_Mask_Whole{}) // Not written after start.
-@(private = "file")
-empty_mask := mln_engine.Tile_Mask(mln_engine.Tile_Mask_Empty{}) // Not written after start.
-
-// The parts of `tile` to draw. While siblings load, the whole parent draws once.
-// Sparse parents can persist, so their uncovered parts draw alongside the loaded
-// children. Borrowed: static, or the tile's.
-@(private = "file", require_results)
-density_mask :: proc(
-	tile: mln_engine.Frame_Tile(mln_engine.Features(Heatmap_Layout, mln_style.Heatmap, Heatmap_Bucket)),
-	sparse: bool,
-	min_zoom: u8,
-	loaded: ^mln_engine.Tile_Map(Heatmap_Tile),
-) -> ^mln_engine.Tile_Mask {
-	if sparse {
-		return &tile.tile.mask
-	}
-	return &empty_mask if has_ancestor(loaded, mln_engine.frame_tile_id(tile), min_zoom) else &whole_mask
-}
-
-// Whether the layer keeps a value of an ancestor of `tile_id`, from the zoom
-// `min_zoom` on.
-@(private = "file", require_results)
-has_ancestor :: proc(
-	tiles: ^mln_engine.Tile_Map(Heatmap_Tile),
-	tile_id: mln_engine.Overscaled_Tile_ID,
-	min_zoom: u8,
-) -> bool {
-	for z := tile_id.canonical.z; z > min_zoom; z -= 1 {
-		if mln_engine.tile_map_get(tiles, mln_engine.overscaled_tile_id_scaled_to(tile_id, z - 1)) != nil {
-			return true
-		}
-	}
-	return false
-}
-
 // The largest `heatmap-radius` of `binders`' features, or else the constant
 // value or the default, at most `MAX_HEATMAP_RADIUS`.
 @(private = "file", require_results)
@@ -1059,6 +1006,44 @@ max_weight :: proc(
 	}
 	default := mln_style.HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_WEIGHT
 	return mln_style.evaluated_constant_or(&evaluated.heatmap_weight, default)
+}
+
+// How many pixels the kernels of the points of `binders`' features reach at most.
+@(private = "file", require_results)
+point_reach :: proc(
+	binders: ^Heatmap_Binders,
+	evaluated: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated),
+) -> f32 {
+	// Effective zero and Gaussian coefficient matching the heatmap vertex
+	// shader, used to bound the extruded kernel quad radius.
+	ZERO :: f32(1.0) / f32(255.0) / f32(128.0)
+	GAUSS_COEF :: f32(0.398_942_3)
+	intensity := mln_style.evaluated_uniform(&evaluated.heatmap_intensity)
+	heat := support.max_num(max_weight(binders, evaluated), ZERO) * support.max_num(intensity, ZERO) * GAUSS_COEF
+	scale := math.sqrt(support.max_num(-2.0 * support.ln(ZERO / heat), 0.0)) / 3.0
+	return max_radius(binders, evaluated) * scale
+}
+
+// How many pixels the heat of `bucket` for the layer `layer_id` reaches at most
+// from its points, lines and polygons.
+@(private = "file", require_results)
+kernel_reach :: proc(
+	bucket: ^Heatmap_Bucket,
+	layer_id: string,
+	evaluated: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated),
+) -> f32 {
+	reach: f32
+	if binders := mln_engine.layer_binders_get(&bucket.paint_property_binders, layer_id); binders != nil {
+		reach = point_reach(binders, evaluated)
+	}
+	// Strips reach four sigma across and beyond the endpoints.
+	// Twice the radius includes their rotated corners.
+	for group in ([?]^mln_engine.Layer_Binders(Heatmap_Binders){&bucket.lines, &bucket.polygons}) {
+		if binders := mln_engine.layer_binders_get(group, layer_id); binders != nil {
+			reach = support.max_num(reach, 2.0 * support.max_num(max_radius(binders, evaluated), 1.0))
+		}
+	}
+	return reach
 }
 
 // A sampler that filters linearly and clamps: the integral table's and the
@@ -1161,11 +1146,6 @@ render_heatmap_layer_draw_tiles :: proc(
 	split_density: bool,
 	target_scale: f32,
 ) -> f32 {
-	// Effective zero and Gaussian coefficient matching the heatmap vertex
-	// shader, used to bound the extruded kernel quad radius.
-	ZERO :: f32(1.0) / f32(255.0) / f32(128.0)
-	GAUSS_COEF :: f32(0.398_942_3)
-
 	max_sag_px := MAX_QUAD_SAG_PX / target_scale
 
 	base, values, tiles, res, frame := cx.base, cx.values, cx.tiles, &cx.res, cx.frame
@@ -1176,13 +1156,12 @@ render_heatmap_layer_draw_tiles :: proc(
 	// All tiles share the density target. On unsigned targets reserve
 	// room for overlapping fills and their edges before cancellation.
 	density_range := f32(4.0) if split_density else 0.0
-	min_zoom := least_zoom(render_tiles)
 	for tile in render_tiles {
 		tile_id := mln_engine.frame_tile_id(tile)
 
 		render_data := mln_engine.frame_tile_data_for_pass(tile, RENDER_PASS) or_continue
 		render_geometry := &render_data.contents.bucket_geometry
-		mask := density_mask(tile, render_geometry.sparse, min_zoom, tiles)
+		mask := &tile.tile.mask
 		if mln_engine.tile_mask_is_empty(mask) {
 			continue
 		}
@@ -1192,17 +1171,32 @@ render_heatmap_layer_draw_tiles :: proc(
 				heatmap_tile_clear_masked(cached)
 				heatmap_tile_clear_meshes(cached)
 			}
-		} else if cached.masked == nil || !mln_engine.tile_mask_equal(&cached.masked.mask, mask) {
-			masked := heatmap_bucket_masked(render_data.bucket, mask)
-			masked_geometry := mln_engine.bucket_geometry_default()
-			upload := mln_engine.upload_geometry(&masked_geometry, res)
-			heatmap_bucket_upload(&masked, &upload)
-			heatmap_tile_clear_masked(cached)
-			cached.masked = new_clone(
-				Masked{mask = mln_engine.tile_mask_clone(mask), bucket = masked, geometry = masked_geometry},
-				cached.allocator,
-			)
-			heatmap_tile_clear_meshes(cached)
+		} else {
+			unwrapped := mln_engine.overscaled_tile_id_to_unwrapped(tile_id)
+			reach := kernel_reach(render_data.bucket, layer_id, evaluated)
+			bounds := visible_bounds(mask, unwrapped, frame, reach)
+			if len(bounds) == 0 {
+				heatmap_tile_clear_meshes(cached)
+				heatmap_tile_clear_masked(cached)
+				continue
+			}
+			if cached.masked == nil || !slice.equal(cached.masked.bounds, bounds) {
+				masked := heatmap_bucket_masked(render_data.bucket, bounds)
+				masked_geometry := mln_engine.bucket_geometry_default()
+				upload := mln_engine.upload_geometry(&masked_geometry, res)
+				heatmap_bucket_upload(&masked, &upload)
+				heatmap_tile_clear_masked(cached)
+				cached.masked = new_clone(
+					Masked {
+						bounds = slice.clone(bounds, cached.allocator),
+						bucket = masked,
+						geometry = masked_geometry,
+						allocator = cached.allocator,
+					},
+					cached.allocator,
+				)
+				heatmap_tile_clear_meshes(cached)
+			}
 		}
 		bucket, geometry := render_data.bucket, render_geometry
 		if cached.masked != nil {
@@ -1292,26 +1286,12 @@ render_heatmap_layer_draw_tiles :: proc(
 			bucket.centers[:],
 		)
 		drawable, projection := render_heatmap_layer_tile_uniforms(tile_id, binders, frame)
-		scale :=
-			math.sqrt(
-				support.max_num(
-					-2.0 *
-					support.ln(
-						ZERO /
-						(support.max_num(max_weight(binders, evaluated), ZERO) *
-								support.max_num(intensity, ZERO) *
-								GAUSS_COEF),
-					),
-					0.0,
-				),
-			) /
-			3.0
 		// Convert the chord sag limit from target texels to logical pixels
 		// using the target's actual scale.
 		use_grid := needs_globe_grid(
 			projection.projection_transition,
 			drawable.globe_extrude_scale,
-			max_radius(binders, evaluated) * scale,
+			point_reach(binders, evaluated),
 			max_sag_px,
 		)
 		rows, _ := &draws.point_rows.?

@@ -318,6 +318,8 @@ triangle_bucket :: proc() -> Heatmap_Bucket {
 	for instance in mln_engine.geometry_list_data(&fills.instances) {
 		append(&fills.positions, instance.a, instance.b, instance.c)
 	}
+	// The rows before the triangle's have no instances.
+	append(&fills.row_ends, 0, 0, 0, 0, 0, 0, 0, 1)
 	append(&bucket.shapes, fills, edges)
 	append(&bucket.segments, Segment_Base{vertex_length = 4, index_length = 6, instance_count = 1, sort_key = 2.5})
 	append(
@@ -330,6 +332,7 @@ triangle_bucket :: proc() -> Heatmap_Bucket {
 		mln_engine.Feature_Row_Vertex{row = 1},
 		mln_engine.Feature_Row_Vertex{row = 1},
 	)
+	append(&bucket.row_ends, 0, 1)
 	return bucket
 }
 
@@ -353,12 +356,14 @@ port__layers__heatmap__bucket__crosses_the_wire_and_clones_whole :: proc(t: ^tes
 		testing.expect_value(t, len(a.lines.layers), 0, loc)
 		testing.expect(t, mln_engine.layer_binders_get(&a.polygons, "heat") != nil, loc = loc)
 		testing.expect(t, mln_engine.geometry_list_equal(&a.features, &b.features), loc = loc)
+		testing.expect(t, slice.equal(a.row_ends[:], b.row_ends[:]), loc = loc)
 		if !testing.expect_value(t, len(a.shapes), len(b.shapes), loc) do return
 		for &shape, i in a.shapes {
 			testing.expect_value(t, shape.shape, b.shapes[i].shape, loc)
 			testing.expect(t, mln_engine.geometry_list_equal(&shape.instances, &b.shapes[i].instances), loc = loc)
 			testing.expect(t, mln_engine.geometry_list_equal(&shape.neighbors, &b.shapes[i].neighbors), loc = loc)
 			testing.expect(t, mln_engine.geometry_list_equal(&shape.features, &b.shapes[i].features), loc = loc)
+			testing.expect(t, slice.equal(shape.row_ends[:], b.shapes[i].row_ends[:]), loc = loc)
 		}
 	}
 	clone := heatmap_bucket_clone(&bucket)
@@ -387,17 +392,23 @@ port__layers__heatmap__bucket__crosses_the_wire_and_clones_whole :: proc(t: ^tes
 	}
 }
 
+// The rectangles of the parts `parts` of a tile's mask. Returns temp memory.
+@(require_results)
+bounds_of :: proc(parts: []mln_style.Canonical_Tile_ID) -> [][4]i16 {
+	bounds := make([dynamic][4]i16, context.temp_allocator)
+	for part in parts {
+		append(&bounds, part_rect(part) or_continue)
+	}
+	return bounds[:]
+}
+
 @(test)
 port__layers__heatmap__mask__cuts_a_fill_to_the_parts_of_the_mask :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	bucket := triangle_bucket()
 	defer heatmap_bucket_destroy(&bucket)
 	masked_by :: proc(t: ^testing.T, bucket: ^Heatmap_Bucket, part: mln_style.Canonical_Tile_ID) -> Heatmap_Bucket {
-		parts := make([dynamic]mln_style.Canonical_Tile_ID)
-		append(&parts, part)
-		mask := mln_engine.Tile_Mask(parts)
-		defer mln_engine.tile_mask_destroy(&mask)
-		return heatmap_bucket_masked(bucket, &mask)
+		return heatmap_bucket_masked(bucket, bounds_of({part}))
 	}
 	// The part's square is all in the triangle, which meets its corner.
 	square := masked_by(t, &bucket, mln_style.canonical_tile_id_make(1, 0, 0))
@@ -436,86 +447,80 @@ port__layers__heatmap__mask__cuts_a_fill_to_the_parts_of_the_mask :: proc(t: ^te
 	testing.expect_value(t, len(empty.shapes), 0)
 }
 
-// The upload keeps the centers of the points and the corners of the instances,
-// with their neighbors where there are some, and the features' rows where a sparse
-// parent can be cut, but never their paint; the next one moves nothing and keeps them.
+// The upload keeps the centers of the points, the corners of the instances, with
+// their neighbors where there are some, and the ends of the features' rows, but not
+// the rows or their paint; the next one moves nothing and keeps them.
 @(test)
 port__layers__heatmap__bucket__an_upload_keeps_what_masks_and_terrain_read :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	for sparse in ([2]bool{false, true}) {
-		bucket := triangle_bucket()
-		defer heatmap_bucket_destroy(&bucket)
-		for p in ([2][2]i16{{10, -20}, {8191, 0}}) {
-			append(
-				mln_engine.geometry_list_values(&bucket.vertices),
-				Heatmap_Layout_Vertex{p * 2},
-				Heatmap_Layout_Vertex{{p.x * 2 + 1, p.y * 2}},
-				Heatmap_Layout_Vertex{{p.x * 2, p.y * 2 + 1}},
-				Heatmap_Layout_Vertex{p * 2 + 1},
-			)
-		}
-		// The two vertices that the bucket starts with are no quad.
-		ordered_remove(mln_engine.geometry_list_values(&bucket.vertices), 0)
-		ordered_remove(mln_engine.geometry_list_values(&bucket.vertices), 0)
-		for _ in 0 ..< 6 {
-			append(mln_engine.geometry_list_values(&bucket.features), mln_engine.Feature_Row_Vertex{row = 1})
-		}
-		clear(&bucket.shapes[0].positions)
+	bucket := triangle_bucket()
+	defer heatmap_bucket_destroy(&bucket)
+	for p in ([2][2]i16{{10, -20}, {8191, 0}}) {
 		append(
-			mln_engine.geometry_list_values(&bucket.shapes[1].neighbors),
-			Neighbor{{1, 2}},
-			Neighbor{{3, 4}},
-			Neighbor{{5, 6}},
+			mln_engine.geometry_list_values(&bucket.vertices),
+			Heatmap_Layout_Vertex{p * 2},
+			Heatmap_Layout_Vertex{{p.x * 2 + 1, p.y * 2}},
+			Heatmap_Layout_Vertex{{p.x * 2, p.y * 2 + 1}},
+			Heatmap_Layout_Vertex{p * 2 + 1},
 		)
-		paint := &mln_engine.layer_binders_get(&bucket.polygons, "heat").interleaved_vertex_buffer
-		paint.stride = mln_engine.ROW_ALIGNMENT
-		for _ in 0 ..< mln_engine.ROW_ALIGNMENT {
-			append(mln_engine.geometry_list_values(&paint.shared_vertex_vector), 7)
-		}
-		Env :: struct {
-			bucket: ^Heatmap_Bucket,
-			sparse: bool,
-		}
-		env := Env{&bucket, sparse}
-		with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources, env: ^Env) {
-				geometry := mln_engine.bucket_geometry_default()
-				defer mln_engine.bucket_geometry_destroy(&geometry)
-				geometry.sparse = env.sparse
-				for _ in 0 ..< 2 {
-					up := mln_engine.upload_geometry(&geometry, res)
-					heatmap_bucket_type.upload(env.bucket, &up)
-				}
-			}, &env)
-		testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.vertices))
-		testing.expect(t, slice.equal(bucket.centers[:], [][2]i16{{10, -20}, {8191, 0}}))
-		testing.expect(t, slice.equal(bucket.shapes[0].positions[:], [][2]i16{{0, 0}, {8192, 0}, {0, 8192}}))
-		testing.expect(
-			t,
-			slice.equal(
-				bucket.shapes[1].positions[:],
-				[][2]i16 {
-					{0, 0},
-					{8192, 0},
-					{0, 8192},
-					{1, 2},
-					{8192, 0},
-					{0, 8192},
-					{0, 0},
-					{3, 4},
-					{0, 8192},
-					{0, 0},
-					{8192, 0},
-					{5, 6},
-				},
-			),
-		)
-		for &shape in bucket.shapes {
-			testing.expect(t, mln_engine.geometry_list_is_moved(&shape.instances))
-			testing.expect_value(t, mln_engine.geometry_list_is_moved(&shape.features), !sparse)
-		}
-		testing.expect_value(t, mln_engine.geometry_list_is_moved(&bucket.features), !sparse)
-		testing.expect(t, mln_engine.geometry_list_is_moved(&paint.shared_vertex_vector))
 	}
+	// The two vertices that the bucket starts with are no quad.
+	ordered_remove(mln_engine.geometry_list_values(&bucket.vertices), 0)
+	ordered_remove(mln_engine.geometry_list_values(&bucket.vertices), 0)
+	for _ in 0 ..< 6 {
+		append(mln_engine.geometry_list_values(&bucket.features), mln_engine.Feature_Row_Vertex{row = 1})
+	}
+	clear(&bucket.shapes[0].positions)
+	append(
+		mln_engine.geometry_list_values(&bucket.shapes[1].neighbors),
+		Neighbor{{1, 2}},
+		Neighbor{{3, 4}},
+		Neighbor{{5, 6}},
+	)
+	paint := &mln_engine.layer_binders_get(&bucket.polygons, "heat").interleaved_vertex_buffer
+	paint.stride = mln_engine.ROW_ALIGNMENT
+	for _ in 0 ..< mln_engine.ROW_ALIGNMENT {
+		append(mln_engine.geometry_list_values(&paint.shared_vertex_vector), 7)
+	}
+	with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources, bucket: ^Heatmap_Bucket) {
+			geometry := mln_engine.bucket_geometry_default()
+			defer mln_engine.bucket_geometry_destroy(&geometry)
+			for _ in 0 ..< 2 {
+				up := mln_engine.upload_geometry(&geometry, res)
+				heatmap_bucket_type.upload(bucket, &up)
+			}
+		}, &bucket)
+	testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.vertices))
+	testing.expect(t, slice.equal(bucket.centers[:], [][2]i16{{10, -20}, {8191, 0}}))
+	testing.expect(t, slice.equal(bucket.shapes[0].positions[:], [][2]i16{{0, 0}, {8192, 0}, {0, 8192}}))
+	testing.expect(
+		t,
+		slice.equal(
+			bucket.shapes[1].positions[:],
+			[][2]i16 {
+				{0, 0},
+				{8192, 0},
+				{0, 8192},
+				{1, 2},
+				{8192, 0},
+				{0, 8192},
+				{0, 0},
+				{3, 4},
+				{0, 8192},
+				{0, 0},
+				{8192, 0},
+				{5, 6},
+			},
+		),
+	)
+	for &shape in bucket.shapes {
+		testing.expect(t, mln_engine.geometry_list_is_moved(&shape.instances))
+		testing.expect(t, mln_engine.geometry_list_is_moved(&shape.features))
+	}
+	testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.features))
+	testing.expect_value(t, len(bucket.row_ends), 2)
+	testing.expect_value(t, len(bucket.shapes[0].row_ends), 8)
+	testing.expect(t, mln_engine.geometry_list_is_moved(&paint.shared_vertex_vector))
 }
 
 // Which triangles of the template each shape's instances draw.
@@ -1017,6 +1022,9 @@ port__layers__heatmap__mask__points_and_shapes_match_rust :: proc(t: ^testing.T)
 	for i in 0 ..< len(vertices) {
 		append(mln_engine.geometry_list_values(&bucket.features), mln_engine.Feature_Row_Vertex{row = u32(i / 4)})
 	}
+	for i in 0 ..< len(vertices) / 4 {
+		append(&bucket.row_ends, u32(i + 1))
+	}
 	// The oracle draws the paint of every vertex and instance.
 	unread := random_binders(&random, len(vertices))
 	mln_engine.layer_binders_destroy(&unread)
@@ -1044,6 +1052,7 @@ port__layers__heatmap__mask__points_and_shapes_match_rust :: proc(t: ^testing.T)
 		instances := mln_engine.geometry_list_len(&group.instances)
 		for i in 0 ..< instances {
 			append(mln_engine.geometry_list_values(&group.features), mln_engine.Feature_Row_Vertex{row = u32(i)})
+			append(&group.row_ends, u32(i + 1))
 		}
 		drawn := random_binders(&random, instances)
 		// The mask makes its boundaries anew, with the fills' paint.
@@ -1101,11 +1110,7 @@ port__layers__heatmap__mask__points_and_shapes_match_rust :: proc(t: ^testing.T)
 		{parts = {}, points = {0, 0xcbf29ce484222325}},
 	}
 	for c in cases {
-		parts := make([dynamic]mln_style.Canonical_Tile_ID)
-		append(&parts, ..c.parts)
-		mask := mln_engine.tile_mask_from_parts(parts)
-		defer mln_engine.tile_mask_destroy(&mask)
-		masked := heatmap_bucket_masked(&bucket, &mask)
+		masked := heatmap_bucket_masked(&bucket, bounds_of(c.parts))
 		defer heatmap_bucket_destroy(&masked)
 		kept := mln_engine.geometry_list_data(&masked.vertices)
 		testing.expect_value(t, Hashed{len(kept), hash_of(kept)}, c.points)
@@ -1199,11 +1204,7 @@ port__layers__heatmap__mask__a_point_is_in_one_part :: proc(t: ^testing.T) {
 	kept := [2][2]int{{2, 1}, {1, 2}} // By the part's x, then its y.
 	for column, x in kept {
 		for count, y in column {
-			parts := make([dynamic]mln_style.Canonical_Tile_ID)
-			append(&parts, mln_style.Canonical_Tile_ID{z = 1, x = u32(x), y = u32(y)})
-			mask := mln_engine.tile_mask_from_parts(parts)
-			defer mln_engine.tile_mask_destroy(&mask)
-			masked := heatmap_bucket_masked(&bucket, &mask)
+			masked := heatmap_bucket_masked(&bucket, bounds_of({{z = 1, x = u32(x), y = u32(y)}}))
 			defer heatmap_bucket_destroy(&masked)
 			testing.expect_value(t, mln_engine.geometry_list_len(&masked.vertices), 4 * count)
 		}
