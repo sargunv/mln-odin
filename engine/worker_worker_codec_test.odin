@@ -244,7 +244,7 @@ answer :: proc(t: ^testing.T, dependencies: ^Dependencies, loc := #caller_locati
 			mln_style.sorted_map_entry(&glyph_map, font_stack_hash(&font_stack)),
 			proc() -> Glyphs {return glyphs_default()},
 		)
-		for glyph_id in mln_style.sorted_set_iter(&dependencies.glyphs.glyphs.values[i]) {
+		for glyph_id in mln_style.sorted_map_keys(&dependencies.glyphs.glyphs.values[i]) {
 			glyph: ^Glyph
 			for &candidate in glyphs {
 				if candidate.id == glyph_id {
@@ -290,7 +290,7 @@ answer :: proc(t: ^testing.T, dependencies: ^Dependencies, loc := #caller_locati
 	}
 	atlas := dynamic_texture_atlas_default()
 	defer dynamic_texture_atlas_destroy(&atlas)
-	glyph_page := dynamic_texture_atlas_pack_glyphs(&atlas, &glyph_map)
+	glyph_page := atlas_pack_glyphs(&atlas, &glyph_map)
 	defer glyph_page_destroy(&glyph_page)
 	image_page := dynamic_texture_atlas_pack_images(&atlas, &icon_map, &pattern_map)
 	defer image_page_destroy(&image_page)
@@ -701,7 +701,7 @@ worker__worker_codec__tests__symbol_layouts_cross_with_their_glyphs_and_images :
 	testing.expect(t, len(needs.images) == 1 && "interstate_1" in needs.images)
 
 	resolved := answer(t, needs)
-	testing.expect(t, mln_style.sorted_map_len(&resolved.glyphs) != 0 && "interstate_1" in resolved.icons)
+	testing.expect(t, mln_style.sorted_map_len(&resolved.glyphs.glyphs) != 0 && "interstate_1" in resolved.icons)
 	second := run_owned(t, &codec, job(style_, key(1), resolved))
 	defer job_result_destroy(&second)
 	output, laid := &second.(Layout_Output)
@@ -1156,7 +1156,7 @@ worker__worker_codec__tests__answers_cross_without_pixels :: proc(t: ^testing.T)
 	defer map_codec_destroy(&map_)
 	ids := glyph_i_ds_default()
 	for code in 0 ..< 256 {
-		mln_style.sorted_set_insert(&ids, Glyph_ID{code = u16(code)})
+		mln_style.sorted_map_insert(&ids, Glyph_ID{code = u16(code)}, 0)
 	}
 	font_stack := slice.clone_to_dynamic([]string{strings.clone("Open Sans Regular")})
 	dependencies := dependencies_default()

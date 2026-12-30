@@ -731,7 +731,7 @@ Symbol_Bucket_Style :: struct {
 Symbol_Layout_Flags :: struct {
 	icons_need_linear:        bool,
 	sort_features_by_y:       bool,
-	icons_in_text:            bool,
+	text_images:              mln_engine.Text_Images,
 	allow_vertical_placement: bool,
 	placement_modes:          [dynamic]mln_style.Text_Writing_Mode_Type, // Owned.
 }
@@ -972,7 +972,7 @@ Symbol_Bucket :: struct {
 	// Flags
 	icons_need_linear:        bool,
 	sort_features_by_y:       bool,
-	icons_in_text:            bool,
+	text_images:              mln_engine.Text_Images,
 	sort_key_ranges:          [dynamic]Sort_Key_Range, // Owned.
 	// Owned, with its ids.
 	paint_properties:         mln_style.Sorted_Map(
@@ -1013,7 +1013,7 @@ symbol_bucket_clone :: proc(self: ^Symbol_Bucket, allocator := context.allocator
 		source_layer_name = support.arc_clone(self.source_layer_name),
 		icons_need_linear = self.icons_need_linear,
 		sort_features_by_y = self.sort_features_by_y,
-		icons_in_text = self.icons_in_text,
+		text_images = self.text_images,
 		sort_key_ranges = slice.clone_to_dynamic(self.sort_key_ranges[:], allocator),
 		paint_properties = mln_style.sorted_map_clone(
 			&self.paint_properties,
@@ -1102,7 +1102,7 @@ symbol_bucket_make :: proc(
 		source_layer_name = style.source_layer_name,
 		icons_need_linear = flags.icons_need_linear || icon_size_data_driven_or_zoom,
 		sort_features_by_y = flags.sort_features_by_y,
-		icons_in_text = flags.icons_in_text,
+		text_images = flags.text_images,
 		sort_key_ranges = sort_key_ranges,
 		paint_properties = binders,
 		text_size_binder = symbol_size_binder_make(
@@ -1198,6 +1198,17 @@ symbol_bucket_layout_vertex :: proc(
 		return min(MAX_PACKED_SIZE, support.saturating_cast(u16, size * f32(SIZE_PACK_FACTOR)))
 	}
 	offset, tex, pixel_offset := corner.offset, corner.tex, corner.pixel_offset
+	// Text has no stretched-icon offsets. Their attribute has the plane types
+	// and the padded height of one plane instead.
+	a3 := [4]i16{i16(quad.color_planes & 0x7fff), i16(quad.color_planes >> 15), i16(quad.tex.h), 0}
+	if quad.color_planes <= 1 {
+		a3 = {
+			support.saturating_cast(i16, pixel_offset.x * 16.0),
+			support.saturating_cast(i16, pixel_offset.y * 16.0),
+			support.saturating_cast(i16, quad.min_font_scale.x * 256.0),
+			support.saturating_cast(i16, quad.min_font_scale.y * 256.0),
+		}
+	}
 	return {
 		// The position and the offset share an attribute, as some
 		// devices take only eight.
@@ -1209,12 +1220,7 @@ symbol_bucket_layout_vertex :: proc(
 			support.saturating_cast(i16, support.round((offset.y + quad.glyph_offset.y) * 32.0)),
 		},
 		a2 = {tex[0], tex[1], (pack(size.min) << 1) + u16(quad.is_sdf), pack(size.max)},
-		a3 = {
-			support.saturating_cast(i16, pixel_offset.x * 16.0),
-			support.saturating_cast(i16, pixel_offset.y * 16.0),
-			support.saturating_cast(i16, quad.min_font_scale.x * 256.0),
-			support.saturating_cast(i16, quad.min_font_scale.y * 256.0),
-		},
+		a3 = a3,
 		a4 = {quad.tex.x, quad.tex.y},
 		a5 = height_offset,
 	}
@@ -1314,6 +1320,7 @@ symbols_by_viewport_y_into :: proc(symbol_instances: []Symbol_Instance, angle: f
 symbol_bucket_type := mln_engine.Bucket_Type(Symbol_Bucket) {
 	upload = symbol_bucket_upload,
 	max_elevation = symbol_bucket_max_elevation,
+	render_passes = symbol_bucket_render_passes,
 	clone = proc(self: ^Symbol_Bucket) -> Symbol_Bucket {return symbol_bucket_clone(self)},
 	destroy = symbol_bucket_destroy,
 	write = symbol_bucket_write,
@@ -1330,6 +1337,22 @@ symbol_bucket_upload :: proc(self: ^Symbol_Bucket, up: ^mln_engine.Upload) {
 		mln_engine.upload_paint(up, layer_id, &paint.icon_binders, &symbol_icon_binders_type)
 		mln_engine.upload_paint(up, layer_id, &paint.text_binders, &symbol_text_binders_type)
 	}
+}
+
+@(private = "file")
+symbol_bucket_render_passes :: proc(
+	self: ^Symbol_Bucket,
+	erased: ^mln_engine.Erased_Evaluated_Layer,
+) -> mln_engine.Passes {
+	layer, ok := mln_engine.as_evaluated_layer(mln_style.Symbol, erased)
+	if !ok {
+		return {}
+	}
+	// A font's own colors remain visible even with a transparent `text-color`.
+	if self.text_images == .Fixed_Color && mln_style.evaluated_constant_or(&layer.paint.text_opacity, 1.0) > 0.0 {
+		return layer.render_passes + {.Translucent}
+	}
+	return layer.render_passes
 }
 
 @(private = "file")

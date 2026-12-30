@@ -153,7 +153,7 @@ layer__tile_layout__tests__discover_records_what_the_layouts_need :: proc(t: ^te
 	if testing.expect(t, has_ids) {
 		testing.expect(
 			t,
-			slice.equal(mln_style.sorted_set_iter(glyph_ids), []Glyph_ID{{code = u16('a')}, {code = u16('b')}}),
+			slice.equal(mln_style.sorted_map_keys(glyph_ids), []Glyph_ID{{code = u16('a')}, {code = u16('b')}}),
 		)
 	}
 	Image :: struct {
@@ -334,10 +334,10 @@ layer__tile_layout__tests__dependencies_are_satisfied_once_each_is_answered :: p
 	defer dependencies_destroy(&dependencies)
 	{
 		glyph_ids := glyph_i_ds_default()
-		mln_style.sorted_set_insert(&glyph_ids, a)
+		mln_style.sorted_map_insert(&glyph_ids, a, 0)
 		mln_style.sorted_map_insert(&dependencies.glyphs.glyphs, font_stack_clone(&stack), glyph_ids)
 		texts := shape_requests_texts_default()
-		mln_style.sorted_set_insert(&texts, dynamic_rune_clone(&text))
+		mln_style.sorted_map_insert(&texts, dynamic_rune_clone(&text), 0)
 		requests := shape_requests_stack_default()
 		mln_style.sorted_map_insert(&requests, shape_key, texts)
 		mln_style.sorted_map_insert(&dependencies.glyphs.shapes, font_stack_clone(&stack), requests)
@@ -377,7 +377,7 @@ layer__tile_layout__tests__dependencies_are_satisfied_once_each_is_answered :: p
 		resolved := resolved_default()
 		glyphs := glyph_positions_stack_default()
 		mln_style.sorted_map_insert(&glyphs, answer.a, nil)
-		mln_style.sorted_map_insert(&resolved.glyphs, font_stack_hash(answer.stack), glyphs)
+		mln_style.sorted_map_insert(&resolved.glyphs.glyphs, font_stack_hash(answer.stack), glyphs)
 		shaped := shape_results_texts_default()
 		mln_style.sorted_map_insert(
 			&shaped,
@@ -405,7 +405,7 @@ layer__tile_layout__tests__dependencies_are_satisfied_once_each_is_answered :: p
 				resolved.patterns = make(Image_Positions)
 				mln_style.sorted_set_insert(&resolved.missing_images, strings.clone("pattern"))
 			}, true},
-		{"a glyph unanswered", proc(resolved: ^Resolved) {mln_style.sorted_map_clear(&resolved.glyphs)}, false},
+		{"a glyph unanswered", proc(resolved: ^Resolved) {glyph_positions_clear(&resolved.glyphs)}, false},
 		{"a text unshaped", proc(resolved: ^Resolved) {mln_style.sorted_map_clear(&resolved.shaping)}, false},
 		{"the pattern placed as an icon", proc(resolved: ^Resolved) {
 				id, pattern := delete_key(&resolved.patterns, "pattern")
@@ -426,6 +426,55 @@ layer__tile_layout__tests__dependencies_are_satisfied_once_each_is_answered :: p
 	}
 }
 
+@(test)
+layer__tile_layout__tests__satisfied_by_checks_per_glyph_pbf_color_scales_and_missing_color_entries :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	stack := slice.clone_to_dynamic([]string{"Test"}, context.temp_allocator)
+	a, b, c := Glyph_ID {
+			code = 'A',
+		}, Glyph_ID {
+			code = 'B',
+		}, Glyph_ID {
+			code = 'C',
+		}
+	dependencies := dependencies_default()
+	defer dependencies_destroy(&dependencies)
+	glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &stack, 1, {a})
+	glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &stack, 2, {b})
+
+	// Only A at 1 is resolved, and B at 2 is known missing: B doesn't need A's
+	// scale, and the known miss answers it.
+	resolved := resolved_default()
+	defer resolved_destroy(&resolved)
+	{
+		colors := color_glyph_positions_stack_default()
+		mln_style.sorted_map_insert(&colors, Color_Glyph_Key{a, 1}, Glyph_Position{})
+		mln_style.sorted_map_insert(&colors, Color_Glyph_Key{b, 2}, nil)
+		mln_style.sorted_map_insert(&resolved.glyphs.color, font_stack_hash(&stack), colors)
+	}
+	colors := mln_style.sorted_map_get(&resolved.glyphs.color, font_stack_hash(&stack)) or_else nil
+	testing.expect(t, dependencies_satisfied_by(&dependencies, &resolved))
+
+	// A at 2 too, which another glyph of that scale can't answer.
+	glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &stack, 2, {a})
+	testing.expect(t, !dependencies_satisfied_by(&dependencies, &resolved))
+	mln_style.sorted_map_insert(colors, Color_Glyph_Key{a, 2}, nil)
+	testing.expect(t, dependencies_satisfied_by(&dependencies, &resolved))
+
+	// A monochrome glyph answers every scale.
+	glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &stack, 1, {c})
+	glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &stack, 4, {c})
+	monochrome := glyph_positions_stack_default()
+	mln_style.sorted_map_insert(&monochrome, c, Glyph_Position{})
+	mln_style.sorted_map_insert(&resolved.glyphs.glyphs, font_stack_hash(&stack), monochrome)
+	testing.expect(t, dependencies_satisfied_by(&dependencies, &resolved))
+
+	mln_style.sorted_map_remove(colors, Color_Glyph_Key{b, 2})
+	testing.expect(t, !dependencies_satisfied_by(&dependencies, &resolved))
+}
+
 // Dependencies and what they resolved to cross the wire, as does a clone, and a
 // message cut short frees what it read.
 @(test)
@@ -442,7 +491,7 @@ port__layer__tile_layout__dependencies_and_resolved_cross_the_wire :: proc(t: ^t
 	dependencies := dependencies_default()
 	defer dependencies_destroy(&dependencies)
 	glyph_ids := glyph_i_ds_default()
-	mln_style.sorted_set_insert(&glyph_ids, Glyph_ID{code = u16('a')})
+	mln_style.sorted_map_insert(&glyph_ids, Glyph_ID{code = u16('a')}, 0)
 	mln_style.sorted_map_insert(&dependencies.glyphs.glyphs, font_stack_clone(&stack), glyph_ids)
 	for id in ([3]string{"stripes", "dots", "marker"}) {
 		dependencies.images[strings.clone(id)] = .Pattern if id == "stripes" else .Icon

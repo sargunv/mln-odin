@@ -21,7 +21,10 @@ glyph_metrics_write :: proc(self: ^Glyph_Metrics, w: ^mln_wire.Writer) {
 	mln_wire.f32_write(&self.left, w)
 	mln_wire.f32_write(&self.top, w)
 	mln_wire.u32_write(&self.advance, w)
-	mln_wire.bool_write(&self.is_double_resolution, w)
+	for &item0 in self.texture_scale {
+		mln_wire.f32_write(&item0, w)
+	}
+	glyph_paint_write(&self.paint, w)
 }
 
 glyph_metrics_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Metrics {
@@ -30,25 +33,62 @@ glyph_metrics_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 	value.left = mln_wire.f32_read(type_of(value.left), r) or_return
 	value.top = mln_wire.f32_read(type_of(value.top), r) or_return
 	value.advance = mln_wire.u32_read(type_of(value.advance), r) or_return
-	value.is_double_resolution = mln_wire.bool_read(type_of(value.is_double_resolution), r) or_return
+	for &item0 in value.texture_scale {
+		item0 = mln_wire.f32_read(type_of(item0), r) or_return
+	}
+	value.paint = glyph_paint_read(type_of(value.paint), r) or_return
 	return value, true
 }
 
 glyph_write :: proc(self: ^Glyph, w: ^mln_wire.Writer) {
 	glyph_id_write(&self.id, w)
-	mln_style.bitmap_image_write(&self.bitmap, w)
+	glyph_bitmap_write(&self.bitmap, w)
 	glyph_metrics_write(&self.metrics, w)
 }
 
 glyph_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph {
 	read: {
 		value.id = glyph_id_read(type_of(value.id), r) or_break read
-		value.bitmap = mln_style.bitmap_image_read(type_of(value.bitmap), r) or_break read
+		value.bitmap = glyph_bitmap_read(type_of(value.bitmap), r) or_break read
 		value.metrics = glyph_metrics_read(type_of(value.metrics), r) or_break read
 		return value, true
 	}
 	glyph_destroy(&value)
 	return {}, false
+}
+
+glyph_layout_write :: proc(self: ^Glyph_Layout, w: ^mln_wire.Writer) {
+	mln_wire.f32_write(&self.left, w)
+	mln_wire.f32_write(&self.top, w)
+	mln_wire.u32_write(&self.advance, w)
+	for &item0 in self.texture_scale {
+		mln_wire.f32_write(&item0, w)
+	}
+	glyph_paint_write(&self.paint, w)
+}
+
+glyph_layout_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Layout {
+	value.left = mln_wire.f32_read(type_of(value.left), r) or_return
+	value.top = mln_wire.f32_read(type_of(value.top), r) or_return
+	value.advance = mln_wire.u32_read(type_of(value.advance), r) or_return
+	for &item0 in value.texture_scale {
+		item0 = mln_wire.f32_read(type_of(item0), r) or_return
+	}
+	value.paint = glyph_paint_read(type_of(value.paint), r) or_return
+	return value, true
+}
+
+text_images_write :: proc(self: ^Text_Images, w: ^mln_wire.Writer) {
+	mln_wire.write_tag(w, u32(self^))
+}
+
+text_images_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Text_Images {
+	tag := mln_wire.reader_tag(r) or_return
+	if tag >= 4 {
+		mln_wire.reader_fail_tag(r)
+		return
+	}
+	return T(tag), true
 }
 
 font_face_write :: proc(self: ^Font_Face, w: ^mln_wire.Writer) {
@@ -121,11 +161,27 @@ glyph_dependencies_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, o
 
 glyph_position_write :: proc(self: ^Glyph_Position, w: ^mln_wire.Writer) {
 	rect_u16_write(&self.rect, w)
-	glyph_metrics_write(&self.metrics, w)
+	glyph_layout_write(&self.metrics, w)
 }
 
 glyph_position_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Position {
 	value.rect = rect_u16_read(type_of(value.rect), r) or_return
-	value.metrics = glyph_metrics_read(type_of(value.metrics), r) or_return
+	value.metrics = glyph_layout_read(type_of(value.metrics), r) or_return
 	return value, true
+}
+
+glyph_positions_write :: proc(self: ^Glyph_Positions, w: ^mln_wire.Writer) {
+	monochrome_glyph_positions_write(&self.glyphs, w)
+	color_glyph_positions_write(&self.color, w)
+}
+
+glyph_positions_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Positions {
+	read: {
+		value = glyph_positions_default()
+		value.glyphs = monochrome_glyph_positions_read(type_of(value.glyphs), r) or_break read
+		value.color = color_glyph_positions_read(type_of(value.color), r) or_break read
+		return value, true
+	}
+	glyph_positions_destroy(&value)
+	return {}, false
 }

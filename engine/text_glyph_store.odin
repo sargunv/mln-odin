@@ -1,6 +1,7 @@
 package mln_engine
 
 import "base:runtime"
+import "core:container/intrusive/list"
 import "core:fmt"
 import "core:slice"
 import "core:strings"
@@ -23,8 +24,8 @@ import buffa "mln:third_party/buffa"
 // so that its bytes don't wait for the next update and its parsing stays off
 // the render thread. Its glyphs go through the `Glyph_Cache` the store is
 // given there (thread-safe, so renderers on other threads can share it), and
-// each range keeps its glyphs in one shared map; `Entry.glyphs` holds only
-// the local and font-face glyphs.
+// each range keeps its glyphs in one shared map. `Entry.local` holds the
+// glyphs supplied by local fonts.
 //
 // A character that glyph PBFs can draw takes its glyph from the first
 // source that has it, in the order `glyph_store_pbf_first` gives: the stack's
@@ -235,26 +236,69 @@ range_state_has_failed :: proc(state: ^Range_State) -> bool {
 	return false
 }
 
+// A glyph to resolve in color, for one font stack.
+@(private = "file")
+Color_Request :: struct {
+	stack:   Font_Stack_Hash,
+	// The glyph that the layout asks for.
+	id:      Glyph_ID,
+	// The glyph of a font face that draws it.
+	face_id: Glyph_ID,
+	// The scales it is needed at, a mask of `COLOR_SCALE_BUCKETS`.
+	mask:    u8,
+}
+
+// What draws a code point when a glyph PBF does not.
+@(private = "file")
+Local_Source :: union #no_nil {
+	Local_Source_Rasterized,
+	Local_Source_Face,
+	Local_Source_Color,
+}
+
+// The local rasterizer's answer depends on the current language.
+@(private = "file")
+Local_Source_Rasterized :: distinct ^Glyph // Strong.
+
+@(private = "file")
+Local_Source_Face :: distinct ^Glyph // Strong.
+
+// The face's glyph ID, drawn at each requested scale.
+@(private = "file")
+Local_Source_Color :: distinct Glyph_ID
+
+@(private = "file")
+Local_Glyph :: struct {
+	source:   Local_Source, // Owned.
+	// A preferred source failed. Retry it before reusing this glyph.
+	stand_in: bool,
+}
+
+// The monochrome glyph, or nil for a color glyph. Borrowed: valid until the
+// entry changes.
+@(private = "file", require_results)
+local_glyph_monochrome :: proc(self: Local_Glyph) -> ^Glyph {
+	switch source in self.source {
+	case Local_Source_Rasterized:
+		return (^Glyph)(source)
+	case Local_Source_Face:
+		return (^Glyph)(source)
+	case Local_Source_Color:
+	}
+	return nil
+}
+
 // What the store has for a font stack. Make one with `entry_default` and free it
 // with `entry_destroy`.
 @(private = "file")
 Entry :: struct {
-	ranges:     mln_style.Sorted_Map(Glyph_Range, Range_State), // Owned.
-	// Local glyphs and the glyphs of font files. PBF glyphs are in the
-	// ranges.
-	glyphs:     map[Glyph_ID]^Glyph, // Owned, each value Strong.
-	// The PBF glyph IDs in `glyphs` produced by `Local_Glyphs.rasterizer`,
-	// invalidated when the store's language changes without dropping
-	// fallback-face or device-font glyphs.
-	rasterized: map[Glyph_ID]struct{}, // Owned.
+	ranges:   mln_style.Sorted_Map(Glyph_Range, Range_State), // Owned.
+	// The PBF glyph IDs that local fonts draw.
+	local:    map[Glyph_ID]Local_Glyph, // Owned, with its glyphs.
 	// The PBF glyph IDs that no local font has, of the faces that loaded.
-	no_local:   map[Glyph_ID]struct{}, // Owned.
-	// The local glyphs in `glyphs` drawn because a source before theirs
-	// failed. They go once a failed range of the stack loads, so that the
-	// next resolve draws them from the first source again.
-	stand_ins:  map[Glyph_ID]struct{}, // Owned.
+	no_local: map[Glyph_ID]struct{}, // Owned.
 	// The device fonts of the characters asked about, by their `text_key`.
-	device:     map[string]Device_Font, // Owned, with its keys.
+	device:   map[string]Device_Font, // Owned, with its keys.
 }
 
 // Returns memory from `allocator`; free it with `entry_destroy`.
@@ -269,10 +313,8 @@ entry_default :: proc(allocator := context.allocator) -> Entry {
 			glyph_range_cmp,
 			allocator,
 		),
-		glyphs = make(map[Glyph_ID]^Glyph, allocator),
-		rasterized = make(map[Glyph_ID]struct{}, allocator),
+		local = make(map[Glyph_ID]Local_Glyph, allocator),
 		no_local = make(map[Glyph_ID]struct{}, allocator),
-		stand_ins = make(map[Glyph_ID]struct{}, allocator),
 		device = make(map[string]Device_Font, allocator),
 	}
 }
@@ -282,13 +324,11 @@ entry_default :: proc(allocator := context.allocator) -> Entry {
 @(private = "file")
 entry_destroy :: proc(self: ^Entry) {
 	mln_style.sorted_map_destroy(&self.ranges)
-	for _, glyph in self.glyphs {
-		support.arc_release(glyph)
+	for _, glyph in self.local {
+		support.arc_release(local_glyph_monochrome(glyph))
 	}
-	delete(self.glyphs)
-	delete(self.rasterized)
+	delete(self.local)
 	delete(self.no_local)
-	delete(self.stand_ins)
 	for key in self.device {
 		delete(key, self.device.allocator)
 	}
@@ -296,30 +336,45 @@ entry_destroy :: proc(self: ^Entry) {
 	self^ = {}
 }
 
-// Keeps `glyph`, which it takes ownership of, in place of the one with its ID.
-// The count comes from `allocator`.
+// Keeps `glyph`, which it takes ownership of, as what draws `glyph_id`.
 @(private = "file")
-insert_glyph :: proc(glyphs: ^map[Glyph_ID]^Glyph, glyph: Glyph, allocator: runtime.Allocator) {
-	previous := glyphs[glyph.id]
-	glyphs[glyph.id] = support.arc_create(glyph, glyph_destroy, allocator)
-	support.arc_release(previous)
+entry_set_local :: proc(self: ^Entry, glyph_id: Glyph_ID, glyph: Local_Glyph) {
+	previous := self.local[glyph_id]
+	self.local[glyph_id] = glyph
+	support.arc_release(local_glyph_monochrome(previous))
 }
 
 @(private = "file")
-entry_remove_glyph :: proc(self: ^Entry, glyph_id: Glyph_ID) {
-	_, glyph := delete_key(&self.glyphs, glyph_id)
-	support.arc_release(glyph)
+entry_remove_locals :: proc(self: ^Entry, glyph_ids: []Glyph_ID) {
+	for glyph_id in glyph_ids {
+		_, glyph := delete_key(&self.local, glyph_id)
+		support.arc_release(local_glyph_monochrome(glyph))
+	}
 }
 
 // Drops the glyphs that stand in for a failed source's, so that the next
 // resolve draws them again.
 @(private = "file")
 entry_remove_stand_ins :: proc(self: ^Entry) {
-	for glyph_id in self.stand_ins {
-		entry_remove_glyph(self, glyph_id)
-		delete_key(&self.rasterized, glyph_id)
+	stand_ins := make([dynamic]Glyph_ID, context.temp_allocator)
+	for glyph_id, glyph in self.local {
+		if glyph.stand_in {
+			append(&stand_ins, glyph_id)
+		}
 	}
-	clear(&self.stand_ins)
+	entry_remove_locals(self, stand_ins[:])
+}
+
+// Drops the glyphs that the local rasterizer drew.
+@(private = "file")
+entry_remove_rasterized :: proc(self: ^Entry) {
+	rasterized := make([dynamic]Glyph_ID, context.temp_allocator)
+	for glyph_id, glyph in self.local {
+		if _, is_rasterized := glyph.source.(Local_Source_Rasterized); is_rasterized {
+			append(&rasterized, glyph_id)
+		}
+	}
+	entry_remove_locals(self, rasterized[:])
 }
 
 // Takes ownership of `state`, and drops the one it replaces.
@@ -347,16 +402,10 @@ Device_Font_Chosen :: struct {
 	font: Maybe(Glyph_Font),
 }
 
-// The glyph, or nil where the entry lacks it. Borrowed: valid until the entry
-// changes.
+// The glyph PBF's glyph, or nil where its range isn't loaded or lacks it.
+// Borrowed: valid until the entry changes.
 @(private = "file", require_results)
-entry_find_glyph :: proc(self: ^Entry, glyph_id: Glyph_ID) -> ^Glyph {
-	if glyph, found := self.glyphs[glyph_id]; found {
-		return glyph
-	}
-	if glyph_id.font != Glyph_Font_Font_PBF {
-		return nil
-	}
+entry_pbf :: proc(self: ^Entry, glyph_id: Glyph_ID) -> ^Glyph {
 	state, _ := mln_style.sorted_map_get(&self.ranges, glyph_range(glyph_id))
 	return range_state_glyph(state, glyph_id)
 }
@@ -595,24 +644,126 @@ glyph_wait_destroy :: proc(self: ^Glyph_Wait) {
 	self^ = {}
 }
 
+// Byte budget for cached rasterized color glyph scales across styles and
+// panning, preventing unbounded CPU memory growth.
+@(private = "file")
+MAX_COLOR_GLYPH_CACHE_BYTES :: 32 * 1024 * 1024
+
+// Minimum storage charge per cached color glyph entry (covering the entry and
+// the glyph, so empty or fallback entries stay bounded too).
+@(private = "file")
+MIN_COLOR_CACHE_ENTRY_BYTES :: 64
+
+@(private = "file", require_results)
+color_cache_entry_bytes :: proc(glyph: ^Glyph) -> int {
+	return max(len(glyph_bitmap_data(&glyph.bitmap)), MIN_COLOR_CACHE_ENTRY_BYTES)
+}
+
+// One glyph of a `Color_Glyph_Cache`.
+@(private)
+Color_Glyph_Cache_Entry :: struct {
+	node:  list.Node,
+	key:   Color_Glyph_Key,
+	glyph: ^Glyph, // Strong.
+}
+
+// Byte-bounded LRU cache for rasterized color glyphs (both RGBA color
+// bitmaps and monochrome SDF fallbacks scoped to a specific scale).
+//
+// A movable value. Make one with `color_glyph_cache_make` and free it with
+// `color_glyph_cache_destroy`.
+@(private)
+Color_Glyph_Cache :: struct {
+	entries: map[Color_Glyph_Key]^Color_Glyph_Cache_Entry, // Owned, each value too.
+	// The entries, the least recently used one first.
+	order:   list.List,
+	bytes:   int,
+	budget:  int,
+}
+
+// Returns memory from `allocator`; free it with `color_glyph_cache_destroy`.
+@(private, require_results)
+color_glyph_cache_make :: proc(budget: int, allocator := context.allocator) -> Color_Glyph_Cache {
+	return {entries = make(map[Color_Glyph_Key]^Color_Glyph_Cache_Entry, allocator), budget = budget}
+}
+
+// Releases the glyphs and frees the rest, with the map's allocator.
+@(private)
+color_glyph_cache_destroy :: proc(self: ^Color_Glyph_Cache) {
+	for _, entry in self.entries {
+		support.arc_release(entry.glyph)
+		free(entry, self.entries.allocator)
+	}
+	delete(self.entries)
+	self^ = {}
+}
+
+// A new strong reference to the glyph of `key`, now the most recently used, or
+// nil where the cache lacks it.
+@(private, require_results)
+color_glyph_cache_get :: proc(self: ^Color_Glyph_Cache, key: Color_Glyph_Key) -> ^Glyph {
+	entry, held := self.entries[key]
+	if !held {
+		return nil
+	}
+	list.remove(&self.order, &entry.node)
+	list.push_back(&self.order, &entry.node)
+	return support.arc_clone(entry.glyph)
+}
+
+// Keeps `glyph`, a strong reference that it takes ownership of, as the most
+// recently used, dropping the least recently used ones over the budget.
+@(private)
+color_glyph_cache_insert :: proc(self: ^Color_Glyph_Cache, key: Color_Glyph_Key, glyph: ^Glyph) {
+	color_glyph_cache_remove(self, key)
+	entry := new_clone(Color_Glyph_Cache_Entry{key = key, glyph = glyph}, self.entries.allocator)
+	self.entries[key] = entry
+	list.push_back(&self.order, &entry.node)
+	self.bytes += color_cache_entry_bytes(glyph)
+	color_glyph_cache_evict_excess(self)
+}
+
+@(private)
+color_glyph_cache_remove :: proc(self: ^Color_Glyph_Cache, key: Color_Glyph_Key) {
+	_, entry := delete_key(&self.entries, key)
+	if entry == nil {
+		return
+	}
+	list.remove(&self.order, &entry.node)
+	self.bytes -= color_cache_entry_bytes(entry.glyph)
+	support.arc_release(entry.glyph)
+	free(entry, self.entries.allocator)
+}
+
+@(private)
+color_glyph_cache_evict_excess :: proc(self: ^Color_Glyph_Cache) {
+	for self.bytes > self.budget && len(self.entries) > 1 {
+		oldest := container_of(self.order.head, Color_Glyph_Cache_Entry, "node")
+		color_glyph_cache_remove(self, oldest.key)
+	}
+}
+
 // What a tile's glyph dependencies resolved to. Free it with
 // `resolved_glyphs_destroy`; whoever moves a field out zeroes it.
 @(private)
 Resolved_Glyphs :: struct {
-	// The glyphs, the shaped glyphs of font-face text included: nil for
-	// one that no font has or whose range failed.
-	glyphs:  Glyph_Map, // Owned.
+	// The monochrome glyphs, the shaped glyphs of font-face text included:
+	// nil for one that no font has or whose range failed.
+	glyphs:       Glyph_Map, // Owned.
+	// The glyphs of color fonts, at each scale the layout needs.
+	color_glyphs: Color_Glyph_Map, // Owned.
 	// The shaping of the font-face text.
-	shaping: Shape_Results, // Owned.
+	shaping:      Shape_Results, // Owned.
 	// The ranges they lacked glyphs of because the ranges failed to load,
 	// so that the tile lays out again once one loads.
-	failed:  Glyph_Ranges, // Owned.
+	failed:       Glyph_Ranges, // Owned.
 }
 
 // Frees the maps and the set, each with its own allocator.
 @(private)
 resolved_glyphs_destroy :: proc(self: ^Resolved_Glyphs) {
 	mln_style.sorted_map_destroy(&self.glyphs)
+	mln_style.sorted_map_destroy(&self.color_glyphs)
 	mln_style.sorted_map_destroy(&self.shaping)
 	mln_style.sorted_set_destroy(&self.failed)
 	self^ = {}
@@ -669,10 +820,14 @@ Glyph_Store :: struct {
 	// request each answers.
 	deferred_responses: [dynamic]Glyph_Store_Deferred_Response, // Owned.
 	shapers:            Shapers, // Owned.
-	// SDF glyphs rasterized from font faces (`glyph_id.font` not
-	// `Glyph_Font_Font_PBF`), shared across font stacks so identical glyphs are
-	// rasterized once.
+	// The glyphs of font faces (`glyph_id.font` not `Glyph_Font_Font_PBF`),
+	// shared across font stacks so identical glyphs are rasterized once. Each is
+	// either an SDF shared by all sizes, or nil for a color glyph, whose bitmaps
+	// live in the bounded cache below.
 	face_glyphs:        map[Glyph_ID]^Glyph, // Owned, each value Strong.
+	// The color glyphs of font faces and device fonts, at each scale they were
+	// drawn at.
+	color_glyphs:       Color_Glyph_Cache, // Owned.
 	shape_cache:        Shape_Cache, // Owned.
 	// The allocator of all of the above, but for what the events own, the
 	// clusters in `asks` and `engine_readiness`: other threads may free those
@@ -771,6 +926,7 @@ glyph_store_make :: proc(
 			allocator = allocator,
 		),
 		face_glyphs = make(map[Glyph_ID]^Glyph, allocator),
+		color_glyphs = color_glyph_cache_make(MAX_COLOR_GLYPH_CACHE_BYTES, allocator),
 		shape_cache = shape_cache_default(allocator),
 		allocator = allocator,
 	}
@@ -800,6 +956,7 @@ glyph_store_destroy :: proc(self: ^Glyph_Store) {
 		support.arc_release(glyph)
 	}
 	delete(self.face_glyphs)
+	color_glyph_cache_destroy(&self.color_glyphs)
 	shape_cache_destroy(&self.shape_cache)
 	self^ = {}
 }
@@ -844,15 +1001,20 @@ glyph_store_engine_is_ready :: proc(self: ^Glyph_Store) -> bool {
 	return reported && result.err == nil
 }
 
-// The weight and the style that the face of `font` loads at: regular without a
-// face.
+// What the face of `font` loads with: the default without a face. Borrowed:
+// valid until the store's faces change.
 @(private = "file", require_results)
-glyph_store_face_style :: proc(self: ^Glyph_Store, font: Glyph_Font) -> (weight: u16, italic: bool) {
+glyph_store_load_options :: proc(self: ^Glyph_Store, font: Glyph_Font) -> Font_Face_Load_Options {
 	face := glyph_store_face(self, font)
 	if face == nil {
-		return regular_weight(), false
+		return font_face_load_options_default()
 	}
-	return face.weight, face.italic
+	return {
+		weight = face.weight,
+		italic = face.italic,
+		palette = face.palette,
+		palette_overrides = face.palette_overrides[:],
+	}
 }
 
 // Sets the URL that glyph PBFs load from. What the store resolved under
@@ -1078,7 +1240,7 @@ glyph_store_resolve_inner :: proc(
 		needed := make([dynamic]Needed_Range, context.temp_allocator)
 		to_rasterize := make([dynamic]Glyph_Store_Rasterize_Local_Batch_Pending, context.temp_allocator)
 		for &font_stack, i in dependencies.glyphs.keys {
-			for glyph_id in mln_style.sorted_set_iter(&dependencies.glyphs.values[i]) {
+			for glyph_id in dependencies.glyphs.values[i].keys {
 				source: Source
 				if glyph_id.font == Glyph_Font_Font_PBF {
 					source = glyph_store_pbf_glyph(
@@ -1126,7 +1288,7 @@ glyph_store_resolve_inner :: proc(
 			if !shapes_system {
 				continue
 			}
-			for text in mln_style.sorted_set_iter(system) {
+			for text in system.keys {
 				for run in visual_runs(text[:], context.temp_allocator) {
 					it := clusters(run.text[:])
 					for cluster in clusters_next(&it) {
@@ -1216,27 +1378,36 @@ glyph_store_resolve_inner :: proc(
 	}
 
 	glyphs := glyph_map_default(allocator)
+	colors := make([dynamic]Color_Request, context.temp_allocator)
 	for &font_stack, i in dependencies.glyphs.keys {
+		stack := font_stack_hash(&font_stack)
 		entry := glyph_store_entry(self, &font_stack)
-		font_glyphs := mln_style.entry_or_insert(
-			mln_style.sorted_map_entry(&glyphs, font_stack_hash(&font_stack)),
-			glyphs_default(allocator),
-		)
-		for glyph_id in mln_style.sorted_set_iter(&dependencies.glyphs.values[i]) {
+		font_glyphs := mln_style.entry_or_insert(mln_style.sorted_map_entry(&glyphs, stack), glyphs_default(allocator))
+		glyph_ids := &dependencies.glyphs.values[i]
+		for id, k in glyph_ids.keys {
 			// A font face's glyph 0 only marks its file as a dependency.
 			glyph: ^Glyph
-			if drawn(glyph_id) {
-				if glyph_id.font == Glyph_Font_Font_PBF {
-					glyph = entry_find_glyph(entry, glyph_id)
+			if drawn(id) {
+				if id.font != Glyph_Font_Font_PBF {
+					glyph = self.face_glyphs[id]
+				} else if local, is_local := entry.local[id]; is_local {
+					if face_id, is_color := local.source.(Local_Source_Color); is_color {
+						append(&colors, Color_Request{stack, id, Glyph_ID(face_id), glyph_ids.values[k]})
+						continue
+					}
+					glyph = local_glyph_monochrome(local)
 				} else {
-					glyph = self.face_glyphs[glyph_id]
+					glyph = entry_pbf(entry, id)
 				}
 			}
-			mln_style.entry_or_insert(mln_style.sorted_map_entry(font_glyphs, glyph_id), support.arc_clone(glyph))
+			if old, replaced := mln_style.sorted_map_insert(font_glyphs, id, support.arc_clone(glyph)); replaced {
+				support.arc_release(old)
+			}
 		}
 	}
-	shaping := glyph_store_shape(self, &dependencies.shapes, &glyphs, allocator)
-	return {glyphs = glyphs, shaping = shaping, failed = failed}, true
+	shaping := glyph_store_shape(self, &dependencies.shapes, &glyphs, &colors, allocator)
+	color_glyphs := glyph_store_resolve_colors(self, colors[:], allocator)
+	return {glyphs = glyphs, color_glyphs = color_glyphs, shaping = shaping, failed = failed}, true
 }
 
 // A glyph to rasterize for a font stack, whether a source before the
@@ -1326,13 +1497,8 @@ glyph_store_rasterize_local_batch :: proc(
 			if ok {
 				sdf := to_sdf_with(glyph^, &sdf_scratch, self.allocator)
 				sdf.id = item.id
-				insert_glyph(&entry.glyphs, sdf, self.allocator)
-				entry.rasterized[item.id] = {}
-				if item.had_failed {
-					entry.stand_ins[item.id] = {}
-				} else {
-					delete_key(&entry.stand_ins, item.id)
-				}
+				drawn_glyph := support.arc_create(sdf, glyph_destroy, self.allocator)
+				entry_set_local(entry, item.id, {Local_Source_Rasterized(drawn_glyph), item.had_failed})
 			} else {
 				if item.had_failed {
 					mln_style.sorted_set_insert(
@@ -1382,10 +1548,8 @@ glyph_store_pbf_glyph :: proc(
 			append(&failed, ..found.failed[:])
 			source_destroy(&source)
 			if entry, held := mln_style.sorted_map_get(&self.entries, font_stack^); !pbf && held {
-				if len(failed) == 0 {
-					delete_key(&entry.stand_ins, glyph_id)
-				} else {
-					entry.stand_ins[glyph_id] = {}
+				if local, is_local := &entry.local[glyph_id]; is_local {
+					local.stand_in = len(failed) > 0
 				}
 			}
 			return Source_Has{failed = failed}
@@ -1464,7 +1628,7 @@ glyph_store_local_source :: proc(
 	if entry, held := mln_style.sorted_map_get(&self.entries, font_stack^); held {
 		// A stand-in's sources are looked at again, so that a failed
 		// face is requested again.
-		if glyph_id in entry.glyphs && glyph_id not_in entry.stand_ins {
+		if local, is_local := entry.local[glyph_id]; is_local && !local.stand_in {
 			return Source_Has{}
 		}
 		if glyph_id in entry.no_local {
@@ -1473,7 +1637,7 @@ glyph_store_local_source :: proc(
 	}
 	faces := self.font_faces.font_faces[:] if self.font_faces != nil else nil
 	failed := make([dynamic]Glyph_Range, allocator)
-	glyph: Glyph
+	face_id: Glyph_ID
 	found := false
 	for face in faces {
 		if face.name != "" ||
@@ -1482,15 +1646,7 @@ glyph_store_local_source :: proc(
 			continue
 		}
 		needs: Maybe(Glyph_Range)
-		glyph, found, needs = glyph_store_face_source(
-			self,
-			font_stack,
-			face.font,
-			glyph_id,
-			since,
-			&failed,
-			self.allocator,
-		)
+		face_id, found, needs = glyph_store_face_source(self, font_stack, face.font, glyph_id, since, &failed)
 		if range, needed := needs.?; needed {
 			delete(failed)
 			return range
@@ -1507,15 +1663,7 @@ glyph_store_local_source :: proc(
 		case Device_Font_Chosen:
 			if font, chosen := device_font.font.?; chosen {
 				needs: Maybe(Glyph_Range)
-				glyph, found, needs = glyph_store_face_source(
-					self,
-					font_stack,
-					font,
-					glyph_id,
-					since,
-					&failed,
-					self.allocator,
-				)
+				face_id, found, needs = glyph_store_face_source(self, font_stack, font, glyph_id, since, &failed)
 				if range, needed := needs.?; needed {
 					delete(failed)
 					return range
@@ -1523,24 +1671,31 @@ glyph_store_local_source :: proc(
 			}
 		}
 	}
-	if found {
-		glyph.id = glyph_id
-		entry := glyph_store_entry(self, font_stack)
-		insert_glyph(&entry.glyphs, glyph, self.allocator)
-		delete_key(&entry.rasterized, glyph_id)
+	if entry, held := mln_style.sorted_map_get(&self.entries, font_stack^); !found && held && glyph_id in entry.local {
+		// A stand-in can still draw while the preferred source is unavailable.
 		return Source_Has{failed = failed}
 	}
-	if entry, held := mln_style.sorted_map_get(&self.entries, font_stack^); held && glyph_id in entry.glyphs {
-		// The stand-in the rasterizer drew.
-		return Source_Has{failed = failed}
-	}
-	if self.local.rasterizer != nil &&
+	if !found &&
+	   self.local.rasterizer != nil &&
 	   !mln_style.sorted_set_contains(wait_no_local, Glyph_Wait_No_Local{font_stack^, glyph_id}) {
 		// Defer rasterization until no pending requests are in flight, so
 		// all local glyphs for this font stack rasterize in one batch.
 		return Source_Rasterize{failed = failed}
 	}
 	entry := glyph_store_entry(self, font_stack)
+	if shaper := glyph_store_shaper(self, face_id.font) if found else nil; shaper != nil {
+		defer font_face_shaper_release(shaper)
+		source: Local_Source
+		if font_face_shaper_is_color_glyph(shaper, face_id) {
+			source = Local_Source_Color(face_id)
+		} else {
+			glyph := to_sdf(font_face_shaper_rasterize(shaper, face_id, self.allocator), self.allocator)
+			glyph.id = glyph_id
+			source = Local_Source_Face(support.arc_create(glyph, glyph_destroy, self.allocator))
+		}
+		entry_set_local(entry, glyph_id, {source = source})
+		return Source_Has{failed = failed}
+	}
 	// A face that failed may have the glyph: a later wait requests
 	// its file again.
 	if len(failed) == 0 {
@@ -1549,12 +1704,11 @@ glyph_store_local_source :: proc(
 	return Source_Lacks{failed = failed}
 }
 
-// The PBF glyph `glyph_id` from `font_stack`'s font face of `font`:
+// The face glyph ID that `font_stack`'s font face of `font` maps `glyph_id` to:
 // `ok` is false when the loaded face lacks it, or when the face's file
 // failed to load during the wait that began at failure `since`, which
 // adds the face's range to `failed`; `err` is the face's range while
-// it isn't loaded. The glyph is from `allocator`; the caller frees it with
-// `glyph_destroy`.
+// it isn't loaded.
 @(private = "file", require_results)
 glyph_store_face_source :: proc(
 	self: ^Glyph_Store,
@@ -1563,15 +1717,17 @@ glyph_store_face_source :: proc(
 	glyph_id: Glyph_ID,
 	since: u64,
 	failed: ^[dynamic]Glyph_Range,
-	allocator := context.allocator,
 ) -> (
-	glyph: Glyph,
+	face_id: Glyph_ID,
 	ok: bool,
 	err: Maybe(Glyph_Range),
 ) {
-	if mln_style.sorted_map_contains_key(&self.shapers, font) {
-		glyph, ok = glyph_store_face_glyph(self, font, glyph_id, allocator)
-		return glyph, ok, nil
+	if shaper := glyph_store_shaper(self, font); shaper != nil {
+		defer font_face_shaper_release(shaper)
+		if character, is_char := glyph_id_char(glyph_id); is_char {
+			face_id, ok = font_face_shaper_glyph_of(shaper, character)
+		}
+		return face_id, ok, nil
 	}
 	range := glyph_range({code = 0, font = font})
 	state := glyph_store_range_state(self, font_stack, range)
@@ -1580,8 +1736,7 @@ glyph_store_face_source :: proc(
 	}
 	switch found in state {
 	case Range_State_Loaded:
-		glyph, ok = glyph_store_face_glyph(self, font, glyph_id, allocator)
-		return glyph, ok, nil
+		return {}, false, nil
 	case Range_State_Failed:
 		if found.at > since {
 			append(failed, range)
@@ -1592,73 +1747,145 @@ glyph_store_face_source :: proc(
 	return {}, false, range
 }
 
-// The glyph that the loaded font face of `font` maps the character of
-// the PBF glyph `glyph_id` to, unshaped, as a PBF draws it. It is from
-// `allocator`; the caller frees it with `glyph_destroy`.
+// The glyphs of `requests` at their scales, from the cache or drawn now, a batch
+// per font. It holds each until the batch ends, even if inserting another glyph
+// evicts it from the cache. All aliases share one glyph, so its atlas
+// allocation too. Returns memory from `allocator`; free it with
+// `mln_style.sorted_map_destroy`.
 @(private = "file", require_results)
-glyph_store_face_glyph :: proc(
+glyph_store_resolve_colors :: proc(
 	self: ^Glyph_Store,
-	font: Glyph_Font,
-	glyph_id: Glyph_ID,
+	requests: []Color_Request,
 	allocator := context.allocator,
-) -> (
-	glyph: Glyph,
-	ok: bool,
-) {
-	shaper := glyph_store_shaper(self, font)
-	if shaper == nil {
-		return {}, false
+) -> Color_Glyph_Map {
+	pinned := make(map[Color_Glyph_Key]^Glyph, context.temp_allocator) // Each value Strong.
+	defer for _, glyph in pinned {
+		support.arc_release(glyph)
 	}
-	defer font_face_shaper_release(shaper)
-	c_ := glyph_id_char(glyph_id) or_return
-	mapped := font_face_shaper_glyph_of(shaper, c_) or_return
-	glyph = font_face_shaper_rasterize(shaper, mapped, allocator)
-	bitmap := transform_raster_to_sdf(&glyph.bitmap, 8.0, 0.25, allocator)
-	mln_style.bitmap_image_destroy(&glyph.bitmap)
-	glyph.bitmap = bitmap
-	return glyph, true
+	missing := mln_style.sorted_map_make(
+		Glyph_Font,
+		[dynamic]Color_Glyph_Key,
+		nil,
+		nil,
+		allocator = context.temp_allocator,
+	)
+	for request in requests {
+		it := color_scales(request.mask)
+		for scale in color_scales_next(&it) {
+			key := Color_Glyph_Key{request.face_id, scale}
+			if key in pinned {
+				continue
+			}
+			hit := color_glyph_cache_get(&self.color_glyphs, key)
+			pinned[key] = hit
+			if hit == nil {
+				keys := mln_style.entry_or_insert(
+					mln_style.sorted_map_entry(&missing, key.id.font),
+					make([dynamic]Color_Glyph_Key, context.temp_allocator),
+				)
+				append(keys, key)
+			}
+		}
+	}
+	for font, i in missing.keys {
+		shaper := glyph_store_shaper(self, font)
+		if shaper == nil {
+			continue
+		}
+		defer font_face_shaper_release(shaper)
+		keys := missing.values[i][:]
+		batch := font_face_shaper_rasterize_color_batch(shaper, keys, self.allocator)
+		for &drawn_glyph, k in batch {
+			if k >= len(keys) {
+				// One more than was asked for.
+				glyph_destroy(&drawn_glyph)
+				continue
+			}
+			glyph := support.arc_create(drawn_glyph, glyph_destroy, self.allocator)
+			color_glyph_cache_insert(&self.color_glyphs, keys[k], support.arc_clone(glyph))
+			pinned[keys[k]] = glyph
+		}
+		delete(batch, self.allocator)
+	}
+	colors := color_glyph_map_default(allocator)
+	for request in requests {
+		it := color_scales(request.mask)
+		for scale in color_scales_next(&it) {
+			glyph := pinned[{request.face_id, scale}]
+			if glyph == nil {
+				continue
+			}
+			glyphs, held := mln_style.sorted_map_get(&colors, request.stack)
+			if !held {
+				glyphs = mln_style.entry_or_insert(
+					mln_style.sorted_map_entry(&colors, request.stack),
+					color_glyphs_default(allocator),
+				)
+			}
+			if old, replaced := mln_style.sorted_map_insert(
+				glyphs,
+				Color_Glyph_Key{request.id, scale},
+				support.arc_clone(glyph),
+			); replaced {
+				support.arc_release(old)
+			}
+		}
+	}
+	return colors
 }
 
 // Shapes each font-face text with its font, and the device's fonts'
-// text with theirs, and adds the glyphs it shaped to `glyphs`. Returns memory
-// from `allocator`; free it with `mln_style.sorted_map_destroy`.
+// text with theirs, and adds the monochrome glyphs to `glyphs` and the color
+// ones to `colors`. Returns memory from `allocator`; free it with
+// `mln_style.sorted_map_destroy`.
 @(private = "file", require_results)
 glyph_store_shape :: proc(
 	self: ^Glyph_Store,
 	requests: ^Shape_Requests,
 	glyphs: ^Glyph_Map,
+	colors: ^[dynamic]Color_Request,
 	allocator := context.allocator,
 ) -> Shape_Results {
 	Resolved_Text :: struct {
 		text:   ^[dynamic]rune, // Borrowed: `requests` has it.
+		scales: u8,
 		shaped: ^Shaped_Text, // Strong.
 	}
-	Shaped_Ref :: struct {
-		font_stack: Font_Stack_Hash,
-		shaped:     ^Shaped_Text, // Borrowed: `results` holds it.
+	Missed_Text :: struct {
+		text:   ^[dynamic]rune, // Borrowed: `requests` has it.
+		scales: u8,
+	}
+	// The glyphs that a font stack's texts shaped to, each with the scales of
+	// the texts.
+	Requested_Glyphs :: struct {
+		stack: Font_Stack_Hash,
+		ids:   [dynamic]Glyph_ID, // In temp memory: the keys of `masks`, in the order they were met.
+		masks: map[Glyph_ID]u8, // In temp memory.
 	}
 	if self.shape_cache.revision != self.shaping_revision {
 		shape_cache_clear(&self.shape_cache, self.shaping_revision)
 	}
 	results := shape_results_default(allocator)
-	missing_by_font := mln_style.sorted_map_make(
-		Glyph_Font,
-		[dynamic]Glyph_ID,
-		nil,
-		nil,
-		allocator = context.temp_allocator,
-	)
-	shaped_refs := make([dynamic]Shaped_Ref, context.temp_allocator)
+	requested := make([dynamic]Requested_Glyphs, 0, len(requests.keys), context.temp_allocator)
 
 	for &font_stack, i in requests.keys {
-		font_stack_hash_ := font_stack_hash(&font_stack)
+		append(
+			&requested,
+			Requested_Glyphs {
+				font_stack_hash(&font_stack),
+				make([dynamic]Glyph_ID, context.temp_allocator),
+				make(map[Glyph_ID]u8, context.temp_allocator),
+			},
+		)
+		stack_glyphs := &requested[len(requested) - 1]
 		font_types := &requests.values[i]
 		for key, j in font_types.keys {
 			font, orientation := key.font, key.orientation
-			strs := mln_style.sorted_set_iter(&font_types.values[j])
+			strs := font_types.values[j].keys[:]
+			scales := font_types.values[j].values[:]
 			resolved_texts := make([dynamic]Resolved_Text, 0, len(strs), context.temp_allocator)
 			if font == GLYPH_FONT_SYSTEM {
-				for &str in strs {
+				for &str, k in strs {
 					shaped := support.arc_clone(shape_cache_get(&self.shape_cache, &font_stack, key, str[:]))
 					if shaped == nil {
 						text := shaped_text_default(self.allocator)
@@ -1679,19 +1906,19 @@ glyph_store_shape :: proc(
 						shaped = support.arc_create(text, shaped_text_destroy, self.allocator)
 						shape_cache_insert(&self.shape_cache, &font_stack, key, str[:], support.arc_clone(shaped))
 					}
-					append(&resolved_texts, Resolved_Text{&str, shaped})
+					append(&resolved_texts, Resolved_Text{&str, scales[k], shaped})
 				}
 			} else if shaper := glyph_store_shaper(self, font); shaper != nil {
 				defer font_face_shaper_release(shaper)
 				// Snapshot cache hits before inserting new entries so a
 				// mid-batch cache clear at `SHAPE_CACHE_TEXTS` never drops
 				// results from this batch.
-				missed_texts := make([dynamic]^[dynamic]rune, context.temp_allocator)
+				missed_texts := make([dynamic]Missed_Text, context.temp_allocator)
 				all_runs := make([dynamic]Font_Face_Shaper_Shape_Batch_Run, context.temp_allocator)
 				run_counts := make([dynamic]int, context.temp_allocator)
-				for &str in strs {
+				for &str, k in strs {
 					if shaped := shape_cache_get(&self.shape_cache, &font_stack, key, str[:]); shaped != nil {
-						append(&resolved_texts, Resolved_Text{&str, support.arc_clone(shaped)})
+						append(&resolved_texts, Resolved_Text{&str, scales[k], support.arc_clone(shaped)})
 						continue
 					}
 					switch orientation {
@@ -1709,12 +1936,13 @@ glyph_store_shape :: proc(
 						append(&run_counts, 1)
 						append(&all_runs, Font_Face_Shaper_Shape_Batch_Run{str[:], .Top_To_Bottom})
 					}
-					append(&missed_texts, &str)
+					append(&missed_texts, Missed_Text{&str, scales[k]})
 				}
 				if len(missed_texts) > 0 {
 					batch_out := font_face_shaper_shape_batch(shaper, all_runs[:], self.language, self.allocator)
 					next := 0
-					for str, k in missed_texts {
+					for missed, k in missed_texts {
+						str := missed.text
 						combined := shaped_text_default(self.allocator)
 						for _ in 0 ..< run_counts[k] {
 							if next < len(batch_out) {
@@ -1726,7 +1954,7 @@ glyph_store_shape :: proc(
 						}
 						shaped := support.arc_create(combined, shaped_text_destroy, self.allocator)
 						shape_cache_insert(&self.shape_cache, &font_stack, key, str[:], support.arc_clone(shaped))
-						append(&resolved_texts, Resolved_Text{str, shaped})
+						append(&resolved_texts, Resolved_Text{str, missed.scales, shaped})
 					}
 					support.destroy_all(batch_out[:], shaped_text_destroy)
 					delete(batch_out, self.allocator)
@@ -1734,13 +1962,13 @@ glyph_store_shape :: proc(
 			} else {
 				empty := support.arc_create(shaped_text_default(self.allocator), shaped_text_destroy, self.allocator)
 				defer support.arc_release(empty)
-				for &str in strs {
+				for &str, k in strs {
 					shaped := support.arc_clone(shape_cache_get(&self.shape_cache, &font_stack, key, str[:]))
 					if shaped == nil {
 						shape_cache_insert(&self.shape_cache, &font_stack, key, str[:], support.arc_clone(empty))
 						shaped = support.arc_clone(empty)
 					}
-					append(&resolved_texts, Resolved_Text{&str, shaped})
+					append(&resolved_texts, Resolved_Text{&str, scales[k], shaped})
 				}
 			}
 
@@ -1761,17 +1989,13 @@ glyph_store_shape :: proc(
 			for resolved_text in resolved_texts {
 				str, shaped := resolved_text.text, resolved_text.shaped
 				for glyph_id in shaped.glyphs {
-					if glyph_id.font != Glyph_Font_Font_PBF && drawn(glyph_id) && glyph_id not_in self.face_glyphs {
-						list := mln_style.entry_or_insert(
-							mln_style.sorted_map_entry(&missing_by_font, glyph_id.font),
-							make([dynamic]Glyph_ID, context.temp_allocator),
-						)
-						if !slice.contains(list[:], glyph_id) {
-							append(list, glyph_id)
-						}
+					if mask, met := &stack_glyphs.masks[glyph_id]; met {
+						mask^ |= resolved_text.scales
+					} else {
+						stack_glyphs.masks[glyph_id] = resolved_text.scales
+						append(&stack_glyphs.ids, glyph_id)
 					}
 				}
-				append(&shaped_refs, Shaped_Ref{font_stack_hash_, shaped})
 
 				if old, replaced := mln_style.sorted_map_insert(texts, dynamic_rune_clone(str, allocator), shaped);
 				   replaced {
@@ -1781,8 +2005,27 @@ glyph_store_shape :: proc(
 		}
 	}
 
-	// Batch-rasterize and SDF-transform all missing font-face glyphs once
-	// per face, shared across all font stacks.
+	// Classify and rasterize only the new font-face glyphs, one batch per face,
+	// shared across all font stacks.
+	missing_by_font := mln_style.sorted_map_make(
+		Glyph_Font,
+		[dynamic]Glyph_ID,
+		nil,
+		nil,
+		allocator = context.temp_allocator,
+	)
+	for &stack_glyphs in requested {
+		for id in stack_glyphs.ids {
+			if id.font == Glyph_Font_Font_PBF || !drawn(id) || id in self.face_glyphs {
+				continue
+			}
+			ids := mln_style.entry_or_insert(
+				mln_style.sorted_map_entry(&missing_by_font, id.font),
+				make([dynamic]Glyph_ID, context.temp_allocator),
+			)
+			append(ids, id)
+		}
+	}
 	missing := mln_style.sorted_map_iter(&missing_by_font)
 	for font, ids in mln_style.sorted_map_iter_next(&missing) {
 		shaper := glyph_store_shaper(self, font)
@@ -1790,30 +2033,41 @@ glyph_store_shape :: proc(
 			continue
 		}
 		defer font_face_shaper_release(shaper)
-		batch := font_face_shaper_rasterize_sdf_batch(shaper, ids[:], self.allocator)
+		mln_style.sort_by(ids[:], proc(a, b: ^Glyph_ID) -> slice.Ordering {return glyph_id_cmp(a^, b^)})
+		unique := slice.unique(ids[:])
+		for id in font_face_shaper_color_glyphs(shaper, unique, context.temp_allocator) {
+			self.face_glyphs[id] = nil
+		}
+		monochrome := make([dynamic]Glyph_ID, 0, len(unique), context.temp_allocator)
+		for id in unique {
+			if id not_in self.face_glyphs {
+				append(&monochrome, id)
+			}
+		}
+		batch := font_face_shaper_rasterize_sdf_batch(shaper, monochrome[:], self.allocator)
 		for glyph in batch {
-			insert_glyph(&self.face_glyphs, glyph, self.allocator)
+			previous := self.face_glyphs[glyph.id]
+			self.face_glyphs[glyph.id] = support.arc_create(glyph, glyph_destroy, self.allocator)
+			support.arc_release(previous)
 		}
 		delete(batch, self.allocator)
 	}
 
-	for shaped_ref in shaped_refs {
-		entry := mln_style.entry_or_insert(
-			mln_style.sorted_map_entry(glyphs, shaped_ref.font_stack),
-			glyphs_default(glyphs.allocator),
-		)
-		for glyph_id in shaped_ref.shaped.glyphs {
-			if mln_style.sorted_map_contains_key(entry, glyph_id) {
-				continue
+	for &stack_glyphs in requested {
+		monochrome, held := mln_style.sorted_map_get(glyphs, stack_glyphs.stack)
+		if !held {
+			monochrome = mln_style.entry_or_insert(
+				mln_style.sorted_map_entry(glyphs, stack_glyphs.stack),
+				glyphs_default(glyphs.allocator),
+			)
+		}
+		for id in stack_glyphs.ids {
+			glyph, known := self.face_glyphs[id]
+			if known && glyph == nil {
+				append(colors, Color_Request{stack_glyphs.stack, id, id, stack_glyphs.masks[id]})
+			} else if !mln_style.sorted_map_contains_key(monochrome, id) {
+				mln_style.sorted_map_insert(monochrome, id, support.arc_clone(glyph))
 			}
-			glyph: ^Glyph
-			if drawn(glyph_id) {
-				glyph = support.arc_clone(self.face_glyphs[glyph_id])
-				if glyph == nil {
-					glyph = support.arc_create(Glyph{}, glyph_destroy, self.allocator)
-				}
-			}
-			mln_style.sorted_map_insert(entry, glyph_id, glyph)
 		}
 	}
 	return results
@@ -1972,10 +2226,21 @@ Request_Pbf_Pool :: struct {
 // Where a request loads the font file that answers it.
 @(private = "file")
 Request_Font_Pool :: struct {
-	tasks:  Task_Group, // Owned.
-	engine: ^Font_Face_Engine, // Strong.
-	weight: u16,
-	italic: bool,
+	tasks:   Task_Group, // Owned.
+	engine:  ^Font_Face_Engine, // Strong.
+	options: Font_Face_Load_Options, // Owned, from `support.process_allocator()`.
+}
+
+// The options with their colors cloned from `allocator`; the caller frees
+// `palette_overrides` with `delete`.
+@(private = "file", require_results)
+font_face_load_options_clone :: proc(
+	self: Font_Face_Load_Options,
+	allocator := context.allocator,
+) -> Font_Face_Load_Options {
+	options := self
+	options.palette_overrides = slice.clone(self.palette_overrides, allocator)
+	return options
 }
 
 // What the callback of a range's request captures. Crosses threads.
@@ -2003,6 +2268,7 @@ request_captures_destroy :: proc(self: ^Request_Captures) {
 	if pool, ok := &self.font_pool.?; ok {
 		task_group_destroy(&pool.tasks)
 		font_face_engine_release(pool.engine)
+		delete(pool.options.palette_overrides, support.process_allocator())
 	}
 	self^ = {}
 }
@@ -2020,8 +2286,7 @@ Load_Captures :: struct {
 	cache:      ^Glyph_Cache, // Strong.
 	// What loads a font file; nil for a glyph PBF.
 	engine:     ^Font_Face_Engine, // Strong.
-	weight:     u16,
-	italic:     bool,
+	options:    Font_Face_Load_Options, // Owned, from `support.process_allocator()`.
 }
 
 @(private = "file")
@@ -2031,6 +2296,7 @@ load_captures_destroy :: proc(self: ^Load_Captures) {
 	font_data_destroy(&self.data)
 	support.arc_release(self.cache)
 	font_face_engine_release(self.engine)
+	delete(self.options.palette_overrides, support.process_allocator())
 	self^ = {}
 }
 
@@ -2046,12 +2312,11 @@ load_glyphs_run :: proc(captures: ^Load_Captures) {
 load_font_run :: proc(captures: ^Load_Captures) {
 	data := captures.data
 	captures.data = {}
-	shaper := font_face_engine_load_background(
+	shaper := font_face_engine_load_background_with_options(
 		captures.engine,
 		captures.range.font,
 		data,
-		captures.weight,
-		captures.italic,
+		captures.options,
 		support.process_allocator(),
 	)
 	load_send(captures, Glyph_Result{value = Glyph_Data(Glyph_Data_Shaper(shaper))})
@@ -2101,8 +2366,7 @@ request_answer :: proc(env: rawptr, response: Response) {
 		if pool, loads := &self.font_pool.?; loads {
 			captures.inbox = inbox_sender_clone(&self.inbox)
 			captures.engine = font_face_engine_retain(pool.engine)
-			captures.weight = pool.weight
-			captures.italic = pool.italic
+			captures.options = font_face_load_options_clone(pool.options, allocator)
 			task_group_spawn(&pool.tasks, support.job_make(captures, load_font_run, load_captures_destroy, allocator))
 			return
 		}
@@ -2156,12 +2420,10 @@ glyph_store_request_range :: proc(
 	if range.font == Glyph_Font_Font_PBF {
 		captures.pbf_pool = Request_Pbf_Pool{task_group_clone(&self.pool), support.arc_clone(self.glyph_cache)}
 	} else if font_face_engine_supports_background_load(self.engine) {
-		weight, italic := glyph_store_face_style(self, range.font)
 		captures.font_pool = Request_Font_Pool {
 			task_group_clone(&self.pool),
 			font_face_engine_retain(self.engine),
-			weight,
-			italic,
+			font_face_load_options_clone(glyph_store_load_options(self, range.font), allocator),
 		}
 	}
 	request, responder := request_make(
@@ -2210,10 +2472,7 @@ glyph_store_process_data :: proc(
 			}
 			font := data
 			data = {}
-			if glyph_store_load_shaper(self, range.font, font) {
-				entry := glyph_store_entry(self, font_stack)
-				insert_glyph(&entry.glyphs, Glyph{id = {code = 0, font = range.font}}, self.allocator)
-			}
+			glyph_store_load_shaper(self, range.font, font)
 		case Glyph_Data_Shaper:
 			if data != nil {
 				shaper := (^Font_Face_Shaper)(data)
@@ -2221,8 +2480,6 @@ glyph_store_process_data :: proc(
 				if old, replaced := mln_style.sorted_map_insert(&self.shapers, range.font, shaper); replaced {
 					font_face_shaper_release(old)
 				}
-				entry := glyph_store_entry(self, font_stack)
-				insert_glyph(&entry.glyphs, Glyph{id = {code = 0, font = range.font}}, self.allocator)
 			}
 		}
 	}
@@ -2310,14 +2567,27 @@ glyph_store_evict :: proc(self: ^Glyph_Store, keep: ^mln_style.Sorted_Set(Font_S
 }
 
 when ODIN_TEST {
-	// A new strong reference, to an empty glyph when the store lacks it.
+	// Drops the least recently used color glyphs over `budget` bytes, now and
+	// from now on.
+	@(private)
+	glyph_store_set_color_cache_budget :: proc(self: ^Glyph_Store, budget: int) {
+		self.color_glyphs.budget = budget
+		color_glyph_cache_evict_excess(&self.color_glyphs)
+	}
+
+	// A new strong reference, to an empty glyph when the store lacks it or draws
+	// it in color.
 	@(private, require_results)
 	glyph_store_glyph :: proc(self: ^Glyph_Store, font_stack: ^Font_Stack, glyph_id: Glyph_ID) -> ^Glyph {
 		glyph: ^Glyph
 		if glyph_id.font != Glyph_Font_Font_PBF {
 			glyph = self.face_glyphs[glyph_id]
 		} else if entry, held := mln_style.sorted_map_get(&self.entries, font_stack^); held {
-			glyph = entry_find_glyph(entry, glyph_id)
+			if local, is_local := entry.local[glyph_id]; is_local {
+				glyph = local_glyph_monochrome(local)
+			} else {
+				glyph = entry_pbf(entry, glyph_id)
+			}
 		}
 		if glyph == nil {
 			return support.arc_create(Glyph{}, glyph_destroy, self.allocator)
@@ -2340,16 +2610,12 @@ glyph_store_set_language :: proc(self: ^Glyph_Store, language: Maybe(string)) {
 	self.revision += 1
 	self.shaping_revision += 1
 	shape_cache_clear(&self.shape_cache, self.shaping_revision)
-	has_rasterizer := self.local.rasterizer != nil
+	if self.local.rasterizer == nil {
+		return
+	}
 	for &entry in mln_style.sorted_map_values(&self.entries) {
-		for glyph_id in entry.rasterized {
-			entry_remove_glyph(&entry, glyph_id)
-			delete_key(&entry.stand_ins, glyph_id)
-		}
-		clear(&entry.rasterized)
-		if has_rasterizer {
-			clear(&entry.no_local)
-		}
+		entry_remove_rasterized(&entry)
+		clear(&entry.no_local)
 	}
 }
 
@@ -2381,6 +2647,15 @@ glyph_store_set_font_faces :: proc(self: ^Glyph_Store, faces: ^Shared_Font_Faces
 		for id in dropped {
 			_, glyph := delete_key(&self.face_glyphs, id)
 			support.arc_release(glyph)
+		}
+		dropped_colors := make([dynamic]Color_Glyph_Key, context.temp_allocator)
+		for key in self.color_glyphs.entries {
+			if find_face(self.device_faces[:], key.id.font) == nil {
+				append(&dropped_colors, key)
+			}
+		}
+		for key in dropped_colors {
+			color_glyph_cache_remove(&self.color_glyphs, key)
 		}
 		glyph_store_forget_resolved(self)
 	}
@@ -2473,26 +2748,20 @@ glyph_store_shaper :: proc(self: ^Glyph_Store, font: Glyph_Font) -> ^Font_Face_S
 	return font_face_shaper_retain(shaper^) if loaded else nil
 }
 
-// Loads the font face `data`; false, as for an invalid font, when the
-// engine failed to get ready. Takes ownership of `data` on every path.
-@(private = "file", require_results)
-glyph_store_load_shaper :: proc(self: ^Glyph_Store, font: Glyph_Font, data: Font_Data) -> bool {
+// Loads the font face `data`, unless it is loaded, isn't a font the engine
+// reads, or the engine failed to get ready. Takes ownership of `data` on every
+// path.
+@(private = "file")
+glyph_store_load_shaper :: proc(self: ^Glyph_Store, font: Glyph_Font, data: Font_Data) {
 	data := data
-	if mln_style.sorted_map_contains_key(&self.shapers, font) {
+	if mln_style.sorted_map_contains_key(&self.shapers, font) || !glyph_store_engine_is_ready(self) {
 		font_data_destroy(&data)
-		return true
+		return
 	}
-	if !glyph_store_engine_is_ready(self) {
-		font_data_destroy(&data)
-		return false
+	options := glyph_store_load_options(self, font)
+	if shaper := font_face_engine_load_with_options(self.engine, font, data, options, self.allocator); shaper != nil {
+		mln_style.sorted_map_insert(&self.shapers, font, shaper)
 	}
-	weight, italic := glyph_store_face_style(self, font)
-	shaper := font_face_engine_load(self.engine, font, data, weight, italic, self.allocator)
-	if shaper == nil {
-		return false
-	}
-	mln_style.sorted_map_insert(&self.shapers, font, shaper)
-	return true
 }
 
 // The style's or app's face of `font`, else the device's. Borrowed until the
@@ -2601,18 +2870,6 @@ parse_glyphs :: proc(
 @(private = "file", require_results)
 drawn :: proc(glyph_id: Glyph_ID) -> bool {
 	return glyph_id.code != 0 || glyph_id.font == Glyph_Font_Font_PBF
-}
-
-// A local glyph's coverage as a signed distance field, reusing `scratch`. Takes
-// ownership of `glyph` and returns it with a bitmap from `allocator`.
-@(private, require_results)
-to_sdf_with :: proc(glyph: Glyph, scratch: ^Sdf_Scratch, allocator := context.allocator) -> Glyph {
-	glyph := glyph
-	radius := 16.0 if glyph.metrics.is_double_resolution else 8.0
-	bitmap := transform_raster_to_sdf_with(&glyph.bitmap, radius, 0.25, scratch, allocator)
-	mln_style.bitmap_image_destroy(&glyph.bitmap)
-	glyph.bitmap = bitmap
-	return glyph
 }
 
 // What a source of a PBF glyph has of it. Free it with `source_destroy`.

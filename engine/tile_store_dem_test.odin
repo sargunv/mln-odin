@@ -465,7 +465,7 @@ port__tile_store__contents__trimmed_keeps_what_the_dependencies_name :: proc(t: 
 	glyphs := glyph_map_default()
 	defer mln_style.sorted_map_destroy(&glyphs)
 	mln_style.sorted_map_insert(&glyphs, font_stack_hash(&font_stack), stack_glyphs)
-	glyph_page := dynamic_texture_atlas_pack_glyphs(&atlas, &glyphs)
+	glyph_page := atlas_pack_glyphs(&atlas, &glyphs)
 	defer glyph_page_destroy(&glyph_page)
 
 	images := image_map_make()
@@ -497,7 +497,7 @@ port__tile_store__contents__trimmed_keeps_what_the_dependencies_name :: proc(t: 
 	resolved = resolved_default()
 	delete(resolved.icons)
 	delete(resolved.patterns)
-	mln_style.sorted_map_destroy(&resolved.glyphs)
+	glyph_positions_destroy(&resolved.glyphs)
 	resolved.glyphs, glyph_page.positions = glyph_page.positions, {}
 	resolved.icons, image_page.icons = image_page.icons, nil
 	resolved.patterns, image_page.patterns = image_page.patterns, nil
@@ -521,8 +521,8 @@ port__tile_store__contents__trimmed_keeps_what_the_dependencies_name :: proc(t: 
 	glyph_page.lease, image_page.lease = {}, {}
 
 	ids := glyph_i_ds_default()
-	mln_style.sorted_set_insert(&ids, Glyph_ID{code = 66})
-	mln_style.sorted_set_insert(&ids, Glyph_ID{code = 67}) // Not among the resolved.
+	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 66}, 0)
+	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 67}, 0) // Not among the resolved.
 	mln_style.sorted_map_insert(&deps.glyphs.glyphs, font_stack_clone(&font_stack), ids)
 	deps.images[strings.clone("a")] = .Icon
 	deps.images[strings.clone("gone")] = .Icon
@@ -532,7 +532,7 @@ port__tile_store__contents__trimmed_keeps_what_the_dependencies_name :: proc(t: 
 		return
 	}
 	defer answer_destroy(&trimmed)
-	kept_glyphs, has_stack := mln_style.sorted_map_get(&trimmed.resolved.glyphs, font_stack_hash(&font_stack))
+	kept_glyphs, has_stack := mln_style.sorted_map_get(&trimmed.resolved.glyphs.glyphs, font_stack_hash(&font_stack))
 	testing.expect(t, has_stack && mln_style.sorted_map_len(kept_glyphs) == 1)
 	testing.expect(t, mln_style.sorted_map_contains_key(kept_glyphs, Glyph_ID{code = 66}))
 	testing.expect(t, len(trimmed.resolved.icons) == 1 && "a" in trimmed.resolved.icons)
@@ -1446,11 +1446,11 @@ port__tile_store__contents__trimmed_cuts_each_kind :: proc(t: ^testing.T) {
 	deps := dependencies_default()
 	defer dependencies_destroy(&deps)
 	ids := glyph_i_ds_default()
-	mln_style.sorted_set_insert(&ids, Glyph_ID{code = 1})
+	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 1}, 0)
 	_, _ = mln_style.sorted_map_insert(&deps.glyphs.glyphs, font_stack_clone(&font), ids)
 	texts := shape_requests_texts_default()
-	mln_style.sorted_set_insert(&texts, text_of('x'))
-	mln_style.sorted_set_insert(&texts, text_of('z')) // Not among the resolved.
+	mln_style.sorted_map_insert(&texts, text_of('x'), 0)
+	mln_style.sorted_map_insert(&texts, text_of('z'), 0) // Not among the resolved.
 	faces := shape_requests_stack_default()
 	_, _ = mln_style.sorted_map_insert(&faces, FACE, texts)
 	_, _ = mln_style.sorted_map_insert(&deps.glyphs.shapes, font_stack_clone(&font), faces)
@@ -1478,13 +1478,13 @@ port__tile_store__contents__trimmed_cuts_each_kind :: proc(t: ^testing.T) {
 		if extra == .Glyph {
 			_, _ = mln_style.sorted_map_insert(&positions, Glyph_ID{code = 3}, nil)
 		}
-		_, _ = mln_style.sorted_map_insert(&resolved.glyphs, font_stack_hash(&font), positions)
+		_, _ = mln_style.sorted_map_insert(&resolved.glyphs.glyphs, font_stack_hash(&font), positions)
 		if extra == .Font_Stack {
 			other := stack_of("Other")
 			defer font_stack_destroy(&other)
 			others := glyph_positions_stack_default()
 			_, _ = mln_style.sorted_map_insert(&others, Glyph_ID{code = 1}, nil)
-			_, _ = mln_style.sorted_map_insert(&resolved.glyphs, font_stack_hash(&other), others)
+			_, _ = mln_style.sorted_map_insert(&resolved.glyphs.glyphs, font_stack_hash(&other), others)
 		}
 		shaped := shape_results_stack_default()
 		_, _ = mln_style.sorted_map_insert(&shaped, FACE, shape_results_texts_default())
@@ -1526,8 +1526,8 @@ port__tile_store__contents__trimmed_cuts_each_kind :: proc(t: ^testing.T) {
 		}
 		defer answer_destroy(&trimmed)
 		kept := trimmed.resolved
-		kept_glyphs, _ := mln_style.sorted_map_get(&kept.glyphs, font_stack_hash(&font))
-		testing.expect_value(t, mln_style.sorted_map_len(&kept.glyphs), 1)
+		kept_glyphs, _ := mln_style.sorted_map_get(&kept.glyphs.glyphs, font_stack_hash(&font))
+		testing.expect_value(t, mln_style.sorted_map_len(&kept.glyphs.glyphs), 1)
 		testing.expect_value(t, mln_style.sorted_map_len(kept_glyphs), 2)
 		kept_faces, has_faces := mln_style.sorted_map_get(&kept.shaping, font)
 		if testing.expect(t, has_faces) {

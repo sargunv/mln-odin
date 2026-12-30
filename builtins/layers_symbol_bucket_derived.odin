@@ -674,7 +674,7 @@ symbol_bucket_write :: proc(self: ^Symbol_Bucket, w: ^mln_wire.Writer) {
 	shared_string_write(&self.source_layer_name, w)
 	mln_wire.bool_write(&self.icons_need_linear, w)
 	mln_wire.bool_write(&self.sort_features_by_y, w)
-	mln_wire.bool_write(&self.icons_in_text, w)
+	mln_engine.text_images_write(&self.text_images, w)
 	mln_wire.write_varint(w, u64(len(self.sort_key_ranges)))
 	for &item0 in self.sort_key_ranges {
 		sort_key_range_write(&item0, w)
@@ -710,7 +710,7 @@ symbol_bucket_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 		value.source_layer_name = shared_string_read(type_of(value.source_layer_name), r) or_break read
 		value.icons_need_linear = mln_wire.bool_read(type_of(value.icons_need_linear), r) or_break read
 		value.sort_features_by_y = mln_wire.bool_read(type_of(value.sort_features_by_y), r) or_break read
-		value.icons_in_text = mln_wire.bool_read(type_of(value.icons_in_text), r) or_break read
+		value.text_images = mln_engine.text_images_read(type_of(value.text_images), r) or_break read
 		len0 := mln_wire.reader_length(r) or_break read
 		value.sort_key_ranges = make(type_of(value.sort_key_ranges), len0)
 		for &item0 in value.sort_key_ranges {

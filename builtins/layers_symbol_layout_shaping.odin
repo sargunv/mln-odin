@@ -301,24 +301,14 @@ symbol_layout_prepare_symbols :: proc(
 		// layout's zoom.
 		next_zoom := feature_context(self.zoom + 1.0, feature, &self.canonical_id, &self.world)
 		cx := feature_context(self.zoom, feature, &self.canonical_id, &self.world)
-		layout_text_size := evaluate_size(
-			&self.text_size,
-			&next_zoom,
-			mln_style.SYMBOL_LAYOUT_PROPERTIES_DEFAULT_TEXT_SIZE,
-		)
-		layout_text_size_at_bucket_zoom_level := evaluate_size(
-			&self.text_size,
-			&cx,
-			mln_style.SYMBOL_LAYOUT_PROPERTIES_DEFAULT_TEXT_SIZE,
-		)
+		bucket_size, layout_size := layout_feature.text_sizes[0], layout_feature.text_sizes[1]
 		layout_icon_size := evaluate_size(
 			&self.icon_size,
 			&next_zoom,
 			mln_style.SYMBOL_LAYOUT_PROPERTIES_DEFAULT_ICON_SIZE,
 		)
-		shaping_text_size := layout_text_size if layout_text_size > 0.0 else layout_text_size_at_bucket_zoom_level
-		shaping_bucket_text_size :=
-			layout_text_size_at_bucket_zoom_level if layout_text_size_at_bucket_zoom_level > 0.0 else shaping_text_size
+		shaping_text_size := layout_size if layout_size > 0.0 else bucket_size
+		shaping_bucket_text_size := bucket_size if bucket_size > 0.0 else shaping_text_size
 
 		if formatted_text, ok := &layout_feature.formatted_text.?; ok && shaping_text_size > 0.0 {
 			line_height := mln_style.evaluated_uniform(&layout.text_line_height) * ONE_EM
@@ -490,7 +480,10 @@ symbol_layout_prepare_symbols :: proc(
 			icon_size        = layout_icon_size,
 		}
 		text := shaped_text_orientations_any_horizontal(&shaped.text)
-		self.icons_in_text ||= text != nil && text.icons_in_text
+		self.text_images = max(self.text_images, shaped.text.vertical.images)
+		if text != nil {
+			self.text_images = max(self.text_images, text.images)
+		}
 		if text != nil || shaped.icon != nil {
 			symbol_layout_add_feature(self, feature_index, &layout_feature, feature, shaped, icons)
 		} else {

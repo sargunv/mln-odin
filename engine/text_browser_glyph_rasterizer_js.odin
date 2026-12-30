@@ -223,7 +223,7 @@ browser_glyph_rasterizer_rasterize_glyphs :: proc(
 				left = f32(GLYPH_BORDER_SIZE) + 0.5,
 				top = f32(glyph.top / TEXTURE_SCALE - TOP_ADJUSTMENT),
 				advance = support.saturating_cast(u32, support.round(glyph.advance / TEXTURE_SCALE)),
-				is_double_resolution = true,
+				texture_scale = {TEXTURE_SCALE, TEXTURE_SCALE},
 			},
 		}
 	}

@@ -38,7 +38,7 @@ when FEATURE_FONT_FACE_SHAPER {
 			}
 			glyph := shaper_rasterize_glyph(shaper, id)
 			defer glyph_destroy(&glyph)
-			if slice.any_of_proc(glyph.bitmap.data[:], proc(a: u8) -> bool {return a > 0}) {
+			if slice.any_of_proc(glyph_bitmap_data(&glyph.bitmap), proc(a: u8) -> bool {return a > 0}) {
 				count += 1
 			}
 		}

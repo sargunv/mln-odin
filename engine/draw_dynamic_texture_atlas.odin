@@ -43,6 +43,14 @@ padded_size :: proc(image: ^mln_style.Style_Image) -> mln_style.Size {
 	return {intrinsics.saturating_add(size.width, padding), intrinsics.saturating_add(size.height, padding)}
 }
 
+// The size of `glyph`'s bin, with the padding around it.
+@(private = "file")
+glyph_padded_size :: proc(glyph: ^Glyph) -> mln_style.Size {
+	padding := 2 * u32(PADDING)
+	size := glyph_bitmap_size(&glyph.bitmap)
+	return {intrinsics.saturating_add(size.width, padding), intrinsics.saturating_add(size.height, padding)}
+}
+
 @(private = "file")
 rect_without_extra_padding :: proc(rect: Rect_U16) -> Rect_U16 {
 	return {
@@ -132,12 +140,15 @@ Bin_Use :: union #no_nil {
 	Bin_Use_Dummy,
 }
 
-// A glyph of a font stack.
+// A glyph of a font stack. Alpha and RGBA pages can both hold one, at any
+// scale.
 @(private)
 Bin_Use_Glyph :: struct {
 	// The font stack's hash.
 	font_stack: Font_Stack_Hash,
 	glyph_id:   Glyph_ID,
+	// 0 for a glyph that isn't asked for at a scale.
+	scale:      u8,
 }
 
 // An image, as an icon or a pattern.
@@ -206,14 +217,17 @@ atlas_lease_destroy :: proc(self: ^Atlas_Lease) {
 // Where a tile's glyphs are, on one page. Free it with `glyph_page_destroy`.
 @(private)
 Glyph_Page :: struct {
-	positions: Glyph_Positions, // Owned.
-	lease:     Atlas_Lease, // Owned.
+	positions:  Glyph_Positions, // Owned.
+	lease:      Atlas_Lease, // Owned.
+	// Whether the tile's alpha or RGBA glyphs and images together fit no page.
+	// The glyphs then answered as missing may fit for a layout that needs fewer.
+	overflowed: bool,
 }
 
 // Frees the positions and gives the lease's bins back.
 @(private)
 glyph_page_destroy :: proc(self: ^Glyph_Page) {
-	mln_style.sorted_map_destroy(&self.positions)
+	glyph_positions_destroy(&self.positions)
 	atlas_lease_destroy(&self.lease)
 }
 
@@ -572,119 +586,205 @@ dynamic_texture_atlas_new_page_id :: proc(self: ^Dynamic_Texture_Atlas) -> Page_
 	return self.next_page
 }
 
-// A glyph that `dynamic_texture_atlas_pack_glyphs` gives a bin, and its use.
+// A glyph of a layout, and what it is asked for as.
 @(private = "file")
-Pack_Glyphs_Drawn :: struct {
-	bin_use: Bin_Use,
-	glyph:   ^Glyph, // Borrowed: valid while the packed `Glyph_Map` is.
+Tile_Glyph :: struct {
+	stack: Font_Stack_Hash,
+	id:    Glyph_ID,
+	// 0 for a glyph that isn't asked for at a scale.
+	scale: u8,
+	glyph: ^Glyph, // Borrowed: valid while the packed `Glyph_Map` or `Color_Glyph_Map` is.
 }
 
-// Packs `glyphs` into one page. A glyph that is nil has no position either, and
-// one without a bitmap has an empty rectangle. Returns memory from `allocator`;
-// free it with `glyph_page_destroy`.
+@(private = "file", require_results)
+tile_glyph_bin :: proc(self: Tile_Glyph) -> Bin_Use {
+	return Bin_Use_Glyph{self.stack, self.id, self.scale}
+}
+
+// Answers the glyph in `positions`: at `rect`, or as missing for nil.
+@(private = "file")
+tile_glyph_place :: proc(self: Tile_Glyph, positions: ^Glyph_Positions, rect: Maybe(Rect_U16)) {
+	position: Maybe(Glyph_Position)
+	if placed, ok := rect.?; ok {
+		position = Glyph_Position {
+			rect    = placed,
+			metrics = glyph_metrics_layout(&self.glyph.metrics),
+		}
+	}
+	if self.scale == 0 {
+		monochrome_glyph_positions_insert(&positions.glyphs, self.stack, self.id, position)
+		return
+	}
+	stack, held := mln_style.sorted_map_get(&positions.color, self.stack)
+	if !held {
+		stack = mln_style.entry_or_insert(
+			mln_style.sorted_map_entry(&positions.color, self.stack),
+			color_glyph_positions_stack_default(positions.color.allocator),
+		)
+	}
+	mln_style.sorted_map_insert(stack, Color_Glyph_Key{self.id, self.scale}, position)
+}
+
+@(private = "file")
+monochrome_glyph_positions_insert :: proc(
+	self: ^Monochrome_Glyph_Positions,
+	font_stack: Font_Stack_Hash,
+	id: Glyph_ID,
+	position: Maybe(Glyph_Position),
+) {
+	stack, held := mln_style.sorted_map_get(self, font_stack)
+	if !held {
+		stack = mln_style.entry_or_insert(
+			mln_style.sorted_map_entry(self, font_stack),
+			glyph_positions_stack_default(self.allocator),
+		)
+	}
+	mln_style.sorted_map_insert(stack, id, position)
+}
+
+// Packs monochrome `glyphs`, RGBA `color_glyphs`, `icons` and `patterns` for a
+// tile: monochrome glyphs go onto one alpha page, while icons, patterns and
+// color glyphs share one RGBA page. A glyph that is nil has no position either,
+// and one without a bitmap has an empty rectangle. Returns memory from
+// `allocator`; free the pages with `glyph_page_destroy` and
+// `image_page_destroy`.
 @(private, require_results)
-dynamic_texture_atlas_pack_glyphs :: proc(
+dynamic_texture_atlas_pack_tile :: proc(
 	self: ^Dynamic_Texture_Atlas,
 	glyphs: ^Glyph_Map,
+	color_glyphs: ^Color_Glyph_Map,
+	icons: ^Image_Map,
+	patterns: ^Image_Map,
 	allocator := context.allocator,
-) -> Glyph_Page {
+) -> (
+	glyph_page: Glyph_Page,
+	image_page: Image_Page,
+) {
 	dynamic_texture_atlas_free_released(self)
-	drawn := make([dynamic]Pack_Glyphs_Drawn, context.temp_allocator)
-	stacks := mln_style.sorted_map_iter(glyphs)
-	for font_stack, font_glyphs in mln_style.sorted_map_iter_next(&stacks) {
-		it := mln_style.sorted_map_iter(font_glyphs)
-		for id, glyph in mln_style.sorted_map_iter_next(&it) {
-			if glyph^ != nil && mln_style.bitmap_image_valid(&glyph^.bitmap) {
-				append(&drawn, Pack_Glyphs_Drawn{Bin_Use_Glyph{font_stack, id}, glyph^})
+	positions := glyph_positions_default(allocator)
+	alpha_drawn := make([dynamic]Tile_Glyph, context.temp_allocator)
+	color_drawn := make([dynamic]Tile_Glyph, context.temp_allocator)
+	for stack, i in glyphs.keys {
+		font_glyphs := &glyphs.values[i]
+		for id, k in font_glyphs.keys {
+			glyph := font_glyphs.values[k]
+			if glyph == nil {
+				monochrome_glyph_positions_insert(&positions.glyphs, stack, id, nil)
+			} else {
+				dynamic_texture_atlas_sort_glyph(self, {stack, id, 0, glyph}, &positions, &alpha_drawn, &color_drawn)
 			}
 		}
 	}
-	lease: Atlas_Lease
-	rects := make([dynamic]Rect_U16, 0, len(drawn), context.temp_allocator)
-	if len(drawn) == 0 {
-		lease = dynamic_texture_atlas_dummy_lease(self, .Alpha, allocator)
-	} else {
-		index, texture_handles, placed := dynamic_texture_atlas_place(
-			self,
-			.Alpha,
-			proc(
-				atlas: ^Dynamic_Texture_Atlas,
-				page: int,
-				handles: ^[dynamic]Texture_Handle,
-				drawn: ^[dynamic]Pack_Glyphs_Drawn,
-			) -> bool {
-				for entry in drawn {
-					handle := dynamic_texture_atlas_reserve_glyph(atlas, page, entry.glyph) or_return
-					append(handles, handle)
-				}
-				return true
-			},
-			&drawn,
-			allocator,
-		)
-		if !placed {
-			support.log_event(
-				.Warn,
-				LOG_TARGET_RENDER,
-				"A layout's glyphs fit no atlas page",
-				{"glyphs", u64(len(drawn))},
+	for stack, i in color_glyphs.keys {
+		font_glyphs := &color_glyphs.values[i]
+		for key, k in font_glyphs.keys {
+			dynamic_texture_atlas_sort_glyph(
+				self,
+				{stack, key.id, key.scale, font_glyphs.values[k]},
+				&positions,
+				&alpha_drawn,
+				&color_drawn,
 			)
-			lease = dynamic_texture_atlas_dummy_lease(self, .Alpha, allocator)
-			// An absent id would ask the worker to request the same glyphs again.
-			missing := glyph_positions_default(allocator)
-			stacks = mln_style.sorted_map_iter(glyphs)
-			for font_stack, font_glyphs in mln_style.sorted_map_iter_next(&stacks) {
-				font_positions := glyph_positions_stack_default(allocator)
-				for id in mln_style.sorted_map_keys(font_glyphs) {
-					mln_style.sorted_map_insert(&font_positions, id, nil)
-				}
-				mln_style.sorted_map_insert(&missing, font_stack, font_positions)
-			}
-			return {positions = missing, lease = lease}
 		}
-		texture := &self.pages[index].texture
-		for &tex_handle, i in texture_handles {
-			if tex_handle.needs_upload {
-				dynamic_texture_upload_glyph(texture, support.arc_clone(drawn[i].glyph), PADDING, &tex_handle)
-			}
-		}
-		for &tex_handle in texture_handles {
-			append(&rects, tex_handle.rectangle)
-		}
-		uses := make([dynamic]Bin_Use, 0, len(drawn), allocator)
-		for entry in drawn {
-			append(&uses, entry.bin_use)
-		}
-		lease = dynamic_texture_atlas_lease(self, &self.pages[index], texture_handles, uses)
 	}
 
-	next_rect := 0
-	positions := glyph_positions_default(allocator)
-	stacks = mln_style.sorted_map_iter(glyphs)
-	for font_stack, font_glyphs in mln_style.sorted_map_iter_next(&stacks) {
-		font_positions := glyph_positions_stack_default(allocator)
-		it := mln_style.sorted_map_iter(font_glyphs)
-		for id, glyph in mln_style.sorted_map_iter_next(&it) {
-			position: Maybe(Glyph_Position)
-			if glyph^ != nil {
-				rect: Rect_U16
-				if mln_style.bitmap_image_valid(&glyph^.bitmap) && next_rect < len(rects) {
-					rect = rect_without_extra_padding(rects[next_rect])
-					next_rect += 1
-				}
-				position = Glyph_Position {
-					rect    = rect,
-					metrics = glyph^.metrics,
-				}
+	alpha_failed := false
+	if len(alpha_drawn) == 0 {
+		glyph_page.lease = dynamic_texture_atlas_dummy_lease(self, .Alpha, allocator)
+	} else if index, texture_handles, placed := dynamic_texture_atlas_place(
+		self,
+		.Alpha,
+		dynamic_texture_atlas_reserve_glyphs,
+		alpha_drawn[:],
+		allocator,
+	); placed {
+		texture := &self.pages[index].texture
+		uses := make([dynamic]Bin_Use, 0, len(alpha_drawn), allocator)
+		for &tex_handle, i in texture_handles {
+			item := alpha_drawn[i]
+			tile_glyph_place(item, &positions, rect_without_extra_padding(tex_handle.rectangle))
+			if tex_handle.needs_upload {
+				dynamic_texture_upload_glyph(texture, support.arc_clone(item.glyph), PADDING, &tex_handle)
 			}
-			mln_style.sorted_map_insert(&font_positions, id, position)
+			append(&uses, tile_glyph_bin(item))
 		}
-		mln_style.sorted_map_insert(&positions, font_stack, font_positions)
+		glyph_page.lease = dynamic_texture_atlas_lease(self, &self.pages[index], texture_handles, uses)
+	} else {
+		for item in alpha_drawn {
+			tile_glyph_place(item, &positions, nil)
+		}
+		support.log_event(
+			.Warn,
+			LOG_TARGET_RENDER,
+			"A layout's glyphs fit no atlas page",
+			{"glyphs", u64(len(alpha_drawn))},
+		)
+		glyph_page.lease = dynamic_texture_atlas_dummy_lease(self, .Alpha, allocator)
+		alpha_failed = true
 	}
-	return {positions = positions, lease = lease}
+
+	rgba_failed: bool
+	image_page, rgba_failed = dynamic_texture_atlas_pack_rgba_page(
+		self,
+		icons,
+		patterns,
+		color_drawn[:],
+		&positions,
+		allocator,
+	)
+	glyph_page.positions = positions
+	glyph_page.overflowed = alpha_failed || rgba_failed
+	return glyph_page, image_page
 }
 
-// An image that `dynamic_texture_atlas_pack_images` gives a bin, and its use.
+// Adds a glyph with pixels to the ones for its page, and answers any other one.
+@(private = "file")
+dynamic_texture_atlas_sort_glyph :: proc(
+	self: ^Dynamic_Texture_Atlas,
+	item: Tile_Glyph,
+	positions: ^Glyph_Positions,
+	alpha_drawn, color_drawn: ^[dynamic]Tile_Glyph,
+) {
+	bitmap := &item.glyph.bitmap
+	if !glyph_bitmap_valid(bitmap) {
+		tile_glyph_place(item, positions, Rect_U16{})
+		return
+	}
+	if !glyph_bitmap_is_color(bitmap) {
+		append(alpha_drawn, item)
+		return
+	}
+	padded := glyph_padded_size(item.glyph)
+	if padded.width <= self.max_side && padded.height <= self.max_side {
+		append(color_drawn, item)
+		return
+	}
+	tile_glyph_place(item, positions, nil)
+	support.log_event(
+		.Warn,
+		LOG_TARGET_RENDER,
+		"A color glyph is too large for the atlas and isn't drawn",
+		{"glyph", u64(item.id.code)},
+		{"width", u64(glyph_bitmap_size(bitmap).width)},
+		{"height", u64(glyph_bitmap_size(bitmap).height)},
+	)
+}
+
+// The `reserve` of a layout's `glyphs`, for `dynamic_texture_atlas_place`.
+@(private = "file")
+dynamic_texture_atlas_reserve_glyphs :: proc(
+	self: ^Dynamic_Texture_Atlas,
+	page: int,
+	handles: ^[dynamic]Texture_Handle,
+	glyphs: []Tile_Glyph,
+) -> bool {
+	for item in glyphs {
+		append(handles, dynamic_texture_atlas_reserve_glyph(self, page, item.glyph) or_return)
+	}
+	return true
+}
+
+// An image that `dynamic_texture_atlas_pack_rgba_page` gives a bin, and its use.
 @(private = "file")
 Pack_Images_Image :: struct {
 	image:      ^mln_style.Style_Image, // Borrowed: valid while the packed `Image_Map` is.
@@ -701,10 +801,28 @@ dynamic_texture_atlas_pack_images :: proc(
 	allocator := context.allocator,
 ) -> Image_Page {
 	dynamic_texture_atlas_free_released(self)
-	page := Image_Page {
-		icons    = make(Image_Positions, mln_style.sorted_map_len(icons), allocator),
-		patterns = make(Image_Positions, mln_style.sorted_map_len(patterns), allocator),
-	}
+	page, _ := dynamic_texture_atlas_pack_rgba_page(self, icons, patterns, nil, nil, allocator)
+	return page
+}
+
+// Packs `icons`, `patterns` and `color_glyphs` into one page, and answers the
+// glyphs in `glyph_positions`, which may be nil without any. `overflowed` is
+// true where they don't fit together; the glyphs are then left out. Returns
+// memory from `allocator`; free it with `image_page_destroy`.
+@(private = "file", require_results)
+dynamic_texture_atlas_pack_rgba_page :: proc(
+	self: ^Dynamic_Texture_Atlas,
+	icons: ^Image_Map,
+	patterns: ^Image_Map,
+	color_glyphs: []Tile_Glyph,
+	glyph_positions: ^Glyph_Positions,
+	allocator := context.allocator,
+) -> (
+	page: Image_Page,
+	overflowed: bool,
+) {
+	page.icons = make(Image_Positions, mln_style.sorted_map_len(icons), allocator)
+	page.patterns = make(Image_Positions, mln_style.sorted_map_len(patterns), allocator)
 	// An image larger than the largest page gets no position, like a
 	// missing image.
 	images := make([dynamic]Pack_Images_Image, context.temp_allocator)
@@ -733,41 +851,65 @@ dynamic_texture_atlas_pack_images :: proc(
 		fitting += 1
 	}
 	resize(&images, fitting)
-	if len(images) == 0 {
+	if len(images) == 0 && len(color_glyphs) == 0 {
 		page.lease = dynamic_texture_atlas_dummy_lease(self, .Rgba, allocator)
-		return page
+		return page, false
 	}
-	index, texture_handles, placed := dynamic_texture_atlas_place(
-		self,
-		.Rgba,
-		proc(
-			atlas: ^Dynamic_Texture_Atlas,
-			page: int,
-			handles: ^[dynamic]Texture_Handle,
-			images: ^[dynamic]Pack_Images_Image,
-		) -> bool {
-			for entry in images {
-				handle := dynamic_texture_atlas_reserve_image(atlas, page, entry.image, entry.image_type) or_return
-				append(handles, handle)
-			}
-			return true
-		},
-		&images,
-		allocator,
-	)
+	Assets :: struct {
+		images:       []Pack_Images_Image,
+		color_glyphs: []Tile_Glyph,
+	}
+	place :: proc(
+		self: ^Dynamic_Texture_Atlas,
+		assets: Assets,
+		allocator: runtime.Allocator,
+	) -> (
+		index: int,
+		texture_handles: [dynamic]Texture_Handle,
+		placed: bool,
+	) {
+		return dynamic_texture_atlas_place(
+			self,
+			.Rgba,
+			proc(atlas: ^Dynamic_Texture_Atlas, page: int, handles: ^[dynamic]Texture_Handle, assets: Assets) -> bool {
+				for entry in assets.images {
+					handle := dynamic_texture_atlas_reserve_image(atlas, page, entry.image, entry.image_type) or_return
+					append(handles, handle)
+				}
+				return dynamic_texture_atlas_reserve_glyphs(atlas, page, handles, assets.color_glyphs)
+			},
+			assets,
+			allocator,
+		)
+	}
+	color_glyphs := color_glyphs
+	index, texture_handles, placed := place(self, {images[:], color_glyphs}, allocator)
+	if !placed {
+		overflowed = true
+		for item in color_glyphs {
+			tile_glyph_place(item, glyph_positions, nil)
+		}
+		// A large set of color glyphs must not displace the tile's icons and
+		// patterns.
+		if len(images) != 0 && len(color_glyphs) != 0 {
+			color_glyphs = nil
+			index, texture_handles, placed = place(self, {images[:], nil}, allocator)
+		}
+	}
 	if !placed {
 		support.log_event(
 			.Warn,
 			LOG_TARGET_RENDER,
 			"A layout's images fit no atlas page",
 			{"images", u64(len(images))},
+			{"color_glyphs", u64(len(color_glyphs))},
 		)
 		page.lease = dynamic_texture_atlas_dummy_lease(self, .Rgba, allocator)
-		return page
+		return page, overflowed
 	}
 
 	texture := &self.pages[index].texture
-	for &tex_handle, i in texture_handles {
+	for &tex_handle, i in texture_handles[:len(images)] {
 		image, kind := images[i].image, images[i].image_type
 		rect := tex_handle.rectangle
 		if tex_handle.needs_upload {
@@ -806,12 +948,20 @@ dynamic_texture_atlas_pack_images :: proc(
 			)
 		}
 	}
-	uses := make([dynamic]Bin_Use, 0, len(images), allocator)
+	uses := make([dynamic]Bin_Use, 0, len(texture_handles), allocator)
 	for entry in images {
 		append(&uses, Bin_Use_Image{strings.clone(entry.image.id, allocator), entry.image_type})
 	}
+	for &tex_handle, i in texture_handles[len(images):] {
+		item := color_glyphs[i]
+		if tex_handle.needs_upload {
+			dynamic_texture_upload_glyph(texture, support.arc_clone(item.glyph), PADDING, &tex_handle)
+		}
+		tile_glyph_place(item, glyph_positions, rect_without_extra_padding(tex_handle.rectangle))
+		append(&uses, tile_glyph_bin(item))
+	}
 	page.lease = dynamic_texture_atlas_lease(self, &self.pages[index], texture_handles, uses)
-	return page
+	return page, overflowed
 }
 
 // The index of the first page of `pixel_type` that `reserve` fits on, in a new
@@ -920,7 +1070,7 @@ dynamic_texture_atlas_reserve_glyph :: proc(
 	ok: bool,
 ) {
 	page := &self.pages[index]
-	size := mln_style.Size{glyph.bitmap.size.width + 2 * u32(PADDING), glyph.bitmap.size.height + 2 * u32(PADDING)}
+	size := glyph_padded_size(glyph)
 	key := Glyph_Allocation_Key {
 		page  = page.id,
 		glyph = glyph,

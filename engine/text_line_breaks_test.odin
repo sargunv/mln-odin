@@ -106,7 +106,7 @@ breaks_between_images :: proc(t: ^testing.T, text: rune, expected: []int, loc :=
 	images := one_image(14)
 	defer image_positions_destroy(&images)
 	glyphs := glyph_positions_default()
-	defer mln_style.sorted_map_destroy(&glyphs)
+	defer glyph_positions_destroy(&glyphs)
 	string_ := tagged_string_default()
 	defer tagged_string_destroy(&string_)
 	tagged_string_add_image_section(&string_, "a", .Bottom)
@@ -160,7 +160,7 @@ port__text__line_breaks__lines_of_widths_below_zero_break :: proc(t: ^testing.T)
 	images := one_image(14)
 	defer image_positions_destroy(&images)
 	glyphs := glyph_positions_default()
-	defer mln_style.sorted_map_destroy(&glyphs)
+	defer glyph_positions_destroy(&glyphs)
 	string_ := tagged_string_default()
 	defer tagged_string_destroy(&string_)
 	for _ in 0 ..< 4 {
@@ -182,7 +182,7 @@ port__text__line_breaks__glyphs_without_an_advance_take_no_spacing :: proc(t: ^t
 	images := one_image(5)
 	defer image_positions_destroy(&images)
 	glyphs := glyph_positions_default()
-	defer mln_style.sorted_map_destroy(&glyphs)
+	defer glyph_positions_destroy(&glyphs)
 	shaped := support.arc_create(
 		Shaped_Text{glyphs = make([dynamic]Glyph_ID), adjusts = make([dynamic]Glyph_Adjust)},
 		shaped_text_destroy,

@@ -40,7 +40,7 @@ stub_glyph :: proc(glyph_id: Glyph_ID, allocator := context.allocator) -> Glyph 
 	fmt.assertf(err == .None, "the coverage fills the bitmap: %v", err)
 	return {
 		id = glyph_id,
-		metrics = Glyph_Metrics{width = 24, height = 24, left = 0.0, top = -8.0, advance = 24},
+		metrics = Glyph_Metrics{width = 24, height = 24, left = 0.0, top = -8.0, advance = 24, texture_scale = 1.0},
 		bitmap = bitmap,
 	}
 }
@@ -141,7 +141,7 @@ every_rasterizer_rasterize_glyph :: proc(
 	self := container_of(rasterizer, Every_Rasterizer, "local_glyph_rasterizer")
 	glyph := stub_glyph(glyph_id, allocator)
 	glyph.metrics.advance = self.advance
-	glyph.metrics.is_double_resolution = self.double_resolution
+	glyph.metrics.texture_scale = 2.0 if self.double_resolution else 1.0
 	return glyph
 }
 
@@ -574,7 +574,9 @@ gid :: proc(c_: rune) -> Glyph_ID {
 // `dependencies_.glyphs`.
 add_glyphs :: proc(dependencies_: ^Glyph_Dependencies, font_stack: Font_Stack, ids: ..Glyph_ID) {
 	glyph_ids := glyph_i_ds_default()
-	mln_style.sorted_set_extend(&glyph_ids, ids)
+	for id in ids {
+		mln_style.sorted_map_insert(&glyph_ids, id, 0)
+	}
 	mln_style.sorted_map_insert(&dependencies_.glyphs, font_stack, glyph_ids)
 }
 
@@ -596,7 +598,7 @@ add_texts :: proc(
 
 one_text :: proc(text: []rune) -> Shape_Requests_Texts {
 	texts := shape_requests_texts_default()
-	mln_style.sorted_set_insert(&texts, slice.clone_to_dynamic(text))
+	mln_style.sorted_map_insert(&texts, slice.clone_to_dynamic(text), 0)
 	return texts
 }
 
@@ -1127,9 +1129,14 @@ text__glyph_store__tests__local_cjk_glyphs_are_drawn_as_sdfs_without_a_request :
 		found := expect_glyph(&answer, '中', "the local glyph")
 		testing.expect_value(t, found.id, gid('中'))
 		testing.expect_value(t, found.metrics, raster.metrics)
-		sdf := transform_raster_to_sdf(&raster.bitmap, case_.radius, 0.25)
+		sdf := transform_raster_to_sdf(&raster.bitmap.(mln_style.Alpha_Image), case_.radius, 0.25)
 		defer mln_style.bitmap_image_destroy(&sdf)
-		testing.expectf(t, mln_style.bitmap_image_equal(&found.bitmap, &sdf), "radius %v", case_.radius)
+		testing.expectf(
+			t,
+			mln_style.bitmap_image_equal(&found.bitmap.(mln_style.Alpha_Image), &sdf),
+			"radius %v",
+			case_.radius,
+		)
 	}
 }
 
@@ -2618,7 +2625,7 @@ text__glyph_store__tests__font_face_batch_preserves_shaping_when_shape_cache_cle
 
 	texts := one_text(face_text[:])
 	for i in 0 ..< 8200 {
-		mln_style.sorted_set_insert(&texts, slice.clone_to_dynamic(characters_of(fmt.tprintf("l%d", i))))
+		mln_style.sorted_map_insert(&texts, slice.clone_to_dynamic(characters_of(fmt.tprintf("l%d", i))), 0)
 	}
 	wanted := glyph_dependencies_default()
 	add_glyphs(&wanted, test_stack(), Glyph_ID{code = 0, font = font_face()})
@@ -2881,7 +2888,7 @@ port__text__glyph_store__what_drops_a_loading_range_cancels_its_request :: proc(
 // counts that its caches keep, and the hash of each group of scripts is the one
 // that the oracle printed.
 
-SCRIPT_GROUPS :: [4]u64{0x20132f7d4a21f923, 0x1156f3b4d13dd7e5, 0x83d1c36a0910d511, 0x08eeb74ef3f72826}
+SCRIPT_GROUPS :: [4]u64{0x0cf1f10946fe738f, 0x94a791501647f9c3, 0x39479ffd012bf99c, 0xed4d4879be33415e}
 
 SCRIPTS_PER_GROUP :: 400
 
@@ -2958,11 +2965,12 @@ mix_ranges :: proc(log_: ^Script_Log, ranges: ^Glyph_Ranges) {
 mix_glyph :: proc(log_: ^Script_Log, glyph: ^Glyph) {
 	mix_id(log_, glyph.id)
 	m := &glyph.metrics
+	size := glyph_bitmap_size(&glyph.bitmap)
 	mix(log_, u64(m.width) | u64(m.height) << 32)
 	mix(log_, u64(transmute(u32)m.left) | u64(transmute(u32)m.top) << 32)
-	mix(log_, u64(m.advance) | u64(m.is_double_resolution) << 32)
-	mix(log_, u64(glyph.bitmap.size.width) | u64(glyph.bitmap.size.height) << 32)
-	for b in glyph.bitmap.data {
+	mix(log_, u64(m.advance) | u64(m.texture_scale == 2.0) << 32)
+	mix(log_, u64(size.width) | u64(size.height) << 32)
+	for b in glyph_bitmap_data(&glyph.bitmap) {
 		mix(log_, u64(b))
 	}
 }
@@ -3123,7 +3131,7 @@ script_shaper_vtable := Font_Face_Shaper_VTable {
 				left = f32(code),
 				top = -1.0,
 				advance = 5 + code,
-				is_double_resolution = code % 2 == 1,
+				texture_scale = 2.0 if code % 2 == 1 else 1.0,
 			},
 			bitmap = script_coverage(code + u32(u16(glyph_id.font)), allocator),
 		}
@@ -3162,7 +3170,7 @@ script_rasterizer_vtable := Local_Glyph_Rasterizer_VTable {
 				left = 0.5,
 				top = 2.0,
 				advance = 50 + form,
-				is_double_resolution = code % 2 == 1,
+				texture_scale = 2.0 if code % 2 == 1 else 1.0,
 			},
 			bitmap = script_coverage(code + form, allocator),
 		}
@@ -3366,7 +3374,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 			for c_ in fmt.tprintf("%d", i) {
 				append(&text, c_)
 			}
-			mln_style.sorted_set_insert(&texts, text)
+			mln_style.sorted_map_insert(&texts, text, 0)
 		}
 		types := shape_requests_stack_default()
 		mln_style.sorted_map_insert(&types, Shape_Requests_Key{200, .Horizontal}, texts)
@@ -3378,7 +3386,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 		index := int(rng_below(r, 2))
 		characters := [3]rune{'a', '中', 'テ'}
 		ids := glyph_i_ds_default()
-		mln_style.sorted_set_insert(&ids, glyph_id_from_char(characters[rng_below(r, 3)]) or_else {})
+		mln_style.sorted_map_insert(&ids, glyph_id_from_char(characters[rng_below(r, 3)]) or_else {}, 0)
 		mln_style.sorted_map_insert(&deps.glyphs, script_stack(index), ids)
 		if rng_below(r, 2) == 0 {
 			fonts := [2]Glyph_Font{GLYPH_FONT_SYSTEM, 200}
@@ -3389,7 +3397,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 				append(&text, c_)
 			}
 			texts := shape_requests_texts_default()
-			mln_style.sorted_set_insert(&texts, text)
+			mln_style.sorted_map_insert(&texts, text, 0)
 			types := shape_requests_stack_default()
 			mln_style.sorted_map_insert(&types, Shape_Requests_Key{font, .Horizontal}, texts)
 			mln_style.sorted_map_insert(&deps.shapes, script_stack(index), types)
@@ -3401,15 +3409,15 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 			ids := glyph_i_ds_default()
 			for c_ in script_alphabet {
 				if rng_below(r, 4) == 0 {
-					mln_style.sorted_set_insert(&ids, glyph_id_from_char(c_) or_else {})
+					mln_style.sorted_map_insert(&ids, glyph_id_from_char(c_) or_else {}, 0)
 				}
 			}
 			for id in Glyph_Font(200) ..< Glyph_Font(204) {
 				if rng_below(r, 6) == 0 {
-					mln_style.sorted_set_insert(&ids, Glyph_ID{code = 0, font = id})
+					mln_style.sorted_map_insert(&ids, Glyph_ID{code = 0, font = id}, 0)
 				}
 				if rng_below(r, 12) == 0 {
-					mln_style.sorted_set_insert(&ids, Glyph_ID{code = 3, font = id})
+					mln_style.sorted_map_insert(&ids, Glyph_ID{code = 3, font = id}, 0)
 				}
 			}
 			mln_style.sorted_map_insert(&deps.glyphs, script_stack(index), ids)
@@ -3428,7 +3436,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 					for _ in 0 ..< length {
 						append(&text, script_letters[rng_below(r, 10)])
 					}
-					mln_style.sorted_set_insert(&texts, text)
+					mln_style.sorted_map_insert(&texts, text, 0)
 				}
 				mln_style.sorted_map_insert(&types, Shape_Requests_Key{font, orientation}, texts)
 			}
@@ -3477,7 +3485,7 @@ script_font_faces :: proc(r: ^Script_Rng) -> ^Shared_Font_Faces {
 mix_dependencies :: proc(log_: ^Script_Log, deps: ^Glyph_Dependencies) {
 	for &stack, i in deps.glyphs.keys {
 		mix_stack(log_, &stack)
-		for id in mln_style.sorted_set_iter(&deps.glyphs.values[i]) {
+		for id in mln_style.sorted_map_keys(&deps.glyphs.values[i]) {
 			mix_id(log_, id)
 		}
 	}
@@ -3486,7 +3494,7 @@ mix_dependencies :: proc(log_: ^Script_Log, deps: ^Glyph_Dependencies) {
 		types := mln_style.sorted_map_iter(&deps.shapes.values[i])
 		for key, texts in mln_style.sorted_map_iter_next(&types) {
 			mix(log_, u64(u16(key.font)) | u64(key.orientation) << 16)
-			for text in mln_style.sorted_set_iter(texts) {
+			for text in mln_style.sorted_map_keys(texts) {
 				mix_chars(log_, text[:])
 			}
 		}
@@ -3762,7 +3770,7 @@ script_numbers :: proc(index, first, count: int) -> Glyph_Dependencies {
 		for c_ in fmt.tprintf("%d", i) {
 			append(&text, c_)
 		}
-		mln_style.sorted_set_insert(&texts, text)
+		mln_style.sorted_map_insert(&texts, text, 0)
 	}
 	types := shape_requests_stack_default()
 	mln_style.sorted_map_insert(&types, Shape_Requests_Key{200, .Horizontal}, texts)
@@ -3845,7 +3853,7 @@ port__text__glyph_store__a_stand_in_answers_the_waits_that_overlap :: proc(t: ^t
 	defer glyph_dependencies_destroy(&deps)
 	ids := glyph_i_ds_default()
 	glyph_id := glyph_id_from_char('中') or_else {}
-	mln_style.sorted_set_insert(&ids, glyph_id)
+	mln_style.sorted_map_insert(&ids, glyph_id, 0)
 	mln_style.sorted_map_insert(&deps.glyphs, script_stack(0), ids)
 	waits: [2]Glyph_Wait
 	for &wait in waits {
@@ -3886,4 +3894,326 @@ port__text__glyph_store__a_stand_in_answers_the_waits_that_overlap :: proc(t: ^t
 		testing.expect(t, glyph != nil && glyph^ != nil && glyph^.metrics.advance == 50, "the rasterizer's glyph")
 	}
 	testing.expect(t, asked[0] == asked[1], "the second wait asked a host")
+}
+
+// Loads any font as a shaper that maps each character to the glyph of that
+// index and calls every glyph a color glyph.
+Color_Engine :: struct {
+	using arc:        support.Arc,
+	font_face_engine: Font_Face_Engine,
+	kind:             Color_Engine_Kind,
+}
+
+Color_Engine_Kind :: enum {
+	Color,
+	// It draws its color glyphs as outlines, as a font with paint that can't be
+	// drawn does.
+	Outline_Fallback,
+	// It draws in color and answers nothing about color glyphs.
+	Undeclared,
+}
+
+@(rodata)
+color_engine_vtable := Font_Face_Engine_VTable {
+	prepare = letter_engine_prepare,
+	load    = color_engine_load,
+}
+
+color_engine_load :: proc(
+	engine: ^Font_Face_Engine,
+	font: Glyph_Font,
+	data_: Font_Data,
+	_: u16,
+	_: bool,
+	allocator: runtime.Allocator,
+) -> ^Font_Face_Shaper {
+	data_ := data_
+	font_data_destroy(&data_)
+	kind := container_of(engine, Color_Engine, "font_face_engine").kind
+	self := support.arc_create(Color_Shaper{font = font, outline_fallback = kind == .Outline_Fallback}, allocator)
+	self.font_face_shaper = {
+		&self.arc,
+		&undeclared_color_shaper_vtable if kind == .Undeclared else &color_shaper_vtable,
+	}
+	return &self.font_face_shaper
+}
+
+Color_Shaper :: struct {
+	using arc:        support.Arc,
+	font_face_shaper: Font_Face_Shaper,
+	font:             Glyph_Font,
+	outline_fallback: bool,
+}
+
+@(rodata)
+color_shaper_vtable := Font_Face_Shaper_VTable {
+	shape = color_shaper_shape,
+	glyph_of = color_shaper_glyph_of,
+	rasterize = color_shaper_rasterize,
+	is_color_glyph = proc(_: ^Font_Face_Shaper, _: Glyph_ID) -> bool {return true},
+}
+
+@(rodata)
+undeclared_color_shaper_vtable := Font_Face_Shaper_VTable {
+	shape     = color_shaper_shape,
+	glyph_of  = color_shaper_glyph_of,
+	rasterize = color_shaper_rasterize,
+}
+
+color_shaper_shape :: proc(
+	shaper: ^Font_Face_Shaper,
+	text: []rune,
+	_: Shape_Direction,
+	_: Maybe(string),
+	shaped_: ^Shaped_Text,
+) {
+	self := container_of(shaper, Color_Shaper, "font_face_shaper")
+	for c_ in text {
+		append(&shaped_.glyphs, Glyph_ID{code = u16(c_), font = self.font})
+		append(&shaped_.adjusts, Glyph_Adjust{advance = 24.0})
+	}
+}
+
+color_shaper_glyph_of :: proc(shaper: ^Font_Face_Shaper, c_: rune) -> (glyph_: Glyph_ID, ok: bool) {
+	return {code = u16(c_), font = container_of(shaper, Color_Shaper, "font_face_shaper").font}, true
+}
+
+// 10×10 red pixels, or the stub's coverage for an engine that falls back.
+color_shaper_rasterize :: proc(shaper: ^Font_Face_Shaper, id: Glyph_ID, allocator: runtime.Allocator) -> Glyph {
+	if container_of(shaper, Color_Shaper, "font_face_shaper").outline_fallback {
+		return stub_glyph(id, allocator)
+	}
+	image := mln_style.bitmap_image_make(mln_style.Premultiplied, {10, 10}, allocator)
+	slice.fill(slice.reinterpret([][4]u8, image.data[:]), [4]u8{255, 0, 0, 255})
+	return {
+		id = id,
+		bitmap = image,
+		metrics = {width = 10, height = 10, texture_scale = 1.0, paint = GLYPH_PAINT_FIXED},
+	}
+}
+
+// A store without a glyph URL, on a color engine of `kind`, with one font face
+// named `name` that holds its file. The caller owns the fixture.
+color_fixture :: proc(kind: Color_Engine_Kind, name: string, response_type: Response_Type) -> Fixture {
+	engine := support.arc_create(Color_Engine{kind = kind})
+	engine.font_face_engine = {&engine.arc, &color_engine_vtable}
+	fixture_ := fixture_with_all({}, response_type, new_glyph_cache(), &engine.font_face_engine)
+	set_face(&fixture_, face_of(font_face(), name, "app://color.ttf", {{0, 0xFFFF}}, file_of("font")))
+	glyph_store_set_url(fixture_glyphs(&fixture_), "")
+	return fixture_
+}
+
+// The font face's file and an `a` of it at `scales`. The caller owns them.
+color_dependencies :: proc(scales: u8) -> Glyph_Dependencies {
+	dependencies_ := glyph_dependencies_default()
+	add_glyphs(&dependencies_, test_stack(), Glyph_ID{code = 0, font = font_face()})
+	texts := shape_requests_texts_default()
+	mln_style.sorted_map_insert(&texts, slice.clone_to_dynamic([]rune{'a'}), scales)
+	add_texts(&dependencies_, test_stack(), font_face(), .Horizontal, texts)
+	return dependencies_
+}
+
+// The answer's glyph of `key` of the test stack's color glyphs, or nil.
+color_glyph_of :: proc(answer: ^Resolved_Glyphs, key: Color_Glyph_Key) -> ^Glyph {
+	glyphs := mln_style.sorted_map_get(&answer.color_glyphs, test_stack_hash()) or_else nil
+	if glyphs == nil {
+		return nil
+	}
+	found := mln_style.sorted_map_get(glyphs, key) or_else nil
+	return found^ if found != nil else nil
+}
+
+test_stack_hash :: proc() -> Font_Stack_Hash {
+	stack := test_stack()
+	defer font_stack_destroy(&stack)
+	return font_stack_hash(&stack)
+}
+
+// The pages of a tile with the glyphs of `answer` and no images.
+pack_answer :: proc(atlas: ^Dynamic_Texture_Atlas, answer: ^Resolved_Glyphs) -> (Glyph_Page, Image_Page) {
+	none: Image_Map
+	return dynamic_texture_atlas_pack_tile(atlas, &answer.glyphs, &answer.color_glyphs, &none, &none)
+}
+
+@(test)
+text__glyph_store__tests__color_glyph_alpha_fallback_is_sdf_transformed_and_scale_scoped :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	fixture_ := color_fixture(.Outline_Fallback, "Test Stack", .Synchronous)
+	defer fixture_destroy(&fixture_)
+	answer := fixture_answered(&fixture_, color_dependencies(2))
+	defer resolved_glyphs_destroy(&answer)
+	stack := test_stack_hash()
+	id := Glyph_ID{'a', font_face()}
+	if monochrome, has_stack := mln_style.sorted_map_get(&answer.glyphs, stack); has_stack {
+		testing.expect(t, !mln_style.sorted_map_contains_key(monochrome, id), "the fallback serves every scale")
+	}
+	fallback := color_glyph_of(&answer, {id, 2})
+	if !testing.expect(t, fallback != nil, "the fallback of the scale") {
+		return
+	}
+	testing.expect(t, !glyph_paint_is_color(fallback.metrics.paint) && !glyph_bitmap_is_color(&fallback.bitmap))
+	graded := slice.any_of_proc(glyph_bitmap_data(&fallback.bitmap), proc(v: u8) -> bool {return v != 0 && v != 255})
+	testing.expect(t, graded, "the coverage wasn't converted to distances")
+
+	// It packs onto the alpha page, for the scale that was asked alone.
+	atlas := dynamic_texture_atlas_make(512)
+	defer dynamic_texture_atlas_destroy(&atlas)
+	glyph_page, image_page := pack_answer(&atlas, &answer)
+	defer glyph_page_destroy(&glyph_page)
+	defer image_page_destroy(&image_page)
+	placed := glyph_positions_for_stack(&glyph_page.positions, stack)
+	position, found := stack_glyphs_lookup(placed, id, 2)
+	testing.expect(t, found && !glyph_paint_is_color(position.metrics.paint))
+	testing.expect(t, position.rect.w > 0 && position.rect.h > 0)
+	testing.expect(t, !stack_glyphs_has_glyph(placed, id, 4), "the fallback at 2x answers a request at 4x")
+}
+
+when FEATURE_FONT_FACE_SHAPER {
+	@(test)
+	text__glyph_store__tests__tiles_share_the_atlas_bin_of_a_local_color_fallback :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		fixture_ := fixture_make({}, .Synchronous)
+		defer fixture_destroy(&fixture_)
+		font := #load("../upstream/crates/core/engine/tests/fixtures/colr-mvg.ttf") // lint: load-path (the font of the color font tests)
+		ranges := slice.clone_to_dynamic([]mln_style.Font_Face_Range{{0, 0xFFFF}})
+		face := font_face_with_data(
+			font_face_fallback("app://color.ttf", ranges),
+			font_data_from_dynamic(slice.clone_to_dynamic(font)),
+		)
+		set_face(&fixture_, face)
+		glyph_store_set_url(fixture_glyphs(&fixture_), "")
+
+		atlas := dynamic_texture_atlas_make(512)
+		defer dynamic_texture_atlas_destroy(&atlas)
+		glyph_pages: [2]Glyph_Page
+		image_pages: [2]Image_Page
+		rects: [2]Rect_U16
+		for i in 0 ..< 2 {
+			answer := fixture_answered(&fixture_, dependencies({'V'}))
+			defer resolved_glyphs_destroy(&answer)
+			glyph_pages[i], image_pages[i] = pack_answer(&atlas, &answer)
+			placed := glyph_positions_for_stack(&glyph_pages[i].positions, test_stack_hash())
+			position, found := stack_glyphs_lookup(placed, gid('V'), DEFAULT_COLOR_SCALE)
+			testing.expect(t, found && glyph_paint_is_color(position.metrics.paint))
+			rects[i] = position.rect
+		}
+		testing.expect_value(t, image_pages[0].lease.page, image_pages[1].lease.page)
+		testing.expect_value(t, rects[0], rects[1])
+		for i in 0 ..< 2 {
+			glyph_page_destroy(&glyph_pages[i])
+			image_page_destroy(&image_pages[i])
+		}
+	}
+}
+
+@(test)
+text__glyph_store__tests__pbf_recovery_clears_color_stand_in_and_uses_recovered_pbf_glyph :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	fixture_ := color_fixture(.Color, "", .Asynchronous)
+	defer fixture_destroy(&fixture_)
+	glyph_store_set_url(fixture_glyphs(&fixture_), GLYPHS)
+
+	// The range fails, and the fallback face stands in for it.
+	fixture_respond(&fixture_, FAILS)
+	first := fixture_answered(&fixture_, dependencies({'a'}))
+	defer resolved_glyphs_destroy(&first)
+	testing.expect(t, color_glyph_of(&first, {gid('a'), DEFAULT_COLOR_SCALE}) != nil, "the stand-in")
+
+	// Once the range loads, its glyph replaces the stand-in.
+	fixture_respond(&fixture_, serve(GLYPHS))
+	second := fixture_answered(&fixture_, dependencies({'a'}))
+	defer resolved_glyphs_destroy(&second)
+	if colors, has_stack := mln_style.sorted_map_get(&second.color_glyphs, test_stack_hash()); has_stack {
+		testing.expect(t, mln_style.sorted_map_is_empty(colors), "the stand-in is still there")
+	}
+	testing.expect(t, !glyph_paint_is_color(expect_glyph(&second, 'a', "the range's glyph").metrics.paint))
+}
+
+@(test)
+text__glyph_store__tests__color_glyph_cache_evicts_least_recently_used_entries_within_byte_budget :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	// A strong reference to a glyph of `pixels` RGBA pixels.
+	row_of :: proc(pixels: u32) -> ^Glyph {
+		image := mln_style.bitmap_image_make(mln_style.Premultiplied, {pixels, 1})
+		return support.arc_create(Glyph{bitmap = image, metrics = {paint = GLYPH_PAINT_FIXED}}, glyph_destroy)
+	}
+	keys: [3]Color_Glyph_Key
+	for &key, i in keys {
+		key = {{1, font_face()}, 1 << uint(i)}
+	}
+
+	// Each glyph has 200 bytes, so that two fit.
+	cache := color_glyph_cache_make(400)
+	defer color_glyph_cache_destroy(&cache)
+	color_glyph_cache_insert(&cache, keys[0], row_of(50))
+	color_glyph_cache_insert(&cache, keys[1], row_of(50))
+	testing.expect_value(t, len(cache.entries), 2)
+	testing.expect_value(t, cache.bytes, 400)
+
+	// The use of the first makes the second the least recently used.
+	hit := color_glyph_cache_get(&cache, keys[0])
+	testing.expect(t, hit != nil)
+	support.arc_release(hit)
+	color_glyph_cache_insert(&cache, keys[2], row_of(50))
+	testing.expect_value(t, len(cache.entries), 2)
+	testing.expect_value(t, cache.bytes, 400)
+	testing.expect(t, keys[0] in cache.entries && keys[1] not_in cache.entries && keys[2] in cache.entries)
+
+	// Empty glyphs count too, so that the budget bounds their number.
+	small := color_glyph_cache_make(128)
+	defer color_glyph_cache_destroy(&small)
+	for key in keys {
+		color_glyph_cache_insert(&small, key, support.arc_create(Glyph{}, glyph_destroy))
+	}
+	testing.expect_value(t, len(small.entries), 2)
+	testing.expect_value(t, small.bytes, 128)
+	testing.expect(t, keys[0] not_in small.entries)
+
+	cache.budget = 200
+	color_glyph_cache_evict_excess(&cache)
+	testing.expect_value(t, len(cache.entries), 1)
+	testing.expect_value(t, cache.bytes, 200)
+	testing.expect(t, keys[2] in cache.entries)
+}
+
+// A tile whose color glyphs exceed the cache's budget gets every one of them.
+@(test)
+text__glyph_store__tests__color_glyph_resolve_returns_complete_batch_even_when_exceeding_cache_budget :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	fixture_ := color_fixture(.Color, "Test Stack", .Synchronous)
+	defer fixture_destroy(&fixture_)
+	// One 10×10 RGBA image fits, and the tile needs three scales.
+	glyph_store_set_color_cache_budget(fixture_glyphs(&fixture_), 400)
+	answer := fixture_answered(&fixture_, color_dependencies(1 | 2 | 4))
+	defer resolved_glyphs_destroy(&answer)
+	for scale in ([?]u8{1, 2, 4}) {
+		testing.expectf(t, color_glyph_of(&answer, {{'a', font_face()}, scale}) != nil, "scale %d", scale)
+	}
+}
+
+// A shaper that answers nothing about color glyphs and rasterizes one in color
+// has it on the RGBA page.
+@(test)
+text__glyph_store__tests__legacy_shaper_returning_color_bitmap_from_rasterize_packs_onto_rgba_page :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	fixture_ := color_fixture(.Undeclared, "Test Stack", .Synchronous)
+	defer fixture_destroy(&fixture_)
+	answer := fixture_answered(&fixture_, color_dependencies(2))
+	defer resolved_glyphs_destroy(&answer)
+	atlas := dynamic_texture_atlas_make(512)
+	defer dynamic_texture_atlas_destroy(&atlas)
+	glyph_page, image_page := pack_answer(&atlas, &answer)
+	defer glyph_page_destroy(&glyph_page)
+	defer image_page_destroy(&image_page)
+	placed := glyph_positions_for_stack(&glyph_page.positions, test_stack_hash())
+	position, found := stack_glyphs_lookup(placed, {'a', font_face()}, 2)
+	testing.expect(t, found && glyph_paint_is_color(position.metrics.paint))
+	testing.expect(t, position.rect.w > 0 && position.rect.h > 0)
+	testing.expect_value(t, len(image_page.lease.texture_handles), 1)
 }

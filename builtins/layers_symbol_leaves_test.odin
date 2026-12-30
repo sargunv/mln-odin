@@ -746,7 +746,7 @@ port__layers__symbol__leaves__a_bucket_is_made_and_uploaded :: proc(t: ^testing.
 		)
 		defer symbol_bucket_destroy(&bucket)
 		testing.expect_value(t, bucket.icons_need_linear, c.expected)
-		testing.expect(t, bucket.sort_features_by_y && !bucket.icons_in_text && bucket.allow_vertical_placement)
+		testing.expect(t, bucket.sort_features_by_y && bucket.text_images == .None && bucket.allow_vertical_placement)
 		testing.expect_value(t, bucket.max_height_offset, 4.0)
 		testing.expect_value(t, bucket.tile_pixel_ratio, 0.5)
 		testing.expect_value(t, len(bucket.placement_modes), 1)

@@ -1407,7 +1407,7 @@ hosted_draw :: proc(
 		self.base.evaluation.repaint == Repaint_Idle{} &&
 		!self.base.evaluation.reads_collision_shapes
 
-	if self.values.evaluated.render_passes == {} {
+	if self.base.passes == {} {
 		if can_retain {
 			return
 		}
@@ -2306,6 +2306,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			}
 			base.found = {start, len(parameters.found)}
 			prev_passes := base.passes
+			base.passes = evaluation_passes(base.evaluation)
 			for tile in tiles {
 				if data, ok := tile.data.?; ok {
 					base.passes |= input_find_passes(I, data)

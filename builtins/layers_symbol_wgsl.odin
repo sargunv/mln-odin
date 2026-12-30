@@ -376,7 +376,7 @@ const SDF_PX: f32 = 8.0;
 @(private = "file")
 TEXT_AND_ICON_CULL :: `    let is_halo = drawable.draws_halo != 0 && instance_index == 0u;
     let is_icon = a_size.x - 2.0 * a_size_min == 0.0;
-    // Inline RGBA icons have no halo; cull them during the halo pass.
+    // Inline RGBA icons and color glyphs have no halo; cull them during the halo pass.
     if (is_halo && is_icon) {
         out.position = vec4<f32>(c_offscreen_degenerate_triangle_location,
                                  c_offscreen_degenerate_triangle_location,
@@ -386,21 +386,57 @@ TEXT_AND_ICON_CULL :: `    let is_halo = drawable.draws_halo != 0 && instance_in
 `
 
 @(private = "file")
-TEXT_AND_ICON_BRANCH :: `    if (in.is_icon != 0u) {
-        let iconSample = textureSampleLevel(texture_icon, texture_icon_sampler, uv, 0.0);
+TEXT_AND_ICON_BRANCH :: `    if (in.planes != 0u) {
+        var texel = textureSampleLevel(texture_icon, texture_icon_sampler, uv, 0.0);
+        var shaded = select(texel, fill_color * texel.a, in.planes == 2u);
+        if (in.planes > 2u) {
+            // Compose the glyph in linear light before fading it as a unit.
+            let fg = fill_color.rgb / max(fill_color.a, 0.000001);
+            let linear = select(fg / 12.92, pow(max((fg + 0.055) / 1.055, vec3<f32>(0.0)), vec3<f32>(2.4)), fg > vec3<f32>(0.04045));
+            let tint = vec4<f32>(linear * fill_color.a, fill_color.a);
+            var result = vec4<f32>(0.0);
+            var gradient = vec4<f32>(0.0);
+            var coord = uv;
+            var planes = in.planes;
+            loop {
+                let kind = planes & 3u;
+                // Filtering the two planes independently can round their sum above one.
+                var src = tint * min(texel.a, 1.0 - gradient.a);
+                if (kind != 2u) {
+                    let c = texel.rgb / max(texel.a, 0.000001);
+                    let rgb = select(c / 12.92, pow((c + 0.055) / 1.055, vec3<f32>(2.4)), c > vec3<f32>(0.04045));
+                    src = vec4<f32>(rgb * texel.a, texel.a);
+                }
+                if (kind == 3u) {
+                    gradient = src;
+                } else {
+                    src += gradient;
+                    gradient = vec4<f32>(0.0);
+                    result = src + result * (1.0 - src.a);
+                }
+                planes >>= 2u;
+                if (planes == 0u) { break; }
+                coord.y += in.plane_step;
+                texel = textureSampleLevel(texture_icon, texture_icon_sampler, coord, 0.0);
+            }
+            let c = result.rgb / max(result.a, 0.000001);
+            let rgb = select(c * 12.92, 1.055 * pow(max(c, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.4)) - 0.055, c > vec3<f32>(0.0031308));
+            shaded = vec4<f32>(rgb * result.a, result.a);
+        }
+        shaded *= opacity;
 #ifdef PROJECTION_GLOBE
         let ndotl = mln_globe_ndotl(in.globe_normal);
 #else
         let ndotl = paintParams.light_ambient.w;
 #endif
-        return mln_fog_at(mln_light(iconSample * opacity, ndotl, props.lighting_mix), in.anchor_inv_w, in.position.xy);
+        return mln_fog_at(mln_light(shaded, ndotl, props.lighting_mix), in.anchor_inv_w, in.position.xy);
     }
 `
 
 @(private, rodata)
 wgsl_symbol_text_and_icon := mln_gfx.Wgsl_Source {
-	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + "    @location(8) @interpolate(flat) is_icon: u32,\n" + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset / 32.0 * fontScale" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "select(drawable.texsize, drawable.texsize_icon, is_icon)" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    out.is_icon = select(0u, 1u, is_icon);\n" + SYMBOL_VERTEX_END,
-	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + "    @location(8) @interpolate(flat) is_icon: u32,\n" + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + "textureSampleLevel(texture, texture_sampler, uv, 0.0)" + SYMBOL_SDF_FRAGMENT_END,
+	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + "    @location(8) @interpolate(flat) planes: u32,\n    @location(6) @interpolate(flat) plane_step: f32,\n" + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset / 32.0 * fontScale" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "select(drawable.texsize, drawable.texsize_icon, is_icon)" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    out.planes = select(0u, max(1u, u32(in.pixeloffset.x) | (u32(in.pixeloffset.y) << 15u)), is_icon);\n    out.plane_step = f32(in.pixeloffset.z) / texsize.y;\n" + SYMBOL_VERTEX_END,
+	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + "    @location(8) @interpolate(flat) planes: u32,\n    @location(6) @interpolate(flat) plane_step: f32,\n" + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + "textureSampleLevel(texture, texture_sampler, uv, 0.0)" + SYMBOL_SDF_FRAGMENT_END,
 	prelude  = `
 const c_offscreen_degenerate_triangle_location: f32 = -2.0;
 const SDF_PX: f32 = 8.0;

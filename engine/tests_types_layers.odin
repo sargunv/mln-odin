@@ -484,7 +484,7 @@ symbol_need :: proc(cx: ^Layout_Cx(mln_style.Symbol), feature: ^mln_style.Geomet
 		)
 		for c in section.text {
 			if id, covered := glyph_id_from_char(c); covered {
-				mln_style.sorted_set_insert(ids, id)
+				mln_style.sorted_map_insert(ids, id, 0)
 			}
 		}
 	}

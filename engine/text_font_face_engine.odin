@@ -2,6 +2,7 @@ package mln_engine
 
 import "base:runtime"
 
+import mln_style "mln:style"
 import "mln:support"
 
 // What the glyph store (text_glyph_store.odin) shapes and rasterizes font files
@@ -13,6 +14,29 @@ import "mln:support"
 // the glyph rasterizer out of its module, and sets an engine that loads them
 // as a second wasm module the first time a style declares font faces
 // (ffi/web-shaper).
+
+// The style and the palette to open a font file with. Make one with
+// `font_face_load_options_default`.
+Font_Face_Load_Options :: struct {
+	// The OpenType weight of a variable font.
+	weight:            u16,
+	italic:            bool,
+	// The `CPAL` palette that color glyphs draw with.
+	palette:           mln_style.Font_Palette,
+	// The colors in place of the palette's, as `mln_style.palette_overrides`
+	// sorts them. Borrowed: valid during the call that takes the options.
+	palette_overrides: []mln_style.Palette_Override,
+}
+
+// The regular weight, upright, with the font's first palette.
+@(require_results)
+font_face_load_options_default :: proc() -> Font_Face_Load_Options {
+	return {weight = regular_weight()}
+}
+
+// A color glyph and the scale to draw it at, one of `COLOR_SCALE_BUCKETS`, for
+// `font_face_shaper_rasterize_color_batch`.
+Font_Face_Shaper_Color_Request :: Color_Glyph_Key
 
 // A run of text for `font_face_shaper_shape_batch`.
 Font_Face_Shaper_Shape_Batch_Run :: struct {
@@ -34,25 +58,38 @@ Font_Face_Shaper :: struct {
 // The methods of `Font_Face_Shaper`. What they return comes from `allocator`, and
 // the caller owns it.
 Font_Face_Shaper_VTable :: struct {
-	shape:               proc(
+	shape:                 proc(
 		self: ^Font_Face_Shaper,
 		text: []rune,
 		direction: Shape_Direction,
 		language: Maybe(string),
 		shaped: ^Shaped_Text,
 	),
-	glyph_of:            proc(self: ^Font_Face_Shaper, c_: rune) -> (glyph: Glyph_ID, ok: bool),
-	rasterize:           proc(self: ^Font_Face_Shaper, glyph: Glyph_ID, allocator: runtime.Allocator) -> Glyph,
+	glyph_of:              proc(self: ^Font_Face_Shaper, c_: rune) -> (glyph: Glyph_ID, ok: bool),
+	rasterize:             proc(self: ^Font_Face_Shaper, glyph: Glyph_ID, allocator: runtime.Allocator) -> Glyph,
+	// nil: false.
+	is_color_glyph:        proc(self: ^Font_Face_Shaper, glyph: Glyph_ID) -> bool,
+	// nil: `font_face_shaper_is_color_glyph` of each glyph.
+	color_glyphs:          proc(
+		self: ^Font_Face_Shaper,
+		glyphs: []Glyph_ID,
+		allocator: runtime.Allocator,
+	) -> [dynamic]Glyph_ID,
+	// nil: `font_face_shaper_rasterize` of each glyph through `to_sdf_with`.
+	rasterize_color_batch: proc(
+		self: ^Font_Face_Shaper,
+		requests: []Font_Face_Shaper_Color_Request,
+		allocator: runtime.Allocator,
+	) -> []Glyph,
 	// nil: `font_face_shaper_shape` of each run.
-	shape_batch:         proc(
+	shape_batch:           proc(
 		self: ^Font_Face_Shaper,
 		runs: []Font_Face_Shaper_Shape_Batch_Run,
 		language: Maybe(string),
 		allocator: runtime.Allocator,
 	) -> []Shaped_Text,
-	// nil: `font_face_shaper_rasterize` of each glyph through
-	// `transform_raster_to_sdf_with`.
-	rasterize_sdf_batch: proc(self: ^Font_Face_Shaper, glyphs: []Glyph_ID, allocator: runtime.Allocator) -> []Glyph,
+	// nil: `font_face_shaper_rasterize` of each glyph through `to_sdf_with`.
+	rasterize_sdf_batch:   proc(self: ^Font_Face_Shaper, glyphs: []Glyph_ID, allocator: runtime.Allocator) -> []Glyph,
 }
 
 // Another strong reference to `self`. Nil is allowed.
@@ -116,9 +153,56 @@ font_face_shaper_shape_batch :: proc(
 	return batch
 }
 
+// Whether `glyph` is a color glyph, of the font's `COLR`, `sbix` or `CBDT`
+// table, which draws from the RGBA atlas at a scale of its label's.
+@(require_results)
+font_face_shaper_is_color_glyph :: proc(self: ^Font_Face_Shaper, glyph: Glyph_ID) -> bool {
+	return self.vtable.is_color_glyph != nil && self.vtable.is_color_glyph(self, glyph)
+}
+
+// The color glyphs among `glyphs`, in their order. Returns memory from
+// `allocator`; free it with `delete`.
+@(require_results)
+font_face_shaper_color_glyphs :: proc(
+	self: ^Font_Face_Shaper,
+	glyphs: []Glyph_ID,
+	allocator := context.allocator,
+) -> [dynamic]Glyph_ID {
+	if self.vtable.color_glyphs != nil {
+		return self.vtable.color_glyphs(self, glyphs, allocator)
+	}
+	color := make([dynamic]Glyph_ID, allocator)
+	for glyph in glyphs {
+		if font_face_shaper_is_color_glyph(self, glyph) {
+			append(&color, glyph)
+		}
+	}
+	return color
+}
+
+// Rasterizes color glyphs, each at its scale, returning one `Glyph` per request
+// in the same order. A glyph that turns out to have no colors is a signed
+// distance field, for the alpha atlas. Returns memory from `allocator`: the
+// caller frees each glyph with `glyph_destroy`, and the list.
+@(require_results)
+font_face_shaper_rasterize_color_batch :: proc(
+	self: ^Font_Face_Shaper,
+	requests: []Font_Face_Shaper_Color_Request,
+	allocator := context.allocator,
+) -> []Glyph {
+	if self.vtable.rasterize_color_batch != nil {
+		return self.vtable.rasterize_color_batch(self, requests, allocator)
+	}
+	batch := make([]Glyph, len(requests), allocator)
+	for request, i in requests {
+		batch[i] = to_sdf(font_face_shaper_rasterize(self, request.id, allocator), allocator)
+	}
+	return batch
+}
+
 // Rasterizes a batch of glyphs and converts each coverage bitmap into a
-// signed distance field, returning one `Glyph` per entry in the same
-// order. Returns memory from `allocator`: the caller frees each glyph with
+// signed distance field, leaving color glyphs as RGBA, returning one `Glyph`
+// per entry in the same order. Returns memory from `allocator`: the caller frees each glyph with
 // `glyph_destroy`, and the list.
 @(require_results)
 font_face_shaper_rasterize_sdf_batch :: proc(
@@ -152,9 +236,9 @@ Font_Face_Engine :: struct {
 // The methods of `Font_Face_Engine`.
 Font_Face_Engine_VTable :: struct {
 	// Takes ownership of `ready`.
-	prepare:                  proc(self: ^Font_Face_Engine, ready: support.Task(Maybe(string))),
+	prepare:                      proc(self: ^Font_Face_Engine, ready: support.Task(Maybe(string))),
 	// Takes ownership of `data`. Returns a strong reference from `allocator`.
-	load:                     proc(
+	load:                         proc(
 		self: ^Font_Face_Engine,
 		font: Glyph_Font,
 		data: Font_Data,
@@ -162,15 +246,31 @@ Font_Face_Engine_VTable :: struct {
 		italic: bool,
 		allocator: runtime.Allocator,
 	) -> ^Font_Face_Shaper,
+	// nil: `load` at the options' weight and style. As `load`.
+	load_with_options:            proc(
+		self: ^Font_Face_Engine,
+		font: Glyph_Font,
+		data: Font_Data,
+		options: Font_Face_Load_Options,
+		allocator: runtime.Allocator,
+	) -> ^Font_Face_Shaper,
 	// nil: false.
-	supports_background_load: proc(self: ^Font_Face_Engine) -> bool,
+	supports_background_load:     proc(self: ^Font_Face_Engine) -> bool,
 	// nil: no font loads, and `data` is destroyed. As `load`.
-	load_background:          proc(
+	load_background:              proc(
 		self: ^Font_Face_Engine,
 		font: Glyph_Font,
 		data: Font_Data,
 		weight: u16,
 		italic: bool,
+		allocator: runtime.Allocator,
+	) -> ^Font_Face_Shaper,
+	// nil: `load_background` at the options' weight and style. As `load`.
+	load_background_with_options: proc(
+		self: ^Font_Face_Engine,
+		font: Glyph_Font,
+		data: Font_Data,
+		options: Font_Face_Load_Options,
 		allocator: runtime.Allocator,
 	) -> ^Font_Face_Shaper,
 }
@@ -217,6 +317,22 @@ font_face_engine_load :: proc(
 	return self.vtable.load(self, font, data, weight, italic, allocator)
 }
 
+// `font_face_engine_load` with the style and the palette of `options`, which an
+// engine without palettes ignores.
+@(require_results)
+font_face_engine_load_with_options :: proc(
+	self: ^Font_Face_Engine,
+	font: Glyph_Font,
+	data: Font_Data,
+	options: Font_Face_Load_Options,
+	allocator := context.allocator,
+) -> ^Font_Face_Shaper {
+	if self.vtable.load_with_options != nil {
+		return self.vtable.load_with_options(self, font, data, options, allocator)
+	}
+	return font_face_engine_load(self, font, data, options.weight, options.italic, allocator)
+}
+
 // Whether `font_face_engine_load_background` can decode and open
 // font files on a worker thread off the render thread.
 @(require_results)
@@ -247,6 +363,22 @@ font_face_engine_load_background :: proc(
 		return nil
 	}
 	return self.vtable.load_background(self, font, data, weight, italic, allocator)
+}
+
+// `font_face_engine_load_background` with the style and the palette of
+// `options`, which an engine without palettes ignores.
+@(require_results)
+font_face_engine_load_background_with_options :: proc(
+	self: ^Font_Face_Engine,
+	font: Glyph_Font,
+	data: Font_Data,
+	options: Font_Face_Load_Options,
+	allocator := context.allocator,
+) -> ^Font_Face_Shaper {
+	if self.vtable.load_background_with_options != nil {
+		return self.vtable.load_background_with_options(self, font, data, options, allocator)
+	}
+	return font_face_engine_load_background(self, font, data, options.weight, options.italic, allocator)
 }
 
 // The engine of a renderer that wasn't given one
@@ -291,6 +423,8 @@ when FEATURE_FONT_FACE_SHAPER {
 		load = in_process_shaper_engine_load,
 		supports_background_load = proc(self: ^Font_Face_Engine) -> bool {return true},
 		load_background = in_process_shaper_engine_load,
+		load_with_options = in_process_shaper_engine_load_with_options,
+		load_background_with_options = in_process_shaper_engine_load_with_options,
 	}
 
 	@(private = "file")
@@ -308,7 +442,32 @@ when FEATURE_FONT_FACE_SHAPER {
 		italic: bool,
 		allocator: runtime.Allocator,
 	) -> ^Font_Face_Shaper {
-		shaper := shaper_at_style(font, data, f32(weight), italic, allocator)
+		return in_process_shaper_engine_load_with_options(
+			self,
+			font,
+			data,
+			{weight = weight, italic = italic},
+			allocator,
+		)
+	}
+
+	@(private = "file")
+	in_process_shaper_engine_load_with_options :: proc(
+		self: ^Font_Face_Engine,
+		font: Glyph_Font,
+		data: Font_Data,
+		options: Font_Face_Load_Options,
+		allocator: runtime.Allocator,
+	) -> ^Font_Face_Shaper {
+		shaper := shaper_with_palette(
+			font,
+			data,
+			f32(options.weight),
+			options.italic,
+			options.palette,
+			options.palette_overrides,
+			allocator,
+		)
 		if !shaper_valid(shaper) {
 			support.arc_release(shaper)
 			return nil
@@ -318,9 +477,13 @@ when FEATURE_FONT_FACE_SHAPER {
 
 	@(private = "file", rodata)
 	shaper_font_face_shaper_vtable := Font_Face_Shaper_VTable {
-		shape     = shaper_font_face_shaper_shape,
-		glyph_of  = shaper_font_face_shaper_glyph_of,
+		shape = shaper_font_face_shaper_shape,
+		glyph_of = shaper_font_face_shaper_glyph_of,
 		rasterize = shaper_rasterize,
+		is_color_glyph = proc(self: ^Font_Face_Shaper, glyph: Glyph_ID) -> bool {
+			return shaper_is_color_glyph(container_of(self, Shaper, "font_face_shaper"), glyph)
+		},
+		rasterize_color_batch = shaper_rasterize_color_batch,
 	}
 
 	// `shaper`, which only the caller holds, as a `Font_Face_Shaper`: the same
@@ -353,6 +516,20 @@ when FEATURE_FONT_FACE_SHAPER {
 	@(private = "file")
 	shaper_rasterize :: proc(self: ^Font_Face_Shaper, glyph: Glyph_ID, allocator: runtime.Allocator) -> Glyph {
 		return shaper_rasterize_glyph(container_of(self, Shaper, "font_face_shaper"), glyph, allocator)
+	}
+
+	@(private = "file")
+	shaper_rasterize_color_batch :: proc(
+		self: ^Font_Face_Shaper,
+		requests: []Font_Face_Shaper_Color_Request,
+		allocator: runtime.Allocator,
+	) -> []Glyph {
+		shaper := container_of(self, Shaper, "font_face_shaper")
+		batch := make([]Glyph, len(requests), allocator)
+		for request, i in requests {
+			batch[i] = to_sdf(shaper_rasterize_color_glyph(shaper, request.id, request.scale, allocator), allocator)
+		}
+		return batch
 	}
 } else {
 	// The engine of a build without the shaper.

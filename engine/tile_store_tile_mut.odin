@@ -883,10 +883,13 @@ tile_update_next_job :: proc(
 			known, answer, images = ready.known, ready.answer, ready.images
 		} else {
 			// A first try starts with the answer the tile shows,
-			// unless it is outdated.
+			// unless it is outdated or its glyphs fit no atlas page.
 			geometry: ^Geometry_Contents
 			if is_shown && !shown.answer_outdated {
 				geometry = contents_geometry(&shown.contents)
+			}
+			if geometry != nil && geometry.answer.atlas_overflowed {
+				geometry = nil
 			}
 			answer = answer_clone(&geometry.answer, allocator) if geometry != nil else answer_default(allocator)
 			images = support.arc_clone(self.store.images.available_images)

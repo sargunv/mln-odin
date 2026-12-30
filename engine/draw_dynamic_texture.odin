@@ -178,23 +178,25 @@ pixel_stride :: proc(pixel_type: mln_gfx.Texture_Pixel_Type) -> int {
 // Writes into `padded` the pixels of a bin of `rect`'s size that holds
 // `bitmap` `padding` pixels in from its corner, the rest clear.
 @(private = "file")
-pad_glyph :: proc(bitmap: ^mln_style.Alpha_Image, rect: Rect_U16, padding: u16, padded: ^[dynamic]u8) {
-	width := int(rect.w)
-	padding_ := int(padding)
-	bitmap_width := int(bitmap.size.width)
+pad_glyph :: proc(bitmap: ^Glyph_Bitmap, rect: Rect_U16, padding: u16, padded: ^[dynamic]u8) {
+	stride := 4 if glyph_bitmap_is_color(bitmap) else 1
+	row_bytes := int(rect.w) * stride
+	padding_bytes := int(padding) * stride
+	source_bytes := int(glyph_bitmap_size(bitmap).width) * stride
 	clear(padded)
-	resize(padded, width * int(rect.h))
-	if width == 0 || bitmap_width == 0 {
+	resize(padded, row_bytes * int(rect.h))
+	if row_bytes == 0 || source_bytes == 0 {
 		return
 	}
-	if padding_ + bitmap_width > width {
+	if padding_bytes + source_bytes > row_bytes {
 		// No row has room for one of the bitmap's.
 		return
 	}
-	rows := min(int(rect.h) - padding_, len(bitmap.data) / bitmap_width)
+	data := glyph_bitmap_data(bitmap)
+	rows := min(int(rect.h) - int(padding), len(data) / source_bytes)
 	for row in 0 ..< rows {
-		target := (padding_ + row) * width + padding_
-		copy(padded[target:][:bitmap_width], bitmap.data[row * bitmap_width:][:bitmap_width])
+		target := (int(padding) + row) * row_bytes + padding_bytes
+		copy(padded[target:][:source_bytes], data[row * source_bytes:][:source_bytes])
 	}
 }
 

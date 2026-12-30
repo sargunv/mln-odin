@@ -14,18 +14,88 @@ Font_Face_Range :: struct {
 	end:   u32, // the last code point
 }
 
+// Which OpenType `CPAL` palette a font face draws color glyphs with. The zero
+// value is palette 0. Compare with `==`.
+Font_Palette :: struct {
+	kind:  Font_Palette_Kind,
+	// The palette's index from 0, for `.Index`, and 0 otherwise.
+	index: u16,
+}
+
+Font_Palette_Kind :: enum u8 {
+	// The palette at `Font_Palette.index`.
+	Index,
+	// The first palette marked usable on light backgrounds, else palette 0.
+	Light,
+	// The first palette marked usable on dark backgrounds, else palette 0.
+	Dark,
+}
+
+// A color that replaces the one at `index` of a font's palette:
+// unpremultiplied sRGB `[r, g, b, a]`.
+Palette_Override :: struct {
+	index: u16,
+	color: [4]u8,
+}
+
+// A color for the entry `index` of a font's palette.
+Palette_Color :: struct {
+	index: u16,
+	color: Color,
+}
+
+// The overrides of `colors`, sorted by index, with the last color of each
+// index. The foreground's index, `max(u16)`, belongs to the style's text color
+// and is left out. Returns memory from `allocator`; free it with `delete`.
+@(require_results)
+palette_overrides :: proc(colors: []Palette_Color, allocator := context.allocator) -> [dynamic]Palette_Override {
+	overrides := make([dynamic]Palette_Override, 0, len(colors), allocator)
+	for entry in colors {
+		if entry.index == max(u16) {
+			continue
+		}
+		color := color_to_srgba8(entry.color)
+		at, found := slice.binary_search_by(
+			overrides[:],
+			entry.index,
+			proc(override: Palette_Override, index: u16) -> slice.Ordering {
+				return slice.cmp(override.index, index)
+			},
+		)
+		if found {
+			overrides[at].color = color
+		} else {
+			inject_at(&overrides, at, Palette_Override{index = entry.index, color = color})
+		}
+	}
+	return overrides
+}
+
+// The color clipped to sRGB, as unpremultiplied 8-bit `[r, g, b, a]`.
+@(private = "file", require_results)
+color_to_srgba8 :: proc(color: Color) -> (out: [4]u8) {
+	for channel, i in color_to_srgb(color) {
+		out[i] = support.saturating_cast(u8, channel * 255.0 + 0.5)
+	}
+	return out
+}
+
 // A font file that draws a `text-font` name's characters in `ranges`, from
 // a style's `font-faces` or an app's fallback faces. A fallback face has no
 // name: every font stack uses it after the faces that name one of its fonts.
 //
-// Its strings and ranges come from one allocator, which `font_face_destroy`
+// Its strings and lists come from one allocator, which `font_face_destroy`
 // takes.
 Font_Face :: struct {
 	// The `text-font` name it draws, or "" for a fallback.
-	name:   string, // Owned.
-	url:    string, // Owned.
+	name:              string, // Owned.
+	url:               string, // Owned.
 	// The code points it draws.
-	ranges: [dynamic]Font_Face_Range, // Owned.
+	ranges:            [dynamic]Font_Face_Range, // Owned.
+	// The palette its color glyphs draw with.
+	palette:           Font_Palette,
+	// The colors that replace the palette's, as `palette_overrides` sorts them.
+	palette_overrides: [dynamic]Palette_Override, // Owned.
 }
 
 // Returns memory from `allocator`; free it with `font_face_destroy`.
@@ -35,20 +105,29 @@ font_face_clone :: proc(face: ^Font_Face, allocator := context.allocator) -> Fon
 		name = strings.clone(face.name, allocator),
 		url = strings.clone(face.url, allocator),
 		ranges = slice.clone_to_dynamic(face.ranges[:], allocator),
+		palette = face.palette,
+		palette_overrides = slice.clone_to_dynamic(face.palette_overrides[:], allocator),
 	}
 }
 
-// Frees the strings and the ranges, which came from `allocator`.
+// Frees the strings and the lists, which came from `allocator`.
 font_face_destroy :: proc(face: ^Font_Face, allocator := context.allocator) {
 	delete(face.name, allocator)
 	delete(face.url, allocator)
 	delete(face.ranges)
+	delete(face.palette_overrides)
 	face^ = {}
 }
 
 @(require_results)
 font_face_equal :: proc(a, b: ^Font_Face) -> bool {
-	return a.name == b.name && a.url == b.url && slice.equal(a.ranges[:], b.ranges[:])
+	return(
+		a.name == b.name &&
+		a.url == b.url &&
+		slice.equal(a.ranges[:], b.ranges[:]) &&
+		a.palette == b.palette &&
+		slice.equal(a.palette_overrides[:], b.palette_overrides[:]) \
+	)
 }
 
 Font_Faces :: [dynamic]Font_Face

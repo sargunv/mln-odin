@@ -248,7 +248,7 @@ parser_parse :: proc(self: ^Parser, json_: string) -> (err: Style_Parse_Result) 
 		if faces, ok := &value.(serde_json.Object); ok {
 			support.arc_release(self.font_faces)
 			self.font_faces = support.arc_create(
-				Shared_Font_Faces{font_faces = parse_font_faces(faces)},
+				Shared_Font_Faces{font_faces = parse_font_faces(faces, self.registry.parser.experimental_style)},
 				parser_font_faces_destroy,
 			)
 		}
@@ -696,14 +696,127 @@ strings_destroy :: proc(list: ^[dynamic]string) {
 	list^ = nil
 }
 
-// Parses a font file of a font face: an object with a `url`, and with an
-// optional `unicode-range` that limits the code points the font draws. Adds a
-// warning for each range it can't read, and skips the range. The face, and
-// each warning, come from `allocator`.
+// The `CPAL` palette that a font file draws its color glyphs with: a palette's
+// index, or `"light"` or `"dark"`.
+@(private = "file")
+PALETTE_OPTION :: "org.maplibre.mlnrs:palette"
+
+// Colors in place of the palette's, by their index in it.
+@(private = "file")
+PALETTE_OVERRIDES_OPTION :: "org.maplibre.mlnrs:palette-overrides"
+
+// Reads a decimal number, after an optional `+`; not ok for anything else and
+// past `max(u16)`.
+@(private = "file", require_results)
+u16_from_decimal :: proc(s: string) -> (value: u16, ok: bool) {
+	digits := strings.trim_prefix(s, "+")
+	total: u32
+	for i in 0 ..< len(digits) {
+		c := digits[i]
+		if c < '0' || c > '9' {
+			return
+		}
+		total = total * 10 + u32(c - '0')
+		if total > u32(max(u16)) {
+			return
+		}
+	}
+	return u16(total), digits != ""
+}
+
+// The option `name` of a font file. An experimental option that isn't enabled
+// adds a warning, from `allocator`, and is nil. Borrowed: valid while
+// `font_file` doesn't change.
+@(private = "file", require_results)
+experimental_font_option :: proc(
+	font_file: ^serde_json.Object,
+	name: string,
+	experimental: bool,
+	warnings: ^[dynamic]string,
+	allocator: runtime.Allocator,
+) -> ^Json {
+	value := borrowed_member(font_file, name)
+	if value != nil && !experimental {
+		append(warnings, fmt.aprintf("enable experimental style features to use '%s'", name, allocator = allocator))
+		return nil
+	}
+	return value
+}
+
+// Reads `PALETTE_OPTION`; a value that is no palette adds a warning, from
+// `allocator`, and is palette 0.
+@(private = "file", require_results)
+parse_font_palette :: proc(value: ^Json, warnings: ^[dynamic]string, allocator: runtime.Allocator) -> Font_Palette {
+	if index, is_index := serde_json.value_as_u64((^serde_json.Value)(value)^); is_index && index <= u64(max(u16)) {
+		return {kind = .Index, index = u16(index)}
+	}
+	name, is_name := json_as_str(value)
+	switch {
+	case !is_name:
+		append(
+			warnings,
+			strings.clone(`Invalid palette in font-face: must be a palette index, "light", or "dark"`, allocator),
+		)
+	case name == "light":
+		return {kind = .Light}
+	case name == "dark":
+		return {kind = .Dark}
+	case:
+		append(warnings, fmt.aprintf("Invalid palette in font-face: %s", name, allocator = allocator))
+	}
+	return {}
+}
+
+// Reads `PALETTE_OVERRIDES_OPTION`, an object of colors by index; adds a
+// warning for each entry it can't read, and skips the entry. The result and the
+// warnings come from `allocator`.
+@(private = "file", require_results)
+parse_font_palette_overrides :: proc(
+	value: ^Json,
+	warnings: ^[dynamic]string,
+	allocator: runtime.Allocator,
+) -> [dynamic]Palette_Override {
+	object, is_object := &value.(serde_json.Object)
+	if !is_object {
+		append(warnings, strings.clone("Invalid palette-overrides in font-face: must be an object", allocator))
+		return nil
+	}
+	colors := make([dynamic]Palette_Color, allocator)
+	defer delete(colors)
+	it := members(object)
+	for key, entry in members_next(&it) {
+		index, index_ok := u16_from_decimal(key)
+		if !index_ok || index == max(u16) {
+			append(
+				warnings,
+				fmt.aprintf("Invalid palette-overrides index in font-face: %s", key, allocator = allocator),
+			)
+			continue
+		}
+		text, is_text := json_as_str(entry)
+		color, color_ok := color_parse(text)
+		if !is_text || !color_ok {
+			append(
+				warnings,
+				fmt.aprintf("Invalid palette-overrides color in font-face for index %d", index, allocator = allocator),
+			)
+			continue
+		}
+		append(&colors, Palette_Color{index = index, color = color})
+	}
+	return palette_overrides(colors[:], allocator)
+}
+
+// Parses a font file of a font face: an object with a `url`, with an optional
+// `unicode-range` that limits the code points the font draws, and with
+// `experimental`, with options for the palette of its color glyphs. Adds a
+// warning for each option and range that it can't read or that isn't enabled,
+// and skips it. The face, and each warning, come from `allocator`.
 @(private = "file")
 parse_font_file :: proc(
 	face_name: string,
 	font_file: ^serde_json.Object,
+	experimental: bool,
 	warnings: ^[dynamic]string,
 	allocator := context.allocator,
 ) -> Font_Face {
@@ -717,6 +830,15 @@ parse_font_file :: proc(
 		if url, ok := json_as_str(value); ok {
 			font_face.url = strings.clone(url, allocator)
 		}
+	}
+
+	palette := experimental_font_option(font_file, PALETTE_OPTION, experimental, warnings, allocator)
+	overrides := experimental_font_option(font_file, PALETTE_OVERRIDES_OPTION, experimental, warnings, allocator)
+	if palette != nil {
+		font_face.palette = parse_font_palette(palette, warnings, allocator)
+	}
+	if overrides != nil {
+		font_face.palette_overrides = parse_font_palette_overrides(overrides, warnings, allocator)
 	}
 
 	if unicode_range := borrowed_member(font_file, "unicode-range"); unicode_range != nil {
@@ -777,7 +899,7 @@ parse_fallback_font_face :: proc(
 	}
 	warnings := make([dynamic]string, allocator)
 	defer strings_destroy(&warnings)
-	font_face := parse_font_file("", font_file, &warnings, allocator)
+	font_face := parse_font_file("", font_file, false, &warnings, allocator)
 	switch {
 	case len(warnings) != 0:
 		err = error_invalid_argument(warnings[0])
@@ -827,9 +949,10 @@ parse_fallback_font_faces :: proc(
 }
 
 // Reads the style's `font-faces`: each member is a font's name with a URL or an
-// array of font files. Returns memory from `allocator`.
+// array of font files, whose experimental options are read with `experimental`.
+// Returns memory from `allocator`.
 @(private = "file")
-parse_font_faces :: proc(faces: ^serde_json.Object, allocator := context.allocator) -> Font_Faces {
+parse_font_faces :: proc(faces: ^serde_json.Object, experimental: bool, allocator := context.allocator) -> Font_Faces {
 	font_faces := make(Font_Faces, allocator)
 	it := members(faces)
 	for face_name, face_value in members_next(&it) {
@@ -840,7 +963,7 @@ parse_font_faces :: proc(faces: ^serde_json.Object, allocator := context.allocat
 				font_file := (&file.(serde_json.Object)) or_continue
 				warnings := make([dynamic]string, allocator)
 				defer strings_destroy(&warnings)
-				font_face := parse_font_file(face_name, font_file, &warnings, allocator)
+				font_face := parse_font_file(face_name, font_file, experimental, &warnings, allocator)
 				for warning in warnings {
 					support.log_event(
 						.Warn,
@@ -871,7 +994,7 @@ parse_font_faces :: proc(faces: ^serde_json.Object, allocator := context.allocat
 			append(&font_face.ranges, ALL_CODE_POINTS)
 			append(&font_faces, font_face)
 		} else {
-			support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "font-face must be an object or array")
+			support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "font-face must be a URL or an array")
 		}
 	}
 	return font_faces

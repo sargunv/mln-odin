@@ -245,7 +245,7 @@ Symbol_Layout :: struct {
 	sort_features_by_y:          bool,
 	sort_features_by_key:        bool,
 	allow_vertical_placement:    bool,
-	icons_in_text:               bool,
+	text_images:                 mln_engine.Text_Images,
 	placement_modes:             [dynamic]mln_style.Text_Writing_Mode_Type, // Owned.
 	text_size:                   mln_style.Property_Value(f32), // Owned.
 	icon_size:                   mln_style.Property_Value(f32), // Owned.
@@ -309,9 +309,22 @@ Feature_Loop :: struct {
 	// The coverage of the style's font faces, for the expressions; zero for
 	// none.
 	font_faces:        mln_style.Font_Coverage, // Borrowed: valid while the layout is made.
+	// The text sizes of every feature, or nil where a feature has its own.
+	text_sizes:        Maybe([2]f32),
 	glyph_type_tables: ^Glyph_Type_Tables, // Borrowed: valid while the layout is made.
 	// The features that only join the lines of those in the tile.
 	joining:           ^[dynamic]Symbol_Feature, // Borrowed: valid while the layout is made.
+}
+
+// The text sizes of `feature`, or of any for nil, at the tile's zoom and one
+// zoom higher.
+@(private = "file", require_results)
+symbol_layout_text_sizes :: proc(self: ^Symbol_Layout, feature: ^mln_style.Geometry_Tile_Feature) -> (sizes: [2]f32) {
+	for &size, i in sizes {
+		context_ := feature_context(self.zoom + f64(i), feature, &self.canonical_id, &self.world)
+		size = evaluate_size(&self.text_size, &context_, mln_style.SYMBOL_LAYOUT_PROPERTIES_DEFAULT_TEXT_SIZE)
+	}
+	return sizes
 }
 
 // The body of the loop of `symbol_layout_lay_out` over the features: evaluates
@@ -328,6 +341,7 @@ feature_loop_add :: proc(
 	ft := ft
 	this, cx := self.self, self.cx
 	layout := &this.layout.symbol_layout_properties
+	ft.text_sizes = self.text_sizes.? or_else symbol_layout_text_sizes(this, feature)
 	if self.has_text {
 		ft.formatted_text = feature_loop_format(self, &ft, feature)
 	}
@@ -390,6 +404,8 @@ feature_loop_format :: proc(
 		base_font_stack = mln_style.evaluated_evaluate(&layout.text_font, &feature_cx, context.temp_allocator)
 	}
 
+	text_size := support.max_num(ft.text_sizes[0], ft.text_sizes[1])
+
 	formatted_text := mln_engine.tagged_string_default(ft.allocator)
 	// Vertical layout reads the runs of a label that stands
 	// upright in places, such as digits among CJK, a character
@@ -430,6 +446,8 @@ feature_loop_format :: proc(
 		if !has_font_stack {
 			section_font_stack = &base_font_stack
 		}
+		section_scale := section.font_scale.? or_else 1.0
+		color_scale := mln_engine.color_scale_bucket(text_size * f32(section_scale) * this.pixel_ratio)
 		glyph_types := glyph_type_tables_get(self.glyph_type_tables, section_font_stack[:])
 		char_types := glyph_type_table_assign(glyph_types, chars, upright)
 		// Where the run of characters of one type starts.
@@ -443,6 +461,7 @@ feature_loop_format :: proc(
 					section_font_stack,
 					chars[start:i],
 					char_types[start],
+					color_scale,
 					false,
 				)
 				start = i
@@ -456,6 +475,7 @@ feature_loop_format :: proc(
 				section_font_stack,
 				chars[start:],
 				char_types[start],
+				color_scale,
 				true,
 			)
 		}
@@ -486,6 +506,7 @@ feature_loop_format :: proc(
 					cx.parameters.glyph_dependencies,
 					&section.font_stack,
 					{section.font, run.orientation},
+					section.color_scale,
 					formatted_text.styled_text.text[:][run.range.start:run.range.end],
 				)
 			}
@@ -509,26 +530,36 @@ feature_loop_format :: proc(
 		if section == nil {
 			continue
 		}
-		dependencies := glyph_dependencies_of_stack(cx.parameters.glyph_dependencies, &section.font_stack)
 		if section.font == mln_engine.Glyph_Font_Font_PBF {
 			// Glyph PBFs have no glyphs beyond the BMP.
+			ids := make([dynamic]mln_engine.Glyph_ID, 0, len(run), context.temp_allocator)
 			for c in run {
 				if id, ok := mln_engine.glyph_id_from_char(c); ok {
-					mln_style.sorted_set_insert(dependencies, id)
+					append(&ids, id)
 				}
 				if verticalizes {
 					punctuation := mln_style.verticalize_punctuation(c) or_continue
 					if id, ok := mln_engine.glyph_id_from_char(punctuation); ok {
-						mln_style.sorted_set_insert(dependencies, id)
+						append(&ids, id)
 					}
 				}
 			}
+			mln_engine.glyph_dependencies_record_pbf_glyphs(
+				cx.parameters.glyph_dependencies,
+				&section.font_stack,
+				section.color_scale,
+				ids[:],
+			)
 		} else {
 			// A face's glyph 0 stands for its font file; the
 			// device's fonts have none to load.
-			if section.font != mln_engine.GLYPH_FONT_SYSTEM {
-				mln_style.sorted_set_insert(dependencies, mln_engine.Glyph_ID{code = 0, font = section.font})
-			}
+			file := [1]mln_engine.Glyph_ID{{code = 0, font = section.font}}
+			mln_engine.glyph_dependencies_record_pbf_glyphs(
+				cx.parameters.glyph_dependencies,
+				&section.font_stack,
+				0,
+				file[:] if section.font != mln_engine.GLYPH_FONT_SYSTEM else nil,
+			)
 			this.has_font_text = true
 		}
 	}
@@ -545,6 +576,7 @@ feature_loop_add_run :: proc(
 	font_stack: ^mln_engine.Font_Stack,
 	run: []rune,
 	font: mln_engine.Glyph_Font,
+	color_scale: u8,
 	key_section: bool,
 ) {
 	run := run
@@ -559,9 +591,16 @@ feature_loop_add_run :: proc(
 	)
 	options.key_section = key_section
 	options.vertical_align = section.vertical_align.? or_else .Bottom
+	options.color_scale = color_scale
 	mln_engine.tagged_string_add_text_section(formatted_text, run, options)
 	if font != mln_engine.Glyph_Font_Font_PBF {
-		glyph_dependencies_add_shape(self.cx.parameters.glyph_dependencies, font_stack, {font, .Horizontal}, run)
+		glyph_dependencies_add_shape(
+			self.cx.parameters.glyph_dependencies,
+			font_stack,
+			{font, .Horizontal},
+			color_scale,
+			run,
+		)
 	}
 }
 
@@ -578,30 +617,14 @@ formatted_stands_upright :: proc(formatted: ^mln_style.Formatted) -> bool {
 	return false
 }
 
-// The glyphs asked for of `font_stack`, which it copies where it adds it.
-// Borrowed: valid until the dependencies change.
-@(private = "file", require_results)
-glyph_dependencies_of_stack :: proc(
-	self: ^mln_engine.Glyph_Dependencies,
-	font_stack: ^mln_engine.Font_Stack,
-) -> ^mln_engine.Glyph_I_Ds {
-	if glyphs, ok := mln_style.sorted_map_get(&self.glyphs, font_stack^); ok {
-		return glyphs
-	}
-	allocator := self.glyphs.allocator
-	return mln_style.entry_or_insert(
-		mln_style.sorted_map_entry(&self.glyphs, mln_engine.font_stack_clone(font_stack, allocator)),
-		mln_engine.glyph_i_ds_default(allocator),
-	)
-}
-
 // Asks for the shaping of `text` in `face` of `font_stack`, which it copies
-// where it adds them.
+// where it adds them, with its color glyphs at `color_scale`.
 @(private = "file")
 glyph_dependencies_add_shape :: proc(
 	self: ^mln_engine.Glyph_Dependencies,
 	font_stack: ^mln_engine.Font_Stack,
 	face: mln_engine.Shape_Requests_Key,
+	color_scale: u8,
 	text: []rune,
 ) {
 	allocator := self.shapes.allocator
@@ -619,7 +642,13 @@ glyph_dependencies_add_shape :: proc(
 			mln_engine.shape_requests_texts_default(allocator),
 		)
 	}
-	mln_style.sorted_set_insert(texts, slice.clone_to_dynamic(text, allocator))
+	characters := slice.clone_to_dynamic(text, allocator)
+	if scales, asked := mln_style.sorted_map_get(texts, characters); asked {
+		scales^ |= color_scale
+		delete(characters)
+	} else {
+		mln_style.sorted_map_insert(texts, characters, color_scale)
+	}
 }
 
 // Selects the features of `cx`'s group, evaluates their text and
@@ -732,7 +761,6 @@ symbol_layout_lay_out :: proc(
 
 	this.layer_paint_properties = mln_engine.layers_by_id(layers)
 
-	// Determine glyph dependencies
 	geometry_layer := mln_engine.layout_cx_source_layer(cx) or_return
 	defer mln_engine.tile_layer_destroy(&geometry_layer)
 	font_faces := cx.parameters.font_faces
@@ -757,12 +785,18 @@ symbol_layout_lay_out :: proc(
 	// lines don't reach it, so it takes none of its symbols.
 	joining := make([dynamic]Symbol_Feature)
 	defer symbol_features_destroy(&joining)
+	text_sizes: Maybe([2]f32)
+	text_size := mln_style.property_value_as_expression(&this.text_size)
+	if text_size == nil || text_size.base.is_feature_constant {
+		text_sizes = symbol_layout_text_sizes(&this, nil)
+	}
 	loop := Feature_Loop {
 		self              = &this,
 		cx                = cx,
 		has_text          = has_text,
 		has_icon          = has_icon,
 		font_faces        = font_coverage,
+		text_sizes        = text_sizes,
 		glyph_type_tables = &glyph_type_tables,
 		joining           = &joining,
 	}

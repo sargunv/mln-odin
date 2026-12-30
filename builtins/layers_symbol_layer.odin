@@ -1337,7 +1337,8 @@ render_symbol_layer_prepare :: proc(
 		text_halo :=
 			mln_style.evaluated_constant_or(&evaluated.text_halo_color, black).a > 0.0 &&
 			mln_style.evaluated_constant_or(&evaluated.text_halo_width, 1.0) != 0.0
-		text_fill := mln_style.evaluated_constant_or(&evaluated.text_color, black).a > 0.0
+		text_fill :=
+			mln_style.evaluated_constant_or(&evaluated.text_color, black).a > 0.0 || bucket.text_images == .Fixed_Color
 
 		icon_halo :=
 			mln_style.evaluated_constant_or(&evaluated.icon_halo_color, black).a > 0.0 &&
@@ -1348,7 +1349,7 @@ render_symbol_layer_prepare :: proc(
 		program: ^mln_gfx.Program
 		halo, fill: bool
 		if is_text {
-			program = &programs_symbol_text_and_icon if bucket.icons_in_text else &programs_symbol_sdf
+			program = &programs_symbol_sdf if bucket.text_images == .None else &programs_symbol_text_and_icon
 			halo, fill = text_halo, text_fill
 		} else if sdf_icons {
 			program = &programs_symbol_sdf
@@ -1401,7 +1402,8 @@ render_symbol_layer_prepare :: proc(
 						&bucket.text_size_binder,
 						mln_engine.view_zoom(cx.frame.view),
 					)
-					text_size_is_zoom_constant := size_kind_is_zoom_constant(text_size.kind)
+					text_size_is_zoom_constant :=
+						bucket.text_images < .Foreground && size_kind_is_zoom_constant(text_size.kind)
 					held_atlases^ = atlas_binding_text(
 						atlases,
 						TEXTURE_ICON_SLOT,

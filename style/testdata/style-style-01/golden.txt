@@ -994,7 +994,7 @@
   state 
   defaults 
 # 90
-  log WARN mln_style::parse_style font-face must be an object or array
+  log WARN mln_style::parse_style font-face must be a URL or an array
   log WARN mln_style::parse_style Invalid font-face definition font_face=C
   log WARN mln_style::parse_style Invalid font-face definition font_face=C
   log WARN mln_style::parse_style Invalid font-face definition font_face=C

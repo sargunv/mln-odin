@@ -153,7 +153,7 @@ SYMBOL_VERTEX_AFTER_EARLY_CULL :: `
 
     float size;
     if (!drawable.is_size_zoom_constant && !drawable.is_size_feature_constant) {
-        size = mix(a_size_min, a_size[1], drawable.size_t) / 128.0;
+        size = mix(a_size_min, a_size.y, drawable.size_t) / 128.0;
     } else if (drawable.is_size_zoom_constant && !drawable.is_size_feature_constant) {
         size = a_size_min / 128.0;
     } else {
@@ -368,7 +368,7 @@ struct FragmentStage {
 @(private = "file")
 TEXT_AND_ICON_CULL :: `    const bool is_halo = drawable.draws_halo && instance_id == 0;
     const bool is_icon = a_size[0] - 2.0 * a_size_min == 0.0;
-    // Inline RGBA icons have no halo; cull them during the halo pass.
+    // Inline RGBA icons and color glyphs have no halo; cull them during the halo pass.
     if (is_halo && is_icon) {
         return {
             .position     = float4(c_offscreen_degenerate_triangle_location,
@@ -379,10 +379,46 @@ TEXT_AND_ICON_CULL :: `    const bool is_halo = drawable.draws_halo && instance_
 `
 
 // The branch of the fragment stage of `msl_symbol_text_and_icon` that draws its
-// icons.
+// icons and color glyphs.
 @(private = "file")
-TEXT_AND_ICON_BRANCH :: `    if (in.is_icon) {
-        const float4 shaded = float4(texture_icon.sample(texture_icon_sampler, uv) * opacity);
+TEXT_AND_ICON_BRANCH :: `    if (in.planes != 0u) {
+        float4 texel = texture_icon.sample(texture_icon_sampler, uv, level(0.0));
+        float4 shaded = in.planes == 2u ? float4(fill_color) * texel.a : texel;
+        if (in.planes > 2u) {
+            // Compose the glyph in linear light before fading it as a unit.
+            float3 fg = float4(fill_color).rgb / max(float(fill_color.a), 0.000001);
+            float3 fgLinear = select(fg / 12.92, pow(max((fg + 0.055) / 1.055, 0.0), float3(2.4)), fg > 0.04045);
+            float4 tint = float4(fgLinear * float(fill_color.a), float(fill_color.a));
+            float4 result = float4(0.0);
+            float4 gradient = float4(0.0);
+            float2 coord = uv;
+            uint planes = in.planes;
+            for (;;) {
+                uint kind = planes & 3u;
+                // Filtering the two planes independently can round their sum above one.
+                float4 src = tint * min(texel.a, 1.0 - gradient.a);
+                if (kind != 2u) {
+                    float3 c = texel.rgb / max(texel.a, 0.000001);
+                    float3 rgb = select(c / 12.92, pow((c + 0.055) / 1.055, float3(2.4)), c > 0.04045);
+                    src = float4(rgb * texel.a, texel.a);
+                }
+                if (kind == 3u) {
+                    gradient = src;
+                } else {
+                    src += gradient;
+                    gradient = float4(0.0);
+                    result = src + result * (1.0 - src.a);
+                }
+                planes >>= 2u;
+                if (planes == 0u) { break; }
+                coord.y += in.plane_step;
+                texel = texture_icon.sample(texture_icon_sampler, coord, level(0.0));
+            }
+            float3 c = result.rgb / max(result.a, 0.000001);
+            float3 rgb = select(c * 12.92, 1.055 * pow(max(c, 0.0), float3(1.0 / 2.4)) - 0.055, c > 0.0031308);
+            shaded = float4(rgb * result.a, result.a);
+        }
+        shaded *= opacity;
 #if defined(PROJECTION_GLOBE)
         const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
 #else
@@ -469,7 +505,7 @@ msl_symbol_sdf := mln_gfx.Msl_Source {
 SYMBOL_TEXT_AND_ICON_SOURCE ::
 	SYMBOL_VERTEX_START +
 	SYMBOL_SDF_STAGE_START +
-	"    bool is_icon [[flat]];\n" +
+	"    uint planes [[flat]];\n    float plane_step [[flat]];\n" +
 	SYMBOL_SDF_STAGE_END +
 	SYMBOL_VERTEX_AFTER_STAGE +
 	"thread const VertexStage vertx [[stage_in]], uint instance_id [[instance_id]] MLN_VERTEX_BINDINGS" +
@@ -483,7 +519,7 @@ SYMBOL_TEXT_AND_ICON_SOURCE ::
 	SYMBOL_SDF_VERTEX_TAIL +
 	SYMBOL_VERTEX_AFTER_TAIL +
 	SYMBOL_SDF_RESULT +
-	"        .is_icon      = is_icon,\n" +
+	"        .planes = is_icon ? max(1u, uint(vertx.pixeloffset.x) | (uint(vertx.pixeloffset.y) << 15u)) : 0u,\n        .plane_step = float(vertx.pixeloffset.z) / texsize.y,\n" +
 	SYMBOL_VERTEX_END +
 	SYMBOL_SDF_FRAGMENT_START +
 	TEXT_AND_ICON_BRANCH +

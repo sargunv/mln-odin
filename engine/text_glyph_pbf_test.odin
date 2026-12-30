@@ -37,10 +37,11 @@ text__glyph_pbf__tests__parsing_skips_invalid_glyphs :: proc(t: ^testing.T) {
 
 	sdf := &sdfs[0]
 	testing.expect_value(t, sdf.id.code, 69)
-	expected := mln_style.bitmap_image_make(mln_style.Exclusive, {7, 7})
-	defer mln_style.bitmap_image_destroy(&expected)
-	mln_style.bitmap_image_fill(&expected, 'x')
-	testing.expect(t, mln_style.bitmap_image_equal(&expected, &sdf.bitmap))
+	pixels := mln_style.bitmap_image_make(mln_style.Exclusive, {7, 7})
+	mln_style.bitmap_image_fill(&pixels, 'x')
+	expected := Glyph_Bitmap(pixels)
+	defer glyph_bitmap_destroy(&expected)
+	testing.expect(t, glyph_bitmap_equal(&expected, &sdf.bitmap))
 	testing.expect_value(t, sdf.metrics.width, 1)
 	testing.expect_value(t, sdf.metrics.height, 1)
 	testing.expect_value(t, sdf.metrics.left, 20.0)
@@ -195,8 +196,8 @@ port__text__glyph_pbf__glyphs_out_of_bounds_are_left_out :: proc(t: ^testing.T) 
 			},
 		)
 		size := mln_style.Size{width + 6, height + 6} if width != 0 && height != 0 else mln_style.Size{}
-		testing.expect_value(t, glyph.bitmap.size, size)
-		testing.expect_value(t, len(glyph.bitmap.data), message.bitmap if size.width != 0 else 0)
+		testing.expect_value(t, glyph_bitmap_size(&glyph.bitmap), size)
+		testing.expect_value(t, len(glyph_bitmap_data(&glyph.bitmap)), message.bitmap if size.width != 0 else 0)
 	}
 }
 

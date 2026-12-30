@@ -372,6 +372,9 @@ Answer :: struct {
 	// while the installed tile is shown, so sibling tiles share the cached
 	// decode without re-fetching.
 	held_layer_resources:   mln_style.Sorted_Map(Layout_Resource_Key, ^Layer_Resource), // Owned; each value Strong.
+	// Whether its glyphs and images together fit no atlas page: a later layout
+	// with fewer dependencies packs its own instead of taking these as missing.
+	atlas_overflowed:       bool,
 }
 
 // An answer that resolved nothing, with a `Resolved` of its own. Returns memory
@@ -407,6 +410,7 @@ answer_clone :: proc(self: ^Answer, allocator := context.allocator) -> Answer {
 			},
 			allocator,
 		),
+		atlas_overflowed = self.atlas_overflowed,
 	}
 }
 
@@ -469,19 +473,70 @@ kept_texts :: proc(
 	return texts
 }
 
-// The glyphs of `font_stack` in `wanted`, which adds an empty set in temp
-// memory if it has none. Borrowed: valid until `wanted` changes.
+// Copies where `positions` has the glyph `id` of `font_stack` to `kept`: at each
+// scale of `scales` that it has, for a color glyph.
 @(private = "file")
-wanted_ids :: proc(
-	wanted: ^mln_style.Sorted_Map(Font_Stack_Hash, Glyph_I_Ds),
+keep_glyph :: proc(
+	kept, positions: ^Glyph_Positions,
 	font_stack: Font_Stack_Hash,
-) -> ^Glyph_I_Ds {
-	ids, has_ids := mln_style.sorted_map_get(wanted, font_stack)
-	if !has_ids {
-		_, _ = mln_style.sorted_map_insert(wanted, font_stack, glyph_i_ds_default(context.temp_allocator))
-		ids, _ = mln_style.sorted_map_get(wanted, font_stack)
+	id: Glyph_ID,
+	scales: u8,
+	allocator: runtime.Allocator,
+) {
+	stack := glyph_positions_for_stack(positions, font_stack)
+	if stack.glyphs != nil {
+		if position, found := mln_style.sorted_map_get(stack.glyphs, id); found {
+			kept_stack, has_stack := mln_style.sorted_map_get(&kept.glyphs, font_stack)
+			if !has_stack {
+				kept_stack = mln_style.entry_or_insert(
+					mln_style.sorted_map_entry(&kept.glyphs, font_stack),
+					glyph_positions_stack_default(allocator),
+				)
+			}
+			mln_style.sorted_map_insert(kept_stack, id, position^)
+			return
+		}
 	}
-	return ids
+	if stack.color == nil {
+		return
+	}
+	it := color_scales(scales)
+	for scale in color_scales_next(&it) {
+		key := Color_Glyph_Key{id, scale}
+		position := mln_style.sorted_map_get(stack.color, key) or_continue
+		kept_stack, has_stack := mln_style.sorted_map_get(&kept.color, font_stack)
+		if !has_stack {
+			kept_stack = mln_style.entry_or_insert(
+				mln_style.sorted_map_entry(&kept.color, font_stack),
+				color_glyph_positions_stack_default(allocator),
+			)
+		}
+		mln_style.sorted_map_insert(kept_stack, key, position^)
+	}
+}
+
+// Whether `kept` has what the bin is for.
+@(private = "file")
+keep_bin :: proc(bin_use: ^Bin_Use, kept: ^Resolved) -> bool {
+	switch use in bin_use {
+	case Bin_Use_Glyph:
+		if use.scale == 0 {
+			positions := mln_style.sorted_map_get(&kept.glyphs.glyphs, use.font_stack) or_return
+			return mln_style.sorted_map_contains_key(positions, use.glyph_id)
+		}
+		positions := mln_style.sorted_map_get(&kept.glyphs.color, use.font_stack) or_return
+		return mln_style.sorted_map_contains_key(positions, Color_Glyph_Key{use.glyph_id, use.scale})
+	case Bin_Use_Image:
+		switch use.image_type {
+		case .Icon:
+			return use.image_id in kept.icons
+		case .Pattern:
+			return use.image_id in kept.patterns
+		}
+	case Bin_Use_Dummy:
+		return true
+	}
+	return false
 }
 
 // Adds copies of the images of `positions` that `deps` use as `kind` to
@@ -503,7 +558,10 @@ images_of :: proc(
 @(private = "file")
 glyph_count :: proc(positions: ^Glyph_Positions) -> int {
 	count := 0
-	for &stack in mln_style.sorted_map_values(positions) {
+	for &stack in mln_style.sorted_map_values(&positions.glyphs) {
+		count += mln_style.sorted_map_len(&stack)
+	}
+	for &stack in mln_style.sorted_map_values(&positions.color) {
 		count += mln_style.sorted_map_len(&stack)
 	}
 	return count
@@ -543,50 +601,33 @@ answer_trimmed :: proc(
 	// What this answer keeps of `resolved`.
 	kept := resolved_default(allocator)
 	defer resolved_destroy(&kept)
+	for &font_stack, i in deps.glyphs.glyphs.keys {
+		stack := font_stack_hash(&font_stack)
+		ids := &deps.glyphs.glyphs.values[i]
+		for id, k in ids.keys {
+			keep_glyph(&kept.glyphs, &resolved.glyphs, stack, id, ids.values[k], allocator)
+		}
+	}
 	stacks := mln_style.sorted_map_iter(&deps.glyphs.shapes)
 	for key, types in mln_style.sorted_map_iter_next(&stacks) {
 		font_stack := key
+		stack := font_stack_hash(&font_stack)
 		shaped_stack := mln_style.sorted_map_get(&resolved.shaping, font_stack) or_continue
 		faces := mln_style.sorted_map_iter(types)
 		for face, texts in mln_style.sorted_map_iter_next(&faces) {
 			shaped_texts := mln_style.sorted_map_get(shaped_stack, face) or_continue
-			for &text in mln_style.sorted_set_iter(texts) {
+			for &text, i in texts.keys {
 				result := mln_style.sorted_map_get(shaped_texts, text) or_continue
 				_, _ = mln_style.sorted_map_insert(
 					kept_texts(&kept.shaping, &font_stack, face, allocator),
 					dynamic_rune_clone(&text, allocator),
 					support.arc_clone(result^),
 				)
+				for id in result^.glyphs {
+					keep_glyph(&kept.glyphs, &resolved.glyphs, stack, id, texts.values[i], allocator)
+				}
 			}
 		}
-	}
-	// The glyphs the layout names, and those its shaped text came out as.
-	wanted := mln_style.sorted_map_make(Font_Stack_Hash, Glyph_I_Ds, nil, nil, nil, context.temp_allocator)
-	named := mln_style.sorted_map_iter(&deps.glyphs.glyphs)
-	for key, ids in mln_style.sorted_map_iter_next(&named) {
-		font_stack := key
-		mln_style.sorted_set_extend(wanted_ids(&wanted, font_stack_hash(&font_stack)), mln_style.sorted_set_iter(ids))
-	}
-	shaped_stacks := mln_style.sorted_map_iter(&kept.shaping)
-	for key, types in mln_style.sorted_map_iter_next(&shaped_stacks) {
-		font_stack := key
-		ids := wanted_ids(&wanted, font_stack_hash(&font_stack))
-		for &texts in mln_style.sorted_map_values(types) {
-			for shaped in mln_style.sorted_map_values(&texts) {
-				mln_style.sorted_set_extend(ids, shaped.glyphs[:])
-			}
-		}
-	}
-	wanted_stacks := mln_style.sorted_map_iter(&wanted)
-	for font_stack, ids in mln_style.sorted_map_iter_next(&wanted_stacks) {
-		positions := mln_style.sorted_map_get(&resolved.glyphs, font_stack) or_continue
-		kept_positions := glyph_positions_stack_default(allocator)
-		for id in mln_style.sorted_set_iter(ids) {
-			if position, has_position := mln_style.sorted_map_get(positions, id); has_position {
-				_, _ = mln_style.sorted_map_insert(&kept_positions, id, position^)
-			}
-		}
-		_, _ = mln_style.sorted_map_insert(&kept.glyphs, font_stack, kept_positions)
 	}
 	images_of(&kept.icons, &resolved.icons, deps, .Icon, allocator)
 	images_of(&kept.patterns, &resolved.patterns, deps, .Pattern, allocator)
@@ -636,46 +677,8 @@ answer_trimmed :: proc(
 		return {}, false
 	}
 
-	glyph_lease := dynamic_texture_atlas_retain(
-		atlas,
-		&atlases.glyphs,
-		proc(bin_use: ^Bin_Use, kept: ^Resolved) -> bool {
-			switch use in bin_use {
-			case Bin_Use_Glyph:
-				positions := mln_style.sorted_map_get(&kept.glyphs, use.font_stack) or_return
-				return mln_style.sorted_map_contains_key(positions, use.glyph_id)
-			case Bin_Use_Image:
-				return false
-			case Bin_Use_Dummy:
-				return true
-			}
-			return false
-		},
-		&kept,
-		allocator,
-	)
-	image_lease := dynamic_texture_atlas_retain(
-		atlas,
-		&atlases.images,
-		proc(bin_use: ^Bin_Use, kept: ^Resolved) -> bool {
-			switch use in bin_use {
-			case Bin_Use_Image:
-				switch use.image_type {
-				case .Icon:
-					return use.image_id in kept.icons
-				case .Pattern:
-					return use.image_id in kept.patterns
-				}
-			case Bin_Use_Glyph:
-				return false
-			case Bin_Use_Dummy:
-				return true
-			}
-			return false
-		},
-		&kept,
-		allocator,
-	)
+	glyph_lease := dynamic_texture_atlas_retain(atlas, &atlases.glyphs, keep_bin, &kept, allocator)
+	image_lease := dynamic_texture_atlas_retain(atlas, &atlases.images, keep_bin, &kept, allocator)
 	pattern_positions := make(Image_Positions, len(kept.patterns), allocator)
 	for id, &position in kept.patterns {
 		pattern_positions[strings.clone(id, allocator)] = image_position_clone(&position, allocator)
@@ -695,6 +698,7 @@ answer_trimmed :: proc(
 		failed_glyphs          = mln_style.sorted_set_clone(&self.failed_glyphs, glyph_ranges_range_clone, allocator),
 		failed_layer_resources = failed_layer_resources,
 		held_layer_resources   = held_layer_resources,
+		atlas_overflowed       = self.atlas_overflowed,
 	}
 	kept = {}
 	failed_layer_resources = {}

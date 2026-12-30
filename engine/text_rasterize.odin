@@ -1,5 +1,6 @@
 package mln_engine
 
+@(require) import "base:runtime" // feature: font-face-shaper
 
 @(require) import mln_style "mln:style" // feature: font-face-shaper
 @(require) import "mln:support" // feature: font-face-shaper
@@ -18,8 +19,8 @@ package mln_engine
 // and averaged down, since adding up the contours' coverage would darken
 // the pixels on the edges where they overlap.
 //
-// A glyph without an outline, such as a color emoji font's bitmap glyph,
-// gives an empty glyph.
+// A glyph with colors draws from the font's color tables instead
+// (text_colr.odin). One without colors or an outline gives an empty glyph.
 
 when FEATURE_FONT_FACE_SHAPER {
 	// One piece of an outline, in pixels with y up.
@@ -365,10 +366,30 @@ when FEATURE_FONT_FACE_SHAPER {
 		return metrics.h_advance.? or_else 0.0, metrics.has_overlaps, true
 	}
 
-	// Draws `glyph`, before the SDF transform. Returns memory from `allocator`;
+	// Draws `glyph`: in color from the font's `COLR` table or its embedded bitmaps,
+	// at `scale` of `COLOR_SCALE_BUCKETS`, or else its outline's coverage at
+	// `SDF_FONT_SIZE`, before the SDF transform. Returns memory from `allocator`;
 	// free it with `glyph_destroy`.
 	@(private, require_results)
-	rasterize_glyph :: proc(face: ^Face, glyph: Glyph_ID, allocator := context.allocator) -> Glyph {
+	rasterize_glyph_at_scale :: proc(
+		face: ^Face,
+		glyph: Glyph_ID,
+		scale: u8,
+		allocator := context.allocator,
+	) -> Glyph {
+		if color, ok := rasterize_color_glyph(face, glyph, scale, allocator); ok {
+			return color
+		}
+		if color, ok := rasterize_bitmap_glyph(face, glyph, scale, allocator); ok {
+			return color
+		}
+		return rasterize_outline(face, glyph, allocator)
+	}
+
+	// Draws `glyph`'s outline, before the SDF transform. Returns memory from
+	// `allocator`; free it with `glyph_destroy`.
+	@(private = "file", require_results)
+	rasterize_outline :: proc(face: ^Face, glyph: Glyph_ID, allocator: runtime.Allocator) -> Glyph {
 		scratch := raster_scratch()
 		border := u32(GLYPH_BORDER_SIZE)
 

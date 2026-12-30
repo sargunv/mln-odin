@@ -1104,7 +1104,7 @@ tests__tile_store_test__a_tile_lays_out_again_once_a_failed_glyph_range_loads ::
 		if !testing.expect(t, contents != nil, "a layout", loc = loc) {
 			return false
 		}
-		for &positions in mln_style.sorted_map_values(&contents.answer.resolved.glyphs) {
+		for &positions in mln_style.sorted_map_values(&contents.answer.resolved.glyphs.glyphs) {
 			it := mln_style.sorted_map_iter(&positions)
 			for glyph, position in mln_style.sorted_map_iter_next(&it) {
 				if testkit.maybe(glyph_id_char(glyph)) == 'a' && position^ != nil {

@@ -892,6 +892,7 @@
       "third_party/i_overlay",
       "third_party/i_shape",
       "third_party/image_webp",
+      "third_party/kurbo",
       "third_party/mlt_core",
       "third_party/percent_encoding",
       "third_party/pmtiles",
@@ -903,6 +904,7 @@
       "third_party/unicode_bidi",
       "third_party/unicode_linebreak",
       "third_party/unicode_properties",
+      "third_party/vello_common",
       "third_party/wuff",
       "wire"
     ],

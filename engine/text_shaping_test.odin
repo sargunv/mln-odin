@@ -217,21 +217,25 @@ hash_bounds :: proc(hash_: ^Hash, bounds: Glyph_Bounds) {
 	hash_float(hash_, bounds.bottom)
 }
 
-hash_shaping :: proc(hash_: ^Hash, shaping: ^Shaping) {
+hash_shaping :: proc(hash_: ^Hash, shaping: ^Shaping, images: ^Image_Positions) {
 	hash_word(hash_, u32(len(shaping.lines)))
 	for line in shaping.lines {
 		hash_float(hash_, line.line_offset)
 		hash_word(hash_, u32(len(line.glyphs)))
 		for glyph in line.glyphs {
+			size: [2]u32
 			switch content in glyph.content {
 			case Glyph_ID:
 				hash_word(hash_, u32(content.code))
 				hash_word(hash_, u32(u16(content.font)))
+				size = random_glyph_size(content)
 			case string:
 				hash_word(hash_, 0xFFFFFFFF)
 				for i in 0 ..< len(content) {
 					hash_word(hash_, u32(content[i]))
 				}
+				displayed := image_position_display_size(&images[content])
+				size = {support.saturating_cast(u32, displayed.x), support.saturating_cast(u32, displayed.y)}
 			}
 			hash_float(hash_, glyph.x)
 			hash_float(hash_, glyph.y)
@@ -241,18 +245,18 @@ hash_shaping :: proc(hash_: ^Hash, shaping: ^Shaping) {
 			hash_word(hash_, u32(glyph.rect.y))
 			hash_word(hash_, u32(glyph.rect.w))
 			hash_word(hash_, u32(glyph.rect.h))
-			hash_word(hash_, glyph.metrics.width)
-			hash_word(hash_, glyph.metrics.height)
+			hash_word(hash_, size.x)
+			hash_word(hash_, size.y)
 			hash_float(hash_, glyph.metrics.left)
 			hash_float(hash_, glyph.metrics.top)
 			hash_word(hash_, glyph.metrics.advance)
-			hash_word(hash_, u32(glyph.metrics.is_double_resolution))
+			hash_word(hash_, u32(glyph.metrics.texture_scale == 2.0))
 			hash_word(hash_, u32(glyph.section_index))
 		}
 	}
 	hash_bounds(hash_, shaping.bounds)
 	hash_word(hash_, u32(shaping.verticalizable))
-	hash_word(hash_, u32(shaping.icons_in_text))
+	hash_word(hash_, u32(shaping.images == .Inline))
 }
 
 text_case :: proc(case_: int) -> u64 {
@@ -338,6 +342,12 @@ random_label :: proc(rng: ^Rng) -> Tagged_String {
 	return label
 }
 
+// The size of the glyph's bitmap, from its code alone.
+random_glyph_size :: proc(glyph: Glyph_ID) -> [2]u32 {
+	h := u32(glyph.code) * 2_654_435_761
+	return {h & 31, (h >> 5) & 31}
+}
+
 // The glyph's place, from its code alone; false where the map lacks it.
 random_glyph_position :: proc(glyph: Glyph_ID) -> (position: Maybe(Glyph_Position), ok: bool) {
 	h := u32(glyph.code) * 2_654_435_761
@@ -350,12 +360,10 @@ random_glyph_position :: proc(glyph: Glyph_ID) -> (position: Maybe(Glyph_Positio
 	return Glyph_Position {
 			rect = {x = u16(h & 0xFF), y = u16((h >> 8) & 0xFF), w = 10, h = 18},
 			metrics = {
-				width = h & 31,
-				height = (h >> 5) & 31,
 				left = f32((h >> 10) & 15) - 4.0,
 				top = -f32((h >> 14) & 15),
 				advance = (h >> 19) & 31,
-				is_double_resolution = h & 1 == 1,
+				texture_scale = 2.0 if h & 1 == 1 else 1.0,
 			},
 		},
 		true
@@ -385,7 +393,7 @@ random_glyph_positions :: proc(label: ^Tagged_String) -> Glyph_Positions {
 			}
 		}
 		stack := mln_style.entry_or_insert_with(
-			mln_style.sorted_map_entry(&positions, font_stack_hash(&options.font_stack)),
+			mln_style.sorted_map_entry(&positions.glyphs, font_stack_hash(&options.font_stack)),
 			proc() -> Glyph_Positions_Stack {return glyph_positions_stack_default()},
 		)
 		for glyph in glyphs {
@@ -436,7 +444,7 @@ label_case :: proc(case_: int) -> u64 {
 	hash_word(&hash_, u32(tagged_string_is_shaped(&label)))
 
 	glyphs := random_glyph_positions(&label)
-	defer mln_style.sorted_map_destroy(&glyphs)
+	defer glyph_positions_destroy(&glyphs)
 	images := make(Image_Positions)
 	defer image_positions_destroy(&images)
 	images[strings.clone("a")] = image_at({x = 3, y = 4, w = 14, h = 26}, 1, 1, 1.0, nil, nil, nil)
@@ -464,7 +472,7 @@ label_case :: proc(case_: int) -> u64 {
 	}
 	shaping := shape_text(&label, &options, &glyphs, &images)
 	defer shaping_destroy(&shaping)
-	hash_shaping(&hash_, &shaping)
+	hash_shaping(&hash_, &shaping, &images)
 
 	pixel_ratio := f32(2.0) if below(&rng, 2) == 1 else 1.0
 	content := pick(&rng, contents[:])

@@ -22,6 +22,9 @@ Symbol_Quad :: struct {
 	// The glyph's offset along a line it follows.
 	glyph_offset:    [2]f32,
 	is_sdf:          bool,
+	// The glyph's ordered color planes (`mln_engine.Glyph_Paint`), or 0 for a
+	// single image.
+	color_planes:    u32,
 	section_index:   int,
 	// The smallest scale of a stretched icon, where its fixed parts fill it.
 	min_font_scale:  [2]f32,
@@ -286,11 +289,17 @@ glyph_quads :: proc(
 	for &line in shaped_text.lines {
 		for &glyph in line.glyphs {
 			rect := glyph.rect
+			paint := glyph.metrics.paint
+			if u32(paint) > 2 {
+				rect.h /= mln_engine.glyph_paint_plane_count(paint)
+			}
 			if rect.w == 0 || rect.h == 0 {
 				continue
 			}
 
-			rect_buffer, pixel_ratio: f32
+			scale := glyph.metrics.texture_scale
+			rect_buffer: [2]f32
+			pixel_ratio, image_width: f32
 			is_sdf, is_image: bool
 			switch content in glyph.content {
 			case string:
@@ -299,8 +308,15 @@ glyph_quads :: proc(
 				pixel_ratio = image.pixel_ratio
 				is_sdf = image.sdf
 				is_image = true
+				image_width = f32(support.saturating_cast(u32, mln_engine.image_position_display_size(image)[0]))
 			case mln_engine.Glyph_ID:
-				rect_buffer, pixel_ratio, is_sdf = GLYPH_RECT_BUFFER, 1.0, true
+				pixel_ratio = 1.0
+				if mln_engine.glyph_paint_is_color(paint) {
+					rect_buffer = f32(mln_engine.IMAGE_POSITION_PADDING) / scale
+				} else {
+					rect_buffer = GLYPH_RECT_BUFFER
+					is_sdf = true
+				}
 			}
 
 			rotate_vertical_glyph := (along_line || allow_vertical_placement) && glyph.vertical
@@ -309,9 +325,12 @@ glyph_quads :: proc(
 			// Align images and scaled glyphs in the middle of a vertical line.
 			line_offset := f32(0.0)
 			if allow_vertical_placement && shaped_text.verticalizable {
-				scaled_glyph_offset := (glyph.scale - 1.0) * mln_engine.ONE_EM
-				image_offset := (mln_engine.ONE_EM - f32(glyph.metrics.width) * glyph.scale) / 2.0
-				line_offset = line.line_offset / 2.0 - (-image_offset if is_image else scaled_glyph_offset)
+				line_offset = line.line_offset / 2.0
+				if is_image {
+					line_offset += (mln_engine.ONE_EM - image_width * glyph.scale) / 2.0
+				} else {
+					line_offset += (1.0 - glyph.scale) * mln_engine.ONE_EM
+				}
 			}
 
 			glyph_offset := [2]f32{glyph.x + half_advance, glyph.y} if along_line else [2]f32{}
@@ -327,13 +346,12 @@ glyph_quads :: proc(
 			}
 
 			// The rect buffer is in 1x logical units; only rect.w/h carry the
-			// texture scale. Fractional left/top metrics keep 2x glyphs
-			// centered.
-			texture_scale := f32(2.0 if glyph.metrics.is_double_resolution else 1.0)
-			x1 := (glyph.metrics.left - rect_buffer) * glyph.scale - half_advance + built_in_offset.x
-			y1 := (-glyph.metrics.top - rect_buffer) * glyph.scale + built_in_offset.y
-			x2 := x1 + f32(rect.w) / texture_scale * glyph.scale / pixel_ratio
-			y2 := y1 + f32(rect.h) / texture_scale * glyph.scale / pixel_ratio
+			// texture scale of each axis. Fractional left/top metrics keep
+			// scaled glyphs centered.
+			x1 := (glyph.metrics.left - rect_buffer.x) * glyph.scale - half_advance + built_in_offset.x
+			y1 := (-glyph.metrics.top - rect_buffer.y) * glyph.scale + built_in_offset.y
+			x2 := x1 + f32(rect.w) / scale.x * glyph.scale / pixel_ratio
+			y2 := y1 + f32(rect.h) / scale.y * glyph.scale / pixel_ratio
 			corners := [4][2]f32{{x1, y1}, {x2, y1}, {x1, y2}, {x2, y2}}
 
 			if rotate_vertical_glyph {
@@ -383,6 +401,7 @@ glyph_quads :: proc(
 					tex = rect,
 					glyph_offset = glyph_offset,
 					is_sdf = is_sdf,
+					color_planes = u32(paint),
 					section_index = glyph.section_index,
 				},
 			)

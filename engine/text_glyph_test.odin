@@ -145,15 +145,15 @@ port__text__glyph__dependencies_cross_the_wire :: proc(t: ^testing.T) {
 	dependencies := glyph_dependencies_default()
 	defer glyph_dependencies_destroy(&dependencies)
 	ids := glyph_i_ds_default()
-	mln_style.sorted_set_insert(&ids, Glyph_ID{code = 7, font = GLYPH_FONT_SYSTEM})
-	mln_style.sorted_set_insert(&ids, Glyph_ID{code = 'b'})
-	mln_style.sorted_set_insert(&ids, Glyph_ID{code = 'a'})
+	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 7, font = GLYPH_FONT_SYSTEM}, 0)
+	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 'b'}, 0)
+	mln_style.sorted_map_insert(&ids, Glyph_ID{code = 'a'}, 0)
 	mln_style.sorted_map_insert(&dependencies.glyphs, font_stack_of("Noto Sans", "Arial"), ids)
 	mln_style.sorted_map_insert(&dependencies.glyphs, font_stack_of("Arial"), glyph_i_ds_default())
 	texts := shape_requests_texts_default()
-	mln_style.sorted_set_insert(&texts, runes("\u1780\u17d2"))
-	mln_style.sorted_set_insert(&texts, runes("ab"))
-	mln_style.sorted_set_insert(&texts, runes("ab"))
+	mln_style.sorted_map_insert(&texts, runes("\u1780\u17d2"), 0)
+	mln_style.sorted_map_insert(&texts, runes("ab"), 0)
+	mln_style.sorted_map_insert(&texts, runes("ab"), 0)
 	stack := shape_requests_stack_default()
 	mln_style.sorted_map_insert(&stack, Shape_Requests_Key{Glyph_Font(3), .Upright}, texts)
 	mln_style.sorted_map_insert(&dependencies.shapes, font_stack_of("Noto Sans"), stack)
@@ -191,15 +191,15 @@ port__text__glyph__dependencies_cross_the_wire :: proc(t: ^testing.T) {
 port__text__glyph__positions_cross_the_wire :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	positions := glyph_positions_default()
-	defer mln_style.sorted_map_destroy(&positions)
+	defer glyph_positions_destroy(&positions)
 	stack := glyph_positions_stack_default()
 	position := Glyph_Position {
 		rect = {1, 2, 3, 4},
-		metrics = {width = 5, height = 6, left = -7.5, top = 8, advance = 9, is_double_resolution = true},
+		metrics = {left = -7.5, top = 8, advance = 9, texture_scale = {4, 2}, paint = 0x2_5555},
 	}
 	mln_style.sorted_map_insert(&stack, Glyph_ID{code = 'b'}, position)
 	mln_style.sorted_map_insert(&stack, Glyph_ID{code = 'a'}, nil)
-	mln_style.sorted_map_insert(&positions, max(Font_Stack_Hash), stack)
+	mln_style.sorted_map_insert(&positions.glyphs, max(Font_Stack_Hash), stack)
 
 	w := mln_wire.writer_make()
 	glyph_positions_write(&positions, &w)
@@ -210,9 +210,9 @@ port__text__glyph__positions_cross_the_wire :: proc(t: ^testing.T) {
 		bytes = bytes_[:],
 	}
 	read, ok := glyph_positions_read(Glyph_Positions, &r)
-	defer mln_style.sorted_map_destroy(&read)
+	defer glyph_positions_destroy(&read)
 	testing.expect(t, ok)
-	if entries, found := mln_style.sorted_map_index(&read, max(Font_Stack_Hash)); testing.expect(t, found) {
+	if entries, found := mln_style.sorted_map_index(&read.glyphs, max(Font_Stack_Hash)); testing.expect(t, found) {
 		testing.expect_value(t, mln_style.sorted_map_len(entries), 2)
 		a, has_a := mln_style.sorted_map_index(entries, Glyph_ID{code = 'a'})
 		testing.expect(t, has_a && a^ == nil)
@@ -222,7 +222,7 @@ port__text__glyph__positions_cross_the_wire :: proc(t: ^testing.T) {
 
 	expect_truncated_reads_fail(t, bytes_[:], proc(r: ^mln_wire.Reader) -> bool {
 		value, ok := glyph_positions_read(Glyph_Positions, r)
-		mln_style.sorted_map_destroy(&value)
+		glyph_positions_destroy(&value)
 		return ok
 	})
 }
@@ -316,7 +316,9 @@ port__text__glyph__font_data_shares_its_bytes :: proc(t: ^testing.T) {
 	face := font_face_device("file:///font.ttf#0", 700, true, a)
 	testing.expect_value(t, face.weight, 700)
 	testing.expect(t, face.italic)
-	testing.expect_value(t, face.font, face_type("file:///font.ttf#0@700i", "", nil))
+	upright := font_face_device("file:///font.ttf#0", 700, false, font_data_default())
+	defer font_face_destroy(&upright)
+	testing.expect(t, face.font != upright.font)
 	copy_ := font_face_clone(&face)
 	testing.expect(t, font_face_equal(&face, &copy_))
 	font_face_destroy(&face)
@@ -542,7 +544,7 @@ port__text__glyph__shapings_clone_and_compare_by_every_field :: proc(t: ^testing
 	positioned.content = strings.clone("shield")
 	append(&shaping.lines[1].glyphs, positioned)
 	shaping.bounds = {1, 2, 5, 10}
-	shaping.verticalizable, shaping.icons_in_text = true, true
+	shaping.verticalizable, shaping.images = true, .Foreground
 	testing.expect(t, !shaping_is_empty(&shaping))
 	testing.expect_value(t, glyph_bounds_width(&shaping.bounds), 4)
 	testing.expect_value(t, glyph_bounds_height(&shaping.bounds), 8)
@@ -558,7 +560,7 @@ port__text__glyph__shapings_clone_and_compare_by_every_field :: proc(t: ^testing
 		case 2:
 			shaping.verticalizable = false
 		case 3:
-			shaping.icons_in_text = false
+			shaping.images = .Fixed_Color
 		case 4:
 			shaping.lines[0].line_offset = 1
 		case 5:
@@ -822,4 +824,51 @@ port__text__local_fonts__a_batch_defaults_to_one_glyph_at_a_time :: proc(t: ^tes
 
 	local_glyphs_destroy(&clone)
 	testing.expect(t, dropped)
+}
+
+@(test)
+text__glyph__tests__device_face_palette_keeps_weight_and_italic_identity :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The font of the device's face with `palette`.
+	font_of :: proc(weight: u16, italic: bool, palette: mln_style.Font_Palette) -> Glyph_Font {
+		face := font_face_device("font://variable", weight, italic, font_data_default())
+		face = font_face_with_palette(face, palette)
+		defer font_face_destroy(&face)
+		return face.font
+	}
+	light := mln_style.Font_Palette {
+		kind = .Light,
+	}
+	regular := font_of(400, false, light)
+	testing.expect(t, regular != font_of(700, false, light))
+	testing.expect(t, regular != font_of(400, true, light))
+	device_face := font_face_device("font://variable", 400, false, font_data_default())
+	defer font_face_destroy(&device_face)
+	testing.expect(t, regular != device_face.font)
+	testing.expect_value(t, font_of(400, false, {}), device_face.font)
+}
+
+@(test)
+text__glyph__tests__color_scale_buckets_and_bitmask_iteration :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	testing.expect_value(t, color_scale_bucket(12.0), 1)
+	testing.expect_value(t, color_scale_bucket(24.0), 1)
+	testing.expect_value(t, color_scale_bucket(25.0), 2)
+	testing.expect_value(t, color_scale_bucket(48.0), 2)
+	testing.expect_value(t, color_scale_bucket(49.0), 4)
+	testing.expect_value(t, color_scale_bucket(96.0), 4)
+	testing.expect_value(t, color_scale_bucket(97.0), 8)
+	testing.expect_value(t, color_scale_bucket(400.0), 8)
+
+	// The scales of `mask`, in temp memory.
+	scales_of :: proc(mask: u8) -> []u8 {
+		scales := make([dynamic]u8, context.temp_allocator)
+		it := color_scales(mask)
+		for scale in color_scales_next(&it) {
+			append(&scales, scale)
+		}
+		return scales[:]
+	}
+	testing.expect(t, slice.equal(scales_of(0), []u8{DEFAULT_COLOR_SCALE}))
+	testing.expect(t, slice.equal(scales_of(1 | 4 | 8), []u8{1, 4, 8}))
 }

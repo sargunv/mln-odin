@@ -383,7 +383,8 @@ glyph_sdf :: proc(bench: ^Bench, tile: Label_Tile, repeats: u64) {
 						runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
 						drawn := mln_engine.shaper_rasterize_glyph(captures.shaper, glyph)
 						defer mln_engine.glyph_destroy(&drawn)
-						field := mln_engine.transform_raster_to_sdf(&drawn.bitmap, 8.0, 0.25)
+						coverage := (&drawn.bitmap.(mln_style.Alpha_Image)) or_continue
+						field := mln_engine.transform_raster_to_sdf(coverage, 8.0, 0.25)
 						black_box(&field)
 						mln_style.bitmap_image_destroy(&field)
 					}
@@ -491,7 +492,7 @@ shape :: proc(bench: ^Bench, tile: Label_Tile, repeats: u64) {
 	}
 	env: Env
 	env.positions = mln_engine.glyph_positions_default()
-	defer mln_style.sorted_map_destroy(&env.positions)
+	defer mln_engine.glyph_positions_destroy(&env.positions)
 	{
 		font_positions := mln_engine.glyph_positions_stack_default()
 		ranges := glyph_ranges(labels_[:])
@@ -502,15 +503,15 @@ shape :: proc(bench: ^Bench, tile: Label_Tile, repeats: u64) {
 			defer delete(pbf)
 			glyphs := parse_glyphs(range, pbf[:])
 			defer glyphs_destroy(&glyphs)
-			for glyph in glyphs {
+			for &glyph in glyphs {
 				mln_style.sorted_map_insert(
 					&font_positions,
 					glyph.id,
-					mln_engine.Glyph_Position{metrics = glyph.metrics},
+					mln_engine.Glyph_Position{metrics = mln_engine.glyph_metrics_layout(&glyph.metrics)},
 				)
 			}
 		}
-		mln_style.sorted_map_insert(&env.positions, mln_engine.font_stack_hash(&font_stack), font_positions)
+		mln_style.sorted_map_insert(&env.positions.glyphs, mln_engine.font_stack_hash(&font_stack), font_positions)
 	}
 	section := mln_engine.section_options_make(1.0, font_stack, mln_engine.Glyph_Font_Font_PBF, nil)
 	defer mln_engine.section_options_destroy(&section)

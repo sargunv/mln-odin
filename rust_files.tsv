@@ -962,6 +962,7 @@ engine/text_bidi.odin	crates/core/engine/src/text/bidi.rs
 engine/text_bidi_mirroring_generated.odin	crates/core/engine/src/text/bidi_mirroring.rs	
 engine/text_bidi_test.odin	crates/core/engine/src/text/bidi.rs	
 engine/text_browser_glyph_rasterizer_js.odin	crates/core/engine/src/text/browser_glyph_rasterizer.rs	
+engine/text_colr.odin	crates/core/engine/src/text/colr.rs	
 engine/text_constants.odin	crates/core/engine/src/text/constants.rs	
 engine/text_face.odin	crates/core/engine/src/text/face.rs	
 engine/text_font_face_engine.odin	crates/core/engine/src/text/font_face_engine.rs	
@@ -1020,6 +1021,7 @@ engine/text_tagged_string.odin	crates/core/engine/src/text/tagged_string.rs
 engine/text_tagged_string_test.odin	crates/core/engine/src/text/tagged_string.rs	
 engine/text_test.odin	crates/core/engine/src/text/tests/mod.rs	
 engine/text_tests_collection.odin	crates/core/engine/src/text/tests/collection.rs	
+engine/text_tests_colr.odin	crates/core/engine/src/text/tests/colr.rs	
 engine/text_tests_font_kinds.odin	crates/core/engine/src/text/tests/font_kinds.rs	
 engine/text_tests_fractions.odin	crates/core/engine/src/text/tests/fractions.rs	
 engine/text_tests_language.odin	crates/core/engine/src/text/tests/language.rs	

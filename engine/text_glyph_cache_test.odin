@@ -185,8 +185,8 @@ port__text__glyph_cache__the_last_glyph_of_an_id_stays :: proc(t: ^testing.T) {
 	range := glyph_cache_intern_range(&cache, glyphs_of(glyph('b', 1), glyph('a', 1), glyph('a', 2)))
 	defer support.arc_release(range)
 	testing.expect_value(t, mln_style.sorted_map_len(&range.glyph_cache_range), 2)
-	testing.expect_value(t, get(t, range, 'a').bitmap.data[0], 2)
-	testing.expect_value(t, get(t, range, 'b').bitmap.data[0], 1)
+	testing.expect_value(t, glyph_bitmap_data(&get(t, range, 'a').bitmap)[0], 2)
+	testing.expect_value(t, glyph_bitmap_data(&get(t, range, 'b').bitmap)[0], 1)
 	testing.expect_value(t, glyph_cache_live_glyphs(&cache), 2)
 }
 

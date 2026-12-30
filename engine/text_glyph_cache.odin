@@ -242,12 +242,17 @@ glyph_cache_hash_glyph :: proc(self: ^Glyph_Cache, glyph: ^Glyph) -> u64 {
 	support.hasher_write_u32(&hasher, transmute(u32)metrics.left)
 	support.hasher_write_u32(&hasher, transmute(u32)metrics.top)
 	support.hasher_write_u32(&hasher, metrics.advance)
-	support.hasher_write_u8(&hasher, u8(metrics.is_double_resolution))
-	support.hasher_write_u32(&hasher, glyph.bitmap.size.width)
-	support.hasher_write_u32(&hasher, glyph.bitmap.size.height)
-	support.hasher_write_u64(&hasher, u64(len(glyph.bitmap.data)))
-	if len(glyph.bitmap.data) > 0 {
-		support.hasher_write_u64(&hasher, xxhash.XXH3_64(glyph.bitmap.data[:], self.hasher[0]))
+	for axis in glyph_metrics_texture_scale(metrics) {
+		support.hasher_write_u32(&hasher, transmute(u32)axis)
+	}
+	support.hasher_write_u32(&hasher, u32(metrics.paint))
+	size, data := glyph_bitmap_size(&glyph.bitmap), glyph_bitmap_data(&glyph.bitmap)
+	support.hasher_write_u8(&hasher, u8(glyph_bitmap_is_color(&glyph.bitmap)))
+	support.hasher_write_u32(&hasher, size.width)
+	support.hasher_write_u32(&hasher, size.height)
+	support.hasher_write_u64(&hasher, u64(len(data)))
+	if len(data) > 0 {
+		support.hasher_write_u64(&hasher, xxhash.XXH3_64(data, self.hasher[0]))
 	}
 	return support.hasher_finish(&hasher)
 }

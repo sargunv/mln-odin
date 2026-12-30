@@ -2,7 +2,7 @@
 // can follow. The real-world styles (vector tiles with fills, lines, icons and labels),
 // raster tiles, raster-dem tiles (hillshade and color relief, whose borders the map
 // fills from the neighboring tiles), raster with GeoJSON, labels in font faces (complex
-// scripts and right-to-left text), and 3D terrain.
+// scripts, right-to-left text and color fonts), and 3D terrain.
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -37,6 +37,9 @@ const VIEWS = [
   { id: "placement/text-font/khmer" },
   { id: "placement/text-font/font-faces-bidi" },
   { id: "placement/is-supported-script/font-faces-layout" },
+  // Color fonts: gradients, clips and blending, and shields that take the text color.
+  { id: "placement/color-font/gradients-and-clips" },
+  { id: "placement/color-font/route-shields" },
   // 3D terrain: the test's hillshade draped over its DEM, which the assets have only four
   // tiles of, at zoom 12, looking up a slope to the sky, with fog over the far ground. It
   // tilts past a map's usual limit of 60 degrees.

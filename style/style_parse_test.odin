@@ -361,6 +361,71 @@ style__parse__tests__fallback_font_faces_need_a_url_and_valid_ranges :: proc(t: 
 	}
 }
 
+@(test)
+style__parse__tests__palette_options_require_the_experimental_registry_and_prefix :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	JSON :: `{
+		"version": 8,
+		"font-faces": {
+			"Light": [{"url": "a.ttf", "org.maplibre.mlnrs:palette": "light"}],
+			"Dark": [{"url": "a.ttf", "org.maplibre.mlnrs:palette": "dark",
+				"org.maplibre.mlnrs:palette-overrides": {"2": "#00ff00", "65535": "#ffaa00", "0": "rgba(255, 0, 0, 0.5)"}}],
+			"Index": [{"url": "a.ttf", "org.maplibre.mlnrs:palette": 3}],
+			"Plain": [{"url": "a.ttf", "palette": 1, "palette-overrides": {"0": "red"}}],
+			"Invalid": {"url": "a.ttf"}
+		}
+	}`
+
+	Expected :: struct {
+		name:      string,
+		palette:   Font_Palette,
+		overrides: []Palette_Override,
+	}
+	check :: proc(t: ^testing.T, registry: ^Style_Registry, expected: []Expected, loc := #caller_location) {
+		parser := parser_make(registry)
+		support.arc_release(registry)
+		defer parser_destroy(&parser)
+		if !testing.expect(t, parser_parse(&parser, JSON) == nil, loc = loc) {
+			return
+		}
+		faces := parser.font_faces.font_faces[:]
+		testing.expect_value(t, len(faces), len(expected), loc = loc)
+		for want in expected {
+			found := false
+			for &face in faces {
+				if face.name == want.name {
+					found = true
+					testing.expect_value(t, face.palette, want.palette, loc = loc)
+					testing.expectf(
+						t,
+						slice.equal(face.palette_overrides[:], want.overrides),
+						"%s: %v",
+						face.name,
+						face.palette_overrides,
+						loc = loc,
+					)
+				}
+			}
+			testing.expectf(t, found, "no face %s", want.name, loc = loc)
+		}
+	}
+	check(
+		t,
+		style_registry_with_builtins(),
+		{{"Light", {}, nil}, {"Dark", {}, nil}, {"Index", {}, nil}, {"Plain", {}, nil}},
+	)
+	check(
+		t,
+		style_registry_experimental_builtins(),
+		{
+			{"Light", {kind = .Light}, nil},
+			{"Dark", {kind = .Dark}, {{0, {255, 0, 0, 128}}, {2, {0, 255, 0, 255}}}},
+			{"Index", {kind = .Index, index = 3}, nil},
+			{"Plain", {}, nil},
+		},
+	)
+}
+
 // The error `parser_parse` gives for `depth` nested empty arrays, as text.
 // Temp memory.
 parse_nested :: proc(t: ^testing.T, depth: int) -> string {

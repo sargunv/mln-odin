@@ -4,6 +4,7 @@ package mln_engine
 import "core:slice"
 @(require) import "core:sync" // feature: font-face-shaper
 
+@(require) import mln_style "mln:style" // feature: font-face-shaper
 import "mln:support"
 @(require) import font_types "mln:third_party/font_types" // feature: font-face-shaper
 @(require) import harfrust "mln:third_party/harfrust" // feature: font-face-shaper
@@ -200,10 +201,25 @@ when FEATURE_FONT_FACE_SHAPER {
 		italic: bool,
 		allocator := context.allocator,
 	) -> ^Shaper {
+		return shaper_with_palette(font, data, weight, italic, {}, nil, allocator)
+	}
+
+	// `shaper_at_style`, whose color glyphs draw with `palette` of the font, with
+	// `overrides` in place of its colors.
+	@(require_results)
+	shaper_with_palette :: proc(
+		font: Glyph_Font,
+		data: Font_Data,
+		weight: f32,
+		italic: bool,
+		palette: mln_style.Font_Palette,
+		overrides: []mln_style.Palette_Override,
+		allocator := context.allocator,
+	) -> ^Shaper {
 		return support.arc_create(
 			Shaper {
 				font = font,
-				face = face_make(data, weight, italic, allocator),
+				face = face_with_palette(data, weight, italic, palette, overrides, allocator),
 				plans = make(Shape_Plans, allocator),
 				contents_allocator = allocator,
 			},
@@ -230,20 +246,41 @@ when FEATURE_FONT_FACE_SHAPER {
 		return face_is_valid(&self.face)
 	}
 
+	// Whether `glyph` is a color glyph, of the font's `COLR`, `sbix` or `CBDT`
+	// table.
+	@(require_results)
+	shaper_is_color_glyph :: proc(self: ^Shaper, glyph: Glyph_ID) -> bool {
+		return face_is_color_glyph(&self.face, glyph.code)
+	}
+
 	// The glyph the font maps `c_` to, unshaped; `ok` is false unless it has one
-	// that the shaper draws, a glyph other than `.notdef` with an outline
-	// it reads.
+	// that the shaper draws, a glyph other than `.notdef` with colors or an
+	// outline it reads.
 	@(require_results)
 	shaper_glyph_of :: proc(self: ^Shaper, c_: rune) -> (glyph: Glyph_ID, ok: bool) {
 		index := face_glyph_of(&self.face, c_) or_return
 		return {code = index, font = self.font}, true
 	}
 
-	// The glyph's coverage at 24 px, before the signed distance field. Returns
-	// memory from `allocator`; free it with `glyph_destroy`.
+	// The glyph's coverage at 24 px, before the signed distance field, or its
+	// colors at `DEFAULT_COLOR_SCALE`. Returns memory from `allocator`; free it
+	// with `glyph_destroy`.
 	@(require_results)
 	shaper_rasterize_glyph :: proc(self: ^Shaper, glyph: Glyph_ID, allocator := context.allocator) -> Glyph {
-		return rasterize_glyph(&self.face, glyph, allocator)
+		return shaper_rasterize_color_glyph(self, glyph, DEFAULT_COLOR_SCALE, allocator)
+	}
+
+	// The glyph's colors at `scale`, one of `COLOR_SCALE_BUCKETS`, or its
+	// coverage as `shaper_rasterize_glyph` draws it if it has none. Returns
+	// memory from `allocator`; free it with `glyph_destroy`.
+	@(require_results)
+	shaper_rasterize_color_glyph :: proc(
+		self: ^Shaper,
+		glyph: Glyph_ID,
+		scale: u8,
+		allocator := context.allocator,
+	) -> Glyph {
+		return rasterize_glyph_at_scale(&self.face, glyph, scale, allocator)
 	}
 
 	// The plan for the segment properties, cached: a new strong reference,

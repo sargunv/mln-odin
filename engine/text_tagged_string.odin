@@ -78,6 +78,9 @@ Section_Options :: struct {
 	text_color:      Maybe(mln_style.Color),
 	// Where the section sits in a horizontal line that's taller than it.
 	vertical_align:  mln_style.Vertical_Align,
+	// The scale, one of `COLOR_SCALE_BUCKETS`, that any color glyphs of the
+	// section are drawn at.
+	color_scale:     u8,
 }
 
 // The options of a key section of text, aligned to the bottom of its
@@ -98,6 +101,7 @@ section_options_make :: proc(
 		key_section = true,
 		text_color = text_color,
 		vertical_align = .Bottom,
+		color_scale = DEFAULT_COLOR_SCALE,
 	}
 }
 

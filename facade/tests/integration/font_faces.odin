@@ -7,8 +7,10 @@ package mln_facade_tests_integration
 
 import "core:slice"
 import "core:strings"
+import "core:sync"
 import "core:testing"
 import mln_engine "mln:engine"
+import mln_rs "mln:facade"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
@@ -27,6 +29,9 @@ KHMER_LABEL :: `{
 
 // A font with "б" and the form it draws for Serbian.
 SERBIAN_FORMS :: #load("../../../upstream/crates/core/engine/tests/fixtures/serbian-forms.ttf")
+
+// F takes its foreground color from the layer.
+COLR_MVG :: #load("../../../upstream/crates/core/engine/tests/fixtures/colr-mvg.ttf")
 
 // Whether any pixel of `data` is nearly opaque.
 @(require_results)
@@ -152,6 +157,104 @@ font_faces__a_map_draws_its_text_languages_forms :: proc(t: ^testing.T) {
 	testing.expect(t, draws_text(default.data[:]), "the label draws")
 	testing.expect(t, slice.equal(russian.data[:], default.data[:]), "Russian draws the font's default form")
 	testing.expect(t, !slice.equal(serbian.data[:], default.data[:]), "Serbian draws its own form")
+}
+
+// The requests for a font that a provider holds back. Crosses threads.
+Held_Requests :: struct {
+	using arc: support.Arc,
+	mutex:     sync.Mutex,
+	requests:  [dynamic]mln_rs.Resource_Request, // guarded by mutex. Owned, as are the requests.
+	wake:      ^mln_engine.Event_Queue_Waker, // Strong.
+}
+
+@(test)
+font_faces__a_feature_state_change_while_the_font_loads_reaches_the_first_label :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	options := still_options_default()
+	options.mode = .Continuous
+	options.map_ = mln_engine.MAP_OPTIONS_DEFAULT
+	options.map_.system_fonts = false
+	options.map_.local_ideographs = false
+	map_ := still_map_make(options)
+	defer still_map_destroy(&map_)
+	held := support.arc_create(
+		Held_Requests{requests = make([dynamic]mln_rs.Resource_Request), wake = still_map_waker(&map_)},
+		proc(self: ^Held_Requests) {
+			support.destroy_list(&self.requests, mln_engine.resource_request_destroy)
+			support.arc_release(self.wake)
+			self.wake = nil
+		},
+	)
+	defer support.arc_release(held)
+	provider := support.closure_create(support.arc_clone(held), proc(env: rawptr, request: mln_rs.Resource_Request) {
+		held := (^^Held_Requests)(env)^
+		if request.resource.url != "fonts/colr.ttf" {
+			_ = mln_engine.resource_request_respond(request, not_found())
+			return
+		}
+		if sync.guard(&held.mutex) {
+			append(&held.requests, request)
+		}
+		held.wake.closure.call(held.wake.closure.env)
+	}, proc(env: ^^Held_Requests) {
+		support.arc_release(env^)
+	})
+	mln_engine.context_set_resource_provider(&map_.context_, mln_engine.resource_provider_from_closure(provider))
+	still_map_load_json(
+		&map_,
+		`{
+            "version": 8,
+            "font-faces": {"Colr": "fonts/colr.ttf"},
+            "sources": {"pts": {"type": "geojson", "data": {
+                "type": "Feature", "id": 1, "properties": {},
+                "geometry": {"type": "Point", "coordinates": [0, 0]}
+            }}},
+            "layers": [{
+                "id": "label", "type": "symbol", "source": "pts",
+                "layout": {"text-field": "F", "text-font": ["Colr"], "text-size": 64},
+                "paint": {"text-color": ["case", ["boolean", ["feature-state", "hover"], false], "lime", "red"]}
+            }]
+        }`,
+	)
+
+	// The first layout finds that it needs the font and asks for its file, so
+	// that the tile waits and shows nothing.
+	is_empty :: proc(held: ^Held_Requests) -> bool {
+		sync.guard(&held.mutex)
+		return len(held.requests) == 0
+	}
+	for {
+		frame_result_destroy(still_map_frame_with(&map_, .Force))
+		if !is_empty(held) {
+			break
+		}
+		still_map_wait_wake(&map_)
+	}
+
+	selector := mln_engine.feature_state_selector_feature("pts", u64(1))
+	defer mln_engine.feature_state_selector_destroy(&selector)
+	_, err := mln_engine.map_set_feature_state(&map_.map_, &selector, feature_state_of({"hover"}))
+	expect_ok(err)
+	frame_result_destroy(still_map_frame_with(&map_, .Force))
+
+	pending: [dynamic]mln_rs.Resource_Request
+	if sync.guard(&held.mutex) {
+		pending = held.requests
+		held.requests = make([dynamic]mln_rs.Resource_Request)
+	}
+	for request in pending {
+		file := mln_wire.shared_bytes_create(slice.clone_to_dynamic(COLR_MVG))
+		_ = mln_engine.resource_request_respond(request, mln_engine.response_ok(file))
+	}
+	delete(pending)
+	frame_result_destroy(still_map_settle_forced(&map_))
+
+	for &event in map_.events {
+		_, failed := event.(mln_engine.Map_Event_Loading_Failed)
+		testing.expect(t, !failed, "the style loads")
+	}
+	testing.expect_value(t, still_map_image_center(&map_), [4]u8{0, 255, 0, 255})
 }
 
 // The tests above pass as well with a check that always holds.

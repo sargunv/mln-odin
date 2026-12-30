@@ -274,14 +274,14 @@ shape_of :: proc(words: ^Words, glyphs: ^mln_engine.Glyph_Positions) -> (shape: 
 		append(&shape.text, c_)
 	}
 	stack_hash := mln_engine.font_stack_hash(&shape.stack)
-	if !mln_style.sorted_map_contains_key(glyphs, stack_hash) {
+	if !mln_style.sorted_map_contains_key(&glyphs.glyphs, stack_hash) {
 		mln_style.sorted_map_insert(
-			glyphs,
+			&glyphs.glyphs,
 			stack_hash,
-			mln_engine.glyph_positions_stack_default(glyphs.keys.allocator),
+			mln_engine.glyph_positions_stack_default(glyphs.glyphs.allocator),
 		)
 	}
-	positions, _ := mln_style.sorted_map_get(glyphs, stack_hash)
+	positions, _ := mln_style.sorted_map_get(&glyphs.glyphs, stack_hash)
 	// The font file of a face is its glyph 0, which draws nothing here.
 	face := shape.key.font
 	if face == mln_engine.GLYPH_FONT_SYSTEM {
@@ -305,18 +305,16 @@ shape_of :: proc(words: ^Words, glyphs: ^mln_engine.Glyph_Positions) -> (shape: 
 		position: Maybe(mln_engine.Glyph_Position)
 		if next_word(words) == "+" {
 			x, y, w, h := next_int(words), next_int(words), next_int(words), next_int(words)
-			width, height := next_int(words), next_int(words)
+			_, _ = next_int(words), next_int(words) // The bitmap's size, which the layout doesn't use.
 			left, top := next_f32(words), next_f32(words)
 			advance := next_int(words)
 			position = mln_engine.Glyph_Position {
 				rect = {u16(x), u16(y), u16(w), u16(h)},
 				metrics = {
-					width = u32(width),
-					height = u32(height),
 					left = left,
 					top = top,
 					advance = u32(advance),
-					is_double_resolution = next_int(words) == 1,
+					texture_scale = 2.0 if next_int(words) == 1 else 1.0,
 				},
 			}
 		}
@@ -532,5 +530,124 @@ when mln_engine.FEATURE_BENCH {
 		testing.expect_value(t, cases, 168)
 		testing.expect_value(t, buckets, 441)
 		testing.expect_value(t, shapes, 630)
+	}
+
+	// The scales that each glyph of the layer `labels` of `layout`, a JSON
+	// object, needs in the tile `z`/0/0 with `data`, which this takes over.
+	// Free them with `mln_engine.glyph_dependencies_destroy`.
+	discovered_glyphs :: proc(
+		t: ^testing.T,
+		layout: string,
+		z: u8,
+		features: [dynamic]mln_engine.Geo_Json_Feature,
+		loc := #caller_location,
+	) -> mln_engine.Glyph_Dependencies {
+		json := strings.concatenate(
+			{
+				`{"version": 8, "glyphs": "local://{fontstack}/{range}.pbf",`,
+				` "sources": {"source": {"type": "vector", "tiles": ["tiles"]}},`,
+				` "layers": [{"id": "labels", "type": "symbol", "source": "source", "layout": `,
+				layout,
+				`}]}`,
+			},
+			context.temp_allocator,
+		)
+		registry_ := registry()
+		defer support.arc_release(registry_)
+		style, err := mln_style.style_from_json(registry_.style, json)
+		testing.expect(t, err == nil, "the style", loc = loc)
+		defer mln_style.style_destroy(&style)
+		data := mln_engine.Tile_Tile_Data(mln_engine.shared_geo_json_features_create(features))
+		defer mln_engine.tile_tile_data_destroy(&data)
+		every_layer :: proc(_: string) -> bool {return true}
+		dependencies, discover_err := mln_engine.tile_layout_discover(
+			registry_,
+			&style,
+			"source",
+			every_layer,
+			z,
+			0,
+			0,
+			&data,
+		)
+		testing.expect(t, discover_err == nil, "the discovery", loc = loc)
+		return dependencies
+	}
+
+	// A point with `label` and `size`.
+	label_feature :: proc(id: u64, at: [2]i16, label: string, size: f64) -> mln_engine.Geo_Json_Feature {
+		properties := mln_style.value_object_make(context.allocator)
+		mln_style.sorted_map_insert(&properties, strings.clone("label"), mln_style.Feature_Value(strings.clone(label)))
+		mln_style.sorted_map_insert(&properties, strings.clone("size"), mln_style.Feature_Value(size))
+		return {
+			geometry = geo_types.Point(i16){{at.x, at.y}},
+			properties = mln_style.shared_property_map_create(properties),
+			id = id,
+			destroy_p = mln_style.shared_property_map_release,
+		}
+	}
+
+	expect_scales :: proc(
+		t: ^testing.T,
+		dependencies: ^mln_engine.Glyph_Dependencies,
+		c_: rune,
+		scales: u8,
+		loc := #caller_location,
+	) {
+		stack := slice.clone_to_dynamic([]string{"Test"}, context.temp_allocator)
+		id, _ := mln_engine.glyph_id_from_char(c_)
+		glyphs, has_stack := mln_style.sorted_map_get(&dependencies.glyphs, stack)
+		if !testing.expect(t, has_stack, "the font stack's glyphs", loc = loc) {
+			return
+		}
+		mask, has_glyph := mln_style.sorted_map_get(glyphs, id)
+		testing.expectf(t, has_glyph && mask^ == scales, "%v: %v", c_, mask^ if has_glyph else 0, loc = loc)
+	}
+
+	@(test)
+	layers__symbol__layout__tests__symbol_layout_scopes_pbf_glyph_scales_per_glyph_including_vertical_punctuation :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		dependencies := discovered_glyphs(
+			t,
+			`{
+				"text-field": ["get", "label"],
+				"text-font": ["Test"],
+				"text-size": ["get", "size"],
+				"text-writing-mode": ["horizontal", "vertical"]
+			}`,
+			0,
+			slice.clone_to_dynamic(
+				[]mln_engine.Geo_Json_Feature {
+					label_feature(1, {100, 100}, "A", 24.0),
+					label_feature(2, {200, 200}, "中（", 48.0),
+				},
+			),
+		)
+		defer mln_engine.glyph_dependencies_destroy(&dependencies)
+		vertical, has_vertical := mln_style.verticalize_punctuation('（')
+		testing.expect(t, has_vertical)
+		expect_scales(t, &dependencies, 'A', 1)
+		expect_scales(t, &dependencies, '中', 2)
+		expect_scales(t, &dependencies, '（', 2)
+		expect_scales(t, &dependencies, vertical, 2)
+	}
+
+	@(test)
+	layers__symbol__layout__tests__decreasing_text_size_picks_scale_from_larger_zoom_endpoint :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		dependencies := discovered_glyphs(
+			t,
+			`{
+				"text-field": ["get", "label"],
+				"text-font": ["Test"],
+				"text-size": ["interpolate", ["linear"], ["zoom"], 9, 192, 10, 12]
+			}`,
+			9,
+			slice.clone_to_dynamic([]mln_engine.Geo_Json_Feature{label_feature(1, {100, 100}, "A", 0.0)}),
+		)
+		defer mln_engine.glyph_dependencies_destroy(&dependencies)
+		expect_scales(t, &dependencies, 'A', 8)
 	}
 }

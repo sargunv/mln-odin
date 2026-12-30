@@ -161,7 +161,7 @@ when FEATURE_SYSTEM_FONTS {
 				glyph.metrics.advance,
 				advance,
 			)
-			for coverage in glyph.bitmap.data {
+			for coverage in glyph_bitmap_data(&glyph.bitmap) {
 				sum += u32(coverage)
 			}
 			return sum

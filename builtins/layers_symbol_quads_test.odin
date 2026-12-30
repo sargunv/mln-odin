@@ -14,7 +14,7 @@ import "mln:support/testkit"
 import serde_json "mln:third_party/serde_json"
 
 // The glyph `A` at the rectangle `size` × `size` in the atlas.
-glyph :: proc(size: u16, metrics: mln_engine.Glyph_Metrics) -> mln_engine.Positioned_Glyph {
+glyph :: proc(size: u16, metrics: mln_engine.Glyph_Layout) -> mln_engine.Positioned_Glyph {
 	rect := mln_engine.Rect_U16 {
 		x = 0,
 		y = 0,
@@ -51,19 +51,17 @@ layers__symbol__quads__tests__a_double_resolution_glyphs_quad_keeps_the_center_o
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	metrics1x := mln_engine.Glyph_Metrics {
-		width                = 24,
-		height               = 24,
-		left                 = 0.0,
-		top                  = -8.0,
-		advance              = 24,
-		is_double_resolution = false,
+	metrics1x := mln_engine.Glyph_Layout {
+		left          = 0.0,
+		top           = -8.0,
+		advance       = 24,
+		texture_scale = 1.0,
 	}
 
 	metrics2x := metrics1x
 	metrics2x.left += 0.5
 	metrics2x.top -= 0.5
-	metrics2x.is_double_resolution = true
+	metrics2x.texture_scale = 2.0
 
 	// The glyphs' rectangles in the atlas, their bitmaps padded by a
 	// pixel each side: 30 px at 1x, 60 px at 2x.
@@ -96,6 +94,29 @@ layers__symbol__quads__tests__a_double_resolution_glyphs_quad_keeps_the_center_o
 	testkit.expect_ulps_eq(t, quads2x[0].br.x - quads2x[0].tl.x, 31.0)
 	testkit.expect_ulps_eq(t, quads1x[0].br.y - quads1x[0].tl.y, 32.0)
 	testkit.expect_ulps_eq(t, quads2x[0].br.y - quads2x[0].tl.y, 31.0)
+}
+
+@(test)
+layers__symbol__quads__tests__an_anisotropic_color_glyph_quad_scales_x_and_y_independently :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// A bitmap of 48×24, padded by a pixel each side.
+	positioned := glyph(
+		0,
+		{left = 0.0, top = -8.0, advance = 24, texture_scale = {2.0, 1.0}, paint = mln_engine.GLYPH_PAINT_FIXED},
+	)
+	positioned.rect = {
+		w = 50,
+		h = 26,
+	}
+	shaped_text := shaping_of(positioned)
+	defer mln_engine.shaping_destroy(&shaped_text)
+	image_map: mln_engine.Image_Positions
+	quads := glyph_quads(&shaped_text, {0.0, 0.0}, 0.0, .Auto, .Point, &image_map, false)
+	defer delete(quads)
+	if testing.expect_value(t, len(quads), 1) {
+		testkit.expect_ulps_eq(t, quads[0].tr.x - quads[0].tl.x, 25.0)
+		testkit.expect_ulps_eq(t, quads[0].bl.y - quads[0].tl.y, 26.0)
+	}
 }
 
 // Calls `replay` with each case of the replay oracle's corpus of `function`
@@ -338,12 +359,10 @@ port__layers__symbol__quads__replay_symbol_glyph_quads :: proc(t: ^testing.T) {
 						scale = replay_f32(replay_member(glyph, "scale")),
 						rect = replay_rect(replay_member(glyph, "rect")),
 						metrics = {
-							width = u32(replay_int(replay_member(metrics, "width"))),
-							height = u32(replay_int(replay_member(metrics, "height"))),
 							left = replay_f32(replay_member(metrics, "left")),
 							top = replay_f32(replay_member(metrics, "top")),
 							advance = u32(replay_int(replay_member(metrics, "advance"))),
-							is_double_resolution = replay_bool(replay_member(metrics, "is_double_resolution")),
+							texture_scale = 2.0 if replay_bool(replay_member(metrics, "is_double_resolution")) else 1.0,
 						},
 						section_index = int(replay_int(replay_member(glyph, "section_index"))),
 					},

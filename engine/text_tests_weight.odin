@@ -57,7 +57,7 @@ when FEATURE_FONT_FACE_SHAPER {
 	// The glyph's coverage: the sum of its alpha values.
 	ink :: proc(glyph: ^Glyph) -> u64 {
 		sum: u64
-		for alpha in glyph.bitmap.data {
+		for alpha in glyph_bitmap_data(&glyph.bitmap) {
 			sum += u64(alpha)
 		}
 		return sum

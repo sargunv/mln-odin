@@ -4,6 +4,7 @@ package mln_engine
 @(require) import "core:strings" // feature: system-fonts
 @(require) import "core:sync" // feature: font-face-shaper
 
+@(require) import mln_style "mln:style" // feature: font-face-shaper
 @(require) import "mln:support" // feature: font-face-shaper
 @(require) import font_types "mln:third_party/font_types" // feature: font-face-shaper
 @(require) import read_fonts "mln:third_party/read_fonts" // feature: font-face-shaper
@@ -51,6 +52,10 @@ when FEATURE_FONT_FACE_SHAPER {
 		font:               Maybe(read_fonts.Font), // Owned.
 		// The hinted glyph loader at `SDF_FONT_SIZE`, made on first use.
 		scaler:             ^Face_Scaler, // Strong.
+		has_bitmap_strikes: bool,
+		// The colors that `COLR` glyphs draw with, straight sRGB RGBA; none
+		// for a font without a `CPAL` table.
+		resolved_palette:   ^support.Shared_Slice([4]u8), // Strong; may be nil.
 		// The outlines from CoreText, at the face's weight, of a system font
 		// whose outlines are in a format the map doesn't read. feature:
 		// system-fonts, on Apple's platforms
@@ -72,6 +77,67 @@ when FEATURE_FONT_FACE_SHAPER {
 	// face and its clones also allocate from later; free it with `face_destroy`.
 	@(private, require_results)
 	face_make :: proc(font_data: Font_Data, weight: f32, italic: bool, allocator := context.allocator) -> Face {
+		return face_with_palette(font_data, weight, italic, {}, nil, allocator)
+	}
+
+	// The colors of the palette that `palette` selects of `font`, or of its first
+	// for one that it hasn't, with `overrides` in place of theirs; none for a
+	// font without palettes. A strong reference from `allocator`; release it with
+	// `support.arc_release`.
+	@(private = "file", require_results)
+	resolve_palette :: proc(
+		font: ^read_fonts.Font,
+		palette: mln_style.Font_Palette,
+		overrides: []mln_style.Palette_Override,
+		allocator: runtime.Allocator,
+	) -> ^support.Shared_Slice([4]u8) {
+		palettes := read_fonts.font_palettes(font)
+		selected: read_fonts.Palette
+		found := false
+		switch palette.kind {
+		case .Index:
+			selected, found = read_fonts.palettes_get(palettes, u32(palette.index))
+		case .Light, .Dark:
+			usable: read_fonts.Palette_Type_Flag =
+				.Usable_With_Light_Background if palette.kind == .Light else .Usable_With_Dark_Background
+			index := u32(0)
+			for candidate in read_fonts.palettes_iter_next(palettes, &index) {
+				if type, typed := read_fonts.palette_palette_type(candidate); typed && usable in type {
+					selected, found = candidate, true
+					break
+				}
+			}
+		}
+		if !found {
+			selected = read_fonts.palettes_get(palettes, 0) or_else {}
+		}
+		if len(selected.colors) == 0 {
+			return nil
+		}
+		colors := make([][4]u8, len(selected.colors), allocator)
+		defer delete(colors, allocator)
+		for color, i in selected.colors {
+			colors[i] = {color.red, color.green, color.blue, color.alpha}
+		}
+		for override in overrides {
+			if int(override.index) < len(colors) {
+				colors[override.index] = override.color
+			}
+		}
+		return support.shared_slice_create(colors, nil, allocator)
+	}
+
+	// `face_make`, whose color glyphs draw with `palette` of the font, with
+	// `overrides` in place of its colors.
+	@(private, require_results)
+	face_with_palette :: proc(
+		font_data: Font_Data,
+		weight: f32,
+		italic: bool,
+		palette: mln_style.Font_Palette,
+		overrides: []mln_style.Palette_Override,
+		allocator := context.allocator,
+	) -> Face {
 		// `data` stays zero when the file doesn't decode.
 		data, err := to_sfnt(font_data, allocator)
 		defer font_data_destroy(&data)
@@ -95,7 +161,11 @@ when FEATURE_FONT_FACE_SHAPER {
 					face.core_text_outlines = outlines_make(outlines, on_axis(opened, weight))
 				}
 			}
-			face.font = with_variations(opened^, weight, italic, data.variations[:], allocator)
+			styled := with_variations(opened^, weight, italic, data.variations[:], allocator)
+			strikes := read_fonts.font_bitmap_strikes(&styled)
+			face.has_bitmap_strikes = read_fonts.bitmap_strikes_source(&strikes) != nil
+			face.resolved_palette = resolve_palette(&styled, palette, overrides, allocator)
+			face.font = styled
 		}
 		return face
 	}
@@ -105,7 +175,9 @@ when FEATURE_FONT_FACE_SHAPER {
 	@(private, require_results)
 	face_clone :: proc(self: ^Face) -> Face {
 		face := Face {
-			scaler = support.arc_clone(self.scaler),
+			scaler             = support.arc_clone(self.scaler),
+			has_bitmap_strikes = self.has_bitmap_strikes,
+			resolved_palette   = support.arc_clone(self.resolved_palette),
 		}
 		if font, ok := &self.font.?; ok {
 			face.font = read_fonts.font_clone(font)
@@ -125,6 +197,7 @@ when FEATURE_FONT_FACE_SHAPER {
 			read_fonts.font_destroy(font)
 		}
 		support.arc_release(self.scaler)
+		support.arc_release(self.resolved_palette)
 		when FEATURE_SYSTEM_FONTS && ODIN_OS == .Darwin {
 			if outlines, ok := &self.core_text_outlines.?; ok {
 				outlines_destroy(outlines)
@@ -172,9 +245,37 @@ when FEATURE_FONT_FACE_SHAPER {
 		return &self.scaler.scaler
 	}
 
+	// The colors that `COLR` glyphs draw with, straight sRGB RGBA. Borrowed:
+	// valid while `self`, or a clone of it, lives.
+	@(private, require_results)
+	face_resolved_palette :: proc(self: ^Face) -> [][4]u8 {
+		return support.shared_slice_items(self.resolved_palette)
+	}
+
+	// Whether the glyph at `index` draws from the font's `COLR`, `sbix` or `CBDT`
+	// table.
+	@(private, require_results)
+	face_is_color_glyph :: proc(self: ^Face, index: u16) -> bool {
+		font := face_font(self)
+		if font == nil {
+			return false
+		}
+		id := font_types.Glyph_Id(u32(index))
+		if len(face_resolved_palette(self)) != 0 {
+			if _, found := read_fonts.color_glyphs_get(read_fonts.font_color_glyphs(font), id); found {
+				return true
+			}
+		}
+		if !self.has_bitmap_strikes {
+			return false
+		}
+		_, found := select_color_bitmap(font, id, nil)
+		return found
+	}
+
 	// The index of the glyph the font maps `c_` to, if the map can draw it:
 	// a glyph other than `.notdef`, whose index fits a glyph ID and whose
-	// outline the map reads, or CoreText draws.
+	// colors or outline the map reads, or CoreText draws.
 	@(private, require_results)
 	face_glyph_of :: proc(self: ^Face, c_: rune) -> (id: u16, ok: bool) {
 		font := face_font(self)
@@ -185,6 +286,9 @@ when FEATURE_FONT_FACE_SHAPER {
 		index := support.try_int_cast(u16, u32(glyph)) or_return
 		if index == 0 {
 			return
+		}
+		if face_is_color_glyph(self, index) {
+			return index, true
 		}
 		when FEATURE_SYSTEM_FONTS && ODIN_OS == .Darwin {
 			if outlines := face_core_text_outlines(self); outlines != nil {

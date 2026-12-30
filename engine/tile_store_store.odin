@@ -317,8 +317,14 @@ store_context_resolve :: proc(self: ^Store_Context, waiting: ^Waiting) -> (resum
 
 	// The resume takes over all of both pages, and of `glyphs` and
 	// `layer_resources` what is zeroed below.
-	glyph_page := dynamic_texture_atlas_pack_glyphs(&self.atlas, &glyphs.glyphs, self.allocator)
-	image_page := dynamic_texture_atlas_pack_images(&self.atlas, &images.icons, &images.patterns, self.allocator)
+	glyph_page, image_page := dynamic_texture_atlas_pack_tile(
+		&self.atlas,
+		&glyphs.glyphs,
+		&glyphs.color_glyphs,
+		&images.icons,
+		&images.patterns,
+		self.allocator,
+	)
 	missing_images := image_page_missing(&image_page, &needs.images, self.allocator)
 	pattern_positions := make(Image_Positions, len(image_page.patterns), self.allocator)
 	for id, &position in image_page.patterns {
@@ -344,6 +350,7 @@ store_context_resolve :: proc(self: ^Store_Context, waiting: ^Waiting) -> (resum
 		failed_glyphs          = glyphs.failed,
 		failed_layer_resources = layer_resources.failed,
 		held_layer_resources   = wait.layer_resources.held,
+		atlas_overflowed       = glyph_page.overflowed,
 	}
 	glyphs.shaping = {}
 	glyphs.failed = {}

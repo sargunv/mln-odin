@@ -195,6 +195,7 @@ programs_symbol_text_and_icon := mln_gfx.Program {
 	attributes       = []mln_gfx.Attribute {
 		SYMBOL_POS_OFFSET,
 		SYMBOL_DATA,
+		SYMBOL_PIXEL_OFFSET,
 		SYMBOL_PROJECTED_POS,
 		SYMBOL_FADE_OPACITY,
 		SYMBOL_FILL_COLOR,

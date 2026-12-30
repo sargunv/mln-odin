@@ -1,5 +1,6 @@
 package mln_engine
 
+import "base:intrinsics"
 import "base:runtime"
 import "core:fmt"
 import "core:slice"
@@ -130,14 +131,15 @@ pbf_code :: proc(c_: rune) -> (code: u16, ok: bool) {
 	return support.try_int_cast(u16, u32(c_))
 }
 
-// Glyph IDs, in the order of `glyph_id_cmp`. Make one with
+// Glyph IDs, in the order of `glyph_id_cmp`, each with the scales a color glyph
+// is needed at: a mask of `COLOR_SCALE_BUCKETS`. Make one with
 // `glyph_i_ds_default`, which sets that order.
-Glyph_I_Ds :: mln_style.Sorted_Set(Glyph_ID)
+Glyph_I_Ds :: mln_style.Sorted_Map(Glyph_ID, u8)
 
-// Returns memory from `allocator`; free it with `mln_style.sorted_set_destroy`.
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
 @(require_results)
 glyph_i_ds_default :: proc(allocator := context.allocator) -> Glyph_I_Ds {
-	return mln_style.sorted_set_make(Glyph_ID, nil, glyph_id_cmp, allocator)
+	return mln_style.sorted_map_make(Glyph_ID, u8, nil, nil, glyph_id_cmp, allocator)
 }
 
 // The 256-glyph range that contains `glyph`. Only works for the BMP.
@@ -147,16 +149,230 @@ glyph_range :: proc(glyph: Glyph_ID) -> Glyph_Range {
 	return {first = start, second = start | 0xff, font = glyph.font}
 }
 
+// The scale a color glyph is drawn at when no label's size is known: 48 pixels
+// per em.
+DEFAULT_COLOR_SCALE :: u8(2)
+
+// The scales a color glyph is drawn at, in multiples of `ONE_EM` pixels per em.
+// Each is a power of two, so a `u8` is a mask of any of them.
+@(rodata)
+COLOR_SCALE_BUCKETS := [4]u8{1, 2, 4, 8}
+
+// The scale of `COLOR_SCALE_BUCKETS` for text `physical_em_px` screen pixels per
+// em: the smallest that has as many, else the largest.
+@(require_results)
+color_scale_bucket :: proc(physical_em_px: f32) -> u8 {
+	ratio := physical_em_px / ONE_EM
+	switch {
+	case ratio <= 1.0:
+		return 1
+	case ratio <= 2.0:
+		return 2
+	case ratio <= 4.0:
+		return 4
+	}
+	return 8
+}
+
+// The scales left in a mask of `COLOR_SCALE_BUCKETS`, for `color_scales_next`.
+@(private)
+Color_Scales :: distinct u8
+
+// The scales in `mask`, from the smallest, or `DEFAULT_COLOR_SCALE` for a mask
+// without any. Loop with `for scale in color_scales_next(&it)`.
+@(private, require_results)
+color_scales :: proc(mask: u8) -> Color_Scales {
+	return Color_Scales(mask & 0b1111) if mask != 0 else Color_Scales(DEFAULT_COLOR_SCALE)
+}
+
+@(private)
+color_scales_next :: proc(it: ^Color_Scales) -> (scale: u8, ok: bool) {
+	if it^ == 0 {
+		return
+	}
+	scale = u8(it^ & -it^)
+	it^ &~= Color_Scales(scale)
+	return scale, true
+}
+
+// What a glyph's bitmap holds: `GLYPH_PAINT_SDF`, or a stack of color planes of
+// equal size, the bottom one first, with two bits for each. 1 is a plane with
+// its own colors, 2 the coverage of the text's color, and 3 the own colors of a
+// gradient that also has the text's color, whose weight is the next plane.
+Glyph_Paint :: distinct u32
+
+// A signed distance field in the alpha atlas.
+GLYPH_PAINT_SDF :: Glyph_Paint(0)
+
+// One RGBA image with its own colors.
+GLYPH_PAINT_FIXED :: Glyph_Paint(1)
+
+// Whether the glyph draws from the RGBA atlas.
+@(require_results)
+glyph_paint_is_color :: proc(self: Glyph_Paint) -> bool {
+	return self != GLYPH_PAINT_SDF
+}
+
+// The number of planes in the glyph's atlas rectangle: 1 for an SDF.
+@(require_results)
+glyph_paint_plane_count :: proc(self: Glyph_Paint) -> u16 {
+	bits := 32 - intrinsics.count_leading_zeros(max(u32(self), 1))
+	return u16((bits + 1) / 2)
+}
+
+// Whether any plane can draw even with a transparent text color.
+@(require_results)
+glyph_paint_has_fixed_color :: proc(self: Glyph_Paint) -> bool {
+	return self & 0x5555_5555 != 0
+}
+
+// impl(Wire)
+@(private)
+glyph_paint_write :: proc(self: ^Glyph_Paint, w: ^mln_wire.Writer) {
+	mln_wire.u32_write((^u32)(self), w)
+}
+
+// impl(Wire)
+@(private)
+glyph_paint_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Paint {
+	planes := mln_wire.u32_read(u32, r) or_return
+	return Glyph_Paint(planes), true
+}
+
 // derive(Wire)
 Glyph_Metrics :: struct {
-	width:                u32,
-	height:               u32,
-	left:                 f32,
-	top:                  f32,
-	advance:              u32,
-	// True when the glyph bitmap is rendered at 2x texture resolution
-	// (e.g. local CJK glyphs).
-	is_double_resolution: bool,
+	width:         u32,
+	height:        u32,
+	left:          f32,
+	top:           f32,
+	advance:       u32,
+	// The texels of the bitmap per logical pixel at `ONE_EM` pixels per em,
+	// across and down: 2 for a glyph drawn at 48 pixels per em. An axis that
+	// isn't positive and finite, as in the zero value, has 1
+	// (`glyph_metrics_texture_scale`).
+	texture_scale: [2]f32,
+	paint:         Glyph_Paint,
+}
+
+// `texture_scale`, with 1 for an axis that is unset or invalid.
+@(require_results)
+glyph_metrics_texture_scale :: proc(self: ^Glyph_Metrics) -> [2]f32 {
+	scale := self.texture_scale
+	for &axis in scale {
+		if !support.is_finite(axis) || axis <= 0.0 {
+			axis = 1.0
+		}
+	}
+	return scale
+}
+
+// A glyph's pixels. The zero value is an empty alpha image.
+Glyph_Bitmap :: union #no_nil {
+	// Coverage before the SDF transform, or a signed distance field with a
+	// border (`GLYPH_BORDER_SIZE`).
+	mln_style.Alpha_Image, // Owned.
+	// The premultiplied RGBA pixels of a color glyph, plane under plane.
+	mln_style.Premultiplied_Image, // Owned.
+}
+
+// Writes a tag, 0 for alpha and 1 for color, then the image.
+@(private)
+glyph_bitmap_write :: proc(self: ^Glyph_Bitmap, w: ^mln_wire.Writer) {
+	switch &image in self {
+	case mln_style.Alpha_Image:
+		mln_wire.write_tag(w, 0)
+		mln_style.bitmap_image_write(&image, w)
+	case mln_style.Premultiplied_Image:
+		mln_wire.write_tag(w, 1)
+		mln_style.bitmap_image_write(&image, w)
+	}
+}
+
+// Reads what `glyph_bitmap_write` wrote, from `context.allocator`.
+@(private)
+glyph_bitmap_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Bitmap {
+	switch mln_wire.reader_tag(r) or_return {
+	case 0:
+		return mln_style.bitmap_image_read(mln_style.Alpha_Image, r)
+	case 1:
+		return mln_style.bitmap_image_read(mln_style.Premultiplied_Image, r)
+	}
+	mln_wire.reader_fail_tag(r)
+	return
+}
+
+// Returns memory from `allocator`; free it with `glyph_bitmap_destroy`.
+@(require_results)
+glyph_bitmap_clone :: proc(self: ^Glyph_Bitmap, allocator := context.allocator) -> Glyph_Bitmap {
+	switch &image in self {
+	case mln_style.Alpha_Image:
+		return mln_style.bitmap_image_clone(&image, allocator)
+	case mln_style.Premultiplied_Image:
+		return mln_style.bitmap_image_clone(&image, allocator)
+	}
+	return {}
+}
+
+// Frees the pixels, with their own allocator.
+glyph_bitmap_destroy :: proc(self: ^Glyph_Bitmap) {
+	switch &image in self {
+	case mln_style.Alpha_Image:
+		mln_style.bitmap_image_destroy(&image)
+	case mln_style.Premultiplied_Image:
+		mln_style.bitmap_image_destroy(&image)
+	}
+	self^ = {}
+}
+
+// Whether both are of one kind, size and pixels.
+@(require_results)
+glyph_bitmap_equal :: proc(a, b: ^Glyph_Bitmap) -> bool {
+	return(
+		glyph_bitmap_is_color(a) == glyph_bitmap_is_color(b) &&
+		glyph_bitmap_size(a) == glyph_bitmap_size(b) &&
+		slice.equal(glyph_bitmap_data(a), glyph_bitmap_data(b)) \
+	)
+}
+
+// Whether the image has pixels.
+@(require_results)
+glyph_bitmap_valid :: proc(self: ^Glyph_Bitmap) -> bool {
+	switch &image in self {
+	case mln_style.Alpha_Image:
+		return mln_style.bitmap_image_valid(&image)
+	case mln_style.Premultiplied_Image:
+		return mln_style.bitmap_image_valid(&image)
+	}
+	return false
+}
+
+@(require_results)
+glyph_bitmap_size :: proc(self: ^Glyph_Bitmap) -> mln_style.Size {
+	switch image in self {
+	case mln_style.Alpha_Image:
+		return image.size
+	case mln_style.Premultiplied_Image:
+		return image.size
+	}
+	return {}
+}
+
+// The pixels, of one or four bytes. Borrowed: valid while `self` doesn't change.
+@(require_results)
+glyph_bitmap_data :: proc(self: ^Glyph_Bitmap) -> []u8 {
+	switch image in self {
+	case mln_style.Alpha_Image:
+		return image.data[:]
+	case mln_style.Premultiplied_Image:
+		return image.data[:]
+	}
+	return nil
+}
+
+@(require_results)
+glyph_bitmap_is_color :: proc(self: ^Glyph_Bitmap) -> bool {
+	_, is_color := self.(mln_style.Premultiplied_Image)
+	return is_color
 }
 
 // A glyph's bitmap and metrics.
@@ -168,14 +384,20 @@ Glyph_Metrics :: struct {
 Glyph :: struct {
 	using arc: support.Arc `wire:"skip"`,
 	id:        Glyph_ID,
-	// A signed distance field of the glyph with a border (see `GLYPH_BORDER_SIZE`).
-	bitmap:    mln_style.Alpha_Image `wire:"with=mln_style.bitmap_image"`, // Owned.
+	// A signed distance field of the glyph with a border
+	// (`GLYPH_BORDER_SIZE`), or the RGBA pixels of a color glyph.
+	bitmap:    Glyph_Bitmap `wire:"with=glyph_bitmap"`, // Owned.
 	metrics:   Glyph_Metrics,
 }
 
-// Largest width or height of a glyph in pixels, excluding the SDF border.
+// Largest width or height of a monochrome glyph in pixels, excluding the SDF
+// border.
 @(private)
 GLYPH_MAX_DIMENSION :: u32(255)
+
+// Largest width or height of a plane of a color glyph in pixels.
+@(private)
+GLYPH_MAX_COLOR_DIMENSION :: u32(512)
 
 // The SDF border around each glyph bitmap. We're using this value
 // throughout the Mapbox GL ecosystem. If this is different, the glyphs
@@ -187,13 +409,13 @@ GLYPH_BORDER_SIZE :: u8(3)
 // memory from `allocator`; free it with `glyph_destroy`.
 @(require_results)
 glyph_clone :: proc(self: ^Glyph, allocator := context.allocator) -> Glyph {
-	return {id = self.id, bitmap = mln_style.bitmap_image_clone(&self.bitmap, allocator), metrics = self.metrics}
+	return {id = self.id, bitmap = glyph_bitmap_clone(&self.bitmap, allocator), metrics = self.metrics}
 }
 
 // Frees the bitmap, with its own allocator. Leaves the zero value but for
 // `arc`.
 glyph_destroy :: proc(self: ^Glyph) {
-	mln_style.bitmap_image_destroy(&self.bitmap)
+	glyph_bitmap_destroy(&self.bitmap)
 	arc := self.arc
 	self^ = {}
 	self.arc = arc
@@ -205,7 +427,7 @@ glyph_equal :: proc(a, b: ^Glyph) -> bool {
 	// Compared as copies: through two pointers to one place, a NaN equals
 	// itself.
 	a_metrics, b_metrics := a.metrics, b.metrics
-	return a.id == b.id && mln_style.bitmap_image_equal(&a.bitmap, &b.bitmap) && a_metrics == b_metrics
+	return a.id == b.id && glyph_bitmap_equal(&a.bitmap, &b.bitmap) && a_metrics == b_metrics
 }
 
 // Glyphs by ID, in the order of `glyph_id_cmp`: each a strong reference, or nil
@@ -233,6 +455,74 @@ glyph_map_default :: proc(allocator := context.allocator) -> Glyph_Map {
 	return mln_style.sorted_map_make(Font_Stack_Hash, Glyphs, nil, proc(glyphs: ^Glyphs) {
 			mln_style.sorted_map_destroy(glyphs)
 		}, nil, allocator)
+}
+
+// A color glyph at one of `COLOR_SCALE_BUCKETS`.
+Color_Glyph_Key :: struct {
+	id:    Glyph_ID,
+	scale: u8,
+}
+
+// Orders by the ID, then the scale.
+@(require_results)
+color_glyph_key_cmp :: proc(a, b: Color_Glyph_Key) -> slice.Ordering {
+	return slice.cmp(color_glyph_key_hash(a), color_glyph_key_hash(b))
+}
+
+// The key as one number, in the order of `color_glyph_key_cmp`.
+@(private, require_results)
+color_glyph_key_hash :: proc(self: Color_Glyph_Key) -> u64 {
+	return u64(glyph_id_hash(self.id)) << 8 | u64(self.scale)
+}
+
+// Color glyphs in the order of `color_glyph_key_cmp`, each a strong reference.
+// Make one with `color_glyphs_default`, which sets the order and what releases
+// them.
+@(private)
+Color_Glyphs :: mln_style.Sorted_Map(Color_Glyph_Key, ^Glyph)
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`,
+// which releases the glyphs.
+@(private, require_results)
+color_glyphs_default :: proc(allocator := context.allocator) -> Color_Glyphs {
+	return mln_style.sorted_map_make(Color_Glyph_Key, ^Glyph, nil, proc(glyph: ^^Glyph) {
+			support.arc_release(glyph^)
+		}, color_glyph_key_cmp, allocator)
+}
+
+// The color glyphs of each font stack. Make one with `color_glyph_map_default`.
+Color_Glyph_Map :: mln_style.Sorted_Map(Font_Stack_Hash, Color_Glyphs)
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`,
+// which releases each stack's glyphs.
+@(require_results)
+color_glyph_map_default :: proc(allocator := context.allocator) -> Color_Glyph_Map {
+	return mln_style.sorted_map_make(Font_Stack_Hash, Color_Glyphs, nil, proc(glyphs: ^Color_Glyphs) {
+			mln_style.sorted_map_destroy(glyphs)
+		}, nil, allocator)
+}
+
+// What layout keeps of a `Glyph_Metrics`: the atlas rectangle has the size.
+// Make one with `glyph_metrics_layout`.
+// derive(Wire)
+Glyph_Layout :: struct {
+	left:          f32,
+	top:           f32,
+	advance:       u32,
+	// Positive and finite.
+	texture_scale: [2]f32,
+	paint:         Glyph_Paint,
+}
+
+@(require_results)
+glyph_metrics_layout :: proc(self: ^Glyph_Metrics) -> Glyph_Layout {
+	return {
+		left = self.left,
+		top = self.top,
+		advance = self.advance,
+		texture_scale = glyph_metrics_texture_scale(self),
+		paint = self.paint,
+	}
 }
 
 // What a `Positioned_Glyph` draws.
@@ -281,7 +571,7 @@ Positioned_Glyph :: struct {
 	scale:         f32,
 	// Where the glyph or image is in its atlas.
 	rect:          Rect_U16,
-	metrics:       Glyph_Metrics,
+	metrics:       Glyph_Layout,
 	// The index of the glyph's section in its `Tagged_String`.
 	section_index: int,
 }
@@ -372,6 +662,19 @@ glyph_bounds_height :: proc(self: ^Glyph_Bounds) -> f32 {
 	return self.bottom - self.top
 }
 
+// What text needs of the image atlas. Each variant needs what those before it
+// do, so the largest covers a group of labels.
+// derive(Wire)
+Text_Images :: enum u8 {
+	None,
+	// Inline images draw from the image atlas, next to the glyph atlas.
+	Inline,
+	// Color glyphs also need linear filtering at a constant text size.
+	Foreground,
+	// A glyph with its own colors can draw with a transparent `text-color`.
+	Fixed_Color,
+}
+
 // A label's text, broken into lines and placed glyph by glyph. Make one without
 // lines with `shaping_default`.
 Shaping :: struct {
@@ -380,8 +683,7 @@ Shaping :: struct {
 	bounds:         Glyph_Bounds,
 	// Whether a glyph stands upright, as in vertical text.
 	verticalizable: bool,
-	// Whether the text holds an inline image.
-	icons_in_text:  bool,
+	images:         Text_Images,
 }
 
 // The y of a label's first line before alignment moves it, which suits
@@ -395,12 +697,7 @@ shaping_clone :: proc(self: ^Shaping, allocator := context.allocator) -> Shaping
 	for &line in self.lines {
 		append(&lines, positioned_line_clone(&line, allocator))
 	}
-	return {
-		lines = lines,
-		bounds = self.bounds,
-		verticalizable = self.verticalizable,
-		icons_in_text = self.icons_in_text,
-	}
+	return {lines = lines, bounds = self.bounds, verticalizable = self.verticalizable, images = self.images}
 }
 
 // Frees the lines, each with its own allocator (`positioned_line_destroy`).
@@ -420,7 +717,7 @@ shaping_equal :: proc(a, b: ^Shaping) -> bool {
 	// Compared as copies: through two pointers to one place, a NaN equals
 	// itself.
 	a_bounds, b_bounds := a.bounds, b.bounds
-	return a_bounds == b_bounds && a.verticalizable == b.verticalizable && a.icons_in_text == b.icons_in_text
+	return a_bounds == b_bounds && a.verticalizable == b.verticalizable && a.images == b.images
 }
 
 // No lines. The list grows in memory from `allocator`; free it with
@@ -670,24 +967,30 @@ font_data_equal :: proc(a, b: ^Font_Data) -> bool {
 // derive(Wire)
 Font_Face :: struct {
 	// The font of the face's glyphs.
-	font:      Glyph_Font,
+	font:              Glyph_Font,
 	// The `text-font` name it draws, or "" for a fallback.
-	name:      string, // Owned.
-	url:       string, // Owned.
+	name:              string, // Owned.
+	url:               string, // Owned.
 	// The code points it draws, first and last.
-	ranges:    [dynamic]mln_style.Font_Face_Range, // Owned.
+	ranges:            [dynamic]mln_style.Font_Face_Range, // Owned.
 	// The font file itself, which the map then uses instead of fetching
 	// `url`. Left out of the faces that workers get, which don't read
 	// font files.
-	data:      Maybe(Font_Data) `wire:"skip"`, // Owned.
+	data:              Maybe(Font_Data) `wire:"skip"`, // Owned.
 	// The OpenType weight a variable font loads at: regular (400) unless
 	// made at another. Left out of the faces that workers get, like `data`.
-	weight:    u16 `wire:"skip,default=regular_weight"`,
+	weight:            u16 `wire:"skip,default=regular_weight"`,
 	// Whether a variable font loads at its italic instance. Left out of the
 	// faces that workers get, like `data`.
-	italic:    bool `wire:"skip"`,
+	italic:            bool `wire:"skip"`,
+	// The palette that color glyphs draw with. Left out of the faces that
+	// workers get, like `data`.
+	palette:           mln_style.Font_Palette `wire:"skip"`,
+	// The colors that replace the palette's, as `mln_style.palette_overrides`
+	// sorts them. Left out of the faces that workers get, like `data`.
+	palette_overrides: [dynamic]mln_style.Palette_Override `wire:"skip"`, // Owned.
 	// What `name` and `url` are from; a read face's is `context.allocator`.
-	allocator: runtime.Allocator,
+	allocator:         runtime.Allocator,
 }
 
 // `REGULAR_WEIGHT` (text_weight.odin) as an OpenType weight.
@@ -700,13 +1003,15 @@ regular_weight :: proc() -> u16 {
 @(require_results)
 font_face_clone :: proc(self: ^Font_Face, allocator := context.allocator) -> Font_Face {
 	face := Font_Face {
-		font      = self.font,
-		name      = strings.clone(self.name, allocator),
-		url       = strings.clone(self.url, allocator),
-		ranges    = slice.clone_to_dynamic(self.ranges[:], allocator),
-		weight    = self.weight,
-		italic    = self.italic,
-		allocator = allocator,
+		font              = self.font,
+		name              = strings.clone(self.name, allocator),
+		url               = strings.clone(self.url, allocator),
+		ranges            = slice.clone_to_dynamic(self.ranges[:], allocator),
+		weight            = self.weight,
+		italic            = self.italic,
+		palette           = self.palette,
+		palette_overrides = slice.clone_to_dynamic(self.palette_overrides[:], allocator),
+		allocator         = allocator,
 	}
 	if data, ok := &self.data.?; ok {
 		face.data = font_data_clone(data, allocator)
@@ -722,6 +1027,7 @@ font_face_destroy :: proc(self: ^Font_Face) {
 	delete(self.name, allocator)
 	delete(self.url, allocator)
 	delete(self.ranges)
+	delete(self.palette_overrides)
 	if data, ok := &self.data.?; ok {
 		font_data_destroy(data)
 	}
@@ -735,7 +1041,12 @@ font_face_equal :: proc(a, b: ^Font_Face) -> bool {
 	a_data, a_some := &a.data.?
 	b_data, b_some := &b.data.?
 	(a_some == b_some && (!a_some || font_data_equal(a_data, b_data))) or_return
-	return a.weight == b.weight && a.italic == b.italic
+	return(
+		a.weight == b.weight &&
+		a.italic == b.italic &&
+		a.palette == b.palette &&
+		slice.equal(a.palette_overrides[:], b.palette_overrides[:]) \
+	)
 }
 
 // Uses the font file at `url` for the characters in `ranges`. Only applies to
@@ -761,6 +1072,44 @@ font_face_fallback :: proc(
 	allocator := context.allocator,
 ) -> Font_Face {
 	return font_face_make("", url, ranges, allocator)
+}
+
+// The face, which draws its color glyphs with `palette`, and its glyphs' font.
+// Takes ownership of `self`.
+@(require_results)
+font_face_with_palette :: proc(self: Font_Face, palette: mln_style.Font_Palette) -> Font_Face {
+	self := self
+	self.palette = palette
+	font_face_refresh_font(&self)
+	return self
+}
+
+// The face, which draws `colors` in place of its palette's, and its glyphs'
+// font. The index of the text's color, `max(u16)`, is ignored. Takes ownership
+// of `self`.
+@(require_results)
+font_face_with_palette_overrides :: proc(self: Font_Face, colors: []mln_style.Palette_Color) -> Font_Face {
+	self := self
+	delete(self.palette_overrides)
+	self.palette_overrides = mln_style.palette_overrides(colors, self.allocator)
+	font_face_refresh_font(&self)
+	return self
+}
+
+// Gives the face the font of its fields, unless the device chooses its fonts.
+@(private = "file")
+font_face_refresh_font :: proc(self: ^Font_Face) {
+	if self.font != Glyph_Font_Font_PBF && self.font != GLYPH_FONT_SYSTEM {
+		self.font = face_type_with_palette(
+			self.url,
+			self.name,
+			self.ranges[:],
+			self.palette,
+			self.palette_overrides[:],
+			self.weight,
+			self.italic,
+		)
+	}
 }
 
 @(private = "file", require_results)
@@ -809,8 +1158,7 @@ font_face_device :: proc(
 	data: Font_Data,
 	allocator := context.allocator,
 ) -> Font_Face {
-	style := "i" if italic else ""
-	font := face_type(fmt.tprintf("%s@%d%s", url, weight, style), "", nil)
+	font := face_type_with_palette(url, "", nil, {}, nil, weight, italic)
 	face := font_face_with_data(
 		font_face_with_type(font, "", url, make([dynamic]mln_style.Font_Face_Range, allocator), allocator),
 		data,
@@ -838,7 +1186,19 @@ font_face_with_data :: proc(self: Font_Face, data: Font_Data) -> Font_Face {
 // type. Returns memory from `allocator`; free it with `font_face_destroy`.
 @(require_results)
 font_face_from_font_face :: proc(face: ^mln_style.Font_Face, allocator := context.allocator) -> Font_Face {
-	return font_face_make(face.name, face.url, slice.clone_to_dynamic(face.ranges[:], allocator), allocator)
+	font := face_type_with_palette(
+		face.url,
+		face.name,
+		face.ranges[:],
+		face.palette,
+		face.palette_overrides[:],
+		regular_weight(),
+		false,
+	)
+	out := font_face_with_type(font, face.name, face.url, slice.clone_to_dynamic(face.ranges[:], allocator), allocator)
+	out.palette = face.palette
+	out.palette_overrides = slice.clone_to_dynamic(face.palette_overrides[:], allocator)
+	return out
 }
 
 // `Font_Coverage_VTable.covers` for a `^Font_Face`.
@@ -1009,8 +1369,9 @@ dynamic_rune_cmp :: proc(a, b: [dynamic]rune) -> slice.Ordering {
 }
 
 // The texts of one entry of `Shape_Requests`, in the order of
-// `dynamic_rune_cmp`.
-Shape_Requests_Texts :: mln_style.Sorted_Set([dynamic]rune)
+// `dynamic_rune_cmp`, each with the scales its color glyphs are needed at: a
+// mask of `COLOR_SCALE_BUCKETS`.
+Shape_Requests_Texts :: mln_style.Sorted_Map([dynamic]rune, u8)
 
 // The entries of one font stack of `Shape_Requests`.
 Shape_Requests_Stack :: mln_style.Sorted_Map(Shape_Requests_Key, Shape_Requests_Texts)
@@ -1020,10 +1381,10 @@ Shape_Requests_Stack :: mln_style.Sorted_Map(Shape_Requests_Key, Shape_Requests_
 // and what frees the entries.
 Shape_Requests :: mln_style.Sorted_Map(Font_Stack, Shape_Requests_Stack)
 
-// Returns memory from `allocator`; free it with `mln_style.sorted_set_destroy`.
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
 @(require_results)
 shape_requests_texts_default :: proc(allocator := context.allocator) -> Shape_Requests_Texts {
-	return mln_style.sorted_set_make([dynamic]rune, dynamic_rune_destroy, dynamic_rune_cmp, allocator)
+	return mln_style.sorted_map_make([dynamic]rune, u8, dynamic_rune_destroy, nil, dynamic_rune_cmp, allocator)
 }
 
 // No entries. Returns memory from `allocator`; free it with
@@ -1035,7 +1396,7 @@ shape_requests_stack_default :: proc(allocator := context.allocator) -> Shape_Re
 		Shape_Requests_Texts,
 		nil,
 		proc(texts: ^Shape_Requests_Texts) {
-			mln_style.sorted_set_destroy(texts)
+			mln_style.sorted_map_destroy(texts)
 		},
 		shape_requests_key_cmp,
 		allocator,
@@ -1146,22 +1507,20 @@ shape_requests_key_read_value :: proc(r: ^mln_wire.Reader) -> (key: Shape_Reques
 
 @(private = "file")
 shape_requests_texts_write :: proc(texts: ^Shape_Requests_Texts, w: ^mln_wire.Writer) {
-	len_ := mln_style.sorted_set_len(texts)
-	mln_wire.int_write(&len_, w)
-	for text in mln_style.sorted_set_iter(texts) {
-		mln_wire.write_seq(w, text[:])
-	}
+	entries_write(texts, w, shape_results_text_write, mln_wire.u8_write)
+}
+
+@(private = "file")
+scales_read :: proc(r: ^mln_wire.Reader) -> (scales: u8, ok: bool) {
+	return mln_wire.u8_read(u8, r)
 }
 
 @(private = "file")
 shape_requests_texts_read :: proc(r: ^mln_wire.Reader) -> (value: Shape_Requests_Texts, ok: bool) {
-	len_ := mln_wire.reader_length(r) or_return
 	texts := shape_requests_texts_default()
-	defer if !ok {
-		mln_style.sorted_set_destroy(&texts)
-	}
-	for _ in 0 ..< len_ {
-		mln_style.sorted_set_insert(&texts, mln_wire.read_seq(rune, r) or_return)
+	if !entries_read(&texts, r, shape_results_text_read, scales_read) {
+		mln_style.sorted_map_destroy(&texts)
+		return
 	}
 	return texts, true
 }
@@ -1179,7 +1538,7 @@ shape_requests_texts_clone :: proc(
 	texts: ^Shape_Requests_Texts,
 	allocator: runtime.Allocator,
 ) -> Shape_Requests_Texts {
-	return mln_style.sorted_set_clone(texts, dynamic_rune_clone, allocator)
+	return mln_style.sorted_map_clone(texts, dynamic_rune_clone, nil, allocator)
 }
 
 @(private = "file", require_results)
@@ -1189,7 +1548,7 @@ shape_requests_stack_equal :: proc(a, b: ^Shape_Requests_Stack) -> bool {
 
 @(private = "file", require_results)
 shape_requests_texts_equal :: proc(a, b: ^Shape_Requests_Texts) -> bool {
-	return mln_style.sorted_set_equal(a, b)
+	return mln_style.sorted_map_equal(a, b)
 }
 
 // The writer of a field tagged `wire:"with=shape_requests"`.
@@ -1321,7 +1680,7 @@ shape_results_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 
 // The glyphs and the shapings of text that a layout asks for: the
 // glyphs of each font stack, by id, and the texts each font face of each
-// font stack shapes.
+// font stack shapes, each with the scales it needs color glyphs at.
 //
 // Make one with `glyph_dependencies_default`, a stack's glyphs with
 // `glyph_i_ds_default`; free it with `glyph_dependencies_destroy`.
@@ -1346,7 +1705,7 @@ glyph_dependencies_glyphs_default :: proc(
 		Font_Stack,
 		Glyph_I_Ds,
 		font_stack_destroy,
-		proc(ids: ^Glyph_I_Ds) {mln_style.sorted_set_destroy(ids)},
+		proc(ids: ^Glyph_I_Ds) {mln_style.sorted_map_destroy(ids)},
 		font_stack_cmp,
 		allocator,
 	)
@@ -1360,7 +1719,7 @@ glyph_dependencies_clone :: proc(self: ^Glyph_Dependencies, allocator := context
 			&self.glyphs,
 			font_stack_clone,
 			proc(ids: ^Glyph_I_Ds, allocator: runtime.Allocator) -> Glyph_I_Ds {
-				return mln_style.sorted_set_clone(ids, nil, allocator)
+				return mln_style.sorted_map_clone(ids, nil, nil, allocator)
 			},
 			allocator,
 		),
@@ -1379,29 +1738,43 @@ glyph_dependencies_equal :: proc(a, b: ^Glyph_Dependencies) -> bool {
 	mln_style.sorted_map_equal(
 		&a.glyphs,
 		&b.glyphs,
-		proc(a, b: ^Glyph_I_Ds) -> bool {return mln_style.sorted_set_equal(a, b)},
+		proc(a, b: ^Glyph_I_Ds) -> bool {return mln_style.sorted_map_equal(a, b)},
 	) or_return
 	return mln_style.sorted_map_equal(&a.shapes, &b.shapes, shape_requests_stack_equal)
 }
 
-@(private = "file")
-glyph_i_ds_write :: proc(ids: ^Glyph_I_Ds, w: ^mln_wire.Writer) {
-	len_ := mln_style.sorted_set_len(ids)
-	mln_wire.int_write(&len_, w)
-	for &id in mln_style.sorted_set_iter(ids) {
-		glyph_id_write(&id, w)
+// Asks for the glyphs `ids` of `font_stack` at `scale`, next to the scales
+// already asked for. Copies what it keeps, into the map's allocator.
+glyph_dependencies_record_pbf_glyphs :: proc(
+	self: ^Glyph_Dependencies,
+	font_stack: ^Font_Stack,
+	scale: u8,
+	ids: []Glyph_ID,
+) {
+	glyphs, found := mln_style.sorted_map_get(&self.glyphs, font_stack^)
+	if !found {
+		allocator := self.glyphs.allocator
+		glyphs = mln_style.entry_or_insert(
+			mln_style.sorted_map_entry(&self.glyphs, font_stack_clone(font_stack, allocator)),
+			glyph_i_ds_default(allocator),
+		)
+	}
+	for id in ids {
+		mln_style.entry_or_insert(mln_style.sorted_map_entry(glyphs, id), 0)^ |= scale
 	}
 }
 
 @(private = "file")
+glyph_i_ds_write :: proc(ids: ^Glyph_I_Ds, w: ^mln_wire.Writer) {
+	entries_write(ids, w, glyph_id_write, mln_wire.u8_write)
+}
+
+@(private = "file")
 glyph_i_ds_read :: proc(r: ^mln_wire.Reader) -> (value: Glyph_I_Ds, ok: bool) {
-	len_ := mln_wire.reader_length(r) or_return
 	ids := glyph_i_ds_default()
-	defer if !ok {
-		mln_style.sorted_set_destroy(&ids)
-	}
-	for _ in 0 ..< len_ {
-		mln_style.sorted_set_insert(&ids, glyph_id_read(Glyph_ID, r) or_return)
+	if !entries_read(&ids, r, glyph_positions_id_read, scales_read) {
+		mln_style.sorted_map_destroy(&ids)
+		return
 	}
 	return ids, true
 }
@@ -1436,17 +1809,32 @@ glyph_dependencies_glyphs_read :: proc(
 // derive(Wire)
 Glyph_Position :: struct {
 	rect:    Rect_U16,
-	metrics: Glyph_Metrics,
+	metrics: Glyph_Layout,
 }
 
-// The glyphs of one font stack of `Glyph_Positions`, in the order of
-// `glyph_id_cmp`.
+// The monochrome glyphs of one font stack, in the order of `glyph_id_cmp`.
 Glyph_Positions_Stack :: mln_style.Sorted_Map(Glyph_ID, Maybe(Glyph_Position))
 
-// The glyphs of a layout's font stacks: nil for one that no font has, or whose
-// range failed to load. Make one, and what it holds, with the `_default` procs,
-// which set the orders and what frees the entries.
-Glyph_Positions :: mln_style.Sorted_Map(Font_Stack_Hash, Glyph_Positions_Stack)
+// The monochrome glyphs of a layout's font stacks: nil for one that no font has,
+// or whose range failed to load.
+Monochrome_Glyph_Positions :: mln_style.Sorted_Map(Font_Stack_Hash, Glyph_Positions_Stack)
+
+// The color glyphs of one font stack, in the order of `color_glyph_key_cmp`.
+Color_Glyph_Positions_Stack :: mln_style.Sorted_Map(Color_Glyph_Key, Maybe(Glyph_Position))
+
+// The color glyphs of a layout's font stacks, each at the scales it is drawn at:
+// nil for one that doesn't fit in the atlas.
+Color_Glyph_Positions :: mln_style.Sorted_Map(Font_Stack_Hash, Color_Glyph_Positions_Stack)
+
+// Where a layout's glyphs are: the monochrome ones on the alpha atlas's page,
+// and the color ones on the RGBA page. Make one, and what it holds, with the
+// `_default` procs, which set the orders and what frees the entries; free it
+// with `glyph_positions_destroy`.
+// derive(Wire)
+Glyph_Positions :: struct {
+	glyphs: Monochrome_Glyph_Positions `wire:"with=monochrome_glyph_positions"`, // Owned.
+	color:  Color_Glyph_Positions `wire:"with=color_glyph_positions"`, // Owned.
+}
 
 // Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
 @(require_results)
@@ -1456,10 +1844,132 @@ glyph_positions_stack_default :: proc(allocator := context.allocator) -> Glyph_P
 
 // Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
 @(require_results)
-glyph_positions_default :: proc(allocator := context.allocator) -> Glyph_Positions {
+color_glyph_positions_stack_default :: proc(allocator := context.allocator) -> Color_Glyph_Positions_Stack {
+	return mln_style.sorted_map_make(Color_Glyph_Key, Maybe(Glyph_Position), nil, nil, color_glyph_key_cmp, allocator)
+}
+
+@(private = "file", require_results)
+monochrome_glyph_positions_default :: proc(allocator := context.allocator) -> Monochrome_Glyph_Positions {
 	return mln_style.sorted_map_make(Font_Stack_Hash, Glyph_Positions_Stack, nil, proc(stack: ^Glyph_Positions_Stack) {
 			mln_style.sorted_map_destroy(stack)
 		}, nil, allocator)
+}
+
+@(private = "file", require_results)
+color_glyph_positions_default :: proc(allocator := context.allocator) -> Color_Glyph_Positions {
+	return mln_style.sorted_map_make(
+		Font_Stack_Hash,
+		Color_Glyph_Positions_Stack,
+		nil,
+		proc(stack: ^Color_Glyph_Positions_Stack) {mln_style.sorted_map_destroy(stack)},
+		nil,
+		allocator,
+	)
+}
+
+// No glyphs. Returns memory from `allocator`; free it with
+// `glyph_positions_destroy`.
+@(require_results)
+glyph_positions_default :: proc(allocator := context.allocator) -> Glyph_Positions {
+	return {glyphs = monochrome_glyph_positions_default(allocator), color = color_glyph_positions_default(allocator)}
+}
+
+// Frees both maps, with their own allocators.
+glyph_positions_destroy :: proc(self: ^Glyph_Positions) {
+	mln_style.sorted_map_destroy(&self.glyphs)
+	mln_style.sorted_map_destroy(&self.color)
+}
+
+// Removes every glyph.
+glyph_positions_clear :: proc(self: ^Glyph_Positions) {
+	mln_style.sorted_map_clear(&self.glyphs)
+	mln_style.sorted_map_clear(&self.color)
+}
+
+@(require_results)
+glyph_positions_is_empty :: proc(self: ^Glyph_Positions) -> bool {
+	return mln_style.sorted_map_is_empty(&self.glyphs) && mln_style.sorted_map_is_empty(&self.color)
+}
+
+@(require_results)
+glyph_positions_equal :: proc(a, b: ^Glyph_Positions) -> bool {
+	mln_style.sorted_map_equal(&a.glyphs, &b.glyphs, proc(a, b: ^Glyph_Positions_Stack) -> bool {
+		return mln_style.sorted_map_equal(a, b, maybe_glyph_position_equal)
+	}) or_return
+	return mln_style.sorted_map_equal(&a.color, &b.color, proc(a, b: ^Color_Glyph_Positions_Stack) -> bool {
+		return mln_style.sorted_map_equal(a, b, maybe_glyph_position_equal)
+	})
+}
+
+@(private = "file", require_results)
+maybe_glyph_position_equal :: proc(a, b: ^Maybe(Glyph_Position)) -> bool {
+	// Compared as copies: through two pointers to one place, a NaN equals
+	// itself.
+	a_position, a_some := a.?
+	b_position, b_some := b.?
+	return a_some == b_some && (!a_some || a_position == b_position)
+}
+
+// The glyphs of one font stack of a `Glyph_Positions`, for the lookups of all
+// its characters. The zero value has none.
+@(private)
+Stack_Glyphs :: struct {
+	glyphs: ^Glyph_Positions_Stack, // Borrowed: valid while the positions don't change; may be nil.
+	color:  ^Color_Glyph_Positions_Stack, // Borrowed: as `glyphs`.
+}
+
+@(private, require_results)
+glyph_positions_for_stack :: proc(self: ^Glyph_Positions, stack: Font_Stack_Hash) -> (glyphs: Stack_Glyphs) {
+	glyphs.glyphs, _ = mln_style.sorted_map_get(&self.glyphs, stack)
+	glyphs.color, _ = mln_style.sorted_map_get(&self.color, stack)
+	return glyphs
+}
+
+// Whether `glyph` was answered at each of `scales`, a mask of
+// `COLOR_SCALE_BUCKETS`. A monochrome glyph answers every scale. An entry that
+// is nil answers too: no font has the glyph, or it doesn't fit.
+@(private, require_results)
+stack_glyphs_has_glyph :: proc(self: Stack_Glyphs, glyph: Glyph_ID, scales: u8) -> bool {
+	if self.glyphs != nil && mln_style.sorted_map_contains_key(self.glyphs, glyph) {
+		return true
+	}
+	if self.color == nil {
+		return false
+	}
+	it := color_scales(scales)
+	for scale in color_scales_next(&it) {
+		mln_style.sorted_map_contains_key(self.color, Color_Glyph_Key{glyph, scale}) or_return
+	}
+	return true
+}
+
+// The place and metrics of `glyph`, in color at `scale` or else monochrome.
+@(private, require_results)
+stack_glyphs_lookup :: proc(self: Stack_Glyphs, glyph: Glyph_ID, scale: u8) -> (position: Glyph_Position, ok: bool) {
+	if self.color != nil {
+		if color, found := mln_style.sorted_map_get(self.color, Color_Glyph_Key{glyph, scale}); found {
+			return color.?
+		}
+	}
+	if self.glyphs == nil {
+		return
+	}
+	// `sorted_map_get`, with the order of `glyph_id_cmp` in place of a call for
+	// each step: this runs for every glyph of every line.
+	ids, id := self.glyphs.keys[:], glyph_id_hash(glyph)
+	if len(ids) == 0 {
+		return
+	}
+	at := 0
+	for size := len(ids); size > 1; {
+		half := size / 2
+		at = at if glyph_id_hash(ids[at + half]) > id else at + half
+		size -= half
+	}
+	if ids[at] == glyph {
+		return self.glyphs.values[at].?
+	}
+	return
 }
 
 @(private = "file")
@@ -1509,14 +2019,24 @@ glyph_positions_position_read :: proc(r: ^mln_wire.Reader) -> (position: Maybe(G
 	return
 }
 
-// The writer of a field tagged `wire:"with=glyph_positions"`.
-glyph_positions_write :: proc(self: ^Glyph_Positions, w: ^mln_wire.Writer) {
+// The writer of a field tagged `wire:"with=monochrome_glyph_positions"`.
+@(private)
+monochrome_glyph_positions_write :: proc(self: ^Monochrome_Glyph_Positions, w: ^mln_wire.Writer) {
 	entries_write(self, w, mln_wire.u64_write, glyph_positions_stack_write)
 }
 
-// Reads what `glyph_positions_write` wrote into maps from `context.allocator`.
-glyph_positions_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Positions {
-	positions := glyph_positions_default()
+// Reads what `monochrome_glyph_positions_write` wrote into maps from
+// `context.allocator`.
+@(private)
+monochrome_glyph_positions_read :: proc(
+	$T: typeid,
+	r: ^mln_wire.Reader,
+) -> (
+	value: T,
+	ok: bool,
+) where T ==
+	Monochrome_Glyph_Positions {
+	positions := monochrome_glyph_positions_default()
 	if !entries_read(&positions, r, font_stack_hash_read, glyph_positions_stack_read) {
 		mln_style.sorted_map_destroy(&positions)
 		return
@@ -1524,12 +2044,70 @@ glyph_positions_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: 
 	return positions, true
 }
 
-// The font file, font and ranges a glyph type was handed out for.
+@(private = "file")
+color_glyph_key_write :: proc(key: ^Color_Glyph_Key, w: ^mln_wire.Writer) {
+	glyph_id_write(&key.id, w)
+	mln_wire.u8_write(&key.scale, w)
+}
+
+@(private = "file")
+color_glyph_key_read :: proc(r: ^mln_wire.Reader) -> (key: Color_Glyph_Key, ok: bool) {
+	key.id = glyph_id_read(Glyph_ID, r) or_return
+	key.scale = mln_wire.u8_read(u8, r) or_return
+	return key, true
+}
+
+@(private = "file")
+color_glyph_positions_stack_write :: proc(stack: ^Color_Glyph_Positions_Stack, w: ^mln_wire.Writer) {
+	entries_write(stack, w, color_glyph_key_write, glyph_positions_position_write)
+}
+
+@(private = "file")
+color_glyph_positions_stack_read :: proc(r: ^mln_wire.Reader) -> (value: Color_Glyph_Positions_Stack, ok: bool) {
+	stack := color_glyph_positions_stack_default()
+	if !entries_read(&stack, r, color_glyph_key_read, glyph_positions_position_read) {
+		mln_style.sorted_map_destroy(&stack)
+		return
+	}
+	return stack, true
+}
+
+// The writer of a field tagged `wire:"with=color_glyph_positions"`.
+@(private)
+color_glyph_positions_write :: proc(self: ^Color_Glyph_Positions, w: ^mln_wire.Writer) {
+	entries_write(self, w, mln_wire.u64_write, color_glyph_positions_stack_write)
+}
+
+// Reads what `color_glyph_positions_write` wrote into maps from
+// `context.allocator`.
+@(private)
+color_glyph_positions_read :: proc(
+	$T: typeid,
+	r: ^mln_wire.Reader,
+) -> (
+	value: T,
+	ok: bool,
+) where T ==
+	Color_Glyph_Positions {
+	positions := color_glyph_positions_default()
+	if !entries_read(&positions, r, font_stack_hash_read, color_glyph_positions_stack_read) {
+		mln_style.sorted_map_destroy(&positions)
+		return
+	}
+	return positions, true
+}
+
+// The font file, font, ranges, palette and style a glyph type was handed out
+// for.
 @(private = "file")
 Face_Key :: struct {
-	url:    string, // Owned.
-	font:   string, // Owned.
-	ranges: [dynamic]mln_style.Font_Face_Range, // Owned.
+	url:       string, // Owned.
+	font:      string, // Owned.
+	ranges:    [dynamic]mln_style.Font_Face_Range, // Owned.
+	palette:   mln_style.Font_Palette,
+	overrides: [dynamic]mln_style.Palette_Override, // Owned.
+	weight:    u16,
+	italic:    bool,
 }
 
 // The glyph types handed out, a few for each style: by what they were for,
@@ -1555,14 +2133,37 @@ face_types: struct {
 }
 
 // The glyph type of the face of the font file at `url` that draws `font`'s
-// `ranges`: the same for the same three for the life of the process, and
-// a new one otherwise, which after `max(u16) - 1` types repeats the first.
+// `ranges`, at the regular weight with the font's first palette.
 @(private, require_results)
 face_type :: proc(url: string, font: string, ranges: []mln_style.Font_Face_Range) -> Glyph_Font {
+	return face_type_with_palette(url, font, ranges, {}, nil, regular_weight(), false)
+}
+
+// The glyph type of the face of the font file at `url` that draws `font`'s
+// `ranges` with these colors, at this weight and style: the same for the same
+// arguments for the life of the process, and a new one otherwise, which after
+// `max(u16) - 1` types repeats the first.
+@(private = "file", require_results)
+face_type_with_palette :: proc(
+	url: string,
+	font: string,
+	ranges: []mln_style.Font_Face_Range,
+	palette: mln_style.Font_Palette,
+	overrides: []mln_style.Palette_Override,
+	weight: u16,
+	italic: bool,
+) -> Glyph_Font {
 	sync.guard(&face_types.mutex)
 	types := &face_types.face_types
 	for &type in types.types {
-		if type.key.url == url && type.key.font == font && slice.equal(type.key.ranges[:], ranges) {
+		key := &type.key
+		if key.url == url &&
+		   key.font == font &&
+		   slice.equal(key.ranges[:], ranges) &&
+		   key.palette == palette &&
+		   slice.equal(key.overrides[:], overrides) &&
+		   key.weight == weight &&
+		   key.italic == italic {
 			return Glyph_Font_Face(type.id)
 		}
 	}
@@ -1574,9 +2175,13 @@ face_type :: proc(url: string, font: string, ranges: []mln_style.Font_Face_Range
 		types.types.allocator = allocator
 	}
 	key := Face_Key {
-		url    = strings.clone(url, allocator),
-		font   = strings.clone(font, allocator),
-		ranges = slice.clone_to_dynamic(ranges, allocator),
+		url       = strings.clone(url, allocator),
+		font      = strings.clone(font, allocator),
+		ranges    = slice.clone_to_dynamic(ranges, allocator),
+		palette   = palette,
+		overrides = slice.clone_to_dynamic(overrides, allocator),
+		weight    = weight,
+		italic    = italic,
 	}
 	append(&types.types, Face_Types_Type{key = key, id = id})
 	return Glyph_Font_Face(id)

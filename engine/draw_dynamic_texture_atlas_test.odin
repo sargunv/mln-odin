@@ -53,7 +53,7 @@ position :: proc(
 	glyph: Glyph_Position,
 	ok: bool,
 ) {
-	font_positions, has_stack := mln_style.sorted_map_index(positions, stack)
+	font_positions, has_stack := mln_style.sorted_map_index(&positions.glyphs, stack)
 	if !testing.expect(t, has_stack, "the font stack's positions", loc = loc) {
 		return
 	}
@@ -107,6 +107,73 @@ image_map_of :: proc(images: ..^mln_style.Style_Image) -> Image_Map {
 	return by_id
 }
 
+// The glyph page of a tile that has `glyphs` alone. Free it with
+// `glyph_page_destroy`.
+@(private)
+atlas_pack_glyphs :: proc(atlas: ^Dynamic_Texture_Atlas, glyphs: ^Glyph_Map) -> Glyph_Page {
+	none: Image_Map
+	color_glyphs := color_glyph_map_default()
+	defer mln_style.sorted_map_destroy(&color_glyphs)
+	glyph_page, image_page := dynamic_texture_atlas_pack_tile(atlas, glyphs, &color_glyphs, &none, &none)
+	image_page_destroy(&image_page)
+	return glyph_page
+}
+
+// The glyph `id` of its own colors, `size` pixels of `pixel_` that are
+// `texture_scale` to a logical pixel. A strong reference.
+color_glyph :: proc(id: Glyph_ID, size: mln_style.Size, texture_scale: f32, pixel_: [4]u8) -> ^Glyph {
+	image_ := mln_style.bitmap_image_make(mln_style.Premultiplied, size)
+	slice.fill(slice.reinterpret([][4]u8, image_.data[:]), pixel_)
+	return support.arc_create(
+		Glyph {
+			id = id,
+			bitmap = image_,
+			metrics = {
+				width = support.saturating_cast(u32, f32(size.width) / texture_scale),
+				height = support.saturating_cast(u32, f32(size.height) / texture_scale),
+				texture_scale = texture_scale,
+				paint = GLYPH_PAINT_FIXED,
+			},
+		},
+		glyph_destroy,
+	)
+}
+
+// The font stack 0 with `glyphs`, each for the scale beside it. Takes ownership
+// of them; free the map with `mln_style.sorted_map_destroy`.
+color_glyph_map :: proc(scales: []u8, glyphs: []^Glyph) -> Color_Glyph_Map {
+	font_glyphs := color_glyphs_default()
+	for glyph_, i in glyphs {
+		mln_style.sorted_map_insert(&font_glyphs, Color_Glyph_Key{glyph_.id, scales[i]}, glyph_)
+	}
+	by_stack := color_glyph_map_default()
+	mln_style.sorted_map_insert(&by_stack, 0, font_glyphs)
+	return by_stack
+}
+
+// The position of the color glyph `id` of the font stack 0 at `scale`, which
+// the test expects an entry of.
+color_position :: proc(
+	t: ^testing.T,
+	positions: ^Glyph_Positions,
+	id: Glyph_ID,
+	scale: u8,
+	loc := #caller_location,
+) -> (
+	glyph: Glyph_Position,
+	ok: bool,
+) {
+	font_positions, has_stack := mln_style.sorted_map_index(&positions.color, 0)
+	if !testing.expect(t, has_stack, "the font stack's color positions", loc = loc) {
+		return
+	}
+	position_, has_glyph := mln_style.sorted_map_index(font_positions, Color_Glyph_Key{id, scale})
+	if !testing.expect(t, has_glyph, "the color glyph's entry", loc = loc) {
+		return
+	}
+	return position_^.?
+}
+
 // An atlas, and the pages it packed, which keep their bins as the layouts
 // that use them would.
 Pages :: struct {
@@ -133,7 +200,7 @@ pages_destroy :: proc(self: ^Pages) {
 
 // Borrowed: valid until the next pack.
 pages_glyphs :: proc(self: ^Pages, glyphs: ^Glyph_Map) -> ^Glyph_Page {
-	append(&self.glyphs, dynamic_texture_atlas_pack_glyphs(&self.atlas, glyphs))
+	append(&self.glyphs, atlas_pack_glyphs(&self.atlas, glyphs))
 	return &self.glyphs[len(self.glyphs) - 1]
 }
 
@@ -399,7 +466,7 @@ draw__dynamic_texture_atlas__tests__a_glyph_that_fits_no_page_resolves_as_missin
 	defer support.arc_release(a)
 	glyphs := glyph_map({0}, {font(a)})
 	defer mln_style.sorted_map_destroy(&glyphs)
-	page := dynamic_texture_atlas_pack_glyphs(&atlas, &glyphs)
+	page := atlas_pack_glyphs(&atlas, &glyphs)
 	defer glyph_page_destroy(&page)
 	testing.expect(t, testkit.maybe(position(t, &page.positions, 0, a.id)) == nil)
 	expect_page_size(t, &atlas, page.lease.page, DUMMY_SIZE)
@@ -767,6 +834,167 @@ draw__dynamic_texture_atlas__tests__a_gpu_region_updates_every_live_page_and_wra
 	}
 }
 
+// Color glyphs pack onto the tile's RGBA image page alongside icons while
+// monochrome SDF glyphs stay on the alpha page, and a retained lease keeps or
+// drops color-glyph bins of the RGBA page.
+@(test)
+draw__dynamic_texture_atlas__tests__color_glyphs_pack_onto_the_rgba_image_page_and_retain_independently :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	atlas := dynamic_texture_atlas_default()
+	defer dynamic_texture_atlas_destroy(&atlas)
+	alpha_id, color_id := Glyph_ID {
+			code = 'a',
+		}, Glyph_ID {
+			code = 'b',
+		}
+	alpha_glyph := glyph('a')
+	defer support.arc_release(alpha_glyph)
+	glyphs := glyph_map({0}, {font(alpha_glyph)})
+	defer mln_style.sorted_map_destroy(&glyphs)
+	color_glyphs := color_glyph_map(
+		{2, 4},
+		{
+			color_glyph(color_id, {12, 12}, 2.0, {255, 0, 0, 255}),
+			color_glyph(color_id, {24, 24}, 4.0, {0, 0, 255, 255}),
+		},
+	)
+	defer mln_style.sorted_map_destroy(&color_glyphs)
+	icon := image("pin", false, {10, 10})
+	defer support.arc_release(icon)
+	icons := map_(icon)
+	defer mln_style.sorted_map_destroy(&icons)
+	patterns: Image_Map
+
+	glyph_page, image_page := dynamic_texture_atlas_pack_tile(&atlas, &glyphs, &color_glyphs, &icons, &patterns)
+	testing.expect(t, glyph_page.lease.page != image_page.lease.page)
+	testing.expect_value(t, len(glyph_page.lease.texture_handles), 1)
+	// The icon and both scales share the RGBA page.
+	testing.expect_value(t, len(image_page.lease.texture_handles), 3)
+	alpha, has_alpha := position(t, &glyph_page.positions, 0, alpha_id)
+	testing.expect(t, has_alpha && alpha.rect.w == 10 && !glyph_paint_is_color(alpha.metrics.paint))
+	twice, _ := color_position(t, &glyph_page.positions, color_id, 2)
+	fourfold, _ := color_position(t, &glyph_page.positions, color_id, 4)
+	testing.expect_value(t, twice.rect.w, 14)
+	testing.expect_value(t, fourfold.rect.w, 26)
+	testing.expect(t, twice.rect != fourfold.rect)
+
+	// Retaining only one color scale drops the icon and the other scale.
+	kept := dynamic_texture_atlas_retain(&atlas, &image_page.lease, proc(bin: ^Bin_Use, used: Bin_Use_Glyph) -> bool {
+		return bin^ == Bin_Use(used)
+	}, Bin_Use_Glyph{0, color_id, 4})
+	testing.expect_value(t, len(kept.texture_handles), 1)
+	image_page_destroy(&image_page)
+	dynamic_texture_atlas_free_released(&atlas)
+	testing.expect(t, dynamic_texture_atlas_page_count(&atlas) >= 1)
+	atlas_lease_destroy(&kept)
+	glyph_page_destroy(&glyph_page)
+	dynamic_texture_atlas_free_released(&atlas)
+	testing.expect_value(t, dynamic_texture_atlas_page_count(&atlas), 0)
+}
+
+@(test)
+draw__dynamic_texture_atlas__tests__oversized_color_glyph_records_explicit_missing_position :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	atlas := dynamic_texture_atlas_default()
+	defer dynamic_texture_atlas_destroy(&atlas)
+	color_id := Glyph_ID {
+		code = 'x',
+	}
+	color_glyphs := color_glyph_map({2}, {color_glyph(color_id, {atlas.max_side + 1, 4}, 1.0, {255, 0, 0, 255})})
+	defer mln_style.sorted_map_destroy(&color_glyphs)
+	glyphs := glyph_map_default()
+	none: Image_Map
+
+	glyph_page, image_page := dynamic_texture_atlas_pack_tile(&atlas, &glyphs, &color_glyphs, &none, &none)
+	defer glyph_page_destroy(&glyph_page)
+	defer image_page_destroy(&image_page)
+	testing.expect(t, testkit.maybe(color_position(t, &glyph_page.positions, color_id, 2)) == nil)
+	stack := glyph_positions_for_stack(&glyph_page.positions, 0)
+	testing.expect(t, stack_glyphs_has_glyph(stack, color_id, 2))
+	testing.expect(t, testkit.maybe(stack_glyphs_lookup(stack, color_id, 2)) == nil)
+	testing.expect(t, !glyph_page.overflowed, "an individually oversized glyph never fits even alone")
+}
+
+@(test)
+draw__dynamic_texture_atlas__tests__collective_rgba_overflow_sets_overflowed_flag_and_shrunk_set_succeeds :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	atlas := dynamic_texture_atlas_make(16)
+	defer dynamic_texture_atlas_destroy(&atlas)
+	a, b := Glyph_ID {
+			code = 'a',
+		}, Glyph_ID {
+			code = 'b',
+		}
+	// With their padding 14×14: one fits a page of 16×16, two don't.
+	both := color_glyph_map(
+		{1, 1},
+		{color_glyph(a, {12, 12}, 1.0, {255, 0, 0, 255}), color_glyph(b, {12, 12}, 1.0, {255, 0, 0, 255})},
+	)
+	defer mln_style.sorted_map_destroy(&both)
+	pin := image("pin", false, {8, 8})
+	defer support.arc_release(pin)
+	icons := map_(pin)
+	defer mln_style.sorted_map_destroy(&icons)
+	glyphs := glyph_map_default()
+	none: Image_Map
+
+	overflow_page, image_page := dynamic_texture_atlas_pack_tile(&atlas, &glyphs, &both, &icons, &none)
+	defer glyph_page_destroy(&overflow_page)
+	defer image_page_destroy(&image_page)
+	testing.expect(t, "pin" in image_page.icons)
+	testing.expect(t, overflow_page.overflowed)
+	testing.expect(t, testkit.maybe(color_position(t, &overflow_page.positions, a, 1)) == nil)
+
+	// A set of the first glyph alone fits, without the miss of the overflow.
+	single := color_glyph_map({1}, {color_glyph(a, {12, 12}, 1.0, {255, 0, 0, 255})})
+	defer mln_style.sorted_map_destroy(&single)
+	shrunk_page, shrunk_images := dynamic_texture_atlas_pack_tile(&atlas, &glyphs, &single, &none, &none)
+	defer glyph_page_destroy(&shrunk_page)
+	defer image_page_destroy(&shrunk_images)
+	testing.expect(t, !shrunk_page.overflowed)
+	stack := glyph_positions_for_stack(&shrunk_page.positions, 0)
+	testing.expect(t, testkit.maybe(stack_glyphs_lookup(stack, a, 1)) != nil)
+}
+
+@(test)
+draw__dynamic_texture_atlas__tests__legacy_shaper_color_glyph_in_monochrome_map_packs_onto_rgba_page :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	atlas := dynamic_texture_atlas_default()
+	defer dynamic_texture_atlas_destroy(&atlas)
+	color_id := Glyph_ID {
+		code = 'c',
+	}
+	font_glyphs := glyphs_default()
+	mln_style.sorted_map_insert(&font_glyphs, color_id, color_glyph(color_id, {8, 8}, 1.0, {0, 255, 0, 255}))
+	glyphs := glyph_map({0}, {font_glyphs})
+	defer mln_style.sorted_map_destroy(&glyphs)
+	color_glyphs := color_glyph_map_default()
+	none: Image_Map
+
+	glyph_page, image_page := dynamic_texture_atlas_pack_tile(&atlas, &glyphs, &color_glyphs, &none, &none)
+	defer glyph_page_destroy(&glyph_page)
+	defer image_page_destroy(&image_page)
+	testing.expect(t, !glyph_page.overflowed)
+	testing.expect_value(t, len(image_page.lease.texture_handles), 1)
+	stack := glyph_positions_for_stack(&glyph_page.positions, 0)
+	position_, placed := stack_glyphs_lookup(stack, color_id, DEFAULT_COLOR_SCALE)
+	testing.expect(t, placed && glyph_paint_is_color(position_.metrics.paint))
+	testing.expect_value(t, position_.rect.w, 10)
+	testing.expect_value(t, position_.rect.h, 10)
+
+	kept := dynamic_texture_atlas_retain(&atlas, &image_page.lease, proc(bin: ^Bin_Use, used: Bin_Use_Glyph) -> bool {
+		return bin^ == Bin_Use(used)
+	}, Bin_Use_Glyph{0, color_id, 0})
+	defer atlas_lease_destroy(&kept)
+	testing.expect_value(t, len(kept.texture_handles), 1)
+}
+
 // A lease destroyed before the atlas goes, whose handles the atlas never
 // receives, and leases of each kind destroyed after it, whose handles nobody
 // receives. Nothing leaks, and a second destroy does nothing.
@@ -786,7 +1014,7 @@ port__draw__dynamic_texture_atlas__leases_drop_before_and_after_their_atlas :: p
 	never_received := dynamic_texture_atlas_pack_images(&atlas, &images, &images)
 	image_page_destroy(&never_received)
 
-	glyph_page := dynamic_texture_atlas_pack_glyphs(&atlas, &glyphs)
+	glyph_page := atlas_pack_glyphs(&atlas, &glyphs)
 	image_page := dynamic_texture_atlas_pack_images(&atlas, &images, &images)
 	pattern_lease, fits := dynamic_texture_atlas_pack_patterns(&atlas, {image_})
 	testing.expect(t, fits)
@@ -967,7 +1195,7 @@ port__draw__dynamic_texture_atlas__glyphs_are_queued_inside_their_padding :: pro
 	position_, has_position := position(t, &page.positions, 2, a.id)
 	testing.expect(t, has_position)
 	testing.expect_value(t, position_.rect, Rect_U16{x = rect.x + 1, y = rect.y + 1, w = 10, h = 10})
-	testing.expect_value(t, position_.metrics, a.metrics)
+	testing.expect_value(t, position_.metrics, glyph_metrics_layout(&a.metrics))
 	// The test, the two fonts, the bin and its queued pixels.
 	testing.expect_value(t, support.arc_strong_count(a), 5)
 }
@@ -1086,7 +1314,7 @@ port__draw__dynamic_texture_atlas__released_revisions_are_forgotten :: proc(t: ^
 	pages_glyphs(&pages, &kept_glyphs)
 	glyphs := glyph_map({0}, {font(a)})
 	defer mln_style.sorted_map_destroy(&glyphs)
-	released := dynamic_texture_atlas_pack_glyphs(&pages.atlas, &glyphs)
+	released := atlas_pack_glyphs(&pages.atlas, &glyphs)
 	id := released.lease.texture_handles[0].id
 	glyph_page_destroy(&released)
 	dynamic_texture_atlas_free_released(&pages.atlas)
@@ -1145,7 +1373,7 @@ port__draw__dynamic_texture_atlas__an_upload_makes_every_live_page :: proc(t: ^t
 	defer support.arc_release(a)
 	glyphs := glyph_map({0}, {font(a)})
 	defer mln_style.sorted_map_destroy(&glyphs)
-	dropped := dynamic_texture_atlas_pack_glyphs(&atlas, &glyphs)
+	dropped := atlas_pack_glyphs(&atlas, &glyphs)
 	testing.expect_value(t, dynamic_texture_atlas_page_count(&atlas), 2)
 	glyph_page_destroy(&dropped)
 

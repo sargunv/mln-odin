@@ -247,6 +247,8 @@ Line_Char :: struct {
 	c:             rune,
 	section_index: int,
 	section:       ^Section, // Borrowed: valid while the label doesn't change.
+	// The glyphs of the section's font stack.
+	positions:     Stack_Glyphs, // Borrowed: valid while the label's glyphs don't change.
 	// The glyph that draws it: its glyph PBF glyph, or its glyph of a
 	// section that a font face shaped. nil for an image, a character
 	// beyond the BMP, or past the glyphs of its shaping.
@@ -306,30 +308,23 @@ line_trimmed :: proc(self: Line) -> Line {
 	return line_slice(self, {start, end})
 }
 
-// The largest scale of a section of the line's characters.
-@(private = "file", require_results)
-line_max_scale :: proc(self: Line) -> f32 {
-	scale := f32(0.0)
-	for style in self.styles {
-		scale = support.max_num(scale, section_scale(&self.sections[style]))
-	}
-	return scale
-}
-
 // The cursor of `line_chars`: `index` is that of the next character. A shaped
 // section's glyphs are contiguous, from its first character, `section_start`.
 @(private = "file")
 Line_Chars_Iter :: struct {
 	line:          Line,
+	glyphs:        ^Glyph_Positions, // Borrowed: valid while the cursor is used.
 	index:         int,
 	section_start: int,
+	// The glyphs of the current section's font stack.
+	positions:     Stack_Glyphs, // Borrowed: as `glyphs`.
 }
 
 // The line's characters, with what draws them. Loop with
 // `for char, i in line_chars_next(&it)`.
 @(private = "file", require_results)
-line_chars :: proc(self: Line) -> Line_Chars_Iter {
-	return {line = self}
+line_chars :: proc(self: Line, glyphs: ^Glyph_Positions) -> Line_Chars_Iter {
+	return {line = self, glyphs = glyphs}
 }
 
 @(private = "file")
@@ -339,13 +334,16 @@ line_chars_next :: proc(it: ^Line_Chars_Iter) -> (char: Line_Char, index: int, o
 		return
 	}
 	it.index += 1
-	if i > 0 && it.line.styles[i - 1] != it.line.styles[i] {
+	if i == 0 || it.line.styles[i - 1] != it.line.styles[i] {
 		it.section_start = i
+		options := section_options(line_section(it.line, i))
+		it.positions = glyph_positions_for_stack(it.glyphs, options.font_stack_hash) if options != nil else {}
 	}
 	char = Line_Char {
 		c             = it.line.text[i],
 		section_index = int(it.line.styles[i]),
 		section       = line_section(it.line, i),
+		positions     = it.positions,
 	}
 	switch &section in char.section {
 	case Section_Shaped:
@@ -370,39 +368,8 @@ line_chars_next :: proc(it: ^Line_Chars_Iter) -> (char: Line_Char, index: int, o
 Glyph_Advances_Iter :: struct {
 	chars:     Line_Chars_Iter,
 	spacing:   f32,
-	glyphs:    ^Glyph_Positions, // Borrowed: valid while the cursor is used.
 	images:    ^Image_Positions, // Borrowed: valid while the cursor is used.
 	text_size: f32,
-}
-
-// The place and metrics of `glyph` of the font stack `stack`, if `glyphs` has
-// one.
-@(private = "file", require_results)
-glyph_position_of :: proc(
-	glyphs: ^Glyph_Positions,
-	stack: Font_Stack_Hash,
-	glyph: Glyph_ID,
-) -> (
-	position: Glyph_Position,
-	ok: bool,
-) {
-	positions := mln_style.sorted_map_get(glyphs, stack) or_return
-	// `sorted_map_get`, with the order of `glyph_id_cmp` in place of a call for
-	// each step: this runs for every glyph of every line.
-	ids, id := positions.keys[:], glyph_id_hash(glyph)
-	if len(ids) == 0 {
-		return
-	}
-	at := 0
-	for size := len(ids); size > 1; {
-		half := size / 2
-		at = at if glyph_id_hash(ids[at + half]) > id else at + half
-		size -= half
-	}
-	if ids[at] == glyph {
-		return positions.values[at].?
-	}
-	return
 }
 
 // How far each character of `text` moves the pen: a shaped glyph by its
@@ -417,9 +384,8 @@ glyph_advances :: proc(
 	text_size: f32,
 ) -> Glyph_Advances_Iter {
 	return {
-		chars = line_chars(line_make(&text.styled_text, text.sections[:])),
+		chars = line_chars(line_make(&text.styled_text, text.sections[:]), glyphs),
 		spacing = spacing,
-		glyphs = glyphs,
 		images = images,
 		text_size = text_size,
 	}
@@ -437,7 +403,7 @@ glyph_advances_next :: proc(it: ^Glyph_Advances_Iter) -> (advance: f32, ok: bool
 		}
 	case Section_Options:
 		if glyph, has_glyph := char.glyph.?; has_glyph {
-			if position, found := glyph_position_of(it.glyphs, section.font_stack_hash, glyph); found {
+			if position, found := stack_glyphs_lookup(char.positions, glyph, section.color_scale); found {
 				advance = f32(position.metrics.advance) * section.scale + it.spacing
 			}
 		}
@@ -453,6 +419,8 @@ glyph_advances_next :: proc(it: ^Glyph_Advances_Iter) -> (advance: f32, ok: bool
 // image.
 @(private = "file")
 Line_Content_Size :: struct {
+	// The largest scale of a section on the line.
+	max_scale:         f32,
 	// The height of a horizontal line.
 	horizontal_height: f32,
 	// The width of a vertical line.
@@ -460,17 +428,15 @@ Line_Content_Size :: struct {
 }
 
 @(private = "file", require_results)
-line_content_size_make :: proc(
-	line: Line,
-	images: ^Image_Positions,
-	text_size: f32,
-	max_scale: f32,
-) -> Line_Content_Size {
-	max_glyph_size := max_scale * ONE_EM
+line_content_size_make :: proc(line: Line, images: ^Image_Positions, text_size: f32) -> Line_Content_Size {
 	image_scale := ONE_EM / text_size
-	max_width, max_height := f32(0.0), f32(0.0)
-	for i in 0 ..< len(line.text) {
-		if section, ok := &line_section(line, i).(Section_Image); ok {
+	max_scale, max_width, max_height := f32(0.0), f32(0.0), f32(0.0)
+	for style, i in line.styles {
+		if i > 0 && style == line.styles[i - 1] {
+			continue
+		}
+		max_scale = support.max_num(max_scale, section_scale(&line.sections[style]))
+		if section, ok := &line.sections[style].(Section_Image); ok {
 			if image, found := &images[section.id]; found {
 				size := image_position_display_size(image)
 				max_width = support.max_num(max_width, size[0])
@@ -478,7 +444,9 @@ line_content_size_make :: proc(
 			}
 		}
 	}
+	max_glyph_size := max_scale * ONE_EM
 	return {
+		max_scale = max_scale,
 		horizontal_height = support.max_num(max_glyph_size, max_height * image_scale),
 		vertical_width = support.max_num(max_glyph_size, max_width * image_scale),
 	}
@@ -697,12 +665,11 @@ line_shaper_shape_line :: proc(
 	self: ^Line_Shaper,
 	line: Line,
 	y: f32,
-	max_scale: f32,
+	content_size: ^Line_Content_Size,
 	allocator := context.allocator,
 ) -> Shaped_Line {
 	options := self.options
 	spacing := options.spacing
-	content_size := line_content_size_make(line, self.images, options.text_size_at_bucket_zoom, max_scale)
 	vertical_text := options.writing_mode == .Vertical
 	upright: Maybe([dynamic]bool)
 	if vertical_text && !options.allow_vertical_placement {
@@ -712,12 +679,12 @@ line_shaper_shape_line :: proc(
 
 	glyphs := make([dynamic]Positioned_Glyph, 0, len(line.text), allocator)
 	x, image_overflow: f32
-	it := line_chars(line)
+	it := line_chars(line, self.glyphs)
 	for char, i in line_chars_next(&it) {
 		content: Positioned_Content
 		vertical: bool
 		rect: Rect_U16
-		metrics: Glyph_Metrics
+		metrics: Glyph_Layout
 		scale, baseline_offset, advance, vertical_advance: f32
 		offset: [2]f32
 		switch &section in char.section {
@@ -751,7 +718,7 @@ line_shaper_shape_line :: proc(
 				}
 			}
 
-			position := glyph_position_of(self.glyphs, section_options_.font_stack_hash, glyph) or_continue
+			position := stack_glyphs_lookup(char.positions, glyph, section_options_.color_scale) or_continue
 			content = glyph
 			rect = position.rect
 			metrics = position.metrics
@@ -768,7 +735,7 @@ line_shaper_shape_line :: proc(
 				offset.x -= spacing
 			}
 			baseline_offset = line_content_size_baseline_offset(
-				&content_size,
+				content_size,
 				scale * ONE_EM,
 				vertical,
 				section_options_.vertical_align,
@@ -783,17 +750,16 @@ line_shaper_shape_line :: proc(
 			// An image narrower than its padding has no size.
 			pixel_width, pixel_height := support.saturating_cast(u32, width), support.saturating_cast(u32, height)
 			metrics = {
-				width   = pixel_width,
-				height  = pixel_height,
-				left    = f32(IMAGE_POSITION_PADDING),
-				top     = -f32(GLYPH_BORDER_SIZE),
-				advance = pixel_height if vertical else pixel_width,
+				left          = f32(IMAGE_POSITION_PADDING),
+				top           = -f32(GLYPH_BORDER_SIZE),
+				advance       = pixel_height if vertical else pixel_width,
+				texture_scale = {1.0, 1.0},
 			}
 			content = strings.clone(section.id, allocator)
 			rect = image.padded_rect
 			scale = ONE_EM / options.text_size_at_bucket_zoom
 			baseline_offset = line_content_size_baseline_offset(
-				&content_size,
+				content_size,
 				height * scale,
 				vertical,
 				section.vertical_align,
@@ -804,7 +770,7 @@ line_shaper_shape_line :: proc(
 			// pushes the line down.
 			image_overflow = support.max_num(
 				image_overflow,
-				(width if vertical else height) * scale - ONE_EM * max_scale,
+				(width if vertical else height) * scale - ONE_EM * content_size.max_scale,
 			)
 		}
 
@@ -863,8 +829,9 @@ shape_lines :: proc(
 			continue
 		}
 
-		max_scale := line_max_scale(line)
-		shaped := line_shaper_shape_line(&shaper, line, y, max_scale, allocator)
+		content_size := line_content_size_make(line, images, options.text_size_at_bucket_zoom)
+		max_scale := content_size.max_scale
+		shaped := line_shaper_shape_line(&shaper, line, y, &content_size, allocator)
 		if len(shaped.glyphs) != 0 {
 			// Not counting the spacing after the last glyph.
 			max_line_length = support.max_num(max_line_length, shaped.end_x - options.spacing)
@@ -887,14 +854,18 @@ shape_lines :: proc(
 		shift_y = -height * alignment.y - SHAPING_Y_OFFSET
 	}
 	shift := [2]f32{(justify - alignment.x) * max_line_length, shift_y}
-	verticalizable, icons_in_text: bool
+	verticalizable: bool
+	text_images: Text_Images
 	for &line in positioned_lines {
 		for &glyph in line.glyphs {
 			glyph.x += shift.x
 			glyph.y += shift.y
 			verticalizable ||= glyph.vertical
-			_, is_image := glyph.content.(string)
-			icons_in_text ||= is_image
+			if paint := glyph.metrics.paint; glyph_paint_is_color(paint) {
+				text_images = max(text_images, .Fixed_Color if glyph_paint_has_fixed_color(paint) else .Foreground)
+			} else if _, is_image := glyph.content.(string); is_image {
+				text_images = max(text_images, .Inline)
+			}
 		}
 	}
 
@@ -904,7 +875,7 @@ shape_lines :: proc(
 		lines = positioned_lines,
 		bounds = {left = left, top = top, right = left + max_line_length, bottom = top + height},
 		verticalizable = verticalizable,
-		icons_in_text = icons_in_text,
+		images = text_images,
 	}
 }
 

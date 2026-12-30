@@ -418,11 +418,11 @@ test_glyph :: proc "c" (name: [^]u8, name_size: i32, character: u32, language: [
 	}
 	defer mln_engine.glyph_destroy(&glyph)
 	inked, sum: u32
-	for alpha, i in glyph.bitmap.data {
+	for alpha, i in mln_engine.glyph_bitmap_data(&glyph.bitmap) {
 		inked += 1 if alpha > 0 else 0
 		sum = sum * 31 + u32(alpha) * u32(i)
 	}
-	size := glyph.bitmap.size
+	size := mln_engine.glyph_bitmap_size(&glyph.bitmap)
 	return fmt.caprintf(
 		"%dx%d advance %d top %d inked %d sum %d",
 		size.width,

@@ -46,6 +46,10 @@ Bucket_Type :: struct($B: typeid) {
 	// How far below the ground, in meters (0 or negative), the bucket's
 	// lowest data-driven content reaches for `layer_id`. nil: 0.
 	min_elevation: proc(self: ^B, layer_id: string) -> f32,
+	// The passes that `layer`, one of the layers it was laid out for, draws the
+	// bucket in: a bucket can hold visible content that the style alone
+	// doesn't tell of. nil: the layer's.
+	render_passes: proc(self: ^B, layer: ^Erased_Evaluated_Layer) -> Passes,
 	// A copy from `context.allocator`.
 	clone:         proc(self: ^B) -> B,
 	// Frees what the bucket owns. Runs with the allocator that the bucket is

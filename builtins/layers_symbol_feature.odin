@@ -102,6 +102,9 @@ Symbol_Feature :: struct {
 	feature_type:      mln_style.Feature_Type,
 	// The geometry to lay out, which `merge_lines` merges.
 	geometry:          mln_style.Tile_Feature_Geometry_Collection, // Owned.
+	// The text sizes at the tile's zoom and one zoom higher, which pick the
+	// scale of color glyphs and shape the label.
+	text_sizes:        [2]f32,
 	formatted_text:    Maybe(mln_engine.Tagged_String), // Owned.
 	// What laying out `formatted_text` vertically takes, for a label that font
 	// faces shape and that may be laid out vertically; else nil.
@@ -135,6 +138,7 @@ symbol_feature_clone :: proc(self: ^Symbol_Feature, allocator := context.allocat
 	copied := Symbol_Feature {
 		feature_type      = self.feature_type,
 		geometry          = mln_style.tile_feature_geometry_collection_clone(&self.geometry, allocator),
+		text_sizes        = self.text_sizes,
 		sort_key          = self.sort_key,
 		index             = self.index,
 		in_ancestor_units = self.in_ancestor_units,

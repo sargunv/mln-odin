@@ -82,8 +82,8 @@ when FEATURE_FONT_FACE_SHAPER {
 		// Shaping reorders and substitutes: not one glyph per code point.
 		testing.expect(t, len(ttf.ids) != utf8.rune_count_in_string(KHMER))
 		inked := false
-		for glyph in ttf.glyphs {
-			inked ||= glyph.bitmap.size.width > 0
+		for &glyph in ttf.glyphs {
+			inked ||= glyph_bitmap_size(&glyph.bitmap).width > 0
 		}
 		testing.expect(t, inked)
 		woff := shape(t, WOFF)

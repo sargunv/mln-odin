@@ -1290,7 +1290,7 @@ port__draw__tile_render_data__finds_each_pages_texture :: proc(t: ^testing.T) {
 		defer dynamic_texture_atlas_destroy(&atlas)
 		glyphs := glyph_map_default()
 		defer mln_style.sorted_map_destroy(&glyphs)
-		glyph_page := dynamic_texture_atlas_pack_glyphs(&atlas, &glyphs)
+		glyph_page := atlas_pack_glyphs(&atlas, &glyphs)
 		defer glyph_page_destroy(&glyph_page)
 		icons, patterns := image_map_make(), image_map_make()
 		defer mln_style.sorted_map_destroy(&icons)

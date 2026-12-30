@@ -283,21 +283,23 @@ dependencies_layer_resources_read :: proc(
 @(private = "file", require_results)
 glyphs_satisfied :: proc(self: ^Glyph_Dependencies, resolved: ^Resolved) -> bool {
 	for &font_stack, i in self.glyphs.keys {
-		positions := mln_style.sorted_map_get(&resolved.glyphs, font_stack_hash(&font_stack)) or_return
-		for id in self.glyphs.values[i].items {
-			if !mln_style.sorted_map_contains_key(positions, id) {
-				return false
-			}
+		positions := glyph_positions_for_stack(&resolved.glyphs, font_stack_hash(&font_stack))
+		ids := &self.glyphs.values[i]
+		for id, k in ids.keys {
+			stack_glyphs_has_glyph(positions, id, ids.values[k]) or_return
 		}
 	}
 	return true
 }
 
-// Whether each text has its shaping.
+// Whether each text has its shaping, and the glyphs it shaped to have positions
+// or are known missing.
 @(private = "file", require_results)
 shapes_satisfied :: proc(self: ^Glyph_Dependencies, resolved: ^Resolved) -> bool {
 	stacks := mln_style.sorted_map_iter(&self.shapes)
-	for font_stack, types in mln_style.sorted_map_iter_next(&stacks) {
+	for key, types in mln_style.sorted_map_iter_next(&stacks) {
+		font_stack := key
+		positions := glyph_positions_for_stack(&resolved.glyphs, font_stack_hash(&font_stack))
 		// nil for a font stack without shaping, which only an empty list of
 		// texts passes.
 		shaped_stack, _ := mln_style.sorted_map_get(&resolved.shaping, font_stack)
@@ -307,9 +309,17 @@ shapes_satisfied :: proc(self: ^Glyph_Dependencies, resolved: ^Resolved) -> bool
 			if shaped_stack != nil {
 				shaped, _ = mln_style.sorted_map_get(shaped_stack, key)
 			}
-			for text in texts.items {
-				if shaped == nil || !mln_style.sorted_map_contains_key(shaped, text) {
+			for text, i in texts.keys {
+				if shaped == nil {
 					return false
+				}
+				result := mln_style.sorted_map_get(shaped, text) or_return
+				for id in result^.glyphs {
+					// A font face's glyph 0 is never drawn.
+					if id.code == 0 && id.font != Glyph_Font_Font_PBF {
+						continue
+					}
+					stack_glyphs_has_glyph(positions, id, texts.values[i]) or_return
 				}
 			}
 		}
@@ -368,7 +378,7 @@ dependencies_satisfied_by :: proc(self: ^Dependencies, resolved: ^Resolved) -> b
 Resolved :: struct {
 	using arc:       support.Arc `wire:"skip"`, // zero when held by value
 	// nil for a glyph that no font has, or whose range failed.
-	glyphs:          Glyph_Positions `wire:"with=glyph_positions"`, // Owned.
+	glyphs:          Glyph_Positions, // Owned.
 	shaping:         Shape_Results `wire:"with=shape_results"`, // Owned.
 	icons:           Image_Positions `wire:"with=image_positions"`, // Owned.
 	patterns:        Image_Positions `wire:"with=image_positions"`, // Owned.
@@ -407,7 +417,7 @@ resolved_default :: proc(allocator := context.allocator) -> Resolved {
 // Frees each field with its container's own allocator, and leaves `arc` as it
 // is.
 resolved_destroy :: proc(self: ^Resolved) {
-	mln_style.sorted_map_destroy(&self.glyphs)
+	glyph_positions_destroy(&self.glyphs)
 	mln_style.sorted_map_destroy(&self.shaping)
 	image_positions_destroy(&self.icons)
 	image_positions_destroy(&self.patterns)

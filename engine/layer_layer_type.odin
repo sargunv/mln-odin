@@ -150,7 +150,6 @@ evaluated_layer_debug_format :: proc(b: ^strings.Builder, self: ^Evaluated_Layer
 // `erased_evaluated_layer_retain` and release it with
 // `erased_evaluated_layer_release`. `as_evaluated_layer` gets back to the
 // implementation. Crosses threads.
-@(private)
 Erased_Evaluated_Layer :: struct {
 	owner:  ^support.Arc, // the implementation's header
 	vtable: ^Erased_Evaluated_Layer_VTable,

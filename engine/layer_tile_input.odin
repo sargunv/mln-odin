@@ -91,6 +91,8 @@ Layer_Bucket :: struct($S, $B: typeid) {
 	bucket_index: int,
 	// The values of the layer that the bucket was laid out with.
 	layer:        ^Evaluated_Layer(S), // Borrowed: valid until the frame ends.
+	// The passes that the layer draws the bucket in.
+	passes:       Passes,
 	contents:     ^Geometry_Contents, // Borrowed: valid until the frame ends.
 }
 
@@ -106,13 +108,21 @@ layer_bucket_laid :: proc(
 	ok: bool,
 ) {
 	laid := layout_buckets_laid(&contents.result.layer_render_data, index) or_return
-	laid_bucket := erased_bucket_downcast_ref(B, laid.bucket)
-	if laid_bucket == nil {
-		return
-	}
-	id := erased_bucket_id(laid.bucket)
+	stored := as_bucket_stored(B, laid.bucket) or_return
 	layer := as_evaluated_layer(S, laid.layer) or_return
-	return {bucket = laid_bucket, id = id, bucket_index = laid.bucket_index, layer = layer, contents = contents}, true
+	passes := layer.render_passes
+	if stored.type.render_passes != nil {
+		passes = stored.type.render_passes(&stored.bucket, laid.layer)
+	}
+	return {
+			bucket = &stored.bucket,
+			id = stored.id,
+			bucket_index = laid.bucket_index,
+			layer = layer,
+			passes = passes,
+			contents = contents,
+		},
+		true
 }
 
 // Where the pattern `pattern` is in the tile's icon atlas. Returns memory from
@@ -350,7 +360,7 @@ features_is_for :: proc($I: typeid/Features($L, $S, $B), data: Layer_Bucket(S, B
 // impl(InputFind, passes)
 @(private)
 features_passes :: proc($I: typeid/Features($L, $S, $B), data: Layer_Bucket(S, B)) -> Passes {
-	return data.layer.render_passes
+	return data.passes
 }
 
 // The `input_find_*` procs of `Raster_Tiles`.

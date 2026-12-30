@@ -127,6 +127,84 @@ when FEATURE_BENCH {
 		layout: Tile_Layout,
 		err: mln_style.Error,
 	) {
+		layout = tile_layout_prepare(registry, style, source, include, z, x, y, overscaled_z, allocator) or_return
+		result := tile_layout_job(&layout, tile_tile_data_clone(data), allocator)
+		defer job_result_destroy(&result)
+		switch &answer in result {
+		case Dependencies:
+			resolved, resolve_err := resolve(&answer, style, load, load_data, allocator)
+			if resolve_err != nil {
+				err = resolve_err
+				break
+			}
+			support.arc_release(layout.resolved)
+			layout.resolved = support.arc_create(resolved, resolved_destroy, allocator)
+		case Layout_Output:
+		case Job_Result_Failed:
+			err = mln_style.error_clone(answer.error, context.temp_allocator)
+		case Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource:
+			err = mln_style.error_failed("a layout job answered as no layout does")
+		}
+		if err != nil {
+			tile_layout_destroy(&layout)
+			return {}, err
+		}
+		return layout, nil
+	}
+
+	// The glyphs and texts that `data`, the tile `z`/`x`/`y` of `source`, needs
+	// for the layout of the layers `include` takes. Returns memory from
+	// `allocator`; free it with `glyph_dependencies_destroy`. The error lives in
+	// temp memory.
+	tile_layout_discover :: proc(
+		registry: ^Registry,
+		style: ^mln_style.Style,
+		source: string,
+		include: proc(type_name: string) -> bool,
+		z: u8,
+		x, y: u32,
+		data: ^Tile_Tile_Data,
+		allocator := context.allocator,
+	) -> (
+		dependencies: Glyph_Dependencies,
+		err: mln_style.Error,
+	) {
+		layout := tile_layout_prepare(registry, style, source, include, z, x, y, z, allocator) or_return
+		defer tile_layout_destroy(&layout)
+		result := tile_layout_job(&layout, tile_tile_data_clone(data), allocator)
+		defer job_result_destroy(&result)
+		switch &answer in result {
+		case Dependencies:
+			dependencies = answer.glyphs
+			answer.glyphs = {} // Moved out.
+		case Layout_Output:
+			dependencies = glyph_dependencies_clone(&answer.deps.glyphs, allocator)
+		case Job_Result_Failed:
+			err = mln_style.error_clone(answer.error, context.temp_allocator)
+		case Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource:
+			err = mln_style.error_failed("a layout job answered as no layout does")
+		}
+		return dependencies, err
+	}
+
+	// The layout of the layers of `source` that `include` takes, for the tile
+	// `z`/`x`/`y` shown at `overscaled_z`, with nothing resolved. Returns memory
+	// from `allocator`; free it with `tile_layout_destroy`. The error lives in
+	// temp memory.
+	@(private = "file")
+	tile_layout_prepare :: proc(
+		registry: ^Registry,
+		style: ^mln_style.Style,
+		source: string,
+		include: proc(type_name: string) -> bool,
+		z: u8,
+		x, y: u32,
+		overscaled_z: u8,
+		allocator := context.allocator,
+	) -> (
+		layout: Tile_Layout,
+		err: mln_style.Error,
+	) {
 		if mln_style.style_source(style, source) == nil {
 			return {}, mln_style.error_invalid_argumentf("the style has no source %s", source)
 		}
@@ -201,27 +279,6 @@ when FEATURE_BENCH {
 				first_load = true,
 			},
 			resolved = support.arc_create(resolved_default(allocator), resolved_destroy, allocator),
-		}
-		result := tile_layout_job(&layout, tile_tile_data_clone(data), allocator)
-		defer job_result_destroy(&result)
-		switch &answer in result {
-		case Dependencies:
-			resolved, resolve_err := resolve(&answer, style, load, load_data, allocator)
-			if resolve_err != nil {
-				err = resolve_err
-				break
-			}
-			support.arc_release(layout.resolved)
-			layout.resolved = support.arc_create(resolved, resolved_destroy, allocator)
-		case Layout_Output:
-		case Job_Result_Failed:
-			err = mln_style.error_clone(answer.error, context.temp_allocator)
-		case Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource:
-			err = mln_style.error_failed("a layout job answered as no layout does")
-		}
-		if err != nil {
-			tile_layout_destroy(&layout)
-			return {}, err
 		}
 		return layout, nil
 	}
@@ -781,7 +838,7 @@ when FEATURE_BENCH {
 				glyphs_default(allocator),
 			)
 			ranges := mln_style.sorted_set_make(Glyph_Range, nil, glyph_range_cmp, context.temp_allocator)
-			for id in ids.items {
+			for id in ids.keys {
 				mln_style.sorted_set_insert(&ranges, glyph_range(id))
 			}
 			for range in ranges.items {
@@ -810,7 +867,7 @@ when FEATURE_BENCH {
 					support.arc_release(previous)
 				}
 			}
-			for id in ids.items {
+			for id in ids.keys {
 				mln_style.entry_or_insert(mln_style.sorted_map_entry(font_glyphs, id), nil)
 			}
 		}
@@ -838,9 +895,17 @@ when FEATURE_BENCH {
 
 		atlas := dynamic_texture_atlas_default(allocator)
 		defer dynamic_texture_atlas_destroy(&atlas)
-		glyph_page := dynamic_texture_atlas_pack_glyphs(&atlas, &glyphs, allocator)
+		color_glyphs := color_glyph_map_default(allocator)
+		defer mln_style.sorted_map_destroy(&color_glyphs)
+		glyph_page, image_page := dynamic_texture_atlas_pack_tile(
+			&atlas,
+			&glyphs,
+			&color_glyphs,
+			&icons,
+			&patterns,
+			allocator,
+		)
 		defer glyph_page_destroy(&glyph_page)
-		image_page := dynamic_texture_atlas_pack_images(&atlas, &icons, &patterns, allocator)
 		defer image_page_destroy(&image_page)
 		// The positions move into `resolved`, whose empty ones the pages free.
 		glyph_page.positions, resolved.glyphs = resolved.glyphs, glyph_page.positions

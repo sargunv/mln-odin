@@ -38,25 +38,28 @@ wire_glyph_records :: proc(wire: []f32) -> [][WIRE_GLYPH_LEN]f32 {
 }
 
 // A rasterized glyph's metrics and its bitmap's size: `[width, height,
-// left, top, advance, double resolution (0 or 1), bitmap width, bitmap
-// height]` as `f64`.
+// left, top, advance, texels per pixel across, texels per pixel down, color
+// planes (`Glyph_Paint`), bitmap width, bitmap height]` as `f64`.
 Wire_Metrics :: struct {
 	metrics: Glyph_Metrics,
 	bitmap:  mln_style.Size,
 }
 
-WIRE_METRICS_LEN :: 8
+WIRE_METRICS_LEN :: 10
 
 @(require_results)
 wire_metrics_encode :: proc(self: ^Wire_Metrics) -> [WIRE_METRICS_LEN]f64 {
 	m := &self.metrics
+	texture_scale := glyph_metrics_texture_scale(m)
 	return {
 		f64(m.width),
 		f64(m.height),
 		f64(m.left),
 		f64(m.top),
 		f64(m.advance),
-		1.0 if m.is_double_resolution else 0.0,
+		f64(texture_scale.x),
+		f64(texture_scale.y),
+		f64(m.paint),
 		f64(self.bitmap.width),
 		f64(self.bitmap.height),
 	}
@@ -71,9 +74,10 @@ wire_metrics_decode :: proc(record: [WIRE_METRICS_LEN]f64) -> Wire_Metrics {
 			left = f32(record[2]),
 			top = f32(record[3]),
 			advance = support.saturating_cast(u32, record[4]),
-			is_double_resolution = record[5] != 0.0,
+			texture_scale = {f32(record[5]), f32(record[6])},
+			paint = Glyph_Paint(support.saturating_cast(u32, record[7])),
 		},
-		bitmap = {support.saturating_cast(u32, record[6]), support.saturating_cast(u32, record[7])},
+		bitmap = {support.saturating_cast(u32, record[8]), support.saturating_cast(u32, record[9])},
 	}
 }
 

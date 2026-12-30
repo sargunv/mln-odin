@@ -130,7 +130,7 @@ local_glyph_rasterizer_release :: proc(self: ^Local_Glyph_Rasterizer) {
 // `font_stack`, at 24 px, with the forms for `language` (a BCP 47 tag, or
 // nil for the platform's default forms), which the glyph store turns
 // into a signed distance field. A bitmap twice that size sets
-// `Glyph_Metrics.is_double_resolution`, with the metrics of 24 px.
+// `Glyph_Metrics.texture_scale`, with the metrics of 24 px.
 // nil when the device can't draw it. Returns memory from `allocator`; free it
 // with `glyph_destroy`.
 @(require_results)

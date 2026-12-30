@@ -48,7 +48,7 @@ glyph_id :: proc(c_: rune) -> Glyph_ID {
 // The glyphs of the font stack `stack`, which this adds if it is missing.
 stack_glyphs :: proc(glyph_positions: ^Glyph_Positions, stack: Font_Stack_Hash) -> ^Glyph_Positions_Stack {
 	return mln_style.entry_or_insert_with(
-		mln_style.sorted_map_entry(glyph_positions, stack),
+		mln_style.sorted_map_entry(&glyph_positions.glyphs, stack),
 		proc() -> Glyph_Positions_Stack {return glyph_positions_stack_default()},
 	)
 }
@@ -56,9 +56,7 @@ stack_glyphs :: proc(glyph_positions: ^Glyph_Positions, stack: Font_Stack_Hash) 
 // Glyphs that advance 12 for every character of `string_`, its vertical
 // punctuation and its shaped sections' glyphs. The caller frees them.
 stub_glyphs :: proc(string_: ^Tagged_String) -> Glyph_Positions {
-	metrics := Glyph_Metrics {
-		width   = 10,
-		height  = 18,
+	metrics := Glyph_Layout {
 		left    = 1.0,
 		top     = -8.0,
 		advance = 12,
@@ -115,7 +113,7 @@ options :: proc(
 shape :: proc(string_: ^Tagged_String, options: Shaping_Options, image_positions: ^Image_Positions) -> Shaping {
 	options := options
 	glyphs := stub_glyphs(string_)
-	defer mln_style.sorted_map_destroy(&glyphs)
+	defer glyph_positions_destroy(&glyphs)
 	return shape_text(string_, &options, &glyphs, image_positions)
 }
 
@@ -212,15 +210,13 @@ text__shaping_test__zero_width_spaces_break_lines_that_overflow :: proc(t: ^test
 		{"\u200B\u200B\u200B\u200B\u200B", 1.0, 1},
 	}
 	// Only 中 has a glyph, 21 wide.
-	metrics := Glyph_Metrics {
-		width   = 18,
-		height  = 18,
+	metrics := Glyph_Layout {
 		left    = 2.0,
 		top     = -8.0,
 		advance = 21,
 	}
 	glyph_positions := glyph_positions_default()
-	defer mln_style.sorted_map_destroy(&glyph_positions)
+	defer glyph_positions_destroy(&glyph_positions)
 	stack := font_stack()
 	defer font_stack_destroy(&stack)
 	mln_style.sorted_map_insert(
@@ -308,8 +304,8 @@ text__shaping_test__a_missing_glyph_leaves_the_orientations_of_the_others :: pro
 	string_ := tagged_string_make(u("what 国21号"), pbf_section(1.0))
 	defer tagged_string_destroy(&string_)
 	glyph_positions := stub_glyphs(&string_)
-	defer mln_style.sorted_map_destroy(&glyph_positions)
-	for &glyphs in mln_style.sorted_map_values(&glyph_positions) {
+	defer glyph_positions_destroy(&glyph_positions)
+	for &glyphs in mln_style.sorted_map_values(&glyph_positions.glyphs) {
 		mln_style.sorted_map_remove(&glyphs, glyph_id('w'))
 	}
 	shaping_options := options(.Vertical, false, 4096.0)
@@ -347,7 +343,7 @@ text__shaping_test__sections_of_another_kind_end_an_upright_run :: proc(t: ^test
 	if testing.expect(t, len(shaping.lines) > 0 && len(shaping.lines[0].glyphs) > 2, "the image has no glyph") {
 		testing.expect(t, is_image(shaping.lines[0].glyphs[2].content, "image"))
 	}
-	testing.expect(t, shaping.icons_in_text)
+	testing.expect_value(t, shaping.images, Text_Images.Inline)
 
 	// So does a section of a font face, whose glyphs turn.
 	face := face_type("shaping-test-native", "font-stack", {{0, 0xffff}})
@@ -493,7 +489,7 @@ text__shaping_test__fit_to_text_divides_the_text_and_padding_by_the_icon_size ::
 				vertical = false,
 				scale = 1.0,
 				rect = Rect_U16{},
-				metrics = Glyph_Metrics{},
+				metrics = Glyph_Layout{},
 				section_index = 0,
 			},
 		},

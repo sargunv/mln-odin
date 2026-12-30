@@ -147,6 +147,27 @@ sdf_scratch :: proc() -> ^Sdf_Scratch {
 	return &thread_scratch
 }
 
+// The glyph with its coverage turned into a signed distance field, reusing
+// `scratch`; a color glyph as it is. Takes ownership of `glyph`. The new bitmap
+// comes from `allocator`; free the glyph with `glyph_destroy`.
+@(require_results)
+to_sdf_with :: proc(glyph: Glyph, scratch: ^Sdf_Scratch, allocator := context.allocator) -> Glyph {
+	glyph := glyph
+	if coverage, is_alpha := &glyph.bitmap.(mln_style.Alpha_Image); is_alpha {
+		radius := 8.0 * f64(glyph_metrics_texture_scale(&glyph.metrics).x)
+		sdf := transform_raster_to_sdf_with(coverage, radius, 0.25, scratch, allocator)
+		mln_style.bitmap_image_destroy(coverage)
+		glyph.bitmap = sdf
+	}
+	return glyph
+}
+
+// `to_sdf_with` with the calling thread's scratch buffers.
+@(private, require_results)
+to_sdf :: proc(glyph: Glyph, allocator := context.allocator) -> Glyph {
+	return to_sdf_with(glyph, sdf_scratch(), allocator)
+}
+
 // Turns an alpha raster into a signed distance field of the same size,
 // reusing thread-local scratch buffers. Returns memory from `allocator`; free it
 // with `mln_style.bitmap_image_destroy`.

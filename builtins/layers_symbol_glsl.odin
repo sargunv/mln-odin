@@ -169,7 +169,7 @@ SYMBOL_VERTEX_AFTER_EARLY_CULL :: `
     int is_size_feature_constant = MLN_ELEM(drawableVector).is_size_feature_constant;
     float size;
     if (is_size_zoom_constant == 0 && is_size_feature_constant == 0) {
-        size = mix(a_size_min, a_size[1], MLN_ELEM(drawableVector).size_t) / 128.0;
+        size = mix(a_size_min, a_size.y, MLN_ELEM(drawableVector).size_t) / 128.0;
     } else if (is_size_zoom_constant != 0 && is_size_feature_constant == 0) {
         size = a_size_min / 128.0;
     } else {
@@ -383,7 +383,7 @@ MLN_LOC(2) flat out highp vec2 v_tex_origin;
 TEXT_AND_ICON_CULL ::
 	SYMBOL_SDF_INSTANCE +
 	`    bool is_icon = a_size[0] - 2.0 * a_size_min == 0.0;
-    // Inline RGBA icons have no halo; cull them during the halo pass.
+    // Inline RGBA icons and color glyphs have no halo; cull them during the halo pass.
     if (is_halo && is_icon) {
         gl_Position = vec4(-2.0, -2.0, -2.0, 1.0);
         return;
@@ -392,8 +392,45 @@ TEXT_AND_ICON_CULL ::
 
 
 @(private = "file")
-TEXT_AND_ICON_BRANCH :: `    if (v_is_icon != 0) {
-        fragColor = mln_fog(mln_light(texture(u_texture_icon, uv) * opacity, v_anchor.y, props.lighting_mix), v_anchor.x);
+TEXT_AND_ICON_BRANCH :: `    if (v_planes != 0u) {
+        highp vec4 texel = textureLod(u_texture_icon, uv, 0.0);
+        highp vec4 shaded = v_planes == 2u ? vec4(fill_color) * texel.a : texel;
+        if (v_planes > 2u) {
+            // Compose the glyph in linear light before fading it as a unit.
+            highp vec3 fg = vec4(fill_color).rgb / max(float(fill_color.a), 0.000001);
+            highp vec3 fgLinear = mix(fg / 12.92, pow(max((fg + 0.055) / 1.055, vec3(0.0)), vec3(2.4)), greaterThan(fg, vec3(0.04045)));
+            highp vec4 tint = vec4(fgLinear * float(fill_color.a), float(fill_color.a));
+            highp vec4 result = vec4(0.0);
+            highp vec4 gradient = vec4(0.0);
+            highp vec2 coord = uv;
+            highp uint planes = v_planes;
+            for (;;) {
+                highp uint kind = planes & 3u;
+                // Filtering the two planes independently can round their sum above one.
+                highp vec4 src = tint * min(texel.a, 1.0 - gradient.a);
+                if (kind != 2u) {
+                    highp vec3 c = texel.rgb / max(texel.a, 0.000001);
+                    highp vec3 rgb = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), greaterThan(c, vec3(0.04045)));
+                    src = vec4(rgb * texel.a, texel.a);
+                }
+                if (kind == 3u) {
+                    gradient = src;
+                } else {
+                    src += gradient;
+                    gradient = vec4(0.0);
+                    result = src + result * (1.0 - src.a);
+                }
+                planes >>= 2u;
+                if (planes == 0u) { break; }
+                coord.y += v_plane_step;
+                texel = textureLod(u_texture_icon, coord, 0.0);
+            }
+            highp vec3 c = result.rgb / max(result.a, 0.000001);
+            highp vec3 rgb = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, greaterThan(c, vec3(0.0031308)));
+            shaded = vec4(rgb * result.a, result.a);
+        }
+        shaded *= opacity;
+        fragColor = mln_fog(mln_light(shaded, v_anchor.y, props.lighting_mix), v_anchor.x);
         return;
     }
 `
@@ -441,8 +478,8 @@ glsl_symbol_sdf_es := mln_gfx.glsl_source_es(&glsl_symbol_sdf, &glsl_symbol_sdf_
 
 @(private, rodata)
 glsl_symbol_text_and_icon := mln_gfx.Glsl_Source {
-	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + "MLN_LOC(10) flat out lowp int v_is_icon;\n" + SYMBOL_VERTEX_AFTER_DECLS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset / 32.0 * fontScale" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "is_icon ? MLN_ELEM(drawableVector).texsize_icon : MLN_ELEM(drawableVector).texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    v_is_icon = int(is_icon);\n" + SYMBOL_VERTEX_END,
-	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_VARYINGS_IN + "MLN_LOC(10) flat in lowp int v_is_icon;\n" + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_END,
+	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + "MLN_LOC(10) flat out highp uint v_planes;\nMLN_LOC(6) flat out highp float v_plane_step;\n" + SYMBOL_VERTEX_AFTER_DECLS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset / 32.0 * fontScale" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "is_icon ? MLN_ELEM(drawableVector).texsize_icon : MLN_ELEM(drawableVector).texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    v_planes = is_icon ? max(1u, uint(a_pixeloffset.x) | (uint(a_pixeloffset.y) << 15u)) : 0u;\n    v_plane_step = float(a_pixeloffset.z) / texsize.y;\n" + SYMBOL_VERTEX_END,
+	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_VARYINGS_IN + "MLN_LOC(10) flat in highp uint v_planes;\nMLN_LOC(6) flat in highp float v_plane_step;\n" + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_END,
 }
 
 // Not written after start.

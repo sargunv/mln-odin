@@ -36,16 +36,16 @@ when FEATURE_FONT_FACE_SHAPER {
 	// The rest of a corpus line `glyph <code> ..`, as the shaper rasterizes the
 	// glyph: its metrics, the bitmap's size and the FNV-1a hash of its pixels. In
 	// temp memory.
-	glyph_line :: proc(shaper: ^Shaper, id: Glyph_ID) -> string {
-		glyph := shaper_rasterize_glyph(shaper, id)
+	glyph_line :: proc(shaper: ^Shaper, id: Glyph_ID, scale := DEFAULT_COLOR_SCALE) -> string {
+		glyph := shaper_rasterize_color_glyph(shaper, id, scale)
 		defer glyph_destroy(&glyph)
 		hash := u64(0xcbf2_9ce4_8422_2325)
-		for pixel in glyph.bitmap.data {
+		for pixel in glyph_bitmap_data(&glyph.bitmap) {
 			hash = (hash ~ u64(pixel)) * 0x0100_0000_01b3
 		}
 		m := glyph.metrics
-		size := glyph.bitmap.size
-		return fmt.tprintf(
+		size := glyph_bitmap_size(&glyph.bitmap)
+		line := fmt.tprintf(
 			"%d %d %d %x %x %d %dx%d %016x",
 			id.code,
 			m.width,
@@ -56,6 +56,16 @@ when FEATURE_FONT_FACE_SHAPER {
 			size.width,
 			size.height,
 			hash,
+		)
+		if !glyph_bitmap_is_color(&glyph.bitmap) {
+			return line
+		}
+		return fmt.tprintf(
+			"%s %x %x %x",
+			line,
+			transmute(u32)m.texture_scale.x,
+			transmute(u32)m.texture_scale.y,
+			u32(m.paint),
 		)
 	}
 
@@ -160,6 +170,92 @@ when FEATURE_FONT_FACE_SHAPER {
 		testing.expectf(t, failures == 0, "%d of %d lines differ", failures, lines)
 	}
 
+	// Color glyphs of every kind of paint and of embedded images, in four choices
+	// of palette, at two scales each (testdata/engine-text-02/README.md). Their
+	// pixels are compared by the sums of their channels: the coverage of an edge
+	// depends on the instructions that the processor has, in its last bits.
+	@(test)
+	port__text__colr__color_glyphs_draw_as_in_rust :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		defer support.run_thread_destructors()
+		corpus, read := testkit.read_package_file(t, "testdata/engine-text-02/color.txt")
+		if !read {
+			return
+		}
+		defer delete(corpus)
+		shaper: ^Shaper
+		defer support.arc_release(shaper)
+		font: string
+		glyphs := 0
+		rest := string(corpus)
+		for line in support.lines_next(&rest) {
+			runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+			kind, value, _ := support.split_once(line, " ")
+			fields := strings.split(value, " ", context.temp_allocator)
+			if kind == "font" {
+				font = value
+				data := testkit.read_crate_file(t, "", fields[0]) or_break
+				defer delete(data)
+				weight, _ := support.parse_f32(fields[1])
+				palette: mln_style.Font_Palette
+				overrides: []mln_style.Palette_Override
+				switch fields[3] {
+				case "light":
+					palette.kind = .Light
+					overrides = {{0, {10, 200, 30, 128}}}
+				case "dark":
+					palette.kind = .Dark
+					overrides = {{1, {1, 2, 3, 255}}, {900, {9, 9, 9, 9}}}
+				case "2":
+					palette.index = 2
+				}
+				support.arc_release(shaper)
+				shaper = shaper_with_palette(
+					Glyph_Font(1),
+					font_data_from_dynamic(slice.clone_to_dynamic(data)),
+					weight,
+					fields[2] == "1",
+					palette,
+					overrides,
+				)
+				continue
+			}
+			scale, _ := support.parse_int(u8, fields[0])
+			code, _ := support.parse_int(u16, fields[1])
+			glyph := shaper_rasterize_color_glyph(shaper, {code = code, font = Glyph_Font(1)}, scale)
+			defer glyph_destroy(&glyph)
+			m := glyph.metrics
+			size := glyph_bitmap_size(&glyph.bitmap)
+			got := fmt.tprintf(
+				"%d %d %d %x %x %d %dx%d %x %x %x",
+				code,
+				m.width,
+				m.height,
+				transmute(u32)m.left,
+				transmute(u32)m.top,
+				m.advance,
+				size.width,
+				size.height,
+				transmute(u32)m.texture_scale.x,
+				transmute(u32)m.texture_scale.y,
+				u32(m.paint),
+			)
+			want := strings.join(fields[1:11], " ", context.temp_allocator)
+			testing.expectf(t, got == want, "%s\n got %s\nwant %s", font, got, want)
+			sums: [4]int
+			for v, i in glyph_bitmap_data(&glyph.bitmap) {
+				sums[i % 4] += int(v)
+			}
+			for sum, channel in sums {
+				expected, _ := support.parse_int(int, fields[11 + channel])
+				near := abs(sum - expected) <= 4 + int(size.width * size.height) / 64
+				testing.expectf(t, near, "%s\n%s\nchannel %d: %d, not %d", font, want, channel, sum, expected)
+			}
+			glyphs += 1
+		}
+		testing.expectf(t, glyphs > 800, "%d glyphs", glyphs)
+	}
+
 	// The font file `name` of the crate's tests/fixtures; one that can't be read
 	// fails the test with its path, and is empty. The caller owns it.
 	font_fixture :: proc(t: ^testing.T, name: string, loc := #caller_location) -> Font_Data {
@@ -222,9 +318,9 @@ when FEATURE_FONT_FACE_SHAPER {
 		}
 	}
 
-	// A character whose glyph has only a bitmap isn't one the shaper draws.
+	// A font without outlines draws the characters that have a color bitmap.
 	@(test)
-	port__text__shaper__a_glyph_without_an_outline_is_not_drawn :: proc(t: ^testing.T) {
+	port__text__shaper__a_glyph_without_an_outline_or_colors_is_not_drawn :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		defer support.run_thread_destructors()
 		data, read := testkit.read_crate_file(t, "", "third_party/read_fonts/testdata/model-bitmap-01/fonts/cbdt.ttf")
@@ -238,14 +334,19 @@ when FEATURE_FONT_FACE_SHAPER {
 			return
 		}
 		charmap := read_fonts.font_charmap(face_font(&shaper.face))
-		mapped := 0
+		colored, blank := 0, 0
 		for c_ in rune(0x20) ..< rune(0x2_0000) {
-			if _, ok := read_fonts.charmap_map_unicode(charmap, u32(c_)); ok {
-				mapped += 1
-				testing.expectf(t, testkit.maybe(shaper_glyph_of(shaper, c_)) == nil, "%v", c_)
+			code, mapped := read_fonts.charmap_map_unicode(charmap, u32(c_))
+			if !mapped {
+				continue
 			}
+			_, drawn := shaper_glyph_of(shaper, c_)
+			colors := shaper_is_color_glyph(shaper, {code = u16(code), font = Glyph_Font(1)})
+			testing.expectf(t, drawn == colors, "%v", c_)
+			colored += int(colors)
+			blank += int(!colors)
 		}
-		testing.expect(t, mapped > 0, "the fixture maps no character")
+		testing.expectf(t, colored > 0, "%d glyphs with colors, %d without", colored, blank)
 	}
 
 	// Tests of text_font_face_engine.odin.
@@ -259,7 +360,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		glyph := font_face_shaper_rasterize(shaper, id)
 		defer glyph_destroy(&glyph)
 		ink: u64
-		for alpha in glyph.bitmap.data {
+		for alpha in glyph_bitmap_data(&glyph.bitmap) {
 			ink += u64(alpha)
 		}
 		return ink
@@ -402,7 +503,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		rasterize = proc(self: ^Font_Face_Shaper, glyph: Glyph_ID, allocator: runtime.Allocator) -> Glyph {
 			bitmap := mln_style.bitmap_image_make(mln_style.Exclusive, {5, 5}, allocator)
 			bitmap.data[12] = 255
-			return {id = glyph, bitmap = bitmap, metrics = {is_double_resolution = glyph.code == 'd'}}
+			return {id = glyph, bitmap = bitmap, metrics = {texture_scale = 2.0 if glyph.code == 'd' else 1.0}}
 		},
 	}
 
@@ -431,13 +532,13 @@ when FEATURE_FONT_FACE_SHAPER {
 		for &glyph, i in batch {
 			coverage := font_face_shaper_rasterize(shaper, ids[i])
 			defer glyph_destroy(&coverage)
-			sdf := transform_raster_to_sdf(&coverage.bitmap, 16.0 if i != 1 else 8.0, 0.25)
+			sdf := transform_raster_to_sdf(&coverage.bitmap.(mln_style.Alpha_Image), 16.0 if i != 1 else 8.0, 0.25)
 			defer mln_style.bitmap_image_destroy(&sdf)
 			testing.expect_value(t, glyph.id, ids[i])
 			testing.expect_value(t, glyph.metrics, coverage.metrics)
-			testing.expect(t, mln_style.bitmap_image_equal(&glyph.bitmap, &sdf))
+			testing.expect(t, mln_style.bitmap_image_equal(&glyph.bitmap.(mln_style.Alpha_Image), &sdf))
 		}
-		testing.expect(t, !mln_style.bitmap_image_equal(&batch[0].bitmap, &batch[1].bitmap))
+		testing.expect(t, !glyph_bitmap_equal(&batch[0].bitmap, &batch[1].bitmap))
 	}
 }
 
@@ -510,7 +611,7 @@ when FEATURE_SYSTEM_FONTS && ODIN_OS == .Darwin {
 			advance := read_fonts.scaled_glyph_metrics_h_advance(&linear, font_types.Glyph_Id(u32(id.code)))
 			testing.expectf(t, f32(glyph.metrics.advance) == math.round(advance), "%v: %v", c_, advance)
 			rounded_up += 1 if math.round(advance) > advance else 0
-			inked := slice.any_of_proc(glyph.bitmap.data[:], proc(a: u8) -> bool {return a > 0})
+			inked := slice.any_of_proc(glyph_bitmap_data(&glyph.bitmap), proc(a: u8) -> bool {return a > 0})
 			testing.expectf(t, inked == (c_ != ' '), "%v", c_)
 		}
 		testing.expect(t, rounded_up > 0, "no advance rounds up")

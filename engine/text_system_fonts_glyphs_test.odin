@@ -164,7 +164,7 @@ when FEATURE_SYSTEM_FONTS {
 
 	// The sum of `glyph`'s coverage.
 	ink :: proc(glyph: ^Glyph) -> (sum: u64) {
-		for alpha in glyph.bitmap.data {
+		for alpha in glyph_bitmap_data(&glyph.bitmap) {
 			sum += u64(alpha)
 		}
 		return

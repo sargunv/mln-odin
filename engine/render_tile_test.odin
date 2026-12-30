@@ -188,7 +188,7 @@ port__render__tile__a_frame_tile_shows_its_data_in_its_passes :: proc(t: ^testin
 	frame_tile := Frame_Tile(Input) {
 		tile = &render_tile,
 		wrap = 1,
-		data = Layer_Bucket(mln_style.Circle, int){bucket_index = 9, layer = &layer},
+		data = Layer_Bucket(mln_style.Circle, int){bucket_index = 9, layer = &layer, passes = layer.render_passes},
 	}
 	testing.expect(t, frame_tile.tile == &render_tile)
 	testing.expect(t, &frame_tile.tile.mask == &render_tile.mask)
