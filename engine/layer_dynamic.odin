@@ -3077,7 +3077,7 @@ dynamic_hosted_vtable := Render_Layer_VTable {
 	update = dynamic_hosted_update,
 	update_draws = dynamic_hosted_update_draws,
 	terrain = dynamic_hosted_terrain,
-	volume = dynamic_hosted_volume,
+	geometry = dynamic_hosted_geometry,
 	routes = dynamic_hosted_routes,
 	set_route = dynamic_hosted_set_route,
 	is_routed = dynamic_hosted_is_routed,
@@ -3359,8 +3359,8 @@ dynamic_hosted_terrain :: proc(self: ^Render_Layer) -> On_Terrain {
 }
 
 @(private = "file")
-dynamic_hosted_volume :: proc(self: ^Render_Layer) -> bool {
-	return dynamic_hosted_self(self).layer_type.config.volume
+dynamic_hosted_geometry :: proc(self: ^Render_Layer) -> Scene_Geometry {
+	return .Volume if dynamic_hosted_self(self).layer_type.config.volume else .Planar
 }
 
 @(private = "file")

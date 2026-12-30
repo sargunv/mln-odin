@@ -26,7 +26,7 @@ Query_Mode :: enum {
 @(private = "file", require_results)
 query_mode_for_layer :: proc(layer: ^Render_Layer, has_terrain: bool) -> Query_Mode {
 	terrain := render_layer_terrain(layer)
-	volume := render_layer_volume(layer)
+	volume := scene_geometry_uses_scene_depth(render_layer_geometry(layer))
 	_, flat := terrain.(On_Terrain_Flat)
 	if !has_terrain || flat {
 		return .Flat_Volume if volume else .Flat

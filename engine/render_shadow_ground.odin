@@ -96,7 +96,7 @@ ground_shadow_pass_update :: proc(
 		for layer, index in layers {
 			if !render_layer_is_routed(layer) &&
 			   render_layer_is_renderable(layer) &&
-			   (render_layer_volume(layer) || render_layer_casts_shadow(layer)) {
+			   (scene_geometry_uses_scene_depth(render_layer_geometry(layer)) || render_layer_casts_shadow(layer)) {
 				volume = index
 				break
 			}

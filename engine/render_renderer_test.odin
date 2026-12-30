@@ -153,7 +153,7 @@ probe_vtable := Render_Layer_VTable {
 	update_draws = probe_update_draws,
 	terrain = proc(self: ^Render_Layer) -> On_Terrain {return probe_of(self).terrain},
 	draws_on_ground = proc(self: ^Render_Layer) -> bool {return probe_of(self).draws_on_ground},
-	volume = proc(self: ^Render_Layer) -> bool {return probe_of(self).volume},
+	geometry = proc(self: ^Render_Layer) -> Scene_Geometry {return .Volume if probe_of(self).volume else .Planar},
 	casts_shadow = proc(self: ^Render_Layer) -> bool {return probe_of(self).casts_shadow},
 	routes = proc(self: ^Render_Layer) -> bool {return true},
 	set_route = proc(self: ^Render_Layer, route: Maybe(int)) {render_layer_base(self).route = route},

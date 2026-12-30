@@ -1598,7 +1598,7 @@ port__layer__render_layer__an_evaluation_says_how_a_layer_draws :: proc(t: ^test
 
 	testing.expect(t, render_layer_routes(layer))
 	type.VOLUME = true
-	testing.expect(t, render_layer_volume(layer) && !render_layer_routes(layer))
+	testing.expect(t, render_layer_geometry(layer) == .Volume && !render_layer_routes(layer))
 	type.ROUTES = true
 	testing.expect(t, render_layer_routes(layer))
 	for depth in Render_Layer_Ground_Depth {

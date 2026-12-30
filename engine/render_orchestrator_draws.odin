@@ -692,7 +692,7 @@ render_orchestrator_update_layer_draws :: proc(
 		// draws under it, where no stack started before.
 		surface ||=
 			frame.terrain && !render_layer_is_routed(render_layer) && render_layer_draws_on_ground(render_layer)
-		needs_depth ||= render_layer_volume(render_layer) && !surface
+		needs_depth ||= scene_geometry_uses_scene_depth(render_layer_geometry(render_layer)) && !surface
 	}
 	if routes {
 		shared_targets_finish_frame(&self.shared)
@@ -919,7 +919,7 @@ pass_cutoffs_count :: proc(self: ^Pass_Cutoffs_Count, layer: ^Render_Layer, acti
 	for &group in groups {
 		step_opaque_cutoff(&self.opaque_pass, active && group_bypasses_depth(&group))
 	}
-	volume := active && render_layer_volume(layer)
+	volume := active && scene_geometry_uses_scene_depth(render_layer_geometry(layer))
 	if above, ok := &self.depth_test.?; ok {
 		above^ += u32(len(groups))
 	} else if len(groups) > 0 && volume {

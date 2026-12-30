@@ -1571,6 +1571,22 @@ has_tiles :: proc($I: typeid) -> bool {
 	return input_find_kind(I) != .None
 }
 
+// How the layer participates in the scene's depth ordering this frame.
+@(private)
+Scene_Geometry :: enum {
+	// Uses style order, including layers draped on terrain.
+	Planar,
+	// Draws at source heights, preserving style order between raised layers.
+	Raised,
+	// Occludes and is occluded by other geometry in scene depth.
+	Volume,
+}
+
+@(private, require_results)
+scene_geometry_uses_scene_depth :: proc(self: Scene_Geometry) -> bool {
+	return self != .Planar
+}
+
 // What the engine does with a render layer, whatever its type: its base,
 // its values, which this transitions without knowing their type, its tile
 // values and its draws, which it writes, uploads and draws. It runs
@@ -1624,7 +1640,7 @@ Render_Layer_VTable :: struct {
 	terrain:                  proc(self: ^Render_Layer) -> On_Terrain,
 	// nil: false.
 	draws_on_ground:          proc(self: ^Render_Layer) -> bool,
-	volume:                   proc(self: ^Render_Layer) -> bool,
+	geometry:                 proc(self: ^Render_Layer) -> Scene_Geometry,
 	// nil: its evaluation's `casts_shadow`.
 	casts_shadow:             proc(self: ^Render_Layer) -> bool,
 	routes:                   proc(self: ^Render_Layer) -> bool,
@@ -1862,10 +1878,10 @@ render_layer_draws_on_ground :: proc(self: ^Render_Layer) -> bool {
 	return self.vtable.draws_on_ground != nil && self.vtable.draws_on_ground(self)
 }
 
-// Whether the layer draws 3D geometry (`Layer_Type.VOLUME`).
+// The geometry drawn with this frame's source data.
 @(private)
-render_layer_volume :: proc(self: ^Render_Layer) -> bool {
-	return self.vtable.volume(self)
+render_layer_geometry :: proc(self: ^Render_Layer) -> Scene_Geometry {
+	return self.vtable.geometry(self)
 }
 
 // Whether the layer casts directional shadows into the frame's shadow map.
@@ -2387,9 +2403,12 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 		draws_on_ground = proc(s: ^Render_Layer) -> bool {
 			return hosted_draws_on_ground(self_of(s))
 		},
-		volume = proc(s: ^Render_Layer) -> bool {
+		geometry = proc(s: ^Render_Layer) -> Scene_Geometry {
 			self := self_of(s)
-			return self.type.VOLUME || self.base.raised
+			if self.type.VOLUME {
+				return .Volume
+			}
+			return .Raised if self.base.raised else .Planar
 		},
 		routes = proc(s: ^Render_Layer) -> bool {
 			self := self_of(s)
