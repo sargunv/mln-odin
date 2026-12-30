@@ -3,6 +3,7 @@ package mln_builtins
 // The GLSL (for Vulkan, OpenGL, and OpenGL ES) of the lines'
 // programs.
 
+import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 
 // The precisions of the plain and gradient lines' values. Not written after start.
@@ -99,6 +100,9 @@ MLN_LOC(7) out highp vec3 v_globe_normal;
 
 #ifdef LINE_HEIGHT
 MLN_LOC(8) out highp vec2 v_tile_at;
+#endif
+#ifdef SHADOWS
+MLN_LOC(9) out highp vec3 v_shadow_coord;
 #endif
 
 void main() {
@@ -210,11 +214,32 @@ PROJECT_LINE_TAIL :: `
 #ifdef PROJECTION_GLOBE
     gl_Position.z = min(gl_Position.z, gl_Position.w * 0.999999);
 #endif
+    // Preserve the projected footprint of casters above the shadow volume.
+    if (props.line_pass == 2u) {
+#ifdef MLN_GL
+        gl_Position.z = max(gl_Position.z, -gl_Position.w);
+#else
+        gl_Position.z = max(gl_Position.z, 0.0);
+#endif
+    }
+#endif
+#ifdef SHADOWS
+    v_shadow_coord = shadow_coord_3d(
+#ifdef LINE_HEIGHT
+        extrudedPos, a_height,
+#else
+        pos, 0.0,
+#endif
+        MLN_ELEM(drawableVector).shadow_flat, shadow.flat_z, MLN_ELEM(drawableVector).shadow_globe.xyz,
+        shadow.row0.xyz, shadow.row1.xyz, shadow.row2.xyz);
 #endif
 
     // calculate how much the perspective view squishes or stretches the extrude
     float extrude_length_without_perspective = length(dist);
     float extrude_length_with_perspective = length(projected_extrude.xy / gl_Position.w * paintParams.units_to_pixels);
+    if (props.line_pass == 2u) {
+        extrude_length_with_perspective = extrude_length_without_perspective;
+    }
     v_gamma_scale = extrude_length_without_perspective / extrude_length_with_perspective;
 
     v_width2 = vec2(outset, inset);
@@ -254,6 +279,9 @@ MLN_LOC(7) in highp vec3 v_globe_normal;
 
 #ifdef LINE_HEIGHT
 MLN_LOC(8) in highp vec2 v_tile_at;
+#endif
+#ifdef SHADOWS
+MLN_LOC(9) in highp vec3 v_shadow_coord;
 #endif
 
 void main() {
@@ -308,7 +336,7 @@ FINISH_RAISED_LINE ::
 	`
     // Depth is binary. Keep opaque paint inside the half-coverage
     // contour, including dash edges.
-    if (props.depth_only != 0u) {
+    if (props.line_pass != 0u) {
         if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
             discard;
         }
@@ -321,7 +349,15 @@ FINISH_RAISED_LINE ::
 #else
     highp float ndotl = paintParams.light_ambient.w;
 #endif
-    fragColor = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), gl_FragCoord.w);
+    highp vec4 surface = color * (alpha * opacity);
+    highp vec4 lighting = mln_light(surface, ndotl, props.lighting_mix);
+#ifdef SHADOWS
+    highp float occlusion = shadow_occluded(v_shadow_coord, shadow.depth_bias);
+    highp vec3 indirect = mln_light(surface, ndotl * (1.0 - shadow.intensity), 1.0).rgb;
+    highp vec3 shadowed = mix(surface.rgb * (1.0 - shadow.ground_darkening), indirect, props.lighting_mix);
+    lighting.rgb = mix(lighting.rgb, shadowed, occlusion);
+#endif
+    fragColor = mln_fog(lighting, gl_FragCoord.w);
 #ifdef LINE_HEIGHT
     fragColor *= props.raised_opacity;
 #endif
@@ -329,8 +365,8 @@ FINISH_RAISED_LINE ::
 
 @(private, rodata)
 glsl_line := mln_gfx.Glsl_Source {
-	vertex   = LINE_CONSTANTS + LINE_VERTEX + PROJECT_LINE_MAP + "}\n",
-	fragment = LINE_FRAGMENT + FINISH_RAISED_LINE + "}\n",
+	vertex   = LINE_CONSTANTS + mln_engine.SHADOW_GLSL_PROJECT + LINE_VERTEX + PROJECT_LINE_MAP + "}\n",
+	fragment = mln_engine.SHADOW_GLSL_SAMPLE + LINE_FRAGMENT + FINISH_RAISED_LINE + "}\n",
 }
 
 // Not written after start.
@@ -401,7 +437,7 @@ PROJECT_LINE_VIEWPORT :: PROJECT_LINE_HEAD + LINE_GEOMETRY_VIEWPORT + PROJECT_LI
 @(private, rodata)
 glsl_line_viewport := mln_gfx.Glsl_Source {
 	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_VERTEX + PROJECT_LINE_VIEWPORT + "}\n",
-	fragment = LINE_FRAGMENT + FINISH_RAISED_LINE + "}\n",
+	fragment = mln_engine.SHADOW_GLSL_SAMPLE + LINE_FRAGMENT + FINISH_RAISED_LINE + "}\n",
 }
 
 // Not written after start.
@@ -442,6 +478,9 @@ MLN_LOC(10) out highp vec3 v_globe_normal;
 
 #ifdef LINE_HEIGHT
 MLN_LOC(11) out highp vec2 v_tile_at;
+#endif
+#ifdef SHADOWS
+MLN_LOC(12) out highp vec3 v_shadow_coord;
 #endif
 
 void main() {
@@ -533,6 +572,9 @@ MLN_LOC(10) in highp vec3 v_globe_normal;
 
 #ifdef LINE_HEIGHT
 MLN_LOC(11) in highp vec2 v_tile_at;
+#endif
+#ifdef SHADOWS
+MLN_LOC(12) in highp vec3 v_shadow_coord;
 #endif
 
 void main() {
@@ -632,8 +674,8 @@ void main() {
 
 @(private, rodata)
 glsl_line_pattern := mln_gfx.Glsl_Source {
-	vertex   = LINE_CONSTANTS + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_PATTERN_VERTEX_TAIL,
-	fragment = LINE_PATTERN_FRAGMENT + FINISH_RAISED_LINE + "}\n",
+	vertex   = LINE_CONSTANTS + mln_engine.SHADOW_GLSL_PROJECT + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_PATTERN_VERTEX_TAIL,
+	fragment = mln_engine.SHADOW_GLSL_SAMPLE + LINE_PATTERN_FRAGMENT + FINISH_RAISED_LINE + "}\n",
 }
 
 // Not written after start.
@@ -643,7 +685,7 @@ glsl_line_pattern_es := mln_gfx.glsl_source_es(&glsl_line_pattern, &glsl_line_pa
 @(private, rodata)
 glsl_line_pattern_viewport := mln_gfx.Glsl_Source {
 	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_PATTERN_VERTEX_TAIL,
-	fragment = LINE_PATTERN_FRAGMENT + FINISH_RAISED_LINE + "}\n",
+	fragment = mln_engine.SHADOW_GLSL_SAMPLE + LINE_PATTERN_FRAGMENT + FINISH_RAISED_LINE + "}\n",
 }
 
 // Not written after start.
@@ -686,6 +728,9 @@ MLN_LOC(11) out highp vec3 v_globe_normal;
 
 #ifdef LINE_HEIGHT
 MLN_LOC(12) out highp vec2 v_tile_at;
+#endif
+#ifdef SHADOWS
+MLN_LOC(13) out highp vec3 v_shadow_coord;
 #endif
 
 #if !defined(HAS_UNIFORM_u_dasharray)
@@ -809,6 +854,9 @@ MLN_LOC(11) in highp vec3 v_globe_normal;
 #ifdef LINE_HEIGHT
 MLN_LOC(12) in highp vec2 v_tile_at;
 #endif
+#ifdef SHADOWS
+MLN_LOC(13) in highp vec3 v_shadow_coord;
+#endif
 
 #if !defined(HAS_UNIFORM_u_dasharray)
 MLN_LOC(10) flat in highp float v_dash_width;
@@ -892,8 +940,8 @@ void main() {
 
 @(private, rodata)
 glsl_line_sdf := mln_gfx.Glsl_Source {
-	vertex   = LINE_CONSTANTS + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_SDF_VERTEX_TAIL,
-	fragment = LINE_SDF_FRAGMENT + FINISH_RAISED_LINE + "}\n",
+	vertex   = LINE_CONSTANTS + mln_engine.SHADOW_GLSL_PROJECT + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_SDF_VERTEX_TAIL,
+	fragment = mln_engine.SHADOW_GLSL_SAMPLE + LINE_SDF_FRAGMENT + FINISH_RAISED_LINE + "}\n",
 }
 
 // Not written after start.
@@ -903,7 +951,7 @@ glsl_line_sdf_es := mln_gfx.glsl_source_es(&glsl_line_sdf, &glsl_line_sdf_declar
 @(private, rodata)
 glsl_line_sdf_viewport := mln_gfx.Glsl_Source {
 	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_SDF_VERTEX_TAIL,
-	fragment = LINE_SDF_FRAGMENT + FINISH_RAISED_LINE + "}\n",
+	fragment = mln_engine.SHADOW_GLSL_SAMPLE + LINE_SDF_FRAGMENT + FINISH_RAISED_LINE + "}\n",
 }
 
 // Not written after start.

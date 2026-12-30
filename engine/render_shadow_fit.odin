@@ -184,6 +184,8 @@ Shadow_Fit_Flat_Ground_Bounds :: struct {
 Shadow_Fit :: struct {
 	params:                Shadow_Params,
 	frame_receiver:        Shadow_Frame_Receiver,
+	// Depth bias including the normal offset for a horizontal receiver.
+	receiver_bias:         f32,
 	// Mercator world `(world_px_x, world_px_y, elev_m)` to light NDC.
 	flat_caster_matrix:    matrix[4, 4]f64,
 	// Mercator world `(world_px_x, world_px_y, elev_m)` to shadow `(u, v, depth)`.
@@ -208,6 +210,7 @@ shadow_fit_equal :: proc(a, b: ^Shadow_Fit) -> bool {
 	return(
 		x.params == y.params &&
 		x.frame_receiver == y.frame_receiver &&
+		x.receiver_bias == y.receiver_bias &&
 		x.flat_caster_matrix == y.flat_caster_matrix &&
 		x.flat_receiver_matrix == y.flat_receiver_matrix &&
 		x.globe_caster_matrix == y.globe_caster_matrix &&
@@ -216,6 +219,21 @@ shadow_fit_equal :: proc(a, b: ^Shadow_Fit) -> bool {
 		x.flat_center == y.flat_center &&
 		x.flat_side == y.flat_side \
 	)
+}
+
+// The `{min_rel, max_rel}` content height range that `shadow_fit_compute` takes.
+//
+// Preserve the shadow map's precision near the ground even with orbits
+// hundreds of kilometers up. Receivers at source heights, `raised`, contribute up
+// to one camera distance. Higher casters still project their footprints
+// from the light's near plane.
+@(private, require_results)
+shadow_fit_receiver_bounds :: proc(view: ^View, content, raised: mln_style.Range(f32)) -> [2]f64 {
+	limit := view_camera_to_center_distance(view) * view_meters_per_pixel(view)
+	return {
+		support.min_num(f64(content.min), support.max_num(f64(raised.min), -limit)),
+		support.max_num(f64(content.max), support.min_num(f64(raised.max), limit)),
+	}
 }
 
 // Fits the ground-aligned oblique shadow frustum for `view` and `light`.
@@ -455,11 +473,21 @@ shadow_fit_compute :: proc(
 	texel_meters := texel_px * meters_per_pixel
 	// Normal offset proportional to 1.5 shadow texels keeps self-shadowing
 	// acne off walls and roofs without detaching shadows from ground bases.
-	normal_bias_m := support.min_num(1.5 * texel_meters, 0.15 * effective_slab_m)
+	normal_bias :: proc(texel_meters, slab: f64) -> f64 {
+		return support.min_num(1.5 * texel_meters, 0.15 * slab)
+	}
+	normal_bias_m := normal_bias(texel_meters, effective_slab_m)
 	// Depth bias covers 16-bit depth quantization plus residual grazing slope.
 	quant := f64(2.0) / f64(65535.0)
 	depth_bias := support.min_num(quant + 0.15 * texel_meters / effective_slab_m, 0.01)
 	slope_bias := support.min_num(2.0 * quant + 0.45 * texel_meters / effective_slab_m, 0.025)
+
+	// Curvature widens the globe slab. Convert the normal offset to
+	// depth in each slab before blending, just as shadow_coord_3d does.
+	t := camera_view_projection_transition(view)
+	flat := normal_bias(texel_meters, slab_m) / slab_m
+	globe := normal_bias_m / effective_slab_m
+	receiver_bias := depth_bias + (globe if t > 0.999 else flat * (1.0 - t) + globe * t)
 
 	params := Shadow_Params {
 		intensity        = f32(intensity),
@@ -475,6 +503,7 @@ shadow_fit_compute :: proc(
 	fit = {
 		params                = params,
 		frame_receiver        = frame_receiver,
+		receiver_bias         = f32(receiver_bias),
 		flat_caster_matrix    = flat_caster_matrix,
 		flat_receiver_matrix  = flat_receiver_matrix,
 		globe_caster_matrix   = globe_caster_matrix,

@@ -91,14 +91,30 @@ ground_shadow_pass_update :: proc(
 ) {
 	shadow := parameters.shadow
 	volume := -1 // None.
+	raised := false
 	if shadow != nil && !parameters.terrain && shadow.fit.params.ground_darkening > 1e-5 {
 		for layer, index in layers {
-			if !render_layer_is_routed(layer) &&
-			   render_layer_is_renderable(layer) &&
-			   (scene_geometry_uses_scene_depth(render_layer_geometry(layer)) || render_layer_casts_shadow(layer)) {
+			if render_layer_is_routed(layer) || !render_layer_is_renderable(layer) {
+				continue
+			}
+			ends := false
+			switch render_layer_geometry(layer) {
+			case .Volume:
+				ends = true
+			case .Planar:
+				ends = render_layer_casts_shadow(layer)
+			case .Raised:
+				raised = true
+			}
+			if ends {
 				volume = index
 				break
 			}
+		}
+		// A raised receiver ends shared darkening but ground layers
+		// above it can still receive shadows until the first volume.
+		if volume < 0 && raised {
+			volume = len(layers)
 		}
 	}
 	if volume < 0 {
@@ -136,6 +152,7 @@ ground_shadow_pass_update :: proc(
 	// One multiply covers the bottom layers while their shadow colors
 	// agree. Once they differ, shadow each new source before blending:
 	// multiplying the accumulated color would also darken the backdrop.
+	// It would darken raised lines too, which take their own shadows.
 	shared: Maybe([3]f32)
 	if mix, ok := background_mix.?; ok {
 		shared = darkening(&darkens, mix)
@@ -145,14 +162,16 @@ ground_shadow_pass_update :: proc(
 	for layer, index in layers {
 		receiver := index < volume && render_layer_is_renderable(layer) && !render_layer_is_routed(layer)
 		group := render_layer_main_group(layer)
-		if receiver && group_draws(group) {
+		if receiver && render_layer_geometry(layer) == .Raised && group_draws(group) {
+			self.before_layer = min(self.before_layer, index)
+		} else if receiver && group_draws(group) {
 			rgb := darkening(&darkens, render_layer_resolved_lighting_mix(layer, light))
 			base, has_base := shared.?
 			if !has_base {
 				shared, base = rgb, rgb
 			}
 			difference := linalg.abs(base - rgb)
-			if len(groups) != 0 || difference.r > 1e-6 || difference.g > 1e-6 || difference.b > 1e-6 {
+			if index >= self.before_layer || difference.r > 1e-6 || difference.g > 1e-6 || difference.b > 1e-6 {
 				self.before_layer = min(self.before_layer, index)
 				ground_shadow := group_with_ground_shadow(group)
 				block := props(shadow, rgb)

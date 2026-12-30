@@ -151,31 +151,34 @@ diff_host_expression_epochs :: proc(
 	return true, shared_names_create(names, allocator)
 }
 
-// Lowest content elevation in meters (0 or negative) across `frame`'s
-// visible layers and their active tiles' buckets, used to extend the far
-// plane below ground.
+// Ground-relative bounds in meters across `frame`'s visible layers and their
+// active tiles' buckets: those of what stands on the ground, and those of source
+// vertex heights, which may be far outside the scene that needs detailed shadows.
 @(private, require_results)
-render_orchestrator_min_content_elevation :: proc(self: ^Render_Orchestrator, frame: ^Render_Frame) -> f32 {
-	min_ := f32(0.0)
+render_orchestrator_content_elevation :: proc(
+	self: ^Render_Orchestrator,
+	frame: ^Render_Frame,
+) -> (
+	content, raised: mln_style.Range(f32),
+) {
 	for index in frame.layers {
 		layer := self.layers[index]
 		base := render_layer_base(layer)
 		evaluation := base.evaluation
-		if evaluation.min_elevation < min_ {
-			min_ = evaluation.min_elevation
-		}
-		if base.elevation_bounds[0] < min_ {
-			min_ = base.elevation_bounds[0]
-		}
+		content.min = support.min_num(content.min, evaluation.min_elevation)
+		content.max = support.max_num(content.max, evaluation.max_elevation)
+		bounds := &raised if render_layer_geometry(layer) == .Raised else &content
+		bounds.min = support.min_num(bounds.min, base.elevation_bounds[0])
+		bounds.max = support.max_num(bounds.max, base.elevation_bounds[1])
 		if !evaluation.min_elevation_from_buckets {
 			continue
 		}
 		id := layer_source_id(layer) or_continue
 		if source := render_orchestrator_source_tiles(self, id); source != nil {
-			lower_to_buckets(&min_, source, base.style)
+			lower_to_buckets(&content.min, source, base.style)
 		}
 	}
-	return min_
+	return
 }
 
 // Lowers `min_` to the least elevation of the buckets that the tiles of
@@ -190,10 +193,7 @@ lower_to_buckets :: proc(min_: ^f32, source: ^Source_Tiles, style: ^mln_style.Er
 			continue
 		}
 		if bucket := contents_bucket(contents, style); bucket != nil {
-			elevation := erased_bucket_min_elevation(bucket, layer_id)
-			if elevation < min_^ {
-				min_^ = elevation
-			}
+			min_^ = support.min_num(min_^, erased_bucket_min_elevation(bucket, layer_id))
 		}
 	}
 }
@@ -228,7 +228,8 @@ render_orchestrator_update_render_tiles :: proc(
 		}
 	}
 
-	min_elevation := render_orchestrator_min_content_elevation(self, frame)
+	content, raised := render_orchestrator_content_elevation(self, frame)
+	min_elevation := support.min_num(content.min, raised.min)
 	if min_elevation < 0.0 {
 		tile_projections := frame.transform.tile_projections
 		frame.transform.tile_projections = {}

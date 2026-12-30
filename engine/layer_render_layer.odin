@@ -2417,6 +2417,10 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			}
 			return .Raised if self.base.raised else .Planar
 		},
+		casts_shadow = proc(s: ^Render_Layer) -> bool {
+			self := self_of(s)
+			return self.base.evaluation.casts_shadow && (!self.type.DRAWS_HEIGHTS || self.base.raised)
+		},
 		routes = proc(s: ^Render_Layer) -> bool {
 			self := self_of(s)
 			return (self.type.ROUTES.? or_else !self.type.VOLUME) && !self.base.raised

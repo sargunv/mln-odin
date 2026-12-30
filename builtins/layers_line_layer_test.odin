@@ -82,6 +82,14 @@ port__layers__line__layer__const_asserts :: proc(t: ^testing.T) {
 	sdf_ramp, has_sdf_ramp := mln_gfx.program_texture_slot(&programs_line_sdf, "color_ramp")
 	testing.expect(t, has_sdf_ramp, "the SDF program has no color_ramp")
 	testing.expect_value(t, LINE_LAYER_SDF_RAMP_SLOT, sdf_ramp)
+	for program in ([]^mln_gfx.Program{&programs_line, &programs_line_pattern}) {
+		shadow, has_shadow := mln_gfx.program_texture_slot(program, "shadow_map")
+		testing.expect(t, has_shadow, "the program has no shadow_map")
+		testing.expect_value(t, LINE_LAYER_LINE_SHADOW_SLOT, shadow)
+	}
+	sdf_shadow, has_sdf_shadow := mln_gfx.program_texture_slot(&programs_line_sdf, "shadow_map")
+	testing.expect(t, has_sdf_shadow, "the SDF program has no shadow_map")
+	testing.expect_value(t, LINE_LAYER_SDF_SHADOW_SLOT, sdf_shadow)
 }
 
 // The defines that the layer sets are the programs'.
@@ -97,6 +105,9 @@ port__layers__line__programs__const_asserts :: proc(t: ^testing.T) {
 	line_height, has_line_height := mln_gfx.program_define(&programs_line, "LINE_HEIGHT")
 	testing.expect(t, has_line_height, "the program has no LINE_HEIGHT")
 	testing.expect_value(t, LINE_HEIGHT, line_height)
+	shadows, has_shadows := mln_gfx.program_define(&programs_line, "SHADOWS")
+	testing.expect(t, has_shadows, "the program has no SHADOWS")
+	testing.expect_value(t, LINE_SHADOWS, shadows)
 }
 
 // The buffers that the programs' initializers make through the generic procs and
@@ -120,26 +131,26 @@ port__layers__line__programs__buffers :: proc(t: ^testing.T) {
 			expected: Maybe(int)
 			switch names[i] {
 			case "drawableVector":
-				expected = 80
+				expected = 112
 			case "tilePropsVector":
 				expected = 64
 			}
 			testing.expect(t, stride == expected, names[i], loc = loc)
 		}
 	}
-	props := &line_evaluated_props_ubo_block
-	expect_buffers(t, &programs_line, {&line_drawable_ubo_block, props}, {"drawableVector", "props"})
+	props, shadow := &line_evaluated_props_ubo_block, &line_shadow_ubo_block
+	expect_buffers(t, &programs_line, {&line_drawable_ubo_block, props, shadow}, {"drawableVector", "props", "shadow"})
 	expect_buffers(
 		t,
 		&programs_line_pattern,
-		{&line_pattern_drawable_ubo_block, &line_pattern_tile_props_ubo_block, props},
-		{"drawableVector", "tilePropsVector", "props"},
+		{&line_pattern_drawable_ubo_block, &line_pattern_tile_props_ubo_block, props, shadow},
+		{"drawableVector", "tilePropsVector", "props", "shadow"},
 	)
 	expect_buffers(
 		t,
 		&programs_line_sdf,
-		{&line_sdf_drawable_ubo_block, &line_sdf_tile_props_ubo_block, props},
-		{"drawableVector", "tilePropsVector", "props"},
+		{&line_sdf_drawable_ubo_block, &line_sdf_tile_props_ubo_block, props, shadow},
+		{"drawableVector", "tilePropsVector", "props", "shadow"},
 	)
 }
 
@@ -169,12 +180,19 @@ port__layers__line__layer__draws_what_has_a_width_a_color_and_an_opacity :: proc
 	evaluate :: proc(
 		paint: mln_style.Line_Paint_Properties(.Possibly_Evaluated),
 		layer_changed := false,
+		pitch_alignment: Maybe(mln_style.Alignment_Type) = nil,
 	) -> (
 		evaluation: mln_engine.Evaluation,
 		ramp: u64,
 	) {
 		type := &render_line_layer_type
-		values: mln_engine.Layer_Values(mln_style.Line)
+		style: mln_style.Layer_Style(mln_style.Line)
+		if alignment, ok := pitch_alignment.?; ok {
+			style.layout.line_pitch_alignment = alignment
+		}
+		values := mln_engine.Layer_Values(mln_style.Line) {
+			style = &style,
+		}
 		layer := type.new(&values, context.allocator)
 		defer type.destroy(&layer)
 		evaluated := mln_engine.Evaluated_Layer(mln_style.Line) {
@@ -192,11 +210,13 @@ port__layers__line__layer__draws_what_has_a_width_a_color_and_an_opacity :: proc
 		draws: bool,
 		by_bearing := false,
 		lighting_mix: Maybe(f32) = nil,
+		casts := true,
 		loc := #caller_location,
 	) {
 		expected := mln_engine.EVALUATION_TRANSLUCENT if draws else mln_engine.EVALUATION_NONE
 		expected.drapes_by_bearing = by_bearing
 		expected.lighting_mix = lighting_mix
+		expected.casts_shadow = draws && casts
 		evaluation, ramp := evaluate(paint)
 		testing.expect_value(t, evaluation, expected, loc)
 		testing.expect_value(t, ramp, 0, loc)
@@ -226,6 +246,13 @@ port__layers__line__layer__draws_what_has_a_width_a_color_and_an_opacity :: proc
 	paint = default_paint()
 	paint.line_layer_opacity = f32(0.0)
 	expect_draws(t, paint, false)
+	paint.line_layer_opacity = f32(0.5)
+	expect_draws(t, paint, true, casts = false)
+
+	evaluation, _ := evaluate(default_paint(), pitch_alignment = .Map)
+	testing.expect(t, evaluation.casts_shadow, "a line in the map plane casts")
+	evaluation, _ = evaluate(default_paint(), pitch_alignment = .Viewport)
+	testing.expect(t, !evaluation.casts_shadow, "a line that faces the viewport casts nothing")
 
 	paint = default_paint()
 	paint.line_lighting_mix = f32(0.0)
@@ -254,9 +281,11 @@ port__layers__line__layer__a_tile_keeps_its_draw_with_its_passes_and_ramp :: pro
 	}
 	// The engine's `Render_Layer_Base`, whose name it keeps to itself.
 	base: intrinsics.type_elem_type(intrinsics.type_field_type(mln_engine.Tile_Cx(mln_style.Line), "base"))
+	frame: mln_engine.Layer_Frame
 	cx := mln_engine.Tile_Cx(mln_style.Line) {
 		base   = &base,
 		values = &values,
+		frame  = &frame,
 	}
 	layer := type.new(&values, context.allocator)
 	defer type.destroy(&layer)
@@ -279,6 +308,12 @@ port__layers__line__layer__a_tile_keeps_its_draw_with_its_passes_and_ramp :: pro
 	testing.expect(t, type.keeps(&layer, &cx, &tile), "a translucent layer writes no depth")
 	evaluated.paint.line_layer_opacity = 1.0
 	testing.expect(t, !type.keeps(&layer, &cx, &tile), "a later volume needs its depth")
+	base.writes_late_depth = false
+	shadow: mln_engine.Frame_Shadow
+	frame.shadow = &shadow
+	testing.expect(t, type.keeps(&layer, &cx, &tile), "a line on the ground casts nothing")
+	tile.map_aligned = true
+	testing.expect(t, !type.keeps(&layer, &cx, &tile), "a shadow needs its depth")
 }
 
 // A query hits a line, in the middle of the tile and of an upright view, as far

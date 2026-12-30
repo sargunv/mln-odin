@@ -651,21 +651,14 @@ render_orchestrator_update_layer_draws :: proc(
 	}
 	content_elevation_m: [2]f64
 	if shadow_wanted {
-		min_rel := f64(render_orchestrator_min_content_elevation(self, frame))
-		max_rel := f64(0.0)
+		content, raised := render_orchestrator_content_elevation(self, frame)
 		for index in frame.layers {
-			layer := self.layers[index]
-			base := render_layer_base(layer)
-			layer_min, layer_max := base.elevation_bounds[0], base.elevation_bounds[1]
-			min_rel = support.min_num(min_rel, f64(layer_min))
-			max_rel = support.max_num(support.max_num(max_rel, f64(layer_max)), f64(base.evaluation.max_elevation))
-			if source_id, has_source := layer_source_id(layer); has_source {
-				if tiles := render_orchestrator_source_tiles(self, source_id); tiles != nil {
-					max_rel = support.max_num(max_rel, f64(tiles.max_content_elevation))
-				}
+			source_id := layer_source_id(self.layers[index]) or_continue
+			if tiles := render_orchestrator_source_tiles(self, source_id); tiles != nil {
+				content.max = support.max_num(content.max, tiles.max_content_elevation)
 			}
 		}
-		content_elevation_m = {min_rel, max_rel}
+		content_elevation_m = shadow_fit_receiver_bounds(&paint_parameters.transform_params.view, content, raised)
 	}
 	shadow := shadow_pass_update(
 		&self.shadow_pass,

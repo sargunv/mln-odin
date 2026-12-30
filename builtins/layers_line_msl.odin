@@ -6,6 +6,7 @@ package mln_builtins
 // is string constants. A raw string can't hold a backtick: those of the MSL's
 // comments are joined in as "`" literals.
 
+import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 
 // The line programs' `LINE_NORMAL_SCALE`.
@@ -29,6 +30,9 @@ struct FragmentStage {
 #endif
 #if defined(LINE_HEIGHT)
     float2 tile_at;
+#endif
+#if defined(SHADOWS)
+    float3 shadow_coord;
 #endif
     float2 width2;
     float linesofar;
@@ -139,14 +143,29 @@ LINE_GEOMETRY_MAP :: `
 
 @(private = "file")
 PROJECT_LINE_TAIL :: `
+    float4 clip_position = position;
 #if defined(LINE_HEIGHT) && defined(PROJECTION_GLOBE)
-    const float4 clip_position = float4(position.xy, min(position.z, position.w * 0.999999), position.w);
+    clip_position.z = min(position.z, position.w * 0.999999);
+#endif
+    if (props.line_pass == 2u) {
+        clip_position.z = max(clip_position.z, 0.0);
+    }
+#if defined(SHADOWS)
+    const float3 shadow_coord = shadow_coord_3d(
+#if defined(LINE_HEIGHT)
+        extrudedPos, vertx.height,
 #else
-    const float4 clip_position = position;
+        pos, 0.0,
+#endif
+        drawable.shadow_flat, shadow.flat_z, drawable.shadow_globe.xyz,
+        shadow.row0.xyz, shadow.row1.xyz, shadow.row2.xyz, projectionVector[uboIndex]);
 #endif
     // calculate how much the perspective view squishes or stretches the extrude
     const float extrude_length_without_perspective = length(dist);
-    const float extrude_length_with_perspective = length(projected_extrude.xy / position.w * paintParams.units_to_pixels);
+    float extrude_length_with_perspective = length(projected_extrude.xy / position.w * paintParams.units_to_pixels);
+    if (props.line_pass == 2u) {
+        extrude_length_with_perspective = extrude_length_without_perspective;
+    }
 `
 
 // Where a vertex goes, with the values that its fragments' coverage reads.
@@ -163,6 +182,9 @@ LINE_PATTERN_TAIL :: `
 #endif
 #if defined(LINE_HEIGHT)
         .tile_at      = (extrudedPos - drawable.tile_part.xy) * drawable.tile_part.zw,
+#endif
+#if defined(SHADOWS)
+        .shadow_coord = shadow_coord,
 #endif
         .width2       = float2(outset, inset),
         .normal       = half2(v_normal),
@@ -287,7 +309,7 @@ FINISH_RAISED_LINE ::
 	`
     // Depth is binary. Keep opaque paint inside the half-coverage
     // contour, including dash edges.
-    if (props.depth_only != 0u) {
+    if (props.line_pass != 0u) {
         if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
             discard_fragment();
         }
@@ -299,7 +321,15 @@ FINISH_RAISED_LINE ::
 #else
     const float ndotl = paintParams.light_ambient.w;
 #endif
-    float4 drawn = mln_fog_at(mln_light(float4(color * (alpha * opacity)), ndotl, props.lighting_mix, paintParams), in.position.w, in.position.xy, paintParams);
+    float4 surface = float4(color * (alpha * opacity));
+    float4 lighting = mln_light(surface, ndotl, props.lighting_mix, paintParams);
+#if defined(SHADOWS)
+    float occlusion = shadow_occluded(in.shadow_coord, shadow.depth_bias, shadow_map, shadow_map_sampler);
+    float3 indirect = mln_light(surface, ndotl * (1.0 - shadow.intensity), 1.0, paintParams).rgb;
+    float3 shadowed = mix(surface.rgb * (1.0 - shadow.ground_darkening), indirect, props.lighting_mix);
+    lighting.rgb = mix(lighting.rgb, shadowed, occlusion);
+#endif
+    float4 drawn = mln_fog_at(lighting, in.position.w, in.position.xy, paintParams);
 #if defined(LINE_HEIGHT)
     drawn *= props.raised_opacity;
 #endif
@@ -311,7 +341,7 @@ FINISH_RAISED_LINE ::
 msl_line_pattern := mln_gfx.Msl_Source {
 	vertex_main_function   = "vertexMain",
 	fragment_main_function = "fragmentMain",
-	source                 = LINE_CONSTANTS + LINE_PATTERN_HEAD + PROJECT_LINE_MAP + LINE_PATTERN_TAIL + FINISH_RAISED_LINE,
+	source                 = LINE_CONSTANTS + mln_engine.SHADOW_MSL_PROJECT + mln_engine.SHADOW_MSL_SAMPLE + LINE_PATTERN_HEAD + PROJECT_LINE_MAP + LINE_PATTERN_TAIL + FINISH_RAISED_LINE,
 	fast_math              = true,
 }
 
@@ -377,7 +407,7 @@ PROJECT_LINE_VIEWPORT :: PROJECT_LINE_HEAD + LINE_GEOMETRY_VIEWPORT + PROJECT_LI
 msl_line_pattern_viewport := mln_gfx.Msl_Source {
 	vertex_main_function   = "vertexMain",
 	fragment_main_function = "fragmentMain",
-	source                 = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_PATTERN_HEAD + PROJECT_LINE_VIEWPORT + LINE_PATTERN_TAIL + FINISH_RAISED_LINE,
+	source                 = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + mln_engine.SHADOW_MSL_SAMPLE + LINE_PATTERN_HEAD + PROJECT_LINE_VIEWPORT + LINE_PATTERN_TAIL + FINISH_RAISED_LINE,
 	fast_math              = true,
 }
 
@@ -392,6 +422,9 @@ struct FragmentStage {
 #endif
 #if defined(LINE_HEIGHT)
     float2 tile_at;
+#endif
+#if defined(SHADOWS)
+    float3 shadow_coord;
 #endif
     float2 width2;
     float2 normal;
@@ -476,6 +509,9 @@ LINE_SDF_TAIL ::
 #endif
 #if defined(LINE_HEIGHT)
         .tile_at      = (extrudedPos - drawable.tile_part.xy) * drawable.tile_part.zw,
+#endif
+#if defined(SHADOWS)
+        .shadow_coord = shadow_coord,
 #endif
         .width2       = float2(outset, inset),
         .normal       = v_normal,
@@ -579,7 +615,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 msl_line_sdf := mln_gfx.Msl_Source {
 	vertex_main_function   = "vertexMain",
 	fragment_main_function = "fragmentMain",
-	source                 = LINE_CONSTANTS + LINE_SDF_HEAD + PROJECT_LINE_MAP + LINE_SDF_TAIL + FINISH_RAISED_LINE,
+	source                 = LINE_CONSTANTS + mln_engine.SHADOW_MSL_PROJECT + mln_engine.SHADOW_MSL_SAMPLE + LINE_SDF_HEAD + PROJECT_LINE_MAP + LINE_SDF_TAIL + FINISH_RAISED_LINE,
 	fast_math              = true,
 }
 
@@ -587,7 +623,7 @@ msl_line_sdf := mln_gfx.Msl_Source {
 msl_line_sdf_viewport := mln_gfx.Msl_Source {
 	vertex_main_function   = "vertexMain",
 	fragment_main_function = "fragmentMain",
-	source                 = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_SDF_HEAD + PROJECT_LINE_VIEWPORT + LINE_SDF_TAIL + FINISH_RAISED_LINE,
+	source                 = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + mln_engine.SHADOW_MSL_SAMPLE + LINE_SDF_HEAD + PROJECT_LINE_VIEWPORT + LINE_SDF_TAIL + FINISH_RAISED_LINE,
 	fast_math              = true,
 }
 
@@ -602,6 +638,9 @@ struct FragmentStage {
 #endif
 #if defined(LINE_HEIGHT)
     float2 tile_at;
+#endif
+#if defined(SHADOWS)
+    float3 shadow_coord;
 #endif
     float2 width2;
     float2 normal;
@@ -658,6 +697,9 @@ LINE_TAIL :: `
 #endif
 #if defined(LINE_HEIGHT)
         .tile_at      = (extrudedPos - drawable.tile_part.xy) * drawable.tile_part.zw,
+#endif
+#if defined(SHADOWS)
+        .shadow_coord = shadow_coord,
 #endif
         .width2      = float2(outset, inset),
         .normal      = v_normal,
@@ -719,7 +761,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 msl_line := mln_gfx.Msl_Source {
 	vertex_main_function   = "vertexMain",
 	fragment_main_function = "fragmentMain",
-	source                 = LINE_CONSTANTS + LINE_HEAD + PROJECT_LINE_MAP + LINE_TAIL + FINISH_RAISED_LINE,
+	source                 = LINE_CONSTANTS + mln_engine.SHADOW_MSL_PROJECT + mln_engine.SHADOW_MSL_SAMPLE + LINE_HEAD + PROJECT_LINE_MAP + LINE_TAIL + FINISH_RAISED_LINE,
 	fast_math              = true,
 }
 
@@ -727,6 +769,6 @@ msl_line := mln_gfx.Msl_Source {
 msl_line_viewport := mln_gfx.Msl_Source {
 	vertex_main_function   = "vertexMain",
 	fragment_main_function = "fragmentMain",
-	source                 = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_HEAD + PROJECT_LINE_VIEWPORT + LINE_TAIL + FINISH_RAISED_LINE,
+	source                 = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + mln_engine.SHADOW_MSL_SAMPLE + LINE_HEAD + PROJECT_LINE_VIEWPORT + LINE_TAIL + FINISH_RAISED_LINE,
 	fast_math              = true,
 }

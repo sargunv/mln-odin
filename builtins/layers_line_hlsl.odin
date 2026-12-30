@@ -2,6 +2,7 @@ package mln_builtins
 
 // The HLSL of the lines' programs.
 
+import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 
 @(private = "file")
@@ -28,6 +29,9 @@ struct Varyings {
 #endif
 #ifdef LINE_HEIGHT
     float2 tile_at : TEXCOORD8;
+#endif
+#ifdef SHADOWS
+    float3 shadow_coord : TEXCOORD9;
 #endif
 };
 `
@@ -107,11 +111,28 @@ PROJECT_LINE_TAIL :: `
 #ifdef PROJECTION_GLOBE
     output.position.z = min(output.position.z, output.position.w * 0.999999);
 #endif
+    // Preserve the projected footprint of casters above the shadow volume.
+    if (props.line_pass == 2u) {
+        output.position.z = max(output.position.z, 0.0);
+    }
+#endif
+#ifdef SHADOWS
+    output.shadow_coord = shadow_coord_3d(
+#ifdef LINE_HEIGHT
+        extrudedPos, input.a_height,
+#else
+        pos, 0.0,
+#endif
+        drawableVector[ubo_index].shadow_flat, shadow.flat_z, drawableVector[ubo_index].shadow_globe.xyz,
+        shadow.row0.xyz, shadow.row1.xyz, shadow.row2.xyz);
 #endif
 
     // calculate how much the perspective view squishes or stretches the extrude
     float extrude_length_without_perspective = length(dist);
     float extrude_length_with_perspective = length(projected_extrude.xy / output.position.w * paintParams.units_to_pixels);
+    if (props.line_pass == 2u) {
+        extrude_length_with_perspective = extrude_length_without_perspective;
+    }
     output.gamma_scale = extrude_length_without_perspective / extrude_length_with_perspective;
 
     output.width2 = float2(outset, inset);
@@ -214,7 +235,7 @@ FINISH_RAISED_LINE ::
 	`
     // Depth is binary. Keep opaque paint inside the half-coverage
     // contour, including dash edges.
-    if (props.depth_only != 0u) {
+    if (props.line_pass != 0u) {
         if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
             discard;
         }
@@ -226,7 +247,15 @@ FINISH_RAISED_LINE ::
 #else
     float ndotl = paintParams.light_ambient.w;
 #endif
-    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
+    float4 surface = color * (alpha * opacity);
+    float4 lighting = mln_light(surface, ndotl, props.lighting_mix);
+#ifdef SHADOWS
+    float occlusion = shadow_occluded(input.shadow_coord, shadow.depth_bias);
+    float3 indirect = mln_light(surface, ndotl * (1.0 - shadow.intensity), 1.0).rgb;
+    float3 shadowed = lerp(surface.rgb * (1.0 - shadow.ground_darkening), indirect, props.lighting_mix);
+    lighting.rgb = lerp(lighting.rgb, shadowed, occlusion);
+#endif
+    float4 drawn = mln_fog(lighting, input.position);
 #ifdef LINE_HEIGHT
     drawn *= props.raised_opacity;
 #endif
@@ -237,8 +266,14 @@ FINISH_RAISED_LINE ::
 @(private, rodata)
 hlsl_line := mln_gfx.Hlsl_Source {
 	shared   = LINE_SHARED,
-	vertex   = []string{PROJECT_LINE_MAP, LINE_VERTEX},
-	fragment = []string{LINE_FRAGMENT, FINISH_RAISED_LINE},
+	vertex   = []string{"#ifdef SHADOWS\n", mln_engine.SHADOW_HLSL_PROJECT, "#endif\n", PROJECT_LINE_MAP, LINE_VERTEX},
+	fragment = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_SAMPLE,
+		"#endif\n",
+		LINE_FRAGMENT,
+		FINISH_RAISED_LINE,
+	},
 }
 
 // What a line that faces the viewport joins its corners with.
@@ -305,8 +340,20 @@ PROJECT_LINE_VIEWPORT :: LINE_HELPERS_VIEWPORT + PROJECT_LINE_HEAD + LINE_GEOMET
 @(private, rodata)
 hlsl_line_viewport := mln_gfx.Hlsl_Source {
 	shared   = LINE_SHARED,
-	vertex   = []string{PROJECT_LINE_VIEWPORT, LINE_VERTEX},
-	fragment = []string{LINE_FRAGMENT, FINISH_RAISED_LINE},
+	vertex   = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_PROJECT,
+		"#endif\n",
+		PROJECT_LINE_VIEWPORT,
+		LINE_VERTEX,
+	},
+	fragment = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_SAMPLE,
+		"#endif\n",
+		LINE_FRAGMENT,
+		FINISH_RAISED_LINE,
+	},
 }
 
 @(private = "file")
@@ -338,6 +385,9 @@ struct Varyings {
 #endif
 #ifdef LINE_HEIGHT
     float2 tile_at : TEXCOORD11;
+#endif
+#ifdef SHADOWS
+    float3 shadow_coord : TEXCOORD12;
 #endif
 };
 `
@@ -483,15 +533,39 @@ float4 main(Varyings input) : SV_Target {
 @(private, rodata)
 hlsl_line_pattern := mln_gfx.Hlsl_Source {
 	shared   = LINE_PATTERN_SHARED,
-	vertex   = []string{PROJECT_LINE_MAP, LINE_PATTERN_VERTEX},
-	fragment = []string{LINE_PATTERN_FRAGMENT, FINISH_RAISED_LINE},
+	vertex   = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_PROJECT,
+		"#endif\n",
+		PROJECT_LINE_MAP,
+		LINE_PATTERN_VERTEX,
+	},
+	fragment = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_SAMPLE,
+		"#endif\n",
+		LINE_PATTERN_FRAGMENT,
+		FINISH_RAISED_LINE,
+	},
 }
 
 @(private, rodata)
 hlsl_line_pattern_viewport := mln_gfx.Hlsl_Source {
 	shared   = LINE_PATTERN_SHARED,
-	vertex   = []string{PROJECT_LINE_VIEWPORT, LINE_PATTERN_VERTEX},
-	fragment = []string{LINE_PATTERN_FRAGMENT, FINISH_RAISED_LINE},
+	vertex   = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_PROJECT,
+		"#endif\n",
+		PROJECT_LINE_VIEWPORT,
+		LINE_PATTERN_VERTEX,
+	},
+	fragment = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_SAMPLE,
+		"#endif\n",
+		LINE_PATTERN_FRAGMENT,
+		FINISH_RAISED_LINE,
+	},
 }
 
 @(private = "file")
@@ -526,6 +600,9 @@ struct Varyings {
 #endif
 #ifdef LINE_HEIGHT
     float2 tile_at : TEXCOORD12;
+#endif
+#ifdef SHADOWS
+    float3 shadow_coord : TEXCOORD13;
 #endif
 };
 `
@@ -671,13 +748,37 @@ float4 main(Varyings input) : SV_Target {
 @(private, rodata)
 hlsl_line_sdf := mln_gfx.Hlsl_Source {
 	shared   = LINE_SDF_SHARED,
-	vertex   = []string{PROJECT_LINE_MAP, LINE_SDF_VERTEX},
-	fragment = []string{LINE_SDF_FRAGMENT, FINISH_RAISED_LINE},
+	vertex   = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_PROJECT,
+		"#endif\n",
+		PROJECT_LINE_MAP,
+		LINE_SDF_VERTEX,
+	},
+	fragment = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_SAMPLE,
+		"#endif\n",
+		LINE_SDF_FRAGMENT,
+		FINISH_RAISED_LINE,
+	},
 }
 
 @(private, rodata)
 hlsl_line_sdf_viewport := mln_gfx.Hlsl_Source {
 	shared   = LINE_SDF_SHARED,
-	vertex   = []string{PROJECT_LINE_VIEWPORT, LINE_SDF_VERTEX},
-	fragment = []string{LINE_SDF_FRAGMENT, FINISH_RAISED_LINE},
+	vertex   = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_PROJECT,
+		"#endif\n",
+		PROJECT_LINE_VIEWPORT,
+		LINE_SDF_VERTEX,
+	},
+	fragment = []string {
+		"#ifdef SHADOWS\n",
+		mln_engine.SHADOW_HLSL_SAMPLE,
+		"#endif\n",
+		LINE_SDF_FRAGMENT,
+		FINISH_RAISED_LINE,
+	},
 }

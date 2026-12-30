@@ -20,6 +20,10 @@ IMAGE_SLOT :: mln_gfx.Texture_Slot(0)
 LINE_RAMP_SLOT :: mln_gfx.Texture_Slot(0)
 @(private = "file")
 SDF_RAMP_SLOT :: mln_gfx.Texture_Slot(1)
+@(private = "file")
+LINE_SHADOW_SLOT :: mln_gfx.Texture_Slot(1)
+@(private = "file")
+SDF_SHADOW_SLOT :: mln_gfx.Texture_Slot(2)
 
 when ODIN_TEST {
 	// The slots above for the test that checks them: other layer types' files
@@ -30,6 +34,10 @@ when ODIN_TEST {
 	LINE_LAYER_LINE_RAMP_SLOT :: LINE_RAMP_SLOT
 	@(private)
 	LINE_LAYER_SDF_RAMP_SLOT :: SDF_RAMP_SLOT
+	@(private)
+	LINE_LAYER_LINE_SHADOW_SLOT :: LINE_SHADOW_SLOT
+	@(private)
+	LINE_LAYER_SDF_SHADOW_SLOT :: SDF_SHADOW_SLOT
 }
 
 // The heights in meters of a viewport vertex: of the points before, at and after
@@ -143,6 +151,17 @@ Line_Type :: enum {
 	Gradient_Sdf,
 }
 
+// The slot of the frame's shadow map in the program of `line_type`.
+@(private = "file", require_results)
+line_type_shadow_slot :: proc(line_type: Line_Type) -> mln_gfx.Texture_Slot {
+	switch line_type {
+	case .Simple, .Gradient, .Pattern:
+		return LINE_SHADOW_SLOT
+	case .Sdf, .Gradient_Sdf:
+	}
+	return SDF_SHADOW_SLOT
+}
+
 // What the layer keeps of a tile: the draw of its bucket's lines, as it was
 // built for the bucket. Free it with `line_tile_destroy`.
 @(private)
@@ -151,6 +170,11 @@ Line_Tile :: struct {
 	mesh:               mln_engine.Objects_Mesh, // Owned.
 	// Shares the stroke buffers, with color writes disabled.
 	depth:              Maybe(mln_engine.Objects_Mesh), // Owned.
+	// Whether the lines are raised and lie in the map plane, which casts and
+	// receives shadows.
+	map_aligned:        bool,
+	// The texture ID of the shadow map that the lines' mesh binds.
+	shadow_map:         Maybe(u64),
 	// Only ground-relative lines over terrain need a dynamic height buffer.
 	ground:             Maybe(mln_engine.Ground_Heights), // Owned.
 	// Gives the mesh of a pattern the texture of the tile's icon atlas
@@ -190,15 +214,54 @@ line_tile_meshes :: proc(self: ^Line_Tile) -> [2]^mln_engine.Objects_Mesh {
 	return {&self.mesh, depth}
 }
 
-// Whether the layer of `cx` writes the depth of its lines for a later volume.
+// Has the lines' mesh sample `map_`, or no shadow map if it is nil.
+@(private = "file")
+line_tile_receive :: proc(self: ^Line_Tile, res: ^mln_engine.Resources, map_: ^mln_engine.Texture) {
+	id: Maybe(u64)
+	if map_ != nil {
+		id = map_.holder.id
+	}
+	if self.map_aligned && self.shadow_map != id {
+		self.shadow_map = id
+		mln_engine.objects_mesh_set_shader_define(&self.mesh, res, LINE_SHADOWS, map_ != nil)
+		mln_engine.objects_mesh_set_texture(&self.mesh, res, line_type_shadow_slot(self.line_type), map_)
+	}
+}
+
+// Values of the shared shader's `line_pass` uniform. Both depth passes
+// use paint coverage. Only the light's view clamps casters to the near plane.
+@(private = "file")
+Line_Pass :: enum u32 {
+	Color        = 0,
+	Scene_Depth  = 1,
+	Shadow_Depth = 2,
+}
+
+// The passes that a tile's color-masked mesh draws in: either or both.
+@(private = "file")
+Depth_Passes :: struct {
+	scene:  bool,
+	shadow: ^mln_engine.Frame_Shadow, // Borrowed: valid until the frame ends; nil without one.
+}
+
 @(private = "file", require_results)
-writes_depth :: proc(cx: ^mln_engine.Tile_Cx(mln_style.Line)) -> bool {
-	paint := &cx.values.evaluated.paint
-	return(
-		cx.base.writes_late_depth &&
-		mln_style.evaluated_uniform(&paint.line_layer_opacity) >= 1.0 &&
-		mln_style.evaluated_uniform(&paint.line_layer_blend) == .Normal \
-	)
+depth_passes_make :: proc(
+	paint: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated),
+	under_volume: bool,
+	frame: ^mln_engine.Layer_Frame,
+) -> Depth_Passes {
+	opaque := mln_style.evaluated_uniform(&paint.line_layer_opacity) >= 1.0
+	return {
+		scene = opaque && under_volume && mln_style.evaluated_uniform(&paint.line_layer_blend) == .Normal,
+		shadow = frame.shadow if opaque else nil,
+	}
+}
+
+// Whether a tile of the layer of `cx` needs the mesh that writes its depth.
+@(private = "file", require_results)
+needs_depth_mesh :: proc(cx: ^mln_engine.Tile_Cx(mln_style.Line), map_aligned: bool) -> bool {
+	passes := depth_passes_make(&cx.values.evaluated.paint, cx.base.writes_late_depth, cx.frame)
+	return passes.scene || (map_aligned && passes.shadow != nil)
 }
 
 // The blocks of a draw, of the program of its line type.
@@ -549,7 +612,12 @@ render_line_layer_evaluate :: proc(
 		mln_style.evaluated_constant_or(&evaluated.line_opacity, 1.0) > 0.0 &&
 		mln_style.evaluated_constant_or(&evaluated.line_color, mln_style.COLOR_BLACK).a > 0.0 &&
 		mln_style.evaluated_constant_or(&evaluated.line_width, 1.0) > 0.0
+	alignment := mln_style.property_value_as_constant(&cx.values.style.layout.line_pitch_alignment)
 	evaluation := mln_engine.EVALUATION_TRANSLUCENT if draws else mln_engine.EVALUATION_NONE
+	evaluation.casts_shadow =
+		draws &&
+		mln_style.evaluated_uniform(&evaluated.line_layer_opacity) >= 1.0 &&
+		(alignment == nil || alignment^ != .Viewport)
 	evaluation.drapes_by_bearing = drapes_by_bearing
 	evaluation.lighting_mix = draped_lighting_mix(mln_style.evaluated_uniform(&evaluated.line_lighting_mix))
 	return evaluation
@@ -563,7 +631,7 @@ render_line_layer_keeps :: proc(
 	cx: ^mln_engine.Tile_Cx(mln_style.Line),
 	tile: ^Line_Tile,
 ) -> bool {
-	if tile.passes != render_passes(cx.values) || (tile.depth != nil) != writes_depth(cx) {
+	if tile.passes != render_passes(cx.values) || (tile.depth != nil) != needs_depth_mesh(cx, tile.map_aligned) {
 		return false
 	}
 	version, ok := tile.color_ramp_version.?
@@ -660,7 +728,9 @@ render_line_layer_prepare :: proc(
 	raised := cx.base.raised
 	opacity := mln_style.evaluated_uniform(&paint.line_layer_opacity)
 	blend := mln_style.evaluated_uniform(&paint.line_layer_blend)
-	writes_depth := false
+	shadow := cx.frame.shadow if raised else nil
+	casts := false
+	depth_passes := depth_passes_make(paint, cx.base.writes_late_depth, cx.frame)
 	// On targets that can't share depth with a composite, a normal
 	// blend can still test depth by applying opacity per fragment.
 	direct := raised && !cx.frame.composites_with_frame_depth && blend == .Normal
@@ -710,7 +780,10 @@ render_line_layer_prepare :: proc(
 				}
 			}
 		}
-		mln_engine.objects_mesh_set_shader_define(&cached.mesh, res, LINE_PROGRAMS_TILE_CLIP, tile_clip)
+		if !raised {
+			mln_engine.objects_mesh_set_shader_define(&cached.mesh, res, LINE_PROGRAMS_TILE_CLIP, tile_clip)
+		}
+		line_tile_receive(cached, res, &shadow.map_ if shadow != nil else nil)
 		refresh := Refresh{binders, &render_data.contents.bucket_geometry, evaluated}
 		for mesh in line_tile_meshes(cached) {
 			if mesh == nil {
@@ -741,14 +814,26 @@ render_line_layer_prepare :: proc(
 			bucket  = render_data,
 			binders = binders,
 		}
-		blocks, drawable := render_line_layer_uniforms(self, cx.values.evaluated, &uniform_tile, cached, cx.frame, res)
+		transform := mln_engine.TILE_TRANSFORM_NONE
+		transform.translate = mln_style.evaluated_uniform(&paint.line_translate)
+		transform.anchor = mln_style.evaluated_uniform(&paint.line_translate_anchor)
+		if raised && !cx.frame.terrain {
+			transform.matrix_ = .Near_Clipped
+		}
+		receiver: mln_engine.Shadow_Tile_Receiver
+		if shadow != nil && cached.map_aligned {
+			receiver = mln_engine.frame_shadow_tile_receiver(shadow, uniform_tile.tile_id, transform)
+		}
+		blocks, drawable := render_line_layer_uniforms(
+			self,
+			cx.values.evaluated,
+			&uniform_tile,
+			cached,
+			cx.frame,
+			res,
+			receiver,
+		)
 		if drawable {
-			transform := mln_engine.TILE_TRANSFORM_NONE
-			transform.translate = mln_style.evaluated_uniform(&paint.line_translate)
-			transform.anchor = mln_style.evaluated_uniform(&paint.line_translate_anchor)
-			if raised && !cx.frame.terrain {
-				transform.matrix_ = .Near_Clipped
-			}
 			// Keep zero-height lines above the globe and a stroke
 			// above the depth of a casing drawn before a volume.
 			bias := -mln_engine.SCENE_DEPTH_SETBACK if raised else 0.0
@@ -778,11 +863,23 @@ render_line_layer_prepare :: proc(
 			}
 			mask := &tile.tile.mask if raised else &whole_mask
 			line_blocks_push(blocks, &out.main, &cached.mesh, tile_id, &projection, draw, mask)
-			if mesh, writes := &cached.depth.?; writes {
-				writes_depth = true
-				draw.depth = mln_engine.Depth_Volume {
-					mask = .Read_Write,
-				}
+			mesh, has_depth := &cached.depth.?
+			draw.depth = mln_engine.Depth_Volume {
+				mask = .Read_Write,
+			}
+			if has_depth && cached.map_aligned && depth_passes.shadow != nil {
+				caster_projection := mln_engine.frame_shadow_caster_projection(
+					depth_passes.shadow,
+					uniform_tile.tile_id,
+					transform,
+				)
+				cast_ := draw
+				cast_.order = mln_engine.objects_mesh_seq(mesh)
+				cast_.opaque = true
+				line_blocks_push(blocks, mln_engine.draws_shadow(out), mesh, tile_id, &caster_projection, cast_, mask)
+				casts = true
+			}
+			if has_depth && depth_passes.scene {
 				depth_projection := mln_engine.tile_projection_ubo_with_depth(
 					uniform_tile.tile_id,
 					cx.frame,
@@ -797,9 +894,26 @@ render_line_layer_prepare :: proc(
 	}
 
 	props := render_line_layer_props(cx.values.evaluated, raised, opacity if direct else 1.0, cx.frame)
+	if shadow != nil {
+		receiver, params := &shadow.fit.frame_receiver, &shadow.fit.params
+		block := Line_Shadow_UBO {
+			intensity        = params.intensity,
+			ground_darkening = params.ground_darkening,
+			depth_bias       = shadow.fit.receiver_bias,
+			flat_z           = receiver.flat_z,
+			row0             = receiver.globe_rows[0],
+			row1             = receiver.globe_rows[1],
+			row2             = receiver.globe_rows[2],
+		}
+		mln_engine.group_block(&out.main, &line_shadow_ubo_block, &block)
+	}
 	mln_engine.group_block(&out.main, &line_evaluated_props_ubo_block, &props)
-	if writes_depth {
-		props.depth_only = 1
+	if casts {
+		props.line_pass = u32(Line_Pass.Shadow_Depth)
+		mln_engine.group_block(mln_engine.draws_shadow(out), &line_evaluated_props_ubo_block, &props)
+	}
+	if depth_passes.scene {
+		props.line_pass = u32(Line_Pass.Scene_Depth)
 		mln_engine.group_block(mln_engine.draws_late_depth(out), &line_evaluated_props_ubo_block, &props)
 	}
 }
@@ -979,6 +1093,9 @@ render_line_layer_build_tile :: proc(
 ) {
 	res := &cx.res
 	bucket, geometry := tile_bucket.bucket, &tile_bucket.contents.bucket_geometry
+	// A camera-facing ribbon has no fixed footprint under the light.
+	_, map_mesh := bucket.mesh.(Line_Mesh_Map)
+	map_aligned := cx.base.raised && bucket.heights != nil && map_mesh
 	paint := line_binders_bind_paint(binders, res, geometry, evaluated)
 	defer mln_engine.paint_attributes_destroy(&paint)
 	// What is made of the mesh so far, which a return without one drops.
@@ -1125,7 +1242,7 @@ render_line_layer_build_tile :: proc(
 		append(&desc.ranges, segment_base_range(&segment))
 	}
 	depth: Maybe(mln_engine.Objects_Mesh)
-	if writes_depth(cx) {
+	if needs_depth_mesh(cx, map_aligned) {
 		depth_desc := mln_engine.mesh_desc_clone(&desc)
 		depth_desc.color_mode = {} // Writes no color.
 		depth = mln_engine.resources_mesh(res, depth_desc)
@@ -1135,6 +1252,7 @@ render_line_layer_build_tile :: proc(
 	line_tile = {
 		mesh               = mesh,
 		depth              = depth,
+		map_aligned        = map_aligned,
 		ground             = mln_engine.Ground_Heights{} if dynamic_ else nil,
 		atlases            = atlases,
 		line_type          = line_type,
@@ -1191,7 +1309,8 @@ render_line_layer_color_ramp_texture :: proc(
 // The blocks of `cached`, the draw of `tile`, with the layer's values `layer`: the interpolation of the layer's values, and where
 // its patterns are, in textures of `res`. A dashed draw of a constant dash
 // array takes the layer's texture of it here; `ok` is false where it has none
-// yet, and doesn't draw.
+// yet, and doesn't draw. `receiver` is where the tile is in the shadow map, zero
+// where the lines receive no shadow.
 @(private = "file", require_results)
 render_line_layer_uniforms :: proc(
 	self: ^Render_Line_Layer,
@@ -1200,6 +1319,7 @@ render_line_layer_uniforms :: proc(
 	cached: ^Line_Tile,
 	frame: ^mln_engine.Layer_Frame,
 	res: ^mln_engine.Resources,
+	receiver: mln_engine.Shadow_Tile_Receiver,
 ) -> (
 	blocks: Line_Blocks,
 	ok: bool,
@@ -1220,14 +1340,16 @@ render_line_layer_uniforms :: proc(
 	switch cached.line_type {
 	case .Simple, .Gradient:
 		blocks = Line_Drawable_UBO {
-			ratio       = ratio,
-			color_t     = mln_engine.paint_property_binder_interpolation_factor(&binders.line_color, zoom),
-			blur_t      = mln_engine.paint_property_binder_interpolation_factor(&binders.line_blur, zoom),
-			opacity_t   = mln_engine.paint_property_binder_interpolation_factor(&binders.line_opacity, zoom),
-			gapwidth_t  = mln_engine.paint_property_binder_interpolation_factor(&binders.line_gap_width, zoom),
-			offset_t    = mln_engine.paint_property_binder_interpolation_factor(&binders.line_offset, zoom),
-			width_t     = mln_engine.paint_property_binder_interpolation_factor(&binders.line_width, zoom),
-			ramp_height = ramp_height,
+			shadow_flat  = receiver.flat,
+			shadow_globe = receiver.globe,
+			ratio        = ratio,
+			color_t      = mln_engine.paint_property_binder_interpolation_factor(&binders.line_color, zoom),
+			blur_t       = mln_engine.paint_property_binder_interpolation_factor(&binders.line_blur, zoom),
+			opacity_t    = mln_engine.paint_property_binder_interpolation_factor(&binders.line_opacity, zoom),
+			gapwidth_t   = mln_engine.paint_property_binder_interpolation_factor(&binders.line_gap_width, zoom),
+			offset_t     = mln_engine.paint_property_binder_interpolation_factor(&binders.line_offset, zoom),
+			width_t      = mln_engine.paint_property_binder_interpolation_factor(&binders.line_width, zoom),
+			ramp_height  = ramp_height,
 		}
 	case .Pattern:
 		texture_size: mln_gfx.Size
@@ -1239,6 +1361,8 @@ render_line_layer_uniforms :: proc(
 			zoom,
 		)
 		drawable := Line_Pattern_Drawable_UBO {
+			shadow_flat    = receiver.flat,
+			shadow_globe   = receiver.globe,
 			ratio          = ratio,
 			blur_t         = mln_engine.paint_property_binder_interpolation_factor(&binders.line_blur, zoom),
 			opacity_t      = mln_engine.paint_property_binder_interpolation_factor(&binders.line_opacity, zoom),
@@ -1320,6 +1444,8 @@ render_line_layer_uniforms :: proc(
 		}
 
 		drawable := Line_SDF_Drawable_UBO {
+			shadow_flat    = receiver.flat,
+			shadow_globe   = receiver.globe,
 			patternscale_a = sdf.patternscale_a,
 			patternscale_b = sdf.patternscale_b,
 			tex_y_a        = sdf.tex_y_a,

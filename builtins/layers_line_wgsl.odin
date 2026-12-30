@@ -2,6 +2,7 @@ package mln_builtins
 
 // The WGSL of the lines' programs.
 
+import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 
 // The line programs' `LINE_NORMAL_SCALE`.
@@ -44,6 +45,9 @@ struct VertexOutput {
 #endif
 #ifdef LINE_HEIGHT
     @location(11) v_tile_at: vec2<f32>,
+#endif
+#ifdef SHADOWS
+    @location(12) v_shadow_coord: vec3<f32>,
 #endif
 };
 
@@ -147,21 +151,33 @@ LINE_GEOMETRY_MAP :: `
 
 @(private = "file")
 PROJECT_LINE_TAIL :: `
+    var clip_position = position;
 #ifdef LINE_HEIGHT
     out.v_tile_at = (extrudedPos - drawable.tile_part.xy) * drawable.tile_part.zw;
 #ifdef PROJECTION_GLOBE
     // A high orbit may be visible beyond the horizon's far plane.
-    let clip_position = vec4<f32>(position.xy, min(position.z, position.w * 0.999999), position.w);
-#else
-    let clip_position = position;
+    clip_position.z = min(position.z, position.w * 0.999999);
 #endif
-#else
-    let clip_position = position;
+    if (props.line_pass == 2u) {
+        clip_position.z = max(clip_position.z, 0.0);
+    }
 #endif
-
+#ifdef SHADOWS
+    out.v_shadow_coord = shadow_coord_3d(
+#ifdef LINE_HEIGHT
+        extrudedPos, in.height,
+#else
+        pos, 0.0,
+#endif
+        drawable.shadow_flat, shadow.flat_z, drawable.shadow_globe.xyz,
+        shadow.row0.xyz, shadow.row1.xyz, shadow.row2.xyz, projection);
+#endif
     // Calculate gamma scale
     let extrude_length_without_perspective = length(dist);
-    let extrude_length_with_perspective = length(projected_extrude.xy / position.w * paintParams.units_to_pixels);
+    var extrude_length_with_perspective = length(projected_extrude.xy / position.w * paintParams.units_to_pixels);
+    if (props.line_pass == 2u) {
+        extrude_length_with_perspective = extrude_length_without_perspective;
+    }
     let gamma_scale = extrude_length_without_perspective / max(extrude_length_with_perspective, 1e-6);
 `
 
@@ -214,6 +230,9 @@ struct FragmentInput {
 #endif
 #ifdef LINE_HEIGHT
     @location(11) v_tile_at: vec2<f32>,
+#endif
+#ifdef SHADOWS
+    @location(12) v_shadow_coord: vec3<f32>,
 #endif
 };
 
@@ -329,7 +348,7 @@ FINISH_RAISED_LINE ::
 	`
     // Depth is binary. Keep opaque paint inside the half-coverage
     // contour, including dash edges.
-    if (props.depth_only != 0u) {
+    if (props.line_pass != 0u) {
         if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
             discard;
         }
@@ -341,18 +360,26 @@ FINISH_RAISED_LINE ::
 #else
     let ndotl = paintParams.light_ambient.w;
 #endif
-    let drawn = mln_fog_at(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), in.position.w, in.position.xy);
+    let surface = color * (alpha * opacity);
+    var lighting = mln_light(surface, ndotl, props.lighting_mix);
+#ifdef SHADOWS
+    let occlusion = shadow_occluded(in.v_shadow_coord, shadow.depth_bias);
+    let indirect = mln_light(surface, ndotl * (1.0 - shadow.intensity), 1.0).rgb;
+    let shadowed = mix(surface.rgb * (1.0 - shadow.ground_darkening), indirect, props.lighting_mix);
+    lighting = vec4<f32>(mix(lighting.rgb, shadowed, occlusion), surface.a);
+#endif
+    let shaded = mln_fog_at(lighting, in.position.w, in.position.xy);
 #ifdef LINE_HEIGHT
-    return drawn * props.raised_opacity;
+    return shaded * props.raised_opacity;
 #else
-    return drawn;
+    return shaded;
 #endif
 `
 
 @(private, rodata)
 wgsl_line_pattern := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_PATTERN_VERTEX_TAIL,
-	fragment = LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+	vertex   = LINE_CONSTANTS + mln_engine.SHADOW_WGSL_PROJECT + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_PATTERN_VERTEX_TAIL,
+	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 
 // What a line that faces the viewport joins its corners with.
@@ -420,7 +447,7 @@ PROJECT_LINE_VIEWPORT :: PROJECT_LINE_HEAD + LINE_GEOMETRY_VIEWPORT + PROJECT_LI
 @(private, rodata)
 wgsl_line_pattern_viewport := mln_gfx.Wgsl_Source {
 	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_PATTERN_VERTEX_TAIL,
-	fragment = LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 
 @(private = "file")
@@ -461,6 +488,9 @@ struct VertexOutput {
 #endif
 #ifdef LINE_HEIGHT
     @location(12) v_tile_at: vec2<f32>,
+#endif
+#ifdef SHADOWS
+    @location(13) v_shadow_coord: vec3<f32>,
 #endif
 };
 
@@ -600,6 +630,9 @@ struct FragmentInput {
 #ifdef LINE_HEIGHT
     @location(12) v_tile_at: vec2<f32>,
 #endif
+#ifdef SHADOWS
+    @location(13) v_shadow_coord: vec3<f32>,
+#endif
 };
 
 @fragment
@@ -666,14 +699,14 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 
 @(private, rodata)
 wgsl_line_sdf := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_SDF_VERTEX_TAIL,
-	fragment = LINE_SDF_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+	vertex   = LINE_CONSTANTS + mln_engine.SHADOW_WGSL_PROJECT + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_SDF_VERTEX_TAIL,
+	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_SDF_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 
 @(private, rodata)
 wgsl_line_sdf_viewport := mln_gfx.Wgsl_Source {
 	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_SDF_VERTEX_TAIL,
-	fragment = LINE_SDF_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_SDF_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 
 @(private = "file")
@@ -706,6 +739,9 @@ struct VertexOutput {
 #endif
 #ifdef LINE_HEIGHT
     @location(8) v_tile_at: vec2<f32>,
+#endif
+#ifdef SHADOWS
+    @location(9) v_shadow_coord: vec3<f32>,
 #endif
 };
 
@@ -802,6 +838,9 @@ struct FragmentInput {
 #ifdef LINE_HEIGHT
     @location(8) v_tile_at: vec2<f32>,
 #endif
+#ifdef SHADOWS
+    @location(9) v_shadow_coord: vec3<f32>,
+#endif
 };
 
 @fragment
@@ -845,12 +884,12 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 
 @(private, rodata)
 wgsl_line := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + LINE_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_VERTEX_TAIL,
-	fragment = LINE_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+	vertex   = LINE_CONSTANTS + mln_engine.SHADOW_WGSL_PROJECT + LINE_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_VERTEX_TAIL,
+	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 
 @(private, rodata)
 wgsl_line_viewport := mln_gfx.Wgsl_Source {
 	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_VERTEX_TAIL,
-	fragment = LINE_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }

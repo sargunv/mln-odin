@@ -11,18 +11,20 @@ import "base:intrinsics"
 // derive(UniformBlock)
 Line_Drawable_UBO :: struct #align (16) {
 	// Origin and XY scale mapping the visible part to a full tile.
-	tile_part:   [4]f32,
-	ratio:       f32,
+	tile_part:    [4]f32,
+	shadow_flat:  [4]f32,
+	shadow_globe: [4]f32,
+	ratio:        f32,
 
 	// Interpolations
-	color_t:     f32,
-	blur_t:      f32,
-	opacity_t:   f32,
-	gapwidth_t:  f32,
-	offset_t:    f32,
-	width_t:     f32,
+	color_t:      f32,
+	blur_t:       f32,
+	opacity_t:    f32,
+	gapwidth_t:   f32,
+	offset_t:     f32,
+	width_t:      f32,
 	// The rows of the tile's color ramp, under a gradient.
-	ramp_height: f32,
+	ramp_height:  f32,
 }
 
 //
@@ -33,6 +35,8 @@ Line_Drawable_UBO :: struct #align (16) {
 Line_Pattern_Drawable_UBO :: struct #align (16) {
 	// Origin and XY scale mapping the visible part to a full tile.
 	tile_part:      [4]f32,
+	shadow_flat:    [4]f32,
+	shadow_globe:   [4]f32,
 	ratio:          f32,
 
 	// Interpolations
@@ -68,6 +72,8 @@ Line_Pattern_Tile_Props_UBO :: struct #align (16) {
 Line_SDF_Drawable_UBO :: struct #align (16) {
 	// Origin and XY scale mapping the visible part to a full tile.
 	tile_part:      [4]f32,
+	shadow_flat:    [4]f32,
+	shadow_globe:   [4]f32,
 	patternscale_a: [2]f32,
 	patternscale_b: [2]f32,
 	tex_y_a:        f32,
@@ -110,20 +116,34 @@ Line_Evaluated_Props_UBO :: struct #align (16) {
 	floorwidth:     f32,
 	lighting_mix:   f32,
 	raised_opacity: f32,
-	depth_only:     u32,
+	// A `Line_Pass`.
+	line_pass:      u32,
 	pad1:           f32,
 	pad2:           f32,
 	pad3:           f32,
 }
 
+// Shadow darkening and bias, and the frame's receiver transform.
+// derive(UniformBlock)
+Line_Shadow_UBO :: struct #align (16) {
+	intensity:        f32,
+	ground_darkening: f32,
+	depth_bias:       f32,
+	pad1:             f32,
+	flat_z:           [4]f32,
+	row0:             [4]f32,
+	row1:             [4]f32,
+	row2:             [4]f32,
+}
+
 // Any line per-drawable uniform block, as large as the largest,
-// `Line_SDF_Drawable_UBO`'s 80 bytes: the element of the buffer that the draws
+// `Line_SDF_Drawable_UBO`'s 112 bytes: the element of the buffer that the draws
 // of a layer's programs write.
 Line_Drawable_Union_UBO :: struct #align (16) {
-	bytes: [80]u8,
+	bytes: [112]u8,
 }
 #assert(!intrinsics.type_struct_has_implicit_padding(Line_Drawable_Union_UBO))
-#assert(size_of(Line_Drawable_Union_UBO) == 5 * 16)
+#assert(size_of(Line_Drawable_Union_UBO) == 7 * 16)
 
 // Any line per-tile uniform block, as large as the largest,
 // `Line_Pattern_Tile_Props_UBO`'s 64 bytes: the element of the buffer that the
