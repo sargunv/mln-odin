@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-#MISE description="Build a program for browsers, as a WebAssembly module in target/, and print its sizes"
-#USAGE arg "<package>" help="The program's package, such as `tools/wasm_test`"
+#MISE description="Build a program for browsers, or every one, as a WebAssembly module in target/, and print its sizes"
+#USAGE arg "[package]" help="The program's package, such as `tools/wasm_test`; every one by default"
 #USAGE flag "--release" help="Leave out assertions and optimize with wasm-opt, into target/release"
 set -euo pipefail
-args=("$usage_package")
+args=()
+[[ -z ${usage_package:-} ]] || args+=("$usage_package")
 if [[ ${usage_release:-false} == true ]]; then
     args+=(--release)
 fi
-exec sh build.sh wasm "${args[@]}"
+exec sh build.sh wasm ${args[@]+"${args[@]}"}

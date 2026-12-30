@@ -38,9 +38,9 @@
 #   build dylib|exe <pkg> [--release] [--exports <file>] --android | --android-x86-64
 #                                  the same for Android on arm64 or x86-64, where a
 #                                  program is a library too
-#   wasm <pkg> [--release] [--webgl2]
+#   wasm [<pkg>] [--release] [--webgl2]
 #                                  build a program for browsers, below, and print its
-#                                  sizes
+#                                  sizes; without a package, every one of the tree
 #   web [--release]                build examples/web, a map in a web page, as a directory
 #                                  of static files, below
 #   fmt [--check] [pkg...]         format with odinfmt; --check fails on changes
@@ -63,8 +63,8 @@
 # gate runs, whatever fails on the way: check, check-features, gen --check, lint,
 # fmt --check, test, test --gated, parity --complete, and expression-test,
 # render-test and c-abi-test, each compared test by test with the Rust renderer's
-# outcomes, and wgsl-test, which it skips where there is no Chrome, wasm-test, which it
-# skips where there is no Node.js or no wasm-ld, and webgpu-test, webgl2-test and web-check,
+# outcomes, and wgsl-test, which it skips where there is no Chrome, wasm and wasm-test, which
+# it skips where there is no Node.js or no wasm-ld, and webgpu-test, webgl2-test and web-check,
 # which need all three.
 # The outcomes are macOS's, so another system skips parity and the comparisons. Linux
 # compares expression-test alike, render-test with Rust's outcomes there, and c-abi-test
@@ -77,8 +77,8 @@
 # MLN_ODIN_GATE_LOCK names a file that each step holds locked, one step at a time,
 # on a machine that others build on.
 #
-# MLN_ODIN_BUILD_JOBS is how many compilers run at once, for check and check-features: by
-# default one for each core, but no more than one for each 8 GB of memory.
+# MLN_ODIN_BUILD_JOBS is how many compilers run at once, for check, check-features, wasm and
+# web: by default one for each core, but no more than one for each 8 GB of memory.
 #
 # The suites, and what each needs. A run in which no test ran fails. With
 # --compare, expression-test and render-test instead pass exactly when every test
@@ -1610,7 +1610,14 @@ WEBGL2_DEFINES="MLN_ENGINE_WEBGPU=false MLN_GFX_WGSL=false MLN_ENGINE_GL=true ML
 # third_party/fastpfor has more locals than browsers accept.
 cmd_wasm() {
 	need_odin
-	[ $# -ge 1 ] || die "wasm: name a package, such as tools/wasm_test"
+	case ${1:-} in
+	"" | --release)
+		[ $# -le 1 ] || die "wasm: unknown argument $2"
+		build_modules "${1:-}" tools/wasm_test tools/webgpu_test "tools/webgl2_test --webgl2" \
+			examples/web "examples/web --webgl2"
+		return
+		;;
+	esac
 	pkg=$(resolve_package "$1")
 	shift
 	profile=debug
@@ -1639,8 +1646,13 @@ cmd_wasm() {
 		not_available "wasm --release" "no wasm-opt on PATH (mise install installs Binaryen, which has it)"
 	mkdir -p "$OUT/$profile"
 	BUILT=$OUT/$profile/$(basename "$pkg")$backend.wasm
+	# Set by the gate, whose first step for browsers built them all.
+	if [ -n "${MLN_ODIN_WASM_BUILT:-}" ] && [ -f "$BUILT" ]; then
+		echo "$BUILT"
+		return
+	fi
 	built=$BUILT
-	[ $profile = debug ] || built=$T/linked.wasm
+	[ $profile = debug ] || built=$T/linked-$(basename "$BUILT")
 	rm -f "$BUILT"
 	# shellcheck disable=SC2046,SC2086
 	PATH=$(dirname "$wasm_ld"):$PATH compiler_once_more "$ODIN" build "$COLL/$pkg" $WASM_FLAGS $opt \
@@ -1655,22 +1667,44 @@ cmd_wasm() {
 	echo "after wasm-opt: $(wasm_sizes "$BUILT")"
 }
 
+# build_modules <--release, or ""> <arguments of cmd_wasm>...: builds the modules several at a
+# time, as the compiler takes one core for each, and prints what cmd_wasm says of them in order.
+build_modules() {
+	release=$1
+	shift
+	printf '%s\n' "$@" >"$T/modules"
+	in_parallel "$(build_jobs)" $# build_module "$release"
+	n=0
+	while [ "$n" -lt $# ]; do
+		n=$((n + 1))
+		cat "$T/module.$n.log"
+		[ -f "$T/module.$n.built" ] || die "wasm: $(sed -n "${n}p" "$T/modules") does not build"
+	done
+}
+
+# build_module <--release, or ""> <n>: line n of $T/modules.
+build_module() {
+	# shellcheck disable=SC2046
+	(cmd_wasm $(sed -n "$2p" "$T/modules") $1) >"$T/module.$2.log" 2>&1 && : >"$T/module.$2.built" || :
+}
+
 wasm_sizes() {
 	echo "$(wc -c <"$1" | tr -d ' ') bytes, $(gzip -9 -c "$1" | wc -c | tr -d ' ') with gzip -9"
 }
 
 # `web [--release]` (the head of this file says more).
 cmd_web() {
-	cmd_wasm examples/web "$@"
-	webgpu=$BUILT
-	cmd_wasm examples/web --webgl2 "$@"
-	page=$OUT/$profile/web
+	[ $# -le 1 ] || die "web: unknown argument $2"
+	build_modules "${1:-}" examples/web "examples/web --webgl2"
+	built=$OUT/debug
+	[ $# -eq 0 ] || built=$OUT/release
+	page=$built/web
 	rm -rf "$page"
 	mkdir -p "$page"
 	cp "$COLL/examples/web/page/"* "$page"
 	cp "$UPSTREAM/examples/styles.json" "$page"
-	mv "$webgpu" "$page/map.wasm"
-	mv "$BUILT" "$page/map-webgl2.wasm"
+	mv "$built/web.wasm" "$page/map.wasm"
+	mv "$built/web-webgl2.wasm" "$page/map-webgl2.wasm"
 	# By their paths in the collection, as they import each other by those.
 	for script in backends/gl/webgl2.js backends/webgpu/webgpu.js engine/web.js engine/web_services.js \
 		engine/web_tile_workers.js style/web.js sys/web/module.js; do
@@ -1763,12 +1797,11 @@ cmd_fmt() {
 	selected=$(packages_from_args "$@")
 	[ -n "$selected" ] || die "fmt: no packages under $COLL"
 	for p in $selected; do
-		for f in "$COLL/$p"/*.odin; do
-			case $f in *_generated.odin | *_derived.odin) continue ;; esac
-			mkdir -p "$T/fmt/$p"
-			cp "$f" "$T/fmt/$p/"
-		done
+		mkdir -p "$T/fmt/$p"
+		cp "$COLL/$p"/*.odin "$T/fmt/$p/"
 	done
+	find "$T/fmt" \( -name '*_generated.odin' -o -name '*_derived.odin' \) -exec rm {} +
+	cp -R "$T/fmt" "$T/fmt.was"
 	config=""
 	[ -f "$COLL/odinfmt.json" ] && config=-config:$COLL/odinfmt.json
 	# shellcheck disable=SC2086
@@ -1777,9 +1810,7 @@ cmd_fmt() {
 		die "fmt: odinfmt failed (nothing was changed)"
 	}
 	changed=0
-	files=$(cd "$T/fmt" && find . -name '*.odin' | sed 's#^\./##' | sort)
-	for f in $files; do
-		cmp -s "$T/fmt/$f" "$COLL/$f" && continue
+	for f in $(diff -rq "$T/fmt.was" "$T/fmt" | sed "s#^Files $T/fmt.was/\(.*\.odin\) and .*#\1#" | sort); do
 		changed=$((changed + 1))
 		if [ $check = 1 ]; then
 			echo "not formatted: $f"
@@ -1792,7 +1823,7 @@ cmd_fmt() {
 		echo "fmt: $changed files need \`mise run fmt\`" >&2
 		return 1
 	fi
-	[ $check = 0 ] || echo "fmt: $(echo "$files" | wc -l | tr -d ' ') files are formatted"
+	[ $check = 0 ] || echo "fmt: $(find "$T/fmt" -type f | wc -l | tr -d ' ') files are formatted"
 }
 
 # ---------------------------------------------------------------------------
@@ -2348,7 +2379,7 @@ cmd_gate() {
 		;;
 	*) export MLN_RENDER_BACKEND=metal ;;
 	esac
-	unset MTL_DEBUG_LAYER MTL_DEBUG_LAYER_ERROR_MODE MLN_TEST_TIMEOUT_SCALE
+	unset MTL_DEBUG_LAYER MTL_DEBUG_LAYER_ERROR_MODE MLN_TEST_TIMEOUT_SCALE MLN_ODIN_WASM_BUILT
 	unset MLN_ODIN_BASELINES MLN_ODIN_NAMES MLN_ODIN_PACKAGES_JSON MLN_ODIN_TEST_RUNNER
 	require_metal gate
 
@@ -2390,16 +2421,21 @@ cmd_gate() {
 		gate_skip wgsl-test "$NO_CHROME"
 	fi
 	if ! command -v "${MLN_NODE:-node}" >/dev/null 2>&1; then
+		gate_skip wasm "$NO_NODE"
 		gate_skip wasm-test "$NO_NODE"
 		gate_skip webgpu-test "$NO_NODE"
 		gate_skip webgl2-test "$NO_NODE"
 		gate_skip web-check "$NO_NODE"
 	elif [ -z "${MLN_WASM_LD:-}" ] && ! find_wasm_ld >/dev/null; then
+		gate_skip wasm "$NO_WASM_LD"
 		gate_skip wasm-test "$NO_WASM_LD"
 		gate_skip webgpu-test "$NO_WASM_LD"
 		gate_skip webgl2-test "$NO_WASM_LD"
 		gate_skip web-check "$NO_WASM_LD"
 	else
+		# The modules of the steps below, which then find them built.
+		gate_step "wasm" wasm
+		export MLN_ODIN_WASM_BUILT=1
 		gate_step "wasm-test" wasm-test
 		if [ -n "${MLN_CHROME:-}" ] || find_chrome >/dev/null; then
 			gate_step "webgpu-test" webgpu-test
