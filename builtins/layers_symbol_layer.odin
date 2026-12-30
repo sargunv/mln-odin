@@ -1175,8 +1175,8 @@ tile_atlases_destroy :: proc(self: ^Tile_Atlases) {
 destroy_symbol_tile :: proc(entry: ^mln_engine.Tile_Entry(Symbol_Tile)) {
 	if value, ok := &entry.value.?; ok {
 		symbol_tile_destroy(value)
+		entry.value^ = nil
 	}
-	entry.value^ = nil
 }
 
 // What placement keeps of the world copy `wrap` of the bucket `bucket`, nil for
