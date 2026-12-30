@@ -87,7 +87,7 @@ render__terrain__drapes__tests__a_globe_drape_draws_on_mercator :: proc(t: ^test
 	defer terrain_cover_destroy(&cover)
 	drapes := drapes_default()
 	defer drapes_destroy(&drapes)
-	drapes_begin(&drapes, &view, &cover, 1, max(u64), 4096)
+	drapes_begin(&drapes, &view, view_projection_matrix(&view), 1.0, &cover, 1, max(u64), 4096)
 	transform := &drapes.drapes[0].transform
 	testing.expect(t, !view_is_globe(&transform.view))
 	tile := overscaled_tile_id_to_unwrapped(id)
@@ -104,17 +104,36 @@ render__terrain__drapes__tests__a_globe_drape_draws_on_mercator :: proc(t: ^test
 	testing.expect_value(t, projection.projection_transition, 0.0)
 }
 
-// A drape is twice as wide as its tile, or as wide as the device's
-// largest texture where that is smaller: a DEM of 512 pixels makes
-// terrain tiles of 1024 and drapes of 2048, and one of 1024 or 2048
-// drapes of 4096 or 8192, larger than many devices take.
+// The most texels a side of a drape fit the device; each tile's drapes take the
+// smallest power of two that serves the tile's span on screen, and keep it a
+// while past there.
 @(test)
-render__terrain__drapes__tests__the_largest_drape_fits_the_device :: proc(t: ^testing.T) {
+render__terrain__drapes__tests__drape_size_tracks_screen_span_with_hysteresis_and_device_cap :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	testing.expect_value(t, drape_size(1024, 16384), 2048)
-	testing.expect_value(t, drape_size(2048, 2048), 2048)
-	testing.expect_value(t, drape_size(4096, 4096), 4096)
-	testing.expect_value(t, drape_size(1024, 0), 1)
+	testing.expect_value(t, max_drape_size(512, 1.0, 16384), 1024)
+	testing.expect_value(t, max_drape_size(512, 2.0, 16384), 2048)
+	testing.expect_value(t, max_drape_size(128, 2.0, 16384), 512)
+	testing.expect_value(t, max_drape_size(512, 2.0, 1024), 1024)
+	testing.expect_value(t, max_drape_size(512, 2.0, 0), 1)
+
+	// On a screen of ratio 1 the most is twice the tile's side, whatever it spans.
+	testing.expect_value(t, drape_size_for_span(512, 1.0, 2000.0, nil, 4096), 1024)
+
+	// New drapes have no less, and more once the span is past 1.25 times that.
+	testing.expect_value(t, drape_size_for_span(512, 2.0, 512.0, nil, 4096), 1024)
+	testing.expect_value(t, drape_size_for_span(512, 2.0, 1280.0, nil, 4096), 1024)
+	testing.expect_value(t, drape_size_for_span(512, 2.0, 1281.0, nil, 4096), 2048)
+	testing.expect_value(t, drape_size_for_span(512, 3.0, 3200.0, nil, 4096), 2048)
+
+	// Those of 2048 stay so down to 1.1 times 1024.
+	testing.expect_value(t, drape_size_for_span(512, 2.0, 1200.0, 2048, 4096), 2048)
+	testing.expect_value(t, drape_size_for_span(512, 2.0, 1127.0, 2048, 4096), 2048)
+	testing.expect_value(t, drape_size_for_span(512, 2.0, 1126.0, 2048, 4096), 1024)
+
+	// Those of 1024 stay so up to 1.25 times it, and never get smaller.
+	testing.expect_value(t, drape_size_for_span(512, 2.0, 1200.0, 1024, 4096), 1024)
+	testing.expect_value(t, drape_size_for_span(512, 2.0, 1281.0, 1024, 4096), 2048)
+	testing.expect_value(t, drape_size_for_span(512, 2.0, 400.0, 1024, 4096), 1024)
 }
 
 // The bytes of three tiles' two drapes each, of `sizes`, and of the
@@ -324,7 +343,7 @@ key_at :: proc(t: ^testing.T, layer: ^Render_Layer, zoom: f64) -> Drape_Key {
 	defer terrain_cover_destroy(&cover)
 	drapes := drapes_default()
 	defer drapes_destroy(&drapes)
-	drapes_begin(&drapes, &view, &cover, 1, max(u64), 4096)
+	drapes_begin(&drapes, &view, view_projection_matrix(&view), 1.0, &cover, 1, max(u64), 4096)
 	drapes_key_layer(&drapes, 0, layer, nil, false, nil)
 	drapes.drapes[0].stacks[0].key.zoom = zoom
 	key := drapes.drapes[0].stacks[0].key
@@ -607,7 +626,7 @@ lifecycle_frame :: proc(
 
 	layer := &self.layer.render_layer
 	self.layer.updates, self.layer.reused = 0, 0
-	drapes_begin(&self.drapes, view, &cover, desc.stacks, desc.byte_cap, 4096)
+	drapes_begin(&self.drapes, view, view_projection_matrix(view), 1.0, &cover, desc.stacks, desc.byte_cap, 4096)
 	if desc.stacks > 0 {
 		drapes_key_layer(&self.drapes, 0, layer, nil, desc.lit, nil)
 	}
@@ -1062,7 +1081,8 @@ begin_drapes :: proc(
 	for id in tiles[1:] {
 		append(&cover.tiles, Terrain_Tile{id = id})
 	}
-	drapes_begin(&self.drapes, &transform.state.view, &cover, stacks, max(u64), 4096)
+	view := &transform.state.view
+	drapes_begin(&self.drapes, view, view_projection_matrix(view), 1.0, &cover, stacks, max(u64), 4096)
 }
 
 // `drapes_begin` starts the keys afresh, and what it drops goes to the retired
@@ -1714,20 +1734,17 @@ replay_corpus :: proc(
 }
 
 @(test)
-port__render__terrain__drapes__replay_drape_size :: proc(t: ^testing.T) {
+port__render__terrain__drapes__replay_lit_drape_size :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	replay_corpus(
 		t,
-		"drape_size",
+		"lit_drape_size",
 		4,
 		proc(t: ^testing.T, line: int, test: string, input, output: serde_json.Value) -> bool {
 			tile_size := u16(replay_int(replay_member(input, "tile_size")))
 			max_texture_size := u32(replay_int(replay_member(input, "max_texture_size")))
-			expected := [2]u32 {
-				u32(replay_int(replay_member(output, "drape_size"))),
-				u32(replay_int(replay_member(output, "lit_drape_size"))),
-			}
-			actual := [2]u32{drape_size(tile_size, max_texture_size), lit_drape_size(tile_size, max_texture_size)}
+			expected := u32(replay_int(output))
+			actual := lit_drape_size(tile_size, max_texture_size)
 			return testing.expectf(
 				t,
 				actual == expected,

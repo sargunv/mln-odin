@@ -1723,16 +1723,75 @@ draped_map_set_pixel_ratio :: proc(self: ^Draped_Map, pixel_ratio: f32) {
 	renderer_set_pixel_ratio(&self.renderer.renderer, pixel_ratio)
 }
 
-// Changing the screen's pixel ratio does not redraw drapes whose size and
-// projection are unchanged, because a drape derives its own pixel ratio from
-// its texels per logical pixel.
+// Every drape has a side of `side` texels.
+expect_side :: proc(t: ^testing.T, map_: ^Draped_Map, side: u32, what := "", loc := #caller_location) {
+	for drape in draped_map_sides(map_) {
+		testing.expectf(t, drape.size == side, "%s: %v, not %v", what, drape, side, loc = loc)
+	}
+}
+
+// Another pixel ratio of the screen draws again only the drapes whose side
+// changes with it: a drape derives its own pixel ratio from its texels per logical
+// pixel.
 @(test)
-render__tests__drape_redraws__changing_screen_pixel_ratio_does_not_redraw_drapes :: proc(t: ^testing.T) {
+render__tests__drape_redraws__changing_screen_pixel_ratio_only_redraws_drapes_when_side_changes :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	map_, drapes := settled(t, tiles_default())
+	defer draped_map_destroy(&map_)
+	expect_side(t, &map_, 1024, "a ratio of 1")
+
+	// At zoom 2 a tile of 512 px spans 1024 physical pixels at a ratio of 2: not
+	// past 1280.
+	draped_map_set_pixel_ratio(&map_, 2.0)
+	expect_none(t, draped_map_frame_drawn(&map_))
+	expect_side(t, &map_, 1024, "a ratio of 2")
+
+	// At a ratio of 3 it spans 1536.
+	draped_map_set_pixel_ratio(&map_, 3.0)
+	expect_drapes(t, drapes[:], draped_map_frame_drawn(&map_))
+	expect_side(t, &map_, 2048, "a ratio of 3")
+
+	// There is no more than 2048.
+	draped_map_set_pixel_ratio(&map_, 3.5)
+	expect_none(t, draped_map_frame_drawn(&map_))
+	expect_side(t, &map_, 2048, "a ratio of 3.5")
+}
+
+// On a screen of ratio 2, drapes grow from 1024 to 2048 texels once their tile
+// spans more than 1280 physical pixels, keep that down to 1126, and take the side of
+// their own tile's span in a pitched view.
+@(test)
+render__tests__drape_redraws__hidpi_drape_sizes_track_per_tile_screen_span_and_hysteresis :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	map_, _ := settled(t, tiles_default())
 	defer draped_map_destroy(&map_)
-	draped_map_set_pixel_ratio(&map_, 3.0)
-	expect_none(t, draped_map_frame_drawn(&map_))
+	draped_map_set_pixel_ratio(&map_, 2.0)
+	draped_map_frame(&map_)
+	expect_side(t, &map_, 1024, "a span of 1024 px")
+
+	Case :: struct {
+		zoom: f64,
+		side: u32,
+		what: string,
+	}
+	cases := [?]Case{{2.40, 2048, "a span of 1351 px"}, {2.20, 2048, "of 1176 px"}, {2.05, 1024, "of 1060 px"}}
+	for case_ in cases {
+		transform_jump_to(&map_.transform, &Camera_Options{zoom = case_.zoom})
+		draped_map_frame(&map_)
+		expect_side(t, &map_, case_.side, case_.what)
+	}
+
+	// Near tiles have more texels than those at the horizon.
+	transform_jump_to(&map_.transform, &Camera_Options{zoom = 8.4, pitch = 75.0})
+	draped_map_settle(&map_)
+	near, far := false, false
+	for drape in draped_map_sides(&map_) {
+		near ||= drape.size == 2048
+		far ||= drape.size == 1024
+	}
+	testing.expectf(t, near && far, "%v", draped_map_sides(&map_))
 }
 
 // The renderer waits for a tile until it is answered and parsed.

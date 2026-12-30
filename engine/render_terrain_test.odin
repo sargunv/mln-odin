@@ -327,7 +327,7 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 
 			// The first stack has a drape in the first tile and an ancestor's in the
 			// second; the second one has drapes in the last two.
-			drapes_begin(&terrain.drapes, view, &terrain.cover.?, 2, max(u64), 4096)
+			drapes_begin(&terrain.drapes, view, view_projection_matrix(view), 1.0, &terrain.cover.?, 2, max(u64), 4096)
 			hold_texture(&terrain.drapes.drapes[0].stacks[0].texture, &textures[0])
 			hold_stand_in(&terrain.drapes.drapes[1].stacks[0].stand_in, &textures[1], {0.5, 0.0, 0.5, 0.0})
 			hold_texture(&terrain.drapes.drapes[1].stacks[1].texture, &textures[2])

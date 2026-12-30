@@ -37,7 +37,7 @@ with keys in the orders below and no whitespace.
 | `terrain_tile_cover` | as `tile_cover`, and `"ranges"`, the fields of `ElevationRanges`: `{"made_of":[source key,data version]\|null,"dem_tiles":[[canonical,{"heights":[min,max]}\|{"missing":lowest_zoom\|null}],...],"bounds":[[canonical,min,max],...],"dem_zooms":[min,max],"max_overscale":n\|null,"exaggeration":f64}`, maps sorted by tile | `[tile,...]` |
 | `covering_zoom_level` | `{"zoom":f64,"round_zoom":b,"size":n}` | a number |
 | `collision_index` | a trace, below | the result of each operation |
-| `drape_size` | `{"tile_size":n,"max_texture_size":n}` | `{"drape_size":n,"lit_drape_size":n}` |
+| `lit_drape_size` | `{"tile_size":n,"max_texture_size":n}` | `n` |
 | `held_bytes_with_lit` | `{"sizes":[n,...],"held_plain":[n,...],"held_lit":[n,...],"largest_lit":n}` | a `u64` |
 | `cap_sizes_with_lit` | as `held_bytes_with_lit`, and `"cap"`, a `u64` | the sizes after the call |
 | `drapes_order` | `{"tiles":[tile,...],"center":[x,y],"globe":b}`: the tiles in cover order and the view's center in the world | the tiles' indexes, nearest first |

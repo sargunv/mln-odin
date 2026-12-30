@@ -505,6 +505,8 @@ render_terrain_begin_drapes :: proc(self: ^Render_Terrain, parameters: ^Paint_Pa
 	drapes_begin(
 		&self.drapes,
 		&parameters.transform_params.view,
+		parameters.transform_params.proj_matrix,
+		parameters.pixel_ratio,
 		cover,
 		stacks,
 		self.drape_memory_limit.? or_else max(u64),

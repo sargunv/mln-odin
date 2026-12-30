@@ -25,8 +25,9 @@ package mln_engine
 // otherwise it keeps its texels. A drape whose layers make no draw has no
 // texture, so a stack that draws nothing in a tile holds no memory there.
 //
-// A drape's side is twice its tile's, or the device's largest texture where
-// that is smaller (`drape_size`). Where the map sets a byte cap
+// A drape's side is twice its tile's, and on a screen of a high pixel ratio up to
+// four times where the tile spans more pixels there (`drape_size_for_span`), but
+// no more than the device's largest texture. Where the map sets a byte cap
 // (`Terrain_Options.drape_memory_limit`), it lowers the sides of the tiles
 // farthest from the view's center, last in the cover, where the drapes'
 // textures and the depth and stencil they draw with would hold more; it never
@@ -46,12 +47,14 @@ package mln_engine
 
 import "base:intrinsics"
 import "base:runtime"
+import "core:math"
 import "core:mem"
 import "core:slice"
 import "core:time"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+import glam "mln:third_party/glam"
 
 // The format of a drape's texture.
 @(private = "file")
@@ -82,6 +85,19 @@ MAX_DRAPES_PER_FRAME :: int(2)
 // terrain is actively panning or zooming.
 @(private = "file")
 MAX_POOLED_TEXTURES :: int(6)
+// The most texels a side of a drape. With terrain tiles of at most 512 pixels,
+// it has a texel for each pixel of a screen of a pixel ratio of 2 at every zoom,
+// and stays sharp at 3.
+@(private = "file")
+MAX_DRAPE_SIZE :: u32(2048)
+// A drape doubles its side once the tile spans more physical pixels on screen
+// than this times the side, and halves it once the tile spans at most
+// `DRAPE_SHRINK_RATIO` times the half, so that a tile near the edge between two
+// sides doesn't flip.
+@(private = "file")
+DRAPE_GROW_RATIO :: f64(1.25)
+@(private = "file")
+DRAPE_SHRINK_RATIO :: f64(1.1)
 
 @(private = "file")
 Camera_Stamp :: struct {
@@ -149,19 +165,105 @@ tile_distance_sq :: proc(tile: Overscaled_Tile_ID, center: [2]f64, globe: bool) 
 	return dx * dx + dy * dy
 }
 
-// The most texels a side of the drapes of terrain tiles of `tile_size`
-// pixels, on a device whose textures have at most `max_texture_size`
-// texels a side: twice as wide, whatever the pixel ratio, or the device's
-// largest.
+// The most texels a side of the drapes of terrain tiles of `tile_size` pixels, on
+// a screen of `pixel_ratio` and a device whose textures have at most
+// `max_texture_size` texels a side: twice the tile's, or four times, up to
+// `MAX_DRAPE_SIZE`, where the ratio is above 1.
 @(private, require_results)
-drape_size :: proc(tile_size: u16, max_texture_size: u32) -> u32 {
-	return max(min(u32(tile_size) * 2, max_texture_size), 1)
+max_drape_size :: proc(tile_size: u16, pixel_ratio: f32, max_texture_size: u32) -> u32 {
+	times := u32(4) if pixel_ratio > 1.0 else 2
+	return max(min(u32(tile_size) * times, MAX_DRAPE_SIZE, max_texture_size), 1)
+}
+
+// How many physical pixels a side of `tile` spans on a screen of `pixel_ratio`,
+// in `view` through `proj_matrix`; 0 where that isn't known.
+@(private, require_results)
+tile_physical_span_px :: proc(
+	view: ^View,
+	proj_matrix: matrix[4, 4]f64,
+	pixel_ratio: f32,
+	tile: Unwrapped_Tile_ID,
+) -> f64 {
+	tile_matrix := view_tile_matrix(view, tile)
+	extent := f64(mln_style.EXTENT)
+	flat_span := abs(tile_matrix[0, 0]) * extent
+	if !support.is_finite(flat_span) || flat_span <= 0.0 {
+		return 0.0
+	}
+
+	transition := camera_view_projection_transition(view)
+	// On the globe, a tile is smaller by its cosine of latitude over the
+	// center's.
+	latitude_scale := f64(1.0)
+	if transition > 0.0 {
+		tiles := f64(u32(1) << (tile.canonical.z & 31))
+		north := f64(tile.canonical.y) / tiles
+		south := (f64(tile.canonical.y) + 1.0) / tiles
+		// Of the tile's edge nearest the equator.
+		tile_cos := f64(1.0)
+		if north > 0.5 || south < 0.5 {
+			y := north if north > 0.5 else south
+			latitude := 2.0 * support.atan(math.exp(f64(math.PI) * (1.0 - 2.0 * y))) - f64(math.PI) / 2.0
+			tile_cos = math.cos(latitude)
+		}
+		center_cos := math.cos(math.to_radians(view_center(view, .Unwrapped).lat))
+		latitude_scale = 1.0 + transition * (tile_cos / support.max_num(center_cos, 1e-6) - 1.0)
+	}
+
+	// On a flat map, a tile's size on screen goes by how far its center is from
+	// the camera, on the plane at the center's altitude. No more than half as
+	// much again, since nearer tiles are split. Without pitch every tile is as far
+	// as the center, so moving or turning the map changes no span.
+	perspective := f64(1.0)
+	if transition < 1.0 {
+		m := glam.d_mat4_mul_mat4(proj_matrix, tile_matrix)
+		origin_w := m[3, 3] + m[3, 2] * view_center_altitude(view)
+		center_w := origin_w + (m[3, 0] + m[3, 1]) * (extent * 0.5)
+		flat_perspective := f64(1.5)
+		if !(center_w <= support.max_num(view_near_z(view), 1e-6)) {
+			flat_perspective = support.clamp_nan(view_camera_to_center_distance(view) / center_w, 0.5, 1.5)
+		}
+		perspective = 1.0 + (1.0 - transition) * (flat_perspective - 1.0)
+	}
+
+	return flat_span * latitude_scale * perspective * f64(support.max_num(pixel_ratio, 0.0))
+}
+
+// The side in texels of the drapes of a tile that spans `physical_px` physical
+// pixels on screen: a power of two times twice `tile_size`, at most
+// `max_drape_size`. It keeps `current_side`, what the tile's drapes had in the last
+// frame if any, until the span is clearly past it.
+@(private, require_results)
+drape_size_for_span :: proc(
+	tile_size: u16,
+	pixel_ratio: f32,
+	physical_px: f64,
+	current_side: Maybe(u32),
+	max_texture_size: u32,
+) -> u32 {
+	max_side := max_drape_size(tile_size, pixel_ratio, max_texture_size)
+	// Not less where the tile spans less: slopes and the globe's curve blur what
+	// has a texel for each pixel.
+	min_side := max(min(u32(tile_size) * 2, max_side), 1)
+	if !support.is_finite(physical_px) || physical_px <= 0.0 {
+		return min_side
+	}
+	side := min_side
+	current, has_current := current_side.?
+	if has_current {
+		side = clamp(current, min_side, max_side)
+	}
+	for side < max_side && physical_px > f64(side) * DRAPE_GROW_RATIO {
+		side = min(side * 2, max_side)
+	}
+	for has_current && side > min_side && physical_px <= f64(side / 2) * DRAPE_SHRINK_RATIO {
+		side = max(side / 2, min_side)
+	}
+	return side
 }
 
 // The most texels a side of a surface-lit hillshade drape of terrain tiles of
-// `tile_size` pixels: `tile_size` (half of `drape_size`, 4× fewer texels
-// while keeping globe and pitched hillshade slopes sharp), capped to
-// `max_texture_size`.
+// `tile_size` pixels: `tile_size`, capped to `max_texture_size`.
 @(private, require_results)
 lit_drape_size :: proc(tile_size: u16, max_texture_size: u32) -> u32 {
 	return max(min(u32(tile_size), max_texture_size), 1)
@@ -578,12 +680,15 @@ stack_drape_set_drawn :: proc(self: ^Stack_Drape, allocator: runtime.Allocator) 
 // masks of the tile's projection. Free it with `drape_destroy`.
 @(private = "file")
 Drape :: struct {
-	tile:       Overscaled_Tile_ID,
-	transform:  Transform_Parameters, // Owned.
-	// The side in texels of its drapes in the frame.
-	size:       u32,
-	clip_masks: Clip_Masks, // Owned.
-	stacks:     [dynamic]Stack_Drape, // Owned.
+	tile:        Overscaled_Tile_ID,
+	transform:   Transform_Parameters, // Owned.
+	// The side in texels that its drapes would have without the byte cap
+	// (`drape_size_for_span`).
+	target_size: u32,
+	// The side in texels of its drapes in the frame, after the byte cap.
+	size:        u32,
+	clip_masks:  Clip_Masks, // Owned.
+	stacks:      [dynamic]Stack_Drape, // Owned.
 }
 
 @(private = "file")
@@ -624,8 +729,6 @@ Drapes :: struct {
 	// Whether the frame's view is on the globe, where a drape draws the
 	// tiles over its own whatever their world copy.
 	globe:              bool,
-	// The most texels a side of a drape (`drape_size`).
-	largest:            u32,
 	// The most texels a side of a surface-lit hillshade drape
 	// (`lit_drape_size`).
 	largest_lit:        u32,
@@ -703,9 +806,10 @@ drapes_clear_pool :: proc(self: ^Drapes) {
 // Starts a frame's update of the drapes, those of `cover`'s tiles in
 // `view`, and of `stacks` stacks: keeps the drapes of the tiles and stacks
 // it had, with what they keep of their layers and what they were drawn
-// from, and drops the others. Each tile's drapes take twice the tile's
-// side, at most `max_texture_size` (`drape_size`), lowered where they
-// would hold more than `byte_cap` bytes (`drapes_choose`). The
+// from, and drops the others. Each tile's drapes take the side that the tile's
+// span on a screen of `pixel_ratio` through `proj_matrix` calls for, at most
+// `max_texture_size` (`drape_size_for_span`), lowered where they would hold more
+// than `byte_cap` bytes (`drapes_choose`). The
 // frame's draped layers then give their keys
 // (`drapes_key_layer`), from which `drapes_choose` picks the drapes
 // whose draws they update (`drapes_update_layer`). The
@@ -715,12 +819,13 @@ drapes_clear_pool :: proc(self: ^Drapes) {
 drapes_begin :: proc(
 	self: ^Drapes,
 	view: ^View,
+	proj_matrix: matrix[4, 4]f64,
+	pixel_ratio: f32,
 	cover: ^Terrain_Cover,
 	stacks: int,
 	byte_cap: u64,
 	max_texture_size: u32,
 ) {
-	self.largest = drape_size(cover.tile_size, max_texture_size)
 	self.largest_lit = lit_drape_size(cover.tile_size, max_texture_size)
 	self.globe = view_is_globe(view)
 	self.byte_cap = byte_cap
@@ -738,12 +843,9 @@ drapes_begin :: proc(
 	defer view_destroy(&flat)
 	pixel_scale := projection_pixel_scale(view_projection(view), view)
 	for tile in cover.tiles {
-		transform := transform_parameters_for_drape(
-			&flat,
-			pixel_scale,
-			overscaled_tile_id_to_unwrapped(tile.id),
-			self.allocator,
-		)
+		unwrapped := overscaled_tile_id_to_unwrapped(tile.id)
+		transform := transform_parameters_for_drape(&flat, pixel_scale, unwrapped, self.allocator)
+		span := tile_physical_span_px(view, proj_matrix, pixel_ratio, unwrapped)
 		drape: Drape
 		found := false
 		for &candidate, index in kept {
@@ -760,13 +862,19 @@ drapes_begin :: proc(
 			drape.transform.tile_projections = {}
 			transform_parameters_destroy(&drape.transform)
 			drape.transform = transform
+			current: Maybe(u32)
+			if drape.target_size > 0 {
+				current = drape.target_size
+			}
+			drape.target_size = drape_size_for_span(cover.tile_size, pixel_ratio, span, current, max_texture_size)
 		} else {
 			drape = Drape {
-				tile       = tile.id,
-				transform  = transform,
-				size       = 0,
-				clip_masks = clip_masks_default(self.allocator),
-				stacks     = make([dynamic]Stack_Drape, self.allocator),
+				tile        = tile.id,
+				transform   = transform,
+				target_size = drape_size_for_span(cover.tile_size, pixel_ratio, span, nil, max_texture_size),
+				size        = 0,
+				clip_masks  = clip_masks_default(self.allocator),
+				stacks      = make([dynamic]Stack_Drape, self.allocator),
 			}
 		}
 		for index in stacks ..< len(drape.stacks) {
@@ -961,7 +1069,7 @@ drapes_key_layer :: proc(
 // draws the frame's layers update, once every draped layer gave its
 // key, with the frame's `parameters`.
 //
-// Each tile's drapes take the largest side, lowered where the drapes
+// Each tile's drapes take the side that its span calls for, lowered where the drapes
 // that hold a texture, and the depth and stencil of each side, would
 // hold more than the byte cap (`cap_sizes_with_lit`). The cap counts the
 // drapes that have a texture and keep their key, and those whose key
@@ -1128,7 +1236,9 @@ drapes_choose :: proc(
 		}
 	}
 	sizes := make([]u32, n, context.temp_allocator)
-	slice.fill(sizes, self.largest)
+	for &drape, i in self.drapes {
+		sizes[i] = drape.target_size
+	}
 	cap_sizes_with_lit(sizes, held_plain, held_lit, self.largest_lit, self.byte_cap)
 	// Prune retired stacks not referenced by any stand-in (recycling their
 	// textures into `pool`), and drop all stand-ins only if the textures
@@ -1175,6 +1285,7 @@ drapes_choose :: proc(
 		}
 		resize(&self.retired, waiting)
 	}
+	under_cap := self.byte_cap < max(u64)
 	any_budget_deferred := false
 	any_zoom_deferred := false
 	for tile_idx in order {
@@ -1185,11 +1296,10 @@ drapes_choose :: proc(
 			stack_size := min(size, self.largest_lit) if stack.key.lit else size
 			stack.size = stack_size
 			if texture, textured := stack.texture.?; textured && texture.size != stack_size && !stack.updated {
-				// Shrinking must happen immediately to stay within
-				// `byte_cap`, while growing a drape that moved closer to
-				// the center can stagger behind the per-frame budget during
-				// active motion.
-				if texture.size < stack_size && allow_defer && stagger {
+				// Shrinking under a byte cap must happen immediately to stay
+				// within it; growing, and shrinking without a cap, can stagger
+				// behind the per-frame budget during active motion.
+				if (texture.size < stack_size || !under_cap) && allow_defer && stagger {
 					if budget > 0 {
 						budget -= 1
 						stack.updated = true

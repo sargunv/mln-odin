@@ -974,9 +974,9 @@ port__render__terrain__elevation__cover_matches_rust :: proc(t: ^testing.T) {
 	expect_hash(t, "dem_zoom", zooms, 0xcbed82295b58ae8c)
 }
 
-// A view over `base`, on each projection, or on Mercator where `flat`. Free it
-// with `view_destroy`.
-random_view :: proc(r: ^Rng, base: mln_style.Canonical_Tile_ID, flat := false) -> View {
+// A view over `base`, on each projection, or on Mercator where `flat`, its center
+// above sea level where `raised`. Free it with `view_destroy`.
+random_view :: proc(r: ^Rng, base: mln_style.Canonical_Tile_ID, flat := false, raised := false) -> View {
 	params := view_params_make()
 	view_projection_destroy(&params.projection)
 	switch rng_below(r, 4) {
@@ -1008,6 +1008,9 @@ random_view :: proc(r: ^Rng, base: mln_style.Canonical_Tile_ID, flat := false) -
 	params.pose.scale = support.exp2(f64(base.z) + rng_f64(r, -0.5, 3.0))
 	params.pose.bearing = rng_f64(r, -3.2, 3.2)
 	params.pose.pitch = rng_f64(r, 0.0, 1.3)
+	if raised {
+		params.pose.center_altitude = rng_f64(r, -300.0, 4000.0)
+	}
 	return view_make(params)
 }
 
@@ -1124,6 +1127,39 @@ port__render__terrain__elevation__flat_covers_match_rust :: proc(t: ^testing.T) 
 port__render__terrain__elevation__covers_over_ranges_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	expect_covers(t, true, 0x3177448c8d7af292, 0x286688adbe020d81)
+}
+
+// The spans of random tiles on screen, and the sides that their drapes take for
+// them.
+@(test)
+port__render__terrain__drapes__drape_sizes_match_rust :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	r := RNG_SEED
+	spans, sides := HASH_START, HASH_START
+	for _ in 0 ..< 3000 {
+		defer free_all(context.temp_allocator)
+		base := random_base_tile(&r)
+		view := random_view(&r, base, raised = true)
+		defer view_destroy(&view)
+		transform := transform_parameters_make(&view)
+		defer transform_parameters_destroy(&transform)
+		pixel_ratio := f32(rng_f64(&r, 0.5, 4.0))
+		for _ in 0 ..< 4 {
+			tile := Unwrapped_Tile_ID{random_wrap(&r), random_near_tile(&r, base, 5)}
+			tile_size := u16(128) << uint(rng_below(&r, 3))
+			max_texture_size := u32(512) << uint(rng_below(&r, 4))
+			current: Maybe(u32)
+			if rng_below(&r, 3) != 0 {
+				current = u32(256) << uint(rng_below(&r, 4))
+			}
+			span := tile_physical_span_px(&view, transform.proj_matrix, pixel_ratio, tile)
+			hash_f64(&spans, span)
+			side := drape_size_for_span(tile_size, pixel_ratio, span, current, max_texture_size)
+			hash_u64(&sides, u64(side))
+		}
+	}
+	expect_hash(t, "spans", spans, 0x1544995b183af5d5)
+	expect_hash(t, "sides", sides, 0x83b595b15ad0fa05)
 }
 
 // Two grounds draw alike where nothing that `terrain_elevation_draws_as`
