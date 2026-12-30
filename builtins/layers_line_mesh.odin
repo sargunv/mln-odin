@@ -189,14 +189,14 @@ Line_Position :: struct {
 
 // The position on the map, without its height.
 @(private = "file", require_results)
-line_position_map :: proc(self: Line_Position) -> [2]f64 {
+line_position_map :: #force_inline proc(self: Line_Position) -> [2]f64 {
 	return ([2]f64)(self.xy)
 }
 
 // How far `to` is, in tile units, of which a meter of height is
 // `units_per_meter`.
 @(private = "file", require_results)
-line_position_distance :: proc(self, to: Line_Position, units_per_meter: f64) -> f64 {
+line_position_distance :: #force_inline proc(self, to: Line_Position, units_per_meter: f64) -> f64 {
 	rise := (f64(to.z) - f64(self.z)) * units_per_meter
 	return math.sqrt(linalg.length2(line_position_map(self) - line_position_map(to)) + rise * rise)
 }
@@ -216,7 +216,7 @@ line_position_interpolate :: proc(self, to: Line_Position, t: f64) -> Line_Posit
 // The unit normal, on the map, of the segment to `to`. Not ok for a vertical
 // one.
 @(private = "file", require_results)
-line_position_normal :: proc(self, to: Line_Position) -> (normal: [2]f64, ok: bool) {
+line_position_normal :: #force_inline proc(self, to: Line_Position) -> (normal: [2]f64, ok: bool) {
 	along := glam.d_vec2_try_normalize(line_position_map(to) - line_position_map(self)) or_return
 	return glam.d_vec2_perp(along), true
 }
@@ -417,7 +417,7 @@ Turn :: struct {
 }
 
 @(private = "file", require_results)
-turn_make :: proc(prev_normal, next_normal: [2]f64) -> Turn {
+turn_make :: #force_inline proc(prev_normal, next_normal: [2]f64) -> Turn {
 	join_normal := glam.d_vec2_normalize_or_zero(prev_normal + next_normal)
 	cos_half_angle := linalg.dot(join_normal, next_normal)
 	miter_length := math.INF_F64 if cos_half_angle == 0.0 else 1.0 / cos_half_angle
@@ -633,7 +633,7 @@ strip_add_line :: proc(self: ^Strip, points: []Line_Position, options: ^Line_Opt
 // the buffer holds gets pairs of vertices along it where the distance
 // starts over.
 @(private = "file")
-strip_advance :: proc(self: ^Strip, from, to: Line_Position, normal_: [2]f64) {
+strip_advance :: #force_inline proc(self: ^Strip, from, to: Line_Position, normal_: [2]f64) {
 	from := from
 	length := line_position_distance(from, to, self.units_per_meter)
 	for self.clip == nil && self.distance + length >= MAX_LINE_DISTANCE {
@@ -775,7 +775,7 @@ strip_add_pair :: proc(
 // Pushes a vertex, makes a triangle of it and the strip's last two,
 // and returns its index in the line.
 @(private = "file")
-strip_push :: proc(
+strip_push :: #force_inline proc(
 	self: ^Strip,
 	at: Line_Position,
 	extrude, offset: [2]f64,
