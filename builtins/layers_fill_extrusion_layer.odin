@@ -1088,7 +1088,8 @@ render_fill_extrusion_layer_evaluate :: proc(
 // constant paint values from uniforms, by elevation where the color
 // reads it, and that darkens the walls where the layer does, the
 // composite's where they composite, and the ground occlusion's where
-// the layer darkens the ground.
+// the layer darkens the ground. Where shadows fall on them or the color
+// goes by elevation, the shaders of the passes that draw only depth too.
 @(private = "file")
 render_fill_extrusion_layer_shaders :: proc(
 	self: ^Render_Fill_Extrusion_Layer,
@@ -1110,11 +1111,21 @@ render_fill_extrusion_layer_shaders :: proc(
 			pitched        = pitched,
 			by_elevation   = by_elevation,
 			wall_occlusion = occludes.walls,
+			shadows        = cx.env.shadows,
 			projection     = cx.projection,
 		}
 		roofs, walls := extrusion_shaders_keys(shaders, &cx.res, uniforms)
 		shaders_cx_add_with_partial(cx, roofs)
 		shaders_cx_add_with_partial(cx, walls)
+		if cx.env.shadows || by_elevation {
+			depth_shaders := shaders
+			depth_shaders.shadows = false
+			depth_shaders.wall_occlusion = shaders.wall_occlusion && shaders.walls == .Pulled && stands
+			depth_shaders.by_elevation = false
+			depth_roofs, depth_walls := extrusion_shaders_keys(depth_shaders, &cx.res, uniforms)
+			shaders_cx_add_with_partial(cx, depth_roofs)
+			shaders_cx_add_with_partial(cx, depth_walls)
+		}
 	}
 	// Where the frame's depth composites, as `composite` says.
 	if translucent(cx.values.evaluated) && !has_pattern && !occludes.ground {

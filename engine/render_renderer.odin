@@ -500,6 +500,7 @@ renderer_update :: proc(
 			&self.compiles,
 			view_is_globe(&update_parameters.view),
 			terrain,
+			allow_shadows = update_parameters.mode != .Tile,
 		)
 	}
 	if !drawable {
@@ -852,8 +853,8 @@ renderer_tear_down :: proc(self: Renderer, gpu: ^mln_gfx.Gpu) -> mln_gfx.Renderi
 
 // Starts compiling, on `compiles`, the shaders that the layers the
 // update draws are likely to draw with in frames on the globe if
-// `globe`, over terrain if `terrain`, which they add once they have
-// values (`render_layer_add_shaders`), before their tiles arrive.
+// `globe`, over terrain if `terrain`, with shadows if `allow_shadows`
+// (`render_orchestrator_add_shaders`), before their tiles arrive.
 @(private = "file")
 encoder_prepare_shaders :: proc(
 	self: ^Encoder,
@@ -862,9 +863,10 @@ encoder_prepare_shaders :: proc(
 	compiles: ^Shader_Compiles,
 	globe: bool,
 	terrain: bool,
+	allow_shadows: bool,
 ) {
 	keys := &self.likely_shaders
-	render_orchestrator_add_shaders(orchestrator, gpu, &self.context_, globe, terrain, keys)
+	render_orchestrator_add_shaders(orchestrator, gpu, &self.context_, globe, terrain, allow_shadows, keys)
 	jobs := make([dynamic]mln_gfx.Compile_Job, context.temp_allocator)
 	draw_context_prepare_shaders(&self.context_, gpu, keys[:], &jobs)
 	for job in jobs {

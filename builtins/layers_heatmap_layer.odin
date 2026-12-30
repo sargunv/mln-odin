@@ -534,13 +534,28 @@ shapes_shader :: proc(
 	return mln_engine.resources_shader_key(res, program, uniforms, projection)
 }
 
-// The kernels' shader, of the variant that reads the constant paint
-// values from uniforms, and the color pass with and without a depth texture.
+// `kernels_shader` of the grids that points near a view of the globe's edge
+// draw with.
+@(private = "file", require_results)
+grids_shader :: proc(
+	res: ^mln_engine.Resources,
+	uniforms: mln_engine.Uniforms,
+	projection: mln_gfx.Projection_Variant,
+) -> mln_gfx.Shader_Key {
+	program := &programs_heatmap_grid_buffer if res.context_.caps.binds_vertex_buffers else &programs_heatmap_grid
+	return mln_engine.resources_shader_key(res, program, uniforms, projection)
+}
+
+// The kernels' shader and on the globe their grids', of the variant that
+// reads the constant paint values from uniforms, and the color pass with and without a depth texture.
 @(private = "file")
 render_heatmap_layer_shaders :: proc(self: ^Render_Heatmap_Layer, cx: ^mln_engine.Shaders_Cx(mln_style.Heatmap)) {
 	uniforms := heatmap_binders_uniforms(&cx.values.evaluated.paint)
 	kernels := kernels_shader(&cx.res, uniforms, cx.projection)
 	mln_engine.shaders_cx_add(cx, kernels)
+	if mln_gfx.projection_variant_is_globe(cx.projection) {
+		mln_engine.shaders_cx_add(cx, grids_shader(&cx.res, uniforms, cx.projection))
+	}
 	// Polygon mode draws line features as lines too.
 	if uses_shapes(cx.values) {
 		shapes := shapes_shader(&cx.res, uniforms, cx.projection)
@@ -1107,9 +1122,7 @@ build_grid :: proc(heights_buffer: ^mln_engine.Vertex_Buffer, env: ^Build_Grid_E
 	if heights_buffer != nil {
 		append(&instances, per_quad(mln_engine.height_binding(heights_buffer, "ground_height")))
 	}
-	program := &programs_heatmap_grid_buffer if res.context_.caps.binds_vertex_buffers else &programs_heatmap_grid
-	uniforms := heatmap_binders_row_uniforms(env.binders, env.evaluated)
-	shader := mln_engine.resources_shader_key(res, program, uniforms, env.projection_variant)
+	shader := grids_shader(res, heatmap_binders_row_uniforms(env.binders, env.evaluated), env.projection_variant)
 	vertex_bindings := make([dynamic]mln_engine.Vertex_Binding, 0, 1)
 	append(&vertex_bindings, point_grid_template_vertex_binding(template))
 	ranges := make([dynamic]mln_engine.Draw_Range, 0, 1)

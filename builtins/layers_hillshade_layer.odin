@@ -590,7 +590,9 @@ render_hillshade_layer_evaluate :: proc(
 	return evaluation
 }
 
-// The shader that prepares a tile's DEM and the one that shades it.
+// The shader that prepares a tile's DEM and the one that shades it, and over
+// terrain, lit from the viewport, the one of the surface that shades its
+// drapes.
 @(private = "file")
 render_hillshade_layer_shaders :: proc(
 	self: ^Render_Hillshade_Layer,
@@ -600,6 +602,23 @@ render_hillshade_layer_shaders :: proc(
 	mln_engine.shaders_cx_add(cx, prepare)
 	shade := mln_engine.resources_shader_key(&cx.res, &programs_hillshade, {}, cx.projection)
 	mln_engine.shaders_cx_add(cx, shade)
+	if !cx.env.terrain || !lit_by_bearing(cx.values.evaluated) {
+		return
+	}
+	variant: mln_gfx.Projection_Variant = .Globe if cx.env.globe else .Mercator
+	surface := mln_engine.resources_shader_key(&cx.res, &programs_terrain_hillshade, {}, variant)
+	if cx.env.shadows {
+		surface = mln_gfx.shader_key_with_define(surface, mln_gfx.Define(mln_engine.SHADOWS_DEFINE))
+	}
+	lit := cx.env.ground_lighting
+	lighting_mix := mln_style.evaluated_uniform(&cx.values.evaluated.paint.hillshade_lighting_mix)
+	if mix, overrides := draped_lighting_mix(lighting_mix).?; overrides {
+		lit = mix > 0.0
+	}
+	if lit {
+		surface = mln_gfx.shader_key_with_define(surface, mln_gfx.Define(mln_engine.LIGHTING_DEFINE))
+	}
+	mln_engine.shaders_cx_add(cx, surface)
 }
 
 // The draw that shades the slopes of a tile's DEM, with the DEM's

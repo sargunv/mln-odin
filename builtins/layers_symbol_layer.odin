@@ -1071,10 +1071,10 @@ render_symbol_layer_evaluate :: proc(
 	return mln_engine.EVALUATION_NONE
 }
 
-// The text's shader and the icons', where the layer has them, of the
-// variants that read the constant paint values from uniforms; the
-// icons' of SDF icons too where the layer colors its icons. Not the
-// shader of text with icons in it, which a bucket's text tells.
+// The text's shaders (of plain SDF glyphs, and of text mixed with icons or
+// the glyphs of a color font) and the icons', where the layer has them, of
+// the variants that read the constant paint values from uniforms; the
+// icons' of SDF icons too where the layer colors its icons.
 @(private = "file")
 render_symbol_layer_shaders :: proc(self: ^Render_Symbol_Layer, cx: ^mln_engine.Shaders_Cx(mln_style.Symbol)) {
 	layout := &cx.values.style.layout
@@ -1087,9 +1087,13 @@ render_symbol_layer_shaders :: proc(self: ^Render_Symbol_Layer, cx: ^mln_engine.
 	paint := &cx.values.evaluated.paint
 	buffer := cx.res.context_.caps.binds_vertex_buffers
 	if has_text {
-		program := symbol_type_program(.Text, false, buffer)
-		key := mln_engine.resources_shader_key(&cx.res, program, symbol_text_binders_uniforms(paint), cx.projection)
-		mln_engine.shaders_cx_add(cx, rows_shader(key, symbol_text_binders_source_rows_for(paint)))
+		uniforms := symbol_text_binders_uniforms(paint)
+		source_only := symbol_text_binders_source_rows_for(paint)
+		for mixed in ([?]bool{false, true}) {
+			program := symbol_type_program(.Text, mixed, buffer)
+			key := mln_engine.resources_shader_key(&cx.res, program, uniforms, cx.projection)
+			mln_engine.shaders_cx_add(cx, rows_shader(key, source_only))
+		}
 	}
 	if has_icon {
 		uniforms := symbol_icon_binders_uniforms(paint)

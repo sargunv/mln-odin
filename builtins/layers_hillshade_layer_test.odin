@@ -434,6 +434,56 @@ port__layers__hillshade__layer__a_tile_draws_with_its_anchors_ground_frame :: pr
 	}
 }
 
+// Lit from the viewport over terrain, the layer compiles ahead the shader of
+// the surface that shades its drapes, with shadows where they fall, and lit
+// where its lighting mix says or else the light.
+@(test)
+port__layers__hillshade__layer__the_surfaces_shader_compiles_ahead_as_the_frame_draws_it :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources) {
+		SHADOWS :: mln_engine.SHADOWS_DEFINE
+		LIGHTING :: mln_engine.LIGHTING_DEFINE
+		INHERITS :: f32(mln_style.NO_NUMBER)
+		cases := [?]struct {
+			anchor:  mln_style.Hillshade_Illumination_Anchor_Type,
+			env:     mln_engine.Shader_Env,
+			mix:     f32,
+			globe:   bool,
+			defines: Maybe([]string),
+		}{{.Viewport, {}, INHERITS, false, nil}, {.Map, {terrain = true}, INHERITS, false, nil}, {.Viewport, {terrain = true}, INHERITS, false, []string{}}, {.Viewport, {terrain = true, globe = true, shadows = true}, INHERITS, true, []string{SHADOWS}}, {.Viewport, {terrain = true, ground_lighting = true}, INHERITS, false, []string{LIGHTING}}, {.Viewport, {terrain = true, ground_lighting = true}, 0.0, false, []string{}}, {.Viewport, {terrain = true, shadows = true}, 0.5, false, []string{SHADOWS, LIGHTING}}}
+		for &c in cases {
+			evaluated := evaluation_of(c.anchor)
+			defer support.arc_release(evaluated)
+			evaluated.paint.hillshade_lighting_mix = c.mix
+			values := mln_engine.Layer_Values(mln_style.Hillshade) {
+				evaluated = evaluated,
+			}
+			keys: [dynamic]mln_gfx.Shader_Key
+			defer {
+				support.destroy_list(&keys, mln_gfx.shader_key_destroy)
+			}
+			cx := mln_engine.Shaders_Cx(mln_style.Hillshade) {
+				values     = &values,
+				res        = res^,
+				projection = .Mercator,
+				env        = c.env,
+				keys       = &keys,
+			}
+			render_hillshade_layer_type.shaders(nil, &cx)
+			defines, has_surface := c.defines.?
+			if !testing.expect_value(t, len(keys), 3 if has_surface else 2) do continue
+			if !has_surface do continue
+			variant: mln_gfx.Projection_Variant = .Globe if c.globe else .Mercator
+			expected := mln_engine.resources_shader_key(res, &programs_terrain_hillshade, {}, variant)
+			defer mln_gfx.shader_key_destroy(&expected)
+			for define in defines {
+				mln_gfx.shader_key_set_define(&expected, mln_gfx.Define(define), true)
+			}
+			testing.expectf(t, mln_gfx.shader_key_equal(&keys[2], &expected), "%v", c)
+		}
+	})
+}
+
 // The layer compiles the shader that prepares the slopes and the one that
 // shades them ahead, and gives a tile's value a new target only for another
 // DEM, border or world.

@@ -631,8 +631,10 @@ render_orchestrator_clear_data :: proc(self: ^Render_Orchestrator) {
 
 // Adds to `keys` the keys of the shaders the render layers that the
 // last update draws are likely to draw with in frames on the globe if
-// `globe`, over terrain if `terrain`, of those that haven't added them
-// (`render_layer_add_shaders`). A layer outside its zoom range,
+// `globe`, over terrain if `terrain`, with shadows if `allow_shadows` and
+// the style casts any, of those that haven't added them
+// (`render_layer_add_shaders`), and those of the passes that the frames
+// draw besides the layers. A layer outside its zoom range,
 // hidden, or that the frame clears to rather than draws, adds them
 // once an update draws it. The caller owns each key added.
 @(private)
@@ -642,12 +644,55 @@ render_orchestrator_add_shaders :: proc(
 	context_: ^Draw_Context,
 	globe: bool,
 	terrain: bool,
+	allow_shadows: bool,
 	keys: ^[dynamic]mln_gfx.Shader_Key,
 ) {
+	light := &self.render_light.evaluated
+	shadows := false
+	if allow_shadows &&
+	   mln_style.evaluated_uniform(&light.shadow_intensity) > 0.0 &&
+	   mln_style.evaluated_uniform(&light.intensity) > 0.0 {
+		for layer in self.layers {
+			if render_layer_is_renderable(layer) && render_layer_casts_shadow(layer) {
+				shadows = true
+				break
+			}
+		}
+	}
+	lighting := mln_style.evaluated_uniform(&light.ground_lighting_mix) > 0.0
+	env := Shader_Env {
+		globe           = globe,
+		terrain         = terrain,
+		shadows         = shadows,
+		ground_lighting = lighting,
+	}
 	for layer in self.layers {
 		if render_layer_is_renderable(layer) {
-			render_layer_add_shaders(layer, Resources{gpu = gpu, context_ = context_}, globe, terrain, keys)
+			render_layer_add_shaders(layer, Resources{gpu = gpu, context_ = context_}, env, keys)
 		}
+	}
+	frame_variant: mln_gfx.Projection_Variant = .Globe if globe else .Mercator
+	if globe {
+		append(keys, draw_context_shader_key(context_, &programs_globe_depth, {}, .Globe))
+	}
+	if shadows && !terrain {
+		append(keys, draw_context_shader_key(context_, &programs_ground_shadow, {}, frame_variant))
+	}
+	if self.render_sky != nil {
+		append(keys, draw_context_shader_key(context_, &programs_sky, {}, .Mercator))
+		if globe {
+			append(keys, draw_context_shader_key(context_, &programs_atmosphere, {}, .Globe))
+		}
+	}
+	if terrain && (shadows || lighting) {
+		key := draw_context_shader_key(context_, &programs_terrain, {}, frame_variant)
+		if shadows {
+			key = mln_gfx.shader_key_with_define(key, TERRAIN_SHADOWS)
+		}
+		if lighting {
+			key = mln_gfx.shader_key_with_define(key, TERRAIN_LIGHTING)
+		}
+		append(keys, key)
 	}
 }
 

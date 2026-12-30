@@ -147,8 +147,8 @@ probe_vtable := Render_Layer_VTable {
 	update = proc(self: ^Render_Layer, parameters: ^Layer_Update_Parameters) {
 		render_layer_update(inner(self), parameters)
 	},
-	add_shaders = proc(self: ^Render_Layer, res: Resources, globe, terrain: bool, keys: ^[dynamic]mln_gfx.Shader_Key) {
-		note(probe_of(self).scene, "shaders %s, globe %v, terrain %v", render_layer_id(self), globe, terrain)
+	add_shaders = proc(self: ^Render_Layer, res: Resources, env: Shader_Env, keys: ^[dynamic]mln_gfx.Shader_Key) {
+		note(probe_of(self).scene, "shaders %s, globe %v, terrain %v", render_layer_id(self), env.globe, env.terrain)
 	},
 	update_draws = probe_update_draws,
 	terrain = proc(self: ^Render_Layer) -> On_Terrain {return probe_of(self).terrain},
@@ -656,6 +656,47 @@ port__render__renderer__a_globe_frame_draws_back_to_front_twice :: proc(t: ^test
 	testing.expect_value(t, only(scene_frame(&scene), "1", "4"), "4 drawn")
 	scene.probes[1].volume = false
 	testing.expect_value(t, only(scene_frame(&scene), "1", "4"), "")
+}
+
+// The shaders of the atmosphere, the planet's depth and the shadow on the
+// ground were prepared before the first frame that draws with them.
+@(test)
+port__render__renderer__the_first_frame_draws_its_passes_with_prepared_shaders :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	style, _ := strings.replace_all(
+		STYLE,
+		`"sources"`,
+		`"sky": {"atmosphere-blend": 1}, "sources"`,
+		context.temp_allocator,
+	)
+	for globe in ([?]bool{false, true}) {
+		scene: Scene
+		scene_open(&scene, style, view_of(globe))
+		defer scene_close(&scene)
+		cast_shadows(&scene)
+		scene.probes[1].casts_shadow = true
+		scene.probes[1].volume = true
+		scene_frame(&scene)
+		passes := [?]struct {
+			program: ^mln_gfx.Program,
+			draws:   bool,
+		}{{&programs_ground_shadow, true}, {&programs_globe_depth, globe}, {&programs_atmosphere, globe}}
+		for pass in passes {
+			prepared, drawn := false, false
+			for &call in scene.renderer.gpu.shader_calls {
+				#partial switch &key in call {
+				case Shader_Call_Prepare:
+					prepared ||= key.program == pass.program
+				case Shader_Call_Create:
+					if key.program == pass.program {
+						drawn = true
+						testing.expectf(t, prepared, "globe %v: %s", globe, pass.program.name)
+					}
+				}
+			}
+			testing.expectf(t, drawn == pass.draws, "globe %v: %s: %v", globe, pass.program.name, drawn)
+		}
+	}
 }
 
 // The layers that cast shadows, in a pass of their own of the whole depth

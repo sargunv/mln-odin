@@ -817,6 +817,19 @@ Tile_Cx :: struct($S: typeid) {
 	frame:  ^Layer_Frame,
 }
 
+// What of a frame, besides the layer's own values, tells which shader variants
+// a layer is likely to draw with.
+Shader_Env :: struct {
+	// Whether the frame's projection is the globe.
+	globe:           bool,
+	// Whether the frame draws over 3D terrain.
+	terrain:         bool,
+	// Whether directional shadows can draw in the frame.
+	shadows:         bool,
+	// Whether the style's light lights the ground (`ground-lighting-mix` > 0).
+	ground_lighting: bool,
+}
+
 // What a layer's `Layer_Type.shaders` reads, and the keys it adds.
 // Stack-built; its pointers are borrowed: valid until the hook returns.
 Shaders_Cx :: struct($S: typeid) {
@@ -828,6 +841,7 @@ Shaders_Cx :: struct($S: typeid) {
 	// terrain where the layer stands on it, or Mercator where it drapes
 	// over it.
 	projection: mln_gfx.Projection_Variant,
+	env:        Shader_Env,
 	// The keys added, each owned by the array.
 	keys:       ^[dynamic]mln_gfx.Shader_Key,
 }
@@ -1149,6 +1163,13 @@ frame_query_ground :: proc(self: ^Frame_Query($S), tile: Unwrapped_Tile_ID) -> (
 	return {ground = self.ground, tile = tile}, true
 }
 
+// What the shaders depend on that a layer adds ahead of its draws.
+@(private)
+Shaders_Added :: struct {
+	projection: mln_gfx.Projection_Variant,
+	env:        Shader_Env,
+}
+
 // A render layer of a `Layer_Type(L, S, I, T)`: the layer, and what the engine
 // keeps of it, its base, its values, its tile values and its draws of the
 // map's frame.
@@ -1173,9 +1194,9 @@ Hosted :: struct($L, $S, $I, $T: typeid) {
 	prepared_epochs: Maybe(Draw_Frame_Epochs),
 	// The uncovered-region occluders last merged into `draws`'s stencil masks.
 	clip_occluders:  [dynamic]Unwrapped_Tile_ID, // Owned.
-	// The projection whose shaders the layer added with its values
-	// (`Layer_Type.shaders`), until a restyle.
-	shaders_added:   Maybe(mln_gfx.Projection_Variant),
+	// The projection and environment whose shaders the layer added with its
+	// values (`Layer_Type.shaders`), until a restyle.
+	shaders_added:   Maybe(Shaders_Added),
 	layer:           L, // Owned.
 	// What the layer and its containers come from, and the hooks'
 	// `context.allocator`.
@@ -1620,7 +1641,7 @@ Render_Layer_VTable :: struct {
 	add_shaders:              proc(
 		self: ^Render_Layer,
 		res: Resources,
-		globe, terrain: bool,
+		env: Shader_Env,
 		keys: ^[dynamic]mln_gfx.Shader_Key,
 	),
 	update_draws:             proc(
@@ -1812,20 +1833,20 @@ render_layer_update :: proc(self: ^Render_Layer, parameters: ^Layer_Update_Param
 }
 
 // Adds to `keys` the keys of the shaders the layer's draws are likely
-// to draw with in a frame on the globe if `globe`, over terrain if
-// `terrain` (`Layer_Type.shaders`): once the layer has values and draws
-// in a pass, and again after a restyle or for another projection. None
+// to draw with in a frame of `env` (`Layer_Type.shaders`): once the layer
+// has values and draws in a pass, and again after a restyle or for
+// another projection or environment. None
 // by default: the layer's draws compile their shaders as they draw. `keys`
 // owns what is added.
 @(private)
 render_layer_add_shaders :: proc(
 	self: ^Render_Layer,
 	res: Resources,
-	globe, terrain: bool,
+	env: Shader_Env,
 	keys: ^[dynamic]mln_gfx.Shader_Key,
 ) {
 	if self.vtable.add_shaders != nil {
-		self.vtable.add_shaders(self, res, globe, terrain, keys)
+		self.vtable.add_shaders(self, res, env, keys)
 	}
 }
 
@@ -2321,21 +2342,17 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 				self.draws_dirty = true
 			}
 		},
-		add_shaders = proc(
-			s: ^Render_Layer,
-			res: Resources,
-			globe, terrain: bool,
-			keys: ^[dynamic]mln_gfx.Shader_Key,
-		) {
+		add_shaders = proc(s: ^Render_Layer, res: Resources, env: Shader_Env, keys: ^[dynamic]mln_gfx.Shader_Key) {
 			self := self_of(s)
 			projection := mln_gfx.Projection_Variant.Mercator
-			if meets := hosted_terrain(self); !terrain || !on_terrain_drapes(meets) {
-				projection = mln_gfx.projection_variant_make(globe, terrain && on_terrain_stands(meets))
+			if meets := hosted_terrain(self); !env.terrain || !on_terrain_drapes(meets) {
+				projection = mln_gfx.projection_variant_make(env.globe, env.terrain && on_terrain_stands(meets))
 			}
-			if self.shaders_added == projection || self.values.evaluated.render_passes == {} {
+			added := Shaders_Added{projection, env}
+			if self.shaders_added == added || self.values.evaluated.render_passes == {} {
 				return
 			}
-			self.shaders_added = projection
+			self.shaders_added = added
 			if self.type.shaders == nil {
 				return
 			}
@@ -2344,6 +2361,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 				values     = &self.values,
 				res        = res,
 				projection = projection,
+				env        = env,
 				keys       = keys,
 			}
 			self.type.shaders(&self.layer, &cx)

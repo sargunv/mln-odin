@@ -649,7 +649,8 @@ render_line_layer_keeps :: proc(
 }
 
 // The lines' shader, of the variant that reads the constant paint
-// values from uniforms.
+// values from uniforms, and that of raised lines aligned with the map
+// that shadows fall on.
 @(private = "file")
 render_line_layer_shaders :: proc(self: ^Render_Line_Layer, cx: ^mln_engine.Shaders_Cx(mln_style.Line)) {
 	paint := &cx.values.evaluated.paint
@@ -681,6 +682,9 @@ render_line_layer_shaders :: proc(self: ^Render_Line_Layer, cx: ^mln_engine.Shad
 			cx.projection,
 			shape,
 		)
+		if cx.env.shadows && shape == .Map {
+			mln_engine.shaders_cx_add(cx, mln_gfx.shader_key_with_define(mln_gfx.shader_key_clone(&key), LINE_SHADOWS))
+		}
 		mln_engine.shaders_cx_add(cx, key)
 	}
 	if !raised && !shader_tile_clip(&cx.res.context_.caps, cx.projection) {
