@@ -107,6 +107,16 @@ function resetHostState(gl) {
   gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 }
 
+// The GPU that `gl` draws on. Chrome and Safari give a placeholder for it, and the name to an
+// extension alone, which Firefox warns of and doesn't need: it gives the name at once, or
+// hides it from both.
+function rendererOf(gl) {
+  const renderer = gl.getParameter(gl.RENDERER) ?? "";
+  if (renderer !== "" && renderer !== "WebKit WebGL") return renderer;
+  const unmasked = gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL;
+  return (unmasked && gl.getParameter(unmasked)) || renderer;
+}
+
 // The kinds of typed array that WebGL takes the texels of a type in, for those that aren't
 // a `Uint8Array`'s.
 const texelArrays = new Map([
@@ -515,8 +525,9 @@ export function webgl2Imports(module) {
         case SHADING_LANGUAGE_VERSION:
           return lasting(name, `OpenGL ES GLSL ES 3.00 (${gl.getParameter(name)})`);
         case VENDOR:
-        case RENDERER:
           return lasting(name, gl.getParameter(name) ?? "");
+        case RENDERER:
+          return lasting(name, rendererOf(gl));
         default:
           return 0;
       }

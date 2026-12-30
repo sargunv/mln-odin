@@ -60,10 +60,33 @@ gl_quirks_of :: proc(renderer, version: string) -> (quirks: Gl_Quirks) {
 	if strings.has_prefix(renderer, "Adreno") {
 		quirks += {.Keeps_Loaded_Depth_Stencil}
 	}
-	if strings.has_prefix(renderer, "Adreno (TM) 3") {
+	if is_adreno_3xx(renderer) {
 		quirks += {.Flushes_After_Link}
 	}
 	return quirks
+}
+
+// Whether `renderer` names an Adreno 3xx GPU, as its own driver does ("Adreno (TM) 308") or
+// as ANGLE does ("ANGLE (Qualcomm, Adreno (TM) 308, OpenGL ES 3.0 ...)").
+@(private)
+@(require_results)
+is_adreno_3xx :: proc(renderer: string) -> bool {
+	rest := renderer
+	for {
+		at := strings.index(rest, "Adreno")
+		if at < 0 {
+			return false
+		}
+		rest = rest[at + len("Adreno"):]
+		model := strings.trim_left_space(strings.trim_prefix(strings.trim_left_space(rest), "(TM)"))
+		digits := 0
+		for digits < len(model) && '0' <= model[digits] && model[digits] <= '9' {
+			digits += 1
+		}
+		if digits == 3 && model[0] == '3' {
+			return true
+		}
+	}
 }
 
 // The images that a submission copied or sampled from, and the fence that signals once

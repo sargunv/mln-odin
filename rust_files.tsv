@@ -91,7 +91,9 @@ backends/gl/gpu_helpers.odin	crates/backends/gl/src/gpu/helpers.rs
 backends/gl/gpu_js.odin	crates/backends/gl/src/gpu.rs	
 backends/gl/gpu_pass.odin	crates/backends/gl/src/gpu.rs	
 backends/gl/gpu_resources.odin	crates/backends/gl/src/gpu.rs	
+backends/gl/gpu_resources_test.odin	crates/backends/gl/src/gpu.rs	
 backends/gl/gpu_shaders.odin	crates/backends/gl/src/gpu.rs	
+backends/gl/gpu_test.odin	crates/backends/gl/src/gpu.rs	
 backends/gl/host_surface_target.odin	crates/backends/gl/src/borrowed_target.rs	
 backends/gl/lib.odin	crates/backends/gl/src/lib.rs	
 backends/gl/native_fence.odin	crates/backends/gl/src/exported_target/hardware_buffer.rs	
