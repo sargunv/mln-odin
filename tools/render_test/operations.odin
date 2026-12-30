@@ -122,6 +122,7 @@ Operation :: union #no_nil {
 	Operation_Get_Feature_State,
 	Operation_Remove_Feature_State,
 	Operation_Set_Tile_Lod_Zoom_Shift,
+	Operation_Resize,
 }
 
 // Waits until the view is loaded, and in a continuous map, with a duration,
@@ -234,6 +235,9 @@ Operation_Remove_Feature_State :: struct {
 // Adds zoom levels to the map's zoom for picking the tiles' detail.
 Operation_Set_Tile_Lod_Zoom_Shift :: distinct f64
 
+// Resizes the map and its render target to logical pixels.
+Operation_Resize :: distinct mln_style.Size
+
 // Returns memory from `allocator`; free it with `operation_destroy`.
 @(require_results)
 operation_clone :: proc(self: ^Operation, allocator := context.allocator) -> Operation {
@@ -245,7 +249,8 @@ operation_clone :: proc(self: ^Operation, allocator := context.allocator) -> Ope
 	     Operation_Set_Camera,
 	     Operation_Set_Padding,
 	     Operation_Set_Center_Clamped_To_Ground,
-	     Operation_Set_Tile_Lod_Zoom_Shift:
+	     Operation_Set_Tile_Lod_Zoom_Shift,
+	     Operation_Resize:
 		return self^
 	case Operation_Add_Image:
 		return Operation_Add_Image {
@@ -311,7 +316,8 @@ operation_destroy :: proc(self: ^Operation, allocator := context.allocator) {
 	     Operation_Set_Camera,
 	     Operation_Set_Padding,
 	     Operation_Set_Center_Clamped_To_Ground,
-	     Operation_Set_Tile_Lod_Zoom_Shift:
+	     Operation_Set_Tile_Lod_Zoom_Shift,
+	     Operation_Resize:
 	case Operation_Add_Image:
 		delete(x.name, allocator)
 		delete(x.path, allocator)
@@ -435,6 +441,9 @@ operation_equal :: proc(a, b: ^Operation) -> bool {
 		return ok && feature_selector_equal(&x.feature, &y.feature) && x.key == y.key
 	case Operation_Set_Tile_Lod_Zoom_Shift:
 		y, ok := b.(Operation_Set_Tile_Lod_Zoom_Shift)
+		return ok && x == y
+	case Operation_Resize:
+		y, ok := b.(Operation_Resize)
 		return ok && x == y
 	}
 	return false
@@ -708,6 +717,11 @@ parse_operation :: proc(
 		borrowed = remove
 	case "setTileLodZoomShift":
 		borrowed = Operation_Set_Tile_Lod_Zoom_Shift(args_number(&args, 0) or_return)
+	case "resize":
+		borrowed = Operation_Resize {
+			width  = args_dimension(&args, 0) or_return,
+			height = args_dimension(&args, 1) or_return,
+		}
 	case:
 		return {}, fmt.tprintf("Unsupported operation: %s", name)
 	}
@@ -794,6 +808,17 @@ args_number :: proc(self: ^Args, i: int) -> (n: f64, err: Maybe(string)) {
 		return 0, fmt.tprintf("%s's argument %d is a number, not %s", self.name, i + 1, json_text(value))
 	}
 	return number, nil
+}
+
+// A number of pixels, at least 1.
+@(private = "file", require_results)
+args_dimension :: proc(self: ^Args, i: int) -> (n: u32, err: Maybe(string)) {
+	value := args_value(self, i) or_return
+	number, ok := serde_json.value_as_u64(value^)
+	if !ok || number == 0 || number > u64(max(u32)) {
+		return 0, fmt.tprintf("%s's argument %d is a positive integer, not %s", self.name, i + 1, json_text(value))
+	}
+	return u32(number), nil
 }
 
 // A number of milliseconds.

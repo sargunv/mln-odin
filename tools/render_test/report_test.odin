@@ -624,4 +624,5 @@ port__operations__each_argument_sets_its_field :: proc(t: ^testing.T) {
 		Operation_Remove_Feature_State{Feature_Selector{source = "s"}, "k"},
 	)
 	expect_parsed(t, `["setTileLodZoomShift", -1.5]`, Operation_Set_Tile_Lod_Zoom_Shift(-1.5))
+	expect_parsed(t, `["resize", 3, 4]`, Operation_Resize{3, 4})
 }

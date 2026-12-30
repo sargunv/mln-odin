@@ -590,12 +590,13 @@ tests__operations_parse :: proc(t: ^testing.T) {
         ["setFeatureState", {"source": "a", "sourceLayer": "b", "id": 7}, {"hover": true}],
         ["setTerrain"],
         ["setTileLodZoomShift", 2],
-        ["setVerticalFieldOfView", 90]
+        ["setVerticalFieldOfView", 90],
+        ["resize", 128, 64]
     ]`,
 	)
 	defer operations_destroy(&operations)
 	testing.expect_value(t, err, nil)
-	if !testing.expect_value(t, len(operations), 11) do return
+	if !testing.expect_value(t, len(operations), 12) do return
 	expect_operation(t, &operations[0], Operation_Wait{nil})
 	expect_operation(t, &operations[1], Operation_Idle{})
 	waited, waited_err := operations_of(`[["wait", "idle"]]`)
@@ -623,6 +624,8 @@ tests__operations_parse :: proc(t: ^testing.T) {
 	testing.expect_value(t, set_state.feature.id, "7")
 	expect_operation(t, &rest[7], Operation_Set_Terrain{nil})
 	expect_operation(t, &rest[9], Operation_Set_Camera{fov = 90.0})
+	expect_operation(t, &rest[10], Operation_Resize{128, 64})
+	testing.expect(t, strings.contains(operations_error(t, `[["resize", 0, 64]]`), "positive integer"))
 
 	testing.expect_value(t, operations_error(t, `[["frobnicate"]]`), "Unsupported operation: frobnicate")
 

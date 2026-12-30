@@ -1124,6 +1124,12 @@ engine_map_apply :: proc(test_map: ^Test_Map, operation: ^Operation) -> Map_Erro
 		return engine_map_feature_state(self, operation)
 	case Operation_Set_Tile_Lod_Zoom_Shift:
 		mln_engine.map_set_tile_options(&self.map_, &{lod_zoom_shift = f64(x)})
+	case Operation_Resize:
+		extent := mln_engine.Logical_Extent {
+			size         = mln_style.Size(x),
+			scale_factor = f64(self.pixel_ratio),
+		}
+		return map_error(mln_engine.map_resize(&self.map_, extent))
 	}
 	return nil
 }

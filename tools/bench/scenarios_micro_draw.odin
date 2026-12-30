@@ -1,5 +1,7 @@
 package mln_tools_bench
 
+import "core:math"
+
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
@@ -144,6 +146,12 @@ draw_scenarios := [?]Scenario {
 		kind = .Micro,
 		question = "What does drawing the density of a city's building footprints with radii set by height cost?",
 		run = heatmap_polygon,
+	},
+	{
+		name = "micro/draw/heatmap/mixed",
+		kind = .Micro,
+		question = "What does drawing overlapping storm swaths, tracks and landfalls as a tilted polygon-mode heatmap with data-driven radii cost?",
+		run = heatmap_mixed,
 	},
 	{
 		name = "micro/draw/symbol/icon",
@@ -472,6 +480,63 @@ heatmap_polygon :: proc(bench: ^Bench) {
 }
 
 @(private = "file")
+heatmap_mixed :: proc(bench: ^Bench) {
+	layer := serde_json.json_object(
+		{"id", "layer"},
+		{"type", "heatmap"},
+		{"source", "data"},
+		{"layout", serde_json.json_object({"heatmap-geometry-mode", "polygon"})},
+		{
+			"paint",
+			serde_json.json_object(
+				{
+					"heatmap-radius",
+					serde_json.json_array(
+						"interpolate",
+						serde_json.json_array("linear"),
+						serde_json.json_array("get", "category"),
+						u64(0),
+						f64(7.5),
+						u64(5),
+						u64(36),
+					),
+				},
+				{"heatmap-intensity", f64(0.08)},
+				{
+					"heatmap-color",
+					serde_json.json_array(
+						"interpolate",
+						serde_json.json_array("linear"),
+						serde_json.json_array("heatmap-density"),
+						u64(0),
+						"rgba(0, 0, 255, 0)",
+						f64(0.2),
+						"royalblue",
+						f64(0.4),
+						"cyan",
+						f64(0.6),
+						"lime",
+						f64(0.8),
+						"yellow",
+						u64(1),
+						"red",
+					),
+				},
+			),
+		},
+	)
+	center, err := mln_style.lat_lng_make(27.0, -72.0)
+	micro_expect(err, "a center")
+	camera := mln_engine.Camera_Options {
+		center  = center,
+		zoom    = 3.5,
+		pitch   = 60.0,
+		bearing = 15.0,
+	}
+	draw(bench, {layer = layer, source = storms_source, camera = camera})
+}
+
+@(private = "file")
 symbol_icon :: proc(bench: ^Bench) {
 	layer := serde_json.json_object(
 		{"id", "layer"},
@@ -685,6 +750,94 @@ route_source :: proc(snapshot: ^mln_bench_workload.Snapshot, allocator := contex
 		{"geometry", serde_json.json_object({"type", "LineString"}, {"coordinates", points})},
 	)
 	return serde_json.json_object({"type", "geojson"}, {"data", data}, {"lineMetrics", true})
+}
+
+// Points, tracks and overlapping polygons with radii of their own, for one
+// `polygon`-mode heatmap layer: 48 seeded storm tracks with landfall points and
+// wind-swath envelopes, and 8 large overlapping circular polygons. They cover
+// all three geometry kinds and draw fills and boundaries many times over.
+//
+// Returns memory from `allocator`; free it with `serde_json.value_destroy`.
+@(private = "file", require_results)
+storms_source :: proc(snapshot: ^mln_bench_workload.Snapshot, allocator := context.allocator) -> serde_json.Value {
+	STEPS :: 24
+	feature :: proc(category: f64, type: string, coordinates: serde_json.Value) -> serde_json.Value {
+		return serde_json.json_object(
+			{"type", "Feature"},
+			{"properties", serde_json.json_object({"category", category})},
+			{"geometry", serde_json.json_object({"type", type}, {"coordinates", coordinates})},
+		)
+	}
+	position :: proc(p: [2]f64) -> serde_json.Value {
+		return serde_json.json_array(serde_json.value_from_f64(p.x), serde_json.value_from_f64(p.y))
+	}
+
+	context.allocator = allocator
+	random := Random(0x5702_4e53)
+	features := make(serde_json.Array, 0, 48 * 3 + 8)
+	for i in 0 ..< 48 {
+		category := f64(i % 6)
+		p: [2]f64
+		p.x = random_range(&random, -90.0, -52.0)
+		p.y = random_range(&random, 12.0, 26.0)
+		heading := random_range(&random, 1.2, 2.3)
+		track: [STEPS][2]f64
+		for &vertex in track {
+			vertex = p
+			heading += random_range(&random, -0.18, 0.08)
+			step := random_range(&random, 0.55, 1.05)
+			sin_, cos_ := support.sin_cos(heading)
+			p += {step * cos_, step * sin_}
+		}
+
+		// The landfall, midway along the track.
+		append(&features, feature(category, "Point", position(track[STEPS / 2])))
+
+		// The track, a line of many segments.
+		line := make(serde_json.Array, 0, STEPS)
+		for vertex in track {
+			append(&line, position(vertex))
+		}
+		append(&features, feature(category, "LineString", line))
+
+		// The wind swath, a polygon that lies on both sides of the track.
+		half_width := 0.6 + 0.35 * category
+		left, right: [STEPS][2]f64
+		for vertex, k in track {
+			d := track[min(k + 1, STEPS - 1)] - track[max(k - 1, 0)]
+			length := max(support.hypot(d.x, d.y), 1e-6)
+			normal := [2]f64{-d.y / length, d.x / length}
+			taper := max(math.sin(math.PI * (f64(k) + 0.5) / STEPS), 0.25)
+			w := half_width * taper
+			left[k] = vertex + normal * w
+			right[k] = vertex - normal * w
+		}
+		ring := make(serde_json.Array, 0, 2 * STEPS + 1)
+		for vertex in left {
+			append(&ring, position(vertex))
+		}
+		#reverse for vertex in right {
+			append(&ring, position(vertex))
+		}
+		append(&ring, position(left[0]))
+		append(&features, feature(category, "Polygon", serde_json.json_array(ring)))
+	}
+
+	// Eight large, overlapping circular polygons of many vertices, with
+	// varied radii across the basin.
+	for i in 0 ..< 8 {
+		center := [2]f64{-86.0 + 4.0 * f64(i), 22.0 if i % 2 == 0 else 32.0}
+		r := 4.0 + 1.2 * f64(i)
+		category := 1.0 + 0.55 * f64(i)
+		ring := make(serde_json.Array, 0, 361)
+		for k in 0 ..= 360 {
+			sin_, cos_ := support.sin_cos(math.TAU * f64(k % 360) / 360.0)
+			append(&ring, position({center.x + r * cos_, center.y + r * sin_}))
+		}
+		append(&features, feature(category, "Polygon", serde_json.json_array(ring)))
+	}
+	data := serde_json.json_object({"type", "FeatureCollection"}, {"features", features})
+	return serde_json.json_object({"type", "geojson"}, {"data", data})
 }
 
 // The center of the densest street tile, 14/2621/6332.
