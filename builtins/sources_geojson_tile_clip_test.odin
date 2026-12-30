@@ -99,6 +99,34 @@ sources__geojson__tile__clip__tests__a_line_is_cut_into_the_pieces_within_the_ba
 	assert_points_eq(t, {{40.0, 10.0}, {10.0, 10.0}}, lines[1].points[:])
 }
 
+// A right angle lengthens an offset line by two offsets or shortens it by as
+// much. Each piece starts with the change of all the turns before it, whether
+// they lie within the band or not, and a piece that is cut again keeps it.
+@(test)
+port__sources__geojson__tile__clip__a_piece_starts_with_the_turns_before_it :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	turns := ZIGZAG
+	whole := line(turns[:])
+	defer line_destroy(&whole)
+	pieces: Parts(Line)
+	defer pieces_destroy(&pieces)
+	clip_line(X, &whole, 10.0, 40.0, true, &pieces)
+	lines := parts_slice(&pieces)
+	expected := [?]f64{0.0, -4.0, -4.0, 0.0}
+	if !testing.expectf(t, len(lines) == len(expected), "%v", lines) do return
+	for want, i in expected {
+		testkit.expect_abs_diff_eq(t, want, lines[i].offset, epsilon = 1e-9)
+	}
+
+	// The second piece turns three times before y reaches 25.
+	again: Parts(Line)
+	defer pieces_destroy(&again)
+	clip_line(Y, &lines[1], 25.0, 30.0, true, &again)
+	cut := parts_slice(&again)
+	if !testing.expectf(t, len(cut) == 1, "%v", cut) do return
+	testkit.expect_abs_diff_eq(t, -2.0, cut[0].offset, epsilon = 1e-9)
+}
+
 @(test)
 sources__geojson__tile__clip__tests__a_ring_is_cut_along_the_band_and_closed :: proc(t: ^testing.T) {
 	testkit.begin(t)

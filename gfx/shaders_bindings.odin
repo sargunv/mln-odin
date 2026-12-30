@@ -159,4 +159,4 @@ VERTICES_SLOTS :: 3
 // How many textures a program can sample.
 MAX_TEXTURES :: 3
 // How many vertex attributes a program can read.
-MAX_ATTRIBUTES :: 14
+MAX_ATTRIBUTES :: 15

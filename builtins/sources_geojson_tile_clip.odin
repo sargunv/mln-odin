@@ -3,6 +3,7 @@ package mln_builtins
 import "base:runtime"
 import mln_style "mln:style"
 import "mln:support"
+import glam "mln:third_party/glam"
 
 // Cuts features to the band between two lines parallel to an axis, and
 // wraps them around the antimeridian or cuts them at the world's edges.
@@ -132,19 +133,29 @@ clip_line :: proc(
 		return
 	}
 	last := points[len(points) - 1]
-	new_piece :: proc(line: ^Line, allocator: runtime.Allocator) -> Line {
-		piece := line^
-		piece.points = make([dynamic]Vertex, allocator)
-		return piece
-	}
-	piece := new_piece(line, allocator)
+	piece := make([dynamic]Vertex, allocator)
+	start, start_offset := line.start, line.offset
 	// How far along the whole line `a` is.
 	distance := line.start
+	offset := line.offset
+	previous: Maybe([2]f64)
 
 	for i in 1 ..< len(points) {
 		a, b := points[i - 1], points[i]
 		ak, bk := vertex_get(AXIS, a), vertex_get(AXIS, b)
-		segment := vertex_distance(a, b, line.height_scale) if line_metrics else 0.0
+		segment: f64
+		if line_metrics {
+			// A piece starting within this segment must include all
+			// earlier turns, even those outside the tile's buffer.
+			if normal, ok := glam.d_vec2_try_normalize({a.y - b.y, b.x - a.x}); ok {
+				if before, turns := previous.?; turns {
+					turn := turn_make(before, normal)
+					offset += turn_offset_distance(&turn)
+				}
+				previous = normal
+			}
+			segment = vertex_distance(a, b, line.height_scale)
+		}
 
 		if ak < k1 || ak > k2 {
 			// Outside: the segment may enter at the edge it comes from. When
@@ -153,14 +164,16 @@ clip_line :: proc(
 			if (ak < k1 && bk >= k1) || (ak > k2 && bk <= k2) {
 				t := progress(AXIS, a, b, k)
 				if bk != k {
-					append(&piece.points, intersect(AXIS, a, b, k, t))
+					append(&piece, intersect(AXIS, a, b, k, t))
 				}
-				piece.start = distance + segment * t
+				start = distance + segment * t
+				start_offset = offset
 			}
-		} else if len(piece.points) == 0 {
-			append(&piece.points, end(a))
+		} else if len(piece) == 0 {
+			append(&piece, end(a))
+			start_offset = offset
 		} else {
-			append(&piece.points, a)
+			append(&piece, a)
 		}
 
 		// The segment may leave at either edge, entered or not.
@@ -172,26 +185,37 @@ clip_line :: proc(
 		}
 		if k, ok := exit.?; ok {
 			t := progress(AXIS, a, b, k)
-			append(&piece.points, intersect(AXIS, a, b, k, t))
-			piece.end = distance + segment * t
-			parts_push(pieces, piece, allocator)
-			piece = new_piece(line, allocator)
+			append(&piece, intersect(AXIS, a, b, k, t))
+			push_piece(pieces, line, piece, start, distance + segment * t, start_offset, allocator)
+			piece = make([dynamic]Vertex, allocator)
 		}
 		distance += segment
 	}
 
 	if k := vertex_get(AXIS, last); k1 <= k && k <= k2 {
-		append(&piece.points, last)
+		append(&piece, last)
 	}
 	// A lone point, where the line only touches the band, isn't a line.
-	if len(piece.points) > 1 {
-		if line_metrics {
-			piece.end = distance
-		}
-		parts_push(pieces, piece, allocator)
+	if len(piece) > 1 {
+		push_piece(pieces, line, piece, start, distance if line_metrics else line.end, start_offset, allocator)
 	} else {
-		line_destroy(&piece)
+		delete(piece)
 	}
+}
+
+// Appends the piece of `line` that `points` are, from `start` to `end` along it.
+// Takes ownership of `points`.
+@(private = "file")
+push_piece :: proc(
+	pieces: ^Parts(Line),
+	line: ^Line,
+	points: [dynamic]Vertex,
+	start, end, offset: f64,
+	allocator: runtime.Allocator,
+) {
+	piece := line^
+	piece.points, piece.start, piece.end, piece.offset = points, start, end, offset
+	parts_push(pieces, piece, allocator)
 }
 
 // The most points of a polygon that its parts keep whole beside them: more

@@ -293,6 +293,8 @@ vertex_format :: proc(data_type: mln_gfx.Attribute_Data_Type) -> (format: MTL.Ve
 	#partial switch data_type {
 	case .Byte2:
 		return .Char2, 4
+	case .Byte4:
+		return .Char4, 4
 	case .U_Byte4:
 		return .UChar4, 4
 	case .Short2:

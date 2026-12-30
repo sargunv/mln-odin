@@ -146,12 +146,17 @@ Feature_Parts :: struct {
 	whole_polygons: [dynamic]Whole_Polygon, // Owned.
 	// Heights in feature order, all in one mode, or empty for a 2D tile.
 	heights:        [dynamic]mln_style.Heights, // Owned.
+	// Source distances of clipped lines in feature order. Trailing
+	// entries without distances are omitted.
+	line_distances: [dynamic]Maybe(mln_style.Line_Distances), // Owned.
 }
 
 feature_parts_destroy :: proc(self: ^Feature_Parts) {
 	support.arc_release(self.features)
 	support.destroy_list(&self.whole_polygons, whole_polygon_destroy)
 	support.destroy_list(&self.heights, mln_style.heights_destroy)
+	delete(self.line_distances)
+	self.line_distances = nil
 }
 
 @(require_results)
@@ -168,7 +173,7 @@ feature_parts_equal :: proc(a, b: ^Feature_Parts) -> bool {
 	for &heights, i in a.heights {
 		mln_style.heights_equal(&heights, &b.heights[i]) or_return
 	}
-	return true
+	return slice.equal(a.line_distances[:], b.line_distances[:])
 }
 
 // A polygon that a tile holds a part of, whole.
@@ -276,7 +281,14 @@ tile_tile_data_layer :: proc(
 	case ^Shared_Geo_Json_Features:
 		return Tile_Layer_Features{features = geo_json_features_items(v)}, true, nil
 	case ^Feature_Parts:
-		return Tile_Layer_Features{geo_json_features_items(v.features), v.whole_polygons[:], v.heights[:]}, true, nil
+		return Tile_Layer_Features {
+				features = geo_json_features_items(v.features),
+				whole_polygons = v.whole_polygons[:],
+				heights = v.heights[:],
+				line_distances = v.line_distances[:],
+			},
+			true,
+			nil
 	case ^Cut_Data:
 		if cut_ := cut_data_layer(v, name) or_return; cut_ != nil {
 			return cut_, true, nil
@@ -472,11 +484,12 @@ Tile_Layer_Mlt :: struct {
 	id_property: Maybe(string), // Borrowed: valid while the data lives.
 }
 
-// Features, with their source's heights and whole polygons if present.
+// Features with their source's whole polygons, heights and line distances.
 Tile_Layer_Features :: struct {
 	features:       []Geo_Json_Feature, // Borrowed: valid while the data lives.
 	whole_polygons: []Whole_Polygon, // Borrowed: valid while the data lives.
 	heights:        []mln_style.Heights, // Borrowed: valid while the data lives.
+	line_distances: []Maybe(mln_style.Line_Distances), // Borrowed: valid while the data lives.
 }
 
 // A base layer overlaid with sparse feature-transform edits.
@@ -699,7 +712,11 @@ tile_layer_feature :: proc(
 			}
 			heights = &v.heights[index]
 		}
-		result.variant = Tile_Data_Feature_Features{&v.features[index], whole[:end], heights}
+		distances: Maybe(mln_style.Line_Distances)
+		if index < len(v.line_distances) {
+			distances = v.line_distances[index]
+		}
+		result.variant = Tile_Data_Feature_Features{&v.features[index], whole[:end], heights, distances}
 	case ^Cut_Layer:
 		features := v.features[:]
 		if index < 0 || index >= len(features) {
@@ -858,11 +875,12 @@ Tile_Data_Feature_Mlt :: struct {
 	id_property: Maybe(string), // Borrowed: valid while the data lives.
 }
 
-// A feature, the polygons its source cut through, and its heights.
+// A feature with its source's whole polygons, heights and line distances.
 Tile_Data_Feature_Features :: struct {
 	feature:        ^Geo_Json_Feature, // Borrowed: valid while the data lives.
 	whole_polygons: []Whole_Polygon, // Borrowed: valid while the data lives.
 	heights:        ^mln_style.Heights, // Borrowed: valid while the data lives. May be nil.
+	line_distances: Maybe(mln_style.Line_Distances),
 }
 
 // A feature of a cut layer, and the layer, which holds it whole.
@@ -987,6 +1005,7 @@ tile_data_feature_vtable := mln_style.Geometry_Tile_Feature_VTable {
 	own_properties = tile_data_feature_own_properties,
 	id             = tile_data_feature_id,
 	geometries     = tile_data_feature_geometries,
+	line_distances = tile_data_feature_line_distances,
 	whole_polygons = tile_data_feature_whole_polygons,
 }
 
@@ -1145,6 +1164,21 @@ tile_data_feature_geometries :: proc(
 }
 
 @(private = "file")
+tile_data_feature_line_distances :: proc(f: ^mln_style.Geometry_Tile_Feature) -> Maybe(mln_style.Line_Distances) {
+	self := container_of(f, Tile_Data_Feature, "geometry_tile_feature")
+	switch &v in self.variant {
+	case Tile_Data_Feature_Features:
+		return v.line_distances
+	case Tile_Data_Feature_Transformed:
+		if v.edit == nil {
+			return mln_style.geometry_tile_feature_line_distances(&v.feature.geometry_tile_feature)
+		}
+	case Tile_Data_Feature_Mvt, Tile_Data_Feature_Mlt, Tile_Data_Feature_Cut:
+	}
+	return nil
+}
+
+@(private = "file")
 tile_data_feature_whole_polygons :: proc(
 	f: ^mln_style.Geometry_Tile_Feature,
 ) -> ^mln_style.Tile_Feature_Geometry_Collection {
@@ -1231,6 +1265,15 @@ tile_tile_data_write :: proc(self: ^Tile_Tile_Data, w: ^mln_wire.Writer) {
 		for &heights in v.heights {
 			mln_style.heights_write(&heights, w)
 		}
+		len_ = len(v.line_distances)
+		mln_wire.int_write(&len_, w)
+		for &distances in v.line_distances {
+			clipped, is_clipped := &distances.?
+			mln_wire.bool_write(&is_clipped, w)
+			if is_clipped {
+				mln_style.line_distances_write(clipped, w)
+			}
+		}
 	case ^Cut_Data:
 		mln_wire.writer_push(w, 3)
 		cut_data_write(v, w)
@@ -1295,6 +1338,24 @@ heights_list_read :: proc(r: ^mln_wire.Reader) -> (list: [dynamic]mln_style.Heig
 	return items, true
 }
 
+// Reads the line distances of a `Feature_Parts`.
+@(private = "file")
+line_distances_read :: proc(r: ^mln_wire.Reader) -> (list: [dynamic]Maybe(mln_style.Line_Distances), ok: bool) {
+	len_ := mln_wire.reader_length_of(r, Maybe(mln_style.Line_Distances)) or_return
+	items := make([dynamic]Maybe(mln_style.Line_Distances), 0, len_)
+	defer if !ok {
+		delete(items)
+	}
+	for _ in 0 ..< len_ {
+		distances: Maybe(mln_style.Line_Distances)
+		if mln_wire.bool_read(bool, r) or_return {
+			distances = mln_style.line_distances_read(mln_style.Line_Distances, r) or_return
+		}
+		append(&items, distances)
+	}
+	return items, true
+}
+
 // What the data owns comes from `context.allocator`; free it with
 // `tile_tile_data_destroy`.
 // impl(Wire)
@@ -1328,6 +1389,11 @@ tile_tile_data_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: b
 		parts.heights = heights_list_read(r) or_return
 		if len(parts.heights) > 0 && len(parts.heights) != len(geo_json_features_items(parts.features)) {
 			mln_wire.reader_fail(r, "invalid GeoJSON height count")
+			return
+		}
+		parts.line_distances = line_distances_read(r) or_return
+		if len(parts.line_distances) > len(geo_json_features_items(parts.features)) {
+			mln_wire.reader_fail(r, "invalid GeoJSON line distance count")
 			return
 		}
 		return support.arc_create(parts, feature_parts_destroy), true

@@ -551,10 +551,10 @@ port__plugin__program__invalid_descriptors_are_named_in_the_error :: proc(t: ^te
 		{
 			proc(_: ^Full_Items, desc: ^mln_plugin.Program_Desc) {desc.attributes = make(
 					[]mln_plugin.Attribute_Desc,
-					14,
+					15,
 					context.temp_allocator,
 				)},
-			"program 'port_bad' declares 15 attributes, exceeding maximum (14)",
+			"program 'port_bad' declares 16 attributes, exceeding maximum (15)",
 		},
 		{
 			proc(_: ^Full_Items, desc: ^mln_plugin.Program_Desc) {desc.textures = make(

@@ -17,6 +17,9 @@ Tile :: struct {
 	features:       Tile_Features, // Owned.
 	// The features' heights, or empty for two-dimensional ones.
 	heights:        [dynamic]mln_style.Heights, // Owned.
+	// The source distances of clipped lines
+	// (`mln_engine.Feature_Parts.line_distances`).
+	line_distances: [dynamic]Maybe(mln_style.Line_Distances), // Owned.
 	// The polygons that the tile holds a part of, whole
 	// (`mln_engine.Feature_Parts.whole_polygons`).
 	whole_polygons: [dynamic]mln_engine.Whole_Polygon, // Owned.
@@ -53,6 +56,7 @@ tile_make :: proc(
 	tile := Tile {
 		features       = make(Tile_Features, 0, len(features), allocator),
 		heights        = make([dynamic]mln_style.Heights, allocator),
+		line_distances = make([dynamic]Maybe(mln_style.Line_Distances), allocator),
 		whole_polygons = make([dynamic]mln_engine.Whole_Polygon, allocator),
 	}
 	for &feature in features {
@@ -134,6 +138,22 @@ writer_write :: proc(self: ^Writer, feature: ^Feature, out: ^Tile) {
 					with_clip_range(&feature.properties.property_map, first, allocator),
 					allocator,
 				)
+				// Preserve the source distances before rounding and
+				// simplification change the length of this piece.
+				if first.start > 0.0 || first.end < first.length {
+					scale := self.z2 * self.extent
+					for len(out.line_distances) < len(out.features) {
+						append(&out.line_distances, nil)
+					}
+					append(
+						&out.line_distances,
+						mln_style.Line_Distances {
+							start = first.start * scale,
+							end = first.end * scale,
+							offset = first.offset,
+						},
+					)
+				}
 			}
 			geometry = coords
 		case .Many:

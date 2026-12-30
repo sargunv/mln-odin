@@ -85,19 +85,20 @@ LINE_POS_NORMAL :: mln_gfx.Attribute {
 	variants = mln_gfx.Variants_All{},
 }
 
-// A vertex's extrusion and distance along the line.
+// The extrusion and offset directions at a map vertex.
 @(private = "file")
 LINE_DATA :: mln_gfx.Attribute {
 	name     = "data",
-	format   = .U_Byte4,
+	format   = .Byte4,
 	variants = mln_gfx.Variants_All{},
 }
 
-// The direction `line-offset` moves a vertex in.
+// Where a vertex is on the painted path, which dashes and image patterns repeat
+// along (`Line_Path_Vertex`).
 @(private = "file")
-LINE_OFFSET_NORMAL :: mln_gfx.Attribute {
-	name     = "offset_normal",
-	format   = .Byte2,
+LINE_PATH :: mln_gfx.Attribute {
+	name     = "path",
+	format   = .Float3,
 	variants = mln_gfx.Variants_All{},
 }
 
@@ -118,8 +119,7 @@ LINE_HEIGHTS :: mln_gfx.Attribute {
 	variants = LINE_HEIGHT_DEFINE,
 }
 
-// The distance along the line of a vertex that faces the viewport, and how its
-// corner joins (`Viewport_Vertex`).
+// How the corner of a vertex that faces the viewport joins (`Viewport_Vertex`).
 @(private = "file")
 LINE_JOIN :: mln_gfx.Attribute {
 	name     = "join_data",
@@ -232,7 +232,6 @@ programs_line := mln_gfx.Program {
 	attributes       = []mln_gfx.Attribute {
 		LINE_POS_NORMAL,
 		LINE_DATA,
-		LINE_OFFSET_NORMAL,
 		LINE_COLOR,
 		LINE_PROGRESS,
 		LINE_BLUR,
@@ -307,7 +306,7 @@ programs_line_pattern := mln_gfx.Program {
 	attributes       = []mln_gfx.Attribute {
 		LINE_POS_NORMAL,
 		LINE_DATA,
-		LINE_OFFSET_NORMAL,
+		LINE_PATH,
 		LINE_BLUR,
 		LINE_OPACITY,
 		LINE_GAP_WIDTH,
@@ -356,6 +355,7 @@ programs_line_pattern_viewport := mln_gfx.Program {
 		LINE_JOIN,
 		LINE_NEIGHBORS,
 		LINE_LENGTHS,
+		LINE_PATH,
 		LINE_BLUR,
 		LINE_OPACITY,
 		LINE_GAP_WIDTH,
@@ -402,9 +402,9 @@ programs_line_sdf := mln_gfx.Program {
 	attributes       = []mln_gfx.Attribute {
 		LINE_POS_NORMAL,
 		LINE_DATA,
-		LINE_OFFSET_NORMAL,
 		LINE_COLOR,
 		LINE_PROGRESS,
+		LINE_PATH,
 		LINE_BLUR,
 		LINE_OPACITY,
 		LINE_GAP_WIDTH,
@@ -456,6 +456,7 @@ programs_line_sdf_viewport := mln_gfx.Program {
 		LINE_LENGTHS,
 		LINE_COLOR,
 		LINE_PROGRESS,
+		LINE_PATH,
 		LINE_BLUR,
 		LINE_OPACITY,
 		LINE_GAP_WIDTH,

@@ -126,8 +126,8 @@ stroke_map_vertex :: proc(self: ^Stroke, at: Line_Position, vertex: Line_Layout_
 	scale :=
 		mln_engine.tile_projector_line_scale_at(self.region.projector, &center) * f64(self.region.pixels_to_tile_units)
 	normal := stroke_normal(vertex.a1)
-	extrude := [2]f64{f64(vertex.a2.x) - 128.0, f64(vertex.a2.y) - 128.0}
-	offset := ([2]f64)(vertex.a3)
+	extrude := ([2]f64)(vertex.a2.xy)
+	offset := ([2]f64)(vertex.a2.zw)
 	point := center + (extrude * self.half_width - offset * self.offset * normal.y) * (scale / 63.0)
 	screen, distance := stroke_projected(self, point, height)
 	return {
@@ -471,6 +471,9 @@ raised_line_hit :: proc(
 	positions := make([dynamic]Line_Position, context.temp_allocator)
 	vertices := make([dynamic]Line_Layout_Vertex, context.temp_allocator)
 	progress := make([dynamic]Line_Progress_Vertex, context.temp_allocator)
+	attributes := Line_Attributes {
+		progress = &progress,
+	}
 	shown := make([dynamic]Stroke_Vertex, context.temp_allocator)
 	facing := make([dynamic]Viewport_Vertex, context.temp_allocator)
 	corners := make([dynamic]Viewport_Corner, context.temp_allocator)
@@ -494,14 +497,14 @@ raised_line_hit :: proc(
 			clear(&facing)
 			clear(&corners)
 			output := Line_Output_Viewport{&facing, &corners}
-			add_line(output, &progress, nil, &scratch, line[:], &options, elevation)
+			add_line(output, attributes, nil, &scratch, line[:], &options, elevation)
 			reserve(&shown, len(facing))
 			for corner in corners {
 				stroke_facing_corner(&stroke, corner.points, facing[len(shown):corner.end], &shown)
 			}
 		} else {
 			output := Line_Output_Map{&vertices, &positions}
-			add_line(output, &progress, nil, &scratch, line[:], &options, elevation)
+			add_line(output, attributes, nil, &scratch, line[:], &options, elevation)
 			reserve(&shown, len(vertices))
 			// The vertices of a corner share its height.
 			height: f64

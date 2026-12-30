@@ -673,11 +673,20 @@ line_layout_spec_create_bucket :: proc(
 	cx: ^mln_engine.Build_Cx(mln_style.Line),
 ) -> Line_Bucket where S ==
 	Line_Layout_Spec {
+	// Both cross-faded properties trigger layout when they change.
+	patterned := false
+	for layer in cx.layers {
+		paint := &layer.style.paint
+		patterned |=
+			!mln_style.property_value_is_undefined(&paint.line_pattern.value) ||
+			!mln_style.property_value_is_undefined(&paint.line_dasharray.value)
+	}
 	return line_bucket_make(
 		mln_style.line_layout_properties_clone(layout),
 		mln_engine.build_cx_binders(cx, &line_binders_type),
 		cx.parameters.tile_id,
 		cx.parameters.subdivision_granularity,
+		patterned,
 	)
 }
 

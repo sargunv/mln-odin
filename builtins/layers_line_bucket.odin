@@ -396,6 +396,9 @@ Line_Bucket :: struct {
 	layout:                  mln_style.Line_Layout_Properties(.Possibly_Evaluated), // Owned, from `allocator`.
 	mesh:                    Line_Mesh, // Owned.
 	heights:                 Maybe(Line_Heights), // nil for flat lines.
+	// A vertex for each of the mesh's, or nil: only buckets shared by a dashed or
+	// patterned layer need path lengths.
+	path:                    Maybe(mln_engine.Geometry_List(Line_Path_Vertex)), // Owned.
 	// A vertex for each of the mesh's once a line is clipped, and none
 	// before: zeros for the vertices of a line that isn't.
 	progress:                mln_engine.Geometry_List(Line_Progress_Vertex), // Owned.
@@ -419,10 +422,15 @@ Line_Bucket :: struct {
 // free it with `line_bucket_destroy`.
 @(private, require_results)
 line_bucket_clone :: proc(self: ^Line_Bucket, allocator := context.allocator) -> Line_Bucket {
+	path: Maybe(mln_engine.Geometry_List(Line_Path_Vertex))
+	if list, ok := &self.path.?; ok {
+		path = mln_engine.geometry_list_clone(list, allocator)
+	}
 	return {
 		layout = mln_style.line_layout_properties_clone(&self.layout, allocator),
 		mesh = line_mesh_clone(&self.mesh, allocator),
 		heights = self.heights,
+		path = path,
 		progress = mln_engine.geometry_list_clone(&self.progress, allocator),
 		clips = slice.clone_to_dynamic(self.clips[:], allocator),
 		max_clip_length = self.max_clip_length,
@@ -445,6 +453,9 @@ line_bucket_destroy :: proc(self: ^Line_Bucket) {
 	allocator := self.allocator if self.allocator.procedure != nil else context.allocator
 	mln_style.line_layout_properties_destroy(&self.layout, allocator)
 	line_mesh_destroy(&self.mesh)
+	if path, ok := &self.path.?; ok {
+		mln_engine.geometry_list_destroy(path)
+	}
 	mln_engine.geometry_list_destroy(&self.progress)
 	delete(self.clips)
 	mln_engine.geometry_list_destroy(&self.triangles)
@@ -462,6 +473,11 @@ line_bucket_write :: proc(self: ^Line_Bucket, w: ^mln_wire.Writer) {
 	mln_wire.bool_write(&has_heights, w)
 	if has_heights {
 		line_heights_write(heights, w)
+	}
+	path, has_path := &self.path.?
+	mln_wire.bool_write(&has_path, w)
+	if has_path {
+		mln_engine.geometry_list_write(path, w)
 	}
 	mln_engine.geometry_list_write(&self.progress, w)
 	mln_wire.write_varint(w, u64(len(self.clips)))
@@ -492,6 +508,9 @@ line_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Line_Bucket, ok: bool) 
 		if mln_wire.bool_read(bool, r) or_break read {
 			value.heights = line_heights_read(Line_Heights, r) or_break read
 		}
+		if mln_wire.bool_read(bool, r) or_break read {
+			value.path = mln_engine.geometry_list_read(mln_engine.Geometry_List(Line_Path_Vertex), r) or_break read
+		}
 		value.progress = mln_engine.geometry_list_read(type_of(value.progress), r) or_break read
 		clips_len := mln_wire.reader_length(r) or_break read
 		value.clips = make([dynamic][2]f64, clips_len)
@@ -521,7 +540,8 @@ line_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Line_Bucket, ok: bool) 
 
 // A bucket with no features, for the tile `tile`, of the layers of
 // `paint_property_binders`, laid out as `layout` says and split as
-// `subdivision_granularity` says.
+// `subdivision_granularity` says. `patterned` is whether a layer repeats dashes or
+// an image along the lines.
 //
 // Takes ownership of `layout`, whose memory is from `allocator`, and of
 // `paint_property_binders`. Returns memory from `allocator`; free it with
@@ -532,11 +552,16 @@ line_bucket_make :: proc(
 	paint_property_binders: mln_engine.Layer_Binders(Line_Binders),
 	tile: mln_engine.Overscaled_Tile_ID,
 	subdivision_granularity: mln_style.Subdivision_Granularity_Setting,
+	patterned: bool,
 	allocator := context.allocator,
 ) -> Line_Bucket {
 	layout, paint_property_binders := layout, paint_property_binders
 	for &layer in paint_property_binders.layers {
 		dash_array_binder_set_line_cap(&layer.binders.line_dasharray, &layout.line_cap)
+	}
+	path: Maybe(mln_engine.Geometry_List(Line_Path_Vertex))
+	if patterned {
+		path = mln_engine.geometry_list_default(Line_Path_Vertex, allocator)
 	}
 	return {
 		layout = layout,
@@ -544,6 +569,7 @@ line_bucket_make :: proc(
 			vertices = mln_engine.geometry_list_default(Line_Layout_Vertex, allocator),
 			positions = mln_engine.geometry_list_default(Line_Position, allocator),
 		},
+		path = path,
 		progress = mln_engine.geometry_list_default(Line_Progress_Vertex, allocator),
 		clips = make([dynamic][2]f64, allocator),
 		triangles = mln_engine.geometry_list_default(u16, allocator),
@@ -679,9 +705,11 @@ line_bucket_add_geometry :: proc(
 			if clip, ok := options.clip.?; ok {
 				options.clip = line_bucket_add_clip(self, clip)
 			}
-			progress := mln_engine.geometry_list_values(&self.progress)
-			if options.clip != nil {
-				grow_progress(progress, line_mesh_len(&self.mesh))
+			attributes := Line_Attributes {
+				progress = mln_engine.geometry_list_values(&self.progress),
+			}
+			if path, ok := &self.path.?; ok {
+				attributes.path = mln_engine.geometry_list_values(path)
 			}
 			triangles := Indexed {
 				indexes  = mln_engine.geometry_list_values(&self.triangles),
@@ -700,24 +728,10 @@ line_bucket_add_geometry :: proc(
 					corners  = mln_engine.geometry_list_values(&mesh.corners),
 				}
 			}
-			length := add_line(output, progress, &triangles, &tessellator.line, line, &options, elevation)
+			length := add_line(output, attributes, &triangles, &tessellator.line, line, &options, elevation)
 			self.max_clip_length = support.max_num(self.max_clip_length, length)
-			if len(progress) != 0 {
-				grow_progress(progress, line_mesh_len(&self.mesh))
-			}
 		}
 	}
-}
-
-// Lengthens `progress` to `len_` with zeros. Its buffer grows to twice its
-// capacity at least: `resize` allocates exactly `len_`, so that a line at a
-// time would copy it for each.
-@(private = "file")
-grow_progress :: proc(progress: ^[dynamic]Line_Progress_Vertex, len_: int) {
-	if len_ > cap(progress) {
-		reserve(progress, max(len_, 2 * cap(progress)))
-	}
-	resize(progress, len_)
 }
 
 // `clip`, of a clipped line, with the row of the color ramp
@@ -756,8 +770,9 @@ line_bucket_line_options :: proc(
 		end, end_ok := mln_engine.numeric_value_f64(&end_value)
 		if start_ok && end_ok && start <= end {
 			clip = Line_Clip {
-				start = start,
-				end   = end,
+				start     = start,
+				end       = end,
+				distances = mln_style.geometry_tile_feature_line_distances(feature),
 			}
 		}
 	}
@@ -847,7 +862,10 @@ line_bucket_upload :: proc(self: ^Line_Bucket, up: ^mln_engine.Upload) {
 		}
 		mln_engine.upload_list(up, &mesh.vertices)
 	}
-	if len(self.clips) != 0 {
+	if path, ok := &self.path.?; ok {
+		mln_engine.upload_list(up, path)
+	}
+	if mln_engine.geometry_list_len(&self.progress) != 0 {
 		mln_engine.upload_list(up, &self.progress)
 	}
 	mln_engine.upload_indexes(up, &self.triangles)

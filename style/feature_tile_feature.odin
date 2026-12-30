@@ -12,6 +12,17 @@ Geometry_Coordinate :: [2]i16
 
 Geometry_Coordinates :: [dynamic]Geometry_Coordinate
 
+// Distances along a clipped line before simplification and rounding.
+// derive(Wire)
+Line_Distances :: struct {
+	// Distances from the start of the whole line, in tile units.
+	start:  f64,
+	end:    f64,
+	// Change in distance up to the start of this piece per unit of
+	// lateral offset, from the turns in the preceding pieces.
+	offset: f64,
+}
+
 // Z coordinates in meters, in the order of the points across all rings,
 // including repeated points at the ends of closed rings.
 //
@@ -257,6 +268,8 @@ Geometry_Tile_Feature_VTable :: struct {
 	// nil: an empty collection.
 	geometries:     proc(f: ^Geometry_Tile_Feature) -> (geometries: ^Tile_Feature_Geometry_Collection, err: Error),
 	// nil: none.
+	line_distances: proc(f: ^Geometry_Tile_Feature) -> Maybe(Line_Distances),
+	// nil: none.
 	whole_polygons: proc(f: ^Geometry_Tile_Feature) -> ^Tile_Feature_Geometry_Collection,
 }
 
@@ -338,6 +351,17 @@ geometry_tile_feature_geometries :: proc(
 		return f.vtable.geometries(f)
 	}
 	return &empty_geometries, nil
+}
+
+// The distances in tile units from the start of the source line
+// to the ends of this piece, before simplifying and rounding it.
+// nil for whole lines and sources without distance information.
+@(require_results)
+geometry_tile_feature_line_distances :: proc(f: ^Geometry_Tile_Feature) -> Maybe(Line_Distances) {
+	if f.vtable.line_distances != nil {
+		return f.vtable.line_distances(f)
+	}
+	return nil
 }
 
 // A polygon feature's geometries with each polygon whole, in the

@@ -79,6 +79,8 @@ Line :: struct {
 	// tracks them only with line metrics.
 	start:        f64,
 	end:          f64,
+	// Length change per unit of offset at the start of this piece.
+	offset:       f64,
 }
 
 // Returns memory from `allocator`; free it with `line_destroy`.
@@ -90,6 +92,7 @@ line_clone :: proc(self: ^Line, allocator := context.allocator) -> Line {
 		length = self.length,
 		start = self.start,
 		end = self.end,
+		offset = self.offset,
 	}
 }
 

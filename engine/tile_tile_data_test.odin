@@ -519,6 +519,61 @@ written :: proc(data: ^Tile_Tile_Data) -> []u8 {
 	return bytes_[:]
 }
 
+// The source distances of clipped lines cross beside their features, which give
+// them; the features after the last of them have none, and more of them than
+// features read as an error.
+@(test)
+port__tile__tile_data__features_have_the_line_distances_of_their_source :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	distances := mln_style.Line_Distances {
+		start  = 65530.25,
+		end    = 70000.5,
+		offset = -1.75,
+	}
+	{
+		clipped := parts()
+		clipped.line_distances = slice.clone_to_dynamic([]Maybe(mln_style.Line_Distances){nil, distances})
+		data := Tile_Tile_Data(support.arc_create(clipped, feature_parts_destroy))
+		defer tile_tile_data_destroy(&data)
+		read := round_trip(t, &data)
+		defer tile_tile_data_destroy(&read)
+		read_parts, is_parts := read.(^Feature_Parts)
+		if !testing.expect(t, is_parts, "not parts") {
+			return
+		}
+		testing.expect(t, feature_parts_equal(read_parts, data.(^Feature_Parts)))
+		layer, ok := expect_layer(t, &read, "any")
+		defer tile_layer_destroy(&layer)
+		if !ok {
+			return
+		}
+		for want, i in ([]Maybe(mln_style.Line_Distances){nil, distances, nil}) {
+			feature, err := tile_layer_feature(&layer, i)
+			defer tile_data_feature_destroy(&feature)
+			testing.expect(t, err == nil)
+			testing.expect_value(
+				t,
+				mln_style.geometry_tile_feature_line_distances(&feature.geometry_tile_feature),
+				want,
+			)
+		}
+	}
+
+	too_many := parts()
+	too_many.line_distances = slice.clone_to_dynamic(
+		[]Maybe(mln_style.Line_Distances){distances, distances, distances, distances},
+	)
+	data := Tile_Tile_Data(support.arc_create(too_many, feature_parts_destroy))
+	defer tile_tile_data_destroy(&data)
+	bytes_ := written(&data)
+	defer delete(bytes_, context.allocator)
+	r := mln_wire.Reader {
+		bytes = bytes_,
+	}
+	_, ok := tile_tile_data_read(Tile_Tile_Data, &r)
+	testing.expect(t, !ok)
+}
+
 // Cut data crosses as its ancestor and its place; a message cut short, or one
 // with a place outside the ancestor, reads as an error that frees what was
 // read.

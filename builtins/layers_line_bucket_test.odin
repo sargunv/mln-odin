@@ -42,6 +42,7 @@ empty_line_bucket :: proc() -> Line_Bucket {
 		mln_engine.layer_binders_default(Line_Binders, line_binders_type.destroy),
 		tile,
 		mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE,
+		false,
 	)
 }
 
@@ -257,7 +258,7 @@ layers__line__bucket__tests__a_query_reaches_the_lines_offset_farthest_either_wa
 		[]^mln_engine.Evaluated_Layer(mln_style.Line){layer},
 		10.0,
 	)
-	bucket := line_bucket_make(layout, binders, tile, mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE)
+	bucket := line_bucket_make(layout, binders, tile, mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE, false)
 	defer line_bucket_destroy(&bucket)
 	canonical := mln_style.canonical_tile_id_make(0, 0, 0)
 	world: mln_style.World_Mapping
@@ -362,6 +363,7 @@ port__layers__line__bucket__lines_mesh_by_their_layout_their_type_and_their_tile
 				mln_engine.layer_binders_default(Line_Binders, line_binders_type.destroy),
 				mln_engine.overscaled_tile_id_make(12, 0, mln_style.canonical_tile_id_make(10, 0, 0)),
 				mln_style.SUBDIVISION_GRANULARITY_SETTING_GLOBE if split else mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE,
+				false,
 			)
 			defer line_bucket_destroy(&bucket)
 			geometry := collection({points})
@@ -393,7 +395,7 @@ port__layers__line__bucket__lines_mesh_by_their_layout_their_type_and_their_tile
 			}
 			add_line(
 				Line_Output_Map{vertices = &vertices},
-				&progress,
+				{progress = &progress},
 				&{indexes = &indexes, segments = &segments},
 				&scratch,
 				line[:],
@@ -501,6 +503,7 @@ port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^te
 		mln_engine.Layer_Binders(Line_Binders){layers = layers, destroy_p = line_binders_type.destroy},
 		mln_engine.overscaled_tile_id_make(12, 0, mln_style.canonical_tile_id_make(10, 0, 0)),
 		mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE,
+		true,
 	)
 	defer line_bucket_destroy(&bucket)
 	canonical := mln_style.canonical_tile_id_make(0, 0, 0)

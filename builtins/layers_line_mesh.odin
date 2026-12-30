@@ -34,58 +34,61 @@ bool_from_vertex_side :: proc(s: Vertex_Side) -> bool {
 }
 
 // A vertex of a line mesh: its position, doubled, with the round and up
-// flags in the low bits, then its extrusion and distance along the line,
-// and the direction `line-offset` moves it in. The last two bytes pad the
-// vertex to the 4-byte stride that vertex buffers take.
+// flags in the low bits, then its extrusion and offset directions.
 @(private)
 Line_Layout_Vertex :: struct {
-	a1:      [2]i16,
-	a2:      [4]u8,
-	a3:      [2]i8,
-	padding: [2]u8,
+	a1: [2]i16,
+	a2: [4]i8,
 }
-#assert(size_of(Line_Layout_Vertex) == 12)
+#assert(size_of(Line_Layout_Vertex) == 8)
 #assert(offset_of(Line_Layout_Vertex, a1) == 0)
 #assert(offset_of(Line_Layout_Vertex, a2) == 4)
-#assert(offset_of(Line_Layout_Vertex, a3) == 8)
-#assert(offset_of(Line_Layout_Vertex, padding) == 10)
 #assert(!intrinsics.type_struct_has_implicit_padding(Line_Layout_Vertex))
 
 // The vertex's attributes, for `mln_engine.vertex_binding_of`.
 @(private, rodata)
 line_layout_vertex_attributes := [?]mln_engine.Vertex_Attribute {
 	{name = "pos_normal", format = .Short2, offset = u32(offset_of(Line_Layout_Vertex, a1))},
-	{name = "data", format = .U_Byte4, offset = u32(offset_of(Line_Layout_Vertex, a2))},
-	{name = "offset_normal", format = .Byte2, offset = u32(offset_of(Line_Layout_Vertex, a3))},
+	{name = "data", format = .Byte4, offset = u32(offset_of(Line_Layout_Vertex, a2))},
 }
 
 // The vertex at `at` that the shader moves by `extrude` times half the
 // line's width, and by `offset` times its offset. `round` marks a round
 // cap or join, and `side` distinguishes the two vertices at this point.
-// `distance` is in the buffer's units, `LINE_DISTANCE_SCALE` of the
-// distance along the line.
 @(private = "file", require_results)
 line_layout_vertex_make :: proc(
 	at: [2]i16,
 	extrude, offset: [2]f64,
 	round: Vertex_Round,
 	side: Vertex_Side,
-	distance: u32,
 ) -> Line_Layout_Vertex {
 	// In units of 1/63.
-	scale :: proc(v: f64) -> f64 {
-		return support.clamp_nan(support.round(v * 63.0), -128.0, 127.0)
-	}
-	byte_ :: proc(v: f64) -> u8 {
-		return support.saturating_cast(u8, scale(v) + 128.0)
+	byte_ :: proc(v: f64) -> i8 {
+		return support.saturating_cast(i8, support.round(v * 63.0))
 	}
 	return {
 		a1 = {doubled(at.x) | i16(round == .Round), doubled(at.y) | i16(bool_from_vertex_side(side))},
-		// The distance's low 6 bits above two unused ones, then its high
-		// 8 bits.
-		a2 = {byte_(extrude.x), byte_(extrude.y), u8((distance & 0x3F) << 2), u8(distance >> 6)},
-		a3 = {support.saturating_cast(i8, scale(offset.x)), support.saturating_cast(i8, scale(offset.y))},
+		a2 = {byte_(extrude.x), byte_(extrude.y), byte_(offset.x), byte_(offset.y)},
 	}
+}
+
+// Dashes and image patterns repeat along the painted path: the distance along
+// the line, its change per unit of offset, which the shader adds at draw time,
+// and the clip's origin in blocks of 65536 tile units, which the shader reduces
+// by the repeat period separately so that distant clips retain sub-dash
+// precision.
+@(private)
+Line_Path_Vertex :: struct {
+	path: [3]f32,
+}
+#assert(size_of(Line_Path_Vertex) == 12)
+#assert(offset_of(Line_Path_Vertex, path) == 0)
+#assert(!intrinsics.type_struct_has_implicit_padding(Line_Path_Vertex))
+
+// The vertex's attributes, for `mln_engine.vertex_binding_of`.
+@(private, rodata)
+line_path_vertex_attributes := [?]mln_engine.Vertex_Attribute {
+	{name = "path", format = .Float3, offset = u32(offset_of(Line_Path_Vertex, path))},
 }
 
 // A vertex of a clipped line's mesh, for `line-gradient`: how far along
@@ -106,16 +109,6 @@ line_progress_vertex_attributes := [?]mln_engine.Vertex_Attribute {
 	{name = "progress", format = .Float2, offset = u32(offset_of(Line_Progress_Vertex, a1))},
 }
 
-// The distance along a line is stored in this fraction of tile units,
-// trading precision for range.
-@(private)
-LINE_DISTANCE_SCALE :: f64(0.5)
-
-// The longest distance along a line, in tile units, that fits the buffer's
-// 14 bits.
-@(private = "file")
-MAX_LINE_DISTANCE :: f64(1 << 14) / LINE_DISTANCE_SCALE
-
 // A corner whose half angle has a cosine under this, cos(37.5°), tilts a
 // dash pattern visibly, since its inner and outer edges have the same
 // distance along the line. Points `SHARP_CORNER_OFFSET` on either side
@@ -132,18 +125,6 @@ SHARP_CORNER_OFFSET :: f64(15.0)
 @(private = "file")
 DEGREES_PER_SLICE :: f64(20.0)
 
-// The longest miter vector that `line-offset` moves a join along, as a
-// multiple of the offset: the longest that the offset's bytes hold.
-@(private = "file")
-MAX_OFFSET_MITER_LENGTH :: f64(2.0)
-
-// The miter lengths over which `line-offset` eases from a join's miter
-// vector to its vertices' own normals. The bisector of a turn this sharp
-// points along the line rather than across it, so a join offset along it
-// would move forward past its neighbors instead of to the side.
-@(private = "file")
-OFFSET_FALLBACK :: [2]f64{3.0, 8.0}
-
 // How a line is meshed: the shape of its joins and caps, from its layout
 // properties.
 @(private)
@@ -157,10 +138,7 @@ Line_Options :: struct {
 	round_limit: f32,
 	// How many times the tile is magnified past its data's zoom.
 	overscaling: u32,
-	// The part of the whole line that this one is. Distances along it are
-	// then fractions of the whole line rather than tile units, and its
-	// vertices also have `Line_Progress_Vertex`es, which `line-gradient`
-	// reads.
+	// The part of the whole line covered by this clip's gradient ramp.
 	clip:        Maybe(Line_Clip),
 }
 
@@ -169,10 +147,12 @@ Line_Options :: struct {
 Line_Clip :: struct {
 	// Where the clipped line starts and ends, as fractions of the whole
 	// line's length.
-	start: f64,
-	end:   f64,
+	start:     f64,
+	end:       f64,
+	// The same range in tile units, if the source provides it.
+	distances: Maybe(mln_style.Line_Distances),
 	// The row of the tile's color ramp that covers `start` to `end`.
-	row:   u32,
+	row:       u32,
 }
 
 // A line position in tile coordinates and meters. Raised meshes keep
@@ -279,7 +259,7 @@ raised_positions :: proc(out: ^[dynamic]Line_Center, line: [][2]i16, meters: []f
 }
 
 // A viewport corner shares a height sample with all the vertices up to
-// `end` (exclusive), including any pair that resets the dash distance.
+// `end` (exclusive).
 @(private)
 Viewport_Corner :: struct {
 	// The points before, at and after the corner.
@@ -294,7 +274,7 @@ Viewport_Corner :: struct {
 @(private)
 Viewport_Vertex :: struct {
 	pos_normal: [2]i16,
-	// Distance, minimum cosine, cap direction + 1, fraction along the join.
+	// Padding, minimum cosine, cap direction + 1, fraction along the join.
 	join:       [4]u16,
 	// The points before and after the corner.
 	neighbors:  [2][2]i16,
@@ -365,10 +345,29 @@ line_scratch_destroy :: proc(self: ^Line_Scratch) {
 	self^ = {}
 }
 
+// The attributes of a line's vertices beside those of `Line_Output`.
+@(private)
+Line_Attributes :: struct {
+	// The gradient progress of every vertex of the mesh once a line of it is
+	// clipped, and none before: zeros for the vertices of a line that isn't.
+	progress: ^[dynamic]Line_Progress_Vertex, // Borrowed: valid until `add_line` returns.
+	// The painted path of every vertex, nil where nothing repeats along it.
+	path:     ^[dynamic]Line_Path_Vertex, // Borrowed: valid until `add_line` returns.
+}
+
+@(private = "file")
+line_attributes_push_copy :: proc(self: ^Line_Attributes, source: int) {
+	if len(self.progress) != 0 {
+		dynamic_push_copy(self.progress, source)
+	}
+	if self.path != nil {
+		dynamic_push_copy(self.path, source)
+	}
+}
+
 // Adds the mesh of `line` to `output`, and packs its triangles into
 // `triangles` for drawing unless that is nil. Queries use the strip indices in
-// `scratch` directly. A clipped line also adds a `Line_Progress_Vertex` for each
-// vertex to `progress`. A line of fewer than two distinct points, or a ring of
+// `scratch` directly. A line of fewer than two distinct points, or a ring of
 // fewer than three, adds nothing. Borrows every argument.
 //
 // `elevation` has the heights of a raised line. Returns the length in tile units
@@ -376,7 +375,7 @@ line_scratch_destroy :: proc(self: ^Line_Scratch) {
 @(private)
 add_line :: proc(
 	output: Line_Output,
-	progress: ^[dynamic]Line_Progress_Vertex,
+	attributes: Line_Attributes,
 	triangles: ^Indexed,
 	scratch: ^Line_Scratch,
 	line: [][2]i16,
@@ -411,28 +410,53 @@ add_line :: proc(
 		return 0.0
 	}
 
-	clip: Maybe(Clip)
-	length: f64
-	if options_clip, ok := options.clip.?; ok {
-		for i in 1 ..< len(points) {
-			length += line_position_distance(points[i - 1].at, points[i].at, units_per_meter)
-		}
-		clip = Clip {
-			clip   = options_clip,
-			length = length,
-		}
+	first: int
+	switch out in output {
+	case Line_Output_Map:
+		first = len(out.vertices)
+	case Line_Output_Viewport:
+		first = len(out.vertices)
 	}
-	progress := progress if clip != nil else nil
 	strip := Strip {
 		units_per_meter = units_per_meter,
 		triangles       = &scratch.triangles,
-		clip            = clip,
+	}
+	length, correction: f64
+	if clip, ok := options.clip.?; ok {
+		for i in 1 ..< len(points) {
+			length += line_position_distance(points[i - 1].at, points[i].at, units_per_meter)
+		}
+		// Only a source that clipped the original geometry can
+		// measure its distances before simplification and rounding.
+		start, scale: f64
+		if distances, has_distances := clip.distances.?; has_distances {
+			start = distances.start
+			scale = (distances.end - distances.start) / length if length > 0.0 else 0.0
+			correction = distances.offset
+		} else {
+			// Vector tiles may carry just the fractional clip range.
+			start, scale = length * clip.start / (clip.end - clip.start), 1.0
+			#partial switch math.classify(start) {
+			case .NaN, .Inf, .Neg_Inf:
+				start = 0.0
+			case:
+				start = support.max_num(start, 0.0)
+			}
+		}
+		strip.progress = Progress {
+			row    = f32(clip.row),
+			start  = math.mod(start, PATH_BLOCK),
+			blocks = f32(support.floor(start / PATH_BLOCK)),
+			scale  = scale,
+			length = length,
+		}
+		grow_progress(attributes.progress, first)
 	}
 	switch out in output {
 	case Line_Output_Map:
-		first := len(out.vertices)
 		builder := Map_Builder {
-			buffers = {vertices = out.vertices, positions = out.positions, progress = progress},
+			buffers = {vertices = out.vertices, positions = out.positions, attributes = attributes},
+			offset = {correction = correction},
 			first = first,
 			strip = strip,
 		}
@@ -441,9 +465,9 @@ add_line :: proc(
 			indexed_add(triangles, &builder.buffers, first, scratch.triangles[:])
 		}
 	case Line_Output_Viewport:
-		first, start := len(out.vertices), len(out.corners)
+		start := len(out.corners)
 		builder := Viewport_Builder {
-			buffers = {vertices = out.vertices, corners = out.corners, progress = progress, first = first},
+			buffers = {vertices = out.vertices, corners = out.corners, attributes = attributes, first = first},
 			first = first,
 			strip = strip,
 		}
@@ -466,85 +490,31 @@ add_line :: proc(
 	return length
 }
 
-// The part of the whole line a line is; see `Line_Options.clip`.
+// Lengthens `progress` to `len_` with zeros. Its buffer grows to twice its
+// capacity at least: `resize` allocates exactly `len_`.
 @(private = "file")
-Clip :: struct {
-	clip:   Line_Clip,
-	// The line's length in tile units.
+grow_progress :: proc(progress: ^[dynamic]Line_Progress_Vertex, len_: int) {
+	if len_ > cap(progress) {
+		reserve(progress, max(len_, 2 * cap(progress)))
+	}
+	resize(progress, len_)
+}
+
+// The tile units of a block of a clip's origin (`Line_Path_Vertex`).
+@(private = "file")
+PATH_BLOCK :: f64(65536.0)
+
+// The clip's gradient row and the mapping from rendered to source distance.
+@(private = "file")
+Progress :: struct {
+	row:    f32,
+	// Distance to the clip's start, split at a multiple of `PATH_BLOCK`.
+	start:  f64,
+	blocks: f32,
+	// Source distance per unit of rendered length.
+	scale:  f64,
+	// The length of the rendered piece in tile units.
 	length: f64,
-}
-
-// How a line turns at a vertex.
-@(private = "file")
-Turn :: struct {
-	// The normals of the segments before and after the vertex.
-	prev_normal:    [2]f64,
-	next_normal:    [2]f64,
-	// The normal that bisects them: zero where the line turns back on
-	// itself.
-	join_normal:    [2]f64,
-	cos_half_angle: f64,
-	// How much longer than the line is wide a miter join is.
-	miter_length:   f64,
-}
-
-@(private = "file", require_results)
-turn_make :: #force_inline proc(prev_normal, next_normal: [2]f64) -> Turn {
-	join_normal := glam.d_vec2_normalize_or_zero(prev_normal + next_normal)
-	cos_half_angle := linalg.dot(join_normal, next_normal)
-	miter_length := math.INF_F64 if cos_half_angle == 0.0 else 1.0 / cos_half_angle
-	return {
-		prev_normal = prev_normal,
-		next_normal = next_normal,
-		join_normal = join_normal,
-		cos_half_angle = cos_half_angle,
-		miter_length = miter_length,
-	}
-}
-
-@(private = "file", require_results)
-turn_turns_left :: proc(self: ^Turn) -> bool {
-	return linalg.cross(self.prev_normal, self.next_normal) > 0.0
-}
-
-// The direction `line-offset` moves the left vertex at this turn whose
-// own normal is `normal_`. The two offset segments meet on the bisector,
-// a miter length out, so every vertex of a join moves there, up to
-// `MAX_OFFSET_MITER_LENGTH` and easing back to `normal_` past
-// `OFFSET_FALLBACK`. Where the line goes straight on, or ends, that's
-// the segment's normal.
-@(private = "file", require_results)
-turn_offset :: proc(self: ^Turn, normal_: [2]f64) -> [2]f64 {
-	if self.miter_length <= OFFSET_FALLBACK[0] {
-		return turn_miter_offset(self)
-	}
-	return linalg.lerp(turn_miter_offset(self), normal_, turn_offset_fallback(self))
-}
-
-@(private = "file", require_results)
-turn_miter_offset :: proc(self: ^Turn) -> [2]f64 {
-	return self.join_normal * support.min_num(self.miter_length, MAX_OFFSET_MITER_LENGTH)
-}
-
-// How far, from 0 to 1, `OFFSET_FALLBACK` eases this turn's offsets
-// back to their vertices' normals.
-@(private = "file", require_results)
-turn_offset_fallback :: proc(self: ^Turn) -> f64 {
-	start, end := expand_values(OFFSET_FALLBACK)
-	return support.clamp_nan((self.miter_length - start) / (end - start), 0.0, 1.0)
-}
-
-// The direction `line-offset` moves the left vertex near this turn on
-// the segment of `normal_`, which `turn_offset` would otherwise move
-// past it, folding the line back on itself where it turns: across the
-// segment by one offset, as any vertex of the segment, and along it as
-// far as the join moves, up to what the offset's bytes hold.
-@(private = "file", require_results)
-turn_offset_near :: proc(self: ^Turn, normal_: [2]f64) -> [2]f64 {
-	miter := turn_miter_offset(self)
-	max_along := math.sqrt(MAX_OFFSET_MITER_LENGTH * MAX_OFFSET_MITER_LENGTH - 1.0)
-	along := glam.d_vec2_clamp_length_max(miter - normal_ * linalg.dot(miter, normal_), max_along)
-	return linalg.lerp(normal_ + along, normal_, turn_offset_fallback(self))
 }
 
 // What a vertex of a line draws: a join of the segments on either side of
@@ -603,11 +573,10 @@ mesh_corner_make :: proc(options: ^Line_Options, join: bool, turn: ^Turn) -> Mes
 // vertices.
 @(private)
 Line_Map_Buffers :: struct {
-	vertices:  ^[dynamic]Line_Layout_Vertex, // Borrowed: valid until `add_line` returns.
+	vertices:   ^[dynamic]Line_Layout_Vertex, // Borrowed: valid until `add_line` returns.
 	// The positions of the vertices of a raised line, nil for a flat one.
-	positions: ^[dynamic]Line_Position, // Borrowed: valid until `add_line` returns.
-	// The progress of the vertices of a clipped line, nil for another one.
-	progress:  ^[dynamic]Line_Progress_Vertex, // Borrowed: valid until `add_line` returns.
+	positions:  ^[dynamic]Line_Position, // Borrowed: valid until `add_line` returns.
+	attributes: Line_Attributes,
 }
 
 // impl(VertexBuffer)
@@ -620,9 +589,7 @@ line_map_buffers_len :: proc(self: ^Line_Map_Buffers) -> int {
 @(private)
 line_map_buffers_push_copy :: proc(self: ^Line_Map_Buffers, source: int) {
 	dynamic_push_copy(self.vertices, source)
-	if self.progress != nil {
-		dynamic_push_copy(self.progress, source)
-	}
+	line_attributes_push_copy(&self.attributes, source)
 	if self.positions != nil {
 		dynamic_push_copy(self.positions, source)
 	}
@@ -633,8 +600,7 @@ line_map_buffers_push_copy :: proc(self: ^Line_Map_Buffers, source: int) {
 Line_Viewport_Buffers :: struct {
 	vertices:   ^[dynamic]Viewport_Vertex, // Borrowed: valid until `add_line` returns.
 	corners:    ^[dynamic]Viewport_Corner, // Borrowed: valid until `add_line` returns.
-	// The progress of the vertices of a clipped line, nil for another one.
-	progress:   ^[dynamic]Line_Progress_Vertex, // Borrowed: valid until `add_line` returns.
+	attributes: Line_Attributes,
 	// The line's first vertex.
 	first:      int,
 	// The corner of each of the line's vertices, where a segment can't draw
@@ -652,18 +618,27 @@ line_viewport_buffers_len :: proc(self: ^Line_Viewport_Buffers) -> int {
 @(private)
 line_viewport_buffers_push_copy :: proc(self: ^Line_Viewport_Buffers, source: int) {
 	dynamic_push_copy(self.vertices, source)
-	if self.progress != nil {
-		dynamic_push_copy(self.progress, source)
-	}
+	line_attributes_push_copy(&self.attributes, source)
 	corner := self.corners[self.corner_ids[source - self.first]]
 	corner.end = u32(len(self.vertices))
 	append(self.corners, corner)
+}
+
+// At a turn the offset moves the endpoints along the segment as well
+// as across it. This accumulates that change in length once per segment so
+// the shader can apply any painted offset without rebuilding the mesh.
+@(private = "file")
+Offset_Distance :: struct {
+	tangent:    [2]f64,
+	last:       [2]f64,
+	correction: f64,
 }
 
 // What adds the vertices of a line in the map plane. Stack-built.
 @(private = "file")
 Map_Builder :: struct {
 	buffers: Line_Map_Buffers,
+	offset:  Offset_Distance,
 	// The line's first vertex, which the triangles count from.
 	first:   int,
 	strip:   Strip,
@@ -687,73 +662,31 @@ Strip :: struct {
 	last:            [2]Maybe(u32),
 	// How far along the line the vertices being added are, in tile units.
 	distance:        f64,
-	clip:            Maybe(Clip),
+	progress:        Maybe(Progress),
 }
 
-// Makes a triangle of the vertex `index` and the strip's last two, adds its
-// progress to `progress` unless that is nil, and returns its distance in the
-// buffer's units.
-@(private = "file", require_results)
-strip_vertex :: #force_inline proc(self: ^Strip, index: u32, progress: ^[dynamic]Line_Progress_Vertex) -> u32 {
+// Makes a triangle of the vertex `index` and the strip's last two, and adds its
+// progress and its place on the painted path to `attributes`. The path changes by
+// `correction` per unit of offset there.
+@(private = "file")
+strip_vertex :: #force_inline proc(self: ^Strip, index: u32, attributes: ^Line_Attributes, correction: f64) {
 	a, has_a := self.last[0].?
 	b, has_b := self.last[1].?
 	if has_a && has_b {
 		append(self.triangles, [3]u32{a, b, index})
 	}
-	distance_ := self.distance
-	if part, ok := self.clip.?; ok {
-		// The fraction of the whole line, in the buffer's range.
-		clip := part.clip
-		fraction := self.distance / part.length if part.length > 0.0 else 0.0
-		if progress != nil {
-			append(progress, Line_Progress_Vertex{a1 = {f32(fraction), f32(clip.row)}})
-		}
-		distance_ = (fraction * (clip.end - clip.start) + clip.start) * (MAX_LINE_DISTANCE - 1.0)
+	distance, blocks := self.distance, f32(0.0)
+	if clip, ok := &self.progress.?; ok {
+		fraction := self.distance / clip.length if clip.length > 0.0 else 0.0
+		append(attributes.progress, Line_Progress_Vertex{a1 = {f32(fraction), clip.row}})
+		distance, blocks = clip.start + self.distance * clip.scale, clip.blocks
+	} else if len(attributes.progress) != 0 {
+		append(attributes.progress, Line_Progress_Vertex{})
 	}
-	return support.saturating_cast(u32, distance_ * LINE_DISTANCE_SCALE)
-}
-
-// Past the most distance the buffer holds, the distance starts over at zero, at
-// a pair of vertices of its own, which the caller adds where this is true.
-@(private = "file", require_results)
-strip_reset :: #force_inline proc(self: ^Strip) -> bool {
-	if self.clip == nil && self.distance > MAX_LINE_DISTANCE / 2.0 {
-		self.distance = 0.0
-		return true
+	if attributes.path != nil {
+		along := f32(support.min_num(distance, f64(max(f32))))
+		append(attributes.path, Line_Path_Vertex{path = {along, f32(correction), blocks}})
 	}
-	return false
-}
-
-// Advances along the segment from `from` to `to`. One that would carry the
-// distance past what the buffer holds has `emit` add pairs of vertices where the
-// distance starts over: at the middle of its `points`, between those on either
-// side.
-@(private = "file")
-builder_advance :: #force_inline proc(
-	self: ^$B,
-	from, to: Line_Position,
-	data: $D,
-	$emit: proc(self: ^B, points: [3]Line_Position, data: D),
-) {
-	from := from
-	strip := &self.strip
-	length := line_position_distance(from, to, strip.units_per_meter)
-	for strip.clip == nil && strip.distance + length >= MAX_LINE_DISTANCE {
-		// Just past half the range, where the next pair starts it over.
-		step := support.max_num(MAX_LINE_DISTANCE / 2.0 - strip.distance + 1.0, 1.0)
-		reset := line_position_interpolate(from, to, step / length)
-		// Bound the work even if a source gives astronomical heights,
-		// or the step is smaller than one unit of height precision.
-		if length > 128.0 * MAX_LINE_DISTANCE || reset == from {
-			length = math.mod(length, MAX_LINE_DISTANCE - strip.distance)
-			break
-		}
-		strip.distance += line_position_distance(from, reset, strip.units_per_meter)
-		emit(self, {from, reset, to}, data)
-		from = reset
-		length = line_position_distance(from, to, strip.units_per_meter)
-	}
-	strip.distance += length
 }
 
 // Adds the vertices of `points`, which have no repeated point and
@@ -782,15 +715,7 @@ viewport_builder_add_line :: proc(self: ^Viewport_Builder, points: []Line_Center
 		before, after := at, at
 		if i > 0 {
 			before = points[i - 1].at
-			builder_advance(
-				self,
-				before,
-				at,
-				threshold,
-				proc(self: ^Viewport_Builder, points: [3]Line_Position, threshold: u16) {
-					viewport_builder_add_corner(self, points, threshold, 1, .Butt)
-				},
-			)
+			self.strip.distance += line_position_distance(before, at, self.strip.units_per_meter)
 		} else if closed {
 			before = points[n - 2].at
 		}
@@ -850,34 +775,27 @@ viewport_builder_add_corner :: proc(
 }
 
 // Adds a vertex on each side of the line, `vertex` with the cap direction
-// `along`, the fraction `turn`, in 1/63, along its join, and the round flag, and
-// the same again where the distance starts over.
+// `along`, the fraction `turn`, in 1/63, along its join, and the round flag.
 @(private = "file")
 viewport_builder_add_pair :: proc(self: ^Viewport_Builder, vertex: Viewport_Vertex, along, turn: u16, round: bool) {
 	vertex := vertex
 	vertex.pos_normal.x |= i16(round)
 	vertex.join[2], vertex.join[3] = along, turn
-	for {
-		for side in i16(0) ..= 1 {
-			index := u32(len(self.buffers.vertices) - self.first)
-			side_vertex := vertex
-			side_vertex.pos_normal.y |= side
-			side_vertex.join[0] = u16(strip_vertex(&self.strip, index, self.buffers.progress))
-			append(self.buffers.vertices, side_vertex)
-			self.strip.last = {self.strip.last[1], index}
-		}
-		if !strip_reset(&self.strip) {
-			return
-		}
+	for side in i16(0) ..= 1 {
+		index := u32(len(self.buffers.vertices) - self.first)
+		strip_vertex(&self.strip, index, &self.buffers.attributes, 0.0)
+		side_vertex := vertex
+		side_vertex.pos_normal.y |= side
+		append(self.buffers.vertices, side_vertex)
+		self.strip.last = {self.strip.last[1], index}
 	}
 }
 
 // Advances along the segment from `from` to `to`, whose normal is `normal_`.
 @(private = "file")
 map_builder_advance :: #force_inline proc(self: ^Map_Builder, from, to: Line_Position, normal_: [2]f64) {
-	builder_advance(self, from, to, normal_, proc(self: ^Map_Builder, points: [3]Line_Position, normal_: [2]f64) {
-		map_builder_add_pair(self, points[1], normal_, normal_, 0.0, 0.0, .Sharp)
-	})
+	self.offset.tangent = -glam.d_vec2_perp(normal_)
+	self.strip.distance += line_position_distance(from, to, self.strip.units_per_meter)
 }
 
 // Adds the vertices of `points`, which have no repeated point and
@@ -947,13 +865,8 @@ map_builder_add_line :: proc(self: ^Map_Builder, points: []Line_Center, options:
 				}
 			}
 			if i == 0 {
-				// A ring's first corner starts as far along as its
-				// closing edge, which its last corner draws, in the
-				// range the distance's bits hold.
-				self.strip.distance = math.mod(
-					self.strip.distance + line_position_distance(from, at, self.strip.units_per_meter),
-					MAX_LINE_DISTANCE,
-				)
+				// A ring's first corner starts one closing edge along.
+				self.strip.distance = line_position_distance(from, at, self.strip.units_per_meter)
 			} else {
 				map_builder_advance(self, from, at, prev_normal)
 			}
@@ -1086,15 +999,18 @@ map_builder_add_pair :: proc(
 	end_left, end_right: f64,
 	round: Vertex_Round,
 ) {
+	if self.buffers.attributes.path != nil {
+		path := &self.offset
+		path.correction += linalg.dot(path.tangent, offset - path.last)
+		path.last = offset
+		// Further pairs at this join are at the same distance.
+		path.tangent = {}
+	}
 	along := glam.d_vec2_perp(normal_)
 	left := map_builder_push(self, at, normal_ - along * end_left, offset, round, .Left)
 	self.strip.last = {self.strip.last[1], left}
 	right := map_builder_push(self, at, -normal_ - along * end_right, -offset, round, .Right)
 	self.strip.last = {self.strip.last[1], right}
-
-	if strip_reset(&self.strip) {
-		map_builder_add_pair(self, at, normal_, offset, end_left, end_right, round)
-	}
 }
 
 // Pushes a vertex, makes a triangle of it and the strip's last two,
@@ -1108,8 +1024,8 @@ map_builder_push :: #force_inline proc(
 	side: Vertex_Side,
 ) -> u32 {
 	index := u32(len(self.buffers.vertices) - self.first)
-	distance := strip_vertex(&self.strip, index, self.buffers.progress)
-	append(self.buffers.vertices, line_layout_vertex_make(at.xy, extrude, offset, round, side, distance))
+	strip_vertex(&self.strip, index, &self.buffers.attributes, self.offset.correction)
+	append(self.buffers.vertices, line_layout_vertex_make(at.xy, extrude, offset, round, side))
 	if self.buffers.positions != nil {
 		append(self.buffers.positions, at)
 	}

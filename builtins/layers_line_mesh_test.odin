@@ -2,11 +2,12 @@
 #+private file
 package mln_builtins
 
-import "core:math/linalg"
+import "core:math"
 import "core:os"
 import "core:slice"
 import "core:strings"
 import "core:testing"
+import mln_style "mln:style"
 import "mln:support/testkit"
 import serde_json "mln:third_party/serde_json"
 
@@ -46,7 +47,7 @@ layers__line__mesh__tests__a_vertical_run_contributes_to_progress_in_ground_unit
 }
 
 @(test)
-layers__line__mesh__tests__distance_resets_keep_a_climbs_height_and_bound_work_for_extreme_z :: proc(t: ^testing.T) {
+layers__line__mesh__tests__a_vertical_run_keeps_its_endpoints_even_at_extreme_heights :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	for top in ([]f32{80_000.0, max(f32)}) {
 		mesh := mesh_default()
@@ -59,13 +60,6 @@ layers__line__mesh__tests__distance_resets_keep_a_climbs_height_and_bound_work_f
 		}
 		testing.expect_value(t, mesh.positions[0].z, 0.0)
 		testing.expect_value(t, mesh.positions[n - 1].z, top)
-		if top == 80_000.0 {
-			between := false
-			for p in mesh.positions {
-				between |= p.z > 0.0 && p.z < top
-			}
-			testing.expect(t, between)
-		}
 	}
 }
 
@@ -112,7 +106,7 @@ mesh_add_line :: proc(
 		granularity     = 1,
 	}
 	output := Line_Output_Map{&self.vertices, &self.positions}
-	return add_line(output, &self.progress, &triangles, &self.scratch, line, options, elevation)
+	return add_line(output, {progress = &self.progress}, &triangles, &self.scratch, line, options, elevation)
 }
 
 // Where the shader moves the vertices of `line` on `side` for an offset
@@ -133,7 +127,7 @@ offset_vertices :: proc(line: [][2]i16, offset: f64, side: Vertex_Side) -> [][2]
 	scratch := line_scratch_default()
 	defer line_scratch_destroy(&scratch)
 	options := LINE_OPTIONS_DEFAULT
-	add_line(Line_Output_Map{vertices = &vertices}, &progress, &triangles, &scratch, line, &options)
+	add_line(Line_Output_Map{vertices = &vertices}, {progress = &progress}, &triangles, &scratch, line, &options)
 	// The right vertices' offsets are the opposite of the left ones'.
 	sign: f64 = 1.0 if side == .Left else -1.0
 	moved := make([dynamic][2]f64, context.temp_allocator)
@@ -142,7 +136,7 @@ offset_vertices :: proc(line: [][2]i16, offset: f64, side: Vertex_Side) -> [][2]
 			continue
 		}
 		at := [2]f64{f64(v.a1[0] >> 1), f64(v.a1[1] >> 1)}
-		append(&moved, at + ([2]f64)(v.a3) / 63.0 * offset * sign)
+		append(&moved, at + ([2]f64)(v.a2.zw) / 63.0 * offset * sign)
 	}
 	return moved[:]
 }
@@ -205,7 +199,17 @@ expect_large_line :: proc(t: ^testing.T, viewport: bool) {
 		units_per_meter = 1.0,
 		granularity     = 1,
 	}
-	add_line(output, &mesh.progress, &triangles, &mesh.scratch, line[:], &options, elevation)
+	path: [dynamic]Line_Path_Vertex
+	defer delete(path)
+	add_line(
+		output,
+		{progress = &mesh.progress, path = &path},
+		&triangles,
+		&mesh.scratch,
+		line[:],
+		&options,
+		elevation,
+	)
 	testing.expect(t, len(mesh.segments) > 1)
 	// The position, doubled, and flags of each vertex.
 	vertices: [dynamic][2]i16
@@ -256,92 +260,23 @@ expect_large_line :: proc(t: ^testing.T, viewport: bool) {
 	if !testing.expect_value(t, len(mesh.progress), len(vertices)) {
 		return
 	}
+	if !testing.expect_value(t, len(path), len(vertices)) {
+		return
+	}
 	for vertex, i in vertices {
 		x, y := f64(vertex.x >> 1), f64(vertex.y >> 1)
 		along, row := mesh.progress[i].a1[0], mesh.progress[i].a1[1]
+		local, blocks := f64(path[i].path[0]), f64(path[i].path[2])
+		expected := (64_998.0 + distance(x, y)) * math.SQRT_TWO
+		if !testing.expectf(t, abs(local + blocks * 65536.0 - expected) < 0.01, "%v %v %v", x, y, local) {
+			return
+		}
 		if !testing.expectf(t, abs(f64(along) - distance(x, y) / 64_998.0) < 1e-6, "%v %v %v", x, y, along) {
 			return
 		}
 		if !testing.expect_value(t, row, 5.0) {
 			return
 		}
-	}
-}
-
-// A segment longer than what the distance's bits hold past where it
-// starts over gets vertices along it where it does: each vertex holds
-// the distance along the line from the last one where it started over.
-// A ring's long closing edge gets them once, where its last corner
-// draws it, and the ring's mesh starts at its first point.
-@(test)
-layers__line__mesh__tests__the_distance_along_a_line_starts_over_before_it_wraps :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	Case :: struct {
-		points: [][2]i16,
-		closed: bool,
-	}
-	cases := []Case {
-		{{{-8384, 0}, {8000, 0}, {16_383, 14_520}}, false},
-		{{{-8192, -8192}, {-8192, 16_383}, {16_383, 16_383}, {-8192, -8192}}, true},
-	}
-	for c in cases {
-		points := c.points
-		line: [dynamic][2]i16
-		defer delete(line)
-		append(&line, ..points)
-		vertices: [dynamic]Line_Layout_Vertex
-		defer delete(vertices)
-		progress: [dynamic]Line_Progress_Vertex
-		defer delete(progress)
-		indexes: [dynamic]u16
-		defer delete(indexes)
-		segments: [dynamic]Segment_Base
-		defer delete(segments)
-		triangles := Indexed {
-			indexes  = &indexes,
-			segments = &segments,
-		}
-		options := LINE_OPTIONS_DEFAULT
-		options.closed = c.closed
-		scratch := line_scratch_default()
-		defer line_scratch_destroy(&scratch)
-		add_line(Line_Output_Map{vertices = &vertices}, &progress, &triangles, &scratch, line[:], &options)
-
-		// The position and distance of the left vertex before.
-		last_at: [2]f64
-		last_distance: f64
-		first := true
-		starts_over := 0
-		for v in vertices {
-			if v.a1[1] & 1 != 1 {
-				continue
-			}
-			at := [2]f64{f64(v.a1[0] >> 1), f64(v.a1[1] >> 1)}
-			packed := u32(v.a2[2] >> 2) | u32(v.a2[3]) << 6
-			distance := f64(packed) / LINE_DISTANCE_SCALE
-			if first {
-				first = false
-				testing.expectf(t, at == ([2]f64)(points[0]), "%v", points)
-			} else if distance == 0.0 {
-				starts_over += int(at == last_at)
-			} else {
-				expected := last_distance + linalg.distance(at, last_at)
-				off := abs(distance - expected)
-				testing.expectf(
-					t,
-					off <= 1.0 / LINE_DISTANCE_SCALE,
-					"%v at %v, not %v, in %v",
-					distance,
-					at,
-					expected,
-					points,
-				)
-			}
-			last_at, last_distance = at, distance
-		}
-		testing.expect(t, !first, "a vertex")
-		testing.expectf(t, last_at == ([2]f64)(points[len(points) - 1]), "%v", points)
-		testing.expectf(t, starts_over >= 2, "%d in %v", starts_over, points)
 	}
 }
 
@@ -361,7 +296,7 @@ layers__line__mesh__tests__an_offset_line_turns_where_its_offset_segments_meet :
 
 // The replay oracle's corpus (testdata/replay/line_add_line.md): each line that
 // the oracle's render suite meshed, into empty buffers, makes the vertices,
-// progress, indexes and segments that it made.
+// progress, path, indexes and segments that it made.
 @(test)
 port__layers__line__mesh__replay_line_add_line :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -369,8 +304,8 @@ port__layers__line__mesh__replay_line_add_line :: proc(t: ^testing.T) {
 }
 
 // As above, of generated lines (testdata/layers_line/README.md): rings and lines
-// of too few points, ones as long as the distance's range, and ones that turn
-// back on themselves among them.
+// of too few points, long ones, clipped ones with their source's distances, and
+// ones that turn back on themselves among them.
 @(test)
 port__layers__line__mesh__generated_lines_mesh_as_in_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -460,12 +395,22 @@ replay_add_line :: proc(
 			end   = replay_float(replay_member(clip, "end")),
 			row   = u32(row),
 		}
+		if from := replay_array(replay_member(clip, "distances")); len(from) != 0 {
+			clip, _ := &options.clip.?
+			clip.distances = mln_style.Line_Distances {
+				start  = replay_float(from[0]),
+				end    = replay_float(from[1]),
+				offset = replay_float(from[2]),
+			}
+		}
 	}
 
 	vertices: [dynamic]Line_Layout_Vertex
 	defer delete(vertices)
 	progress: [dynamic]Line_Progress_Vertex
 	defer delete(progress)
+	path: [dynamic]Line_Path_Vertex
+	defer delete(path)
 	indexes: [dynamic]u16
 	defer delete(indexes)
 	segments: [dynamic]Segment_Base
@@ -474,16 +419,25 @@ replay_add_line :: proc(
 		indexes  = &indexes,
 		segments = &segments,
 	}
-	add_line(Line_Output_Map{vertices = &vertices}, &progress, &triangles, scratch, line[:], &options)
+	add_line(
+		Line_Output_Map{vertices = &vertices},
+		{progress = &progress, path = &path},
+		&triangles,
+		scratch,
+		line[:],
+		&options,
+	)
 
 	expected_vertices := replay_array(replay_member(output, "vertices"))
 	expected_progress := replay_array(replay_member(output, "progress"))
+	expected_path := replay_array(replay_member(output, "path"))
 	expected_indexes := replay_array(replay_member(output, "indexes"))
 	expected_segments := replay_array(replay_member(output, "segments"))
-	counts := [4]int{len(vertices), len(progress), len(indexes), len(segments)}
-	expected_counts := [4]int {
+	counts := [5]int{len(vertices), len(progress), len(path), len(indexes), len(segments)}
+	expected_counts := [5]int {
 		len(expected_vertices),
 		len(expected_progress),
+		len(expected_path),
 		len(expected_indexes),
 		len(expected_segments),
 	}
@@ -492,11 +446,10 @@ replay_add_line :: proc(
 	}
 	for vertex, i in vertices {
 		parts := replay_array(expected_vertices[i])
-		a1, a2, a3 := replay_integers(2, parts[0]), replay_integers(4, parts[1]), replay_integers(2, parts[2])
+		a1, a2 := replay_integers(2, parts[0]), replay_integers(4, parts[1])
 		expected := Line_Layout_Vertex {
 			a1 = ([2]i16)(a1),
-			a2 = ([4]u8)(a2),
-			a3 = ([2]i8)(a3),
+			a2 = ([4]i8)(a2),
 		}
 		if vertex != expected {
 			return testing.expectf(
@@ -523,6 +476,22 @@ replay_add_line :: proc(
 				test,
 				i,
 				vertex.a1,
+				expected,
+			)
+		}
+	}
+	for vertex, i in path {
+		parts := replay_array(expected_path[i])
+		expected := [3]f32{f32(replay_float(parts[0])), f32(replay_float(parts[1])), f32(replay_float(parts[2]))}
+		if transmute([3]u32)vertex.path != transmute([3]u32)expected {
+			return testing.expectf(
+				t,
+				false,
+				"line %d (%s), path %d: %v, not %v",
+				line_number,
+				test,
+				i,
+				vertex.path,
 				expected,
 			)
 		}

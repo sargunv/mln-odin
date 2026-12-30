@@ -224,19 +224,19 @@ port__draw__vertex_attribute__replaced_attributes_keep_their_slots_and_drop_the_
 @(test)
 port__draw__vertex_attribute__attributes_past_the_last_slot_are_dropped :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	names := [?]string{"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"}
+	names := [?]string{"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"}
 	attrs := vertex_attribute_array_make()
 	defer vertex_attribute_array_destroy(&attrs)
 	for name in names {
 		vertex_attribute_array_set_own(&attrs, name, .Byte, make([dynamic]u8, 4))
 	}
-	testing.expect_value(t, testkit.maybe(vertex_attribute_array_slot_of(&attrs, "13")), 13)
-	testing.expect_value(t, testkit.maybe(vertex_attribute_array_slot_of(&attrs, "14")), nil)
+	testing.expect_value(t, testkit.maybe(vertex_attribute_array_slot_of(&attrs, "14")), 14)
+	testing.expect_value(t, testkit.maybe(vertex_attribute_array_slot_of(&attrs, "15")), nil)
 	testing.expect_value(t, vertex_attribute_array_min_count(&attrs), 4)
 
 	uniforms := uniforms_from_iter(names[:])
-	testing.expect(t, uniforms_contains(&uniforms, "13"))
-	testing.expect(t, !uniforms_contains(&uniforms, "14"))
+	testing.expect(t, uniforms_contains(&uniforms, "14"))
+	testing.expect(t, !uniforms_contains(&uniforms, "15"))
 }
 
 // What an update of dynamic vertices with a buffer leaves for the next upload:

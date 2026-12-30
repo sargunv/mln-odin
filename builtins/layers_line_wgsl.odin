@@ -20,6 +20,7 @@ struct VertexOutput {
     @location(1) v_normal: vec2<f32>,
     @location(2) v_gamma_scale: f32,
     @location(3) v_linesofar: f32,
+    @location(13) @interpolate(flat) v_blocks: f32,
 #ifndef HAS_UNIFORM_u_blur
     @location(4) v_blur: f32,
 #endif
@@ -104,17 +105,15 @@ PROJECT_LINE_HEAD :: `
     let ratio = max(drawable.ratio, 1e-6);
 `
 
-// Where a vertex of a line in the map plane goes, and how far along the line it is.
+// Where a vertex of a line in the map plane goes.
 @(private = "file")
 LINE_GEOMETRY_MAP :: `
-    let a_extrude = vec2<f32>(in.data.xy) - 128.0;
-    let v_linesofar = (floor(f32(in.data.z) * 0.25) + f32(in.data.w) * 64.0) * 2.0;
-    let farther = 0.0;
+    let a_extrude = vec2<f32>(in.data.xy);
     let dist = outset * a_extrude * LINE_NORMAL_SCALE;
 
     // Offset the line to the side: along the miter vector of a join, which
     // every vertex of the join shares, and the vertex's normal elsewhere.
-    let offset2 = offset * vec2<f32>(in.offset_normal) * LINE_NORMAL_SCALE * v_normal.y;
+    let offset2 = offset * vec2<f32>(in.data.zw) * LINE_NORMAL_SCALE * v_normal.y;
 
 #ifdef PROJECTION_GLOBE
     let projection = projectionVector[globalIndex.value];
@@ -132,6 +131,7 @@ LINE_GEOMETRY_MAP :: `
     let projected_extrude = position_globe - projected_no_extrude;
     let position = position_globe;
 #else
+    let adjustedThickness = 1.0;
     let projection = projectionVector[globalIndex.value];
     let projected_extrude = projection.matrix * vec4<f32>(dist / ratio, 0.0, 0.0);
     let projected_offset = projection.matrix * vec4<f32>(offset2 / ratio, 0.0, 0.0);
@@ -185,15 +185,33 @@ PROJECT_LINE_TAIL :: `
 @(private = "file")
 PROJECT_LINE_MAP :: PROJECT_LINE_HEAD + LINE_GEOMETRY_MAP + PROJECT_LINE_TAIL
 
+// How far along the painted path a vertex in the map plane is.
+@(private = "file")
+LINE_DISTANCE_MAP :: `    let v_linesofar = in.path.x - offset * in.path.y * adjustedThickness / ratio;
+`
+
 @(private = "file")
 LINE_PATTERN_VERTEX_TAIL :: `
+    out.v_blocks = in.path.z;
     out.position = clip_position;
     out.v_width2 = vec2<f32>(outset, inset);
     out.v_normal = v_normal;
     out.v_gamma_scale = gamma_scale;
-    out.v_linesofar = v_linesofar + farther;
+    out.v_linesofar = v_linesofar;
 
     return out;
+}
+`
+
+// Where in its repeats a pattern of a period starts, after blocks of the painted path (`Line_Path_Vertex`).
+@(private = "file")
+LINE_PHASE :: `
+// Each block holds 256 * 256 tile units. Reduce between multiplies
+// to keep the fractional repeat at high zoom.
+fn line_phase(blocks: f32, period: f32) -> f32 {
+    if (blocks == 0.0 || period <= 0.0) { return 0.0; }
+    let part = glMod(blocks, period) * 256.0;
+    return glMod(glMod(part, period) * 256.0, period) / period;
 }
 `
 
@@ -205,6 +223,7 @@ struct FragmentInput {
     @location(1) v_normal: vec2<f32>,
     @location(2) v_gamma_scale: f32,
     @location(3) v_linesofar: f32,
+    @location(13) @interpolate(flat) v_blocks: f32,
 #ifndef HAS_UNIFORM_u_blur
     @location(4) v_blur: f32,
 #endif
@@ -307,14 +326,16 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
     // A crossfade at 0 or 1 shows one pattern, so skip the other.
     var color_a = vec4<f32>(0.0);
     if (tileProps.fade < 1.0) {
-        let x_a = glMod(in.v_linesofar / patternSizeAX * aspect_a, 1.0);
+        let phase_a = line_phase(in.v_blocks, patternSizeAX / max(aspect_a, 1e-6));
+        let x_a = glMod(in.v_linesofar / patternSizeAX * aspect_a + phase_a, 1.0);
         var pos_a = atlas_pos((pattern_tl_a - 1.0) * texel_size, (pattern_br_a - pattern_tl_a + 2.0) * texel_size * vec2<f32>(x_a, y));
         pos_a = clamp(pos_a, (pattern_tl_a - 1.0) * texel_size + half_texel, (pattern_br_a + 1.0) * texel_size - half_texel);
         color_a = textureSample(image, image_sampler, pos_a);
     }
     var color_b = vec4<f32>(0.0);
     if (tileProps.fade > 0.0) {
-        let x_b = glMod(in.v_linesofar / patternSizeBX * aspect_b, 1.0);
+        let phase_b = line_phase(in.v_blocks, patternSizeBX / max(aspect_b, 1e-6));
+        let x_b = glMod(in.v_linesofar / patternSizeBX * aspect_b + phase_b, 1.0);
         var pos_b = atlas_pos((pattern_tl_b - 1.0) * texel_size, (pattern_br_b - pattern_tl_b + 2.0) * texel_size * vec2<f32>(x_b, y));
         pos_b = clamp(pos_b, (pattern_tl_b - 1.0) * texel_size + half_texel, (pattern_br_b + 1.0) * texel_size - half_texel);
         color_b = textureSample(image, image_sampler, pos_b);
@@ -378,8 +399,8 @@ FINISH_RAISED_LINE ::
 
 @(private, rodata)
 wgsl_line_pattern := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + mln_engine.SHADOW_WGSL_PROJECT + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_PATTERN_VERTEX_TAIL,
-	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+	vertex   = LINE_CONSTANTS + mln_engine.SHADOW_WGSL_PROJECT + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_DISTANCE_MAP + LINE_PATTERN_VERTEX_TAIL,
+	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_PHASE + LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 
 // What a line that faces the viewport joins its corners with.
@@ -418,7 +439,6 @@ fn line_right(at: vec4<f32>, before: vec4<f32>, after: vec4<f32>, units: vec2<f3
 // The same of a line that faces the viewport.
 @(private = "file")
 LINE_GEOMETRY_VIEWPORT :: `
-    let v_linesofar = f32(in.join_data.x) * 2.0;
     let projection = projectionVector[globalIndex.value];
     let center = projectTileFor3D(pos, in.heights.y, projection);
     let before = projectTileFor3D(vec2<f32>(in.neighbors.xy), in.heights.x, projection);
@@ -428,8 +448,6 @@ LINE_GEOMETRY_VIEWPORT :: `
     let lengths = in.lengths;
     let sideways = line_right(center, before, after, paintParams.units_to_pixels, -v_normal.y, turn, threshold, lengths, paintParams.camera_to_center_distance);
     let right = sideways.xy;
-    // Correct the distance at a miter so dashes end across the stroke.
-    let farther = (-v_normal.y * outset - offset) * sideways.z;
     let dist = outset * (-v_normal.y * right + vec2<f32>(right.y, -right.x) * (f32(in.join_data.z) - 1.0));
     let to_clip = paintParams.camera_to_center_distance / paintParams.units_to_pixels;
     let projected_extrude = vec4<f32>(dist * to_clip, 0.0, 0.0);
@@ -444,10 +462,16 @@ LINE_GEOMETRY_VIEWPORT :: `
 @(private = "file")
 PROJECT_LINE_VIEWPORT :: PROJECT_LINE_HEAD + LINE_GEOMETRY_VIEWPORT + PROJECT_LINE_TAIL
 
+// The same of a vertex that faces the viewport, corrected at a miter so that dashes end
+// across the stroke.
+@(private = "file")
+LINE_DISTANCE_VIEWPORT :: `    let v_linesofar = in.path.x + (-v_normal.y * outset - offset) * sideways.z;
+`
+
 @(private, rodata)
 wgsl_line_pattern_viewport := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_PATTERN_VERTEX_TAIL,
-	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
+	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_PATTERN_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_DISTANCE_VIEWPORT + LINE_PATTERN_VERTEX_TAIL,
+	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_PHASE + LINE_PATTERN_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 
 @(private = "file")
@@ -554,7 +578,7 @@ fn main(in: VertexInput) -> VertexOutput {
     let outset = gapwidth + halfwidth * select(1.0, 2.0, gapwidth > 0.0) +
                  select(0.0, antialiasing, halfwidth != 0.0);
 
-    // Scale the extrusion vector`
+`
 
 @(private = "file")
 LINE_SDF_VERTEX_TAIL :: `
@@ -572,11 +596,11 @@ LINE_SDF_VERTEX_TAIL :: `
     out.v_dash_width = in.dasharray.z;
 #endif
     let tex_a = vec2<f32>(
-        (v_linesofar + farther) * patternscale_a.x / floorwidth,
+        v_linesofar * patternscale_a.x / floorwidth,
         v_normal.y * patternscale_a.y + tex_y_a
     );
     let tex_b = vec2<f32>(
-        (v_linesofar + farther) * patternscale_b.x / floorwidth,
+        v_linesofar * patternscale_b.x / floorwidth,
         v_normal.y * patternscale_b.y + tex_y_b
     );
 
@@ -586,6 +610,8 @@ LINE_SDF_VERTEX_TAIL :: `
     out.v_gamma_scale = gamma_scale;
     out.v_tex_a = tex_a;
     out.v_tex_b = tex_b;
+    out.v_tex_a.x += line_phase(in.path.z, floorwidth / patternscale_a.x);
+    out.v_tex_b.x += line_phase(in.path.z, floorwidth / patternscale_b.x);
 
     return out;
 }
@@ -699,13 +725,13 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 
 @(private, rodata)
 wgsl_line_sdf := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + mln_engine.SHADOW_WGSL_PROJECT + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_SDF_VERTEX_TAIL,
+	vertex   = LINE_CONSTANTS + LINE_PHASE + mln_engine.SHADOW_WGSL_PROJECT + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_MAP + LINE_DISTANCE_MAP + LINE_SDF_VERTEX_TAIL,
 	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_SDF_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 
 @(private, rodata)
 wgsl_line_sdf_viewport := mln_gfx.Wgsl_Source {
-	vertex   = LINE_CONSTANTS + LINE_HELPERS_VIEWPORT + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_SDF_VERTEX_TAIL,
+	vertex   = LINE_CONSTANTS + LINE_PHASE + LINE_HELPERS_VIEWPORT + LINE_SDF_VERTEX_HEAD + PROJECT_LINE_VIEWPORT + LINE_DISTANCE_VIEWPORT + LINE_SDF_VERTEX_TAIL,
 	fragment = mln_engine.SHADOW_WGSL_SAMPLE + LINE_SDF_FRAGMENT + CLIP_LINE_TO_TILE + "#endif\n" + FINISH_RAISED_LINE + "}\n",
 }
 

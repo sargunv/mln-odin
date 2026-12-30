@@ -3,6 +3,19 @@ package mln_style
 
 import mln_wire "mln:wire"
 
+line_distances_write :: proc(self: ^Line_Distances, w: ^mln_wire.Writer) {
+	mln_wire.f64_write(&self.start, w)
+	mln_wire.f64_write(&self.end, w)
+	mln_wire.f64_write(&self.offset, w)
+}
+
+line_distances_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Line_Distances {
+	value.start = mln_wire.f64_read(type_of(value.start), r) or_return
+	value.end = mln_wire.f64_read(type_of(value.end), r) or_return
+	value.offset = mln_wire.f64_read(type_of(value.offset), r) or_return
+	return value, true
+}
+
 heights_write :: proc(self: ^Heights, w: ^mln_wire.Writer) {
 	style_enum_write(&self.mode, w)
 	mln_wire.write_varint(w, u64(len(self.meters)))

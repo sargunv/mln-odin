@@ -372,7 +372,7 @@ input_type :: proc(data_type: mln_gfx.Attribute_Data_Type) -> (kind: Scalar_Kind
 	#partial switch data_type {
 	case .Byte2, .Short2:
 		return .Sint, 2, true
-	case .Short4:
+	case .Byte4, .Short4:
 		return .Sint, 4, true
 	case .U_Short2:
 		return .Uint, 2, true

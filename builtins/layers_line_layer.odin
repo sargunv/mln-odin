@@ -1148,6 +1148,12 @@ render_line_layer_build_tile :: proc(
 		desc.textures = atlas_binding_textures(binding, &desc.shader)
 	}
 
+	path: mln_engine.Vertex_Buffer
+	defer mln_engine.vertex_buffer_destroy(&path)
+	if has_dasharray || has_pattern {
+		list := (&bucket.path.?) or_return
+		path = mln_engine.bucket_vertices(geometry, list) or_return
+	}
 	gradient := line_type == .Gradient || line_type == .Gradient_Sdf
 	// A gradient has a ramp only where the bucket has clipped lines,
 	// whose progress it moved.
@@ -1166,7 +1172,7 @@ render_line_layer_build_tile :: proc(
 	defer if binding, held := &height.?; held {
 		mln_engine.vertex_binding_destroy(binding)
 	}
-	desc.vertices = make([dynamic]mln_engine.Vertex_Binding, 0, 4)
+	desc.vertices = make([dynamic]mln_engine.Vertex_Binding, 0, 5)
 	switch &mesh in bucket.mesh {
 	case Line_Mesh_Map:
 		vertices := mln_engine.bucket_vertices(geometry, &mesh.vertices) or_return
@@ -1212,6 +1218,9 @@ render_line_layer_build_tile :: proc(
 			defer mln_engine.vertex_buffer_destroy(&heights)
 			height = mln_engine.vertex_binding_of(Viewport_Heights, &heights, viewport_heights_attributes[:])
 		}
+	}
+	if has_dasharray || has_pattern {
+		append(&desc.vertices, mln_engine.vertex_binding_of(Line_Path_Vertex, &path, line_path_vertex_attributes[:]))
 	}
 	if gradient {
 		append(

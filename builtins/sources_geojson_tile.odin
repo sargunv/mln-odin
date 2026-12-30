@@ -350,6 +350,7 @@ feature_parts_default :: proc(allocator := context.allocator) -> ^mln_engine.Fea
 		features       = mln_engine.shared_geo_json_features_create(make(Tile_Features, allocator), allocator),
 		whole_polygons = make([dynamic]mln_engine.Whole_Polygon, allocator),
 		heights        = make([dynamic]mln_style.Heights, allocator),
+		line_distances = make([dynamic]Maybe(mln_style.Line_Distances), allocator),
 	}
 	return support.arc_create(parts, mln_engine.feature_parts_destroy, allocator)
 }
@@ -409,6 +410,7 @@ tile_index_add :: proc(
 		features       = mln_engine.shared_geo_json_features_create(tile.features, allocator),
 		whole_polygons = tile.whole_polygons,
 		heights        = tile.heights,
+		line_distances = tile.line_distances,
 	}
 	node := support.arc_create(
 		Node {
@@ -567,5 +569,6 @@ cut_tile :: proc(
 	)
 	delete(tile.whole_polygons) // Empty: `NONE_WHOLE` keeps none.
 	delete(tile.heights) // Empty: the features have none.
+	delete(tile.line_distances)
 	return tile.features
 }
