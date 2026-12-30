@@ -92,6 +92,21 @@ resources_indexes :: proc(self: ^Resources, indexes: []u16) -> Index_Buffer {
 	)
 }
 
+// A buffer of a copy of `indexes` with room for `capacity` of them, so that
+// `resources_update_indexes` writes over it and what draws bind stays the same.
+@(require_results)
+resources_dynamic_indexes :: proc(self: ^Resources, indexes: []u16, capacity: int) -> Index_Buffer {
+	return draw_context_add_indexes(self.context_, indexes_dynamic(indexes, capacity, self.context_.allocator))
+}
+
+// Replaces the indexes of `buffer` with a copy of `indexes`, which the next draw
+// that reads it uploads. Returns false, leaving them be, where `buffer` is not of
+// `resources_dynamic_indexes`, or has no room for as many.
+@(require_results)
+resources_update_indexes :: proc(self: ^Resources, buffer: ^Index_Buffer, indexes: []u16) -> bool {
+	return draw_context_update_indexes(self.context_, buffer, indexes)
+}
+
 // The indexes of as many quads as 16-bit indexes reach, four vertices
 // apart, two triangles each, which every mesh that draws such quads
 // shares.
@@ -391,7 +406,7 @@ resources_device_buffer :: proc(
 
 // A buffer of `gpu` of `usage` and `size` bytes, at least `data`'s,
 // holding `data` at its start.
-@(private = "file")
+@(private)
 resources_device_buffer_of_size :: proc(
 	self: ^Resources_Device,
 	gpu: ^mln_gfx.Gpu,

@@ -459,6 +459,9 @@ shared_vertices_destroy :: proc(self: ^Shared_Vertices) {
 Symbol_Indexes :: struct {
 	buffer: mln_engine.Index_Buffer, // Owned.
 	ranges: [dynamic]mln_engine.Draw_Range, // Owned.
+	// Whether the triangles changed since: the next draw that needs them writes
+	// them over `buffer`.
+	dirty:  bool,
 }
 
 @(private = "file")
@@ -508,7 +511,8 @@ shared_vertices_indexes :: proc(
 	[dynamic]mln_engine.Draw_Range,
 ) {
 	held := &self.indexes[int(draw.map_aligned)]
-	if held^ == nil {
+	existing, has_existing := &held.?
+	if !has_existing || existing.dirty {
 		triangles := buffer_triangles(buffer, draw.map_aligned)
 		source := triangles.indexes[:]
 		opacity: []Symbol_Opacity_Vertex
@@ -518,9 +522,18 @@ shared_vertices_indexes :: proc(
 		}
 		visible, ranges := triangles_visible_indexes(triangles, source, opacity)
 		defer delete(visible)
-		held^ = Symbol_Indexes {
-			buffer = mln_engine.resources_indexes(res, visible[:]),
-			ranges = ranges,
+		if has_existing && mln_engine.resources_update_indexes(res, &existing.buffer, visible[:]) {
+			delete(existing.ranges)
+			existing.ranges = ranges
+			existing.dirty = false
+		} else {
+			if has_existing {
+				symbol_indexes_destroy(existing)
+			}
+			held^ = Symbol_Indexes {
+				buffer = mln_engine.resources_dynamic_indexes(res, visible[:], len(source)),
+				ranges = ranges,
+			}
 		}
 	}
 	indexes, _ := &held.?
@@ -676,15 +689,14 @@ symbol_tile_refresh :: proc(self: ^Symbol_Tile, res: ^mln_engine.Resources, cx: 
 	}
 
 	// The triangles changed for the draws that show no symbols
-	// too, which take the new indices once they show some.
+	// too, which write the new indices over the shared ones once they show some.
 	if cx.refresh.sort {
 		for &held in self.shared {
 			shared := (&held.?) or_continue
 			for &held_indexes in shared.indexes {
 				if indexes, ok := &held_indexes.?; ok {
-					symbol_indexes_destroy(indexes)
+					indexes.dirty = true
 				}
-				held_indexes = nil
 			}
 		}
 	}

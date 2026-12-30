@@ -9,7 +9,8 @@ import mln_wire "mln:wire"
 // holds those it shares with other draws, such as a tile's bucket's or a
 // layer's quad, in the context's store (`Index_Buffer`). The first
 // draw's upload writes them to a buffer of the context's `Gpu`, freeing
-// their data.
+// their data, unless they are dynamic: those keep it, and the uploads after
+// their updates write them over the same buffer.
 
 // The indexes before their upload.
 @(private = "file")
@@ -31,11 +32,33 @@ index_data_destroy :: proc(self: ^Index_Data) {
 	self^ = {}
 }
 
+// Indexes that `indexes_update` replaces, and the buffer that holds them from
+// their first upload.
+@(private = "file")
+Dynamic_Indexes :: struct {
+	data:     [dynamic]u16, // Owned.
+	// The most indexes the buffer has room for.
+	capacity: int,
+	buffer:   Maybe(Buffer), // Owned.
+	// Whether the next upload writes the data over the buffer.
+	dirty:    bool,
+}
+
+@(private = "file")
+dynamic_indexes_destroy :: proc(self: ^Dynamic_Indexes) {
+	delete(self.data)
+	if buffer, ok := &self.buffer.?; ok {
+		buffer_destroy(buffer)
+	}
+	self^ = {}
+}
+
 // Where the indexes are.
 @(private = "file")
 Place :: union #no_nil {
 	Index_Data, // Owned.
 	Buffer, // Owned.
+	Dynamic_Indexes, // Owned.
 }
 
 @(private = "file")
@@ -45,12 +68,15 @@ place_destroy :: proc(self: ^Place) {
 		index_data_destroy(&place)
 	case Buffer:
 		buffer_destroy(&place)
+	case Dynamic_Indexes:
+		dynamic_indexes_destroy(&place)
 	}
 	self^ = {}
 }
 
-// Indexes, which don't change once made: an upload moves them into their
-// buffer. Free them with `indexes_destroy`.
+// Indexes: static ones, which an upload moves into their buffer, or dynamic
+// ones, which updates replace in the same buffer. Free them with
+// `indexes_destroy`.
 @(private)
 Indexes :: struct {
 	len:   int,
@@ -67,6 +93,48 @@ indexes_destroy :: proc(self: ^Indexes) {
 @(private, require_results)
 indexes_make :: proc(indexes: [dynamic]u16) -> Indexes {
 	return {len = len(indexes), place = Index_Data(indexes)}
+}
+
+// Dynamic indexes holding a copy of `indexes`, in a buffer with room for
+// `capacity` of them, so that updates write over it. Returns memory from
+// `allocator`; free it with `indexes_destroy`.
+@(private, require_results)
+indexes_dynamic :: proc(indexes: []u16, capacity: int, allocator := context.allocator) -> Indexes {
+	return {
+		len = len(indexes),
+		place = Dynamic_Indexes {
+			data = slice.clone_to_dynamic(indexes, allocator),
+			capacity = max(capacity, len(indexes)),
+			dirty = len(indexes) > 0,
+		},
+	}
+}
+
+// Replaces dynamic indexes with a copy of `indexes`, which the next upload
+// writes over their buffer. Returns false, leaving the indexes be, where they
+// are static or the buffer has no room for as many.
+@(private, require_results)
+indexes_update :: proc(self: ^Indexes, indexes: []u16) -> bool {
+	dynamic_ := (&self.place.(Dynamic_Indexes)) or_return
+	if len(indexes) > dynamic_.capacity {
+		return false
+	}
+	if !slice.equal(dynamic_.data[:], indexes) {
+		resize(&dynamic_.data, len(indexes))
+		copy(dynamic_.data[:], indexes)
+		dynamic_.dirty = len(indexes) > 0
+		self.len = len(indexes)
+	}
+	return true
+}
+
+// Makes the next upload write dynamic indexes over their buffer, whose writes
+// so far the GPU may not have taken.
+@(private)
+indexes_write_all_again :: proc(self: ^Indexes) {
+	if dynamic_, ok := &self.place.(Dynamic_Indexes); ok && dynamic_.buffer != nil {
+		dynamic_.dirty = len(dynamic_.data) > 0
+	}
 }
 
 // Indexes holding those in a JavaScript array. Takes ownership of `indexes`.
@@ -87,15 +155,25 @@ when ODIN_TEST {
 // The buffer of the indexes, once uploaded.
 @(private = "file", require_results)
 indexes_buffer :: proc(self: ^Indexes) -> (id: mln_gfx.Buffer_Id, ok: bool) {
-	buffer := (&self.place.(Buffer)) or_return
-	return buffer.id, true
+	switch &place in self.place {
+	case Index_Data:
+	case Buffer:
+		return place.id, true
+	case Dynamic_Indexes:
+		buffer := place.buffer.? or_return
+		return buffer.id, true
+	}
+	return
 }
 
-// Writes the indexes to a buffer of `gpu` through `device`, unless
-// they have one, and frees them. Indexes that fail to upload stay for
-// the next try.
+// Writes the indexes to a buffer of `gpu` through `device`, unless they have
+// one that holds them, and frees static ones. Indexes that fail to upload stay
+// for the next try.
 @(private)
 indexes_upload :: proc(self: ^Indexes, gpu: ^mln_gfx.Gpu, device: ^Resources_Device) -> mln_gfx.Gpu_Error {
+	if dynamic_, ok := &self.place.(Dynamic_Indexes); ok {
+		return dynamic_indexes_upload(dynamic_, gpu, device)
+	}
 	data, ok := &self.place.(Index_Data)
 	if !ok {
 		return nil
@@ -109,6 +187,25 @@ indexes_upload :: proc(self: ^Indexes, gpu: ^mln_gfx.Gpu, device: ^Resources_Dev
 	}
 	place_destroy(&self.place)
 	self.place = buffer
+	return nil
+}
+
+@(private = "file")
+dynamic_indexes_upload :: proc(
+	self: ^Dynamic_Indexes,
+	gpu: ^mln_gfx.Gpu,
+	device: ^Resources_Device,
+) -> mln_gfx.Gpu_Error {
+	data := slice.reinterpret([]u8, self.data[:])
+	if buffer, made := &self.buffer.?; made {
+		if self.dirty {
+			resources_device_write(device, gpu, buffer, data) or_return
+		}
+	} else if self.capacity > 0 {
+		size := self.capacity * size_of(u16)
+		self.buffer = resources_device_buffer_of_size(device, gpu, .Index, data, size) or_return
+	}
+	self.dirty = false
 	return nil
 }
 

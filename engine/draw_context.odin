@@ -504,7 +504,17 @@ draw_context_indexes :: proc(self: ^Draw_Context, handle: ^Index_Buffer) -> ^Ind
 	return store_get(&self.indexes, handle)
 }
 
-// Writes the indexes of `handle` to a buffer, unless they have one.
+// Replaces the dynamic indexes of `handle` with a copy of `data`, which the
+// next upload writes over their buffer. Returns false, leaving them be, where
+// they are static or the buffer has no room for as many.
+@(private, require_results)
+draw_context_update_indexes :: proc(self: ^Draw_Context, handle: ^Index_Buffer, data: []u16) -> bool {
+	indexes := store_get(&self.indexes, handle)
+	return indexes != nil && indexes_update(indexes, data)
+}
+
+// Writes the indexes of `handle` to a buffer, unless they have one that holds
+// them.
 @(private)
 draw_context_upload_indexes :: proc(
 	self: ^Draw_Context,
@@ -568,11 +578,15 @@ draw_context_update_vertices :: proc(self: ^Draw_Context, buffer: ^Vertex_Buffer
 	return vertex_store_update(&self.vertices, buffer, data)
 }
 
-// Makes the next uploads of dynamic vertices write all of them, after
+// Makes the next uploads of dynamic vertices and indexes write all of them, after
 // a submission that failed, as `vertex_store_write_dynamic_again` says.
 @(private)
 draw_context_write_dynamic_vertices_again :: proc(self: ^Draw_Context) {
 	vertex_store_write_dynamic_again(&self.vertices)
+	it := store_values(&self.indexes)
+	for indexes in store_values_next(&it) {
+		indexes_write_all_again(indexes)
+	}
 	resources_device_invalidate_uniform_writes(&self.device)
 }
 

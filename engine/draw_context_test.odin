@@ -324,6 +324,59 @@ draw__context__tests__stored_indexes_free_their_data_and_keep_their_count_once_u
 	})
 }
 
+// Dynamic indexes update in place within their initial capacity without
+// replacing their GPU buffer, skip unchanged writes, reject static or
+// over-capacity updates, and rewrite after a failed submission.
+@(test)
+draw__context__tests__dynamic_indexes_update_in_place_within_capacity :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	gpu := fake_gpu_default()
+	defer fake_gpu_destroy(&gpu)
+	context_ := draw_context_make(mln_gfx.gpu_caps(&gpu.gpu)^)
+	defer draw_context_destroy(&context_)
+	stats := &context_.device.stats
+
+	static_ := draw_context_add_indexes(&context_, indexes_make(slice.clone_to_dynamic([]u16{0, 1, 2})))
+	defer store_shared_destroy(&static_)
+	testing.expect(t, !draw_context_update_indexes(&context_, &static_, {0, 1, 2}))
+
+	dynamic_ := draw_context_add_indexes(&context_, indexes_dynamic({0, 1, 2}, 6))
+	defer store_shared_destroy(&dynamic_)
+	draw := Draw_Indexes(store_shared_clone(&dynamic_))
+	defer draw_indexes_destroy(&draw)
+	testing.expect(t, draw_indexes_upload(&draw, &gpu.gpu, &context_) == nil, "uploads initial dynamic indexes")
+	buffer, made := draw_indexes_buffer(&draw, &context_)
+	testing.expect(t, made, "a buffer")
+	testing.expect_value(t, draw_indexes_len(&draw, &context_), 3)
+	bytes_ := fake_gpu_buffer_bytes(&gpu, buffer)
+	testing.expect_value(t, len(bytes_), 12)
+	testing.expect(t, slice.equal(slice.reinterpret([]u16, bytes_)[:3], []u16{0, 1, 2}))
+
+	testing.expect(t, !draw_context_update_indexes(&context_, &dynamic_, {0, 1, 2, 3, 4, 5, 6}), "over capacity")
+
+	// Updating within capacity rewrites the same GPU buffer in place.
+	before := stats.buffer_updates
+	testing.expect(t, draw_context_update_indexes(&context_, &dynamic_, {0, 1, 2, 2, 1, 3}))
+	testing.expect(t, draw_indexes_upload(&draw, &gpu.gpu, &context_) == nil, "updates in place")
+	updated, still_made := draw_indexes_buffer(&draw, &context_)
+	testing.expect(t, still_made && updated == buffer)
+	testing.expect_value(t, draw_indexes_len(&draw, &context_), 6)
+	testing.expect_value(t, stats.buffer_updates, before + 1)
+	bytes_ = fake_gpu_buffer_bytes(&gpu, buffer)
+	testing.expect(t, slice.equal(slice.reinterpret([]u16, bytes_), []u16{0, 1, 2, 2, 1, 3}))
+
+	// An identical update performs no GPU write.
+	testing.expect(t, draw_context_update_indexes(&context_, &dynamic_, {0, 1, 2, 2, 1, 3}))
+	testing.expect(t, draw_indexes_upload(&draw, &gpu.gpu, &context_) == nil, "skips unchanged update")
+	testing.expect_value(t, stats.buffer_updates, before + 1)
+
+	// After a failed submission, the next upload rewrites the buffer even
+	// without a new update.
+	draw_context_write_dynamic_vertices_again(&context_)
+	testing.expect(t, draw_indexes_upload(&draw, &gpu.gpu, &context_) == nil, "rewrites after failed submission")
+	testing.expect_value(t, stats.buffer_updates, before + 2)
+}
+
 pulled_program := mln_gfx.Program {
 	name                = "PulledTestProgram",
 	buffers             = []mln_gfx.Program_Buffer{mln_gfx.program_buffer_vertices("wallVertices", 0, .Uint)},
