@@ -78,6 +78,16 @@ small_map :: proc() -> Map_Options {
 	return options
 }
 
+// Destroys the runtime, then waits for its workers, which allocate from the
+// test's allocator: when the runtime's thread drops the last handle of their
+// pool, nothing else does.
+runtime_end :: proc(self: ^Runtime) {
+	pool := mln_engine.pool_clone(&self.shared.renderer_factory.pool)
+	runtime_destroy(self)
+	mln_engine.pool_shut_down_and_wait(&pool)
+	mln_engine.pool_destroy(&pool)
+}
+
 // A handle that is destroyed with commands, their results and data on their way
 // leaves none of their memory.
 @(test)
@@ -87,7 +97,7 @@ port__map__a_dropped_map_drops_the_work_on_its_way :: proc(t: ^testing.T) {
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	options_ := small_map()
 	options_.map_.text_language = strings.clone("sr")
 	map_, map_err := runtime_create_map(&runtime_, options_, reply_ignore(Applied))
@@ -114,7 +124,7 @@ port__style__replaced_geojson_data_is_cancelled :: proc(t: ^testing.T) {
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	map_, map_err := runtime_create_map(&runtime_, small_map(), reply_ignore(Applied))
 	if !testing.expect(t, map_err == nil) do return
 	defer map_destroy(&map_)
@@ -162,7 +172,7 @@ port__map__a_release_ends_what_waits :: proc(t: ^testing.T) {
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	map_, map_err := runtime_create_map(&runtime_, small_map(), reply_ignore(Applied))
 	if !testing.expect(t, map_err == nil) do return
 	defer map_destroy(&map_)
@@ -210,7 +220,7 @@ port__map__a_map_that_failed_to_be_built_fails_its_commands :: proc(t: ^testing.
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	options_ := small_map()
 	options_.map_.fallback_font_faces = strings.clone("{")
 	created := waiting(Applied)
@@ -241,7 +251,7 @@ port__map__a_view_converter_outlives_its_map :: proc(t: ^testing.T) {
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	created := waiting(Applied)
 	map_, map_err := runtime_create_map(&runtime_, small_map(), created.reply)
 	if !testing.expect(t, map_err == nil) do return
@@ -294,7 +304,7 @@ port__map__a_refused_command_drops_its_reply_first :: proc(t: ^testing.T) {
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	map_, map_err := runtime_create_map(&runtime_, small_map(), reply_ignore(Applied))
 	if !testing.expect(t, map_err == nil) do return
 	defer map_destroy(&map_)
@@ -332,7 +342,7 @@ port__map__a_camera_delta_moves_the_camera_or_says_why :: proc(t: ^testing.T) {
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	map_, map_err := runtime_create_map(&runtime_, small_map(), reply_ignore(Applied))
 	if !testing.expect(t, map_err == nil) do return
 	defer map_destroy(&map_)
@@ -383,7 +393,7 @@ port__map__settings_change_together_or_not_at_all :: proc(t: ^testing.T) {
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	map_, map_err := runtime_create_map(&runtime_, small_map(), reply_ignore(Applied))
 	if !testing.expect(t, map_err == nil) do return
 	defer map_destroy(&map_)
@@ -433,7 +443,7 @@ port__map__feature_state_reads_back_until_it_is_removed :: proc(t: ^testing.T) {
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	map_, map_err := runtime_create_map(&runtime_, small_map(), reply_ignore(Applied))
 	if !testing.expect(t, map_err == nil) do return
 	defer map_destroy(&map_)
@@ -498,7 +508,7 @@ port__style__global_state_and_source_commands_reach_the_style :: proc(t: ^testin
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	map_, map_err := runtime_create_map(&runtime_, small_map(), reply_ignore(Applied))
 	if !testing.expect(t, map_err == nil) do return
 	defer map_destroy(&map_)
@@ -542,7 +552,7 @@ port__style__a_command_frees_the_frames_it_does_not_publish :: proc(t: ^testing.
 	options: mln_engine.Context_Options
 	runtime_, err := runtime_make(&options)
 	if !testing.expect(t, err == nil) do return
-	defer runtime_destroy(&runtime_)
+	defer runtime_end(&runtime_)
 	map_, map_err := runtime_create_map(&runtime_, small_map(), reply_ignore(Applied))
 	if !testing.expect(t, map_err == nil) do return
 	defer map_destroy(&map_)
