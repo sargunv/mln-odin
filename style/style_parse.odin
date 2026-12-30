@@ -808,6 +808,10 @@ parse_font_palette_overrides :: proc(
 @(private = "file")
 VARIATION_SETTINGS_OPTION :: "org.maplibre.mlnrs:font-variation-settings"
 
+// The features that all text of a font face shapes with, by their tags.
+@(private = "file")
+FEATURE_SETTINGS_OPTION :: "org.maplibre.mlnrs:font-feature-settings"
+
 // Reads the option `name`, an object of settings by OpenType tag that `parse`
 // reads; adds a warning for each entry it can't read, and skips the entry. The
 // result, in the object's order, and the warnings come from `allocator`.
@@ -846,9 +850,10 @@ font_tag_less :: proc(a, b: [4]u8) -> bool {
 
 // Parses a font file of a font face: an object with a `url`, with an optional
 // `unicode-range` that limits the code points the font draws, and with
-// `experimental`, with options for its axes and the palette of its color glyphs. Adds a
-// warning for each option and range that it can't read or that isn't enabled,
-// and skips it. The face, and each warning, come from `allocator`.
+// `experimental`, with options for its features, its axes and the palette of
+// its color glyphs. Adds a warning for each option and range that it can't
+// read or that isn't enabled, and skips it. The face, and each warning, come
+// from `allocator`.
 @(private = "file")
 parse_font_file :: proc(
 	face_name: string,
@@ -886,6 +891,25 @@ parse_font_file :: proc(
 			},
 		)
 		slice.sort_by(font_face.variations[:], proc(a, b: Font_Variation) -> bool {
+			return font_tag_less(a.tag, b.tag)
+		})
+	}
+	features := experimental_font_option(font_file, FEATURE_SETTINGS_OPTION, experimental, warnings, allocator)
+	if features != nil {
+		font_face.features = parse_font_settings(
+			"font-feature-settings",
+			features,
+			warnings,
+			allocator,
+			proc(tag: [4]u8, value: ^Json) -> (setting: Font_Feature, ok: bool) {
+				number := serde_json.value_as_u64((^serde_json.Value)(value)^) or_return
+				if number > u64(max(u32)) || !valid_font_tag(tag) {
+					return
+				}
+				return {tag = tag, value = u32(number)}, true
+			},
+		)
+		slice.sort_by(font_face.features[:], proc(a, b: Font_Feature) -> bool {
 			return font_tag_less(a.tag, b.tag)
 		})
 	}

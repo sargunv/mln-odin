@@ -24,6 +24,8 @@ Font_Face_Load_Options :: struct {
 	weight:            u16,
 	// Whether a variable font loads at its italic instance.
 	italic:            bool,
+	// OpenType features for all its text, sorted by tag.
+	features:          [dynamic]mln_style.Font_Feature, // Owned.
 	// Explicit variation coordinates, sorted by axis tag.
 	variations:        [dynamic]mln_style.Font_Variation, // Owned.
 	// The `CPAL` palette that color glyphs draw with.
@@ -46,12 +48,14 @@ font_face_load_options_clone :: proc(
 	allocator := context.allocator,
 ) -> Font_Face_Load_Options {
 	options := self^
+	options.features = slice.clone_to_dynamic(self.features[:], allocator)
 	options.variations = slice.clone_to_dynamic(self.variations[:], allocator)
 	options.palette_overrides = slice.clone_to_dynamic(self.palette_overrides[:], allocator)
 	return options
 }
 
 font_face_load_options_destroy :: proc(self: ^Font_Face_Load_Options) {
+	delete(self.features)
 	delete(self.variations)
 	delete(self.palette_overrides)
 	self^ = {}
@@ -62,6 +66,7 @@ font_face_load_options_equal :: proc(a, b: ^Font_Face_Load_Options) -> bool {
 	return(
 		a.weight == b.weight &&
 		a.italic == b.italic &&
+		slice.equal(a.features[:], b.features[:]) &&
 		slice.equal(a.variations[:], b.variations[:]) &&
 		a.palette == b.palette &&
 		slice.equal(a.palette_overrides[:], b.palette_overrides[:]) \

@@ -369,12 +369,16 @@ style__parse__tests__font_options_require_the_experimental_registry_and_prefix :
 		"font-faces": {
 			"Light": [{"url": "a.ttf", "org.maplibre.mlnrs:base-palette": "light"}],
 			"Dark": [{"url": "a.ttf", "org.maplibre.mlnrs:base-palette": "dark",
+				"org.maplibre.mlnrs:font-feature-settings": {
+					"zero": 1, "cv01": 2, "liga": 0, "bad": 1, "a\tbz": 1, "frac": -1, "tnum": 0.5, "smcp": 4294967296
+				},
 				"org.maplibre.mlnrs:font-variation-settings": {
 					"wght": 550, "slnt": -7.5, "FILL": 1, "longer": 1, "a\tbz": 1, "GRAD": "2", "opsz": 1e50
 				},
 				"org.maplibre.mlnrs:override-colors": {"2": "#00ff00", "65535": "#ffaa00", "0": "rgba(255, 0, 0, 0.5)"}}],
 			"Index": [{"url": "a.ttf", "org.maplibre.mlnrs:base-palette": 3}],
-			"Plain": [{"url": "a.ttf", "font-variation-settings": {"wght": 700}, "base-palette": 1, "override-colors": {"0": "red"}}],
+			"Plain": [{"url": "a.ttf", "font-variation-settings": {"wght": 700}, "font-feature-settings": {"zero": 1},
+				"base-palette": 1, "override-colors": {"0": "red"}}],
 			"Invalid": {"url": "a.ttf"}
 		}
 	}`
@@ -383,6 +387,7 @@ style__parse__tests__font_options_require_the_experimental_registry_and_prefix :
 		name:       string,
 		palette:    Font_Palette,
 		overrides:  []Palette_Override,
+		features:   []Font_Feature,
 		variations: []Font_Variation,
 	}
 	check :: proc(t: ^testing.T, registry: ^Style_Registry, expected: []Expected, loc := #caller_location) {
@@ -410,6 +415,14 @@ style__parse__tests__font_options_require_the_experimental_registry_and_prefix :
 					)
 					testing.expectf(
 						t,
+						slice.equal(face.features[:], want.features),
+						"%s: %v",
+						face.name,
+						face.features,
+						loc = loc,
+					)
+					testing.expectf(
+						t,
 						slice.equal(face.variations[:], want.variations),
 						"%s: %v",
 						face.name,
@@ -431,6 +444,11 @@ style__parse__tests__font_options_require_the_experimental_registry_and_prefix :
 				name = "Dark",
 				palette = {kind = .Dark},
 				overrides = {{0, {255, 0, 0, 128}}, {2, {0, 255, 0, 255}}},
+				features = {
+					{tag = {'c', 'v', '0', '1'}, value = 2},
+					{tag = {'l', 'i', 'g', 'a'}, value = 0},
+					{tag = {'z', 'e', 'r', 'o'}, value = 1},
+				},
 				variations = {
 					{tag = {'F', 'I', 'L', 'L'}, value = 1},
 					{tag = {'s', 'l', 'n', 't'}, value = -7.5},

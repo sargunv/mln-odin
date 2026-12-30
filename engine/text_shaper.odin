@@ -160,6 +160,8 @@ when FEATURE_FONT_FACE_SHAPER {
 		font_face_shaper:   Font_Face_Shaper,
 		font:               Glyph_Font,
 		face:               Face, // Owned.
+		// What all text shapes with.
+		features:           []harfrust.Feature, // Owned, in `contents_allocator`.
 		plans_mutex:        sync.Mutex,
 		// Shape plans, cached per segment properties (script, direction and
 		// language).
@@ -216,7 +218,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		if len(options.variations) > 0 {
 			data = font_data_with_variations(data, slice.clone_to_dynamic(options.variations[:], allocator))
 		}
-		return shaper_with_palette(
+		shaper := shaper_with_palette(
 			font,
 			data,
 			f32(options.weight),
@@ -225,6 +227,13 @@ when FEATURE_FONT_FACE_SHAPER {
 			options.palette_overrides[:],
 			allocator,
 		)
+		if len(options.features) > 0 {
+			shaper.features = make([]harfrust.Feature, len(options.features), allocator)
+			for feature, i in options.features {
+				shaper.features[i] = harfrust.feature_make(font_types.Tag(feature.tag), feature.value, nil, nil)
+			}
+		}
+		return shaper
 	}
 
 	// `shaper_at_style`, whose color glyphs draw with `palette` of the font, with
@@ -254,6 +263,7 @@ when FEATURE_FONT_FACE_SHAPER {
 	// Destroys what the shaper holds, but not the block.
 	shaper_destroy :: proc(self: ^Shaper) {
 		face_destroy(&self.face)
+		delete(self.features, self.contents_allocator)
 		for key, plan in self.plans {
 			if language, ok := key.language.?; ok {
 				harfrust.language_destroy(&language, self.contents_allocator)
@@ -335,7 +345,7 @@ when FEATURE_FONT_FACE_SHAPER {
 					to_direction(direction),
 					to_script(script),
 					language,
-					{},
+					self.features,
 					self.contents_allocator,
 				),
 			},
@@ -466,7 +476,7 @@ when FEATURE_FONT_FACE_SHAPER {
 			defer support.arc_release(plan)
 			// hb_shape cannot fail on a valid buffer; HarfRust only fails on
 			// plan/buffer mismatches, which cannot happen here.
-			if harfrust.shape(&shaper_font, buffer, {plan = &plan.shape_plan}) != nil {
+			if harfrust.shape(&shaper_font, buffer, {plan = &plan.shape_plan, features = self.features}) != nil {
 				continue
 			}
 

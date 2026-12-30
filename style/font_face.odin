@@ -31,6 +31,12 @@ font_variation_make :: proc(tag: [4]u8, value: f32) -> (variation: Font_Variatio
 	return {tag = tag, value = value}, true
 }
 
+// The value of an OpenType feature, such as `tnum` or `zero`: 0 turns it off.
+Font_Feature :: struct {
+	tag:   [4]u8,
+	value: u32,
+}
+
 // Whether `tag` is printable ASCII, as OpenType's tags are.
 @(private, require_results)
 valid_font_tag :: proc(tag: [4]u8) -> bool {
@@ -120,6 +126,8 @@ Font_Face :: struct {
 	url:               string, // Owned.
 	// The code points it draws.
 	ranges:            [dynamic]Font_Face_Range, // Owned.
+	// OpenType features for the whole face, sorted by tag.
+	features:          [dynamic]Font_Feature, // Owned.
 	// Explicit variation coordinates, sorted by axis tag.
 	variations:        [dynamic]Font_Variation, // Owned.
 	// The palette its color glyphs draw with.
@@ -135,6 +143,7 @@ font_face_clone :: proc(face: ^Font_Face, allocator := context.allocator) -> Fon
 		name = strings.clone(face.name, allocator),
 		url = strings.clone(face.url, allocator),
 		ranges = slice.clone_to_dynamic(face.ranges[:], allocator),
+		features = slice.clone_to_dynamic(face.features[:], allocator),
 		variations = slice.clone_to_dynamic(face.variations[:], allocator),
 		palette = face.palette,
 		palette_overrides = slice.clone_to_dynamic(face.palette_overrides[:], allocator),
@@ -146,6 +155,7 @@ font_face_destroy :: proc(face: ^Font_Face, allocator := context.allocator) {
 	delete(face.name, allocator)
 	delete(face.url, allocator)
 	delete(face.ranges)
+	delete(face.features)
 	delete(face.variations)
 	delete(face.palette_overrides)
 	face^ = {}
@@ -157,6 +167,7 @@ font_face_equal :: proc(a, b: ^Font_Face) -> bool {
 		a.name == b.name &&
 		a.url == b.url &&
 		slice.equal(a.ranges[:], b.ranges[:]) &&
+		slice.equal(a.features[:], b.features[:]) &&
 		slice.equal(a.variations[:], b.variations[:]) &&
 		a.palette == b.palette &&
 		slice.equal(a.palette_overrides[:], b.palette_overrides[:]) \

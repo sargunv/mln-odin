@@ -1160,6 +1160,7 @@ font_face_with_data :: proc(self: Font_Face, data: Font_Data) -> Font_Face {
 @(require_results)
 font_face_from_font_face :: proc(face: ^mln_style.Font_Face, allocator := context.allocator) -> Font_Face {
 	options := font_face_load_options_default()
+	options.features = slice.clone_to_dynamic(face.features[:], allocator)
 	options.variations = slice.clone_to_dynamic(face.variations[:], allocator)
 	options.palette = face.palette
 	options.palette_overrides = slice.clone_to_dynamic(face.palette_overrides[:], allocator)
