@@ -908,7 +908,7 @@ expect_passes :: proc(
 @(test)
 port__render__sky_pass__mercator_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x8ac121686cc574c9, 0x13f631ef6a6fdd25, 0x173f1d0b0c432bdc, 22, mercator)
+	expect_passes(t, 0x549b458d86e2d4ee, 0x13f631ef6a6fdd25, 0x173f1d0b0c432bdc, 22, mercator)
 }
 
 @(test)

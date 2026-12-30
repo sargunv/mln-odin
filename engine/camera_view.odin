@@ -966,7 +966,26 @@ view_focal_to_horizon :: proc(self: ^View) -> f64 {
 // How far up the map from the viewport center the sky starts, in pixels.
 @(private, require_results)
 view_sky_horizon :: proc(self: ^View) -> f64 {
-	return view_focal_to_horizon(self) - view_focal_to_center_up(self)
+	horizon := view_focal_to_horizon(self)
+	offset := view_focal_to_center_up(self)
+	if view_is_globe(self) || !view_shows_horizon(self) {
+		return horizon - offset
+	}
+
+	// Close to the ground the far plane reaches below it to leave room
+	// for low geometry. Project its intersection with the ground onto
+	// the view, keeping a pixel of sky behind the edge for rounding.
+	pitch, _ := view_upright_pitch_and_roll(self)
+	sin, cos := support.sin_cos(pitch)
+	distance := view_camera_to_center_distance(self)
+	altitude := view_center_altitude(self)
+	ground := support.min_num(support.min_num(view_terrain_min_elevation(self).? or_else 0.0, 0.0), altitude)
+	height := distance * cos + (altitude - ground) / view_meters_per_pixel(self)
+	if sin <= 0.0 || height <= 0.0 {
+		return horizon - offset
+	}
+	edge := distance * (cos - height / view_far_z(self)) / sin
+	return support.max_num(horizon, edge - 1.0) - offset
 }
 
 @(private, require_results)
