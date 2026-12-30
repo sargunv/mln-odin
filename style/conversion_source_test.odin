@@ -194,8 +194,8 @@ port__conversion__source__inline_geojson_keeps_its_error :: proc(t: ^testing.T) 
 	if !testing.expect(t, ok && error.message == "") {
 		return
 	}
-	inline := source.options.inline
-	testing.expect(t, inline != nil && inline.err == "A position must contain two or more elements, but got `1`")
+	inline, is_inline := source.options.input.(^Inline_Geo_Json)
+	testing.expect(t, is_inline && inline.err == "A position must contain two or more elements, but got `1`")
 }
 
 // A property without a value reads back as undefined.

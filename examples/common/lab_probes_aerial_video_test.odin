@@ -343,7 +343,11 @@ append_data_texts :: proc(
 	data := mln_builtins.geojson_data(source)
 	if data == nil {
 		b := strings.builder_make(context.temp_allocator)
-		inline := mln_style.source_data_recover(mln_style.Geo_Json_Source_Type, source).options.inline
+		options := &mln_style.source_data_recover(mln_style.Geo_Json_Source_Type, source).options
+		inline, is_inline := options.input.(^mln_style.Inline_Geo_Json)
+		if !testing.expect(t, is_inline) {
+			return
+		}
 		geojson.geo_json_format(&b, &inline.value)
 		append(texts, strings.to_string(b))
 		return

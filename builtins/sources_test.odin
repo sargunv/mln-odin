@@ -409,8 +409,7 @@ sources__tests__set_data_replaces_inline_geojson :: proc(t: ^testing.T) {
 	defer geo_json_data_release(data)
 	apply(t, &style, set_data("source", geo_json_data_retain(data)))
 	source := mln_style.style_source(&style, "source")
-	options := geojson_options(t, source)
-	testing.expect(t, options.inline == nil && options.url == nil)
+	testing.expect(t, geojson_options(t, source).input == nil)
 	expect_load(t, source_data(t, mln_style.Geo_Json_Source_Type, source), mln_engine.Source_Loading_Load_Done)
 	testing.expect(t, data == geojson_data(source))
 }

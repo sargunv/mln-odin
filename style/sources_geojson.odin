@@ -349,15 +349,22 @@ Inline_Geo_Json :: struct {
 	err:       Maybe(string), // Owned.
 }
 
+// Where a GeoJSON source gets its data. Nil if the source is empty, or if the
+// app set its data directly.
+Geo_Json_Input :: union {
+	// A URL to load the GeoJSON from.
+	string, // Owned.
+	// GeoJSON written directly in the style.
+	^Inline_Geo_Json, // Strong.
+}
+
 // A GeoJSON source's options.
 //
 // Free one with `geo_json_source_options_destroy`.
 Geo_Json_Source_Options :: struct {
 	options:            ^Geo_JSON_Options, // Strong.
-	// The URL of the source's GeoJSON, if it loads it from one.
-	url:                Maybe(string), // Owned.
-	// The GeoJSON the style gives, if it gives it rather than a URL.
-	inline:             ^Inline_Geo_Json, // Strong; nil for none.
+	// Set it with `geo_json_source_options_set_input`.
+	input:              Geo_Json_Input, // Owned.
 	// `options.synchronous_update` until the source's override replaces it.
 	synchronous_update: bool,
 	allocator:          runtime.Allocator,
@@ -372,23 +379,34 @@ geo_json_source_options_clone :: proc(
 ) -> Geo_Json_Source_Options {
 	options := Geo_Json_Source_Options {
 		options            = support.arc_clone(self.options),
-		inline             = support.arc_clone(self.inline),
 		synchronous_update = self.synchronous_update,
 		allocator          = allocator,
 	}
-	if url, ok := self.url.?; ok {
-		options.url = strings.clone(url, allocator)
+	switch input in self.input {
+	case string:
+		options.input = strings.clone(input, allocator)
+	case ^Inline_Geo_Json:
+		options.input = support.arc_clone(input)
 	}
 	return options
 }
 
 geo_json_source_options_destroy :: proc(self: ^Geo_Json_Source_Options) {
 	support.arc_release(self.options)
-	if url, ok := self.url.?; ok {
-		delete(url, self.allocator)
-	}
-	support.arc_release(self.inline)
+	geo_json_source_options_set_input(self, nil)
 	self^ = {}
+}
+
+// Replaces where the source gets its data. Takes ownership of `input`, whose
+// URL comes from the options' `allocator`.
+geo_json_source_options_set_input :: proc(self: ^Geo_Json_Source_Options, input: Geo_Json_Input) {
+	switch replaced in self.input {
+	case string:
+		delete(replaced, self.allocator)
+	case ^Inline_Geo_Json:
+		support.arc_release(replaced)
+	}
+	self.input = input
 }
 
 // A source's options of `options`, with neither a URL nor GeoJSON. Takes
@@ -410,7 +428,7 @@ geo_json_source_options_make :: proc(
 // changes: a URL to request it from, or the style's.
 @(require_results)
 geo_json_source_options_tiles_again :: proc(self: ^Geo_Json_Source_Options) -> bool {
-	return self.url != nil || self.inline != nil
+	return self.input != nil
 }
 
 @(require_results)
@@ -448,7 +466,7 @@ geo_json_source_type_vtable :: proc($T: typeid) -> ^Style_Source_Type_VTable(T) 
 @(private = "file")
 geo_json_source_type_serialize :: proc(source: ^Geo_Json_Source_Options, out: ^Json_Object) {
 	allocator := out.allocator
-	if url, ok := source.url.?; ok {
+	if url, ok := source.input.(string); ok {
 		json_object_put(out, "data", serde_json.value_from_str(url, allocator))
 	}
 	options := source.options
@@ -510,12 +528,7 @@ geo_json_source_type_set_url :: proc(id: string, url: string, allocator := conte
 		Url{strings.clone(url, allocator), allocator},
 		proc(captured: ^Url, data: ^Source_Data(Geo_Json_Source_Type)) -> bool {
 			options := &data.options
-			if replaced, ok := options.url.?; ok {
-				delete(replaced, options.allocator)
-			}
-			options.url = strings.clone(captured.url, options.allocator)
-			support.arc_release(options.inline)
-			options.inline = nil
+			geo_json_source_options_set_input(options, strings.clone(captured.url, options.allocator))
 			data.load += 1
 			return true
 		},

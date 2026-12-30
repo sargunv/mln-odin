@@ -92,12 +92,11 @@ sources__geojson__tests__inline_data_that_isnt_geojson_fails_only_the_source :: 
 		if data == nil {
 			testing.fail_now(t, "a GeoJSON source")
 		}
-		options := &data.options
-		testing.expectf(t, options.url == nil, "%s", json_)
-		if options.inline == nil {
-			testing.fail_now(t, "inline data")
+		inline, is_inline := data.options.input.(^Inline_Geo_Json)
+		if !is_inline {
+			testing.fail_now(t, fmt.tprintf("%s: no inline data", json_))
 		}
-		return support.arc_clone(options.inline)
+		return support.arc_clone(inline)
 	}
 	point := inline(t, `{"type": "geojson", "data": {"type": "Point", "coordinates": [1, 2]}}`)
 	testing.expect(t, point.err == nil)
@@ -565,13 +564,10 @@ port__sources__geojson__an_edit_keeps_to_the_allocator_of_the_data :: proc(t: ^t
 			change.source^ = updated
 			testing.expect(t, updated.data.owner.allocator == sources)
 		}
-		urls := [2]Maybe(string) {
-			source_data_recover(Geo_Json_Source_Type, &geojson).options.url,
-			source_data_recover(Image_Source_Type, &image).options.url,
-		}
-		for text in urls {
-			testing.expect_value(t, text.? or_else "", url)
-		}
+		input := source_data_recover(Geo_Json_Source_Type, &geojson).options.input
+		testing.expect_value(t, input.(string) or_else "", url)
+		image_url := source_data_recover(Image_Source_Type, &image).options.url
+		testing.expect_value(t, image_url.? or_else "", url)
 	}
 	testing.expect(t, source_data_recover(Geo_Json_Source_Type, &geojson).options.allocator == sources)
 	testing.expect(t, source_data_recover(Image_Source_Type, &image).options.allocator == sources)

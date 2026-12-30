@@ -267,15 +267,18 @@ golden_source :: proc(t: ^testing.T, b: ^strings.Builder, source: ^Source) {
 		options := &geojson.options
 		strings.write_string(b, "  options ")
 		geo_json_options_debug_format(b, options.options)
-		inline: Maybe(string)
-		if options.inline != nil {
-			inline = options.inline.err.? or_else "ok"
+		url, inline: Maybe(string)
+		switch input in options.input {
+		case string:
+			url = input
+		case ^Inline_Geo_Json:
+			inline = input.err.? or_else "ok"
 		}
 		zooms := geo_json_source_options_zoom_range(options)
 		fmt.sbprintf(
 			b,
 			"\n  url %s inline %s again %v zooms (%d, %d) synchronous %v\n",
-			golden_maybe_string(options.url),
+			golden_maybe_string(url),
 			golden_maybe_string(inline),
 			geo_json_source_options_tiles_again(options),
 			zooms.min,

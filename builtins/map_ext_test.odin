@@ -693,5 +693,5 @@ port__map_ext__updating_a_source_changes_what_it_shows_and_where :: proc(t: ^tes
 	testing.expect(t, mln_engine.map_source(map_, "overlay").common.volatile)
 	testing.expect(t, map_set_geojson_source_url(map_, "pts", "fixture://a.geojson") == nil)
 	source := mln_style.source_data_recover(mln_style.Geo_Json_Source_Type, mln_engine.map_source(map_, "pts"))
-	testing.expect_value(t, source.options.url, "fixture://a.geojson")
+	testing.expect(t, source.options.input == mln_style.Geo_Json_Input("fixture://a.geojson"))
 }

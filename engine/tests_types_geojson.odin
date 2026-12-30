@@ -280,10 +280,10 @@ test_geo_json_source_load :: proc(
 	source: ^mln_style.Source_Data(mln_style.Geo_Json_Source_Type),
 	allocator: runtime.Allocator,
 ) -> Source_Loading_Load(^Test_Geo_Json) {
-	if url, ok := source.options.url.?; ok {
-		return Fetch(Fetch_Source(strings.clone(url, allocator)))
-	}
-	if source.options.inline != nil {
+	switch input in source.options.input {
+	case string:
+		return Fetch(Fetch_Source(strings.clone(input, allocator)))
+	case ^mln_style.Inline_Geo_Json:
 		return Source_Loading_Load_Describe{}
 	}
 	return Source_Loading_Load_Done{}
@@ -305,7 +305,7 @@ test_geo_json_source_describe :: proc(
 		if parsed := test_geo_json_of_text(data.bytes[:], options.options); parsed != nil {
 			described.value = parsed
 		}
-	} else if inline := options.inline; inline != nil {
+	} else if inline, ok := options.input.(^mln_style.Inline_Geo_Json); ok {
 		if inline.err == nil {
 			parsed, err := test_geo_json_create(geojson.geo_json_clone(&inline.value), options.options)
 			if err == nil {
@@ -337,7 +337,7 @@ test_geo_json_source_offline :: proc(
 	source: ^mln_style.Source_Data(mln_style.Geo_Json_Source_Type),
 	allocator: runtime.Allocator,
 ) -> Offline_Resources {
-	if url, ok := source.options.url.?; ok {
+	if url, ok := source.options.input.(string); ok {
 		return Offline_Resources_Source{strings.clone(url, allocator)}
 	}
 	return Offline_Resources_None{}
@@ -379,12 +379,7 @@ set_data :: proc(id: string, data: ^Test_Geo_Json, allocator := context.allocato
 		data,
 		proc(data: ^^Test_Geo_Json, source: ^mln_style.Source_Data(mln_style.Geo_Json_Source_Type)) -> bool {
 			options := &source.options
-			if replaced, ok := options.url.?; ok {
-				delete(replaced, options.allocator)
-			}
-			options.url = nil
-			support.arc_release(options.inline)
-			options.inline = nil
+			mln_style.geo_json_source_options_set_input(options, nil)
 			description: mln_style.Erased_Description
 			if data^ != nil {
 				description = support.arc_erased_create(

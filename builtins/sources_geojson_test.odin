@@ -467,7 +467,7 @@ port__sources__geojson__describes_a_source_from_what_it_fetched_or_the_style_giv
 	_, err := describe(&fetched.options, nil)
 	testing.expect(t, err != nil, "a source of no GeoJSON describes nothing")
 
-	fetched.options.url = strings.clone("points.json")
+	fetched.options.input = strings.clone("points.json")
 	load = table.load(&fetched, context.allocator)
 	_, fetches := load.(mln_engine.Fetch)
 	testing.expect(t, fetches, "a source with a URL fetches it")
@@ -495,7 +495,7 @@ port__sources__geojson__describes_a_source_from_what_it_fetched_or_the_style_giv
 			options = mln_style.geo_json_source_options_make(shared_options(false)),
 		}
 		defer mln_style.source_data_destroy(&listed)
-		listed.options.inline = inline
+		listed.options.input = inline
 		load = table.load(&listed, context.allocator)
 		_, describes := load.(mln_engine.Source_Loading_Load_Describe)
 		testing.expect(t, describes, "a source with the style's GeoJSON describes it")
@@ -518,8 +518,7 @@ port__sources__geojson__set_data_replaces_what_a_source_loads :: proc(t: ^testin
 	)
 	defer mln_style.style_destroy(&style)
 	options := mln_style.geo_json_source_options_make(shared_options(true))
-	options.url = strings.clone("points.json")
-	options.inline = inline_of(t, LINE)
+	options.input = inline_of(t, LINE)
 	err := mln_style.style_apply(
 		&style,
 		mln_style.Edit_Add_Source(
@@ -549,7 +548,7 @@ port__sources__geojson__set_data_replaces_what_a_source_loads :: proc(t: ^testin
 	testing.expect(t, geojson_data(source) == data)
 	testing.expect_value(t, support.arc_strong_count(data.owner), 2)
 	changed := mln_style.source_data_recover(mln_style.Geo_Json_Source_Type, source)
-	testing.expect(t, changed.options.url == nil && changed.options.inline == nil)
+	testing.expect(t, changed.options.input == nil)
 	testing.expect_value(t, changed.load, 1)
 
 	// The cluster extension, of the cluster that the root tile has.

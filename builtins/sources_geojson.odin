@@ -53,10 +53,10 @@ geo_json_source_load :: proc(
 	source: ^mln_style.Source_Data(mln_style.Geo_Json_Source_Type),
 	allocator: runtime.Allocator,
 ) -> mln_engine.Source_Loading_Load(^Geo_JSON_Data) {
-	if url, ok := source.options.url.?; ok {
-		return mln_engine.Fetch(mln_engine.Fetch_Source(strings.clone(url, allocator)))
-	}
-	if source.options.inline != nil {
+	switch input in source.options.input {
+	case string:
+		return mln_engine.Fetch(mln_engine.Fetch_Source(strings.clone(input, allocator)))
+	case ^mln_style.Inline_Geo_Json:
 		return mln_engine.Source_Loading_Load_Describe{}
 	}
 	return mln_engine.Source_Loading_Load_Done{}
@@ -79,8 +79,8 @@ geo_json_source_describe :: proc(
 	if data != nil {
 		described.value = build_geojson(data.bytes[:], options, world)
 		support.arc_release(data)
-	} else if options.inline != nil {
-		described.value = build_inline(options.inline, options, world)
+	} else if inline, ok := options.input.(^mln_style.Inline_Geo_Json); ok {
+		described.value = build_inline(inline, options, world)
 	} else {
 		described.err = mln_style.error_failed("unexpectedly empty GeoJSON")
 	}
@@ -104,7 +104,7 @@ geo_json_source_offline :: proc(
 	source: ^mln_style.Source_Data(mln_style.Geo_Json_Source_Type),
 	allocator: runtime.Allocator,
 ) -> mln_engine.Offline_Resources {
-	if url, ok := source.options.url.?; ok {
+	if url, ok := source.options.input.(string); ok {
 		return mln_engine.Offline_Resources_Source{url = strings.clone(url, allocator)}
 	}
 	return mln_engine.Offline_Resources_None{}
@@ -1230,12 +1230,7 @@ set_data :: proc(id: string, data: ^Geo_JSON_Data, allocator := context.allocato
 		data,
 		proc(geojson_: ^^Geo_JSON_Data, data: ^mln_style.Source_Data(mln_style.Geo_Json_Source_Type)) -> bool {
 			options := &data.options
-			if url, ok := options.url.?; ok {
-				delete(url, options.allocator)
-			}
-			options.url = nil
-			support.arc_release(options.inline)
-			options.inline = nil
+			mln_style.geo_json_source_options_set_input(options, nil)
 			support.arc_release(data.description)
 			data.description = nil
 			if geojson_^ != nil {

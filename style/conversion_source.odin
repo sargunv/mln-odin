@@ -57,7 +57,7 @@ convert_geojson_source :: proc(
 		if !is_geo_json {
 			inline.err = strings.clone(geojson_error.message, allocator)
 		}
-		source_options.inline = support.arc_create(inline, inline_geo_json_destroy, allocator)
+		source_options.input = support.arc_create(inline, inline_geo_json_destroy, allocator)
 		return {options = source_options}, true
 	}
 
@@ -66,7 +66,7 @@ convert_geojson_source :: proc(
 		convertible_error_set(error, "GeoJSON data must be a URL or an object")
 		return {}, false
 	}
-	source_options.url = url
+	source_options.input = url
 	return {options = source_options}, true
 }
 
