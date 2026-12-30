@@ -49,6 +49,8 @@ Line_Type :: enum {
 Line_Tile :: struct {
 	// The lines' mesh.
 	mesh:               mln_engine.Objects_Mesh, // Owned.
+	// Only ground-relative lines over terrain need a dynamic height buffer.
+	ground:             Maybe(mln_engine.Ground_Heights), // Owned.
 	// Gives the mesh of a pattern the texture of the tile's icon atlas
 	// before each frame draws it.
 	atlases:            Maybe(Atlas_Binding), // Owned.
@@ -66,10 +68,44 @@ Line_Tile :: struct {
 @(private = "file")
 line_tile_destroy :: proc(self: ^Line_Tile) {
 	mln_engine.objects_mesh_destroy(&self.mesh)
+	if ground, ok := &self.ground.?; ok {
+		mln_engine.ground_heights_destroy(ground)
+	}
 	if atlases, ok := &self.atlases.?; ok {
 		atlas_binding_destroy(atlases)
 	}
 	self^ = {}
+}
+
+// Has the mesh of the tile `tile` read `heights` over `ground`, where `cache`,
+// the tile's, doesn't have them.
+@(private = "file")
+line_tile_stand :: proc(
+	self: ^Line_Tile,
+	cache: ^mln_engine.Ground_Heights,
+	res: ^mln_engine.Resources,
+	ground: ^mln_engine.Frame_Ground,
+	tile: mln_engine.Overscaled_Tile_ID,
+	heights: ^Line_Heights,
+) {
+	unwrapped := mln_engine.overscaled_tile_id_to_unwrapped(tile)
+	if mln_engine.ground_heights_is_valid_for(cache, ground, unwrapped) {
+		return
+	}
+	positions := mln_engine.geometry_list_data(&heights.vertices)
+	points := make([][2]i16, len(positions), context.temp_allocator)
+	offsets := make([]f32, len(positions), context.temp_allocator)
+	for position, i in positions {
+		points[i], offsets[i] = position.xy, position.z
+	}
+	buffer, written := mln_engine.ground_heights_write_with_offsets(cache, res, ground, unwrapped, points, offsets)
+	if !written {
+		return
+	}
+	defer mln_engine.vertex_buffer_destroy(&buffer)
+	binding := mln_engine.height_binding(&buffer, "height")
+	defer mln_engine.vertex_binding_destroy(&binding)
+	mln_engine.objects_mesh_bind_vertices(&self.mesh, res, &binding)
 }
 
 // The blocks of a draw, of the program of its line type.
@@ -559,6 +595,9 @@ render_line_layer_prepare :: proc(
 
 		changes, cached := mln_engine.tile_map_take_changes(cx.tiles, mln_engine.frame_tile_id(tile)) or_continue
 		res := &cx.res
+		if cache, stands := &cached.ground.?; stands && cx.frame.ground != nil && bucket.heights != nil {
+			line_tile_stand(cached, cache, res, cx.frame.ground, tile_id, bucket.heights)
+		}
 		mln_engine.objects_mesh_set_shader_define(&cached.mesh, res, LINE_PROGRAMS_TILE_CLIP, tile_clip)
 		refresh := Refresh{binders, &render_data.contents.bucket_geometry, evaluated}
 		mln_engine.refresh_paint_attributes(
@@ -829,16 +868,29 @@ render_line_layer_build_tile :: proc(
 	if gradient {
 		progress = mln_engine.bucket_vertices(geometry, &bucket.progress) or_return
 	}
+	// A change of terrain projection retires the tile. Without terrain
+	// both modes can bind the source heights for the life of the mesh.
+	ground: Maybe(mln_engine.Ground_Heights)
+	heights_moved := bucket.heights != nil && mln_engine.geometry_list_is_moved(&bucket.heights.vertices)
+	if cx.frame.ground != nil && bucket.heights != nil && bucket.heights.mode == .Ground && !heights_moved {
+		ground = mln_engine.Ground_Heights{}
+	}
+	fixed_heights := cx.base.raised && ground == nil
 	heights: mln_engine.Vertex_Buffer
 	defer mln_engine.vertex_buffer_destroy(&heights)
-	if cx.base.raised {
-		if bucket.heights != nil {
+	if fixed_heights {
+		if heights_moved {
 			heights = mln_engine.derived_vertices(geometry, &bucket.heights.vertices) or_return
 		} else {
 			// Older tiles can remain visible while the source switches to
 			// raised geometry. Draw their 2D positions at zero.
-			zeros := make([]f32, mln_engine.geometry_list_len(&bucket.vertices), context.temp_allocator)
-			heights = mln_engine.resources_vertices(res, zeros)
+			meters := make([]f32, mln_engine.geometry_list_len(&bucket.vertices), context.temp_allocator)
+			if bucket.heights != nil {
+				for position, i in mln_engine.geometry_list_data(&bucket.heights.vertices) {
+					meters[i] = position.z
+				}
+			}
+			heights = mln_engine.resources_vertices(res, meters)
 		}
 	}
 	vertices := mln_engine.bucket_vertices(geometry, &bucket.vertices) or_return
@@ -854,7 +906,7 @@ render_line_layer_build_tile :: proc(
 			mln_engine.vertex_binding_of(Line_Progress_Vertex, &progress, line_progress_vertex_attributes[:]),
 		)
 	}
-	if cx.base.raised {
+	if fixed_heights {
 		append(&desc.vertices, mln_engine.height_binding(&heights, "height"))
 	}
 	if binding, held := paint.vertices.?; held {
@@ -875,6 +927,7 @@ render_line_layer_build_tile :: proc(
 	desc = {}
 	line_tile = {
 		mesh               = mesh,
+		ground             = ground,
 		atlases            = atlases,
 		line_type          = line_type,
 		passes             = passes,

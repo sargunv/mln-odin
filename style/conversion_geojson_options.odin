@@ -59,8 +59,10 @@ convert_geojson_options :: proc(
 			converted.height_mode = nil
 		case "absolute":
 			converted.height_mode = .Absolute
+		case "ground":
+			converted.height_mode = .Ground
 		case:
-			convertible_error_set(error, "GeoJSON source heightMode must be none or absolute")
+			convertible_error_set(error, "GeoJSON source heightMode must be none, absolute or ground")
 			return {}, false
 		}
 	}

@@ -591,10 +591,15 @@ line_bucket_add_geometry :: proc(
 		for &whole_line in lines.rings {
 			elevation: Maybe(Line_Elevation)
 			if lines.heights != nil && len(whole_line) <= len(meters) {
+				// A change of terrain granularity triggers a new layout.
+				elevation_granularity := granularity
+				if self.heights.mode == .Ground && self.subdivision_granularity.terrain > 1 {
+					elevation_granularity = max(granularity, mln_engine.FRAME_GROUND_MESH_SIZE)
+				}
 				elevation = Line_Elevation {
 					meters          = meters[:len(whole_line)],
 					units_per_meter = self.heights.units_per_meter,
-					granularity     = granularity,
+					granularity     = elevation_granularity,
 					vertices        = mln_engine.geometry_list_values(&self.heights.vertices),
 				}
 				meters = meters[len(whole_line):]
@@ -731,7 +736,9 @@ line_bucket_type := mln_engine.Bucket_Type(Line_Bucket) {
 
 @(private)
 line_bucket_upload :: proc(self: ^Line_Bucket, up: ^mln_engine.Upload) {
-	if self.heights != nil && mln_engine.upload_caps(up) != nil {
+	if self.heights != nil &&
+	   mln_engine.upload_caps(up) != nil &&
+	   (self.heights.mode != .Ground || self.subdivision_granularity.terrain <= 1) {
 		mln_engine.upload_derive(up, &self.heights.vertices, proc(vertices: []Line_Position) -> [dynamic]f32 {
 			meters := make([dynamic]f32, len(vertices))
 			for vertex, i in vertices {

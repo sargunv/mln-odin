@@ -41,6 +41,9 @@ frame_ground_destroy :: proc(self: ^Frame_Ground) {
 	self.arc = arc
 }
 
+// Number of grid cells along one edge of a terrain tile.
+FRAME_GROUND_MESH_SIZE :: u32(MESH_SIZE)
+
 // The ground under the points of `tile`. Borrows the ground: valid while
 // `self` lives.
 @(require_results)
@@ -213,13 +216,39 @@ ground_heights_stand :: proc(
 	if ground_heights_is_valid_for(self, ground, tile) {
 		return
 	}
-	bounds := point_bounds(centers)
+	return ground_heights_write_with_offsets(self, res, ground, tile, centers, nil, allocator)
+}
+
+// Resamples the ground and writes the height of each of `points` with its
+// fixed offset in meters, of `offsets`, as many as the points, or none for 0.
+// Check `ground_heights_is_valid_for` before reading points from a worker.
+// Only the ground includes terrain exaggeration. Returns as
+// `ground_heights_stand` does.
+@(require_results)
+ground_heights_write_with_offsets :: proc(
+	self: ^Ground_Heights,
+	res: ^Resources,
+	ground: ^Frame_Ground,
+	tile: Unwrapped_Tile_ID,
+	points: [][2]i16,
+	offsets: []f32,
+	allocator := context.allocator,
+) -> (
+	vertices: Vertex_Buffer,
+	ok: bool,
+) {
+	bounds := point_bounds(points)
 	tile_ground := frame_ground_tile(ground, tile)
 	sampler := tile_ground_sampler(&tile_ground, bounds, context.temp_allocator)
 	defer tile_ground_sampler_destroy(&sampler)
-	heights := make([]f32, len(centers), context.temp_allocator)
-	for point, i in centers {
-		heights[i] = tile_ground_sampler_height(&sampler, point)
+	heights := make([]f32, len(points), context.temp_allocator)
+	// Joins, caps and vertical runs share a center even when their offsets differ.
+	elevation: f32
+	for point, i in points {
+		if i == 0 || point != points[i - 1] {
+			elevation = tile_ground_sampler_height(&sampler, point)
+		}
+		heights[i] = elevation + (offsets[i] if offsets != nil else 0.0)
 	}
 	return ground_heights_write_for(self, res, ground, tile, bounds, heights, allocator)
 }

@@ -33,7 +33,13 @@ conversion__geojson_options__tests__height_mode_defaults_to_ignoring_z :: proc(t
 		json_: string,
 		mode:  Maybe(Height_Mode),
 	}
-	for c in ([]Case{{`{}`, nil}, {`{"heightMode":"none"}`, nil}, {`{"heightMode":"absolute"}`, .Absolute}}) {
+	cases := []Case {
+		{`{}`, nil},
+		{`{"heightMode":"none"}`, nil},
+		{`{"heightMode":"absolute"}`, .Absolute},
+		{`{"heightMode":"ground"}`, .Ground},
+	}
+	for c in cases {
 		converted, err := convert(c.json_)
 		defer geo_json_options_destroy(&converted)
 		testing.expectf(t, err == nil, "%s: %v", c.json_, err)

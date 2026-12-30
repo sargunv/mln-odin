@@ -57,6 +57,8 @@ Geo_JSON_Options :: struct {
 	line_metrics:       bool,
 	// How line layers interpret Z coordinates in meters. With nil (the
 	// default), all positions draw in 2D. A missing Z counts as zero.
+	// Absolute Z is an altitude. Ground Z is added to the exaggerated
+	// terrain elevation. Terrain exaggeration never scales Z itself.
 	height_mode:        Maybe(Height_Mode),
 
 	// Clustering options

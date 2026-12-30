@@ -173,7 +173,7 @@ map_ext__tests__geojson_source_options_preserve_the_height_reference :: proc(t: 
 	testkit.begin(t)
 	registry_ := registry()
 	defer support.arc_release(registry_)
-	for height_mode in ([]Maybe(mln_style.Height_Mode){nil, .Absolute}) {
+	for height_mode in ([]Maybe(mln_style.Height_Mode){nil, .Absolute, .Ground}) {
 		options := geo_json_source_options_default()
 		defer geo_json_source_options_destroy(&options)
 		options.height_mode = height_mode
