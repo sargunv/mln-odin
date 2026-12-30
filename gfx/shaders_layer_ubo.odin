@@ -39,6 +39,11 @@ Global_Paint_Params_UBO :: struct #align (16) {
 	// The direction toward the light on the unit sphere, then the
 	// projection's transition from Mercator, 0, to the globe, 1.
 	light_globe_dir:           [4]f32,
+	// Premultiplied sRGB sky color, weighted by fog opacity.
+	fog_sky_color:             [4]f32,
+	// Gradient normal and horizon distance in units of the sky blend, then
+	// reciprocal flat far distance (zero when disabled).
+	fog_sky_gradient:          [4]f32,
 }
 
 // The per-drawable projection uniform block; see `Projection_Data`. On

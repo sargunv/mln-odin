@@ -341,7 +341,7 @@ SYMBOL_SDF_FRAGMENT_END :: `
 #else
     const float ndotl = paintParams.light_ambient.w;
 #endif
-    return half4(mln_fog(mln_light(float4(color * (alpha * opacity)), ndotl, props.lighting_mix, paintParams), in.anchor_inv_w, paintParams));
+    return half4(mln_fog_at(mln_light(float4(color * (alpha * opacity)), ndotl, props.lighting_mix, paintParams), in.anchor_inv_w, in.position.xy, paintParams));
 }
 `
 
@@ -388,7 +388,7 @@ TEXT_AND_ICON_BRANCH :: `    if (in.is_icon) {
 #else
         const float ndotl = paintParams.light_ambient.w;
 #endif
-        return half4(mln_fog(mln_light(shaded, ndotl, props.lighting_mix, paintParams), in.anchor_inv_w, paintParams));
+        return half4(mln_fog_at(mln_light(shaded, ndotl, props.lighting_mix, paintParams), in.anchor_inv_w, in.position.xy, paintParams));
     }
 `
 
@@ -422,7 +422,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 #else
     const float ndotl = paintParams.light_ambient.w;
 #endif
-    return half4(mln_fog(mln_light(shaded, ndotl, props.lighting_mix, paintParams), in.anchor_inv_w, paintParams));
+    return half4(mln_fog_at(mln_light(shaded, ndotl, props.lighting_mix, paintParams), in.anchor_inv_w, in.position.xy, paintParams));
 }
 `
 

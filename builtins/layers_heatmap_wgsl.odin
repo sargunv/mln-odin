@@ -140,6 +140,7 @@ fn main(in: VertexInput) -> VertexOutput {
 `,
 	fragment = `
 struct FragmentInput {
+    @builtin(position) position: vec4<f32>,
     @location(0) tex_coord: vec2<f32>,
     @location(1) ray: vec3<f32>,
 };
@@ -184,7 +185,7 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
         let closest = eye - ray * dot(eye, ray);
         ndotl = mln_globe_ndotl(closest - ray * sqrt(max(1.0 - dot(closest, closest), 0.0)));
     }
-    return mln_fog(mln_light(color, ndotl, ubo.lighting_mix), inv_w);
+    return mln_fog_at(mln_light(color, ndotl, ubo.lighting_mix), inv_w, in.position.xy);
 }
 `,
 }

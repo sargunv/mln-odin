@@ -5,28 +5,28 @@
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 begin_pass "solid" color=t0 clear(0,0,0,1) -> ok
 0 draw p0 bg0 g0 0+6 base=0 instances=0+1 global=0 depth=0..1 scissor=0,0,64,32 ref=0 blend=0,0,0,0 line=1 -> ok
 0 end_pass -> ok
 0 create_buffer "uniform" Uniform 512 -> b5
-0 create_bindings "test" sh0 block0=b2+0..144 block4=b3+0..208 block5=b5+256..256 -> bg1
-0 create_bindings "test" sh0 block0=b2+0..144 block4=b3+0..208 block5=b5+256..260 -> err Invalid
-0 create_bindings "test" sh0 block0=b2+0..144 block4=b3+0..208 block5=b5+256..0 -> err Invalid
-0 create_bindings "test" sh0 block0=b2+0..144 block4=b3+0..208 block5=b5+18446744073709551360..512 -> err Invalid
-0 create_bindings "test" sh0 block0=b2+0..144 block4=b3+0..208 block5=b5+4..256 -> err Invalid
-0 create_bindings "test" sh0 block0=b2+0..144 block4=b3+0..208 block5=b0+0..4 -> err Invalid
-0 create_bindings "test" sh0 block0=b2+0..144 block4=b3+0..208 block5=b1+0..4 -> err Invalid
-0 create_bindings "test" sh0 block0=b2+0..144 block4=b3+0..208 -> err Invalid
-0 create_bindings "test" sh0 block0=b2+0..144 block4=b3+0..208 block5=b5+0..256 block5=b5+256..256 -> err Invalid
+0 create_bindings "test" sh0 block0=b2+0..176 block4=b3+0..208 block5=b5+256..256 -> bg1
+0 create_bindings "test" sh0 block0=b2+0..176 block4=b3+0..208 block5=b5+256..260 -> err Invalid
+0 create_bindings "test" sh0 block0=b2+0..176 block4=b3+0..208 block5=b5+256..0 -> err Invalid
+0 create_bindings "test" sh0 block0=b2+0..176 block4=b3+0..208 block5=b5+18446744073709551360..512 -> err Invalid
+0 create_bindings "test" sh0 block0=b2+0..176 block4=b3+0..208 block5=b5+4..256 -> err Invalid
+0 create_bindings "test" sh0 block0=b2+0..176 block4=b3+0..208 block5=b0+0..4 -> err Invalid
+0 create_bindings "test" sh0 block0=b2+0..176 block4=b3+0..208 block5=b1+0..4 -> err Invalid
+0 create_bindings "test" sh0 block0=b2+0..176 block4=b3+0..208 -> err Invalid
+0 create_bindings "test" sh0 block0=b2+0..176 block4=b3+0..208 block5=b5+0..256 block5=b5+256..256 -> err Invalid
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b5+0 indices=b1 -> err Invalid
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b0 -> err Invalid
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+16 indices=b1 -> err Invalid
@@ -88,13 +88,13 @@ watched 4224-4227
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 de864051fc269ca4 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 begin_pass "solid" color=t0 clear(0,0,0,1) -> ok
@@ -110,13 +110,13 @@ watched 4224-4227
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 d8b8a4f5bd7d31f8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_texture "target" 64x32 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t1
@@ -125,13 +125,13 @@ watched 4224-4227
 0 create_buffer "test" Index 12 -> b6
 0 write_buffer b6 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b7
-0 write_buffer b7 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b7
+0 write_buffer b7 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b8
 0 write_buffer b8 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b9
 0 write_buffer b9 0 32 46c45ab2a8592cf9 -> ok
-0 create_bindings "background layer" sh1 block0=b7+0..144 block4=b8+0..208 block5=b9+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b7+0..176 block4=b8+0..208 block5=b9+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b5+0 indices=b6 -> g1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p1
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Max, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p2
@@ -150,13 +150,13 @@ watched 4224-4227
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_buffer "test" Vertex 16 -> b5
@@ -182,13 +182,13 @@ watched 0-3 252-255 3964-3967 7936-7939 8188-8191
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_buffer "test" Vertex 16 -> b5
@@ -229,13 +229,13 @@ watched 4224-4227
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 0e9af0cbb404a408 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_texture "target" 64x32 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t2
@@ -244,13 +244,13 @@ watched 4224-4227
 0 create_buffer "test" Index 12 -> b6
 0 write_buffer b6 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b7
-0 write_buffer b7 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b7
+0 write_buffer b7 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b8
 0 write_buffer b8 0 208 2a3bfe171042ee2b -> ok
 0 create_buffer "test" Uniform 32 -> b9
 0 write_buffer b9 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh1 block0=b7+0..144 block4=b8+0..208 block5=b9+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b7+0..176 block4=b8+0..208 block5=b9+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b5+0 indices=b6 -> g1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: false, g: false, b: false, a: false }, depth: DepthState { compare: Always, write: true }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: None, depth_stencil: Some(Depth32Float) } } -> p2
@@ -272,13 +272,13 @@ watched 0-3 124-131 252-255 4096-4099 4220-4227 4348-4351 7936-7939 8060-8067 81
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 19f614f84d9599ab -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: false, g: false, b: false, a: false }, depth: DepthState { compare: LessEqual, write: true }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: None, depth_stencil: Some(Depth16Unorm) } } -> p1
@@ -311,13 +311,13 @@ watched 2112-2115 2240-2243 6208-6211 6336-6339
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 6708db0ddd214888 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: false, g: false, b: false, a: false }, depth: DepthState { compare: LessEqual, write: true }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: None, depth_stencil: Some(Depth16Unorm) } } -> p1
@@ -351,13 +351,13 @@ watched 2112-2115 2240-2243 6208-6211 6336-6339
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 0e9af0cbb404a408 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_texture "target" 64x32 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t2
@@ -366,13 +366,13 @@ watched 2112-2115 2240-2243 6208-6211 6336-6339
 0 create_buffer "test" Index 12 -> b6
 0 write_buffer b6 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b7
-0 write_buffer b7 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b7
+0 write_buffer b7 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b8
 0 write_buffer b8 0 208 2a3bfe171042ee2b -> ok
 0 create_buffer "test" Uniform 32 -> b9
 0 write_buffer b9 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh1 block0=b7+0..144 block4=b8+0..208 block5=b9+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b7+0..176 block4=b8+0..208 block5=b9+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b5+0 indices=b6 -> g1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: false, g: false, b: false, a: false }, depth: DepthState { compare: Always, write: true }, stencil: StencilState { test: Always, write_mask: 255, fail: Keep, depth_fail: Keep, pass: Replace } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth24PlusStencil8) } } -> p2
@@ -414,13 +414,13 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 a7767a7d5981b9f5 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 begin_pass "drawn" color=t0 clear(0,0,1,1) -> ok
@@ -452,13 +452,13 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p1
@@ -473,13 +473,13 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b6
 0 write_buffer b6 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b7
-0 write_buffer b7 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b7
+0 write_buffer b7 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b8
 0 write_buffer b8 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b9
 0 write_buffer b9 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh1 block0=b7+0..144 block4=b8+0..208 block5=b9+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b7+0..176 block4=b8+0..208 block5=b9+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b5+0 indices=b6 -> g1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p2
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p3
@@ -490,15 +490,15 @@ watched 0-8191
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t4
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh2
 0 create_sampler Linear Clamp Clamp 16 mipmapped=true none -> s0
-0 create_buffer "test" Uniform 144 -> b10
-0 write_buffer b10 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b10
+0 write_buffer b10 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b11
 0 write_buffer b11 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b12
 0 write_buffer b12 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b13
 0 write_buffer b13 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh2 block0=b10+0..144 block4=b11+0..208 block2=b12+0..32 block5=b13+0..96 slot0=t0/s0 slot1=t0/s0 -> bg2
+0 create_bindings "minified" sh2 block0=b10+0..176 block4=b11+0..208 block2=b12+0..32 block5=b13+0..96 slot0=t0/s0 slot1=t0/s0 -> bg2
 0 create_buffer "quad" Vertex 32 -> b14
 0 write_buffer b14 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b15
@@ -514,15 +514,15 @@ watched 0-3
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t5
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh3
 0 create_sampler Linear Clamp Clamp 1 mipmapped=false none -> s1
-0 create_buffer "test" Uniform 144 -> b16
-0 write_buffer b16 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b16
+0 write_buffer b16 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b17
 0 write_buffer b17 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b18
 0 write_buffer b18 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b19
 0 write_buffer b19 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh3 block0=b16+0..144 block4=b17+0..208 block2=b18+0..32 block5=b19+0..96 slot0=t0/s1 slot1=t0/s1 -> bg3
+0 create_bindings "minified" sh3 block0=b16+0..176 block4=b17+0..208 block2=b18+0..32 block5=b19+0..96 slot0=t0/s1 slot1=t0/s1 -> bg3
 0 create_buffer "quad" Vertex 32 -> b20
 0 write_buffer b20 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b21
@@ -538,15 +538,15 @@ watched 0-3
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t6
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh4
 0 create_sampler Linear Clamp Clamp 16 mipmapped=true none -> s2
-0 create_buffer "test" Uniform 144 -> b22
-0 write_buffer b22 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b22
+0 write_buffer b22 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b23
 0 write_buffer b23 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b24
 0 write_buffer b24 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b25
 0 write_buffer b25 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh4 block0=b22+0..144 block4=b23+0..208 block2=b24+0..32 block5=b25+0..96 slot0=t2/s2 slot1=t2/s2 -> bg4
+0 create_bindings "minified" sh4 block0=b22+0..176 block4=b23+0..208 block2=b24+0..32 block5=b25+0..96 slot0=t2/s2 slot1=t2/s2 -> bg4
 0 create_buffer "quad" Vertex 32 -> b26
 0 write_buffer b26 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b27
@@ -562,15 +562,15 @@ watched 0-3
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t7
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh5
 0 create_sampler Linear Clamp Clamp 1 mipmapped=false none -> s3
-0 create_buffer "test" Uniform 144 -> b28
-0 write_buffer b28 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b28
+0 write_buffer b28 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b29
 0 write_buffer b29 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b30
 0 write_buffer b30 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b31
 0 write_buffer b31 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh5 block0=b28+0..144 block4=b29+0..208 block2=b30+0..32 block5=b31+0..96 slot0=t2/s3 slot1=t2/s3 -> bg5
+0 create_bindings "minified" sh5 block0=b28+0..176 block4=b29+0..208 block2=b30+0..32 block5=b31+0..96 slot0=t2/s3 slot1=t2/s3 -> bg5
 0 create_buffer "quad" Vertex 32 -> b32
 0 write_buffer b32 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b33
@@ -594,13 +594,13 @@ watched 0-63
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Bgra8Unorm), depth_stencil: None } } -> p1
@@ -615,13 +615,13 @@ watched 0-63
 0 create_buffer "test" Index 12 -> b6
 0 write_buffer b6 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b7
-0 write_buffer b7 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b7
+0 write_buffer b7 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b8
 0 write_buffer b8 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b9
 0 write_buffer b9 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh1 block0=b7+0..144 block4=b8+0..208 block5=b9+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b7+0..176 block4=b8+0..208 block5=b9+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b5+0 indices=b6 -> g1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p2
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Bgra8Unorm), depth_stencil: None } } -> p3
@@ -632,15 +632,15 @@ watched 0-63
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t4
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh2
 0 create_sampler Linear Clamp Clamp 16 mipmapped=true none -> s0
-0 create_buffer "test" Uniform 144 -> b10
-0 write_buffer b10 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b10
+0 write_buffer b10 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b11
 0 write_buffer b11 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b12
 0 write_buffer b12 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b13
 0 write_buffer b13 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh2 block0=b10+0..144 block4=b11+0..208 block2=b12+0..32 block5=b13+0..96 slot0=t0/s0 slot1=t0/s0 -> bg2
+0 create_bindings "minified" sh2 block0=b10+0..176 block4=b11+0..208 block2=b12+0..32 block5=b13+0..96 slot0=t0/s0 slot1=t0/s0 -> bg2
 0 create_buffer "quad" Vertex 32 -> b14
 0 write_buffer b14 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b15
@@ -656,15 +656,15 @@ watched 0-3
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t5
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh3
 0 create_sampler Linear Clamp Clamp 1 mipmapped=false none -> s1
-0 create_buffer "test" Uniform 144 -> b16
-0 write_buffer b16 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b16
+0 write_buffer b16 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b17
 0 write_buffer b17 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b18
 0 write_buffer b18 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b19
 0 write_buffer b19 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh3 block0=b16+0..144 block4=b17+0..208 block2=b18+0..32 block5=b19+0..96 slot0=t0/s1 slot1=t0/s1 -> bg3
+0 create_bindings "minified" sh3 block0=b16+0..176 block4=b17+0..208 block2=b18+0..32 block5=b19+0..96 slot0=t0/s1 slot1=t0/s1 -> bg3
 0 create_buffer "quad" Vertex 32 -> b20
 0 write_buffer b20 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b21
@@ -680,15 +680,15 @@ watched 0-3
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t6
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh4
 0 create_sampler Linear Clamp Clamp 16 mipmapped=true none -> s2
-0 create_buffer "test" Uniform 144 -> b22
-0 write_buffer b22 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b22
+0 write_buffer b22 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b23
 0 write_buffer b23 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b24
 0 write_buffer b24 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b25
 0 write_buffer b25 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh4 block0=b22+0..144 block4=b23+0..208 block2=b24+0..32 block5=b25+0..96 slot0=t2/s2 slot1=t2/s2 -> bg4
+0 create_bindings "minified" sh4 block0=b22+0..176 block4=b23+0..208 block2=b24+0..32 block5=b25+0..96 slot0=t2/s2 slot1=t2/s2 -> bg4
 0 create_buffer "quad" Vertex 32 -> b26
 0 write_buffer b26 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b27
@@ -704,15 +704,15 @@ watched 0-3
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t7
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh5
 0 create_sampler Linear Clamp Clamp 1 mipmapped=false none -> s3
-0 create_buffer "test" Uniform 144 -> b28
-0 write_buffer b28 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b28
+0 write_buffer b28 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b29
 0 write_buffer b29 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b30
 0 write_buffer b30 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b31
 0 write_buffer b31 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh5 block0=b28+0..144 block4=b29+0..208 block2=b30+0..32 block5=b31+0..96 slot0=t2/s3 slot1=t2/s3 -> bg5
+0 create_bindings "minified" sh5 block0=b28+0..176 block4=b29+0..208 block2=b30+0..32 block5=b31+0..96 slot0=t2/s3 slot1=t2/s3 -> bg5
 0 create_buffer "quad" Vertex 32 -> b32
 0 write_buffer b32 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b33
@@ -735,15 +735,15 @@ watched 0-63
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t1
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
 0 create_sampler Linear Clamp Clamp 16 mipmapped=true none -> s0
-0 create_buffer "test" Uniform 144 -> b0
-0 write_buffer b0 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b0
+0 write_buffer b0 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b1
 0 write_buffer b1 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b2
 0 write_buffer b2 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b3
 0 write_buffer b3 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh0 block0=b0+0..144 block4=b1+0..208 block2=b2+0..32 block5=b3+0..96 slot0=t0/s0 slot1=t0/s0 -> bg0
+0 create_bindings "minified" sh0 block0=b0+0..176 block4=b1+0..208 block2=b2+0..32 block5=b3+0..96 slot0=t0/s0 slot1=t0/s0 -> bg0
 0 create_buffer "quad" Vertex 32 -> b4
 0 write_buffer b4 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b5
@@ -759,15 +759,15 @@ watched 0-3
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t2
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
 0 create_sampler Linear Clamp Clamp 1 mipmapped=false none -> s1
-0 create_buffer "test" Uniform 144 -> b6
-0 write_buffer b6 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b6
+0 write_buffer b6 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b7
 0 write_buffer b7 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b8
 0 write_buffer b8 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b9
 0 write_buffer b9 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh1 block0=b6+0..144 block4=b7+0..208 block2=b8+0..32 block5=b9+0..96 slot0=t0/s1 slot1=t0/s1 -> bg1
+0 create_bindings "minified" sh1 block0=b6+0..176 block4=b7+0..208 block2=b8+0..32 block5=b9+0..96 slot0=t0/s1 slot1=t0/s1 -> bg1
 0 create_buffer "quad" Vertex 32 -> b10
 0 write_buffer b10 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b11
@@ -785,15 +785,15 @@ watched 0-3
 0 create_texture "minified" 1x1 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t3
 0 create_shader ShaderKey { program: RasterShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh2
 0 create_sampler Linear Clamp Clamp 16 mipmapped=true none -> s2
-0 create_buffer "test" Uniform 144 -> b12
-0 write_buffer b12 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b12
+0 write_buffer b12 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b13
 0 write_buffer b13 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 32 -> b14
 0 write_buffer b14 0 32 485d04ebf90fc205 -> ok
 0 create_buffer "test" Uniform 96 -> b15
 0 write_buffer b15 0 96 51a1aa4e188a5518 -> ok
-0 create_bindings "minified" sh2 block0=b12+0..144 block4=b13+0..208 block2=b14+0..32 block5=b15+0..96 slot0=t0/s2 slot1=t0/s2 -> bg2
+0 create_bindings "minified" sh2 block0=b12+0..176 block4=b13+0..208 block2=b14+0..32 block5=b15+0..96 slot0=t0/s2 slot1=t0/s2 -> bg2
 0 create_buffer "quad" Vertex 32 -> b16
 0 write_buffer b16 0 32 5d1218d35b8b6625 -> ok
 0 create_buffer "test" Index 12 -> b17
@@ -813,25 +813,25 @@ watched 0-3
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_shader ShaderKey { program: FillShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b5
-0 write_buffer b5 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b5
+0 write_buffer b5 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b6
 0 write_buffer b6 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Storage 48 -> b7
 0 write_buffer b7 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 64 -> b8
 0 write_buffer b8 0 64 89a92c8bec621998 -> ok
-0 create_bindings "fill layer" sh1 block0=b5+0..144 block4=b6+0..208 block2=b7+0..48 block6=b8+0..64 -> bg1
+0 create_bindings "fill layer" sh1 block0=b5+0..176 block4=b6+0..208 block2=b7+0..48 block6=b8+0..64 -> bg1
 0 create_buffer "test" Vertex 64 -> b9
 0 write_buffer b9 0 64 abd29db7bcce9ce5 -> ok
 0 create_buffer "test" Vertex 32 -> b10
@@ -863,18 +863,18 @@ watched 0-3 252-255 7936-7939 8188-8191
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_shader ShaderKey { program: FillExtrusionInstancedShader, projection: Mercator, uniforms: PropertySet(15), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b5
-0 write_buffer b5 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b5
+0 write_buffer b5 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b6
 0 write_buffer b6 0 208 0a3fca754de00d4a -> ok
 0 create_buffer "test" Storage 96 -> b7
@@ -883,7 +883,7 @@ watched 0-3 252-255 7936-7939 8188-8191
 0 write_buffer b8 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b9
 0 write_buffer b9 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh1 block0=b5+0..144 block4=b6+0..208 block2=b7+0..96 block5=b8+0..48 block6=b9+0..208 -> bg1
+0 create_bindings "fill extrusion layer" sh1 block0=b5+0..176 block4=b6+0..208 block2=b7+0..96 block5=b8+0..48 block6=b9+0..208 -> bg1
 0 create_buffer "test" Vertex 16 -> b10
 0 write_buffer b10 0 16 cf7bba439df01885 -> ok
 0 create_buffer "test" Vertex 24 -> b11
@@ -906,18 +906,18 @@ watched 0-0 3-3 124-124 127-131 252-255 3840-3840 3843-3843 3964-3964 3967-3971 
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_shader ShaderKey { program: FillExtrusionWallShader, projection: Mercator, uniforms: PropertySet(15), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b5
-0 write_buffer b5 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b5
+0 write_buffer b5 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b6
 0 write_buffer b6 0 208 0a3fca754de00d4a -> ok
 0 create_buffer "test" Storage 96 -> b7
@@ -926,7 +926,7 @@ watched 0-0 3-3 124-124 127-131 252-255 3840-3840 3843-3843 3964-3964 3967-3971 
 0 write_buffer b8 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b9
 0 write_buffer b9 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh1 block0=b5+0..144 block4=b6+0..208 block2=b7+0..96 block5=b8+0..48 block6=b9+0..208 -> bg1
+0 create_bindings "fill extrusion layer" sh1 block0=b5+0..176 block4=b6+0..208 block2=b7+0..96 block5=b8+0..48 block6=b9+0..208 -> bg1
 0 create_buffer "test" Vertex 144 -> b10
 0 write_buffer b10 0 144 87a8ab4658a05c75 -> ok
 0 create_buffer "test" Index 24 -> b11
@@ -945,18 +945,18 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b13
 0 write_buffer b13 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh2
-0 create_buffer "test" Uniform 144 -> b14
-0 write_buffer b14 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b14
+0 write_buffer b14 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b15
 0 write_buffer b15 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b16
 0 write_buffer b16 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh2 block0=b14+0..144 block4=b15+0..208 block5=b16+0..32 -> bg2
+0 create_bindings "background layer" sh2 block0=b14+0..176 block4=b15+0..208 block5=b16+0..32 -> bg2
 0 create_geometry sh2 [4 Vertex 0:Short2@0]b12+0 indices=b13 -> g2
 0 create_pipeline sh2 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p2
 0 create_shader ShaderKey { program: FillExtrusionInstancedShader, projection: Mercator, uniforms: PropertySet(15), defines: 0, named: None } -> sh3
-0 create_buffer "test" Uniform 144 -> b17
-0 write_buffer b17 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b17
+0 write_buffer b17 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b18
 0 write_buffer b18 0 208 0a3fca754de00d4a -> ok
 0 create_buffer "test" Storage 96 -> b19
@@ -965,7 +965,7 @@ watched 0-8191
 0 write_buffer b20 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b21
 0 write_buffer b21 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh3 block0=b17+0..144 block4=b18+0..208 block2=b19+0..96 block5=b20+0..48 block6=b21+0..208 -> bg3
+0 create_bindings "fill extrusion layer" sh3 block0=b17+0..176 block4=b18+0..208 block2=b19+0..96 block5=b20+0..48 block6=b21+0..208 -> bg3
 0 create_buffer "test" Vertex 16 -> b22
 0 write_buffer b22 0 16 cf7bba439df01885 -> ok
 0 create_buffer "test" Vertex 24 -> b23
@@ -990,18 +990,18 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b2
 0 write_buffer b2 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b3
-0 write_buffer b3 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b3
+0 write_buffer b3 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b4
 0 write_buffer b4 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b5
 0 write_buffer b5 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh0 block0=b3+0..144 block4=b4+0..208 block5=b5+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b3+0..176 block4=b4+0..208 block5=b5+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b1+0 indices=b2 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_shader ShaderKey { program: FillExtrusionPulledShader, projection: Mercator, uniforms: PropertySet(15), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b6
-0 write_buffer b6 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b6
+0 write_buffer b6 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b7
 0 write_buffer b7 0 208 0a3fca754de00d4a -> ok
 0 create_buffer "test" Storage 96 -> b8
@@ -1010,7 +1010,7 @@ watched 0-8191
 0 write_buffer b9 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b10
 0 write_buffer b10 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh1 block0=b6+0..144 block4=b7+0..208 block2=b8+0..96 block5=b9+0..48 block6=b10+0..208 vertices7=b0+0..24 -> bg1
+0 create_bindings "fill extrusion layer" sh1 block0=b6+0..176 block4=b7+0..208 block2=b8+0..96 block5=b9+0..48 block6=b10+0..208 vertices7=b0+0..24 -> bg1
 0 create_buffer "test" Index 24 -> b11
 0 write_buffer b11 0 24 e87a1ee93b4465d5 -> ok
 0 create_pipeline sh1 vertex_buffers: [], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p1
@@ -1027,18 +1027,18 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b13
 0 write_buffer b13 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh2
-0 create_buffer "test" Uniform 144 -> b14
-0 write_buffer b14 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b14
+0 write_buffer b14 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b15
 0 write_buffer b15 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b16
 0 write_buffer b16 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh2 block0=b14+0..144 block4=b15+0..208 block5=b16+0..32 -> bg2
+0 create_bindings "background layer" sh2 block0=b14+0..176 block4=b15+0..208 block5=b16+0..32 -> bg2
 0 create_geometry sh2 [4 Vertex 0:Short2@0]b12+0 indices=b13 -> g2
 0 create_pipeline sh2 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p2
 0 create_shader ShaderKey { program: FillExtrusionInstancedShader, projection: Mercator, uniforms: PropertySet(15), defines: 0, named: None } -> sh3
-0 create_buffer "test" Uniform 144 -> b17
-0 write_buffer b17 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b17
+0 write_buffer b17 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b18
 0 write_buffer b18 0 208 0a3fca754de00d4a -> ok
 0 create_buffer "test" Storage 96 -> b19
@@ -1047,7 +1047,7 @@ watched 0-8191
 0 write_buffer b20 0 48 a09d945a1cd8d6e5 -> ok
 0 create_buffer "test" Uniform 208 -> b21
 0 write_buffer b21 0 208 54152293d2287af5 -> ok
-0 create_bindings "fill extrusion layer" sh3 block0=b17+0..144 block4=b18+0..208 block2=b19+0..96 block5=b20+0..48 block6=b21+0..208 -> bg3
+0 create_bindings "fill extrusion layer" sh3 block0=b17+0..176 block4=b18+0..208 block2=b19+0..96 block5=b20+0..48 block6=b21+0..208 -> bg3
 0 create_buffer "test" Vertex 16 -> b22
 0 write_buffer b22 0 16 cf7bba439df01885 -> ok
 0 create_buffer "test" Vertex 24 -> b23
@@ -1083,16 +1083,16 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b2
 0 write_buffer b2 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b3
-0 write_buffer b3 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b3
+0 write_buffer b3 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b4
 0 write_buffer b4 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b5
 0 write_buffer b5 0 32 57f2dbf09d091258 -> ok
-0 create_bindings "background layer" sh0 block0=b3+0..144 block4=b4+0..208 block5=b5+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b3+0..176 block4=b4+0..208 block5=b5+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b1+0 indices=b2 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
-0 create_bindings "test" sh0 block0=b3+0..144 block4=b4+0..208 block5=b5+0..32 vertices7=b0+0..24 -> err Invalid
+0 create_bindings "test" sh0 block0=b3+0..176 block4=b4+0..208 block5=b5+0..32 vertices7=b0+0..24 -> err Invalid
 @ readbacks 256 ZeroToOne TopLeft Draw true -> ok
 0 create_texture "target" 64x32 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t0
 0 create_buffer "test" Vertex 16 -> b0
@@ -1100,13 +1100,13 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 57ede67b8f0f1738 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 begin_pass "solid" color=t0 clear(0,0,0,1) -> ok
@@ -1171,8 +1171,8 @@ watched 0-3 252-255
 0 create_texture "image" 2x2 Rgba8Unorm sampled=true render_target=false copy_src=false mipmapped=false -> t0
 0 write_texture t0 0 0 2x2 16 bcc941082279871d -> ok
 0 create_sampler Nearest Clamp Clamp 1 mipmapped=false none -> s0
-0 create_buffer "test" Uniform 144 -> b0
-0 write_buffer b0 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b0
+0 write_buffer b0 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Uniform 112 -> b1
 0 write_buffer b1 0 112 bb7766dc09dc9c68 -> ok
 0 create_buffer "test" Storage 208 -> b2
@@ -1183,8 +1183,8 @@ watched 0-3 252-255
 0 write_buffer b4 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: HeatmapTextureShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
-0 create_bindings "heatmap" sh0 block0=b0+0..144 block5=b1+0..112 block4=b2+0..208 slot0=t0/s0 slot1=t0/s0 -> bg0
-0 create_bindings "heatmap again" sh0 block0=b0+0..144 block5=b1+0..112 block4=b2+0..208 slot0=t0/s0 slot1=t0/s0 -> bg1
+0 create_bindings "heatmap" sh0 block0=b0+0..176 block5=b1+0..112 block4=b2+0..208 slot0=t0/s0 slot1=t0/s0 -> bg0
+0 create_bindings "heatmap again" sh0 block0=b0+0..176 block5=b1+0..112 block4=b2+0..208 slot0=t0/s0 slot1=t0/s0 -> bg1
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b3+0 indices=b4 -> g0
 0 create_texture "target" 64x32 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t1
 0 create_texture "target" 64x32 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t2
@@ -1228,7 +1228,7 @@ watched 0-8191
 0 destroy t0 -> ok
 0 destroy s0 -> ok
 0 write_buffer b1 0 112 bb7766dc09dc9c68 -> err UnknownId buffer
-0 create_bindings "destroyed" sh0 block0=b0+0..144 block5=b1+0..112 block4=b2+0..208 slot0=t0/s0 slot1=t0/s0 -> err UnknownId buffer
+0 create_bindings "destroyed" sh0 block0=b0+0..176 block5=b1+0..112 block4=b2+0..208 slot0=t0/s0 slot1=t0/s0 -> err UnknownId buffer
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b3+0 indices=b4 -> err UnknownId buffer
 0 destroy sh0 -> err InUse shader
 0 destroy p0 -> ok
@@ -1248,13 +1248,13 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 0 create_texture "target" 64x32 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t1
@@ -1263,13 +1263,13 @@ watched 0-8191
 0 create_buffer "test" Index 12 -> b6
 0 write_buffer b6 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
-0 create_buffer "test" Uniform 144 -> b7
-0 write_buffer b7 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b7
+0 write_buffer b7 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b8
 0 write_buffer b8 0 208 a7767a7d5981b9f5 -> ok
 0 create_buffer "test" Uniform 32 -> b9
 0 write_buffer b9 0 32 81669c1fa9aac078 -> ok
-0 create_bindings "background layer" sh1 block0=b7+0..144 block4=b8+0..208 block5=b9+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b7+0..176 block4=b8+0..208 block5=b9+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b5+0 indices=b6 -> g1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p1
 0 begin_pass "solid" color=t0 clear(0,0,0,1) -> ok
@@ -1298,13 +1298,13 @@ watched 4096-4099 4348-4351
 0 create_buffer "test" Index 12 -> b1
 0 write_buffer b1 0 12 165c900af12806ce -> ok
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh0
-0 create_buffer "test" Uniform 144 -> b2
-0 write_buffer b2 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b2
+0 write_buffer b2 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 208 -> b3
 0 write_buffer b3 0 208 7a0d41f4c1076275 -> ok
 0 create_buffer "test" Uniform 32 -> b4
 0 write_buffer b4 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh0 block0=b2+0..144 block4=b3+0..208 block5=b4+0..32 -> bg0
+0 create_bindings "background layer" sh0 block0=b2+0..176 block4=b3+0..208 block5=b4+0..32 -> bg0
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p0
 1 create_texture "target" 64x32 Rgba8Unorm sampled=false render_target=true copy_src=true mipmapped=false -> t1
@@ -1313,18 +1313,18 @@ watched 4096-4099 4348-4351
 1 create_buffer "test" Index 12 -> b6
 1 write_buffer b6 0 12 165c900af12806ce -> ok
 1 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
-1 create_buffer "test" Uniform 144 -> b7
-1 write_buffer b7 0 144 ec32669a74fcae65 -> ok
+1 create_buffer "test" Uniform 176 -> b7
+1 write_buffer b7 0 176 ad7f8afd9dfb20e5 -> ok
 1 create_buffer "test" Storage 208 -> b8
 1 write_buffer b8 0 208 7a0d41f4c1076275 -> ok
 1 create_buffer "test" Uniform 32 -> b9
 1 write_buffer b9 0 32 81669c1fa9aac078 -> ok
-1 create_bindings "background layer" sh1 block0=b7+0..144 block4=b8+0..208 block5=b9+0..32 -> bg1
+1 create_bindings "background layer" sh1 block0=b7+0..176 block4=b8+0..208 block5=b9+0..32 -> bg1
 1 create_geometry sh1 [4 Vertex 0:Short2@0]b5+0 indices=b6 -> g1
 1 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> p1
 1 write_buffer b0 0 4 4d25767f9dce13f5 -> err UnknownId buffer
 1 create_bindings "theirs" sh1 block5=b0+0..4 -> err UnknownId buffer
-1 create_bindings "theirs" sh0 block0=b7+0..144 block4=b8+0..208 block5=b9+0..32 -> err UnknownId shader
+1 create_bindings "theirs" sh0 block0=b7+0..176 block4=b8+0..208 block5=b9+0..32 -> err UnknownId shader
 1 create_pipeline sh0 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Always, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: None } } -> err UnknownId shader
 1 create_geometry sh1 [4 Vertex 0:Short2@0]b0+0 indices=b6 -> err UnknownId buffer
 1 begin_pass "solid" color=t1 clear(0,0,0,1) -> ok
@@ -1370,13 +1370,13 @@ watched 0-3
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Equal { mask: 255 }, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth24PlusStencil8) } } -> p1
-0 create_buffer "test" Uniform 144 -> b3
-0 write_buffer b3 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b3
+0 write_buffer b3 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 416 -> b4
 0 write_buffer b4 0 416 8e9814f9b98019b5 -> ok
 0 create_buffer "test" Uniform 32 -> b5
 0 write_buffer b5 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh1 block0=b3+0..144 block4=b4+0..416 block5=b5+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b3+0..176 block4=b4+0..416 block5=b5+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g1
 0 begin_pass "frame" color=t0 clear(0,0,0,1) depth_stencil=t1 clear(1) Store clear(0) Store -> ok
 0 draw p0 bg0 g0 0+6 base=0 instances=0+1 global=0 depth=0..1 scissor=0,0,64,32 ref=1 blend=0,0,0,0 line=1 -> ok
@@ -1401,13 +1401,13 @@ watched 0-3 124-131 252-255 4096-4099 4220-4227 4348-4351 7936-7939 8060-8067 81
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Equal { mask: 255 }, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth24PlusStencil8) } } -> p1
-0 create_buffer "test" Uniform 144 -> b3
-0 write_buffer b3 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b3
+0 write_buffer b3 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 416 -> b4
 0 write_buffer b4 0 416 8e9814f9b98019b5 -> ok
 0 create_buffer "test" Uniform 32 -> b5
 0 write_buffer b5 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh1 block0=b3+0..144 block4=b4+0..416 block5=b5+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b3+0..176 block4=b4+0..416 block5=b5+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g1
 0 begin_pass "frame" color=t0 clear(0,0,0,1) depth_stencil=t1 clear(1) Discard clear(0) Discard -> ok
 0 draw p0 bg0 g0 0+6 base=0 instances=0+1 global=0 depth=0..1 scissor=0,0,64,32 ref=1 blend=0,0,0,0 line=1 -> ok
@@ -1453,13 +1453,13 @@ watched 0-3 252-255 7936-7939 8188-8191
 0 create_geometry sh0 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g0
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Equal { mask: 255 }, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth24PlusStencil8) } } -> p1
-0 create_buffer "test" Uniform 144 -> b3
-0 write_buffer b3 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b3
+0 write_buffer b3 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 416 -> b4
 0 write_buffer b4 0 416 8e9814f9b98019b5 -> ok
 0 create_buffer "test" Uniform 32 -> b5
 0 write_buffer b5 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh1 block0=b3+0..144 block4=b4+0..416 block5=b5+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b3+0..176 block4=b4+0..416 block5=b5+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g1
 0 begin_pass "frame" color=t2 clear(0,0,0,1) depth_stencil=t3 clear(1) Store clear(0) Store -> ok
 0 draw p0 bg0 g0 0+6 base=0 instances=0+1 global=0 depth=0..1 scissor=0,0,64,32 ref=1 blend=0,0,0,0 line=1 -> ok
@@ -1505,13 +1505,13 @@ watched 0-3 124-131 252-255 4096-4099 4220-4227 4348-4351 7936-7939 8060-8067 81
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
 0 prepare_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Equal { mask: 255 }, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth24PlusStencil8) } } -> none
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Equal { mask: 255 }, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth24PlusStencil8) } } -> p1
-0 create_buffer "test" Uniform 144 -> b3
-0 write_buffer b3 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b3
+0 write_buffer b3 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 416 -> b4
 0 write_buffer b4 0 416 8e9814f9b98019b5 -> ok
 0 create_buffer "test" Uniform 32 -> b5
 0 write_buffer b5 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh1 block0=b3+0..144 block4=b4+0..416 block5=b5+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b3+0..176 block4=b4+0..416 block5=b5+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g1
 0 begin_pass "frame" color=t0 clear(0,0,0,1) depth_stencil=t1 clear(1) Store clear(0) Store -> ok
 0 draw p0 bg0 g0 0+6 base=0 instances=0+1 global=0 depth=0..1 scissor=0,0,64,32 ref=1 blend=0,0,0,0 line=1 -> ok
@@ -1539,13 +1539,13 @@ watched 0-3 124-131 252-255 4096-4099 4220-4227 4348-4351 7936-7939 8060-8067 81
 0 create_shader ShaderKey { program: BackgroundShader, projection: Mercator, uniforms: PropertySet(0), defines: 0, named: None } -> sh1
 0 prepare_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Equal { mask: 255 }, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth24PlusStencil8) } } -> none
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Equal { mask: 255 }, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth24PlusStencil8) } } -> p1
-0 create_buffer "test" Uniform 144 -> b3
-0 write_buffer b3 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b3
+0 write_buffer b3 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 416 -> b4
 0 write_buffer b4 0 416 8e9814f9b98019b5 -> ok
 0 create_buffer "test" Uniform 32 -> b5
 0 write_buffer b5 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh1 block0=b3+0..144 block4=b4+0..416 block5=b5+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b3+0..176 block4=b4+0..416 block5=b5+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g1
 0 begin_pass "frame" color=t0 clear(0,0,0,1) depth_stencil=t1 clear(1) Store clear(0) Store -> ok
 0 draw p0 bg0 g0 0+6 base=0 instances=0+1 global=0 depth=0..1 scissor=0,0,64,32 ref=1 blend=0,0,0,0 line=1 -> ok
@@ -1580,13 +1580,13 @@ watched 0-3 124-131 252-255 4096-4099 4220-4227 4348-4351 7936-7939 8060-8067 81
 0 prepares_pipelines -> true
 0 job3 dropped -> ok
 0 create_pipeline sh1 vertex_buffers: [VertexBufferLayout { stride: 4, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: false, side: Back, winding: CounterClockwise }, blend: Replace, color_mask: Mask { r: true, g: true, b: true, a: true }, depth: DepthState { compare: Always, write: false }, stencil: StencilState { test: Equal { mask: 255 }, write_mask: 0, fail: Keep, depth_fail: Keep, pass: Keep } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth24PlusStencil8) } } -> p1
-0 create_buffer "test" Uniform 144 -> b3
-0 write_buffer b3 0 144 ec32669a74fcae65 -> ok
+0 create_buffer "test" Uniform 176 -> b3
+0 write_buffer b3 0 176 ad7f8afd9dfb20e5 -> ok
 0 create_buffer "test" Storage 416 -> b4
 0 write_buffer b4 0 416 8e9814f9b98019b5 -> ok
 0 create_buffer "test" Uniform 32 -> b5
 0 write_buffer b5 0 32 48a6633ea2707dc8 -> ok
-0 create_bindings "background layer" sh1 block0=b3+0..144 block4=b4+0..416 block5=b5+0..32 -> bg1
+0 create_bindings "background layer" sh1 block0=b3+0..176 block4=b4+0..416 block5=b5+0..32 -> bg1
 0 create_geometry sh1 [4 Vertex 0:Short2@0]b0+0 indices=b1 -> g1
 0 begin_pass "frame" color=t0 clear(0,0,0,1) depth_stencil=t1 clear(1) Store clear(0) Store -> ok
 0 draw p0 bg0 g0 0+6 base=0 instances=0+1 global=0 depth=0..1 scissor=0,0,64,32 ref=1 blend=0,0,0,0 line=1 -> ok

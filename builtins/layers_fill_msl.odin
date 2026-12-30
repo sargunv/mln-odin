@@ -247,7 +247,7 @@ PATTERN_FRAGMENT_END :: ` * opacity);
 #else
     const float ndotl = paintParams.light_ambient.w;
 #endif
-    return half4(mln_fog(mln_light(shaded, ndotl, props.lighting_mix, paintParams), in.position.w, paintParams));
+    return half4(mln_fog_at(mln_light(shaded, ndotl, props.lighting_mix, paintParams), in.position.w, in.position.xy, paintParams));
 }
 `
 
@@ -369,7 +369,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 #else
     const float ndotl = paintParams.light_ambient.w;
 #endif
-    return half4(mln_fog(mln_light(float4(color * opacity * half(alpha)), ndotl, props.lighting_mix, paintParams), in.position.w, paintParams));
+    return half4(mln_fog_at(mln_light(float4(color * opacity * half(alpha)), ndotl, props.lighting_mix, paintParams), in.position.w, in.position.xy, paintParams));
 }
 `
 
@@ -577,7 +577,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 #else
     const float ndotl = paintParams.light_ambient.w;
 #endif
-    return half4(mln_fog(mln_light(float4(color * opacity), ndotl, props.lighting_mix, paintParams), in.position.w, paintParams));
+    return half4(mln_fog_at(mln_light(float4(color * opacity), ndotl, props.lighting_mix, paintParams), in.position.w, in.position.xy, paintParams));
 }
 `,
 	fast_math              = true,

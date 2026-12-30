@@ -322,6 +322,7 @@ fn main(in: VertexInput) -> VertexOutput {
 @(private)
 WGSL_FRAGMENT :: `
 struct FragmentInput {
+    @builtin(position) position: vec4<f32>,
     @location(0) uv: vec4<f32>,
     @location(1) @interpolate(flat) color: vec4<f32>,
     @location(2) @interpolate(flat) inv_w_ends: vec2<f32>,
@@ -370,7 +371,7 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
     let view_height = 2.0 / max(abs(props.screen.y), 1e-6);
     out_color *= ground_visibility(vec4<f32>(in.terrain_ndc * w, 0.0, w), view_height);
 #endif
-    out_color = mln_fog(out_color, inv_w);
+    out_color = mln_fog_at(out_color, inv_w, in.position.xy);
     return out_color;
 }
 `

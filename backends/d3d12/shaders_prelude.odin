@@ -317,7 +317,7 @@ bool clippedAtAntimeridian(float tileX) {
 // coverage. Perspective depth is affine in the fragment's reciprocal clip w.
 @(private)
 PRELUDE_FOG :: `
-float4 mln_fog(float4 color, float inv_w) {
+float4 mln_fog_at(float4 color, float inv_w, float2 pixel) {
     float near = paintParams.fog_depth_range.x;
     float far = paintParams.fog_depth_range.y;
     if (paintParams.fog_ground_blend >= 1.0 || far <= near || color.a == 0.0) {
@@ -330,6 +330,18 @@ float4 mln_fog(float4 color, float inv_w) {
     float horizon_blend = paintParams.fog_horizon_blend;
     float horizon = smoothstep(0.0, 1.0, (depth - horizon_blend) / max(1.0 - horizon_blend, 1e-6));
     float4 tint = lerp(paintParams.fog_color, paintParams.fog_horizon_color, horizon);
+    float4 sky = paintParams.fog_sky_gradient;
+    if (sky.w > 0.0 && inv_w <= sky.w) {
+        float2 delta = (pixel - paintParams.world_size * 0.5) / paintParams.pixel_ratio;
+        float above = dot(delta, sky.xy) - sky.z;
+        if (above > 0.0) {
+            // Match the sky pass's premultiplied sRGB ramp, then fog in linear light.
+            float weight = max(1.0 - above, 0.0);
+            float3 encoded = pow(tint.rgb / max(tint.a, 1e-6), (float3)(1.0 / 2.2));
+            float4 ramp = lerp(paintParams.fog_sky_color, float4(encoded * tint.a, tint.a), weight * weight);
+            tint = float4(pow(ramp.rgb / max(ramp.a, 1e-6), (float3)2.2) * ramp.a, ramp.a);
+        }
+    }
     float along = (depth - paintParams.fog_ground_blend) / (1.0 - paintParams.fog_ground_blend);
     float strength = along * along;
     float3 surface = pow(max(color.rgb / color.a, (float3)0.0), (float3)2.2);
@@ -337,10 +349,14 @@ float4 mln_fog(float4 color, float inv_w) {
     return float4(pow(mixed, (float3)(1.0 / 2.2)) * color.a, color.a);
 }
 
+float4 mln_fog(float4 color, float inv_w) {
+    return mln_fog_at(color, inv_w, paintParams.world_size * 0.5);
+}
+
 // A pixel shader receives clip w in SV_Position.w. Screen-space layers
-// supply reciprocal depth directly to the scalar overload.
+// supply reciprocal depth directly to mln_fog_at.
 float4 mln_fog(float4 color, float4 position) {
-    return mln_fog(color, rcp(position.w));
+    return mln_fog_at(color, rcp(position.w), position.xy);
 }
 
 float mln_globe_ndotl(float3 globe_normal) {

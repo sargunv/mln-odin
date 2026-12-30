@@ -64,7 +64,7 @@
 > texture 'base_color' 0 1 defined HAS_TEXTURE
 > texture 'shadow_map' 3 1 defined SHADOWS
 > properties heading pitch roll scale altitude color material_color
-> msl vertexMain fragmentMain 1 13270 0b8d97ba707b2a81
+> msl vertexMain fragmentMain 1 13289 692fccd82bb6ade6
 > texture_slot 0 base_color
 > texture_slot 0 shadow_map
 > create
@@ -120,7 +120,7 @@
 > texture 'base_color' 0 1 defined HAS_TEXTURE
 > texture 'shadow_map' 3 1 defined SHADOWS
 > properties heading pitch roll scale altitude color material_color
-> msl vertexMain fragmentMain 1 13270 0b8d97ba707b2a81
+> msl vertexMain fragmentMain 1 13289 692fccd82bb6ade6
 > texture_slot 1 base_color
 > texture_slot 1 shadow_map
 > create
@@ -177,7 +177,7 @@
 > texture 'base_color' 0 1 defined HAS_TEXTURE
 > texture 'shadow_map' 3 1 defined SHADOWS
 > properties heading pitch roll scale altitude color material_color
-> msl vertexMain fragmentMain 1 13270 0b8d97ba707b2a81
+> msl vertexMain fragmentMain 1 13289 692fccd82bb6ade6
 > texture_slot 2 base_color
 > texture_slot 2 shadow_map
 > create
@@ -234,7 +234,7 @@
 > texture 'base_color' 0 1 defined HAS_TEXTURE
 > texture 'shadow_map' 3 1 defined SHADOWS
 > properties heading pitch roll scale altitude color material_color
-> msl vertexMain fragmentMain 1 13270 0b8d97ba707b2a81
+> msl vertexMain fragmentMain 1 13289 692fccd82bb6ade6
 > texture_slot 3 base_color
 > texture_slot 3 shadow_map
 > create
@@ -243,7 +243,7 @@
 > drop instance
 > drop program 3
 < plugin 1000 60
-> 13684 38e2a41e9dbf4df2
+> 13684 092f074181fc3d76
 < decode 1
 > decode invalid 986e16387c067b34
 > error InvalidArgument: invalid GLB declared length 1853190772 for 17 byte input

@@ -65,7 +65,7 @@ define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 15636 423250b707b83b93
+msl vertexMain fragmentMain true 15655 85de20c537c29132
 PROGRAM FillExtrusionInstancedShader
 buffer 2 false drawableVector vertex All
  storage 96 FillExtrusionDrawableUBO 96
@@ -134,7 +134,7 @@ define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 15896 49f055ff2d8a69be
+msl vertexMain fragmentMain true 15915 e0e9dda09a596c85
 PROGRAM FillExtrusionWallShader
 buffer 2 false drawableVector vertex All
  storage 96 FillExtrusionDrawableUBO 96
@@ -264,7 +264,7 @@ define ELEVATION_COLOR
 define WALL_OCCLUSION
 define SHADOWS
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 17606 0c0f062cc621759f
+msl vertexMain fragmentMain true 17625 77252e10e2bae148
 PROGRAM FillExtrusionPatternShader
 buffer 2 false drawableVector vertex All
  storage 96 FillExtrusionDrawableUBO 96
@@ -340,7 +340,7 @@ define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 13510 2da036cdbc683f5e
+msl vertexMain fragmentMain true 13529 87690f930ae69387
 PROGRAM FillExtrusionPatternInstancedShader
 buffer 2 false drawableVector vertex All
  storage 96 FillExtrusionDrawableUBO 96
@@ -419,7 +419,7 @@ define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 14915 c08683cd328da90d
+msl vertexMain fragmentMain true 14934 a4e0b45b57b005c2
 PROGRAM FillExtrusionPatternWallShader
 buffer 2 false drawableVector vertex All
  storage 96 FillExtrusionDrawableUBO 96

@@ -306,7 +306,7 @@ SYMBOL_SDF_FRAGMENT_END :: `
 #else
     float ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.anchor_inv_w);
+    return mln_fog_at(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.anchor_inv_w, input.position.xy);
 }
 `
 
@@ -354,7 +354,7 @@ float4 main(Varyings input) : SV_Target {
 #else
     float ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog(mln_light(texture_texture.Sample(texture_sampler, atlas_pos(input.tex_origin, input.tex)) * opacity, ndotl, props.lighting_mix), input.anchor_inv_w);
+    return mln_fog_at(mln_light(texture_texture.Sample(texture_sampler, atlas_pos(input.tex_origin, input.tex)) * opacity, ndotl, props.lighting_mix), input.anchor_inv_w, input.position.xy);
 }
 `,
 	},
@@ -401,7 +401,7 @@ TEXT_AND_ICON_BRANCH :: `    if (input.is_icon != 0) {
 #else
         float ndotl = paintParams.light_ambient.w;
 #endif
-        return mln_fog(mln_light(texture_icon_texture.Sample(texture_icon_sampler, uv) * opacity, ndotl, props.lighting_mix), input.anchor_inv_w);
+        return mln_fog_at(mln_light(texture_icon_texture.Sample(texture_icon_sampler, uv) * opacity, ndotl, props.lighting_mix), input.anchor_inv_w, input.position.xy);
     }
 `
 

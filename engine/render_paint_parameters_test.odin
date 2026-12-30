@@ -1040,6 +1040,8 @@ port__render__paint_parameters__a_frame_gives_layers_and_draws_its_values :: pro
 		fog_color                 = fog.fog_color,
 		fog_horizon_color         = fog.horizon_color,
 		fog_depth_range           = fog.depth_range,
+		fog_sky_color             = fog.sky_color,
+		fog_sky_gradient          = fog.sky_gradient,
 		fog_ground_blend          = 0.5,
 		fog_horizon_blend         = 0.8,
 		light_ambient             = {light.ambient.r, light.ambient.g, light.ambient.b, light.flat_ndotl},

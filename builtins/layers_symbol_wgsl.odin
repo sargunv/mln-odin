@@ -269,7 +269,8 @@ SYMBOL_SDF_VERTEX_TAIL :: `
 // Shared fragment stage for `wgsl_symbol_sdf` and `wgsl_symbol_text_and_icon`.
 @(private = "file")
 SYMBOL_SDF_FRAGMENT_START :: `
-struct FragmentInput {`
+struct FragmentInput {
+    @builtin(position) position: vec4<f32>,`
 
 // What follows the program's varyings.
 @(private = "file")
@@ -329,7 +330,7 @@ SYMBOL_SDF_FRAGMENT_END :: `;
     let ndotl = paintParams.light_ambient.w;
 #endif
 
-    return mln_fog(mln_light(vec4<f32>(color.rgb * coverage, outAlpha), ndotl, props.lighting_mix), in.anchor_inv_w);
+    return mln_fog_at(mln_light(vec4<f32>(color.rgb * coverage, outAlpha), ndotl, props.lighting_mix), in.anchor_inv_w, in.position.xy);
 }
 `
 
@@ -337,7 +338,8 @@ SYMBOL_SDF_FRAGMENT_END :: `;
 wgsl_symbol_icon := mln_gfx.Wgsl_Source {
 	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_ICON + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput" + SYMBOL_VERTEX_AFTER_PARAMS + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset * max(vec2<f32>(f32(in.pixeloffset.z), f32(in.pixeloffset.w)) / 256.0, vec2<f32>(fontScale)) / 32.0 + vec2<f32>(f32(in.pixeloffset.x), f32(in.pixeloffset.y)) / 16.0" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "drawable.texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_VERTEX_END,
 	fragment = `
-struct FragmentInput {` + SYMBOL_VARYINGS_ICON + `};
+struct FragmentInput {
+    @builtin(position) position: vec4<f32>,` + SYMBOL_VARYINGS_ICON + `};
 
 @fragment
 fn main(in: FragmentInput) -> @location(0) vec4<f32> {
@@ -353,7 +355,7 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #else
     let ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog(mln_light(textureSample(texture, texture_sampler, atlas_pos(in.tex_origin, in.tex)) * opacity, ndotl, props.lighting_mix), in.anchor_inv_w);
+    return mln_fog_at(mln_light(textureSample(texture, texture_sampler, atlas_pos(in.tex_origin, in.tex)) * opacity, ndotl, props.lighting_mix), in.anchor_inv_w, in.position.xy);
 }
 `,
 	prelude  = `
@@ -391,7 +393,7 @@ TEXT_AND_ICON_BRANCH :: `    if (in.is_icon != 0u) {
 #else
         let ndotl = paintParams.light_ambient.w;
 #endif
-        return mln_fog(mln_light(iconSample * opacity, ndotl, props.lighting_mix), in.anchor_inv_w);
+        return mln_fog_at(mln_light(iconSample * opacity, ndotl, props.lighting_mix), in.anchor_inv_w, in.position.xy);
     }
 `
 

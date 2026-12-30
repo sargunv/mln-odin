@@ -202,7 +202,7 @@ ATMOSPHERE_HEIGHT :: f64(100_000.0) / f64(6_371_000.0)
 // above sea level. Seen from inside, the atmosphere is the sky rather than a
 // glow around the planet: none of it shows within its height, and all of it
 // from ten times its height up, eased between.
-@(private = "file")
+@(private)
 atmosphere_altitude_blend :: proc(altitude: f64) -> f64 {
 	x := support.clamp_nan((altitude - ATMOSPHERE_HEIGHT) / (9.0 * ATMOSPHERE_HEIGHT), 0.0, 1.0)
 	return x * x * (3.0 - 2.0 * x)

@@ -229,7 +229,7 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #else
     shaded = vec4<f32>(shaded.rgb * neutral, shaded.a);
 #endif
-    return mln_fog(shaded, in.position.w);
+    return mln_fog_at(shaded, in.position.w, in.position.xy);
 }
 `,
 		prelude  = TERRAIN_WGSL_PRELUDE,

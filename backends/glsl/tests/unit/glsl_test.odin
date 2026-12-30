@@ -317,7 +317,7 @@ tests__glsl_test__every_stage_reads_what_it_declares :: proc(t: ^testing.T) {
 tests__glsl_test__buffers_are_the_renderers :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	testing.expect_value(t, size_of(mln_gfx.Projection_UBO), 208)
-	testing.expect_value(t, size_of(mln_gfx.Global_Paint_Params_UBO), 144)
+	testing.expect_value(t, size_of(mln_gfx.Global_Paint_Params_UBO), 176)
 	for program in glsl_programs() {
 		expected := make(map[Slot]Resource, context.temp_allocator)
 		buffers := mln_gfx.program_all_buffers(program)

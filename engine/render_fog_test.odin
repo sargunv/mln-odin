@@ -33,10 +33,8 @@ pitched :: proc(t: ^testing.T, pitch: f64) -> Transform_State {
 	return state
 }
 
-// The fog fades in from 60° to 70° of pitch, and out as the view turns to the
-// globe; there is none without a sky.
 @(test)
-render__fog__tests__the_fog_fades_in_with_the_pitch_and_out_toward_the_globe :: proc(t: ^testing.T) {
+render__fog__tests__near_the_surface_fog_fades_in_with_pitch_in_both_projections :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	between :: proc(t: ^testing.T, transition: f64) -> View_Projection {
 		projection, err := view_projection_between(
@@ -59,8 +57,8 @@ render__fog__tests__the_fog_fades_in_with_the_pitch_and_out_toward_the_globe :: 
 		{sky(), 65.0, view_projection_mercator(), 0.5},
 		{sky(), 70.0, view_projection_mercator(), 1.0},
 		{sky(), 85.0, view_projection_mercator(), 1.0},
-		{sky(), 85.0, between(t, 0.25), 0.75},
-		{sky(), 85.0, view_projection_vertical_perspective(), nil},
+		{sky(), 85.0, between(t, 0.25), 1.0},
+		{sky(), 85.0, view_projection_vertical_perspective(), 1.0},
 		{nil, 85.0, view_projection_mercator(), nil},
 	}
 	for &c in cases {
