@@ -461,7 +461,8 @@ float line_phase(float blocks, float period) {
 `
 
 @(private = "file")
-LINE_PATTERN_FRAGMENT :: `
+LINE_PATTERN_FRAGMENT ::
+	`
 float4 main(Varyings input) : SV_Target {
 #ifdef PROJECTION_GLOBE
     if (clippedAtAntimeridian(input.tile_x)) {
@@ -499,13 +500,19 @@ float4 main(Varyings input) : SV_Target {
     float2 pattern_br_b = pattern_to.zw;
 
     float4 tile_scale = tilePropsVector[ubo_index].scale;
-    float pixelRatio = tile_scale.x;
-    float tileZoomRatio = tile_scale.y;
-    float fromScale = tile_scale.z;
-    float toScale = tile_scale.w;
+    float tileZoomRatio = tile_scale.x;
+    float fromScale = tile_scale.y;
+    float toScale = tile_scale.z;
+    float fade = tile_scale.w;
 
-    float2 display_size_a = float2((pattern_br_a.x - pattern_tl_a.x) / pixelRatio, (pattern_br_a.y - pattern_tl_a.y) / pixelRatio);
-    float2 display_size_b = float2((pattern_br_b.x - pattern_tl_b.x) / pixelRatio, (pattern_br_b.y - pattern_tl_b.y) / pixelRatio);
+    // A line pattern stretches its height to ` +
+	"`" +
+	`floorwidth` +
+	"`" +
+	` and keeps its aspect
+    // ratio along the line, so any image pixel ratio cancels out.
+    float2 display_size_a = pattern_br_a - pattern_tl_a;
+    float2 display_size_b = pattern_br_b - pattern_tl_b;
 
     float2 pattern_size_a = float2(display_size_a.x * fromScale / tileZoomRatio, display_size_a.y);
     float2 pattern_size_b = float2(display_size_b.x * toScale / tileZoomRatio, display_size_b.y);
@@ -531,7 +538,6 @@ float4 main(Varyings input) : SV_Target {
 
     float2 texel_size = 1.0 / tilePropsVector[ubo_index].texsize;
     float2 half_texel = 0.5 * texel_size;
-    float fade = tilePropsVector[ubo_index].fade;
     // A crossfade at 0 or 1 shows one pattern, so skip the other.
     float4 color_a = (float4)0.0;
     if (fade < 1.0) {

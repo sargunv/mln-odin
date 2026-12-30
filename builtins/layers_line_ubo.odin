@@ -62,10 +62,12 @@ Line_Pattern_Drawable_UBO :: struct #align (16) {
 Line_Pattern_Tile_Props_UBO :: struct #align (16) {
 	pattern_from: [4]f32,
 	pattern_to:   [4]f32,
+	// The tile's zoom ratio, the scales of the pattern that fades out and of the
+	// one that fades in, and how far the crossfade is.
 	scale:        [4]f32,
 	texsize:      [2]f32,
-	fade:         f32,
 	pad1:         f32,
+	pad2:         f32,
 }
 
 //

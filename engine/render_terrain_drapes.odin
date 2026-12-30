@@ -367,7 +367,6 @@ drape_key_can_stand_in :: proc(self, drawn: ^Drape_Key) -> bool {
 		if b, has_b := &drawn.paint.?; has_b {
 			same_non_zoom_paint =
 				transmute(u32)a.aspect_ratio == transmute(u32)b.aspect_ratio &&
-				transmute(u32)a.pixel_ratio == transmute(u32)b.pixel_ratio &&
 				transmute(u32)a.camera_to_center_distance == transmute(u32)b.camera_to_center_distance &&
 				transmute(u32)a.symbol_fade_change == transmute(u32)b.symbol_fade_change &&
 				a.shows_horizon == b.shows_horizon
@@ -1057,7 +1056,7 @@ drapes_choose :: proc(
 		paint: Maybe(mln_gfx.Global_Paint_Params_UBO)
 		for &drape in tile_drape.stacks {
 			if drape.by_zoom {
-				paint = paint_parameters_drape_paint_params(parameters, &tile_drape.transform, {0, 0})
+				paint = drape_paint_params(&tile_drape.transform)
 				break
 			}
 		}

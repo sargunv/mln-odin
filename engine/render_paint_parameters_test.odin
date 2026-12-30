@@ -2,6 +2,7 @@
 #+private file
 package mln_engine
 
+import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:testing"
@@ -1014,13 +1015,68 @@ port__render__paint_parameters__a_drape_draws_its_tile_into_the_whole_target :: 
 	testing.expect_value(t, drawn.pixels_to_gl_units, units)
 	ubo, own := paint_parameters_own_paint_params(&drawn)
 	testing.expect(t, own)
-	testing.expect_value(t, ubo, paint_parameters_drape_paint_params(params, &drape, {16, 32}))
+	keyed := ubo
+	keyed.world_size, keyed.pixel_ratio = {}, 0.0
+	testing.expect_value(t, keyed, drape_paint_params(&drape))
 	testing.expect_value(t, ubo.units_to_pixels, [2]f32{1.0 / units[0], 1.0 / units[1]})
 	testing.expect_value(t, ubo.world_size, [2]f32{16, 32})
 	testing.expect_value(t, ubo.symbol_fade_change, 1.0)
-	testing.expect_value(t, ubo.pixel_ratio, 3.0)
+	// Its texels per logical pixel, not the screen's.
+	testing.expect_value(t, ubo.pixel_ratio, 8.0 * units[0])
 	testing.expect_value(t, ubo.fog_ground_blend, FOG_NONE.ground_blend)
 	testing.expect_value(t, ubo.fog_horizon_blend, FOG_NONE.horizon_blend)
+}
+
+@(test)
+render__paint_parameters__tests__drape_pixel_ratio_tracks_drape_texels_per_logical_pixel :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	f: Fixture
+	fixture_init(t, &f)
+	defer fixture_destroy(t, &f)
+	f.params.pixel_ratio = 3.0
+	masks := clip_masks_default()
+	defer clip_masks_destroy(&masks)
+	Case :: struct {
+		zoom, pixel_scale: f64,
+		side:              u32,
+		expected:          f32,
+	}
+	cases := [?]Case {
+		// At zoom 3 a tile of zoom 3 is 512 logical pixels wide, whatever the
+		// screen's pixel ratio.
+		{3.0, 1.0, 1024, 2.0},
+		// Half a zoom deeper it is 512 * sqrt(2).
+		{3.5, 1.0, 1024, math.SQRT_TWO},
+		{3.0, 1.0, 512, 1.0},
+		// The globe's pixel scale scales the logical pixels inversely.
+		{3.0, 0.5, 1024, 4.0},
+	}
+	for c in cases {
+		transform := transform_make(.Height_Only)
+		defer transform_destroy(&transform)
+		testing.expect(t, transform_resize(&transform, {512, 512}) == nil)
+		transform_jump_to(&transform, &Camera_Options{zoom = c.zoom})
+		drape_transform := transform_parameters_for_drape(
+			&transform.state.view,
+			c.pixel_scale,
+			unwrapped_tile_id_make(3, 0, 0),
+		)
+		defer transform_parameters_destroy(&drape_transform)
+		into := Draws_Into_Drape {
+			lit = false,
+		}
+		drape := paint_parameters_drape(&f.params, &drape_transform, &masks, nil, {c.side, c.side}, into)
+		defer paint_parameters_destroy(&drape)
+		frame := paint_parameters_frame(&drape)
+		defer layer_frame_destroy(&frame)
+		testkit.expect_relative_eq(t, frame.pixel_ratio, c.expected, epsilon = 1e-5)
+		testkit.expect_relative_eq(
+			t,
+			paint_parameters_global_paint_params(&drape).pixel_ratio,
+			c.expected,
+			epsilon = 1e-5,
+		)
+	}
 }
 
 @(test)

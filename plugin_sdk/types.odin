@@ -559,7 +559,8 @@ Placement_Item_State :: struct {
 #assert(size_of(Placement_Item_State) == 8)
 #assert(offset_of(Placement_Item_State, placed) == 4)
 
-// Snapshot of frame-level parameters (sizes in device pixels).
+// Snapshot of frame-level parameters: sizes in the pixels of the target that is
+// drawn into, and `pixel_ratio` of them to a logical pixel, in a terrain drape too.
 Frame_Info :: struct {
 	width:                       u32,
 	height:                      u32,

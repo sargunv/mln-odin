@@ -913,7 +913,7 @@ port__render__terrain__drapes__a_drape_draws_again_for_what_its_key_tells :: pro
 						paint := &drawn.paint.?
 						paint.aspect_ratio += 1.0
 					}},
-				{"the pixel ratio", true, false, proc(drawn: ^Drape_Key) {
+				{"the pixel ratio", true, true, proc(drawn: ^Drape_Key) {
 						paint := &drawn.paint.?
 						paint.pixel_ratio += 1.0
 					}},

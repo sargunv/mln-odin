@@ -507,6 +507,10 @@ paint_parameters_drape :: proc(
 	allocator := context.allocator,
 ) -> Paint_Parameters {
 	proj_matrix := &transform.proj_matrix
+	pixels_to_gl_units := [2]f32 {
+		f32(proj_matrix[0, 0] / transform.pixel_scale),
+		f32(proj_matrix[1, 1] / transform.pixel_scale),
+	}
 	scissor := mln_gfx.scissor_whole(size)
 	return {
 		context_           = self.context_,
@@ -515,12 +519,9 @@ paint_parameters_drape :: proc(
 		time_point         = self.time_point,
 		collision_shapes   = self.collision_shapes,
 		light              = self.light,
-		pixel_ratio        = self.pixel_ratio,
+		pixel_ratio        = drape_pixel_ratio(pixels_to_gl_units, size),
 		renderable_size    = size,
-		pixels_to_gl_units = {
-			f32(proj_matrix[0, 0] / transform.pixel_scale),
-			f32(proj_matrix[1, 1] / transform.pixel_scale),
-		},
+		pixels_to_gl_units = pixels_to_gl_units,
 		frame_scissor      = scissor,
 		clip_masks         = clip_masks,
 		layer_composite    = layer_composite,
@@ -534,17 +535,23 @@ paint_parameters_drape :: proc(
 	}
 }
 
-// A drape uses its own projection and leaves fog and ground lighting to the terrain surface.
+// Texels of a drape of `size` per logical pixel of the view, of which one spans
+// `pixels_to_gl_units[0]` of the two units that the drape is wide in clip space.
+@(private = "file", require_results)
+drape_pixel_ratio :: proc(pixels_to_gl_units: [2]f32, size: mln_gfx.Size) -> f32 {
+	return support.max_num(f32(size.width) * 0.5 * abs(pixels_to_gl_units[0]), 1e-6)
+}
+
+// What a drape's draws read of its frame but for what follows from its side, the
+// world size and the pixel ratio, which are zero: the key of a drape says with it
+// whether the drape can stay before its side is settled. A drape uses its own
+// projection and leaves fog and ground lighting to the terrain surface.
 @(private, require_results)
-paint_parameters_drape_paint_params :: proc(
-	self: ^Paint_Parameters,
-	transform: ^Transform_Parameters,
-	size: mln_gfx.Size,
-) -> mln_gfx.Global_Paint_Params_UBO {
+drape_paint_params :: proc(transform: ^Transform_Parameters) -> mln_gfx.Global_Paint_Params_UBO {
 	proj := &transform.proj_matrix
 	pixels_to_gl_units := [2]f32{f32(proj[0, 0] / transform.pixel_scale), f32(proj[1, 1] / transform.pixel_scale)}
 	fog := FOG_NONE
-	return global_paint_params_ubo(&transform.view, size, pixels_to_gl_units, self.pixel_ratio, 1.0, &fog, nil)
+	return global_paint_params_ubo(&transform.view, {}, pixels_to_gl_units, 0.0, 1.0, &fog, nil)
 }
 
 // The frame as a layer reads it, to make its draws. It holds references of its

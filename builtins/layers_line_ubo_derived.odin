@@ -95,8 +95,8 @@ line_pattern_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Line_Pattern_Tile_Props_UBO, pattern_to) % 16 == 0, "LinePatternTilePropsUBO::pattern_to is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Tile_Props_UBO, scale) % 16 == 0, "LinePatternTilePropsUBO::scale is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Tile_Props_UBO, texsize) % 8 == 0, "LinePatternTilePropsUBO::texsize is at an offset that the shading languages don't align it to")
-#assert(offset_of(Line_Pattern_Tile_Props_UBO, fade) % 4 == 0, "LinePatternTilePropsUBO::fade is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Tile_Props_UBO, pad1) % 4 == 0, "LinePatternTilePropsUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Pattern_Tile_Props_UBO, pad2) % 4 == 0, "LinePatternTilePropsUBO::pad2 is at an offset that the shading languages don't align it to")
 #assert(size_of(Line_Pattern_Tile_Props_UBO) % 16 == 0, "LinePatternTilePropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Line_Pattern_Tile_Props_UBO), "LinePatternTilePropsUBO has padding: name the gap's members `pad*`")
 
@@ -110,8 +110,8 @@ line_pattern_tile_props_ubo_block := mln_gfx.Block {
 		{name = "pattern_to", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Pattern_Tile_Props_UBO, pattern_to))},
 		{name = "scale", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Pattern_Tile_Props_UBO, scale))},
 		{name = "texsize", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Line_Pattern_Tile_Props_UBO, texsize))},
-		{name = "fade", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Tile_Props_UBO, fade))},
 		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Tile_Props_UBO, pad1))},
+		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Tile_Props_UBO, pad2))},
 	},
 }
 

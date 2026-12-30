@@ -330,6 +330,8 @@ Draped_Map :: struct {
 	still_image:   Still_Image_Id,
 	// The held frame clock carried in updates, if any.
 	time_point:    Maybe(time.Tick),
+	// The screen's pixel ratio that the updates carry.
+	pixel_ratio:   f32,
 	work:          Tile_Work, // Owned.
 	// The pool of the renderer's background work, which runs between its
 	// frames.
@@ -375,6 +377,7 @@ draped_map_with_style :: proc(tiles: Tiles, registry_: ^Registry, json_: string)
 		camera_moving = false,
 		still_image = 0,
 		time_point = nil,
+		pixel_ratio = 1.0,
 		work = tile_work_make(),
 		pool = pool_,
 		queued = queued,
@@ -417,6 +420,7 @@ draped_map_frame_info :: proc(
 	parameters.camera_moving = self.camera_moving
 	parameters.still_image = self.still_image
 	parameters.time_point = self.time_point
+	parameters.pixel_ratio = self.pixel_ratio
 	update := support.arc_create(parameters, update_parameters_destroy)
 	defer support.arc_release(update)
 	events := test_renderer_frame(&self.renderer, update)
@@ -1712,6 +1716,23 @@ render__tests__drape_redraws__pooled_drape_textures_are_counted_and_released_whe
 	testing.expect(t, repaint_at_done == nil)
 	pooled := drapes_pooled_count(draped_map_drapes(&map_))
 	testing.expectf(t, pooled == 0, "pool cleared at deadline: %d", pooled)
+}
+
+draped_map_set_pixel_ratio :: proc(self: ^Draped_Map, pixel_ratio: f32) {
+	self.pixel_ratio = pixel_ratio
+	renderer_set_pixel_ratio(&self.renderer.renderer, pixel_ratio)
+}
+
+// Changing the screen's pixel ratio does not redraw drapes whose size and
+// projection are unchanged, because a drape derives its own pixel ratio from
+// its texels per logical pixel.
+@(test)
+render__tests__drape_redraws__changing_screen_pixel_ratio_does_not_redraw_drapes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	map_, _ := settled(t, tiles_default())
+	defer draped_map_destroy(&map_)
+	draped_map_set_pixel_ratio(&map_, 3.0)
+	expect_none(t, draped_map_frame_drawn(&map_))
 }
 
 // The renderer waits for a tile until it is answered and parsed.

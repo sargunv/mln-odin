@@ -1424,13 +1424,12 @@ render_line_layer_uniforms :: proc(
 			pattern_from = tlbr(tile_bucket, pattern.from.image_id),
 			pattern_to   = tlbr(tile_bucket, pattern.to.image_id),
 			scale        = {
-				frame.pixel_ratio,
 				1.0 / pixels_to_tile_units(tile_id, 1.0, f32(int_zoom)),
 				crossfade.from_scale,
 				crossfade.to_scale,
+				crossfade.t,
 			},
 			texsize      = {f32(texture_size.width), f32(texture_size.height)},
-			fade         = crossfade.t,
 		}
 		blocks = Line_Blocks_Pattern{drawable, tile_props}
 	case .Sdf, .Gradient_Sdf:
