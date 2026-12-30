@@ -2,6 +2,7 @@ package mln_style
 
 import "base:runtime"
 import "core:slice"
+import "mln:support"
 import mln_wire "mln:wire"
 
 // Normalized vector tile coordinates. Each geometry coordinate represents a
@@ -35,6 +36,14 @@ heights_destroy :: proc(self: ^Heights) {
 @(require_results)
 heights_equal :: proc(a, b: ^Heights) -> bool {
 	return a.mode == b.mode && slice.equal(a.meters[:], b.meters[:])
+}
+
+// Includes the positions' Z coordinates in the range in meters.
+heights_extend_range :: proc(self: ^Heights, range: ^Range(f32)) {
+	for z in self.meters {
+		range.min = support.min_num(range.min, z)
+		range.max = support.max_num(range.max, z)
+	}
 }
 
 // A feature's lines or rings in tile coordinates. Equality compares their

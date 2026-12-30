@@ -817,11 +817,18 @@ source_tiles_compute_desired_covers :: proc(
 	ideal_tiles, pan_tiles: []Overscaled_Tile_ID
 
 	requested_zoom := zoom + support.log2(mln_style.TILE_SIZE_D / f64(tile_size))
-	tile_cover_parameters := tile_cover_parameters_make(parameters.view)
+	content := source_tiles_content_elevations(self, update.layers)
+	extended: View
+	defer view_destroy(&extended)
+	if f64(content.min) < view_params(view).min_content_elevation {
+		extended = view_with_min_content_elevation(view, f64(content.min), allocator)
+		view = &extended
+	}
+	tile_cover_parameters := tile_cover_parameters_make(view)
 	tile_cover_parameters.zoom_tolerance = parameters.tile_lod_zoom_tolerance
 	tile_cover_parameters.requested_zoom = requested_zoom
 	tile_cover_parameters.round_zoom = info.round_zoom
-	tile_cover_parameters.max_content_elevation = f64(source_tiles_update_max_content_elevation(self, update.layers))
+	tile_cover_parameters.max_content_elevation = f64(content.max)
 	// A raster tile's pixels stay inside it, and in tile mode the one
 	// tile draws its neighbors' features from its buffer.
 	tile_cover_parameters.content_overflows = self.info.kind == .Geometry && parameters.mode != .Tile
@@ -1263,15 +1270,43 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 	clear(&scratch.mask_results)
 }
 
+// The bounds of the vertex heights that `layer` draws. Vertex heights affect only
+// layers that draw them.
+@(private, require_results)
+source_tiles_height_range :: proc(
+	self: ^Source_Tiles,
+	layer: ^Erased_Evaluated_Layer,
+) -> (
+	range: Maybe(mln_style.Range(f32)),
+) {
+	if len(self.info.height_ranges) == 0 || !erased_layer_type_draws_heights(erased_evaluated_layer_entry(layer)) {
+		return nil
+	}
+	name := mln_style.erased_layer_style_base(erased_evaluated_layer_style(layer)).source_layer
+	if known, ok := self.info.height_ranges[name]; ok {
+		range = known
+	}
+	return
+}
+
 // Raises the high-water mark of the content elevation, such as
 // `symbol-height-offset` or `fill-extrusion-height`, to `layers`' and the
-// cover's, and returns it.
+// cover's. Vertex heights have their own lifetime, as the source can
+// replace them without a change to the style.
 @(private = "file")
-source_tiles_update_max_content_elevation :: proc(self: ^Source_Tiles, layers: []^Erased_Evaluated_Layer) -> f32 {
+source_tiles_content_elevations :: proc(
+	self: ^Source_Tiles,
+	layers: []^Erased_Evaluated_Layer,
+) -> mln_style.Range(f32) {
+	heights: mln_style.Range(f32)
 	max_ := self.max_content_elevation
 	// Only the buckets know the heights of an expression.
 	expression_layers := make([dynamic]^mln_style.Erased_Layer_Style, context.temp_allocator)
 	for layer in layers {
+		if range, ok := source_tiles_height_range(self, layer).?; ok {
+			heights.min = support.min_num(heights.min, range.min)
+			heights.max = support.max_num(heights.max, range.max)
+		}
 		style := erased_evaluated_layer_style(layer)
 		undefined := true
 		if elevation := mln_style.erased_layer_style_content_elevation(style); elevation != nil {
@@ -1304,7 +1339,7 @@ source_tiles_update_max_content_elevation :: proc(self: ^Source_Tiles, layers: [
 		}
 	}
 	self.max_content_elevation = max_
-	return max_
+	return {min = heights.min, max = support.max_num(heights.max, max_)}
 }
 
 @(private = "file")
@@ -1640,6 +1675,7 @@ source_tiles_update_origin :: proc(
 @(private)
 source_tiles_clear_all :: proc(self: ^Source_Tiles, ctx: ^Store_Context) {
 	self.info.data_version += 1
+	source_info_clear_height_ranges(&self.info)
 	self.max_content_elevation = 0.0
 	self.cached_count = 0
 	mln_style.sorted_map_clear(&self.rendered)

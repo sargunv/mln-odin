@@ -1050,6 +1050,7 @@ tile_update_apply_result :: proc(self: ^Tile_Update, id: Job_Id, result: Job_Res
 			}
 			query_feature_index_set_data(output.result.feature_index, data)
 		}
+		layout_buckets_observe_heights(&output.result.layer_render_data, self.source)
 		contents := geometry_contents_make(output.result, answer, output.deps, allocator)
 		tile_update_install(self, Contents(new_clone(contents, allocator)))
 	case Dependencies:

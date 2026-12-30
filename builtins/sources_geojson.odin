@@ -152,6 +152,7 @@ Index_Data :: struct {
 	using arc:     support.Arc,
 	geo_json_data: Geo_JSON_Data,
 	index:         Tile_Index, // Owned.
+	height_range:  Maybe(mln_style.Range(f32)),
 	// How lng/lat maps to the world square the data is tiled in.
 	world:         mln_style.World_Mapping, // Owned.
 }
@@ -164,10 +165,16 @@ index_data_destroy :: proc(self: ^Index_Data) {
 
 @(private = "file", rodata)
 index_data_vtable := Geo_JSON_Data_VTable {
+	height_range   = index_data_height_range,
 	tile           = index_data_tile,
 	tile_data      = index_data_tile_data,
 	cuts_on_demand = index_data_cuts_on_demand,
 	world          = index_data_world,
+}
+
+@(private = "file")
+index_data_height_range :: proc(self: ^Geo_JSON_Data) -> Maybe(mln_style.Range(f32)) {
+	return container_of(self, Index_Data, "geo_json_data").height_range
 }
 
 @(private = "file")
@@ -383,8 +390,8 @@ cluster_expressions_reduce :: proc(
 // Takes ownership of `features`, whose memory came from `allocator`, on every
 // path. A new strong reference, from `allocator`; the error lives in temp
 // memory.
-@(private = "file")
-create :: proc(
+@(private)
+create_geojson_index_data :: proc(
 	features: mln_style.Source_Features,
 	collection: bool,
 	options: ^mln_style.Geo_JSON_Options,
@@ -445,9 +452,17 @@ create :: proc(
 	tile_options.wrap = mln_style.world_mapping_wraps(world)
 	features = mln_style.source_features_into_world(features, world, allocator)
 	defer mln_style.source_features_destroy(&features)
+	height_range: Maybe(mln_style.Range(f32))
+	if list, ok := features.heights.?; ok {
+		bounds: mln_style.Range(f32)
+		for &heights in list {
+			mln_style.heights_extend_range(&heights, &bounds)
+		}
+		height_range = bounds
+	}
 	index := tile_index_from_source(&features, world, tile_options, allocator)
 	indexed := support.arc_create(
-		Index_Data{index = index, world = mln_style.world_mapping_clone(world)},
+		Index_Data{index = index, height_range = height_range, world = mln_style.world_mapping_clone(world)},
 		index_data_destroy,
 		allocator,
 	)
@@ -521,6 +536,8 @@ Geo_JSON_Data :: struct {
 // The methods of `Geo_JSON_Data`. The slots that may be nil say what the data
 // then answers.
 Geo_JSON_Data_VTable :: struct {
+	// nil: the geometry has no Z coordinates.
+	height_range:   proc(self: ^Geo_JSON_Data) -> Maybe(mln_style.Range(f32)),
 	tile:           proc(self: ^Geo_JSON_Data, id: mln_style.Canonical_Tile_ID) -> ^Shared_Tile_Features,
 	// nil: the features of `tile`.
 	tile_data:      proc(self: ^Geo_JSON_Data, id: mln_style.Canonical_Tile_ID) -> mln_engine.Tile_Tile_Data,
@@ -541,6 +558,13 @@ geo_json_data_release :: proc(self: ^Geo_JSON_Data) {
 	if self != nil {
 		support.arc_release(self.owner)
 	}
+}
+
+// Bounds of the geometry's Z coordinates in meters, including zero. They let a
+// pitched view load tiles whose footprints are offscreen.
+@(require_results)
+geo_json_data_height_range :: proc(self: ^Geo_JSON_Data) -> Maybe(mln_style.Range(f32)) {
+	return self.vtable.height_range(self) if self.vtable.height_range != nil else nil
 }
 
 // The features of tile `id`, made on the calling thread. The data may
@@ -701,7 +725,7 @@ create_geojson_data_in :: proc(
 		geojson.error_format(&text, features_err)
 		return nil, mln_style.error_invalid_argument(strings.to_string(text))
 	}
-	return create(features, collection, options, world, allocator)
+	return create_geojson_index_data(features, collection, options, world, allocator)
 }
 
 // The data of GeoJSON text `data`, built with `options`. Text that isn't
@@ -961,6 +985,7 @@ geo_json_origin_update :: proc(self: ^Geo_Json_Origin, update: ^mln_engine.Origi
 	if data == nil {
 		return nil
 	}
+	mln_engine.origin_update_set_height_range(update, "", geo_json_data_height_range(data))
 	return mln_engine.Cover {
 		tile_size = mln_style.TILE_SIZE_I,
 		zoom_range = mln_style.geo_json_source_options_zoom_range(&source.options),

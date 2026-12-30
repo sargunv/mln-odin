@@ -52,7 +52,7 @@ add_feature :: proc(bucket: ^Line_Bucket, feature: ^Test_Feature) {
 	defer tessellator_destroy(&tessellator)
 	line_bucket_add_geometry(
 		bucket,
-		feature.geometry.rings[:],
+		&feature.geometry,
 		&feature.geometry_tile_feature,
 		&canonical,
 		&world,

@@ -152,6 +152,7 @@ Test_Geometry_VTable :: struct($S, $B: typeid) {
 	binders_type:      ^Paint_Binders_Type(B, intrinsics.type_field_type(Evaluated_Layer(S), "paint")),
 	TERRAIN:           On_Terrain,
 	VOLUME:            bool,
+	DRAWS_HEIGHTS:     bool,
 	// The pattern that `layer` draws with, an image its layout waits for: a copy
 	// from `allocator`. nil: none.
 	pattern:           proc(layer: ^Evaluated_Layer(S), allocator: runtime.Allocator) -> Maybe(string),
@@ -346,6 +347,9 @@ fill_test_geometry_vtable :: proc "contextless" (
 }
 
 @(private = "file")
+LINE_DRAWS_HEIGHTS :: true
+
+@(private = "file")
 LINE_TERRAIN :: On_Terrain_Drapes{}
 
 // A line translated in the viewport turns with the map.
@@ -361,6 +365,7 @@ line_drapes_by_bearing :: proc(paint: ^intrinsics.type_field_type(Evaluated_Laye
 @(private = "file")
 line_test_geometry := Test_Geometry_VTable(mln_style.Line, Test_Line_Binders) {
 	binders_type      = &test_line_binders_type,
+	DRAWS_HEIGHTS     = LINE_DRAWS_HEIGHTS,
 	TERRAIN           = LINE_TERRAIN,
 	drapes_by_bearing = line_drapes_by_bearing,
 }
@@ -532,6 +537,7 @@ Test_Bucket :: struct($B: typeid) {
 	vertices:  Geometry_List(Test_Vertex), // Owned.
 	triangles: Geometry_List(u16), // Owned.
 	binders:   Layer_Binders(B), // Owned.
+	heights:   Maybe(mln_style.Range(f32)),
 }
 
 @(private = "file")
@@ -552,6 +558,7 @@ test_bucket_clone :: proc(
 		vertices = geometry_list_clone(&self.vertices, allocator),
 		triangles = geometry_list_clone(&self.triangles, allocator),
 		binders = layer_binders_clone(&self.binders, binders_type.clone, allocator),
+		heights = self.heights,
 	}
 }
 
@@ -569,6 +576,11 @@ test_bucket_write :: proc(self: ^Test_Bucket($B), w: ^mln_wire.Writer, binders_t
 	geometry_list_write(&self.vertices, w)
 	geometry_list_write(&self.triangles, w)
 	layer_binders_write(&self.binders, w, binders_type)
+	heights, has_heights := self.heights.?
+	mln_wire.bool_write(&has_heights, w)
+	if has_heights {
+		mln_style.range_write(&heights, w)
+	}
 }
 
 // Reads what `test_bucket_write` wrote, into memory from `context.allocator`.
@@ -584,6 +596,9 @@ test_bucket_read :: proc(
 		value.vertices = geometry_list_read(type_of(value.vertices), r) or_break read
 		value.triangles = geometry_list_read(type_of(value.triangles), r) or_break read
 		value.binders = layer_binders_read(r, binders_type) or_break read
+		if mln_wire.bool_read(bool, r) or_break read {
+			value.heights = mln_style.range_read(mln_style.Range(f32), r) or_break read
+		}
 		return value, true
 	}
 	test_bucket_destroy(&value, binders_type)
@@ -596,6 +611,8 @@ test_bucket_read :: proc(
 test_bucket_type :: proc "contextless" ($S, $B: typeid) -> Bucket_Type(Test_Bucket(B)) {
 	return {upload = proc(self: ^Test_Bucket(B), up: ^Upload) {
 			test_bucket_upload(self, up, test_geometry_vtable(S).binders_type)
+		}, height_range = proc(self: ^Test_Bucket(B)) -> Maybe(mln_style.Range(f32)) {
+			return self.heights
 		}, clone = proc(self: ^Test_Bucket(B)) -> Test_Bucket(B) {
 			return test_bucket_clone(self, test_geometry_vtable(S).binders_type)
 		}, destroy = proc(self: ^Test_Bucket(B)) {
@@ -697,6 +714,11 @@ test_layout_build_feature :: proc(
 	feature := tile_layer_feature(source_layer, i) or_return
 	defer tile_data_feature_destroy(&feature)
 	geometry := tile_data_feature_geometry(&feature) or_return
+	if test_geometry_vtable(S).DRAWS_HEIGHTS && geometry.heights != nil {
+		range := bucket.heights.? or_else {}
+		mln_style.heights_extend_range(geometry.heights, &range)
+		bucket.heights = range
+	}
 	for ring in geometry.rings {
 		for p in ring {
 			// Each corner is the point doubled, with the corner's right
@@ -867,6 +889,7 @@ test_features_type :: proc "contextless" (
 		layout = layout,
 		TERRAIN = test_geometry_vtable(S).TERRAIN,
 		VOLUME = test_geometry_vtable(S).VOLUME,
+		DRAWS_HEIGHTS = test_geometry_vtable(S).DRAWS_HEIGHTS,
 		PLACES = test_geometry_vtable(S).PLACES,
 		new = proc(values: ^Layer_Values(S), allocator: runtime.Allocator) -> Test_Features(S) {
 			return test_features_make(values)

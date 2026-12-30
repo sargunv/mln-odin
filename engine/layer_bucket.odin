@@ -36,6 +36,9 @@ Bucket_Type :: struct($B: typeid) {
 	// the render thread, and rewrites the binders' values where feature
 	// state changes.
 	upload:        proc(self: ^B, up: ^Upload),
+	// The range of vertex heights in meters, including zero, if the
+	// geometry has Z. Zero heights still describe raised geometry. nil: none.
+	height_range:  proc(self: ^B) -> Maybe(mln_style.Range(f32)),
 	// How far above the ground, in meters, the bucket's highest content
 	// is raised, for a layer whose content's elevation is an expression.
 	// nil: 0.
@@ -290,6 +293,7 @@ Erased_Bucket_VTable :: struct {
 		layer: ^Tile_Layer,
 		layer_id: string,
 	) -> bool,
+	height_range:      proc(self: ^Erased_Bucket) -> Maybe(mln_style.Range(f32)),
 	max_elevation:     proc(self: ^Erased_Bucket) -> f32,
 	min_elevation:     proc(self: ^Erased_Bucket, layer_id: string) -> f32,
 	clone_bucket:      Erased_Bucket_Clone_Bucket, // feature: bench
@@ -331,6 +335,12 @@ erased_bucket_set_feature_state :: proc(
 	layer_id: string,
 ) -> bool {
 	return self.vtable.set_feature_state(self, states, layer, layer_id)
+}
+
+// `height_range` of the bucket's type.
+@(private, require_results)
+erased_bucket_height_range :: proc(self: ^Erased_Bucket) -> Maybe(mln_style.Range(f32)) {
+	return self.vtable.height_range(self)
 }
 
 // `max_elevation` of the bucket's type.
@@ -397,6 +407,10 @@ bucket_stored_vtable :: proc($B: typeid) -> ^Erased_Bucket_VTable {
 			self.type.upload(&self.bucket, &upload)
 			state, ok := upload.kind.(Kind_Feature_State)
 			return ok && state.rewrote
+		},
+		height_range = proc(self: ^Erased_Bucket) -> Maybe(mln_style.Range(f32)) {
+			self := container_of(self, Bucket_Stored(B), "erased_bucket")
+			return self.type.height_range(&self.bucket) if self.type.height_range != nil else nil
 		},
 		max_elevation = proc(self: ^Erased_Bucket) -> f32 {
 			self := container_of(self, Bucket_Stored(B), "erased_bucket")

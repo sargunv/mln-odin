@@ -461,6 +461,18 @@ origin_update_clear_cache :: proc(self: ^Origin_Update) {
 	source_tiles_cache_clear(self.parts.tiles, self.parts.ctx)
 }
 
+// Replaces the bounds of the source layer's vertex heights in meters. Use the
+// empty name for a source without named layers. Pass nil when new data has no
+// Z. Clearing all tiles forgets the bounds.
+origin_update_set_height_range :: proc(self: ^Origin_Update, layer: string, range: Maybe(mln_style.Range(f32))) {
+	info := &self.parts.tiles.info
+	if bounds, ok := range.?; ok {
+		source_info_height_range(info, layer)^ = bounds
+	} else if name, _ := delete_key(&info.height_ranges, layer); name != "" {
+		delete(name, info.allocator)
+	}
+}
+
 // Sets how a raster-dem source's pixels encode elevations.
 origin_update_set_encoding :: proc(self: ^Origin_Update, encoding: mln_style.Raster_Encoding) {
 	self.parts.tiles.info.dem_encoding = encoding

@@ -378,6 +378,8 @@ Erased_Layer_Type_VTable :: struct {
 	) -> ^mln_style.Erased_Style_Layer_Type,
 	fades_tiles:         proc(self: ^Erased_Layer_Type) -> bool,
 	places:              proc(self: ^Erased_Layer_Type) -> bool,
+	// nil: false.
+	draws_heights:       proc(self: ^Erased_Layer_Type) -> bool,
 	tile_fade:           proc(self: ^Erased_Layer_Type, layer: ^Erased_Evaluated_Layer) -> time.Duration,
 	create_render_layer: proc(
 		self: ^Erased_Layer_Type,
@@ -436,6 +438,13 @@ erased_layer_type_fades_tiles :: proc(self: ^Erased_Layer_Type) -> bool {
 @(private)
 erased_layer_type_places :: proc(self: ^Erased_Layer_Type) -> bool {
 	return self.vtable.places(self)
+}
+
+// Whether the type draws its source geometry at its vertex heights
+// (`Layer_Type.DRAWS_HEIGHTS`).
+@(private)
+erased_layer_type_draws_heights :: proc(self: ^Erased_Layer_Type) -> bool {
+	return self.vtable.draws_heights != nil && self.vtable.draws_heights(self)
 }
 
 // `Layer_Type.tile_fade` of `layer`; zero for a layer of another type.
@@ -536,6 +545,9 @@ layer_entry_vtable :: proc($L, $S, $I, $T: typeid) -> ^Erased_Layer_Type_VTable 
 		},
 		places = proc(s: ^Erased_Layer_Type) -> bool {
 			return self_of(s).type.PLACES
+		},
+		draws_heights = proc(s: ^Erased_Layer_Type) -> bool {
+			return self_of(s).type.DRAWS_HEIGHTS
 		},
 		tile_fade = proc(s: ^Erased_Layer_Type, layer: ^Erased_Evaluated_Layer) -> time.Duration {
 			self := self_of(s)

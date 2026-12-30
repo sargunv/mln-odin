@@ -370,6 +370,9 @@ Source_Info :: struct {
 	// What the tiles covered as the origin last said, or nil while it
 	// has nothing to make tiles from.
 	cover:         Maybe(Cover),
+	// Source layers with vertex heights. The origin can supply a range
+	// before any tile loads. Otherwise layouts widen it as tiles arrive.
+	height_ranges: map[string]mln_style.Range(f32), // Owned, with its keys.
 	// How a raster-dem source's pixels encode elevations, as its origin
 	// last set it.
 	dem_encoding:  mln_style.Raster_Encoding,
@@ -406,6 +409,7 @@ source_info_make :: proc(
 		id = id,
 		kind = erased_origin_kind(origin),
 		origin = origin,
+		height_ranges = make(map[string]mln_style.Range(f32), allocator),
 		dem_encoding = mln_style.Raster_Encoding_Mapbox{},
 		sparse = true,
 		feature_state = source_feature_state_make(allocator),
@@ -417,8 +421,29 @@ source_info_make :: proc(
 source_info_destroy :: proc(self: ^Source_Info) {
 	delete(self.id, self.allocator)
 	erased_origin_destroy(self.origin)
+	source_info_clear_height_ranges(self)
+	delete(self.height_ranges)
 	source_feature_state_destroy(&self.feature_state)
 	self^ = {}
+}
+
+// The bounds of the vertex heights of the source layer `layer`, which are zero
+// if it had none. Borrowed: valid until the source's bounds change.
+@(private, require_results)
+source_info_height_range :: proc(self: ^Source_Info, layer: string) -> ^mln_style.Range(f32) {
+	if layer not_in self.height_ranges {
+		self.height_ranges[strings.clone(layer, self.allocator)] = {}
+	}
+	return &self.height_ranges[layer]
+}
+
+// Forgets the bounds of every source layer.
+@(private)
+source_info_clear_height_ranges :: proc(self: ^Source_Info) {
+	for name in self.height_ranges {
+		delete(name, self.allocator)
+	}
+	clear(&self.height_ranges)
 }
 
 @(private)

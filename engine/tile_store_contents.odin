@@ -102,6 +102,19 @@ layout_buckets_add :: proc(self: ^Layout_Buckets, bucket: ^Erased_Bucket, layers
 	}
 }
 
+// Widens the known vertex heights of each source layer from its layout, without
+// opening other layers of the tile.
+@(private)
+layout_buckets_observe_heights :: proc(self: ^Layout_Buckets, source: ^Source_Info) {
+	for &laid in self.laid {
+		range := erased_bucket_height_range(self.buckets[laid.bucket]).? or_continue
+		name := mln_style.erased_layer_style_base(erased_evaluated_layer_style(laid.layer)).source_layer
+		bounds := source_info_height_range(source, name)
+		bounds.min = support.min_num(bounds.min, range.min)
+		bounds.max = support.max_num(bounds.max, range.max)
+	}
+}
+
 // Gives each dynamic bucket the resources of its draw resources, which
 // `hold` makes for the bucket's layer type.
 @(private)

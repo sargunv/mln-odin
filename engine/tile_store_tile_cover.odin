@@ -127,7 +127,10 @@ planar_space_make :: proc(
 		view_center_altitude(view),
 		state.max_content_elevation,
 	)
-	allowance := [2]f64{support.min_num(min_content, culling_elevation), support.max_num(0.0, culling_elevation)}
+	allowance := [2]f64 {
+		support.min_num(support.min_num(view_center_altitude(view), 0.0) + min_content, culling_elevation),
+		support.max_num(state.max_content_elevation, culling_elevation),
+	}
 
 	// A tile that touches the view's edge is in it when its content
 	// overflows. The frustum's planes land only to within a tiny fraction of
@@ -189,7 +192,9 @@ planar_space_tile_volume :: proc(
 ) -> Bounding_Volumes_Aabb {
 	elevations := self.allowance
 	if known, ok := range.?; ok {
-		elevations = {known[0] + self.min_content, known[1] + self.max_content_elevation}
+		// The tallest content may stand above sea level even where
+		// the ground is lower. Anything below the ground is hidden.
+		elevations = {known[0] + self.min_content, support.max_num(known[1], 0.0) + self.max_content_elevation}
 	}
 	side := self.num_tiles / support.powi(f64(2.0), i32(node.zoom))
 	corner := [3]f64{f64(node.wrap) * self.num_tiles + f64(node.x) * side, f64(node.y) * side, elevations[0]}
@@ -674,6 +679,7 @@ Globe_Globe_Space :: struct {
 	center_world:          f64,
 	first_copy_center_x:   f64,
 	min_cos_incidence:     f64,
+	min_content:           f64,
 	max_content_elevation: f64,
 	allowance:             [2]f64,
 }
@@ -754,7 +760,11 @@ globe_globe_space_make :: proc(
 		center_altitude,
 		state.max_content_elevation,
 	)
-	allowance := [2]f64{support.min_num(0.0, culling_elevation), support.max_num(0.0, culling_elevation)}
+	min_content := view_params(view).min_content_elevation
+	allowance := [2]f64 {
+		support.min_num(support.min_num(center_altitude, 0.0) + min_content, culling_elevation),
+		support.max_num(state.max_content_elevation, culling_elevation),
+	}
 
 	space = Globe_Globe_Space {
 		frustum               = frustum,
@@ -771,6 +781,7 @@ globe_globe_space_make :: proc(
 		center_world          = center_world,
 		first_copy_center_x   = first_copy_center_x,
 		min_cos_incidence     = min_cos_incidence,
+		min_content           = min_content,
 		max_content_elevation = state.max_content_elevation,
 		allowance             = allowance,
 	}
@@ -804,7 +815,10 @@ globe_globe_space_tile_volume :: proc(
 	elevations := self.allowance
 	known, ok := range.?
 	if ok {
-		elevations = {known[0], support.max_num(known[1] + self.max_content_elevation, self.allowance[1])}
+		elevations = {
+			known[0] + self.min_content,
+			support.max_num(known[1] + self.max_content_elevation, self.allowance[1]),
+		}
 	}
 	volume := globe_tile_bounding_volume(tile, elevations[0], elevations[1])
 	raised_limits: Maybe(Globe_Globe_Volume_Raised_Limits)
@@ -815,7 +829,7 @@ globe_globe_space_tile_volume :: proc(
 			self.horizon,
 			self.normal_length,
 			self.camera,
-			known[1] + self.max_content_elevation,
+			support.max_num(known[1], 0.0) + self.max_content_elevation,
 		)
 		raised_limits = limits
 	}

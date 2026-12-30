@@ -697,7 +697,7 @@ line_layout_spec_add_feature :: proc(
 	mln_engine.build_cx_index(cx, index, geometry)
 	line_bucket_add_geometry(
 		bucket,
-		geometry.rings[:],
+		geometry,
 		feature,
 		&cx.parameters.tile_id.canonical,
 		&cx.parameters.world,

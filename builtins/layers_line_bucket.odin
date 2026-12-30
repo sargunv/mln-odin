@@ -317,6 +317,7 @@ dash_array_binder_attribute :: proc(
 Line_Bucket :: struct {
 	layout:                  mln_style.Line_Layout_Properties(.Possibly_Evaluated), // Owned, from `allocator`.
 	vertices:                mln_engine.Geometry_List(Line_Layout_Vertex), // Owned.
+	height_range:            Maybe(mln_style.Range(f32)),
 	// A vertex for each of `vertices` once a line is clipped, and none
 	// before: zeros for the vertices of a line that isn't.
 	progress:                mln_engine.Geometry_List(Line_Progress_Vertex), // Owned.
@@ -343,6 +344,7 @@ line_bucket_clone :: proc(self: ^Line_Bucket, allocator := context.allocator) ->
 	return {
 		layout = mln_style.line_layout_properties_clone(&self.layout, allocator),
 		vertices = mln_engine.geometry_list_clone(&self.vertices, allocator),
+		height_range = self.height_range,
 		progress = mln_engine.geometry_list_clone(&self.progress, allocator),
 		clips = slice.clone_to_dynamic(self.clips[:], allocator),
 		max_clip_length = self.max_clip_length,
@@ -378,6 +380,11 @@ line_bucket_destroy :: proc(self: ^Line_Bucket) {
 line_bucket_write :: proc(self: ^Line_Bucket, w: ^mln_wire.Writer) {
 	mln_style.line_layout_properties_write(&self.layout, w)
 	mln_engine.geometry_list_write(&self.vertices, w)
+	height_range, has_heights := self.height_range.?
+	mln_wire.bool_write(&has_heights, w)
+	if has_heights {
+		mln_style.range_write(&height_range, w)
+	}
 	mln_engine.geometry_list_write(&self.progress, w)
 	mln_wire.write_varint(w, u64(len(self.clips)))
 	for &clip in self.clips {
@@ -404,6 +411,9 @@ line_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Line_Bucket, ok: bool) 
 		value.allocator = context.allocator
 		value.layout = mln_style.line_layout_properties_read(type_of(value.layout), r) or_break read
 		value.vertices = mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
+		if mln_wire.bool_read(bool, r) or_break read {
+			value.height_range = mln_style.range_read(mln_style.Range(f32), r) or_break read
+		}
 		value.progress = mln_engine.geometry_list_read(type_of(value.progress), r) or_break read
 		clips_len := mln_wire.reader_length(r) or_break read
 		value.clips = make([dynamic][2]f64, clips_len)
@@ -520,7 +530,7 @@ line_bucket_has_data :: proc(self: ^Line_Bucket) -> bool {
 @(private)
 line_bucket_add_geometry :: proc(
 	self: ^Line_Bucket,
-	lines: []mln_style.Geometry_Coordinates,
+	lines: ^mln_style.Tile_Feature_Geometry_Collection,
 	feature: ^mln_style.Geometry_Tile_Feature,
 	canonical: ^mln_style.Canonical_Tile_ID,
 	world: ^mln_style.World_Mapping,
@@ -528,13 +538,18 @@ line_bucket_add_geometry :: proc(
 ) {
 	// Without a line layer, a build's `Tessellator` has no `Line_Scratch`.
 	when FEATURE_LAYER_LINE {
+		if lines.heights != nil {
+			range := self.height_range.? or_else {}
+			mln_style.heights_extend_range(lines.heights, &range)
+			self.height_range = range
+		}
 		closed := mln_style.geometry_tile_feature_feature_type(feature) == .Polygon
 		granularity := mln_style.subdivision_granularity_expression_granularity_for_zoom_level(
 			self.subdivision_granularity.line,
 			canonical.z,
 		)
 		feature_options: Maybe(Line_Options)
-		for &whole_line in lines {
+		for &whole_line in lines.rings {
 			if len(whole_line) < (3 if closed else 2) {
 				warn_invalid_geometry()
 				continue
@@ -656,6 +671,7 @@ warn_invalid_geometry :: proc() {
 @(private, rodata)
 line_bucket_type := mln_engine.Bucket_Type(Line_Bucket) {
 	upload = line_bucket_upload,
+	height_range = proc(self: ^Line_Bucket) -> Maybe(mln_style.Range(f32)) {return self.height_range},
 	clone = proc(self: ^Line_Bucket) -> Line_Bucket {return line_bucket_clone(self)},
 	destroy = line_bucket_destroy,
 	write = line_bucket_write,

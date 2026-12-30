@@ -474,6 +474,15 @@ render_orchestrator_update :: proc(
 	paint_resources_settled := true
 	for layer, index in self.layers {
 		renders := will_render[index]
+		if evaluated := render_layer_base(layer).evaluated_properties;
+		   renders && erased_layer_type_draws_heights(erased_evaluated_layer_entry(evaluated)) {
+			range: Maybe(mln_style.Range(f32))
+			source := mln_style.erased_layer_style_base(erased_evaluated_layer_style(evaluated)).source
+			if tiles := render_orchestrator_source_tiles(self, source); tiles != nil {
+				range = source_tiles_height_range(tiles, evaluated)
+			}
+			render_layer_set_height_range(layer, range)
+		}
 		if render_layer_is_renderable(layer) != renders {
 			render_layer_set_renderable(layer, renders)
 		}

@@ -517,6 +517,43 @@ tile_store__tile_cover__tests__a_pitched_view_keeps_the_tiles_whose_content_rise
 	}
 }
 
+// Below-ground content can enter the top of the view from beyond
+// the far edge of the ground visible on screen.
+@(test)
+tile_store__tile_cover__tests__a_pitched_view_keeps_tiles_whose_content_dips_into_it :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	covers :: proc(view: ^View, above: mln_style.Canonical_Tile_ID) -> bool {
+		parameters := tile_cover_parameters_make(view)
+		cover := tile_store_tile_cover(
+			&parameters,
+			18,
+			mln_style.Range(u8){min = 0, max = 18},
+			nil,
+			context.temp_allocator,
+		)
+		for tile in cover {
+			if tile.canonical == above {
+				return true
+			}
+		}
+		return false
+	}
+	for projection in ([]string{"mercator", "vertical-perspective"}) {
+		transform_ := transform(1024, 768)
+		defer transform_destroy(&transform_)
+		transform_set_projection(&transform_, projection_named(projection))
+		jump_to(&transform_, turned(at(48.8545, 2.3468, 18.8), pitch = 45.0))
+		view := &transform_.state.view
+		pixel := Screen_Coordinate{512.0, 0.0}
+		top := view_tile_at_pixel(view, &pixel, 18).p
+		above := cn(18, support.saturating_cast(u32, top.x), support.saturating_cast(u32, top.y) - 1)
+		testing.expect(t, !covers(view, above), projection)
+		dipping := view_with_min_content_elevation(view, -100.0)
+		defer view_destroy(&dipping)
+		testing.expect(t, covers(&dipping, above), projection)
+	}
+}
+
 // At the default zoom tolerance, a view pitched as far as 60 degrees, no
 // wider than 16:9, shows every tile at one zoom, the nominal one: on a map
 // and a globe, on flat ground and over terrain. Turning terrain or the
@@ -2214,20 +2251,20 @@ port__tile_store__tile_cover__random_views_match_rust :: proc(t: ^testing.T) {
 	}
 	expected := [Kind][Function]Hash {
 		.Mercator = {
-			.Flat = 0x90f96d8a713f40db,
-			.Terrain = 0x8017727d6ae049fb,
+			.Flat = 0x961d599cbebf3c96,
+			.Terrain = 0xa65d7be6213adf1e,
 			.Level = 0x24e5c1675338c142,
 			.Copies = 0x1d0b43b3711ce889,
 		},
 		.Globe = {
-			.Flat = 0x73a4222fb9ddbafb,
-			.Terrain = 0xa0331b6708ba4896,
+			.Flat = 0x20530a316d779af8,
+			.Terrain = 0x08ed0f9982729a71,
 			.Level = 0x69bfdb879e6181ae,
 			.Copies = 0x43f03731e0320644,
 		},
 		.Blending = {
-			.Flat = 0xdaf8231da2e912d6,
-			.Terrain = 0x15e360b011823600,
+			.Flat = 0x4e2159cc5f506e4b,
+			.Terrain = 0x160e3d29c5874cf7,
 			.Level = 0x7e0572a03d67b50b,
 			.Copies = 0x71acf4368f9cf4b9,
 		},

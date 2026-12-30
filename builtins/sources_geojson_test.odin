@@ -766,3 +766,29 @@ port__sources__geojson__tile__geometry__one_part_takes_no_block_of_its_own :: pr
 		}
 	}
 }
+
+@(test)
+sources__geojson__source_bounds_include_signed_heights_before_the_first_tile_is_cut :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	options := mln_style.geo_json_options_default()
+	defer mln_style.geo_json_options_destroy(&options)
+	Range :: Maybe(mln_style.Range(f32))
+	Case :: struct {
+		mode:   Maybe(mln_style.Height_Mode),
+		bounds: Range,
+	}
+	raised := mln_style.Range(f32) {
+		min = -32.0,
+		max = 90.0,
+	}
+	for c in ([]Case{{nil, nil}, {.Ground, raised}, {.Absolute, raised}}) {
+		line := parse(t, `{"type":"LineString","coordinates":[[0,0,-32],[1,0,90],[2,0]]}`)
+		features, features_err := mln_style.source_features_make(line, &options, c.mode)
+		if !testing.expectf(t, features_err == nil, "%v", features_err) do return
+		world := mln_style.mercator
+		data, err := create_geojson_index_data(features, false, &options, &world)
+		defer geo_json_data_release(data)
+		if !testing.expectf(t, err == nil, "%v", err) do return
+		testing.expect_value(t, geo_json_data_height_range(data), c.bounds)
+	}
+}

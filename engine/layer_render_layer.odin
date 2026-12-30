@@ -417,6 +417,8 @@ Render_Layer_Base :: struct {
 	// The shared target that the frame's draws of the layer draw into
 	// instead of the map, if any.
 	route:                Maybe(int),
+	// Whether this layer draws its source layer's vertex heights this frame.
+	raised:               bool,
 	// Where the tiles the layer's update found are among the frame's
 	// (`Layer_Update_Parameters.found`).
 	found:                support.Range(int),
@@ -961,6 +963,9 @@ Layer_Type :: struct($L, $S, $I, $T: typeid) {
 	layout:              intrinsics.type_field_type(I, "layout"),
 	// The order the layer draws its source's tiles in.
 	TILE_ORDER:          Tile_Order,
+	// Whether the layer draws geometry with Z directly in 3D. With
+	// two-dimensional data the usual terrain and routing rules apply.
+	DRAWS_HEIGHTS:       bool,
 	// How the layer meets terrain.
 	TERRAIN:             On_Terrain,
 	// Whether the layer draws 3D geometry, whose depth it writes in the
@@ -1224,13 +1229,13 @@ hosted_destroy :: proc(self: ^Hosted($L, $S, $I, $T)) {
 	self^ = {}
 }
 
-// The subset of `epochs` that affect layers of the type `type`.
+// The subset of `epochs` that affect the layer.
 @(private = "file")
-hosted_relevant_epochs :: proc(type: ^Layer_Type($L, $S, $I, $T), epochs: Draw_Frame_Epochs) -> Draw_Frame_Epochs {
+hosted_relevant_epochs :: proc(self: ^Hosted($L, $S, $I, $T), epochs: Draw_Frame_Epochs) -> Draw_Frame_Epochs {
 	return {
 		base = epochs.base,
 		light = epochs.light,
-		ground = epochs.ground if on_terrain_stands(type.TERRAIN) else 0,
+		ground = epochs.ground if on_terrain_stands(hosted_terrain(self)) else 0,
 		shadow = epochs.shadow,
 		images = epochs.images,
 	}
@@ -1385,7 +1390,7 @@ hosted_draw :: proc(
 	into: Draws_For,
 	stores: Frame_Stores,
 ) {
-	epochs := hosted_relevant_epochs(self.type, parameters.draw_epochs)
+	epochs := hosted_relevant_epochs(self, parameters.draw_epochs)
 	targets, is_map := into.(^Shared_Targets)
 	drape, _ := into.(Draws_For_Drape)
 	can_retain :=
@@ -1614,6 +1619,8 @@ Render_Layer_VTable :: struct {
 		targets: ^Shared_Targets,
 		stores: Frame_Stores,
 	),
+	// nil: the layer draws no vertex heights.
+	set_height_range:         proc(self: ^Render_Layer, range: Maybe(mln_style.Range(f32))),
 	terrain:                  proc(self: ^Render_Layer) -> On_Terrain,
 	// nil: false.
 	draws_on_ground:          proc(self: ^Render_Layer) -> bool,
@@ -1831,7 +1838,16 @@ render_layer_update_draws :: proc(
 	self.vtable.update_draws(self, gpu, parameters, source, targets, stores)
 }
 
-// How the layer meets terrain (`Layer_Type.TERRAIN`).
+// Updates the bounds of vertex heights a layer draws, before the frame sets the
+// far plane.
+@(private)
+render_layer_set_height_range :: proc(self: ^Render_Layer, range: Maybe(mln_style.Range(f32))) {
+	if self.vtable.set_height_range != nil {
+		self.vtable.set_height_range(self, range)
+	}
+}
+
+// How the layer meets terrain (`Layer_Type.TERRAIN`, standing when raised).
 @(private)
 render_layer_terrain :: proc(self: ^Render_Layer) -> On_Terrain {
 	return self.vtable.terrain(self)
@@ -2300,8 +2316,8 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 		) {
 			self := self_of(s)
 			projection := mln_gfx.Projection_Variant.Mercator
-			if !terrain || !on_terrain_drapes(self.type.TERRAIN) {
-				projection = mln_gfx.projection_variant_make(globe, terrain && on_terrain_stands(self.type.TERRAIN))
+			if meets := hosted_terrain(self); !terrain || !on_terrain_drapes(meets) {
+				projection = mln_gfx.projection_variant_make(globe, terrain && on_terrain_stands(meets))
 			}
 			if self.shaders_added == projection || self.values.evaluated.render_passes == {} {
 				return
@@ -2328,7 +2344,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			stores: Frame_Stores,
 		) {
 			self := self_of(s)
-			stands := on_terrain_stands(self.type.TERRAIN) && parameters.ground != nil
+			stands := on_terrain_stands(hosted_terrain(self)) && parameters.ground != nil
 			hosted_use_projection_variant(
 				self,
 				mln_gfx.projection_variant_make(view_is_globe(&parameters.transform_params.view), stands),
@@ -2355,18 +2371,29 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			}
 			hosted_remove_all_draws(self)
 		},
+		set_height_range = proc(s: ^Render_Layer, range: Maybe(mln_style.Range(f32))) {
+			self := self_of(s)
+			heights, raised := range.?
+			if self.base.raised != raised {
+				hosted_retire_draws(self)
+				self.shaders_added = nil
+				self.base.raised = raised
+			}
+			self.base.elevation_bounds = {heights.min, heights.max}
+		},
 		terrain = proc(s: ^Render_Layer) -> On_Terrain {
-			return self_of(s).type.TERRAIN
+			return hosted_terrain(self_of(s))
 		},
 		draws_on_ground = proc(s: ^Render_Layer) -> bool {
 			return hosted_draws_on_ground(self_of(s))
 		},
 		volume = proc(s: ^Render_Layer) -> bool {
-			return self_of(s).type.VOLUME
+			self := self_of(s)
+			return self.type.VOLUME || self.base.raised
 		},
 		routes = proc(s: ^Render_Layer) -> bool {
 			self := self_of(s)
-			return self.type.ROUTES.? or_else !self.type.VOLUME
+			return (self.type.ROUTES.? or_else !self.type.VOLUME) && !self.base.raised
 		},
 		set_route = proc(s: ^Render_Layer, route: Maybe(int)) {
 			self := self_of(s)
@@ -2408,7 +2435,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			drape := drape
 			// Only a layer that drapes, or that draws onto the ground it stands
 			// on, draws in a drape.
-			if on_terrain_drapes(self.type.TERRAIN) {
+			if on_terrain_drapes(hosted_terrain(self)) {
 				// A drape is flat: the layer's draws are Mercator's.
 				hosted_use_projection_variant(self, .Mercator)
 			} else {
@@ -2568,7 +2595,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			if !self.base.is_renderable || self.type.hit_frame == nil {
 				return
 			}
-			_, flat := self.type.TERRAIN.(On_Terrain_Flat)
+			_, flat := hosted_terrain(self).(On_Terrain_Flat)
 			query := Frame_Query(S) {
 				values   = &self.values,
 				view     = view,
@@ -2603,9 +2630,15 @@ hosted_uses_crossfade :: proc(self: ^Hosted($L, $S, $I, $T)) -> bool {
 	return self.type.crossfades != nil && self.type.crossfades(&self.values)
 }
 
+// How the layer meets terrain: standing when raised, else as its type does.
+@(private = "file")
+hosted_terrain :: proc(self: ^Hosted($L, $S, $I, $T)) -> On_Terrain {
+	return Render_Layer_Ground_Depth.None if self.base.raised else self.type.TERRAIN
+}
+
 @(private = "file")
 hosted_draws_on_ground :: proc(self: ^Hosted($L, $S, $I, $T)) -> bool {
-	return on_terrain_stands(self.type.TERRAIN) && self.base.evaluation.draws_on_ground
+	return on_terrain_stands(hosted_terrain(self)) && self.base.evaluation.draws_on_ground
 }
 
 @(private = "file")
