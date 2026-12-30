@@ -3,7 +3,7 @@
 #+private file
 package mln_examples_common
 
-// Tests of lab_probes_forecast_gpu_d3d12_windows.odin.
+// Tests of app_demos_forecast_gpu_d3d12_windows.odin.
 
 import "core:slice"
 import "core:testing"

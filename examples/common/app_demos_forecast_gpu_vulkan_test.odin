@@ -3,7 +3,7 @@
 #+private file
 package mln_examples_common
 
-// Tests of lab_probes_forecast_gpu_vulkan.odin, and the Vulkan device of the
+// Tests of app_demos_forecast_gpu_vulkan.odin, and the Vulkan device of the
 // package's tests.
 
 import "core:sync"

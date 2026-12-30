@@ -1,7 +1,7 @@
 # Lab showcase sessions
 
 `<id>.jsonl` is what the Rust Lab does in a session of the showcase `<id>`, for
-the tests of `lab_probes_aerial_video_test.odin`.
+the tests of `app_demos_aerial_video_test.odin`.
 
 Written by a Rust program, which drives the Rust `Lab` over a map without a
 device (on macOS on Apple silicon, whose libm the sines of aerial-video's

@@ -3,7 +3,7 @@
 #+private file
 package mln_examples_common
 
-// Tests of lab_probes_forecast_gpu_gl.odin.
+// Tests of app_demos_forecast_gpu_gl.odin.
 
 import "core:testing"
 import mln_gl "mln:backends/gl"

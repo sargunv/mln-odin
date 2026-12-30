@@ -33,7 +33,7 @@ port__lab__probes__image_effects__styles_golden :: proc(t: ^testing.T) {
 		{"watercolor", 99.0, true},
 	}
 	golden, err := os.read_entire_file(
-		testkit.package_file("testdata/lab_probes/styles.jsonl"),
+		testkit.package_file("testdata/app_demos/styles.jsonl"),
 		context.temp_allocator,
 	)
 	testing.expect(t, err == nil, "styles.jsonl")
@@ -69,7 +69,7 @@ port__lab__probes__heat_spread__styles_golden :: proc(t: ^testing.T) {
 		{"buildings", "polygon", 9.0, 1.0},
 	}
 	golden, err := os.read_entire_file(
-		testkit.package_file("testdata/lab_probes/styles.jsonl"),
+		testkit.package_file("testdata/app_demos/styles.jsonl"),
 		context.temp_allocator,
 	)
 	testing.expect(t, err == nil, "styles.jsonl")
@@ -99,12 +99,12 @@ port__lab__probes__heat_spread__styles_golden :: proc(t: ^testing.T) {
 port__lab__probes__landmarks__assets_golden :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	cases, cases_err := os.read_entire_file(
-		testkit.package_file("testdata/lab_probes/landmarks_assets_cases.txt"),
+		testkit.package_file("testdata/app_demos/landmarks_assets_cases.txt"),
 		context.temp_allocator,
 	)
 	testing.expect(t, cases_err == nil, "landmarks_assets_cases.txt")
 	golden, golden_err := os.read_entire_file(
-		testkit.package_file("testdata/lab_probes/landmarks_assets.txt"),
+		testkit.package_file("testdata/app_demos/landmarks_assets.txt"),
 		context.temp_allocator,
 	)
 	testing.expect(t, golden_err == nil, "landmarks_assets.txt")
@@ -333,7 +333,7 @@ port__lab__probes__landmarks__sessions_golden :: proc(t: ^testing.T) {
 	}
 
 	golden, golden_err := os.read_entire_file(
-		testkit.package_file("testdata/lab_probes/replay.txt"),
+		testkit.package_file("testdata/app_demos/replay.txt"),
 		context.temp_allocator,
 	)
 	testing.expect(t, golden_err == nil, "replay.txt")

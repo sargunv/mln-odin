@@ -3,8 +3,8 @@
 #+private file
 package mln_examples_common
 
-// Tests of lab_probes_forecast_gpu.odin and
-// lab_probes_forecast_gpu_metal_darwin.odin.
+// Tests of app_demos_forecast_gpu.odin and
+// app_demos_forecast_gpu_metal_darwin.odin.
 
 @(require) import NS "core:sys/darwin/Foundation"
 import "core:testing"

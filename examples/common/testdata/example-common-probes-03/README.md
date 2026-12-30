@@ -2,7 +2,7 @@
 
 What the Rust showcases open-now, roof-gallery, starfield, street-names,
 true-width and weather of `examples/common/src/lab/probes` build and do, for the
-`port__lab__probes__*` tests of `lab_probes_test.odin`.
+`port__lab__probes__*` tests of `app_demos_test.odin`.
 
 Written by a Rust program, which compiles the Rust files with stand-ins for the
 Lab and the engine (on macOS on Apple silicon, whose libm the sines of the roof

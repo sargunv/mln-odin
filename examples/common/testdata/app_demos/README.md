@@ -1,7 +1,7 @@
 # Lab showcase goldens
 
 What the Rust showcases of `examples/common/src/lab/probes` build, for the
-`port__lab__probes__*` tests of `lab_probes_image_effects_test.odin`.
+`port__lab__probes__*` tests of `app_demos_image_effects_test.odin`.
 
 Written by a Rust program, which compiles the Rust files with stand-ins for the
 crates they use (on macOS on Apple silicon: the offset rings come from its
