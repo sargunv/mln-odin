@@ -726,13 +726,14 @@ Geometry_Contents :: struct {
 // Built on the caller's stack.
 @(private)
 Rendered_Feature_Query :: struct {
-	screen:       []Screen_Coordinate, // Borrowed: valid until the query returns.
-	ground:       Maybe(Query_Ground),
-	view:         ^View, // Borrowed: valid until the query returns.
-	layers:       ^Query_Layers, // Borrowed: valid until the query returns.
-	options:      ^Rendered_Query_Options, // Borrowed: valid until the query returns.
-	global_state: ^mln_style.Global_State_Map, // Borrowed: valid until the query returns. May be nil.
-	proj_matrix:  ^matrix[4, 4]f64, // Borrowed: valid until the query returns.
+	near_distance: f64, // `Query_Region.near_distance`.
+	screen:        []Screen_Coordinate, // Borrowed: valid until the query returns.
+	ground:        Maybe(Query_Ground),
+	view:          ^View, // Borrowed: valid until the query returns.
+	layers:        ^Query_Layers, // Borrowed: valid until the query returns.
+	options:       ^Rendered_Query_Options, // Borrowed: valid until the query returns.
+	global_state:  ^mln_style.Global_State_Map, // Borrowed: valid until the query returns. May be nil.
+	proj_matrix:   ^matrix[4, 4]f64, // Borrowed: valid until the query returns.
 }
 
 // Takes ownership of `result`, `answer` and `deps`. Returns memory from
@@ -834,8 +835,8 @@ geometry_contents_query_padding :: proc(self: ^Geometry_Contents, layers: ^Query
 	return query_padding
 }
 
-// Adds the rendered features of tile `id` in `query_geometry` to
-// `result`. Over `query.ground`, where `query.screen` points meet it,
+// Adds the rendered features of tile `id`, which draws its parts in `mask`, in
+// `query_geometry` to `result`. Over `query.ground`, where `query.screen` points meet it,
 // the features of layers that stand on it are found where they stand.
 // With `whole_tile`, every feature of the tile is a candidate. What it adds to
 // `result` comes from `allocator`, which must be the one `result` is from.
@@ -843,6 +844,7 @@ geometry_contents_query_padding :: proc(self: ^Geometry_Contents, layers: ^Query
 geometry_contents_query_rendered_features :: proc(
 	self: ^Geometry_Contents,
 	id: Overscaled_Tile_ID,
+	mask: ^Tile_Mask,
 	result: ^Query_Results,
 	query_geometry: []mln_style.Geometry_Coordinate,
 	whole_tile: bool,
@@ -873,6 +875,9 @@ geometry_contents_query_rendered_features :: proc(
 	tile_size := mln_style.TILE_SIZE_D * f64(overscaled_tile_id_overscale_factor(id))
 	scale := support.exp2(view_zoom(query.view) - f64(id.overscaled_z))
 	region := Query_Region {
+		near_distance        = query.near_distance,
+		mask                 = mask,
+		contents             = self,
 		geometry             = query_geometry,
 		screen               = query.screen,
 		whole_tile           = whole_tile,

@@ -98,7 +98,8 @@ holds_feature :: proc(found: []Found, earlier: [][]Found, feature: ^Found) -> bo
 }
 
 // The features the source's rendered tiles draw in `query.screen`, screen
-// points from the top left, traced past the globe's limb
+// points from the top left. The candidate footprint follows `geometry`,
+// traced over terrain and past the globe's limb
 // (`query_screen_geometry`).
 // With `query.ground`, the ground a frame drew of the terrain, a point finds
 // features where its line of sight first meets the ground; else, and
@@ -115,13 +116,14 @@ holds_feature :: proc(found: []Found, earlier: [][]Found, feature: ^Found) -> bo
 source_tiles_query_rendered_features :: proc(
 	self: ^Source_Tiles,
 	query: ^Rendered_Feature_Query,
+	geometry: []Screen_Coordinate,
 	volume: bool,
 	allocator := context.allocator,
 ) -> (
 	result: Query_Results,
 	err: mln_style.Error,
 ) {
-	geometry, view, layers := query.screen, query.view, query.layers
+	view, layers := query.view, query.layers
 	feature_state := &self.info.feature_state
 
 	result = make(Query_Results, allocator)
@@ -229,13 +231,13 @@ source_tiles_query_rendered_features :: proc(
 	// Sorted by (z, y, x, wrap), so that a tile's world copies follow
 	// one another.
 	Sorted_Tile :: struct {
-		id:  Unwrapped_Tile_ID,
-		key: Data_Tile_ID,
+		id:    Unwrapped_Tile_ID,
+		entry: ^Rendered, // Borrowed: valid until the query returns.
 	}
 	sorted_tiles := make([dynamic]Sorted_Tile, 0, mln_style.sorted_map_len(&self.rendered), context.temp_allocator)
 	rendered := mln_style.sorted_map_iter(&self.rendered)
 	for id, entry in mln_style.sorted_map_iter_next(&rendered) {
-		append(&sorted_tiles, Sorted_Tile{id, entry.key})
+		append(&sorted_tiles, Sorted_Tile{id, entry})
 	}
 	slice.sort_by_cmp(sorted_tiles[:], proc(a, b: Sorted_Tile) -> slice.Ordering {
 		x, y := a.id, b.id
@@ -267,7 +269,7 @@ source_tiles_query_rendered_features :: proc(
 
 	for sorted in sorted_tiles {
 		id := sorted.id
-		tile := source_tiles_tile(self, sorted.key)
+		tile := source_tiles_tile(self, sorted.entry.key)
 		if tile == nil {
 			continue
 		}
@@ -327,6 +329,7 @@ source_tiles_query_rendered_features :: proc(
 			query_err := geometry_contents_query_rendered_features(
 				contents,
 				copy_id,
+				&sorted.entry.mask,
 				&found,
 				tile_space_query_geometry[:],
 				whole_tiles,

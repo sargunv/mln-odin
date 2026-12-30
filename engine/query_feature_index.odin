@@ -56,6 +56,13 @@ Query_Ground :: struct {
 // Where a query looks in a tile: its geometry in tile units, seen through
 // the camera. Stack-built; never stored.
 Query_Region :: struct {
+	// Distance to the near plane in camera pixels, including the depth remap for
+	// Mercator volumes.
+	near_distance:        f64,
+	// The parts of this tile that finer tiles have not replaced.
+	mask:                 ^Tile_Mask, // Borrowed: valid until the query returns.
+	// What the tile holds; nil for a region that isn't of a tile's contents.
+	contents:             ^Geometry_Contents, // Borrowed: valid until the query returns.
 	// The query's geometry. For a layer that draws 3D geometry
 	// (`VOLUME` of its `Layer_Type`), it reaches along
 	// the lines of sight to where the view starts drawing, so that it holds
@@ -86,6 +93,24 @@ Query_Region :: struct {
 
 // What the hit tests of layers whose features stand at points share
 // (`hit` of a `Layer_Type`), as circles do:
+
+// The layout that produced the candidate geometry, including its tile's
+// evaluated layout properties and subdivision settings, for the layer
+// `layer_id`, whose type reads tiles as an `I`. Borrows the region's tile.
+@(require_results)
+query_region_data :: proc(
+	self: ^Query_Region,
+	$I: typeid,
+	layer_id: string,
+) -> (
+	data: intrinsics.type_field_type(I, "data"),
+	ok: bool,
+) {
+	if self.contents == nil {
+		return
+	}
+	return input_find_laid(I, self.contents, layer_id)
+}
 
 // The height of the ground under `point` of the tile, in meters; 0
 // without ground.
@@ -201,15 +226,15 @@ query_region_shows :: proc(self: ^Query_Region, drawn: [2]f64, elevation: f64) -
 // How many times its padding a query reaches past its geometry in `tile`
 // for the features aligned with the map: on the globe, which draws them
 // the same size everywhere, they span more of the tile's units away from
-// the equator, the most at the tile's edge nearest a pole
-// (`projection_map_aligned_scale_at`);
-// 1 on Mercator.
+// the equator, the most at the tile's edge nearest a pole. Where that scale
+// exceeds 1, lines grow at least as much as symbols during the transition
+// because the center's pixel scale is at least 1.
 @(private)
 map_aligned_padding_scale :: proc(view: ^View, tile: Unwrapped_Tile_ID) -> f64 {
 	scale := f64(1)
 	for y in ([2]f64{0, f64(mln_style.EXTENT)}) {
 		point := [2]f64{0, y}
-		scale = support.max_num(scale, projection_map_aligned_scale_at(view_projection(view), view, &point, tile))
+		scale = support.max_num(scale, projection_line_scale_at(view_projection(view), view, &point, tile))
 	}
 	return scale
 }

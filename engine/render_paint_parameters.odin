@@ -36,8 +36,6 @@ Transform_Parameters :: struct {
 	proj_matrix:              matrix[4, 4]f64,
 	aligned_proj_matrix:      matrix[4, 4]f64,
 	near_clipped_proj_matrix: matrix[4, 4]f64,
-	// The near plane of `near_clipped_proj_matrix`, in pixels.
-	near_clipped_near_z:      f64,
 	view:                     View, // Owned.
 	// The pixel scale that the draws size what they size in pixels at
 	// (`projection_pixel_scale`): `view`'s, or in a drape over the globe
@@ -61,18 +59,12 @@ transform_parameters_make :: proc(view: ^View, allocator := context.allocator) -
 	// grid, taking into account odd viewport sizes.
 	aligned_proj_matrix := view_projection_matrix_with(&state, near_z, true)
 
-	// A second projection matrix for the layers that test depth as
-	// space (fill-extrusion), with the near plane farther out for depth
-	// precision: a fiftieth of the view's height. Any farther, and a steep
-	// view clips the roofs nearest it.
-	near_clipped_near_z := f64(view_size(&state).height) / 50.0
-	near_clipped_proj_matrix := view_projection_matrix_with(&state, near_clipped_near_z, false)
+	near_clipped_proj_matrix := view_projection_matrix_with(&state, view_volume_near_z(&state), false)
 
 	return {
 		proj_matrix = proj_matrix,
 		aligned_proj_matrix = aligned_proj_matrix,
 		near_clipped_proj_matrix = near_clipped_proj_matrix,
-		near_clipped_near_z = near_clipped_near_z,
 		pixel_scale = projection_pixel_scale(view_projection(&state), &state),
 		view = state,
 		tile_projections = tile_projections_default(allocator),

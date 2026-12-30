@@ -27,13 +27,7 @@ compute :: proc(
 ) -> Frame_Transform {
 	state := &transform.view
 	world_size := world_size(view_scale(state))
-	proj_matrix: matrix[4, 4]f64
-	near: f64
-	if terrain {
-		proj_matrix, near = transform.proj_matrix, view_near_z(state)
-	} else {
-		proj_matrix, near = transform.near_clipped_proj_matrix, transform.near_clipped_near_z
-	}
+	proj_matrix := transform.proj_matrix if terrain else transform.near_clipped_proj_matrix
 	world_to_clip := glam.d_mat4_mul_mat4(proj_matrix, glam.d_mat4_from_scale({world_size, world_size, 1.0}))
 	far_depth := f64(depth_range_size)
 	// Clip z over w from 0 to 1 is the 3D layers' depth over `far_depth`:
@@ -41,14 +35,13 @@ compute :: proc(
 	z, w := glam.d_mat4_row(world_to_clip, 2), glam.d_mat4_row(world_to_clip, 3)
 	row := far_depth * z if clip_depth_range == .Zero_To_One else 2.0 * far_depth * z - w
 	glam.d_mat4_set_row(&world_to_clip, 2, row)
-	far := view_far_z(state)
+	near_distance, far_distance := view_volume_clip_distances(state, terrain)
 	return {
-		matrix_          = world_to_clip,
+		matrix_ = world_to_clip,
 		clip_depth_range = clip_depth_range,
-		// Where OpenGL's clip z, from -w at `near` to w at `far`, is 0.
-		near_distance    = 2.0 * near * far / (far + near),
-		far_distance     = far,
-		far_depth        = far_depth,
-		globe            = view_is_globe(state),
+		near_distance = near_distance,
+		far_distance = far_distance,
+		far_depth = far_depth,
+		globe = view_is_globe(state),
 	}
 }

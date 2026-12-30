@@ -1631,6 +1631,17 @@ vertical_perspective_projection_pixel_scale :: proc(view: ^View) -> f64 {
 	)
 }
 
+// `projection_line_scale_at` on the globe. Line shaders blend the local
+// thickness and the center pixel scale separately. Symbols blend the ratio
+// instead.
+@(private)
+vertical_perspective_projection_line_scale_at :: proc(view: ^View, point: ^[2]f64, tile: Unwrapped_Tile_ID) -> f64 {
+	thickness := 1.0 / vertical_perspective_projection_tile_coordinates_to_angles(point, tile)[3]
+	t := camera_view_projection_transition(view)
+	blended := mln_style.interpolate(f64(1.0), thickness, t) if t < 0.999 else thickness
+	return blended / vertical_perspective_projection_pixel_scale(view)
+}
+
 // `projection_map_aligned_scale_at` on the globe.
 @(private)
 vertical_perspective_projection_map_aligned_scale_at :: proc(

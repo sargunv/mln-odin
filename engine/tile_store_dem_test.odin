@@ -1346,6 +1346,7 @@ port__tile_store__contents__a_rendered_query_reaches_as_far_as_its_layers :: pro
 	options: Rendered_Query_Options
 	matrix_ := view_projection_matrix(view)
 	screen := [?]Screen_Coordinate{{5, 6}}
+	whole: Tile_Mask = Tile_Mask_Whole{}
 	query := Rendered_Feature_Query {
 		screen      = screen[:],
 		view        = view,
@@ -1363,7 +1364,16 @@ port__tile_store__contents__a_rendered_query_reaches_as_far_as_its_layers :: pro
 		queried[0].region = nil
 		results := make(Query_Results)
 		defer query_results_destroy(&results)
-		err := geometry_contents_query_rendered_features(contents, id, &results, {{c_.x, c_.y}}, c_.whole, &query, nil)
+		err := geometry_contents_query_rendered_features(
+			contents,
+			id,
+			&whole,
+			&results,
+			{{c_.x, c_.y}},
+			c_.whole,
+			&query,
+			nil,
+		)
 		testing.expect(t, err == nil && len(results) == 0)
 		region, hit := queried[0].region.?
 		testing.expect_value(t, hit, c_.hit)
@@ -1384,7 +1394,7 @@ port__tile_store__contents__a_rendered_query_reaches_as_far_as_its_layers :: pro
 	queried[0].region = nil
 	results := make(Query_Results)
 	defer query_results_destroy(&results)
-	err := geometry_contents_query_rendered_features(contents, id, &results, {{0, 0}}, true, &query, nil)
+	err := geometry_contents_query_rendered_features(contents, id, &whole, &results, {{0, 0}}, true, &query, nil)
 	testing.expect(t, err == nil)
 	tilted, ok := queried[0].region.?
 	stretch := f32(view_max_pitch_scale_factor(view))

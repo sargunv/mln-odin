@@ -591,15 +591,14 @@ line_bucket_add_geometry :: proc(
 		for &whole_line in lines.rings {
 			elevation: Maybe(Line_Elevation)
 			if lines.heights != nil && len(whole_line) <= len(meters) {
-				// A change of terrain granularity triggers a new layout.
-				elevation_granularity := granularity
-				if self.heights.mode == .Ground && self.subdivision_granularity.terrain > 1 {
-					elevation_granularity = max(granularity, mln_engine.FRAME_GROUND_MESH_SIZE)
-				}
 				elevation = Line_Elevation {
 					meters          = meters[:len(whole_line)],
 					units_per_meter = self.heights.units_per_meter,
-					granularity     = elevation_granularity,
+					granularity     = line_pieces(
+						self.heights.mode,
+						granularity,
+						self.subdivision_granularity.terrain > 1,
+					),
 					vertices        = mln_engine.geometry_list_values(&self.heights.vertices),
 				}
 				meters = meters[len(whole_line):]
@@ -698,14 +697,26 @@ line_bucket_line_options :: proc(
 		canonical = canonical,
 		world     = world,
 	}
+	options := line_options_for_feature(&self.layout, &context_, closed, self.overscaling)
+	options.clip = clip
+	return options
+}
+
+// How the lines of the feature of `context_` draw with `layout`, whole.
+@(private, require_results)
+line_options_for_feature :: proc(
+	layout: ^mln_style.Line_Layout_Properties(.Possibly_Evaluated),
+	context_: ^mln_style.Evaluation_Context,
+	closed: bool,
+	overscaling: u32,
+) -> Line_Options {
 	return {
 		closed = closed,
-		join = mln_style.evaluated_evaluate(&self.layout.line_join, &context_, context.temp_allocator),
-		cap = mln_style.evaluated_evaluate(&self.layout.line_cap, &context_, context.temp_allocator),
-		miter_limit = mln_style.evaluated_evaluate(&self.layout.line_miter_limit, &context_, context.temp_allocator),
-		round_limit = mln_style.evaluated_evaluate(&self.layout.line_round_limit, &context_, context.temp_allocator),
-		overscaling = self.overscaling,
-		clip = clip,
+		join = mln_style.evaluated_evaluate(&layout.line_join, context_, context.temp_allocator),
+		cap = mln_style.evaluated_evaluate(&layout.line_cap, context_, context.temp_allocator),
+		miter_limit = mln_style.evaluated_evaluate(&layout.line_miter_limit, context_, context.temp_allocator),
+		round_limit = mln_style.evaluated_evaluate(&layout.line_round_limit, context_, context.temp_allocator),
+		overscaling = overscaling,
 	}
 }
 

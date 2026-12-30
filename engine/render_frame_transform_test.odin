@@ -240,14 +240,13 @@ port__render__frame_transform__terrain_draws_with_the_3d_projection :: proc(t: ^
 	transform := Transform_Parameters {
 		proj_matrix              = 2,
 		near_clipped_proj_matrix = 3,
-		near_clipped_near_z      = 4,
 		view                     = view,
 	}
 	size := world_size(view_scale(&view))
 	far := view_far_z(&view)
 	for terrain in ([2]bool{false, true}) {
 		scale := f64(2 if terrain else 3)
-		near := view_near_z(&view) if terrain else 4
+		near := view_near_z(&view) if terrain else view_volume_near_z(&view)
 		projection := compute(&transform, 0.5, .Zero_To_One, terrain)
 		testing.expect_value(t, projection.matrix_[0, 0], scale * size)
 		testing.expect_value(t, projection.matrix_[1, 1], scale * size)

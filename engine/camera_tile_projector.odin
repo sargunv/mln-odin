@@ -51,6 +51,13 @@ tile_projector_map_aligned_scale_at :: proc(self: ^Tile_Projector, tile_anchor: 
 	return projection_map_aligned_scale_at(view_projection(self.view), self.view, tile_anchor, self.tile_id)
 }
 
+// Line width and offset in tile units per pixel at `point`, relative to the
+// tile's Mercator scale.
+@(require_results)
+tile_projector_line_scale_at :: proc(self: ^Tile_Projector, point: ^[2]f64) -> f64 {
+	return projection_line_scale_at(view_projection(self.view), self.view, point, self.tile_id)
+}
+
 // Whether a point at `signed_distance_from_camera` lies past Mercator's
 // far clip plane when the horizon is visible.
 @(require_results)

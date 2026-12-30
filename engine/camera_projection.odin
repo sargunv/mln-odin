@@ -138,6 +138,18 @@ projection_drawn_tile_point :: proc(
 	return {}
 }
 
+// `tile_projector_line_scale_at` for `point` of `tile`.
+@(private, require_results)
+projection_line_scale_at :: proc(self: Projection, view: ^View, point: ^[2]f64, tile: Unwrapped_Tile_ID) -> f64 {
+	switch self {
+	case .Mercator:
+		return 1.0
+	case .Vertical_Perspective:
+		return vertical_perspective_projection_line_scale_at(view, point, tile)
+	}
+	return 0.0
+}
+
 // How much smaller the globe draws what is sized in pixels and aligned
 // with the map than Mercator draws it at the equator: the cosine of the
 // center's latitude, so that it keeps the size it has on Mercator at the

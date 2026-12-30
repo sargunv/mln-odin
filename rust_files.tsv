@@ -324,6 +324,7 @@ builtins/layers_line_mesh.odin	crates/core/builtins/src/layers/line/mesh.rs
 builtins/layers_line_mesh_test.odin	crates/core/builtins/src/layers/line/mesh.rs	
 builtins/layers_line_msl.odin	crates/core/builtins/src/layers/line/msl.rs	
 builtins/layers_line_programs.odin	crates/core/builtins/src/layers/line/programs.rs	
+builtins/layers_line_query.odin	crates/core/builtins/src/layers/line/query.rs	
 builtins/layers_line_ubo.odin	crates/core/builtins/src/layers/line/ubo.rs	
 builtins/layers_line_wgsl.odin	crates/core/builtins/src/layers/line/wgsl.rs	
 builtins/layers_pattern.odin	crates/core/builtins/src/layers/pattern.rs	

@@ -431,6 +431,11 @@ render_orchestrator_query_rendered_features_in :: proc(
 			continue
 		}
 		volume := query_mode_volume(mode)
+		ground := query_mode_ground(mode, elevation)
+		near_distance := view_near_z(&self.view)
+		if volume && !view_is_globe(&self.view) {
+			near_distance, _ = view_volume_clip_distances(&self.view, ground != nil)
+		}
 		of_source := mln_style.sorted_map_iter(&group.of_source)
 		for source_id, source_layers in mln_style.sorted_map_iter_next(&of_source) {
 			source := render_orchestrator_source_tiles(self, source_id)
@@ -438,15 +443,18 @@ render_orchestrator_query_rendered_features_in :: proc(
 				continue
 			}
 			query := Rendered_Feature_Query {
-				screen       = traced,
-				ground       = query_mode_ground(mode, elevation),
-				view         = &self.view,
-				layers       = source_layers,
-				options      = options,
-				global_state = global_state_of(self),
-				proj_matrix  = &proj_matrix,
+				// A volume tests the projected mesh against the original
+				// screen polygon. The ground trace only bounds its candidates.
+				screen        = geometry if volume else traced,
+				ground        = ground,
+				near_distance = near_distance,
+				view          = &self.view,
+				layers        = source_layers,
+				options       = options,
+				global_state  = global_state_of(self),
+				proj_matrix   = &proj_matrix,
 			}
-			found := source_tiles_query_rendered_features(source, &query, volume, allocator) or_return
+			found := source_tiles_query_rendered_features(source, &query, traced, volume, allocator) or_return
 			// A layer draws one source, so no source finds a layer of another.
 			extend_results(&results_by_layer, &found, allocator)
 		}

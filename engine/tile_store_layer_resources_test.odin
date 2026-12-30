@@ -2764,7 +2764,7 @@ query :: proc(
 			elevation = ground,
 		}
 	}
-	results, err := source_tiles_query_rendered_features(source, &request, volume)
+	results, err := source_tiles_query_rendered_features(source, &request, request.screen, volume)
 	defer query_results_destroy(&results)
 	testing.expectf(t, err == nil, "%v", err, loc = loc)
 	ids := make([dynamic]u64, context.temp_allocator)

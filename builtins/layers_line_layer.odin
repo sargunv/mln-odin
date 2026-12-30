@@ -417,12 +417,12 @@ offset_line :: proc(
 }
 
 // What the layer lays out: features with their patterns.
-@(private = "file")
-Input :: mln_engine.Features(Pattern_Layout(Line_Layout_Spec), mln_style.Line, Line_Bucket)
+@(private)
+Line_Input :: mln_engine.Features(Pattern_Layout(Line_Layout_Spec), mln_style.Line, Line_Bucket)
 
 // The table of `Render_Line_Layer`. Not written after start.
 @(private)
-render_line_layer_type := mln_engine.Layer_Type(Render_Line_Layer, mln_style.Line, Input, Line_Tile) {
+render_line_layer_type := mln_engine.Layer_Type(Render_Line_Layer, mln_style.Line, Line_Input, Line_Tile) {
 	style = &mln_style.line_style_layer_type,
 	layout = &line_pattern_layout_type,
 	TERRAIN = mln_engine.On_Terrain_Drapes{},
@@ -537,7 +537,7 @@ render_line_layer_shaders :: proc(self: ^Render_Line_Layer, cx: ^mln_engine.Shad
 render_line_layer_tile :: proc(
 	self: ^Render_Line_Layer,
 	cx: ^mln_engine.Tile_Cx(mln_style.Line),
-	tile: mln_engine.Frame_Tile(Input),
+	tile: mln_engine.Frame_Tile(Line_Input),
 	data: mln_engine.Layer_Bucket(mln_style.Line, Line_Bucket),
 	previous: Maybe(Line_Tile),
 ) -> Maybe(Line_Tile) {
@@ -571,7 +571,7 @@ render_line_layer_tile :: proc(
 render_line_layer_prepare :: proc(
 	self: ^Render_Line_Layer,
 	cx: ^mln_engine.Render_Layer_Prepare_Cx(mln_style.Line, Line_Tile),
-	render_tiles: []mln_engine.Frame_Tile(Input),
+	render_tiles: []mln_engine.Frame_Tile(Line_Input),
 	out: ^mln_engine.Draws,
 ) {
 	Refresh :: struct {
@@ -730,7 +730,7 @@ render_line_layer_prepare :: proc(
 render_line_layer_update :: proc(
 	self: ^Render_Line_Layer,
 	cx: ^mln_engine.Render_Layer_Update_Cx(mln_style.Line),
-	tiles: []mln_engine.Frame_Tile(Input),
+	tiles: []mln_engine.Frame_Tile(Line_Input),
 ) {
 	dashed_tiles := tiles
 	if !mln_style.transitioning_value_is_undefined(&cx.values.transitioning.line_pattern) {
@@ -772,6 +772,19 @@ render_line_layer_hit :: proc(
 	query_geometry, view, pixels_to_tile_units := region.geometry, region.view, region.pixels_to_tile_units
 	zoom := mln_engine.view_zoom(view)
 	evaluated := &values.evaluated.paint
+	offset_context := mln_style.Evaluation_Context {
+		zoom          = zoom,
+		feature       = feature,
+		feature_state = feature_state,
+	}
+	offset := mln_style.evaluated_evaluate(&evaluated.line_offset, &offset_context)
+	width := render_line_layer_line_width(evaluated, feature, zoom, feature_state)
+	if geometry.heights != nil {
+		return raised_line_hit(values, region, feature, geometry, width, offset)
+	}
+	offset *= pixels_to_tile_units
+	half_width := width / 2.0 * pixels_to_tile_units
+
 	translated_query_geometry, translated := mln_engine.translate_query_geometry(
 		query_geometry,
 		mln_style.evaluated_uniform(&evaluated.line_translate),
@@ -781,15 +794,6 @@ render_line_layer_hit :: proc(
 	)
 	defer delete(translated_query_geometry)
 	query := translated_query_geometry[:] if translated else query_geometry
-
-	offset_context := mln_style.Evaluation_Context {
-		zoom          = zoom,
-		feature       = feature,
-		feature_state = feature_state,
-	}
-	offset := mln_style.evaluated_evaluate(&evaluated.line_offset, &offset_context) * pixels_to_tile_units
-	line_width := render_line_layer_line_width(evaluated, feature, zoom, feature_state)
-	half_width := f32(f64(line_width) / 2.0 * f64(pixels_to_tile_units))
 
 	if offset != 0.0 && len(geometry.rings) != 0 {
 		lines := offset_line(geometry, f64(offset))

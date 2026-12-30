@@ -221,6 +221,12 @@ line_position_normal :: #force_inline proc(self, to: Line_Position) -> (normal: 
 	return glam.d_vec2_perp(along), true
 }
 
+// Terrain toggles trigger a new layout. Only ground offsets need the terrain grid.
+@(private, require_results)
+line_pieces :: proc(mode: mln_style.Height_Mode, granularity: u32, terrain: bool) -> u32 {
+	return max(granularity, mln_engine.FRAME_GROUND_MESH_SIZE) if terrain && mode == .Ground else granularity
+}
+
 // Adds the positions of `line` at the heights `meters` to `out`, subdivided at
 // the same grid as a flat line. A segment with no horizontal length can still
 // carry a change in height. Borrows every argument.
@@ -294,8 +300,9 @@ line_scratch_destroy :: proc(self: ^Line_Scratch) {
 	self^ = {}
 }
 
-// Adds the mesh of `line` to `vertices`, and its triangles to `triangles`.
-// A clipped line also adds a `Line_Progress_Vertex` for each vertex to
+// Adds the mesh of `line` to `vertices`, and packs its triangles into
+// `triangles` for drawing unless that is nil. Queries use the strip indices in
+// `scratch` directly. A clipped line also adds a `Line_Progress_Vertex` for each vertex to
 // `progress`. A line of fewer than two distinct points, or a ring of fewer
 // than three, adds nothing. Borrows every argument.
 //
@@ -312,6 +319,7 @@ add_line :: proc(
 	options: ^Line_Options,
 	elevation: Maybe(Line_Elevation) = nil,
 ) -> f64 {
+	clear(&scratch.triangles)
 	points := &scratch.points
 	clear(points)
 	units_per_meter: f64
@@ -347,7 +355,6 @@ add_line :: proc(
 		}
 	}
 	first := len(vertices)
-	clear(&scratch.triangles)
 	buffers := Line_Buffers {
 		vertices = vertices,
 		progress = progress if clip != nil else nil,
@@ -361,7 +368,9 @@ add_line :: proc(
 		clip            = clip,
 	}
 	strip_add_line(&strip, points[:], options)
-	indexed_add(triangles, &buffers, first, scratch.triangles[:])
+	if triangles != nil {
+		indexed_add(triangles, &buffers, first, scratch.triangles[:])
+	}
 	return length
 }
 

@@ -1205,7 +1205,23 @@ view_terrain_min_elevation :: proc(self: ^View) -> Maybe(f64) {
 // while terrain draws too.
 @(private, require_results)
 view_near_z :: proc(self: ^View) -> f64 {
-	return f64(view_params(self).size.height) / 50.0 if view_params(self).terrain_min_elevation != nil else 1.0
+	return view_volume_near_z(self) if view_params(self).terrain_min_elevation != nil else 1.0
+}
+
+// Matrix near plane for terrain and raised geometry. A fiftieth of the
+// height preserves depth precision without cutting off nearby roofs.
+@(private, require_results)
+view_volume_near_z :: proc(self: ^View) -> f64 {
+	return f64(view_size(self).height) / 50.0
+}
+
+// Distances at clip Z zero and W. The matrix itself maps the near
+// plane to -W, but the renderer clips Mercator volumes at zero.
+@(private, require_results)
+view_volume_clip_distances :: proc(self: ^View, terrain: bool) -> (near_distance, far_distance: f64) {
+	near := view_near_z(self) if terrain else view_volume_near_z(self)
+	far := view_far_z(self)
+	return 2.0 * near * far / (far + near), far
 }
 
 // A tighter near plane for flat 2D layers when the horizon is visible:
@@ -1236,7 +1252,7 @@ view_horizon_near_z :: proc(self: ^View) -> f64 {
 	max_dy := half_height + abs(offset.y)
 	tan_corner := (support.hypot(max_dx, max_dy) / half_height) * support.tan(view_perspective_fov(self) / 2.0)
 	cos_corner := 1.0 / math.sqrt(1.0 + tan_corner * tan_corner)
-	max_near := support.max_num(support.min_num(f64(params.size.height) / 50.0, view_far_z(self) * 0.1), base)
+	max_near := support.max_num(support.min_num(view_volume_near_z(self), view_far_z(self) * 0.1), base)
 	return support.clamp_nan(0.5 * camera_altitude * cos_corner, base, max_near)
 }
 
