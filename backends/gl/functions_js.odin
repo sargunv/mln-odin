@@ -24,6 +24,7 @@ foreign mln_webgl2 {
 	glBindTexture :: proc(target, texture: u32) ---
 	glBindVertexArray :: proc(vertex_array: u32) ---
 	glBeginQuery :: proc(target, query: u32) ---
+	glBlitFramebuffer :: proc(from_x0, from_y0, from_x1, from_y1, to_x0, to_y0, to_x1, to_y1: i32, mask, filter: u32) ---
 	glBlendColor :: proc(r, g, b, a: f32) ---
 	glBlendEquation :: proc(mode: u32) ---
 	glBlendFunc :: proc(source, destination: u32) ---
@@ -95,6 +96,7 @@ foreign mln_webgl2 {
 	glReadBuffer :: proc(source: u32) ---
 	glReadPixels :: proc(x, y, width, height: i32, format, type: u32, pixels: rawptr) ---
 	glRenderbufferStorage :: proc(target, format: u32, width, height: i32) ---
+	glRenderbufferStorageMultisample :: proc(target: u32, samples: i32, format: u32, width, height: i32) ---
 	glSamplerParameterf :: proc(sampler, parameter: u32, value: f32) ---
 	glSamplerParameteri :: proc(sampler, parameter: u32, value: i32) ---
 	glScissor :: proc(x, y, width, height: i32) ---
@@ -115,6 +117,7 @@ foreign mln_webgl2 {
 	glClearDepthf :: proc(depth: f32) ---
 	glDepthRangef :: proc(near, far: f32) ---
 	glInvalidateFramebuffer :: proc(target: u32, count: i32, attachments: [^]u32) ---
+	glGetInternalformativ :: proc(target, format, parameter: u32, size: i32, values: [^]i32) ---
 }
 
 @(private = "file")
@@ -157,6 +160,7 @@ webgl2_functions := Gl {
 		BindTexture = glBindTexture,
 		BindVertexArray = glBindVertexArray,
 		BeginQuery = glBeginQuery,
+		BlitFramebuffer = glBlitFramebuffer,
 		BlendColor = glBlendColor,
 		BlendEquation = glBlendEquation,
 		BlendFunc = glBlendFunc,
@@ -228,6 +232,7 @@ webgl2_functions := Gl {
 		ReadBuffer = glReadBuffer,
 		ReadPixels = glReadPixels,
 		RenderbufferStorage = glRenderbufferStorage,
+		RenderbufferStorageMultisample = glRenderbufferStorageMultisample,
 		SamplerParameterf = glSamplerParameterf,
 		SamplerParameteri = glSamplerParameteri,
 		Scissor = glScissor,
@@ -250,6 +255,7 @@ webgl2_functions := Gl {
 		ClearDepthf = glClearDepthf,
 		DepthRangef = glDepthRangef,
 		InvalidateFramebuffer = glInvalidateFramebuffer,
+		GetInternalformativ = glGetInternalformativ,
 	},
 	version = {major = 3, embedded = true},
 }

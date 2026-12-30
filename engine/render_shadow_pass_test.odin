@@ -114,7 +114,7 @@ render__shadow__pass__tests__shadow_pass_allocates_depth16_and_releases_when_dis
 	testing.expect_value(
 		t,
 		open.targets,
-		mln_gfx.Target_Formats{color = nil, depth_stencil = mln_gfx.Texture_Format.Depth16_Unorm},
+		mln_gfx.Target_Formats{color = nil, depth_stencil = mln_gfx.Texture_Format.Depth16_Unorm, sample_count = 1},
 	)
 
 	// Full viewport -> 2048^2 Depth16_Unorm

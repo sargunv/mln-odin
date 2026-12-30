@@ -56,16 +56,28 @@ bound_clear :: proc(self: ^Bound) {
 	self.groups = {}
 }
 
+// The format and the samples of an attachment, which a render bundle is compatible with.
+@(private)
+Attachment_Code :: distinct u32
+
+@(private = "file")
+attachment_code :: proc(format: Maybe(mln_gfx.Texture_Format), sample_count: u8) -> Maybe(Attachment_Code) {
+	known, ok := format.?
+	return Attachment_Code(u32(known) << 8 | u32(sample_count)) if ok else nil
+}
+
 // The pass between a `begin_pass` and its `end_pass`.
 @(private)
 Open_Pass :: struct {
-	pass:            Object, // Owned.
-	state:           mln_gfx.Pass_State(mln_gfx.Geometry_Id),
-	formats:         mln_gfx.Webgpu_Bundle_Formats(mln_gfx.Texture_Format),
+	pass:                 Object, // Owned.
+	state:                mln_gfx.Pass_State(mln_gfx.Geometry_Id),
+	color_format:         Maybe(mln_gfx.Texture_Format),
+	depth_stencil_format: Maybe(mln_gfx.Texture_Format),
+	sample_count:         u8,
 	// The dynamic state of `Web_Gpu.pending_draws`, nil once it is set.
-	pending_dynamic: Maybe(mln_gfx.Dynamic_State),
+	pending_dynamic:      Maybe(mln_gfx.Dynamic_State),
 	// The greatest index of the pending draws that read it from the index table.
-	max_index:       Maybe(u32),
+	max_index:            Maybe(u32),
 }
 
 // Appends a command. Its operands are `u32`s, objects, or floats' bits.
@@ -147,7 +159,11 @@ web_gpu_flush_pending_draws :: proc(self: ^Web_Gpu, open: ^Open_Pass) -> mln_gfx
 
 	bundle: ^Bundle
 	if len(draws) >= mln_gfx.WEBGPU_MIN_BUNDLE_DRAWS {
-		found, cached, hash_ := mln_gfx.webgpu_bundle_cache_lookup(&self.bundles, open.formats, draws)
+		formats := mln_gfx.Webgpu_Bundle_Formats(Attachment_Code) {
+			color         = attachment_code(open.color_format, open.sample_count),
+			depth_stencil = attachment_code(open.depth_stencil_format, open.sample_count),
+		}
+		found, cached, hash_ := mln_gfx.webgpu_bundle_cache_lookup(&self.bundles, formats, draws)
 		switch found {
 		case .First_Sight:
 		case .Hit:
@@ -159,15 +175,16 @@ web_gpu_flush_pending_draws :: proc(self: ^Web_Gpu, open: ^Open_Pass) -> mln_gfx
 			web_gpu_encode_draws(self, &commands, &set, &bound, draws) or_return
 			object := bundle_record(
 				device_object(&self.device),
-				format_code(open.formats.color),
-				format_code(open.formats.depth_stencil),
+				format_code(open.color_format),
+				format_code(open.depth_stencil_format),
+				u32(open.sample_count),
 				raw_data(commands),
 				i32(len(commands)),
 			)
 			bundle = mln_gfx.webgpu_bundle_cache_insert(
 				&self.bundles,
 				hash_,
-				open.formats,
+				formats,
 				draws,
 				support.arc_create(Bundle{object = object}, bundle_destroy, self.allocator),
 			)^
@@ -318,13 +335,20 @@ web_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> mln_g
 	clears := [6]f32 {
 		4 = 1,
 	}
-	color, depth: Object
-	clear_color := false
+	color, resolve, depth: Object
+	clear_color, store_color: bool
 	ops: Depth_Ops
-	formats: mln_gfx.Webgpu_Bundle_Formats(mln_gfx.Texture_Format)
+	color_format, depth_stencil_format: Maybe(mln_gfx.Texture_Format)
+	sample_count := u8(1)
 	if attachment, ok := desc.color.?; ok {
 		texture := mln_gfx.slot_map_require(&self.textures, attachment.texture) or_return
-		color, formats.color = texture_attachment(texture), texture.format
+		color, color_format = texture_attachment(texture), texture.format
+		sample_count = texture.sample_count
+		store_color = attachment.store == .Store
+		if id, resolves := attachment.resolve_target.?; resolves {
+			target_texture := mln_gfx.slot_map_require(&self.textures, id) or_return
+			resolve = texture_attachment(target_texture)
+		}
 		if c, clears_color := attachment.load.(mln_gfx.Rgba); clears_color {
 			clears[0], clears[1], clears[2], clears[3] = c.r, c.g, c.b, c.a
 			clear_color = true
@@ -359,13 +383,23 @@ web_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> mln_g
 				   (stencil && (.Clear_Stencil not_in ops || .Store_Stencil in ops))) {
 			web_gpu_give_memory(self, texture)
 		}
-		depth, formats.depth_stencil = texture_attachment(texture), texture.format
+		depth, depth_stencil_format = texture_attachment(texture), texture.format
+		sample_count = texture.sample_count
 	}
 	clear(&self.commands)
 	bound_clear(&self.bound)
 	self.pass = Open_Pass {
-		pass    = pass_begin(web_gpu_encoder(self), color, b32(clear_color), depth, ops, &clears),
-		state   = mln_gfx.pass_state_with_dynamic(
+		pass                 = pass_begin(
+			web_gpu_encoder(self),
+			color,
+			b32(clear_color),
+			b32(store_color),
+			resolve,
+			depth,
+			ops,
+			&clears,
+		),
+		state                = mln_gfx.pass_state_with_dynamic(
 			mln_gfx.Geometry_Id,
 			target,
 			// What WebGPU has at a pass's start.
@@ -375,7 +409,9 @@ web_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> mln_g
 				line_width = 1,
 			},
 		),
-		formats = formats,
+		color_format         = color_format,
+		depth_stencil_format = depth_stencil_format,
+		sample_count         = sample_count,
 	}
 	return nil
 }
@@ -392,6 +428,7 @@ web_gpu_give_memory :: proc(self: ^Web_Gpu, texture: ^Texture) {
 		texture.size.width,
 		texture.size.height,
 		1,
+		u32(texture.sample_count),
 		format_code(texture.format),
 		{.Render_Attachment},
 	)
@@ -446,7 +483,7 @@ web_gpu_lend :: proc(gpu: ^mln_gfx.Gpu, f: support.Closure(proc(env: rawptr, val
 		f.call(f.env, lent)
 		return nil
 	}
-	color_format, has_color := open.formats.color.?
+	color_format, has_color := open.color_format.?
 	if !has_color {
 		return mln_gfx.Gpu_Error_Unsupported("custom layer in a depth-only pass")
 	}
@@ -455,8 +492,8 @@ web_gpu_lend :: proc(gpu: ^mln_gfx.Gpu, f: support.Closure(proc(env: rawptr, val
 		queue                = queue,
 		pass                 = open.pass,
 		color_format         = color_format,
-		depth_stencil_format = open.formats.depth_stencil,
-		sample_count         = 1,
+		depth_stencil_format = open.depth_stencil_format,
+		sample_count         = int(open.sample_count),
 	}
 	f.call(f.env, lent)
 	mln_gfx.pass_state_forget(&open.state)

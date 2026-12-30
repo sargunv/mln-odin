@@ -852,7 +852,8 @@ when BACKEND_D3D12 && FEATURE_PLUGINS {
 						pass.command_list != 0 &&
 						pass.render_target_view != 0 &&
 						pass.color_format == u32(dxgi.FORMAT.R8G8B8A8_UNORM) &&
-						(pass.depth_stencil_view == 0) == (pass.depth_stencil_format == u32(dxgi.FORMAT.UNKNOWN))
+						(pass.depth_stencil_view == 0) == (pass.depth_stencil_format == u32(dxgi.FORMAT.UNKNOWN)) &&
+						pass.sample_count >= 1
 				}
 			}
 			sync.guard(&passes.mutex)

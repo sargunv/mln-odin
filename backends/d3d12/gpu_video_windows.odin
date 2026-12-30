@@ -161,7 +161,7 @@ d3d12_gpu_insert_plane :: proc(
 	device->CreateShaderResourceView(resource, &view, slot.handle)
 	texture := Texture {
 		memory = texture_memory_of_frame(resource, keep_alive),
-		info = {format = plane.format, size = plane.size, usage = {sampled = true}},
+		info = {format = plane.format, size = plane.size, usage = {sampled = true}, sample_count = 1},
 		format = format,
 		rest = d3d12.RESOURCE_STATE_COMMON,
 		srv = slot,

@@ -203,6 +203,7 @@ vulkan_gpu_import_dma_buf :: proc(
 			usage = {sampled = true},
 			aspect = {.COLOR},
 			mip_levels = 1,
+			sample_count = 1,
 			layout = .SHADER_READ_ONLY_OPTIMAL,
 			waits = make([dynamic]Texture_Wait, self.allocator),
 		}

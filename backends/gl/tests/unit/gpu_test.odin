@@ -151,6 +151,7 @@ color_target :: proc(t: ^testing.T, gpu: ^mln_gfx.Gpu) -> mln_gfx.Texture_Id {
 		size = SIZE,
 		format = .Rgba8_Unorm,
 		usage = {render_target = true, copy_src = true},
+		sample_count = 1,
 	}
 	texture, err := mln_gfx.gpu_create_texture(gpu, &desc)
 	expect_ok(t, err, "the color")
@@ -308,7 +309,7 @@ expect_first_texel :: proc(
 frame :: proc(gpu: ^mln_gfx.Gpu, color: mln_gfx.Texture_Id, draws: []mln_gfx.Draw) -> mln_gfx.Gpu_Error {
 	pass := mln_gfx.Pass_Desc {
 		label = "frame",
-		color = mln_gfx.Color_Attachment{color, mln_gfx.Rgba{0, 0, 0, 1}},
+		color = mln_gfx.Color_Attachment{texture = color, load = mln_gfx.Rgba{0, 0, 0, 1}},
 	}
 	mln_gfx.gpu_begin_pass(gpu, &pass) or_return
 	drawn: mln_gfx.Gpu_Error
@@ -321,7 +322,8 @@ frame :: proc(gpu: ^mln_gfx.Gpu, color: mln_gfx.Texture_Id, draws: []mln_gfx.Dra
 }
 
 COLOR_ONLY :: mln_gfx.Target_Formats {
-	color = .Rgba8_Unorm,
+	color        = .Rgba8_Unorm,
+	sample_count = 1,
 }
 
 // A draw reads its elements of the storage buffers it binds, and a draw's base vertex moves
@@ -439,7 +441,7 @@ tests__gpu_test__imported_framebuffers_draw_as_they_are :: proc(t: ^testing.T) {
 		.Depth24_Plus_Stencil8,
 	)
 	cleared :: proc(texture: mln_gfx.Texture_Id) -> mln_gfx.Color_Attachment {
-		return {texture, mln_gfx.Rgba{1, 0, 0, 1}}
+		return {texture = texture, load = mln_gfx.Rgba{1, 0, 0, 1}}
 	}
 	// A green quad into the depth alone, with a pipeline that would write color: the
 	// framebuffer's color keeps the clear.
@@ -449,7 +451,13 @@ tests__gpu_test__imported_framebuffers_draw_as_they_are :: proc(t: ^testing.T) {
 		compare = .Always,
 		write   = true,
 	}
-	depth_only := background_pipeline(t, gpu, background.shader, state, {depth_stencil = .Depth24_Plus_Stencil8})
+	depth_only := background_pipeline(
+		t,
+		gpu,
+		background.shader,
+		state,
+		{depth_stencil = .Depth24_Plus_Stencil8, sample_count = 1},
+	)
 	depth := mln_gfx.depth_stencil_attachment_cleared(imported.depth_stencil, .Discard)
 	both := mln_gfx.Pass_Desc{"imported", cleared(imported.color), depth}
 	expect_ok(t, mln_gfx.gpu_begin_pass(gpu, &both), "the pass over both")
@@ -473,6 +481,7 @@ tests__gpu_test__imported_framebuffers_draw_as_they_are :: proc(t: ^testing.T) {
 		size = SIZE,
 		format = .Depth24_Plus_Stencil8,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	own_depth, err := mln_gfx.gpu_create_texture(gpu, &desc)
 	expect_ok(t, err, "a depth")
@@ -578,7 +587,13 @@ tests__gpu_test__a_program_that_does_not_build_is_refused_with_the_log_of_the_st
 
 // The descriptor of an RGBA8 texture of `size` that images are copied to and read back from.
 sampled_desc :: proc(size: mln_gfx.Size) -> mln_gfx.Texture_Desc {
-	return {label = "image", size = size, format = .Rgba8_Unorm, usage = {sampled = true, copy_src = true}}
+	return {
+		label = "image",
+		size = size,
+		format = .Rgba8_Unorm,
+		usage = {sampled = true, copy_src = true},
+		sample_count = 1,
+	}
 }
 
 // The texels of a texture that takes `pixels`, of 2 by 2 pixels, as a static image does. In temp

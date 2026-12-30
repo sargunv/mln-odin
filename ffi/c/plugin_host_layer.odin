@@ -914,6 +914,7 @@ when FEATURE_PLUGINS {
 					render_target_view   = u64(lent.render_target.ptr),
 					color_format         = u32(lent.color_format),
 					depth_stencil_format = u32(lent.depth_stencil_format),
+					sample_count         = lent.sample_count,
 				}
 				if view, has_view := lent.depth_stencil.?; has_view {
 					d3d12.depth_stencil_view = u64(view.ptr)

@@ -85,6 +85,31 @@ declared_define :: proc(t: ^testing.T, p: ^Program, name: string, loc := #caller
 }
 
 @(test)
+gpu__tests__sample_counts_resolve_clamps_down_to_supported :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	one_four := Sample_Counts{.One, .Four}
+	testing.expect_value(t, sample_counts_resolve(one_four, 0), 1)
+	testing.expect_value(t, sample_counts_resolve(one_four, 1), 1)
+	testing.expect_value(t, sample_counts_resolve(one_four, 2), 1)
+	testing.expect_value(t, sample_counts_resolve(one_four, 3), 1)
+	testing.expect_value(t, sample_counts_resolve(one_four, 4), 4)
+	testing.expect_value(t, sample_counts_resolve(one_four, 8), 4)
+	testing.expect_value(t, sample_counts_resolve(one_four, max(u32)), 4)
+
+	one_two_four := Sample_Counts{.One, .Two, .Four}
+	testing.expect_value(t, sample_counts_resolve(one_two_four, 2), 2)
+	testing.expect_value(t, sample_counts_resolve(one_two_four, 3), 2)
+	testing.expect_value(t, sample_counts_resolve(one_two_four, 4), 4)
+	testing.expect_value(t, sample_counts_resolve(one_two_four, 8), 4)
+
+	testing.expect_value(t, sample_counts_resolve({.One}, 4), 1)
+	testing.expect(t, sample_counts_contains(one_four, 4))
+	testing.expect(t, !sample_counts_contains(one_four, 2))
+	testing.expect(t, !sample_counts_contains(one_four, 3))
+	testing.expect(t, !sample_counts_contains(one_four, 5))
+}
+
+@(test)
 gpu__tests__a_define_has_one_value :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	p := program("P")
@@ -587,7 +612,7 @@ port__gpu__pipeline_key_debug_format_writes_rusts_derived_debug :: proc(t: ^test
 				pass = .Replace,
 			},
 		},
-		targets = {color = .Rgba8_Unorm, depth_stencil = .Depth32_Float_Stencil8},
+		targets = {color = .Rgba8_Unorm, depth_stencil = .Depth32_Float_Stencil8, sample_count = 1},
 	}
 	defer pipeline_key_destroy(&key)
 	attributes := make([dynamic]Vertex_Attribute)
@@ -599,7 +624,7 @@ port__gpu__pipeline_key_debug_format_writes_rusts_derived_debug :: proc(t: ^test
 	testing.expect_value(
 		t,
 		strings.to_string(b),
-		"PipelineKey { shader: ShaderId(IdData { slot: null, map: 0 }), vertex_buffers: [VertexBufferLayout { stride: 8, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }, VertexAttribute { location: 1, format: Float, offset: 4 }] }, VertexBufferLayout { stride: 4, step: Instance, attributes: [] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: true, side: Back, winding: CounterClockwise }, blend: Add(LinearBlend { src_factor: One, dst_factor: OneMinusSrcAlpha }), color_mask: Mask { r: true, g: true, b: false, a: true }, depth: DepthState { compare: LessEqual, write: true }, stencil: StencilState { test: GreaterEqual { mask: 255 }, write_mask: 15, fail: Keep, depth_fail: IncrementWrap, pass: Replace } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth32FloatStencil8) } }",
+		"PipelineKey { shader: ShaderId(IdData { slot: null, map: 0 }), vertex_buffers: [VertexBufferLayout { stride: 8, step: Vertex, attributes: [VertexAttribute { location: 0, format: Short2, offset: 0 }, VertexAttribute { location: 1, format: Float, offset: 4 }] }, VertexBufferLayout { stride: 4, step: Instance, attributes: [] }], state: FixedState { primitive: Triangles, cull: CullFaceMode { enabled: true, side: Back, winding: CounterClockwise }, blend: Add(LinearBlend { src_factor: One, dst_factor: OneMinusSrcAlpha }), color_mask: Mask { r: true, g: true, b: false, a: true }, depth: DepthState { compare: LessEqual, write: true }, stencil: StencilState { test: GreaterEqual { mask: 255 }, write_mask: 15, fail: Keep, depth_fail: IncrementWrap, pass: Replace } }, targets: TargetFormats { color: Some(Rgba8Unorm), depth_stencil: Some(Depth32FloatStencil8), sample_count: 1 } }",
 	)
 	key.state.blend = Blend_Function_Max{}
 	key.state.stencil.test = Test_Always{}
@@ -611,7 +636,7 @@ port__gpu__pipeline_key_debug_format_writes_rusts_derived_debug :: proc(t: ^test
 		t,
 		strings.has_suffix(
 			text,
-			", blend: Max, color_mask: Mask { r: true, g: true, b: false, a: true }, depth: DepthState { compare: LessEqual, write: true }, stencil: StencilState { test: Always, write_mask: 15, fail: Keep, depth_fail: IncrementWrap, pass: Replace } }, targets: TargetFormats { color: None, depth_stencil: None } }",
+			", blend: Max, color_mask: Mask { r: true, g: true, b: false, a: true }, depth: DepthState { compare: LessEqual, write: true }, stencil: StencilState { test: Always, write_mask: 15, fail: Keep, depth_fail: IncrementWrap, pass: Replace } }, targets: TargetFormats { color: None, depth_stencil: None, sample_count: 0 } }",
 		),
 		text,
 	)

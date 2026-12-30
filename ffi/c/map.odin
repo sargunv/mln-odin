@@ -256,7 +256,6 @@ map_options :: proc(
 		strings.write_string(&b, " isn't a BCP 47 language tag")
 		return {}, error_invalid_argument(strings.to_string(b))
 	}
-	// `antialiasing_sample_count` is not read: every map draws with one sample.
 	value = mln_runtime.Map_Options {
 		map_       = mln_engine.MAP_OPTIONS_DEFAULT,
 		event_mask = event_mask,
@@ -274,6 +273,9 @@ map_options :: proc(
 		value.map_.text_language = strings.clone(language, allocator)
 	}
 	value.map_.tile_cache_enabled = options.tile_cache_enabled if .TILE_CACHE_ENABLED in fields else true
+	if .ANTIALIASING_SAMPLE_COUNT in fields {
+		value.map_.antialiasing_sample_count = max(options.antialiasing_sample_count, 1)
+	}
 	return value, nil
 }
 
@@ -572,7 +574,7 @@ from_snapshot :: proc(snapshot: ^mln_engine.Map_Snapshot, event_mask: mln_runtim
 		},
 		north_direction = from_north_direction(snapshot.north_direction),
 		clear_color = {r = clear_color.r, g = clear_color.g, b = clear_color.b, a = clear_color.a},
-		antialiasing_sample_count = 1,
+		antialiasing_sample_count = snapshot.antialiasing_sample_count,
 	}
 }
 
@@ -651,7 +653,9 @@ map_settings :: proc(
 	if .CLEAR_COLOR in fields {
 		value.map_.clear_color = color(raw.clear_color, "clear_color") or_return
 	}
-	// `.ANTIALIASING_SAMPLE_COUNT` changes nothing: every map draws with one sample.
+	if .ANTIALIASING_SAMPLE_COUNT in fields {
+		value.map_.antialiasing_sample_count = raw.antialiasing_sample_count
+	}
 	value.map_.viewport = viewport_options(fields, &raw) or_return
 	value.map_.tiles = tile_options(fields, &raw) or_return
 	value.map_.camera = camera_settings_options(fields, &raw, allocator) or_return

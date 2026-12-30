@@ -870,6 +870,7 @@ lend_pass_from_pod :: proc(pass: mln_plugin_abi.Lend_Pass_Pod) -> mln_plugin.Len
 			color_format = v.color_format,
 			depth_stencil_view = v.depth_stencil_view,
 			depth_stencil_format = v.depth_stencil_format,
+			sample_count = v.sample_count,
 		}
 	}
 	return {}

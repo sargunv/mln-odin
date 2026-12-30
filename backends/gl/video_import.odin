@@ -229,6 +229,7 @@ gl_gpu_import_dma_buf :: proc(
 			size = mln_gfx.dma_buf_plane_format_size(format, frame.size),
 			format = format.format,
 			usage = {sampled = true},
+			sample_count = 1,
 		}
 		append(&planes.planes, mln_gfx.slot_map_insert(&self.textures, texture))
 	}

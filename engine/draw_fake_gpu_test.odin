@@ -39,6 +39,7 @@ texture_of :: proc(
 			format = format,
 			usage = {sampled = true, render_target = true, copy_src = true},
 			mipmapped = mipmapped,
+			sample_count = 1,
 		},
 	)
 	testing.expect_value(t, error_text(err), "")

@@ -89,6 +89,7 @@ render_target :: proc(
 		size = {4, 4},
 		format = .Rgba8_Unorm,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	err: mln_gfx.Gpu_Error
 	texture, err = mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
@@ -152,6 +153,7 @@ tests__gpu_test__small_readbacks_waiting_at_once_read_their_rows :: proc(t: ^tes
 		size = {4, 4},
 		format = .Rgba8_Unorm,
 		usage = {sampled = true, copy_src = true},
+		sample_count = 1,
 	}
 	texture, err := mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
 	if !expect_ok(t, err, "a texture") do return

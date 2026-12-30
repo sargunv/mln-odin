@@ -543,6 +543,7 @@ engine_map_init :: proc(
 	}
 	options.size = config.size
 	options.scale_factor = f64(config.pixel_ratio)
+	options.antialiasing_sample_count = config.antialiasing_sample_count
 	options.cross_source_collisions = config.cross_source_collisions
 	options.fade_duration = config.fade_duration
 	options.terrain = mln_engine.TERRAIN_OPTIONS_DEFAULT

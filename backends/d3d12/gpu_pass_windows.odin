@@ -44,7 +44,13 @@ d3d12_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> (er
 		}
 		render_target = {
 			cpuDescriptor = rtv.handle,
-			EndingAccess  = ending(.Store),
+			EndingAccess  = ending(attachment.store),
+		}
+		if id, resolves := attachment.resolve_target.?; resolves {
+			resolve := mln_gfx.slot_map_require(&self.textures, id) or_return
+			open.resolve = Resolve_Target{com_clone(resolve.memory.resource), resolve.rest}
+			// The end of the pass resolves the samples once the render pass is over.
+			render_target.EndingAccess = ending(.Store)
 		}
 		switch load in attachment.load {
 		case mln_gfx.Load_Op_Load:
@@ -54,7 +60,13 @@ d3d12_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> (er
 			render_target.BeginningAccess.Clear.ClearValue.Format = texture.format
 			render_target.BeginningAccess.Clear.ClearValue.Color = color(load)
 		}
-		open.color = Attachment{com_clone(texture.memory.resource), texture.rest, rtv.handle, texture.format}
+		open.color = Attachment {
+			com_clone(texture.memory.resource),
+			texture.rest,
+			rtv.handle,
+			texture.format,
+			texture.info.sample_count,
+		}
 	}
 	depth_stencil: d3d12.RENDER_PASS_DEPTH_STENCIL_DESC
 	if attachment, ok := desc.depth_stencil.?; ok {
@@ -93,11 +105,20 @@ d3d12_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> (er
 			}
 			depth_stencil.StencilEndingAccess = ending(attachment.stencil_store)
 		}
-		open.depth_stencil = Attachment{com_clone(texture.memory.resource), texture.rest, dsv.handle, texture.format}
+		open.depth_stencil = Attachment {
+			com_clone(texture.memory.resource),
+			texture.rest,
+			dsv.handle,
+			texture.format,
+			texture.info.sample_count,
+		}
 	}
 	// The pass's submit waits for the host's reads of its attachments.
 	if attachment, ok := desc.color.?; ok {
 		d3d12_gpu_take_waits_into_next_submit(self, attachment.texture)
+		if resolve, resolves := attachment.resolve_target.?; resolves {
+			d3d12_gpu_take_waits_into_next_submit(self, resolve)
+		}
 	}
 	if attachment, ok := desc.depth_stencil.?; ok {
 		d3d12_gpu_take_waits_into_next_submit(self, attachment.texture)
@@ -253,6 +274,7 @@ d3d12_gpu_lend :: proc(gpu: ^mln_gfx.Gpu, f: support.Closure(proc(env: rawptr, v
 		render_target        = target.view,
 		color_format         = target.format,
 		depth_stencil_format = dxgi.FORMAT.UNKNOWN,
+		sample_count         = u32(target.sample_count),
 	}
 	if depth_stencil, ok := open.depth_stencil.?; ok {
 		lent.depth_stencil = depth_stencil.view
@@ -273,14 +295,28 @@ d3d12_gpu_end_pass :: proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error {
 	}
 	self.pass = nil
 	defer open_pass_destroy(&open)
-	barriers: [dynamic; 2]d3d12.RESOURCE_BARRIER
-	if target, ok := open.color.?; ok && target.rest != {.RENDER_TARGET} {
-		append(&barriers, transition(target.resource, {.RENDER_TARGET}, target.rest))
+	open.list->EndRenderPass()
+	// What the attachments go back to their rest from.
+	barriers: [dynamic; 3]d3d12.RESOURCE_BARRIER
+	target, has_color := open.color.?
+	color_state: d3d12.RESOURCE_STATES = {.RENDER_TARGET}
+	if resolve, resolves := open.resolve.?; resolves && has_color {
+		color_state = {.RESOLVE_SOURCE}
+		before: [dynamic; 2]d3d12.RESOURCE_BARRIER
+		append(&before, transition(target.resource, {.RENDER_TARGET}, color_state))
+		if resolve.rest != {.RESOLVE_DEST} {
+			append(&before, transition(resolve.resource, resolve.rest, {.RESOLVE_DEST}))
+			append(&barriers, transition(resolve.resource, {.RESOLVE_DEST}, resolve.rest))
+		}
+		barrier(open.list, before[:])
+		open.list->ResolveSubresource(resolve.resource, 0, target.resource, 0, target.format)
+	}
+	if has_color && target.rest != color_state {
+		append(&barriers, transition(target.resource, color_state, target.rest))
 	}
 	if depth, ok := open.depth_stencil.?; ok && depth.rest != {.DEPTH_WRITE} {
 		append(&barriers, transition(depth.resource, {.DEPTH_WRITE}, depth.rest))
 	}
-	open.list->EndRenderPass()
 	when FEATURE_BENCH {
 		if timer, times := &self.timer.?; times {
 			timer_end(timer, open.list)

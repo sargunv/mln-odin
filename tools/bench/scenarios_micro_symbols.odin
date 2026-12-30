@@ -285,5 +285,6 @@ update :: proc(
 		tile_lod_zoom_shift = 0.0,
 		subdivision_granularity = mln_style.projection_subdivision_granularity(style.projection),
 		clear_color = {},
+		antialiasing_sample_count = 1,
 	}
 }

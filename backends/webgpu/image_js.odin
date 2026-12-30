@@ -60,6 +60,7 @@ web_gpu_image_allocate :: proc(device: ^Device, size: mln_gfx.Size) -> (image: W
 				size.width,
 				size.height,
 				1,
+				1,
 				format_code(.Rgba8_Unorm),
 				usage,
 			),

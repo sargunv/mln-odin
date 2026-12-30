@@ -210,11 +210,11 @@ create_pipeline_state :: proc(
 		PS = bytecode(program.fragment),
 		BlendState = blend_desc(&desc.state),
 		SampleMask = max(u32),
-		RasterizerState = rasterizer_desc(&desc.state),
+		RasterizerState = rasterizer_desc(&desc.state, desc.targets.sample_count > 1),
 		DepthStencilState = depth_stencil_desc(&desc.state, has_depth),
 		InputLayout = {raw_data(elements), u32(len(elements))},
 		PrimitiveTopologyType = kind,
-		SampleDesc = {Count = 1},
+		SampleDesc = {Count = max(u32(desc.targets.sample_count), 1)},
 	}
 	if color, has_color := desc.targets.color.?; has_color {
 		pso.NumRenderTargets = 1

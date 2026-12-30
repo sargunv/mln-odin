@@ -180,10 +180,18 @@ recording_destroy :: proc(self: ^Recording) {
 // destroyed while the pass was open.
 @(private)
 Attachment :: struct {
+	resource:     ^d3d12.IResource, // Owned: one reference.
+	rest:         d3d12.RESOURCE_STATES,
+	view:         d3d12.CPU_DESCRIPTOR_HANDLE,
+	format:       dxgi.FORMAT,
+	sample_count: u8,
+}
+
+// The single-sampled texture that a pass's color attachment resolves into when it ends.
+@(private)
+Resolve_Target :: struct {
 	resource: ^d3d12.IResource, // Owned: one reference.
 	rest:     d3d12.RESOURCE_STATES,
-	view:     d3d12.CPU_DESCRIPTOR_HANDLE,
-	format:   dxgi.FORMAT,
 }
 
 // The render pass draws record into, and what the draws so far set on it.
@@ -194,6 +202,7 @@ Open_Pass :: struct {
 	// The window of uniform and storage buffers that the batch reads.
 	window:         int,
 	color:          Maybe(Attachment), // Owned.
+	resolve:        Maybe(Resolve_Target), // Owned.
 	depth_stencil:  Maybe(Attachment), // Owned.
 	// The offsets in the special constants.
 	draw_offsets:   Maybe(mln_gfx.Draw_Offsets),
@@ -208,6 +217,9 @@ open_pass_destroy :: proc(self: ^Open_Pass) {
 	com_release(&self.list)
 	if color, ok := &self.color.?; ok {
 		com_release(&color.resource)
+	}
+	if resolve, ok := &self.resolve.?; ok {
+		com_release(&resolve.resource)
 	}
 	if depth_stencil, ok := &self.depth_stencil.?; ok {
 		com_release(&depth_stencil.resource)
@@ -416,6 +428,7 @@ d3d12_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> (self
 			// does.
 			binds_vertex_buffers      = true,
 			shader_tile_clip          = false,
+			sample_counts             = supported_sample_counts(d3d),
 		},
 		serial = 1,
 		windows = mln_gfx.window_ring_make(WINDOWS, allocator),
@@ -456,6 +469,26 @@ d3d12_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> (self
 		self.timer = timer_make(d3d, device_queue(device), allocator)
 	}
 	return self, nil
+}
+
+// The numbers of samples that render targets of the frame's formats have on `device`.
+@(private = "file")
+supported_sample_counts :: proc(device: ^d3d12.IDevice) -> mln_gfx.Sample_Counts {
+	supported := mln_gfx.Sample_Counts{.One}
+	counts: for count in ([3]mln_gfx.Sample_Count{.Two, .Four, .Eight}) {
+		for format in ([3]dxgi.FORMAT{.R8G8B8A8_UNORM, .B8G8R8A8_UNORM, .D24_UNORM_S8_UINT}) {
+			levels := d3d12.FEATURE_DATA_MULTISAMPLE_QUALITY_LEVELS {
+				Format      = format,
+				SampleCount = 1 << u32(count),
+			}
+			code := device->CheckFeatureSupport(.MULTISAMPLE_QUALITY_LEVELS, &levels, size_of(levels))
+			if code < 0 || levels.NumQualityLevels == 0 {
+				continue counts
+			}
+		}
+		supported += {count}
+	}
+	return supported
 }
 
 // Waits for the work submitted so far, which reads what the backend frees, then gives its
@@ -585,8 +618,9 @@ d3d12_gpu_import_texture :: proc(
 		return {}, mln_gfx.Gpu_Error_Unsupported("a texture that isn't 2D and single-sampled")
 	}
 	info := mln_gfx.Texture_Info {
-		format = from_texture_format(desc.Format),
-		size   = {u32(desc.Width), desc.Height},
+		format       = from_texture_format(desc.Format),
+		size         = {u32(desc.Width), desc.Height},
+		sample_count = 1,
 	}
 	// Typed depth resources can't back an SRV in D3D12 (sampling depth requires a typeless
 	// resource format), and hosts routinely leave out `DENY_SHADER_RESOURCE` on borrowed

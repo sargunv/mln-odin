@@ -161,6 +161,11 @@ Gl_Gpu :: struct {
 	// The framebuffer that copies from images read through, kept so that a copy makes none
 	// and waits for no check of one; 0 before the first.
 	copy_framebuffer:       u32, // Owned.
+	resolve_scratch:        Resolve_Scratch, // Owned.
+	// Whether the default framebuffer has alpha: a canvas's says so, and a native window can
+	// supply an RGB one though the backend describes its color as RGBA, whose alpha always
+	// reads as one.
+	default_alpha:          bool,
 	pass:                   Maybe(Open_Pass), // Owned.
 	// The texels each readback read.
 	readbacks:              mln_gfx.Slot_Map(mln_gfx.Readback_Id, [dynamic]u8), // Owned.
@@ -265,6 +270,10 @@ gl_gpu_on :: proc(
 		// device it runs on.
 		cpu_rasterizer            = strings.contains(renderer, "llvmpipe") || strings.contains(renderer, "softpipe"),
 		max_line_width            = self.line_widths[1],
+		sample_counts             = supported_sample_counts(gl),
+	}
+	when ODIN_OS == .JS {
+		self.default_alpha = bool(context_has_alpha())
 	}
 	khr := gl_has_extension(gl, "KHR_parallel_shader_compile")
 	arb := !khr && gl_has_extension(gl, "ARB_parallel_shader_compile")
@@ -307,6 +316,49 @@ gl_gpu_on :: proc(
 	return self
 }
 
+// The sample counts that color and depth-stencil renderbuffers of the current context have.
+//
+// It asks for each format's, as a context without one of them, such as one with 4 alone,
+// gives a renderbuffer the next one up.
+@(private = "file")
+supported_sample_counts :: proc(gl: ^Gl) -> mln_gfx.Sample_Counts {
+	most := gl_integer(gl, GL_MAX_SAMPLES)
+	count_of :: proc(samples, most: i32) -> mln_gfx.Sample_Counts {
+		switch samples if samples <= most else 0 {
+		case 2:
+			return {.Two}
+		case 4:
+			return {.Four}
+		case 8:
+			return {.Eight}
+		}
+		return {}
+	}
+	asks :=
+		gl.version.embedded ||
+		gl_version_at_least(gl.version, 4, 2) ||
+		gl_has_extension(gl, "ARB_internalformat_query")
+	if !asks || gl.GetInternalformativ == nil {
+		return {.One} + count_of(2, most) + count_of(4, most) + count_of(8, most)
+	}
+	supported := mln_gfx.Sample_Counts{.One, .Two, .Four, .Eight}
+	for format in ([2]u32{GL_RGBA8, GL_DEPTH24_STENCIL8}) {
+		count: i32
+		gl.GetInternalformativ(GL_RENDERBUFFER, format, GL_NUM_SAMPLE_COUNTS, 1, &count)
+		of_format := mln_gfx.Sample_Counts{.One}
+		if count > 0 {
+			samples := make([]i32, int(count), context.temp_allocator)
+			gl.GetInternalformativ(GL_RENDERBUFFER, format, GL_SAMPLES, count, raw_data(samples))
+			for value in samples {
+				of_format += count_of(value, most)
+			}
+		}
+		supported &= of_format
+	}
+	take_errors(gl)
+	return supported
+}
+
 @(private = "file")
 readback_destroy :: proc(texels: ^[dynamic]u8) {
 	delete(texels^)
@@ -322,10 +374,7 @@ gl_gpu_destroy :: proc(self: ^Gl_Gpu) {
 	// An open pass has the context current already.
 	if pass, is_open := &self.pass.?; is_open {
 		for destroyed in pass.destroyed {
-			if destroyed.owned != 0 {
-				state_forget_texture(state, destroyed.owned)
-				gl_delete(gl.DeleteTextures, destroyed.owned)
-			}
+			delete_owned_object(gl, state, destroyed.owned)
 		}
 		open_pass_destroy(pass)
 		self.pass = nil
@@ -334,10 +383,7 @@ gl_gpu_destroy :: proc(self: ^Gl_Gpu) {
 	}
 	for textures := mln_gfx.slot_map_drain(&self.textures); true; {
 		_, texture := mln_gfx.slot_map_drain_next(&textures) or_break
-		if name := texture_object_owned(texture.object); name != 0 {
-			state_forget_texture(state, name)
-			gl_delete(gl.DeleteTextures, name)
-		}
+		delete_owned_object(gl, state, texture_object_owned(texture.object))
 		if video, is_video := texture.object.(Object_Video); is_video {
 			append(&self.pending_images, video.lease)
 		}
@@ -390,6 +436,7 @@ gl_gpu_destroy :: proc(self: ^Gl_Gpu) {
 		state_forget_framebuffer(state, self.copy_framebuffer)
 		gl_delete(gl.DeleteFramebuffers, self.copy_framebuffer)
 	}
+	resolve_scratch_destroy(&self.resolve_scratch, gl, state)
 	if self.vertex_array != 0 {
 		state_forget_vertex_array(state, self.vertex_array)
 		gl_delete(gl.DeleteVertexArrays, self.vertex_array)
@@ -510,9 +557,7 @@ gl_gpu_caps :: proc(gpu: ^mln_gfx.Gpu) -> ^mln_gfx.Caps {
 	return &container_of(gpu, Gl_Gpu, "gpu").caps
 }
 
-// A native window can supply an RGB default framebuffer even though the backend describes its
-// color as RGBA. Its destination alpha always reads as one. A canvas's has alpha.
-@(private = "file")
+@(private)
 gl_gpu_preserves_alpha :: proc(gpu: ^mln_gfx.Gpu, color: mln_gfx.Texture_Id) -> bool {
 	self := container_of(gpu, Gl_Gpu, "gpu")
 	texture := mln_gfx.slot_map_get(&self.textures, color)
@@ -520,7 +565,7 @@ gl_gpu_preserves_alpha :: proc(gpu: ^mln_gfx.Gpu, color: mln_gfx.Texture_Id) -> 
 		return true
 	}
 	framebuffer, is_framebuffer := texture.object.(Object_Framebuffer)
-	return !is_framebuffer || framebuffer != 0 || ODIN_OS == .JS
+	return !is_framebuffer || framebuffer != 0 || self.default_alpha
 }
 
 // Has GL run the commands so far, which with `Wait.Until_Done` blocks until it has.

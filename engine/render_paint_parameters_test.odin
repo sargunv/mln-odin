@@ -17,6 +17,7 @@ DEPTH_STENCIL :: mln_gfx.Texture_Format.Depth24_Plus_Stencil8
 TARGETS :: mln_gfx.Target_Formats {
 	color         = .Rgba8_Unorm,
 	depth_stencil = DEPTH_STENCIL,
+	sample_count  = 1,
 }
 
 // Free the frame with `render_frame_destroy`.
@@ -30,7 +31,14 @@ test_frame :: proc(t: ^testing.T, loc := #caller_location) -> Render_Frame {
 
 test_open_pass :: proc(t: ^testing.T, gpu: ^Fake_Gpu, loc := #caller_location) -> Open_Pass {
 	desc :: proc(format: mln_gfx.Texture_Format) -> mln_gfx.Texture_Desc {
-		return {label = "test", size = TEST_SIZE, format = format, usage = {render_target = true}, mipmapped = false}
+		return {
+			label = "test",
+			size = TEST_SIZE,
+			format = format,
+			usage = {render_target = true},
+			mipmapped = false,
+			sample_count = 1,
+		}
 	}
 	color_desc := desc(.Rgba8_Unorm)
 	color, color_err := mln_gfx.gpu_create_texture(&gpu.gpu, &color_desc)
@@ -113,7 +121,13 @@ run_pass_data :: proc(
 	defer draw_context_destroy(&context_)
 	clip_masks, layer_composite := clip_masks_default(), layer_composite_default()
 	if entry, ok := composite.?; ok {
-		layer_composite_update(&layer_composite, &gpu.gpu, &context_, TEST_SIZE, nil, false, {entry})
+		layer_composite_update(
+			&layer_composite,
+			&gpu.gpu,
+			&context_,
+			{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+			{entry},
+		)
 	}
 	frame := test_frame(t, loc)
 	defer render_frame_destroy(&frame)
@@ -373,7 +387,13 @@ port__render__layer_composite__a_shader_blend_draws_over_a_copy_of_the_frame :: 
 		color         = .Rgba8_Unorm,
 		depth_stencil = DEPTH_STENCIL,
 	}
-	layer_composite_update(&layer_composite, &gpu.gpu, &context_, TEST_SIZE, formats, false, {group})
+	layer_composite_update(
+		&layer_composite,
+		&gpu.gpu,
+		&context_,
+		{size = TEST_SIZE, formats = formats, sample_count = 1, allow_frame_depth = true},
+		{group},
+	)
 	// Three colors, of the layer, the frame and its copy, and two depths and
 	// stencils, of the layer and the frame.
 	testing.expect_value(t, layer_composite_bytes(&layer_composite), 5 * 4 * 64 * 64)
@@ -407,7 +427,7 @@ port__render__layer_composite__a_shader_blend_draws_over_a_copy_of_the_frame :: 
 		color = mln_gfx.Color_Attachment{texture = target_color, load = mln_gfx.Load_Op_Load{}},
 		depth_stencil = nil,
 		size = TEST_SIZE,
-		targets = {color = .Rgba8_Unorm, depth_stencil = nil},
+		targets = {color = .Rgba8_Unorm, depth_stencil = nil, sample_count = 1},
 	}
 	outer, err := paint_parameters_enter_pass(&params, &gpu.gpu, main, state)
 	testing.expectf(t, err == nil, "%v", err)
@@ -428,7 +448,13 @@ port__render__layer_composite__a_shader_blend_draws_over_a_copy_of_the_frame :: 
 	testing.expect_value(t, context_.device.stats.num_draw_calls, 3)
 
 	// Without a group and an alpha to keep, it holds no textures.
-	layer_composite_update(&layer_composite, &gpu.gpu, &context_, TEST_SIZE, formats, false, {})
+	layer_composite_update(
+		&layer_composite,
+		&gpu.gpu,
+		&context_,
+		{size = TEST_SIZE, formats = formats, sample_count = 1, allow_frame_depth = true},
+		{},
+	)
 	testing.expect_value(t, layer_composite_bytes(&layer_composite), 0)
 	testing.expect(t, layer_composite_frame_texture(&layer_composite) == nil)
 
@@ -837,9 +863,7 @@ port__render__paint_parameters__a_pass_accounts_for_its_composites_and_its_stenc
 		&f.layer_composite,
 		&f.gpu.fake.gpu,
 		&f.context_,
-		TEST_SIZE,
-		nil,
-		false,
+		{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
 		{{own.id, own.composite.?}, {with_frame.id, with_frame.composite.?}},
 	)
 
@@ -1370,7 +1394,7 @@ port__render__paint_parameters__a_masks_pipeline_compiles_once_where_there_are_t
 	testing.expect_value(t, len(f.gpu.bound), 1)
 	testing.expect_value(t, len(f.gpu.draws), 2)
 	// Its shader made, the draw needs no other to compile the next.
-	color := mln_gfx.Target_Formats{.Rgba8_Unorm, nil}
+	color := mln_gfx.Target_Formats{.Rgba8_Unorm, nil, 1}
 	clip_masks_prepare_pipeline(&f.clip_masks, gpu, &f.context_, color, &jobs)
 	testing.expect_value(t, len(jobs), 1)
 	run_compile_jobs(&jobs)
@@ -1489,7 +1513,13 @@ port__render__paint_parameters__failed_passes_fail_the_frame :: proc(t: ^testing
 		f.gpu.failing_begin, f.gpu.begins = c.failing_begin, c.begins
 		group := simple_identity_make()
 		composites := []Draw_Groups_Composited{{group, {0.5, .Normal, false}}}
-		layer_composite_update(&f.layer_composite, &f.gpu.fake.gpu, &f.context_, TEST_SIZE, nil, false, composites)
+		layer_composite_update(
+			&f.layer_composite,
+			&f.gpu.fake.gpu,
+			&f.context_,
+			{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+			composites,
+		)
 		Env :: struct {
 			t:     ^testing.T,
 			f:     ^Fixture,
@@ -1574,7 +1604,13 @@ port__render__paint_parameters__failed_draws_fail_the_frame :: proc(t: ^testing.
 	group := Draw_Groups_Composited{simple_identity_make(), {0.5, .Normal, false}}
 	clip_masks_update(&f.clip_masks, gpu, &f.context_, false, {}, {})
 	clip_masks_update(&f.clip_masks, gpu, &f.context_, false, tiles, projections_of(tiles, offset))
-	layer_composite_update(&f.layer_composite, gpu, &f.context_, TEST_SIZE, nil, false, {group})
+	layer_composite_update(
+		&f.layer_composite,
+		gpu,
+		&f.context_,
+		{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+		{group},
+	)
 	fake_gpu_fail_builds(&f.gpu.fake, .Pipelines, mln_gfx.Gpu_Error_Invalid("no"))
 	Env :: struct {
 		t:     ^testing.T,
@@ -1661,7 +1697,13 @@ port__render__paint_parameters__bindings_follow_the_buffers_they_bind :: proc(t:
 	}
 	group := Draw_Groups_Composited{simple_identity_make(), {0.5, .Normal, false}}
 	env.group = group.id
-	layer_composite_update(&f.layer_composite, gpu, &f.context_, TEST_SIZE, nil, false, {group})
+	layer_composite_update(
+		&f.layer_composite,
+		gpu,
+		&f.context_,
+		{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+		{group},
+	)
 	draw :: proc(t: ^testing.T, f: ^Fixture, env: ^Env, loc := #caller_location) {
 		body := proc(gpu: ^mln_gfx.Gpu, params: ^Paint_Parameters, env: ^Env) {
 			paint_parameters_clear_stencil(params, gpu)
@@ -1733,7 +1775,7 @@ port__render__paint_parameters__a_frame_presents_its_whole_texture :: proc(t: ^t
 		label   = "present",
 		color   = f.main.color,
 		size    = {48, 32},
-		targets = {.Rgba8_Unorm, nil},
+		targets = {.Rgba8_Unorm, nil, 1},
 	}
 	// A frame that drew into its target has nothing to present.
 	testing.expect(t, paint_parameters_present_frame(&f.params, gpu, present) == nil)
@@ -1741,7 +1783,13 @@ port__render__paint_parameters__a_frame_presents_its_whole_texture :: proc(t: ^t
 	formats := Frame_Copy_Formats {
 		color = .Rgba8_Unorm,
 	}
-	layer_composite_update(composite, gpu, &f.context_, TEST_SIZE, formats, true, {})
+	layer_composite_update(
+		composite,
+		gpu,
+		&f.context_,
+		{size = TEST_SIZE, formats = formats, copy_for_alpha = true, sample_count = 1, allow_frame_depth = true},
+		{},
+	)
 	f.params.frame_scissor = {1, 2, 3, 4}
 	f.params.pass_state.scissor_rect = f.params.frame_scissor
 	testing.expect(t, paint_parameters_present_frame(&f.params, gpu, present) == nil)
@@ -1767,7 +1815,13 @@ port__render__paint_parameters__a_group_with_the_frames_depth_composites_without
 	defer fixture_destroy(t, &f)
 	group := simple_identity_make()
 	composites := []Draw_Groups_Composited{{group, {0.5, .Normal, true}}}
-	layer_composite_update(&f.layer_composite, &f.gpu.fake.gpu, &f.context_, TEST_SIZE, nil, false, composites)
+	layer_composite_update(
+		&f.layer_composite,
+		&f.gpu.fake.gpu,
+		&f.context_,
+		{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+		composites,
+	)
 	env := Composite_Env{t, group}
 	body := proc(gpu: ^mln_gfx.Gpu, params: ^Paint_Parameters, env: ^Composite_Env) {
 		params.pass_state.next_stencil_id = 9
@@ -1797,7 +1851,13 @@ port__render__paint_parameters__a_composite_restarts_where_its_group_can_clear :
 		}
 		env := Env{t, simple_identity_make(), restarts}
 		composites := []Draw_Groups_Composited{{env.group, {0.5, .Normal, false}}}
-		layer_composite_update(&f.layer_composite, &f.gpu.fake.gpu, &f.context_, TEST_SIZE, nil, false, composites)
+		layer_composite_update(
+			&f.layer_composite,
+			&f.gpu.fake.gpu,
+			&f.context_,
+			{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+			composites,
+		)
 		fixture_pass(t, &f, proc(gpu: ^mln_gfx.Gpu, params: ^Paint_Parameters, env: ^Env) {
 				composited := paint_parameters_begin_composited(params, gpu, env.group, env.restarts).?
 				testing.expect_value(env.t, params.pass_state.restarts_for_stencil, env.restarts)
@@ -1853,7 +1913,13 @@ port__render__layer_composite__blends_that_no_function_expresses_read_the_backdr
 		return (^Layer_Composite_UBO)(raw_data(bytes_[slot * stride:]))^
 	}
 
-	layer_composite_update(composite, gpu, &f.context_, TEST_SIZE, formats, false, groups[:])
+	layer_composite_update(
+		composite,
+		gpu,
+		&f.context_,
+		{size = TEST_SIZE, formats = formats, sample_count = 1, allow_frame_depth = true},
+		groups[:],
+	)
 	for group, i in groups {
 		blend := group.composite.blend
 		reads := modes[blend] != 0
@@ -1863,7 +1929,7 @@ port__render__layer_composite__blends_that_no_function_expresses_read_the_backdr
 		testing.expect_value(t, ok, reads)
 		testing.expect_value(t, testkit.maybe(layer_composite_frame_texture_for(composite, {group})) != nil, reads)
 		if ok {
-			testing.expect_value(t, pass.targets, mln_gfx.Target_Formats{.Rgba16_Float, nil})
+			testing.expect_value(t, pass.targets, mln_gfx.Target_Formats{.Rgba16_Float, nil, 1})
 			testing.expect_value(t, pass.size, TEST_SIZE)
 			texture := (&(&composite.frame.?).backdrop.?).texture
 			testing.expect_value(t, pass.color.?.texture, texture.id)
@@ -1875,7 +1941,13 @@ port__render__layer_composite__blends_that_no_function_expresses_read_the_backdr
 	testing.expect(t, testkit.maybe(layer_composite_backdrop_pass(composite, simple_identity_make())) == nil)
 
 	// Without a frame to copy they blend as `normal`.
-	layer_composite_update(composite, gpu, &f.context_, TEST_SIZE, nil, false, groups[:])
+	layer_composite_update(
+		composite,
+		gpu,
+		&f.context_,
+		{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+		groups[:],
+	)
 	testing.expect(t, layer_composite_frame_texture(composite) == nil)
 	for group, i in groups {
 		testing.expect_value(t, slot_of(&f, stride, i), Layer_Composite_UBO{f32(i) / 32.0, 0, 0, 0})
@@ -1906,7 +1978,13 @@ port__render__layer_composite__textures_stay_while_the_frame_needs_them :: proc(
 		alpha: bool,
 		groups: []Draw_Groups_Composited,
 	) {
-		layer_composite_update(&f.layer_composite, &f.gpu.fake.gpu, &f.context_, size, formats, alpha, groups)
+		layer_composite_update(
+			&f.layer_composite,
+			&f.gpu.fake.gpu,
+			&f.context_,
+			{size = size, formats = formats, copy_for_alpha = alpha, sample_count = 1, allow_frame_depth = true},
+			groups,
+		)
 	}
 
 	// A group that draws with the frame's depth needs none of the texture's.
@@ -1916,11 +1994,11 @@ port__render__layer_composite__textures_stay_while_the_frame_needs_them :: proc(
 	testing.expect(t, layer_composite_composites(composite, with_frame.id))
 	testing.expect(t, !layer_composite_composites(composite, own.id))
 	testing.expect(t, layer_composite_draws_with_frame_depth(composite, with_frame.id))
-	frame_targets := mln_gfx.Target_Formats{.Rgba16_Float, .Depth32_Float}
+	frame_targets := mln_gfx.Target_Formats{.Rgba16_Float, .Depth32_Float, 1}
 	testing.expect_value(
 		t,
 		layer_composite_group_targets(composite, with_frame.id, frame_targets),
-		mln_gfx.Target_Formats{.Rgba8_Unorm, .Depth32_Float},
+		mln_gfx.Target_Formats{.Rgba8_Unorm, .Depth32_Float, 1},
 	)
 	pass := testkit.maybe(layer_composite_pass(composite, with_frame.id, &f.main)).?
 	expect_loads(t, pass.depth_stencil.?, mln_gfx.Load_Op_Load{}, mln_gfx.Load_Op_Load{})
@@ -2019,7 +2097,13 @@ port__render__layer_composite__slots_bind_their_uniforms_and_textures :: proc(t:
 	formats := Frame_Copy_Formats {
 		color = .Rgba8_Unorm,
 	}
-	layer_composite_update(composite, gpu, &f.context_, TEST_SIZE, formats, false, groups[:])
+	layer_composite_update(
+		composite,
+		gpu,
+		&f.context_,
+		{size = TEST_SIZE, formats = formats, sample_count = 1, allow_frame_depth = true},
+		groups[:],
+	)
 
 	jobs := make([dynamic]mln_gfx.Compile_Job)
 	defer delete(jobs)
@@ -2043,7 +2127,7 @@ port__render__layer_composite__slots_bind_their_uniforms_and_textures :: proc(t:
 		depth:   mln_gfx.Depth_State,
 		targets: mln_gfx.Target_Formats,
 	}
-	color_alone := mln_gfx.Target_Formats{.Rgba8_Unorm, nil}
+	color_alone := mln_gfx.Target_Formats{.Rgba8_Unorm, nil, 1}
 	states := [?]States {
 		{add(.One_Minus_Src_Alpha), layer_depth, TARGETS},
 		{add(.One_Minus_Src_Color), no_depth, TARGETS},
@@ -2152,19 +2236,37 @@ port__render__layer_composite__slots_bind_their_uniforms_and_textures :: proc(t:
 	}
 
 	// The bindings stay while what they bind does.
-	layer_composite_update(composite, gpu, &f.context_, TEST_SIZE, formats, false, groups[:])
+	layer_composite_update(
+		composite,
+		gpu,
+		&f.context_,
+		{size = TEST_SIZE, formats = formats, sample_count = 1, allow_frame_depth = true},
+		groups[:],
+	)
 	fixture_pass(t, &f, body, &env)
 	testing.expect_value(t, len(f.gpu.bound), 5)
 	testing.expect_value(t, len(f.gpu.draws), 8)
 	testing.expect_value(t, f.gpu.draws[7].bindings, f.gpu.draws[3].bindings)
 	testing.expect_value(t, f.gpu.draws[7].geometry, f.gpu.draws[0].geometry)
 	// Fewer groups move the copy's slot.
-	layer_composite_update(composite, gpu, &f.context_, TEST_SIZE, formats, false, groups[1:])
+	layer_composite_update(
+		composite,
+		gpu,
+		&f.context_,
+		{size = TEST_SIZE, formats = formats, sample_count = 1, allow_frame_depth = true},
+		groups[1:],
+	)
 	fixture_pass(t, &f, body, &env)
 	testing.expect_value(t, len(f.gpu.bound), 9)
 	testing.expect_value(t, len(f.gpu.draws), 11)
 	// Without a frame to copy the backdrop is the layer.
-	layer_composite_update(composite, gpu, &f.context_, TEST_SIZE, nil, false, groups[:1])
+	layer_composite_update(
+		composite,
+		gpu,
+		&f.context_,
+		{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+		groups[:1],
+	)
 	fixture_pass(t, &f, body, &env)
 	textures: [2]mln_gfx.Texture_Id
 	for entry in f.gpu.bound[len(f.gpu.bound) - 2].entries {

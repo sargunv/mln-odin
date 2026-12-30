@@ -857,7 +857,7 @@ shared_targets_pass :: proc(
 		color = color,
 		depth_stencil = mln_gfx.depth_stencil_attachment_cleared(depth_stencil, .Discard),
 		size = size,
-		targets = {color = format, depth_stencil = DEPTH_STENCIL},
+		targets = {color = format, depth_stencil = DEPTH_STENCIL, sample_count = 1},
 	}
 	return pass, nil
 }

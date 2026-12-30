@@ -469,6 +469,7 @@ imports_import :: proc(self: ^Imports, rb: Ring_Backend($B, $T, $I, $W, $H), gpu
 			size = self.size,
 			format = format,
 			usage = {render_target = true},
+			sample_count = 1,
 		}
 		texture, err := gpu_create_texture(gpu, &desc)
 		if err != nil {

@@ -633,7 +633,7 @@ quarter_overlay_draw :: proc(overlay: ^mln_vulkan.Overlay, target: ^mln_vulkan.O
 	if !made {
 		texture, err = mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "overlay", size = size, format = .Rgba8_Unorm, usage = {sampled = true}},
+			&{label = "overlay", size = size, format = .Rgba8_Unorm, usage = {sampled = true}, sample_count = 1},
 		)
 		expect_ok(t, err, "a texture")
 		self.texture = texture

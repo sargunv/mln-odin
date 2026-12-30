@@ -132,48 +132,50 @@ query_equal :: proc(a, b: ^Query) -> bool {
 // `allocator`; free it with `test_options_destroy`.
 Test_Options :: struct {
 	// The map's size, in logical pixels.
-	size:                    mln_style.Size,
-	pixel_ratio:             f32,
+	size:                      mln_style.Size,
+	pixel_ratio:               f32,
+	// The samples per pixel that the map antialiases with, 1 for none.
+	antialiasing_sample_count: u32,
 	// The fraction of the pixels that may differ from the expected image.
-	allowed:                 f64,
+	allowed:                   f64,
 	// The color difference, from 0 to 1, past which a pixel differs.
-	threshold:               f64,
-	map_mode:                Map_Mode,
+	threshold:                 f64,
+	map_mode:                  Map_Mode,
 	// How long a continuous map's symbols and patterns fade: the test's
 	// `fadeDuration` if its first operation is `idle`, and none without an
 	// `idle`. GL JS's harness keeps its map repainting, so the map never goes
 	// idle, and fades nothing, until an `idle` lets it; the runner's map, which
 	// goes idle on its own, fades from its first idle on, and can't start fading
 	// after other operations.
-	fade_duration:           time.Duration,
-	cross_source_collisions: bool,
-	terrain_skirt_length:    Terrain_Skirt_Length,
-	axonometric:             bool,
-	x_skew:                  f64,
-	y_skew:                  f64,
-	max_pitch:               Maybe(f64),
-	max_zoom:                Maybe(f64),
+	fade_duration:             time.Duration,
+	cross_source_collisions:   bool,
+	terrain_skirt_length:      Terrain_Skirt_Length,
+	axonometric:               bool,
+	x_skew:                    f64,
+	y_skew:                    f64,
+	max_pitch:                 Maybe(f64),
+	max_zoom:                  Maybe(f64),
 	// Whether the image shows the viewport's padding, as GL JS's `showPadding`
 	// draws it.
-	show_padding:            bool,
+	show_padding:              bool,
 	// Whether the image shows the boundaries of the tiles of one of the style's
 	// sources: the test's `debug`.
-	tile_boundaries:         bool,
+	tile_boundaries:           bool,
 	// Whether the image shows the boxes and circles that symbol placement tested:
 	// the test's `collisionDebug`.
-	collision_boxes:         bool,
+	collision_boxes:           bool,
 	// The part of the render the test expects, in physical pixels from its
 	// bottom-left corner, if not all of it.
-	report_size:             Maybe(mln_style.Size),
+	report_size:               Maybe(mln_style.Size),
 	// The query of a query test, or nil for a render test.
-	query:                   Maybe(Query), // Owned.
+	query:                     Maybe(Query), // Owned.
 	// Whose level of detail the test's expected images show, as its manifest says.
-	level_of_detail:         Level_Of_Detail,
-	operations:              [dynamic]Operation, // Owned.
+	level_of_detail:           Level_Of_Detail,
+	operations:                [dynamic]Operation, // Owned.
 	// The pairs of sources whose swap the test renders the same as it is, each
 	// pair in turn.
-	source_replace:          [dynamic][2]string, // Owned.
-	allocator:               runtime.Allocator, // Of the memory above.
+	source_replace:            [dynamic][2]string, // Owned.
+	allocator:                 runtime.Allocator, // Of the memory above.
 }
 
 test_options_destroy :: proc(self: ^Test_Options) {
@@ -194,28 +196,29 @@ test_options_destroy :: proc(self: ^Test_Options) {
 // derive(Json)
 @(private)
 Raw_Options :: struct {
-	width:                   Maybe(u32),
-	height:                  Maybe(u32),
-	pixel_ratio:             Maybe(f64) `json:"pixelRatio"`,
-	allowed:                 Maybe(f64),
-	threshold:               Maybe(f64),
-	map_mode:                Maybe(Map_Mode) `json:"mapMode"`,
-	fade_duration:           Maybe(f64) `json:"fadeDuration"`,
-	cross_source_collisions: Maybe(bool) `json:"crossSourceCollisions"`,
-	terrain_skirt_length:    Maybe(Terrain_Skirt_Length) `json:"terrainSkirtLength"`,
-	axonometric:             Maybe(bool),
-	skew:                    Maybe([2]f64),
-	max_pitch:               Maybe(f64) `json:"maxPitch"`,
-	max_zoom:                Maybe(f64) `json:"maxZoom"`,
-	show_padding:            Maybe(bool) `json:"showPadding"`,
-	debug:                   Maybe(bool),
-	collision_debug:         Maybe(bool) `json:"collisionDebug"`,
-	report_width:            Maybe(u32) `json:"reportWidth"`,
-	report_height:           Maybe(u32) `json:"reportHeight"`,
-	query_geometry:          Maybe(Query_Geometry) `json:"queryGeometry"`,
-	query_options:           Maybe(Raw_Query_Options) `json:"queryOptions"`, // Owned.
-	operations:              [dynamic]serde_json.Value `json:",optional"`, // Owned.
-	source_replace:          [dynamic]Source_Replace `json:"source-replace,optional"`, // Owned.
+	width:                     Maybe(u32),
+	height:                    Maybe(u32),
+	pixel_ratio:               Maybe(f64) `json:"pixelRatio"`,
+	antialiasing_sample_count: Maybe(u32) `json:"antialiasingSampleCount"`,
+	allowed:                   Maybe(f64),
+	threshold:                 Maybe(f64),
+	map_mode:                  Maybe(Map_Mode) `json:"mapMode"`,
+	fade_duration:             Maybe(f64) `json:"fadeDuration"`,
+	cross_source_collisions:   Maybe(bool) `json:"crossSourceCollisions"`,
+	terrain_skirt_length:      Maybe(Terrain_Skirt_Length) `json:"terrainSkirtLength"`,
+	axonometric:               Maybe(bool),
+	skew:                      Maybe([2]f64),
+	max_pitch:                 Maybe(f64) `json:"maxPitch"`,
+	max_zoom:                  Maybe(f64) `json:"maxZoom"`,
+	show_padding:              Maybe(bool) `json:"showPadding"`,
+	debug:                     Maybe(bool),
+	collision_debug:           Maybe(bool) `json:"collisionDebug"`,
+	report_width:              Maybe(u32) `json:"reportWidth"`,
+	report_height:             Maybe(u32) `json:"reportHeight"`,
+	query_geometry:            Maybe(Query_Geometry) `json:"queryGeometry"`,
+	query_options:             Maybe(Raw_Query_Options) `json:"queryOptions"`, // Owned.
+	operations:                [dynamic]serde_json.Value `json:",optional"`, // Owned.
+	source_replace:            [dynamic]Source_Replace `json:"source-replace,optional"`, // Owned.
 }
 
 // Frees what `self` owns, which came from `allocator`.
@@ -356,6 +359,7 @@ parse_options :: proc(
 	return {
 			size = size,
 			pixel_ratio = f32(raw.pixel_ratio.? or_else 1.0),
+			antialiasing_sample_count = raw.antialiasing_sample_count.? or_else 1,
 			allowed = raw.allowed.? or_else DEFAULT_ALLOWED,
 			threshold = raw.threshold.? or_else DEFAULT_THRESHOLD,
 			map_mode = map_mode,

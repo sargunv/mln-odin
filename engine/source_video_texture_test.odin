@@ -172,6 +172,7 @@ recorder_init :: proc(self: ^Recorder, gpu: ^mln_gfx.Gpu) {
 				size = {2, 2},
 				format = .R8_Unorm,
 				usage = {sampled = true},
+				sample_count = 1,
 			}
 			append(&planes.planes, mln_gfx.gpu_create_texture(gpu, &desc) or_return)
 		}

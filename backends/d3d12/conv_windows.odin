@@ -206,10 +206,11 @@ blend_desc :: proc(state: ^mln_gfx.Fixed_State) -> d3d12.BLEND_DESC {
 	return desc
 }
 
-// The rasterizer state: GL's winding, as clip space is y-up as GL's.
+// The rasterizer state, of a pipeline that draws more than one sample where `multisample`:
+// GL's winding, as clip space is y-up as GL's.
 @(private)
 @(require_results)
-rasterizer_desc :: proc(state: ^mln_gfx.Fixed_State) -> d3d12.RASTERIZER_DESC {
+rasterizer_desc :: proc(state: ^mln_gfx.Fixed_State, multisample: bool) -> d3d12.RASTERIZER_DESC {
 	cull := state.cull
 	cull_mode := d3d12.CULL_MODE.NONE
 	if cull.enabled {
@@ -227,6 +228,7 @@ rasterizer_desc :: proc(state: ^mln_gfx.Fixed_State) -> d3d12.RASTERIZER_DESC {
 		CullMode = cull_mode,
 		FrontCounterClockwise = d3d12.BOOL(cull.winding == .Counter_Clockwise),
 		DepthClipEnable = true,
+		MultisampleEnable = d3d12.BOOL(multisample),
 		ConservativeRaster = .OFF,
 	}
 }

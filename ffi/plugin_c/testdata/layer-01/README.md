@@ -7,6 +7,7 @@ with property values of another type, with an error, with success but no reply, 
 
 The Rust program that wrote the file is not in this tree. Bytes 38 to 41 of the answers to callback 259, an evaluation,
 were edited to the header's `mln_plugin_evaluation_result`: the blend of the n-th evaluation is n modulo 6.
+Bytes 280 to 283 of a lent Direct3D 12 pass were edited to its sample count, 45.
 
 Lines, whose tokens are separated by spaces; bytes are hexadecimal, `-` for none, `<Hn>` for the little-endian `u64`
 handle n that the guest gave the host and `<Vn>` for its `Wire` encoding:

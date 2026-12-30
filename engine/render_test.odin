@@ -81,6 +81,7 @@ update_parameters :: proc(
 		image_source_frames = shared_image_frames_create(make(Image_Frames)),
 		host_expression_epochs = support.arc_create(host_expression_epochs_default(), host_expression_epochs_destroy),
 		clear_color = {},
+		antialiasing_sample_count = 1,
 	}
 }
 

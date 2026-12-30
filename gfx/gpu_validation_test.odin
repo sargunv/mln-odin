@@ -218,6 +218,7 @@ gpu__validation__tests__draws_stay_inside_what_they_name :: proc(t: ^testing.T) 
 	targets := Target_Formats {
 		color         = .Rgba8_Unorm,
 		depth_stencil = nil,
+		sample_count  = 1,
 	}
 	pipeline := Pipeline_Tags {
 		shader  = shader,
@@ -288,10 +289,26 @@ gpu__validation__tests__passes_draw_into_render_targets_of_one_size :: proc(t: ^
 		width  = 4,
 		height = 4,
 	}
-	color := slot_map_insert(&textures, Texture_Info{format = .Rgba8_Unorm, size = size, usage = usage})
+	color := slot_map_insert(
+		&textures,
+		Texture_Info{format = .Rgba8_Unorm, size = size, usage = usage, sample_count = 1},
+	)
 	small := slot_map_insert(
 		&textures,
-		Texture_Info{format = .Depth32_Float, size = Size{width = 2, height = 2}, usage = usage},
+		Texture_Info{format = .Depth32_Float, size = Size{width = 2, height = 2}, usage = usage, sample_count = 1},
+	)
+
+	msaa_color := slot_map_insert(
+		&textures,
+		Texture_Info{format = .Rgba8_Unorm, size = size, usage = usage, sample_count = 4},
+	)
+	msaa_depth := slot_map_insert(
+		&textures,
+		Texture_Info{format = .Depth32_Float, size = size, usage = usage, sample_count = 4},
+	)
+	single_depth := slot_map_insert(
+		&textures,
+		Texture_Info{format = .Depth32_Float, size = size, usage = usage, sample_count = 1},
 	)
 
 	pass :: proc(color: Maybe(Color_Attachment), depth_stencil: Maybe(Depth_Stencil_Attachment)) -> Pass_Desc {
@@ -307,7 +324,7 @@ gpu__validation__tests__passes_draw_into_render_targets_of_one_size :: proc(t: ^
 	testing.expect_value(
 		t,
 		target.targets,
-		Maybe(Target_Formats)(Target_Formats{color = .Rgba8_Unorm, depth_stencil = nil}),
+		Maybe(Target_Formats)(Target_Formats{color = .Rgba8_Unorm, depth_stencil = nil, sample_count = 1}),
 	)
 	desc = pass(nil, nil)
 	_, err = check_pass(&desc, copied_texture, &textures)
@@ -318,6 +335,97 @@ gpu__validation__tests__passes_draw_into_render_targets_of_one_size :: proc(t: ^
 	desc = pass(attachment(small), nil)
 	_, err = check_pass(&desc, copied_texture, &textures)
 	testing.expect(t, err != nil, "depth as color")
+
+	// Multisampled attachments.
+	resolved :: proc(texture: Texture_Id, load: Load_Op(Rgba), resolve_target: Texture_Id) -> Color_Attachment {
+		return {texture = texture, load = load, store = .Discard, resolve_target = resolve_target}
+	}
+	desc = pass(resolved(msaa_color, Load_Op_Load{}, color), depth(msaa_depth))
+	target, err = check_pass(&desc, copied_texture, &textures)
+	testing.expect(t, err == nil)
+	testing.expect_value(
+		t,
+		target.targets,
+		Maybe(Target_Formats)(Target_Formats{color = .Rgba8_Unorm, depth_stencil = .Depth32_Float, sample_count = 4}),
+	)
+	desc = pass(attachment(msaa_color), depth(single_depth))
+	_, err = check_pass(&desc, copied_texture, &textures)
+	testing.expect(t, is_invalid(err), "mismatched sample counts")
+	desc = pass(resolved(color, Load_Op_Load{}, color), nil)
+	_, err = check_pass(&desc, copied_texture, &textures)
+	testing.expect(t, is_invalid(err), "resolve from single-sampled")
+	desc = pass(resolved(msaa_color, Load_Op_Load{}, msaa_color), nil)
+	_, err = check_pass(&desc, copied_texture, &textures)
+	testing.expect(t, is_invalid(err), "resolve into multisampled")
+
+	// Transient attachments.
+	transient := Texture_Usage {
+		render_target = true,
+		transient     = true,
+	}
+	transient_color := slot_map_insert(
+		&textures,
+		Texture_Info{format = .Rgba8_Unorm, size = size, usage = transient, sample_count = 4},
+	)
+	transient_depth := slot_map_insert(
+		&textures,
+		Texture_Info{format = .Depth24_Plus_Stencil8, size = size, usage = transient, sample_count = 4},
+	)
+	clear_ := Load_Op(Rgba)(Rgba{0.0, 0.0, 0.0, 1.0})
+	cleared := depth_stencil_attachment_cleared
+	desc = pass(resolved(transient_color, clear_, color), cleared(transient_depth, .Discard))
+	_, err = check_pass(&desc, copied_texture, &textures)
+	testing.expect(t, err == nil)
+	desc = pass(resolved(transient_color, Load_Op_Load{}, color), nil)
+	_, err = check_pass(&desc, copied_texture, &textures)
+	testing.expect(t, is_invalid(err), "transient color load")
+	desc = pass(Color_Attachment{texture = transient_color, load = clear_}, nil)
+	_, err = check_pass(&desc, copied_texture, &textures)
+	testing.expect(t, is_invalid(err), "transient color store")
+	desc = pass(nil, cleared(transient_depth, .Store))
+	_, err = check_pass(&desc, copied_texture, &textures)
+	testing.expect(t, is_invalid(err), "transient depth store")
+	desc = pass(nil, depth(transient_depth))
+	_, err = check_pass(&desc, copied_texture, &textures)
+	testing.expect(t, is_invalid(err), "transient depth load")
+}
+
+@(test)
+gpu__validation__tests__texture_sample_counts_validate_usage_and_caps :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	check :: proc(sample_count: u8, usage: Texture_Usage, mipmapped: bool) -> (count: u8, err: Gpu_Error) {
+		desc := Texture_Desc {
+			label = "msaa",
+			size = {width = 4, height = 4},
+			format = .Rgba8_Unorm,
+			usage = usage,
+			mipmapped = mipmapped,
+			sample_count = sample_count,
+		}
+		return check_samples(&desc, {.One, .Four})
+	}
+	target := Texture_Usage {
+		render_target = true,
+	}
+	count, err := check(1, target, false)
+	testing.expect(t, count == 1 && err == nil)
+	count, err = check(4, target, false)
+	testing.expect(t, count == 4 && err == nil)
+	count, err = check(4, {render_target = true, transient = true}, false)
+	testing.expect(t, count == 4 && err == nil)
+	_, err = check(1, {sampled = true, render_target = true, transient = true}, false)
+	testing.expect(t, is_invalid(err), "transient and sampled")
+	_, err = check(0, target, false)
+	testing.expect(t, is_invalid(err), "no samples")
+	_, err = check(3, target, false)
+	testing.expect(t, is_invalid(err), "three samples")
+	_, err = check(2, target, false)
+	_, unsupported_ := err.(Gpu_Error_Unsupported)
+	testing.expect(t, unsupported_, "a count the device lacks")
+	_, err = check(4, {sampled = true, render_target = true}, false)
+	testing.expect(t, is_invalid(err), "multisampled and sampled")
+	_, err = check(4, target, true)
+	testing.expect(t, is_invalid(err), "multisampled with mips")
 }
 
 @(test)
@@ -342,12 +450,14 @@ gpu__validation__tests__readbacks_copy_a_region_of_a_color_texture :: proc(t: ^t
 		render_target = true,
 		copy_src      = true,
 	}
-	color := Maybe(Texture_Info)(Texture_Info{format = .Rgba8_Unorm, size = size, usage = copy_src})
-	depth := Maybe(Texture_Info)(Texture_Info{format = .Depth32_Float, size = size, usage = copy_src})
+	color := Maybe(Texture_Info)(Texture_Info{format = .Rgba8_Unorm, size = size, usage = copy_src, sample_count = 1})
+	depth := Maybe(Texture_Info)(
+	Texture_Info{format = .Depth32_Float, size = size, usage = copy_src, sample_count = 1},
+	)
 	usage := Texture_Usage {
 		render_target = true,
 	}
-	target := Maybe(Texture_Info)(Texture_Info{format = .Rgba8_Unorm, size = size, usage = usage})
+	target := Maybe(Texture_Info)(Texture_Info{format = .Rgba8_Unorm, size = size, usage = usage, sample_count = 1})
 	region := Texture_Region {
 		x = 1,
 		y = 1,
@@ -445,11 +555,11 @@ gpu__validation__tests__bindings_check_depth_compare_texture_and_sampler_match :
 	}
 	color_tex := slot_map_insert(
 		&textures,
-		Texture_Info{format = .Rgba8_Unorm, size = Size{width = 4, height = 4}, usage = sampled},
+		Texture_Info{format = .Rgba8_Unorm, size = Size{width = 4, height = 4}, usage = sampled, sample_count = 1},
 	)
 	depth_tex := slot_map_insert(
 		&textures,
-		Texture_Info{format = .Depth16_Unorm, size = Size{width = 4, height = 4}, usage = sampled},
+		Texture_Info{format = .Depth16_Unorm, size = Size{width = 4, height = 4}, usage = sampled, sample_count = 1},
 	)
 	samplers := slot_map_make(Sampler_Id, Sampler_Info, nil)
 	defer slot_map_destroy(&samplers)

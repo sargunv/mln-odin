@@ -44,6 +44,7 @@ sampled_texture :: proc(
 		size = size,
 		format = .Rgba8_Unorm,
 		usage = {sampled = true, copy_src = true},
+		sample_count = 1,
 	}
 	err: mln_gfx.Gpu_Error
 	id, err = mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
@@ -143,6 +144,7 @@ tests__gpu_test__imported_images_go_to_their_queue_family_and_signal :: proc(t: 
 		size = size,
 		format = .Rgba8_Unorm,
 		usage = {render_target = true, copy_src = true},
+		sample_count = 1,
 	}
 	owned: mln_gfx.Texture_Id
 	owned, err = mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
@@ -166,7 +168,7 @@ tests__gpu_test__imported_images_go_to_their_queue_family_and_signal :: proc(t: 
 		for load in loads {
 			pass := mln_gfx.Pass_Desc {
 				label = "external",
-				color = mln_gfx.Color_Attachment{external, load},
+				color = mln_gfx.Color_Attachment{texture = external, load = load},
 			}
 			mln_gfx.gpu_begin_pass(&gpu.gpu, &pass) or_return
 			mln_gfx.gpu_end_pass(&gpu.gpu) or_return

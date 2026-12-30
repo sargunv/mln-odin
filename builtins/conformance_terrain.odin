@@ -319,6 +319,7 @@ when FEATURE_GPU_CONFORMANCE {
 				size = size,
 				format = .Rgba8_Unorm,
 				usage = {render_target = true, copy_src = true},
+				sample_count = 1,
 			},
 		) or_return
 		side := dem_side(dem)
@@ -328,7 +329,7 @@ when FEATURE_GPU_CONFORMANCE {
 		}
 		texture := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "dem", size = dem_size, format = .Rgba8_Unorm, usage = {sampled = true}},
+			&{label = "dem", size = dem_size, format = .Rgba8_Unorm, usage = {sampled = true}, sample_count = 1},
 		) or_return
 		mln_gfx.gpu_write_texture(gpu, texture, mln_gfx.texture_region_whole(dem_size), dem.texels[:]) or_return
 		sampler := mln_gfx.gpu_create_sampler(gpu, mln_gfx.SAMPLER_STATE_DEFAULT) or_return
@@ -404,7 +405,7 @@ when FEATURE_GPU_CONFORMANCE {
 				shader = shader,
 				vertex_buffers = layouts[:],
 				state = fixed(mln_gfx.COLOR_MODE_UNBLENDED, mln_gfx.stencil_state_from_stencil_mode(&stencil)),
-				targets = {color = .Rgba8_Unorm},
+				targets = {color = .Rgba8_Unorm, sample_count = 1},
 			},
 		) or_return
 		mln_gfx.gpu_begin_pass(

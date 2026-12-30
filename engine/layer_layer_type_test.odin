@@ -1687,6 +1687,7 @@ port__layer__render_layer__draws_clip_to_the_tiles_and_go_with_the_layer :: proc
 		size = {64, 64},
 		format = .Rgba8_Unorm,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	color, color_err := mln_gfx.gpu_create_texture(&scene.gpu.gpu, &color_desc)
 	testing.expect(t, color_err == nil)
@@ -1695,7 +1696,7 @@ port__layer__render_layer__draws_clip_to_the_tiles_and_go_with_the_layer :: proc
 		label = "shadow",
 		color = mln_gfx.Color_Attachment{texture = color, load = {0, 0, 0, 1}},
 		size = {64, 64},
-		targets = {color = .Rgba8_Unorm},
+		targets = {color = .Rgba8_Unorm, sample_count = 1},
 	}
 	for renderable in ([2]bool{false, true}) {
 		hosted.base.is_renderable = renderable

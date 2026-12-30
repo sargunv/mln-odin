@@ -107,6 +107,7 @@ gpu__video__tests__imported_planes_keep_their_frame_until_the_gpu_is_done :: pro
 		format = .Rgba8_Unorm,
 		usage = mln_gfx.Texture_Usage{render_target = true},
 		mipmapped = false,
+		sample_count = 1,
 	}
 	target, target_err := mln_gfx.gpu_create_texture(g, &desc)
 	if !testing.expect(t, target_err == nil) do return

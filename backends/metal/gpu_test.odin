@@ -57,6 +57,7 @@ target_desc :: proc(usage: mln_gfx.Texture_Usage) -> mln_gfx.Texture_Desc {
 		format = .Rgba8_Unorm,
 		usage = usage,
 		mipmapped = false,
+		sample_count = 1,
 	}
 }
 
@@ -440,6 +441,7 @@ gpu__tests__dynamic_images_copy_a_subregion_in_row_order_and_release_after_gpu_u
 		format = .Rgba8_Unorm,
 		usage = {sampled = true, copy_src = true},
 		mipmapped = false,
+		sample_count = 1,
 	}
 	src, src_err := mln_gfx.gpu_create_texture(g, &desc)
 	if !testing.expect(t, src_err == nil) do return
@@ -528,6 +530,7 @@ gpu__tests__io_surface_image_copies_a_subregion_and_releases_after_gpu_use :: pr
 		format = .Rgba8_Unorm,
 		usage = {sampled = true, copy_src = true},
 		mipmapped = false,
+		sample_count = 1,
 	}
 	dst, dst_err := mln_gfx.gpu_create_texture(g, &dst_desc)
 	if !testing.expect(t, dst_err == nil) {
@@ -616,6 +619,7 @@ port__gpu__a_dropped_gpu_releases_the_images_of_an_unflushed_copy :: proc(t: ^te
 		format = .Rgba8_Unorm,
 		usage = {sampled = true},
 		mipmapped = false,
+		sample_count = 1,
 	}
 	dst, dst_err := mln_gfx.gpu_create_texture(g, &desc)
 	if !testing.expect(t, dst_err == nil) do return
@@ -729,6 +733,7 @@ port__gpu__a_cleared_frame_takes_an_indexed_textured_blended_triangle :: proc(t:
 		format = .Rgba8_Unorm,
 		usage = {sampled = true},
 		mipmapped = false,
+		sample_count = 1,
 	}
 	texture, texture_err := mln_gfx.gpu_create_texture(g, &texture_desc)
 	if !testing.expect(t, texture_err == nil) do return
@@ -1197,6 +1202,10 @@ fake_made :: proc(self: ^Fake) -> ^NS.Object {
 Fake_supportsFamily :: proc(self: ^Fake, family: MTL.GPUFamily) -> bool {
 	return intrinsics.objc_ivar_get(self).log.modern && family == .Apple3
 }
+@(objc_type = Fake, objc_name = "supportsTextureSampleCount", objc_selector = "supportsTextureSampleCount:", objc_implement)
+Fake_supportsTextureSampleCount :: proc(self: ^Fake, count: NS.UInteger) -> bool {
+	return count == 1 || count == 4
+}
 @(objc_type = Fake, objc_name = "newCommandQueue", objc_selector = "newCommandQueue", objc_implement)
 Fake_newCommandQueue :: proc(self: ^Fake) -> ^MTL.CommandQueue {
 	return nil
@@ -1347,11 +1356,13 @@ port__gpu__a_draw_sets_what_the_encoder_does_not_hold :: proc(t: ^testing.T) {
 	// The flush reads the window 2 % 3.
 	mln_gfx.window_ring_activate(&gpu.windows, 2, proc(id: mln_gfx.Buffer_Id, sync_: ^mln_gfx.Window_Sync) {})
 	targets := mln_gfx.Target_Formats {
-		color = .Rgba8_Unorm,
+		color        = .Rgba8_Unorm,
+		sample_count = 1,
 	}
 	pass := Open_Pass {
 		encoder = retained(MTL.RenderCommandEncoder, encoder),
 		formats = {color = .RGBA8Unorm, depth = .Depth32Float_Stencil8, stencil = .Depth32Float_Stencil8},
+		sample_count = 1,
 	}
 	pass.state.target = {{64, 32}, targets}
 	gpu.pass = pass
@@ -1801,6 +1812,35 @@ port__gpu__a_committed_frame_signals_presents_and_reports_its_error :: proc(t: ^
 }
 
 @(test)
+gpu__tests__transient_msaa_uses_memoryless_storage :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	support.autorelease_scope()
+	device, device_ok := test_device(t)
+	if !device_ok do return
+	defer device_destroy(&device)
+	gpu := metal_gpu_make(&device)
+	defer metal_gpu_destroy(&gpu)
+	g := &gpu.gpu
+	sample_count := mln_gfx.sample_counts_resolve(mln_gfx.gpu_caps(g).sample_counts, 4)
+	testing.expectf(t, sample_count >= 2, "a Metal device multisamples: %v", mln_gfx.gpu_caps(g).sample_counts)
+
+	storage_mode :: proc(t: ^testing.T, gpu: ^Metal_Gpu, sample_count: u8, transient: bool) -> MTL.StorageMode {
+		desc := target_desc({render_target = true, transient = transient})
+		desc.sample_count = sample_count
+		id, err := mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
+		testing.expect(t, err == nil, error_text(err))
+		return mln_gfx.slot_map_get(&gpu.textures, id).texture->storageMode()
+	}
+	tile_based := device.device->supportsFamily(.Apple1)
+	testing.expect_value(
+		t,
+		storage_mode(t, &gpu, sample_count, true),
+		MTL.StorageMode.Memoryless if tile_based else .Private,
+	)
+	testing.expect_value(t, storage_mode(t, &gpu, sample_count, false), MTL.StorageMode.Private)
+}
+
+@(test)
 gpu__tests__fatal_command_buffer_errors_are_classified_as_device_loss :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	support.autorelease_scope()
@@ -1867,6 +1907,7 @@ port__gpu__a_device_gets_the_descriptors_of_what_it_makes :: proc(t: ^testing.T)
 		format = .Rgba8_Unorm,
 		usage = {sampled = true, render_target = true},
 		mipmapped = true,
+		sample_count = 1,
 	}
 	// The object made takes no `setLabel:`, so only the errors come of it.
 	log_.made = nil
@@ -2072,7 +2113,7 @@ port__gpu__a_pipeline_has_the_state_and_formats_of_its_descriptor :: proc(t: ^te
 	desc := mln_gfx.Pipeline_Desc {
 		shader = shader,
 		state = fixed_state(),
-		targets = {color = .Bgra8_Unorm, depth_stencil = .Depth32_Float_Stencil8},
+		targets = {color = .Bgra8_Unorm, depth_stencil = .Depth32_Float_Stencil8, sample_count = 1},
 	}
 	desc.state.depth = {
 		compare = .Less_Equal,
@@ -2158,6 +2199,7 @@ pipeline vertices, fragment true, into BGRA8Unorm Depth32Float_Stencil8 Depth32F
 	)
 	desc.targets = {
 		depth_stencil = .Depth32_Float,
+		sample_count  = 1,
 	}
 	_, err = mln_gfx.gpu_create_pipeline(g, &desc)
 	expect_log(t, &log_, "pipeline vertices, fragment true, into Invalid Depth32Float Invalid\n")
@@ -2212,8 +2254,8 @@ port__gpu__a_pass_loads_and_stores_as_its_descriptor_says :: proc(t: ^testing.T)
 	gpu.frame = retained(MTL.CommandBuffer, fake)
 
 	pass := mln_gfx.Pass_Desc {
-		label         = "all",
-		color         = mln_gfx.Color_Attachment{ids[0], {0.25, 0.5, 0.75, 1}},
+		label = "all",
+		color = mln_gfx.Color_Attachment{texture = ids[0], load = {0.25, 0.5, 0.75, 1}},
 		depth_stencil = mln_gfx.Depth_Stencil_Attachment{ids[2], f32(0.5), u32(7), .Store, .Discard},
 	}
 	waited := (^MTL.Event)(objects[3])
@@ -2263,8 +2305,8 @@ label all
 	strings.builder_reset(&log_.text)
 
 	pass = {
-		label         = "depth",
-		color         = mln_gfx.Color_Attachment{ids[0], mln_gfx.Load_Op_Load{}},
+		label = "depth",
+		color = mln_gfx.Color_Attachment{texture = ids[0], load = mln_gfx.Load_Op_Load{}},
 		depth_stencil = mln_gfx.Depth_Stencil_Attachment{ids[1], f32(1), u32(7), .Store, .Store},
 	}
 	testing.expect(t, mln_gfx.gpu_begin_pass(g, &pass) == nil)
@@ -2389,6 +2431,7 @@ port__gpu__commands_run_once_the_events_waited_for_are_signaled :: proc(t: ^test
 		size = {1, 1},
 		format = .Rgba8_Unorm,
 		usage = {sampled = true, copy_src = true},
+		sample_count = 1,
 	}
 	dst, dst_err := mln_gfx.gpu_create_texture(g, &dst_desc)
 	testing.expect(t, dst_err == nil)
@@ -2452,10 +2495,11 @@ port__gpu__copies_refuse_textures_they_cannot_copy :: proc(t: ^testing.T) {
 		usage: mln_gfx.Texture_Usage,
 	) -> mln_gfx.Texture_Id {
 		desc := mln_gfx.Texture_Desc {
-			label  = "texture",
-			size   = {1, 1},
-			format = format,
-			usage  = usage,
+			label        = "texture",
+			size         = {1, 1},
+			format       = format,
+			usage        = usage,
+			sample_count = 1,
 		}
 		id, err := mln_gfx.gpu_create_texture(g, &desc)
 		testing.expect(t, err == nil, error_text(err))
@@ -2524,6 +2568,7 @@ port__gpu__copies_refuse_textures_they_cannot_copy :: proc(t: ^testing.T) {
 		size = {2, 2},
 		format = .Rgba8_Unorm,
 		usage = {sampled = true, copy_src = true},
+		sample_count = 1,
 	}
 	square, _ := mln_gfx.gpu_create_texture(g, &square_desc)
 	placed := [4]mln_gfx.Texture_Copy {
@@ -2586,6 +2631,7 @@ port__gpu__writes_and_readbacks_keep_to_their_regions :: proc(t: ^testing.T) {
 		format = .R8_Unorm,
 		usage = {sampled = true, copy_src = true, render_target = true},
 		mipmapped = true,
+		sample_count = 1,
 	}
 	texture, err := mln_gfx.gpu_create_texture(g, &desc)
 	if !testing.expect(t, err == nil, error_text(err)) do return
@@ -2942,7 +2988,7 @@ port__gpu__each_flush_reads_what_was_written_before_it :: proc(t: ^testing.T) {
 	pipeline_desc := mln_gfx.Pipeline_Desc {
 		shader = shader,
 		state = fixed_state(),
-		targets = {color = .Rgba8_Unorm},
+		targets = {color = .Rgba8_Unorm, sample_count = 1},
 	}
 	pipeline, pipeline_err := mln_gfx.gpu_create_pipeline(g, &pipeline_desc)
 	if !testing.expect(t, pipeline_err == nil, error_text(pipeline_err)) do return
@@ -3483,7 +3529,7 @@ port__gpu__shader__tables_and_vertex_slots_follow_the_program :: proc(t: ^testin
 		shader = shader,
 		vertex_buffers = layouts[1:],
 		state = fixed_state(),
-		targets = {depth_stencil = .Depth32_Float},
+		targets = {depth_stencil = .Depth32_Float, sample_count = 1},
 	}
 	fewer, fewer_err := mln_gfx.gpu_create_pipeline(g, &pipeline_desc)
 	if !testing.expect(t, fewer_err == nil, error_text(fewer_err)) do return
@@ -3537,7 +3583,7 @@ port__gpu__what_a_gpu_keeps_is_from_its_own_allocator :: proc(t: ^testing.T) {
 	pipeline_desc := mln_gfx.Pipeline_Desc {
 		shader = shader,
 		state = fixed_state(),
-		targets = {color = .Rgba8_Unorm},
+		targets = {color = .Rgba8_Unorm, sample_count = 1},
 	}
 	pipeline, pipeline_err := mln_gfx.gpu_create_pipeline(g, &pipeline_desc)
 	testing.expect(t, pipeline_err == nil, error_text(pipeline_err))

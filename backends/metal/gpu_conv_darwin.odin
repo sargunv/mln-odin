@@ -329,6 +329,16 @@ store_action :: proc(store: mln_gfx.Store_Op) -> MTL.StoreAction {
 	return .Store
 }
 
+// The store action of a color attachment, which `resolves` where the pass has a
+// resolve target.
+@(private)
+color_store_action :: proc(store: mln_gfx.Store_Op, resolves: bool) -> MTL.StoreAction {
+	if !resolves {
+		return store_action(store)
+	}
+	return .MultisampleResolve if store == .Discard else .StoreAndMultisampleResolve
+}
+
 @(private)
 has_stencil :: proc(format: MTL.PixelFormat) -> bool {
 	#partial switch format {

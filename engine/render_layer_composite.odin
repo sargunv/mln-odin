@@ -225,6 +225,7 @@ texture_make :: proc(
 		size = size,
 		format = format,
 		usage = {sampled = true, render_target = true, copy_src = true},
+		sample_count = 1,
 	}
 	bytes := int(size.width) * int(size.height) * int(mln_gfx.texture_format_bytes_per_texel(format) or_else 4)
 	made := resources_device_texture(&context_.device, gpu, &desc, bytes) or_return
@@ -248,18 +249,37 @@ texture_destroy :: proc(self: ^Texture) {
 Target :: struct {
 	size:          mln_gfx.Size,
 	color:         Texture, // Owned.
+	// What the layers that draw with a multisampled frame's depth and stencil
+	// draw into, which resolves into `color`.
+	msaa_color:    Maybe(Multisampled_Color), // Owned.
 	// The depth and stencil of the layers that don't draw with the frame's,
 	// from the first frame that composites one.
 	depth_stencil: Maybe(Gpu_Texture), // Owned.
 }
 
 @(private = "file")
+Multisampled_Color :: struct {
+	texture:      Gpu_Texture, // Owned.
+	sample_count: u8,
+	transient:    bool,
+}
+
+@(private = "file")
 target_destroy :: proc(self: ^Target) {
 	texture_destroy(&self.color)
+	target_destroy_msaa_color(self)
 	if depth_stencil, ok := &self.depth_stencil.?; ok {
 		gpu_texture_destroy(depth_stencil)
 	}
 	self^ = {}
+}
+
+@(private = "file")
+target_destroy_msaa_color :: proc(self: ^Target) {
+	if color, ok := &self.msaa_color.?; ok {
+		gpu_texture_destroy(&color.texture)
+	}
+	self.msaa_color = nil
 }
 
 // An intermediate frame that preserves destination alpha or supplies the
@@ -478,6 +498,20 @@ layer_composite_stride :: proc(context_: ^Draw_Context) -> int {
 	return support.next_multiple_of(size_of(Layer_Composite_UBO), int(context_.caps.buffer_offset_alignment))
 }
 
+// The frame's pass that a `Layer_Composite` composites onto.
+@(private)
+Composite_Frame :: struct {
+	size:              mln_gfx.Size,
+	formats:           Maybe(Frame_Copy_Formats),
+	copy_for_alpha:    bool,
+	sample_count:      u8,
+	// Whether a multisampled color of the composite's can be transient: no
+	// group's pass restarts.
+	transient_msaa:    bool,
+	// Whether the frame's depth and stencil draw with the composite's color.
+	allow_frame_depth: bool,
+}
+
 // Prepare the layer targets and any intermediate frame needed for shader
 // blends or for destination alpha on an opaque surface. Without `formats`,
 // groups that need a shader blend fall back to `normal`.
@@ -486,13 +520,11 @@ layer_composite_update :: proc(
 	self: ^Layer_Composite,
 	gpu: ^mln_gfx.Gpu,
 	context_: ^Draw_Context,
-	size: mln_gfx.Size,
-	formats: Maybe(Frame_Copy_Formats),
-	copy_for_alpha: bool,
+	frame: Composite_Frame,
 	groups: []Draw_Groups_Composited,
 ) {
 	clear(&self.groups)
-	if (len(groups) == 0 && !copy_for_alpha) || mln_gfx.size_is_empty(size) {
+	if (len(groups) == 0 && !frame.copy_for_alpha) || mln_gfx.size_is_empty(frame.size) {
 		layer_composite_destroy_textures(self)
 		layer_composite_destroy_quad(self)
 		return
@@ -502,7 +534,10 @@ layer_composite_update :: proc(
 	}
 	for group in groups {
 		composite := group.composite
-		if formats == nil && reads_backdrop(composite.blend) {
+		if !frame.allow_frame_depth {
+			composite.frame_depth = false
+		}
+		if frame.formats == nil && reads_backdrop(composite.blend) {
 			composite.blend = .Normal
 		}
 		append(&self.groups, Draw_Groups_Composited{group.id, composite})
@@ -514,8 +549,11 @@ layer_composite_update :: proc(
 			break
 		}
 	}
-	frame_formats := formats if copy_for_alpha || needs_backdrop else nil
-	if err := layer_composite_make(self, gpu, context_, size, frame_formats, needs_backdrop); err != nil {
+	frame := frame
+	if !frame.copy_for_alpha && !needs_backdrop {
+		frame.formats = nil
+	}
+	if err := layer_composite_make(self, gpu, context_, frame, needs_backdrop); err != nil {
 		draw_context_fail(context_, draw_error_message("Making the layer composite's textures failed", err))
 		clear(&self.groups)
 		layer_composite_destroy_textures(self)
@@ -563,18 +601,19 @@ layer_composite_destroy_bindings :: proc(self: ^Layer_Composite) {
 	self.bindings_made = nil
 }
 
-// Makes the target of `size`, unless it is made, with a depth and
-// stencil of its own where a group draws with them, the frame copy of
-// `frame_formats` where there is one, and the quad.
+// Makes the target of the frame's size, unless it is made, with a depth and
+// stencil of its own where a group draws with them and a multisampled color
+// where one draws with those of a multisampled frame, the frame copy of
+// `frame.formats` where there is one, and the quad.
 @(private = "file")
 layer_composite_make :: proc(
 	self: ^Layer_Composite,
 	gpu: ^mln_gfx.Gpu,
 	context_: ^Draw_Context,
-	size: mln_gfx.Size,
-	frame_formats: Maybe(Frame_Copy_Formats),
+	frame: Composite_Frame,
 	needs_backdrop: bool,
 ) -> mln_gfx.Gpu_Error {
+	size := frame.size
 	if len(self.groups) == 0 {
 		layer_composite_destroy_target(self)
 	} else if target, ok := &self.target.?; !ok || target.size != size {
@@ -586,21 +625,46 @@ layer_composite_make :: proc(
 			color = color,
 		}
 	}
-	if target, ok := &self.target.?; ok && target.depth_stencil == nil {
+	if target, ok := &self.target.?; ok {
+		with_frame_depth, with_own_depth: bool
 		for group in self.groups {
-			if !group.composite.frame_depth {
-				target.depth_stencil = resources_device_attachment(
-					&context_.device,
-					gpu,
-					"layer composite depth and stencil",
-					size,
-					DEPTH_STENCIL,
-				) or_return
-				break
+			if group.composite.frame_depth {
+				with_frame_depth = true
+			} else {
+				with_own_depth = true
+			}
+		}
+		if with_own_depth && target.depth_stencil == nil {
+			target.depth_stencil = resources_device_attachment(
+				&context_.device,
+				gpu,
+				"layer composite depth and stencil",
+				size,
+				DEPTH_STENCIL,
+			) or_return
+		}
+		if frame.sample_count <= 1 || !with_frame_depth {
+			target_destroy_msaa_color(target)
+		} else if made, has_color := target.msaa_color.?;
+		   !has_color || made.sample_count != frame.sample_count || made.transient != frame.transient_msaa {
+			color := resources_device_multisampled_attachment(
+				&context_.device,
+				gpu,
+				"layer composite msaa color",
+				size,
+				COLOR,
+				frame.sample_count,
+				frame.transient_msaa,
+			) or_return
+			target_destroy_msaa_color(target)
+			target.msaa_color = Multisampled_Color {
+				texture      = color,
+				sample_count = frame.sample_count,
+				transient    = frame.transient_msaa,
 			}
 		}
 	}
-	if formats, ok := frame_formats.?; !ok {
+	if formats, ok := frame.formats.?; !ok {
 		if self.frame != nil {
 			layer_composite_destroy_frame(self)
 			layer_composite_destroy_bindings(self)
@@ -636,6 +700,9 @@ layer_composite_bytes :: proc(self: ^Layer_Composite) -> u64 {
 	layer, frame_bytes: u64
 	if target, ok := &self.target.?; ok {
 		layer = attachment_bytes(target.size, COLOR)
+		if color, multisampled := target.msaa_color.?; multisampled {
+			layer += u64(color.sample_count) * attachment_bytes(target.size, COLOR)
+		}
 		if target.depth_stencil != nil {
 			layer += attachment_bytes(target.size, DEPTH_STENCIL)
 		}
@@ -711,7 +778,7 @@ layer_composite_backdrop_pass :: proc(self: ^Layer_Composite, group: Simple_Iden
 		label = "layer composite backdrop",
 		color = mln_gfx.Color_Attachment{texture = backdrop.texture.id, load = {0.0, 0.0, 0.0, 0.0}},
 		size = target.size,
-		targets = {color = frame.formats.color},
+		targets = {color = frame.formats.color, sample_count = 1},
 	}
 	return pass, true
 }
@@ -721,6 +788,14 @@ layer_composite_backdrop_pass :: proc(self: ^Layer_Composite, group: Simple_Iden
 layer_composite_composites :: proc(self: ^Layer_Composite, group: Simple_Identity) -> bool {
 	_, found := layer_composite_composite_of(self, group)
 	return self.target != nil && found
+}
+
+// Whether the draw group `group` reads a backdrop copy of the frame.
+@(private, require_results)
+layer_composite_reads_backdrop :: proc(self: ^Layer_Composite, group: Simple_Identity) -> bool {
+	frame := (&self.frame.?) or_return
+	composite := layer_composite_composite_of(self, group) or_return
+	return frame.backdrop != nil && reads_backdrop(composite.blend)
 }
 
 // Whether the draw group `group` draws into the texture with the
@@ -739,11 +814,10 @@ layer_composite_group_targets :: proc(
 	group: Simple_Identity,
 	frame: mln_gfx.Target_Formats,
 ) -> mln_gfx.Target_Formats {
-	depth_stencil: Maybe(mln_gfx.Texture_Format) = DEPTH_STENCIL
 	if layer_composite_draws_with_frame_depth(self, group) {
-		depth_stencil = frame.depth_stencil
+		return {color = COLOR, depth_stencil = frame.depth_stencil, sample_count = frame.sample_count}
 	}
-	return {color = COLOR, depth_stencil = depth_stencil}
+	return {color = COLOR, depth_stencil = DEPTH_STENCIL, sample_count = 1}
 }
 
 // Starts compiling, through `gpu`, the pipeline that composites the
@@ -814,7 +888,8 @@ layer_composite_prepare_copy_pipeline :: proc(
 	// The backdrop's pass and the frame's target's take its format,
 	// without depth.
 	targets := mln_gfx.Target_Formats {
-		color = frame.formats.color,
+		color        = frame.formats.color,
+		sample_count = 1,
 	}
 	shader_id, known := self.shader_id.?
 	if !known {
@@ -852,24 +927,38 @@ layer_composite_pass :: proc(
 	ok: bool,
 ) {
 	target := (&self.target.?) or_return
+	color := mln_gfx.Color_Attachment {
+		texture = target.color.texture.id,
+		load    = {0.0, 0.0, 0.0, 0.0},
+	}
 	depth_stencil: Maybe(mln_gfx.Depth_Stencil_Attachment)
-	format: Maybe(mln_gfx.Texture_Format)
+	targets := mln_gfx.Target_Formats {
+		color        = COLOR,
+		sample_count = 1,
+	}
 	if layer_composite_draws_with_frame_depth(self, group) {
 		if attachment, has_depth := frame.depth_stencil.?; has_depth {
 			depth_stencil = mln_gfx.depth_stencil_attachment_loaded(attachment.texture)
 		}
-		format = frame.targets.depth_stencil
+		targets.depth_stencil = frame.targets.depth_stencil
+		if msaa_color, multisampled := &target.msaa_color.?;
+		   multisampled && msaa_color.sample_count == frame.targets.sample_count {
+			color.texture = msaa_color.texture.id
+			color.store = .Discard
+			color.resolve_target = target.color.texture.id
+			targets.sample_count = msaa_color.sample_count
+		}
 	} else {
 		own := (&target.depth_stencil.?) or_return
 		depth_stencil = mln_gfx.depth_stencil_attachment_cleared(own.id, .Discard)
-		format = DEPTH_STENCIL
+		targets.depth_stencil = DEPTH_STENCIL
 	}
 	pass = {
-		label = "layer composite",
-		color = mln_gfx.Color_Attachment{texture = target.color.texture.id, load = {0.0, 0.0, 0.0, 0.0}},
+		label         = "layer composite",
+		color         = color,
 		depth_stencil = depth_stencil,
-		size = target.size,
-		targets = {color = COLOR, depth_stencil = format},
+		size          = target.size,
+		targets       = targets,
 	}
 	return pass, true
 }

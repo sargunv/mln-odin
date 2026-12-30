@@ -75,6 +75,7 @@ port__d3d12_overlay__the_controls_are_blended_over_the_frame_in_their_clip :: pr
 		size = SIZE,
 		format = .Rgba8_Unorm,
 		usage = {render_target = true, copy_src = true},
+		sample_count = 1,
 	}
 	texture, texture_err := mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
 	if !testing.expect_value(t, gpu_error_text(texture_err), nil) do return

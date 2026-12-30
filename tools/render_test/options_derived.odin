@@ -55,6 +55,7 @@ raw_options_from_json :: proc(
 			{"width", .Nullable},
 			{"height", .Nullable},
 			{"pixelRatio", .Nullable},
+			{"antialiasingSampleCount", .Nullable},
 			{"allowed", .Nullable},
 			{"threshold", .Nullable},
 			{"mapMode", .Nullable},
@@ -86,6 +87,8 @@ raw_options_from_json :: proc(
 			result.height, r.err = serde_json.read_maybe(value, serde_json.read_u32, allocator)
 		case "pixelRatio":
 			result.pixel_ratio, r.err = serde_json.read_maybe(value, serde_json.read_f64, allocator)
+		case "antialiasingSampleCount":
+			result.antialiasing_sample_count, r.err = serde_json.read_maybe(value, serde_json.read_u32, allocator)
 		case "allowed":
 			result.allowed, r.err = serde_json.read_maybe(value, serde_json.read_f64, allocator)
 		case "threshold":

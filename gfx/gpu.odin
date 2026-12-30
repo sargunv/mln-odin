@@ -133,6 +133,36 @@ gpu_error_debug_format :: proc(b: ^strings.Builder, err: Gpu_Error) {
 	strings.write_byte(b, ')')
 }
 
+// A number of samples per pixel, its member's value the power of two.
+Sample_Count :: enum u8 {
+	One,
+	Two,
+	Four,
+	Eight,
+	Sixteen,
+}
+
+// The numbers of samples that a backend's render targets support.
+Sample_Counts :: distinct bit_set[Sample_Count;u8]
+
+// Whether `count` samples per pixel are in this set.
+@(require_results)
+sample_counts_contains :: proc(self: Sample_Counts, count: u8) -> bool {
+	return intrinsics.count_ones(count) == 1 && transmute(u8)self & count != 0
+}
+
+// The highest count in this set that is no more than `requested`, or 1 where
+// there is none.
+@(require_results)
+sample_counts_resolve :: proc(self: Sample_Counts, requested: u32) -> u8 {
+	#reverse for count in self {
+		if 1 << u32(count) <= requested {
+			return 1 << u8(count)
+		}
+	}
+	return 1
+}
+
 // What a backend's device allows, and how the renderer draws on it.
 Caps :: struct {
 	// The alignment of the offset a uniform or storage buffer binds at.
@@ -165,6 +195,8 @@ Caps :: struct {
 	// reference values); native backends and OpenGL/WebGL keep hardware
 	// stencil clipping so TBDR GPUs retain full early-Z/HSR.
 	shader_tile_clip:          bool,
+	// The numbers of samples that color and depth-stencil render targets support.
+	sample_counts:             Sample_Counts,
 }
 
 // How the renderer clears the stencil of an open pass's depth attachment.
@@ -304,19 +336,27 @@ Texture_Usage :: struct {
 	render_target: bool,
 	// Its texels are copied out after a pass, for a readback.
 	copy_src:      bool,
+	// Its contents live only within a render pass: every pass over the
+	// texture clears it when it begins and discards it when it ends, after any
+	// resolve. A backend may keep it in on-chip tile memory instead of RAM.
+	transient:     bool,
 }
 
 Texture_Desc :: struct {
-	label:     string, // Borrowed: valid for the call.
-	size:      Size,
-	format:    Texture_Format,
-	usage:     Texture_Usage,
+	label:        string, // Borrowed: valid for the call.
+	size:         Size,
+	format:       Texture_Format,
+	usage:        Texture_Usage,
 	// Whether the texture has a full chain of mip levels, each half the
 	// size of the one before, rounded down, to 1×1, which
 	// `gpu_generate_mipmaps` fills from level 0. Passes, writes and
 	// readbacks reach level 0 only. `check_mips` (gpu_validation.odin) says
 	// what such a texture is.
-	mipmapped: bool,
+	mipmapped:    bool,
+	// Samples per pixel: 1 for a regular texture, or a count of
+	// `Caps.sample_counts` for a multisampled attachment, which is a render
+	// target only: neither sampled, copied from nor with mips.
+	sample_count: u8,
 }
 
 // The number of mip levels of the texture: 1 without mips.
@@ -1130,12 +1170,14 @@ Fixed_State :: struct {
 	stencil:    Stencil_State,
 }
 
-// The formats of the attachments a pipeline draws into.
+// The formats and the sample count of the attachments a pipeline draws into.
 Target_Formats :: struct {
 	// nil for a pass without a color attachment, which only tests and
 	// writes depth and stencil.
 	color:         Maybe(Texture_Format),
 	depth_stencil: Maybe(Texture_Format),
+	// Samples per pixel of the pass's attachments, 1 without multisampling.
+	sample_count:  u8,
 }
 
 // The work of a compile that a backend hands its caller to run on another
@@ -1225,6 +1267,7 @@ pipeline_key_hash :: proc(self: ^Pipeline_Key, h: ^support.Hasher) {
 	fixed_state_hash(self.state, h)
 	texture_format_option_hash(self.targets.color, h)
 	texture_format_option_hash(self.targets.depth_stencil, h)
+	support.hasher_write_u8(h, self.targets.sample_count)
 }
 
 // Writes the key as logs show it: its fields by name.
@@ -1349,8 +1392,13 @@ Load_Op :: union($T: typeid) #no_nil {
 Load_Op_Load :: struct {}
 
 Color_Attachment :: struct {
-	texture: Texture_Id,
-	load:    Load_Op(Rgba),
+	texture:        Texture_Id,
+	load:           Load_Op(Rgba),
+	// What the pass does with the texture's contents when it ends.
+	store:          Store_Op,
+	// The color render target of one sample that a multisampled `texture`
+	// resolves into when the pass ends.
+	resolve_target: Maybe(Texture_Id),
 }
 
 // What a pass does with an attachment's contents when it ends.
@@ -1400,8 +1448,8 @@ depth_stencil_attachment_loaded :: proc(texture: Texture_Id) -> Depth_Stencil_At
 	}
 }
 
-// A render pass: the attachments its draws draw into, of one size. Its
-// color is stored when it ends, and its depth and stencil as their
+// A render pass: the attachments its draws draw into, of one size and sample
+// count. Color, depth and stencil are stored or discarded as their
 // `Store_Op`s say.
 Pass_Desc :: struct {
 	label:         string, // Borrowed: valid for the call.
@@ -1526,7 +1574,7 @@ target_formats_debug_format :: proc(b: ^strings.Builder, targets: Target_Formats
 	texture_format_option_debug_format(b, targets.color)
 	strings.write_string(b, ", depth_stencil: ")
 	texture_format_option_debug_format(b, targets.depth_stencil)
-	strings.write_string(b, " }")
+	fmt.sbprintf(b, ", sample_count: %d }", targets.sample_count)
 }
 
 @(private = "file")

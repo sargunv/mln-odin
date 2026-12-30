@@ -1812,9 +1812,7 @@ drapes_upload :: proc(self: ^Drapes, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Param
 			&targets.layer_composite,
 			gpu,
 			context_,
-			{targets.side, targets.side},
-			Frame_Copy_Formats{color = COLOR},
-			false,
+			{size = {targets.side, targets.side}, formats = Frame_Copy_Formats{color = COLOR}, sample_count = 1},
 			composited[:],
 		)
 	}
@@ -1921,7 +1919,7 @@ drape_render :: proc(
 		// pass reads.
 		depth_stencil = mln_gfx.depth_stencil_attachment_cleared(depth_stencil, .Discard),
 		size = size,
-		targets = {color = COLOR, depth_stencil = DEPTH_STENCIL},
+		targets = {color = COLOR, depth_stencil = DEPTH_STENCIL, sample_count = 1},
 	}
 	// The layers above the lowest group that draws without depth
 	// draw after the opaque pass, in their order.
@@ -1959,7 +1957,7 @@ drape_render :: proc(
 				label = "drape",
 				color = mln_gfx.Color_Attachment{texture = color, load = clear_},
 				size = size,
-				targets = {color = COLOR},
+				targets = {color = COLOR, sample_count = 1},
 			}
 			presented = paint_parameters_present_frame(&drape_parameters, gpu, present)
 		}

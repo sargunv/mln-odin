@@ -66,6 +66,7 @@ Texture :: struct {
 	format:       Maybe(mln_gfx.Texture_Format),
 	size:         mln_gfx.Size,
 	usage:        mln_gfx.Texture_Usage,
+	sample_count: u8,
 	// Every level, which shaders read, and passes draw into without mips.
 	view:         Object, // Owned.
 	// Level 0 of a texture with mips, which passes draw into.
@@ -103,7 +104,7 @@ texture_attachment :: proc(self: ^Texture) -> Object {
 
 @(private, require_results)
 texture_checked_info :: proc(self: ^Texture) -> mln_gfx.Texture_Info {
-	return {format = self.format, size = self.size, usage = self.usage}
+	return {format = self.format, size = self.size, usage = self.usage, sample_count = self.sample_count}
 }
 
 @(private)
@@ -348,6 +349,7 @@ web_gpu_create_texture :: proc(
 	if desc.usage.sampled && mln_gfx.texture_format_has_stencil(desc.format) {
 		return {}, mln_gfx.Gpu_Error_Unsupported(fmt.tprintf("%s: sampling a %s texture", desc.label, mln_gfx.texture_format_debug_names[desc.format]))
 	}
+	sample_count := mln_gfx.check_samples(desc, self.caps.sample_counts) or_return
 	levels := mln_gfx.check_mips(desc) or_return
 	if desc.format == .Depth32_Float_Stencil8 && !info.has_depth32_float_stencil8 {
 		return {}, mln_gfx.Gpu_Error_Unsupported("depth32float-stencil8")
@@ -379,11 +381,22 @@ web_gpu_create_texture :: proc(
 			usage += {.Render_Attachment}
 		}
 	}
-	transient := depth && usage == {.Render_Attachment} && bool(info.transient_attachments)
+	transient :=
+		(desc.usage.transient || depth && sample_count == 1) &&
+		usage == {.Render_Attachment} &&
+		bool(info.transient_attachments)
 	if transient {
 		usage += {.Transient_Attachment}
 	}
-	texture := texture_create(info.device, size.width, size.height, levels, format_code(desc.format), usage)
+	texture := texture_create(
+		info.device,
+		size.width,
+		size.height,
+		levels,
+		u32(sample_count),
+		format_code(desc.format),
+		usage,
+	)
 	made := Texture {
 		texture      = texture,
 		made         = true,
@@ -391,6 +404,7 @@ web_gpu_create_texture :: proc(
 		format       = desc.format,
 		size         = size,
 		usage        = desc.usage,
+		sample_count = sample_count,
 		view         = texture_view_create(texture, 0, 0),
 		compute_mips = compute_mips,
 	}
@@ -418,6 +432,7 @@ web_gpu_import_texture :: proc(
 			format = format,
 			size = size,
 			usage = usage,
+			sample_count = 1,
 			view = texture_view_create(texture, 0, 0),
 		},
 	)
@@ -661,6 +676,15 @@ web_gpu_create_pipeline :: proc(
 	err: mln_gfx.Gpu_Error,
 ) {
 	self := container_of(gpu, Web_Gpu, "gpu")
+	sample_count := desc.targets.sample_count
+	switch sample_count {
+	case 1, 2, 4, 8, 16:
+	case:
+		return {}, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("invalid sample count %d", sample_count))
+	}
+	if !mln_gfx.sample_counts_contains(self.caps.sample_counts, sample_count) {
+		return {}, mln_gfx.Gpu_Error_Unsupported(fmt.tprintf("WebGPU sample count %d", sample_count))
+	}
 	shader := mln_gfx.slot_map_require(&self.shaders, desc.shader) or_return
 	words := pipeline_words(shader, desc) or_return
 	pipeline := render_pipeline_create(
@@ -689,7 +713,7 @@ web_gpu_create_pipeline :: proc(
 		nil
 }
 
-// What `render_pipeline_create` makes the pipeline of: 20 words, then for each
+// What `render_pipeline_create` makes the pipeline of: 21 words, then for each
 // vertex buffer three, and three for each of its attributes. In temp memory.
 @(private = "file")
 pipeline_words :: proc(
@@ -713,11 +737,12 @@ pipeline_words :: proc(
 	mask := state.color_mask
 	_, replaces := state.blend.(mln_gfx.Blend_Function_Replace)
 	stencil_mask, masked := mln_gfx.test_masked(state.stencil.test)
-	words = make([dynamic]u32, 0, 20 + len(desc.vertex_buffers) * 12, context.temp_allocator)
+	words = make([dynamic]u32, 0, 21 + len(desc.vertex_buffers) * 12, context.temp_allocator)
 	append(
 		&words,
 		u32(format_code(desc.targets.color)),
 		u32(format_code(desc.targets.depth_stencil)),
+		u32(desc.targets.sample_count),
 		u32(mask.r) | u32(mask.g) << 1 | u32(mask.b) << 2 | u32(mask.a) << 3,
 		u32(!replaces),
 		u32(mln_gfx.blend_function_equation(state.blend)),

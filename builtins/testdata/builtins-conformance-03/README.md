@@ -23,6 +23,7 @@ line loops as triangles and line strips, `wall_quads` compiles its program from 
 buffers. Metal prepares shaders alone: `prepared_shaders_none` runs on a backend that returns no job,
 `prepared_shaders_pipelines` on one that returns a job for a pipeline too, and the two `untold` on ones that return jobs
 that `prepares_shaders` or `prepares_pipelines` denies, which Rust's case refuses. `depth_compare_gl` runs with OpenGL's
-clip space on Metal, so its last check fails in Rust, too. A readback that isn't waited for is never done.
+clip space on Metal, so its last check fails in Rust, too. A readback that isn't waited for is never done. `msaa_resolve` ran
+on a backend with one sample alone, where it makes no call.
 
 With the argument `programs` the oracle prints the text of `RUST_PROGRAMS` in `conformance_cases_test.odin`.

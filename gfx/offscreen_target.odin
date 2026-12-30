@@ -80,6 +80,7 @@ offscreen_target_make_image :: proc(gpu: ^Gpu, size: Size) -> (image: Image, err
 			size = size,
 			format = format,
 			usage = {render_target = true, copy_src = copy_src},
+			sample_count = 1,
 		}
 		return gpu_create_texture(gpu, &desc)
 	}
@@ -138,7 +139,7 @@ offscreen_target_begin_frame :: proc(target: ^Frame_Target, gpu: ^Gpu) -> (image
 		color = textures.color,
 		depth_stencil = textures.depth_stencil,
 		depth_attachable_to_any_color = true,
-		targets = Target_Formats{color = COLOR, depth_stencil = DEPTH_STENCIL},
+		targets = Target_Formats{color = COLOR, depth_stencil = DEPTH_STENCIL, sample_count = 1},
 	}
 	return image, true
 }

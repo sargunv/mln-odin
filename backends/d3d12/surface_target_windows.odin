@@ -453,6 +453,7 @@ surface_target_make_buffers :: proc(self: ^Surface_Target, gpu: ^D3d12_Gpu) -> m
 		size = self.size,
 		format = SURFACE_DEPTH_STENCIL,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	depth_stencil, err := mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
 	if err != nil {
@@ -616,7 +617,7 @@ surface_target_begin_frame :: proc(
 		color = buffers.color[index],
 		depth_stencil = buffers.depth_stencil,
 		depth_attachable_to_any_color = true,
-		targets = {color = SURFACE_COLOR, depth_stencil = SURFACE_DEPTH_STENCIL},
+		targets = {color = SURFACE_COLOR, depth_stencil = SURFACE_DEPTH_STENCIL, sample_count = 1},
 	}
 	self.frame = image
 	return image, true

@@ -58,6 +58,8 @@ foreign mln_webgl2 {
 
 	// The rest are of the context made current.
 
+	// Whether the canvas's drawing buffer has alpha.
+	context_has_alpha :: proc() -> b32 ---
 	// A number of the context's for a host's `WebGLTexture`, which `glDeleteTextures`
 	// forgets.
 	texture_import :: proc(texture: web.Object) -> u32 ---

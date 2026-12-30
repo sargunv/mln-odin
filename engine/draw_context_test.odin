@@ -422,6 +422,7 @@ port__draw__context__a_gpu_texture_goes_to_the_release_queue_when_it_drops :: pr
 			size = {2, 2},
 			format = .Rgba8_Unorm,
 			usage = {sampled = true},
+			sample_count = 1,
 		}
 		owned, err := resources_device_texture(device, gpu, &desc, 16)
 		testing.expect(t, err == nil, "a texture")
@@ -497,7 +498,7 @@ port__draw__context__builds_are_kept_and_refusals_remembered :: proc(t: ^testing
 			}
 			testing.expect_value(t, len(fake.shader_calls), calls + 3)
 
-			key := mln_gfx.pipeline_desc_to_key({shader = shader, targets = {color = .Rgba8_Unorm}})
+			key := mln_gfx.pipeline_desc_to_key({shader = shader, targets = {color = .Rgba8_Unorm, sample_count = 1}})
 			defer mln_gfx.pipeline_key_destroy(&key)
 			// Prepares the pipeline of `key` and runs its job, if any, counted in
 			// `ran`.

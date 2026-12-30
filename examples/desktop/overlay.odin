@@ -310,7 +310,7 @@ mesh_create_texture :: proc(
 	created: mln_gfx.Gpu_Error
 	texture, created = mln_gfx.gpu_create_texture(
 		gpu,
-		&{label = "controls", size = size, format = .Rgba8_Unorm, usage = {sampled = true}},
+		&{label = "controls", size = size, format = .Rgba8_Unorm, usage = {sampled = true}, sample_count = 1},
 	)
 	gpu_error_text(created) or_return
 	err = gpu_error_text(mln_gfx.gpu_write_texture(gpu, texture, mln_gfx.texture_region_whole(size), pixels))

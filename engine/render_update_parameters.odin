@@ -91,70 +91,73 @@ update_id_next :: proc(self: Update_Id) -> Update_Id {
 // Copy one with `update_parameters_clone`; free one with
 // `update_parameters_destroy`. Crosses threads.
 Update_Parameters :: struct {
-	using arc:               support.Arc,
-	style_loaded:            bool,
-	mode:                    Map_Mode,
-	pixel_ratio:             f32,
+	using arc:                 support.Arc,
+	style_loaded:              bool,
+	mode:                      Map_Mode,
+	pixel_ratio:               f32,
 	// The frame's time; nil in still modes, which have no clock and show
 	// every transition and fade as ended.
-	time_point:              Maybe(time.Tick),
+	time_point:                Maybe(time.Tick),
 	// The view the frame shows.
-	view:                    View, // Owned.
+	view:                      View, // Owned.
 	// The map's zoom range, which the sources load tiles within.
-	min_zoom:                f64,
-	max_zoom:                f64,
+	min_zoom:                  f64,
+	max_zoom:                  f64,
 	// Whether a gesture or an animation moves the camera, which the frame
 	// draws for speed rather than crispness.
-	camera_moving:           bool,
+	camera_moving:             bool,
 
 	// The version of the style to draw. A renderer compares it with the
 	// version it drew last (`mln_style.Style_Diff`).
-	style:                   ^mln_style.Shared_Style, // Strong.
+	style:                     ^mln_style.Shared_Style, // Strong.
 	// Latest published content of the dynamic images in this style.
-	image_frames:            ^Shared_Image_Frames, // Strong.
+	image_frames:              ^Shared_Image_Frames, // Strong.
 	// Latest published frames of dynamic image sources in this style.
-	image_source_frames:     ^Shared_Image_Frames, // Strong.
+	image_source_frames:       ^Shared_Image_Frames, // Strong.
 	// The faces that the style's text draws with: the style's own `font-faces`,
 	// then the app's fallback faces (`style_font_faces`). May be nil.
-	font_faces:              ^Shared_Font_Faces, // Strong.
-	sprite_loaded:           bool,
+	font_faces:                ^Shared_Font_Faces, // Strong.
+	sprite_loaded:             bool,
 	// The map's feature state. Each render source takes its own, in place
 	// of what it held.
-	feature_states:          ^Shared_Feature_States_By_Source, // Strong.
+	feature_states:            ^Shared_Feature_States_By_Source, // Strong.
 	// May be nil.
-	file_source:             ^File_Source, // Strong.
-	prefetch_zoom_delta:     u8,
+	file_source:               ^File_Source, // Strong.
+	prefetch_zoom_delta:       u8,
 
 	// The still image request that the update renders for, or 0.
-	still_image:             Still_Image_Id,
+	still_image:               Still_Image_Id,
 	// Identifies the update among its map's. A frame's report names the
 	// update it drew (`Renderer_Event_Render_Frame_Finished`).
-	update_id:               Update_Id,
-	cross_source_collisions: bool,
+	update_id:                 Update_Id,
+	cross_source_collisions:   bool,
 	// The map's `Map_Options.fade_duration`.
-	fade_duration:           Maybe(time.Duration),
+	fade_duration:             Maybe(time.Duration),
 	// Whether symbols and patterns fade: once the map went idle, so what
 	// it shows first doesn't fade in.
-	fades:                   bool,
+	fades:                     bool,
 	// How the map draws its terrain.
-	terrain:                 Terrain_Options,
+	terrain:                   Terrain_Options,
 	// The terrain's ground that `view` stands on: the snapshot of it that the
 	// renderer last reported (`Renderer_Event_Terrain_Elevation`) and the map
 	// applied, or nil. A frame is complete only when this is the renderer's
 	// current snapshot, the same pointer, or both are nil. A still image draws
 	// no other.
-	elevation:               ^Elevation, // Strong.
-	tile_lod_zoom_tolerance: f64,
-	tile_lod_zoom_shift:     f64,
+	elevation:                 ^Elevation, // Strong.
+	tile_lod_zoom_tolerance:   f64,
+	tile_lod_zoom_shift:       f64,
 
 	// How finely tiles are subdivided: the style projection's granularity
 	// while `view` shows any of the sphere, none while it draws plain
 	// Mercator.
-	subdivision_granularity: mln_style.Subdivision_Granularity_Setting,
+	subdivision_granularity:   mln_style.Subdivision_Granularity_Setting,
 	// Invalidation epochs for `mln_style.Dependency.Host` expression functions.
-	host_expression_epochs:  ^Host_Expression_Epochs, // Strong.
+	host_expression_epochs:    ^Host_Expression_Epochs, // Strong.
 	// The color the main render pass clears to before drawing sky and layers.
-	clear_color:             mln_style.Color,
+	clear_color:               mln_style.Color,
+	// The samples per pixel asked for the main render pass, 1 without
+	// multisample antialiasing.
+	antialiasing_sample_count: u32,
 }
 
 // A copy held by value, whose references are new strong ones. Free it with

@@ -264,11 +264,12 @@ tests__release_test__released_shaders_and_pipelines_go :: proc(t: ^testing.T) {
 			render_target = true,
 		}
 		target_desc := mln_gfx.Texture_Desc {
-			label     = "target",
-			size      = size,
-			format    = .Rgba8_Unorm,
-			usage     = usage,
-			mipmapped = false,
+			label        = "target",
+			size         = size,
+			format       = .Rgba8_Unorm,
+			usage        = usage,
+			mipmapped    = false,
+			sample_count = 1,
 		}
 		target, target_err := mln_gfx.gpu_create_texture(gpu, &target_desc)
 		testing.expectf(t, target_err == nil, "a target: %v", target_err)
@@ -337,7 +338,7 @@ clip_mask_pipeline :: proc(shader: mln_gfx.Shader_Id, allocator := context.alloc
 			depth = mln_gfx.depth_state_from_depth_mode(&depth),
 			stencil = mln_gfx.stencil_state_from_stencil_mode(&stencil),
 		},
-		targets = mln_gfx.Target_Formats{color = .Rgba8_Unorm, depth_stencil = nil},
+		targets = mln_gfx.Target_Formats{color = .Rgba8_Unorm, depth_stencil = nil, sample_count = 1},
 	}
 }
 

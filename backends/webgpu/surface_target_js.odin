@@ -256,6 +256,7 @@ surface_target_depth_stencil :: proc(
 		size = size,
 		format = self.depth_stencil_format,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	created, err := mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
 	if err != nil {
@@ -336,7 +337,11 @@ surface_target_begin_frame :: proc(
 			color = frame.texture,
 			depth_stencil = depth_stencil,
 			depth_attachable_to_any_color = true,
-			targets = {color = surface_texture_formats[self.format], depth_stencil = self.depth_stencil_format},
+			targets = {
+				color = surface_texture_formats[self.format],
+				depth_stencil = self.depth_stencil_format,
+				sample_count = 1,
+			},
 		},
 		true
 }

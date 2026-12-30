@@ -300,7 +300,7 @@ web_gpu_ring_targets :: proc(
 	if !has_depth {
 		depth = device_depth_stencil_format(&container_of(gpu, Web_Gpu, "gpu").device)
 	}
-	return {color = borrowed_textures_format(textures), depth_stencil = depth}, nil
+	return {color = borrowed_textures_format(textures), depth_stencil = depth, sample_count = 1}, nil
 }
 
 @(private = "file")

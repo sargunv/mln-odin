@@ -196,11 +196,15 @@ vulkan_gpu_render_pass :: proc(
 	store_op :: proc(store: bool) -> vk.AttachmentStoreOp {
 		return .STORE if store else .DONT_CARE
 	}
-	attachments: [dynamic; 2]vk.AttachmentDescription
+	samples := vk_sample_count(key.sample_count)
+	attachments: [dynamic; 3]vk.AttachmentDescription
 	subpass := vk.SubpassDescription {
 		pipelineBindPoint = .GRAPHICS,
 	}
 	color_ref := vk.AttachmentReference {
+		layout = .COLOR_ATTACHMENT_OPTIMAL,
+	}
+	resolve_ref := vk.AttachmentReference {
 		layout = .COLOR_ATTACHMENT_OPTIMAL,
 	}
 	depth_ref := vk.AttachmentReference {
@@ -214,7 +218,7 @@ vulkan_gpu_render_pass :: proc(
 			&attachments,
 			vk.AttachmentDescription {
 				format = color.format,
-				samples = {._1},
+				samples = samples,
 				loadOp = load_op(color.load),
 				storeOp = store_op(color.store),
 				stencilLoadOp = .DONT_CARE,
@@ -231,13 +235,30 @@ vulkan_gpu_render_pass :: proc(
 			&attachments,
 			vk.AttachmentDescription {
 				format = depth.format,
-				samples = {._1},
+				samples = samples,
 				loadOp = load_op(depth.load),
 				storeOp = store_op(depth.store),
 				stencilLoadOp = load_op(depth.stencil_load),
 				stencilStoreOp = store_op(depth.stencil_store),
 				initialLayout = depth.layout if depth.load || depth.stencil_load else .UNDEFINED,
 				finalLayout = depth.layout,
+			},
+		)
+	}
+	if resolve := key.resolve; resolve.format != .UNDEFINED {
+		resolve_ref.attachment = u32(len(attachments))
+		subpass.pResolveAttachments = &resolve_ref
+		append(
+			&attachments,
+			vk.AttachmentDescription {
+				format = resolve.format,
+				samples = {._1},
+				loadOp = .DONT_CARE,
+				storeOp = .STORE,
+				stencilLoadOp = .DONT_CARE,
+				stencilStoreOp = .DONT_CARE,
+				initialLayout = .UNDEFINED,
+				finalLayout = resolve.layout,
 			},
 		)
 	}
@@ -289,7 +310,8 @@ vulkan_gpu_render_pass :: proc(
 }
 
 // A render pass that pipelines drawing into `targets` are made for: any pass with
-// attachments of these formats can use them.
+// attachments of these formats and samples can use them, whether or not it resolves:
+// one with a single subpass is compatible either way.
 @(private = "file")
 vulkan_gpu_compatible_render_pass :: proc(
 	self: ^Vulkan_Gpu,
@@ -298,7 +320,9 @@ vulkan_gpu_compatible_render_pass :: proc(
 	render_pass: vk.RenderPass,
 	err: mln_gfx.Gpu_Error,
 ) {
-	key: Render_Pass_Key
+	key := Render_Pass_Key {
+		sample_count = targets.sample_count,
+	}
 	if format, ok := targets.color.?; ok {
 		key.color = {
 			format = vulkan_gpu_vk_format(self, format),
@@ -331,8 +355,9 @@ vulkan_gpu_framebuffer :: proc(
 	if made, ok := self.framebuffers[key]; ok {
 		return made, nil
 	}
-	views: [dynamic; 2]vk.ImageView
-	for id in ([2]mln_gfx.Texture_Id{key.color, key.depth_stencil}) {
+	// In the order of the render pass's attachments.
+	views: [dynamic; 3]vk.ImageView
+	for id in ([3]mln_gfx.Texture_Id{key.color, key.depth_stencil, key.resolve}) {
 		if id == {} {
 			continue
 		}
@@ -370,17 +395,25 @@ vulkan_gpu_begin_render_pass :: proc(
 	err: mln_gfx.Gpu_Error,
 ) {
 	size: Maybe(mln_gfx.Size)
-	key: Render_Pass_Key
+	key := Render_Pass_Key {
+		sample_count = 1,
+	}
 	framebuffer_key: Framebuffer_Key
 	clear_values: [dynamic; 2]vk.ClearValue
 	if attachment, ok := pass.color.?; ok {
 		texture := mln_gfx.slot_map_require(&self.textures, attachment.texture) or_return
 		size = texture.size
+		key.sample_count = texture.sample_count
 		framebuffer_key.color = attachment.texture
 		key.color = {
 			format = texture.vk_format,
 			layout = texture.layout,
-			store  = true,
+			store  = attachment.store == .Store,
+		}
+		if id, resolves := attachment.resolve_target.?; resolves {
+			target := mln_gfx.slot_map_require(&self.textures, id) or_return
+			framebuffer_key.resolve = id
+			key.resolve = {target.vk_format, target.layout}
 		}
 		value: vk.ClearValue
 		switch load in attachment.load {
@@ -394,6 +427,7 @@ vulkan_gpu_begin_render_pass :: proc(
 	if attachment, ok := pass.depth_stencil.?; ok {
 		texture := mln_gfx.slot_map_require(&self.textures, attachment.texture) or_return
 		size = texture.size
+		key.sample_count = texture.sample_count
 		framebuffer_key.depth_stencil = attachment.texture
 		has_stencil := mln_gfx.texture_format_has_stencil(texture.format)
 		key.depth_stencil = {
@@ -456,6 +490,7 @@ Pipeline_Inputs :: struct {
 	state:              mln_gfx.Fixed_State,
 	has_color:          bool,
 	has_depth_stencil:  bool,
+	samples:            vk.SampleCountFlags,
 	// Whether draws set the line width.
 	dynamic_line_width: bool,
 	uniforms:           Maybe(u32),
@@ -487,6 +522,15 @@ vulkan_gpu_pipeline_inputs :: proc(
 		name := mln_gfx.draw_mode_type_debug_names[desc.state.primitive]
 		return {}, mln_gfx.Gpu_Error_Unsupported(fmt.tprintf("%s primitives", name))
 	}
+	sample_count := desc.targets.sample_count
+	switch sample_count {
+	case 1, 2, 4, 8, 16:
+	case:
+		return {}, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("invalid sample count %d", sample_count))
+	}
+	if !mln_gfx.sample_counts_contains(self.caps.sample_counts, sample_count) {
+		return {}, mln_gfx.Gpu_Error_Unsupported(fmt.tprintf("sample count %d not supported", sample_count))
+	}
 	shader := mln_gfx.slot_map_require(&self.shaders, desc.shader) or_return
 	inputs = Pipeline_Inputs {
 		name               = shader.program.name,
@@ -495,6 +539,7 @@ vulkan_gpu_pipeline_inputs :: proc(
 		state              = desc.state,
 		has_color          = desc.targets.color != nil,
 		has_depth_stencil  = desc.targets.depth_stencil != nil,
+		samples            = vk_sample_count(sample_count),
 		dynamic_line_width = self.line_widths != nil,
 		uniforms           = shader.uniforms,
 		vertex             = shader.vertex,
@@ -583,7 +628,7 @@ build_pipeline :: proc(
 	}
 	multisample_state := vk.PipelineMultisampleStateCreateInfo {
 		sType                = .PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
-		rasterizationSamples = {._1},
+		rasterizationSamples = inputs.samples,
 	}
 
 	stencil := &state.stencil

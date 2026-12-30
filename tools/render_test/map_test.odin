@@ -45,6 +45,7 @@ config_of :: proc(options: ^Test_Options, assets: []string, tile_worker_codec: i
 		fade_duration = options.fade_duration,
 		size = options.size,
 		pixel_ratio = options.pixel_ratio,
+		antialiasing_sample_count = options.antialiasing_sample_count,
 		cross_source_collisions = options.cross_source_collisions,
 		terrain_skirt_length = options.terrain_skirt_length,
 		max_pitch = options.max_pitch,

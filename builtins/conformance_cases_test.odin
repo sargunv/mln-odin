@@ -803,6 +803,8 @@ when FEATURE_GPU_CONFORMANCE {
 		     "prepared_shaders_untold",
 		     "prepared_shaders_pipelines_untold":
 			err = prepared_shaders(gpu)
+		case "msaa_resolve":
+			err = msaa_resolve(gpu)
 		case "terrain_heights":
 			err = terrain_heights(gpu)
 		case:
@@ -816,7 +818,7 @@ when FEATURE_GPU_CONFORMANCE {
 	port__conformance_cases__make_the_calls_of_rusts :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		cases := recorded_cases(t)
-		testing.expect_value(t, len(cases), 33)
+		testing.expect_value(t, len(cases), 34)
 		for recorded in cases {
 			stream, err := replay(recorded)
 			testing.expectf(t, stream.diverged == "", "%s: %s", recorded.name, stream.diverged)

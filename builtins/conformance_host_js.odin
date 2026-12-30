@@ -18,7 +18,13 @@ when FEATURE_GPU_CONFORMANCE {
 	host_writes :: proc(gpu: ^mln_gfx.Gpu, host: proc(data: []u8) -> web.Object) -> mln_gfx.Gpu_Error {
 		target := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "target", size = SIZE, format = .Rgba8_Unorm, usage = {render_target = true, copy_src = true}},
+			&{
+				label = "target",
+				size = SIZE,
+				format = .Rgba8_Unorm,
+				usage = {render_target = true, copy_src = true},
+				sample_count = 1,
+			},
 		) or_return
 		vertices, indices := quad(gpu) or_return
 		program := &programs_background
@@ -95,7 +101,7 @@ when FEATURE_GPU_CONFORMANCE {
 				shader = shader,
 				vertex_buffers = layouts[:],
 				state = fixed(mln_gfx.COLOR_MODE_UNBLENDED, mln_gfx.stencil_state_from_stencil_mode(&stencil)),
-				targets = {color = .Rgba8_Unorm},
+				targets = {color = .Rgba8_Unorm, sample_count = 1},
 			},
 		) or_return
 		geometry := mln_gfx.gpu_create_geometry(

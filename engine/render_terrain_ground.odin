@@ -497,7 +497,7 @@ ground_ground_depth_pass :: proc(
 		color = mln_gfx.Color_Attachment{texture = color, load = {0.0, 0.0, 0.0, 0.0}},
 		depth_stencil = depth_stencil,
 		size = made.size,
-		targets = {color = DEPTH_FORMAT, depth_stencil = DEPTH_STENCIL},
+		targets = {color = DEPTH_FORMAT, depth_stencil = DEPTH_STENCIL, sample_count = 1},
 	}
 	return pass, true
 }

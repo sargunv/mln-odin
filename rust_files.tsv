@@ -795,6 +795,7 @@ engine/render_tests_frame_scissor.odin	crates/core/engine/src/render/tests/frame
 engine/render_tests_ground_depth.odin	crates/core/engine/src/render/tests/ground_depth.rs	
 engine/render_tests_layer_blend.odin	crates/core/engine/src/render/tests/layer_blend.rs	
 engine/render_tests_layer_repaint.odin	crates/core/engine/src/render/tests/layer_repaint.rs	
+engine/render_tests_msaa.odin	crates/core/engine/src/render/tests/msaa.rs	
 engine/render_tests_orchestrator.odin	crates/core/engine/src/render/tests/orchestrator.rs	
 engine/render_tests_pipelines_before_bindings.odin	crates/core/engine/src/render/tests/pipelines_before_bindings.rs	
 engine/render_tests_pixel_ratio.odin	crates/core/engine/src/render/tests/pixel_ratio.rs	

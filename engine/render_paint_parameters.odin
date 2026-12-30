@@ -26,6 +26,7 @@ Composited :: struct {
 	// Saved suspension/restart counts of the suspended outer pass.
 	outer_composites:             int,
 	outer_frame_depth_composites: int,
+	outer_backdrop_composites:    int,
 	outer_restarts_stencil:       bool,
 }
 
@@ -142,6 +143,9 @@ Pass_State :: struct {
 	// Remaining composited draw groups that load the frame's own depth and
 	// stencil attachments (`layer_composite_draws_with_frame_depth`).
 	remaining_frame_depth_composites: int,
+	// Remaining composited draw groups that read a backdrop copy of the frame
+	// (`layer_composite_reads_backdrop`).
+	remaining_backdrop_composites:    int,
 	// Whether a `Stencil_Clear_Method.New_Pass` restart can occur inside this
 	// pass.
 	restarts_for_stencil:             bool,
@@ -239,6 +243,9 @@ pass_state_account_group :: proc(
 		self.remaining_composites += 1
 		if layer_composite_draws_with_frame_depth(layer_composite, id) {
 			self.remaining_frame_depth_composites += 1
+		}
+		if layer_composite_reads_backdrop(layer_composite, id) {
+			self.remaining_backdrop_composites += 1
 		}
 	}
 	if new_pass_clears {
@@ -691,7 +698,7 @@ paint_parameters_leave_pass :: proc(
 	return err
 }
 
-// Begins `pass` on `gpu`, upgrading depth/stencil store ops according to
+// Begins `pass` on `gpu`, upgrading its store ops according to
 // `self.pass_state`.
 @(private = "file")
 paint_parameters_begin_open :: proc(self: ^Paint_Parameters, gpu: ^mln_gfx.Gpu, pass: Open_Pass) -> mln_gfx.Gpu_Error {
@@ -717,8 +724,11 @@ paint_parameters_begin_raw_pass :: proc(
 	return nil
 }
 
-// The desc of `pass`, upgrading depth/stencil store ops only where the
-// pass will actually suspend and reload them:
+// The desc of `pass`, upgrading store ops only where the pass will actually
+// suspend and reload its attachments:
+// - color is stored when the pass will resume or can restart, and a
+//   multisampled one resolves before the last composited group only where one
+//   that remains reads the backdrop;
 // - depth is stored when a remaining composited group will resume the pass
 //   or when `Stencil_Clear_Method.New_Pass` can restart it mid-pass;
 // - stencil is stored only when a remaining composited group draws with
@@ -728,6 +738,16 @@ paint_parameters_begin_raw_pass :: proc(
 @(private = "file", require_results)
 paint_parameters_resumable :: proc(self: ^Paint_Parameters, pass: ^Open_Pass) -> mln_gfx.Pass_Desc {
 	desc := open_pass_desc(pass)
+	if color, ok := &desc.color.?; ok {
+		if self.pass_state.remaining_composites > 0 {
+			color.store = .Store
+			if self.pass_state.remaining_backdrop_composites == 0 {
+				color.resolve_target = nil
+			}
+		} else if self.pass_state.restarts_for_stencil {
+			color.store = .Store
+		}
+	}
 	if attachment, ok := &desc.depth_stencil.?; ok {
 		if self.pass_state.remaining_composites > 0 || self.pass_state.restarts_for_stencil {
 			attachment.depth_store = .Store
@@ -803,8 +823,12 @@ paint_parameters_begin_composited :: proc(
 	if !own_stencil {
 		self.pass_state.remaining_frame_depth_composites = max(self.pass_state.remaining_frame_depth_composites - 1, 0)
 	}
+	if has_backdrop {
+		self.pass_state.remaining_backdrop_composites = max(self.pass_state.remaining_backdrop_composites - 1, 0)
+	}
 	outer_composites := self.pass_state.remaining_composites
 	outer_frame_depth_composites := self.pass_state.remaining_frame_depth_composites
+	outer_backdrop_composites := self.pass_state.remaining_backdrop_composites
 	outer_restarts_stencil := self.pass_state.restarts_for_stencil
 
 	err := paint_parameters_end_pass(self, gpu)
@@ -820,10 +844,14 @@ paint_parameters_begin_composited :: proc(
 		}
 	}
 	// The group's draws don't nest another composite inside this pass;
-	// only keep depth_store if this single group can overflow stencil on New_Pass.
+	// store its color and depth if this group, or one that goes on with the
+	// frame's stencil values, can overflow stencil on New_Pass.
 	self.pass_state.remaining_composites = 0
 	self.pass_state.remaining_frame_depth_composites = 0
-	self.pass_state.restarts_for_stencil = group_restarts_stencil && self.context_.caps.stencil_clear == .New_Pass
+	self.pass_state.remaining_backdrop_composites = 0
+	self.pass_state.restarts_for_stencil =
+		(group_restarts_stencil || (!own_stencil && outer_restarts_stencil)) &&
+		self.context_.caps.stencil_clear == .New_Pass
 	if err == nil {
 		err = paint_parameters_begin_open(self, gpu, composite)
 	}
@@ -841,6 +869,7 @@ paint_parameters_begin_composited :: proc(
 		own_stencil = own_stencil,
 		outer_composites = outer_composites,
 		outer_frame_depth_composites = outer_frame_depth_composites,
+		outer_backdrop_composites = outer_backdrop_composites,
 		outer_restarts_stencil = outer_restarts_stencil,
 	}
 }
@@ -872,6 +901,7 @@ paint_parameters_end_composited :: proc(self: ^Paint_Parameters, gpu: ^mln_gfx.G
 	}
 	self.pass_state.remaining_composites = composited.outer_composites
 	self.pass_state.remaining_frame_depth_composites = composited.outer_frame_depth_composites
+	self.pass_state.remaining_backdrop_composites = composited.outer_backdrop_composites
 	self.pass_state.restarts_for_stencil = composited.outer_restarts_stencil
 	if composited.own_stencil {
 		pass_state_reset_stencil(&self.pass_state)

@@ -132,6 +132,7 @@ vulkan_gpu_create_texture :: proc(
 	err: mln_gfx.Gpu_Error,
 ) {
 	self := container_of(gpu, Vulkan_Gpu, "gpu")
+	sample_count := mln_gfx.check_samples(desc, self.caps.sample_counts) or_return
 	mip_levels := mln_gfx.check_mips(desc) or_return
 	format, usage := desc.format, desc.usage
 	format_name := mln_gfx.texture_format_debug_names[format]
@@ -181,7 +182,17 @@ vulkan_gpu_create_texture :: proc(
 	vulkan := &self.device.shared.device
 	image_info := image_info_2d({size.width, size.height}, vk_format, vk_usage)
 	image_info.mipLevels = mip_levels
-	image, ok := image_allocation_make(vulkan, &self.memory, image_info, .Gpu_Only, desc.label)
+	image_info.samples = vk_sample_count(sample_count)
+	image: Image_Allocation
+	ok: bool
+	if usage.transient && self.lazily_allocated_memory {
+		transient_info := image_info
+		transient_info.usage += {.TRANSIENT_ATTACHMENT}
+		image, ok = image_allocation_make_lazily_allocated(vulkan, &self.memory_properties, transient_info)
+	}
+	if !ok {
+		image, ok = image_allocation_make(vulkan, &self.memory, image_info, .Gpu_Only, desc.label)
+	}
 	if !ok {
 		return {}, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s: Vulkan couldn't make the texture", desc.label))
 	}
@@ -220,6 +231,7 @@ vulkan_gpu_create_texture :: proc(
 				aspect = aspect,
 				mipmapped = desc.mipmapped,
 				mip_levels = mip_levels,
+				sample_count = sample_count,
 				layout = layout,
 				waits = make([dynamic]Texture_Wait, self.allocator),
 			},
@@ -1064,7 +1076,7 @@ vulkan_gpu_forget_texture :: proc(self: ^Vulkan_Gpu, id: mln_gfx.Texture_Id, tex
 	delete(texture.waits)
 	over := make([dynamic]Framebuffer_Key, context.temp_allocator)
 	for key, framebuffer in self.framebuffers {
-		if key.color == id || key.depth_stencil == id {
+		if key.color == id || key.resolve == id || key.depth_stencil == id {
 			append(&over, key)
 			vulkan_gpu_discard(self, framebuffer)
 		}

@@ -139,6 +139,8 @@ Map :: struct {
 	tile:                      Tile_Settings,
 	// The color the frame clears to before drawing sky and layers.
 	clear_color:               mln_style.Color,
+	// Samples per pixel asked for, at least 1.
+	antialiasing_sample_count: u32,
 	loading:                   bool,
 	renderer_fully_loaded:     bool,
 	// When the map changes next on its own, though its last frame asked for
@@ -426,6 +428,7 @@ map_build :: proc(
 		local_ideographs = map_options.local_ideographs,
 		text_language = text_language,
 		tile_cache_enabled = map_options.tile_cache_enabled,
+		antialiasing_sample_count = max(map_options.antialiasing_sample_count, 1),
 		videos = videos_make(video_players_retain(map_options.video_players), allocator),
 		file_source = file_source,
 		registry = registry,
@@ -1054,34 +1057,35 @@ map_trigger_repaint :: proc(self: ^Map) {
 		subdivision_granularity.terrain = 16
 	}
 	params := Update_Parameters {
-		style_loaded            = map_style_loaded(self),
-		mode                    = self.mode,
-		pixel_ratio             = map_pixel_ratio(self),
-		time_point              = time_point,
-		view                    = view_clone(&state.view),
-		min_zoom                = transform_state_min_zoom(state),
-		max_zoom                = state.limits.max_zoom,
-		camera_moving           = transform_is_camera_moving(&self.transform),
-		style                   = support.arc_clone(self.style),
-		font_faces              = support.arc_clone(self.font_faces),
-		sprite_loaded           = style_loader_sprites_loaded(&self.loader),
-		feature_states          = feature_state_store_shared(&self.feature_state),
-		file_source             = file_source_retain(self.file_source),
-		prefetch_zoom_delta     = self.tile.prefetch_zoom_delta,
-		still_image             = map_pending_still_image(self),
-		update_id               = self.update_id,
-		cross_source_collisions = self.cross_source_collisions,
-		fade_duration           = self.fade_duration,
-		fades                   = self.idled,
-		terrain                 = self.terrain,
-		elevation               = elevation_retain(self.elevation),
-		tile_lod_zoom_tolerance = self.tile.lod_zoom_tolerance,
-		tile_lod_zoom_shift     = self.tile.lod_zoom_shift,
-		subdivision_granularity = subdivision_granularity,
-		image_frames            = support.arc_clone(self.image_frames),
-		image_source_frames     = support.arc_clone(self.image_source_frames),
-		host_expression_epochs  = support.arc_clone(self.host_expression_epochs),
-		clear_color             = self.clear_color,
+		style_loaded              = map_style_loaded(self),
+		mode                      = self.mode,
+		pixel_ratio               = map_pixel_ratio(self),
+		time_point                = time_point,
+		view                      = view_clone(&state.view),
+		min_zoom                  = transform_state_min_zoom(state),
+		max_zoom                  = state.limits.max_zoom,
+		camera_moving             = transform_is_camera_moving(&self.transform),
+		style                     = support.arc_clone(self.style),
+		font_faces                = support.arc_clone(self.font_faces),
+		sprite_loaded             = style_loader_sprites_loaded(&self.loader),
+		feature_states            = feature_state_store_shared(&self.feature_state),
+		file_source               = file_source_retain(self.file_source),
+		prefetch_zoom_delta       = self.tile.prefetch_zoom_delta,
+		still_image               = map_pending_still_image(self),
+		update_id                 = self.update_id,
+		cross_source_collisions   = self.cross_source_collisions,
+		fade_duration             = self.fade_duration,
+		fades                     = self.idled,
+		terrain                   = self.terrain,
+		elevation                 = elevation_retain(self.elevation),
+		tile_lod_zoom_tolerance   = self.tile.lod_zoom_tolerance,
+		tile_lod_zoom_shift       = self.tile.lod_zoom_shift,
+		subdivision_granularity   = subdivision_granularity,
+		image_frames              = support.arc_clone(self.image_frames),
+		image_source_frames       = support.arc_clone(self.image_source_frames),
+		host_expression_epochs    = support.arc_clone(self.host_expression_epochs),
+		clear_color               = self.clear_color,
+		antialiasing_sample_count = self.antialiasing_sample_count,
 	}
 
 	update_slot_publish(&self.updates, support.arc_create(params, update_parameters_destroy, self.allocator))
@@ -2612,6 +2616,17 @@ map_set_clear_color :: proc(self: ^Map, color: mln_style.Color) {
 	}
 }
 
+// Sets the samples per pixel asked for, as
+// `Map_Options.antialiasing_sample_count` says. Publishes an update when it
+// changes.
+map_set_antialiasing_sample_count :: proc(self: ^Map, sample_count: u32) {
+	count := max(sample_count, 1)
+	if self.antialiasing_sample_count != count {
+		self.antialiasing_sample_count = count
+		map_trigger_repaint(self)
+	}
+}
+
 // Where `lat_lng` lands on screen, in the copy of the world nearest the
 // camera's center, standing on the ground the map draws: over terrain,
 // at the height the renderer drew the ground at there (`map_ground`),
@@ -2812,6 +2827,7 @@ map_snapshot :: proc(self: ^Map, allocator := context.allocator) -> Map_Snapshot
 		north_direction = view_north_direction(view),
 		host_transition = self.style.style.host_transition_settings,
 		clear_color = self.clear_color,
+		antialiasing_sample_count = self.antialiasing_sample_count,
 	}
 }
 
@@ -2851,15 +2867,17 @@ map_dump_debug_logs :: proc(self: ^Map) {
 //
 // Free it with `map_map_settings_destroy`.
 Map_Map_Settings :: struct {
-	viewport:              Viewport_Options,
-	tiles:                 Tile_Options,
-	camera:                Camera_Settings_Options, // Owned.
+	viewport:                  Viewport_Options,
+	tiles:                     Tile_Options,
+	camera:                    Camera_Settings_Options, // Owned.
 	// The curve that eases the style's property transitions.
-	transition_easing:     Maybe(mln_style.Cubic_Bezier_Interpolator),
+	transition_easing:         Maybe(mln_style.Cubic_Bezier_Interpolator),
 	// Whether symbols fade in and out as their placements change.
-	placement_transitions: Maybe(bool),
+	placement_transitions:     Maybe(bool),
 	// The color the frame clears to before drawing sky and layers.
-	clear_color:           Maybe(mln_style.Color),
+	clear_color:               Maybe(mln_style.Color),
+	// The samples per pixel, as `Map_Options.antialiasing_sample_count` says.
+	antialiasing_sample_count: Maybe(u32),
 }
 
 // Returns memory from `allocator`; free it with `map_map_settings_destroy`.
@@ -2885,7 +2903,8 @@ map_map_settings_equal :: proc(a, b: ^Map_Map_Settings) -> bool {
 		camera_settings_options_equal(&a.camera, &b.camera) &&
 		x.transition_easing == y.transition_easing &&
 		x.placement_transitions == y.placement_transitions &&
-		x.clear_color == y.clear_color \
+		x.clear_color == y.clear_color &&
+		x.antialiasing_sample_count == y.antialiasing_sample_count \
 	)
 }
 
@@ -2974,6 +2993,9 @@ map_apply_settings :: proc(self: ^Map, settings: ^Map_Map_Settings) -> (err: mln
 	}
 	if color, ok := settings.clear_color.?; ok {
 		map_set_clear_color(self, color)
+	}
+	if sample_count, ok := settings.antialiasing_sample_count.?; ok {
+		map_set_antialiasing_sample_count(self, sample_count)
 	}
 	return nil
 }

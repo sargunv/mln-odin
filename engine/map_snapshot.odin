@@ -12,30 +12,32 @@ import "mln:support"
 Map_Snapshot :: struct {
 	// Grows with each change to the map's state. Two snapshots with the same
 	// generation show the same state.
-	generation:             u64,
+	generation:                u64,
 	// Counts the updates that the map has sent to its renderer. A frame shows
 	// the map's state as of this snapshot once it renders this update.
-	update_generation:      u64,
+	update_generation:         u64,
 	// Whether the style and every resource that the view needs have loaded,
 	// and the renderer has drawn them.
-	fully_loaded:           bool,
-	gesture_in_progress:    bool,
+	fully_loaded:              bool,
+	gesture_in_progress:       bool,
 	// Whether any camera command is still animating.
-	transition_in_progress: bool,
-	tile:                   Tile_Settings,
-	camera_settings:        Camera_Settings, // Owned.
-	free_camera:            Free_Camera,
-	view:                   Map_View, // Owned.
+	transition_in_progress:    bool,
+	tile:                      Tile_Settings,
+	camera_settings:           Camera_Settings, // Owned.
+	free_camera:               Free_Camera,
+	view:                      Map_View, // Owned.
 	// Whether the map draws as a globe, alone or blending into Mercator.
-	globe_rendering:        bool,
+	globe_rendering:           bool,
 	// Where true geographic North points on screen at the camera's center,
 	// ignoring pitch perspective.
-	north_direction:        mln_style.North_Direction,
+	north_direction:           mln_style.North_Direction,
 	// How the style's transitions run, as `map_set_host_transition_settings`
 	// sets them.
-	host_transition:        mln_style.Host_Transition_Settings,
+	host_transition:           mln_style.Host_Transition_Settings,
 	// The color the frame clears to before drawing sky and layers.
-	clear_color:            mln_style.Color,
+	clear_color:               mln_style.Color,
+	// The samples per pixel asked for, 1 without multisample antialiasing.
+	antialiasing_sample_count: u32,
 }
 
 // Returns memory from `allocator`; free it with `map_snapshot_destroy`.
@@ -74,7 +76,8 @@ map_snapshot_equal :: proc(a, b: ^Map_Snapshot) -> bool {
 		a.globe_rendering == b.globe_rendering &&
 		a_north == b_north &&
 		a_transition == b_transition &&
-		a_clear_color == b_clear_color \
+		a_clear_color == b_clear_color &&
+		a.antialiasing_sample_count == b.antialiasing_sample_count \
 	)
 }
 

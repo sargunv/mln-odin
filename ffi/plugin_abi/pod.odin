@@ -834,6 +834,7 @@ D3d12_Pass_Pod :: struct {
 	depth_stencil_view:   u64,
 	color_format:         u32,
 	depth_stencil_format: u32,
+	sample_count:         u32,
 }
 
 // `mln_plugin_open_gl_pass`.
@@ -1054,8 +1055,7 @@ lend_parameters_pod_to_bytes :: proc(
 			write_u64(u, 24, p.depth_stencil_view)
 			write_u32(u, 32, p.color_format)
 			write_u32(u, 36, p.depth_stencil_format)
-			// The map's pass has one sample per pixel.
-			write_u32(u, 40, 1)
+			write_u32(u, 40, p.sample_count)
 		}
 	}
 	return buf, nil
@@ -1173,6 +1173,7 @@ lend_parameters_pod_from_bytes :: proc(
 				depth_stencil_view   = read_u64(u, 24),
 				color_format         = read_u32(u, 32),
 				depth_stencil_format = read_u32(u, 36),
+				sample_count         = read_u32(u, 40),
 			}
 		}
 		stage = Lend_Stage_Pod_Pass {

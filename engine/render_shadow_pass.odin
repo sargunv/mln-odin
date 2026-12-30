@@ -223,7 +223,7 @@ shadow_pass_pass :: proc(
 		label = "shadow map",
 		depth_stencil = mln_gfx.depth_stencil_attachment_cleared(depth_id, .Store),
 		size = {size, size},
-		targets = {depth_stencil = SHADOW_FORMAT},
+		targets = {depth_stencil = SHADOW_FORMAT, sample_count = 1},
 	}
 	return pass, true
 }

@@ -250,7 +250,7 @@ when mln_builtins.FEATURE_GPU_CONFORMANCE {
 	) {
 		return mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = label, size = TEXEL_SIZE, format = .Rgba8_Unorm, usage = usage},
+			&{label = label, size = TEXEL_SIZE, format = .Rgba8_Unorm, usage = usage, sample_count = 1},
 		)
 	}
 
@@ -281,7 +281,7 @@ when mln_builtins.FEATURE_GPU_CONFORMANCE {
 			&{
 				shader = made.shader,
 				vertex_buffers = layouts[:],
-				targets = {color = .Rgba8_Unorm},
+				targets = {color = .Rgba8_Unorm, sample_count = 1},
 				state = {
 					primitive = .Triangles,
 					cull = mln_gfx.CULL_FACE_MODE_DISABLED,

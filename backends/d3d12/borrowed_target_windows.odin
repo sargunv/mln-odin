@@ -422,6 +422,7 @@ d3d12_ring_targets :: proc(
 	err: mln_gfx.Error,
 ) {
 	formats.color = from_texture_format(borrowed_textures_format(textures))
+	formats.sample_count = 1
 	if depth, has_depth := borrowed_textures_depth_format(textures).?; has_depth {
 		formats.depth_stencil = from_texture_format(depth)
 	}

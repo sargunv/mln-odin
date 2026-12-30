@@ -110,6 +110,115 @@ Drawn_Frame :: struct {
 	start_rendering:   time.Tick,
 }
 
+// The multisampled attachments of the frame's pass, between frames. Free them
+// with `msaa_target_destroy`.
+@(private = "file")
+Msaa_Target :: struct {
+	size:          mln_gfx.Size,
+	formats:       mln_gfx.Target_Formats,
+	transient:     bool,
+	color:         Maybe(Gpu_Texture), // Owned.
+	depth_stencil: Maybe(Gpu_Texture), // Owned.
+}
+
+@(private = "file")
+Msaa_Attachments :: struct {
+	color:         mln_gfx.Texture_Id,
+	depth_stencil: Maybe(mln_gfx.Texture_Id),
+}
+
+@(private = "file")
+msaa_target_destroy :: proc(self: ^Msaa_Target) {
+	if color, ok := &self.color.?; ok {
+		gpu_texture_destroy(color)
+	}
+	if depth_stencil, ok := &self.depth_stencil.?; ok {
+		gpu_texture_destroy(depth_stencil)
+	}
+	self^ = {}
+}
+
+// The attachments of `size` and `formats`, which it makes where the last
+// frame's were others. Where that fails, `ok` is false and it holds none.
+@(private = "file", require_results)
+msaa_target_prepare :: proc(
+	self: ^Msaa_Target,
+	gpu: ^mln_gfx.Gpu,
+	context_: ^Draw_Context,
+	size: mln_gfx.Size,
+	formats: mln_gfx.Target_Formats,
+	transient: bool,
+) -> (
+	attachments: Msaa_Attachments,
+	ok: bool,
+) {
+	color_format := formats.color.? or_return
+	if mln_gfx.size_is_empty(size) {
+		msaa_target_destroy(self)
+		return {}, false
+	}
+	if self.color == nil || self.size != size || self.formats != formats || self.transient != transient {
+		msaa_target_destroy(self)
+		made := Msaa_Target {
+			size      = size,
+			formats   = formats,
+			transient = transient,
+		}
+		defer msaa_target_destroy(&made)
+		device := &context_.device
+		samples := formats.sample_count
+		color, color_err := resources_device_multisampled_attachment(
+			device,
+			gpu,
+			"main msaa color",
+			size,
+			color_format,
+			samples,
+			transient,
+		)
+		if color_err != nil {
+			support.log_event(
+				.Warn,
+				LOG_TARGET_RENDER,
+				"Creating multisampled color target failed; falling back to single-sampled rendering",
+				{"sample_count", u64(samples)},
+				{"error", gpu_error_text(color_err)},
+			)
+			return {}, false
+		}
+		made.color = color
+		if format, has_depth := formats.depth_stencil.?; has_depth {
+			depth_stencil, depth_err := resources_device_multisampled_attachment(
+				device,
+				gpu,
+				"main msaa depth and stencil",
+				size,
+				format,
+				samples,
+				transient,
+			)
+			if depth_err != nil {
+				support.log_event(
+					.Warn,
+					LOG_TARGET_RENDER,
+					"Creating multisampled depth-stencil target failed; falling back to single-sampled rendering",
+					{"sample_count", u64(samples)},
+					{"error", gpu_error_text(depth_err)},
+				)
+				return {}, false
+			}
+			made.depth_stencil = depth_stencil
+		}
+		self^, made = made, {}
+	}
+	color := (&self.color.?) or_return
+	attachments.color = color.id
+	if depth_stencil, has_depth := &self.depth_stencil.?; has_depth {
+		attachments.depth_stencil = depth_stencil.id
+	}
+	return attachments, true
+}
+
 // What the renderer keeps for its frames' encodes: its GPU state, the
 // shaders, the passes' masks and composite, and what the last frame drew.
 @(private = "file")
@@ -123,6 +232,8 @@ Encoder :: struct {
 	// What layers drawn as a whole draw into and composite with, between
 	// frames.
 	layer_composite: Layer_Composite, // Owned.
+	// The frame's pass's, while the map antialiases with several samples.
+	msaa_target:     Msaa_Target, // Owned.
 	// The keys of the shaders the layers are likely to draw with, kept
 	// for their storage.
 	likely_shaders:  [dynamic]mln_gfx.Shader_Key, // Owned.
@@ -137,6 +248,7 @@ encoder_destroy :: proc(self: ^Encoder) {
 	draw_context_destroy(&self.context_)
 	clip_masks_destroy(&self.clip_masks)
 	layer_composite_destroy(&self.layer_composite)
+	msaa_target_destroy(&self.msaa_target)
 	support.destroy_list(&self.likely_shaders, mln_gfx.shader_key_destroy)
 	self^ = {}
 }
@@ -732,6 +844,7 @@ renderer_tear_down :: proc(self: Renderer, gpu: ^mln_gfx.Gpu) -> mln_gfx.Renderi
 	encoder.clip_masks = clip_masks_default(self.allocator)
 	layer_composite_destroy(&encoder.layer_composite)
 	encoder.layer_composite = layer_composite_default(self.allocator)
+	msaa_target_destroy(&encoder.msaa_target)
 	draw_context_tear_down(&encoder.context_, gpu)
 	after_gpu_queue_finish(&encoder.context_.after_gpu, gpu)
 	return encoder.context_.device.stats
@@ -815,7 +928,14 @@ encoder_encode :: proc(
 		),
 	}
 
-	composites_with_frame_depth := image.depth_stencil != nil && image.depth_attachable_to_any_color
+	sample_count := mln_gfx.sample_counts_resolve(
+		mln_gfx.gpu_caps(gpu).sample_counts,
+		update_parameters.antialiasing_sample_count,
+	)
+	// The host reads no depth out of a multisampled attachment.
+	wants_msaa := sample_count > 1 && !image.keeps_depth && image.targets.color != nil
+	frame_depth_attachable := image.depth_stencil != nil && image.depth_attachable_to_any_color
+	composites_with_frame_depth := frame_depth_attachable || (wants_msaa && image.targets.depth_stencil != nil)
 	parameters := paint_parameters_make(
 		&self.context_,
 		&self.clip_masks,
@@ -852,6 +972,45 @@ encoder_encode :: proc(
 	draw_context_destroy_released(parameters.context_, gpu)
 
 	// - DRAW UPLOAD ---------------------------------------------------
+	main_restarts, frame_depth_composite_restarts := render_orchestrator_main_pass_restarts(
+		orchestrator,
+		image.targets.depth_stencil != nil,
+		parameters.context_.caps.stencil_clear,
+	)
+	main_targets := image.targets
+	main_targets.sample_count = 1
+	msaa: Maybe(Msaa_Attachments)
+	if wants_msaa {
+		msaa_targets := main_targets
+		msaa_targets.sample_count = sample_count
+		if attachments, ok := msaa_target_prepare(
+			&self.msaa_target,
+			gpu,
+			parameters.context_,
+			image.size,
+			msaa_targets,
+			!main_restarts,
+		); ok {
+			msaa = attachments
+			main_targets = msaa_targets
+		}
+	} else {
+		msaa_target_destroy(&self.msaa_target)
+	}
+	if attachments, ok := msaa.?; !ok || attachments.depth_stencil == nil {
+		// Without the multisampled attachments, a target whose own depth
+		// attaches to no other color composites no group with it: the layers
+		// make their draws again.
+		if parameters.composites_with_frame_depth != frame_depth_attachable {
+			composites_with_frame_depth = frame_depth_attachable
+			parameters.composites_with_frame_depth = frame_depth_attachable
+			prepare_repaint = repaint_merge(
+				prepare_repaint,
+				render_orchestrator_update_layer_draws(orchestrator, gpu, update_parameters, &parameters, frame),
+			)
+			draw_context_destroy_released(parameters.context_, gpu)
+		}
+	}
 	draw_groups := draw_groups_make()
 	defer draw_groups_destroy(&draw_groups)
 	preserves_alpha := mln_gfx.gpu_preserves_alpha(gpu, image.color)
@@ -915,9 +1074,14 @@ encoder_encode :: proc(
 			layer_composite,
 			gpu,
 			parameters.context_,
-			image.size,
-			frame_copy,
-			copy_for_alpha,
+			{
+				size = image.size,
+				formats = frame_copy,
+				copy_for_alpha = copy_for_alpha,
+				sample_count = main_targets.sample_count,
+				transient_msaa = !frame_depth_composite_restarts,
+				allow_frame_depth = composites_with_frame_depth,
+			},
 			draw_groups.composited[:],
 		)
 		// The pipelines of the draws, whose vertex layouts the uploads made,
@@ -928,7 +1092,7 @@ encoder_encode :: proc(
 			layers_test_depth := !view_is_globe(state) && !frame.terrain
 			jobs := make([dynamic]mln_gfx.Compile_Job)
 			passes := Map_Passes {
-				targets           = image.targets,
+				targets           = main_targets,
 				draw_groups_count = draw_groups.count,
 				depth_test_cutoff = cutoffs.depth_test,
 				layers_test_depth = layers_test_depth,
@@ -972,7 +1136,18 @@ encoder_encode :: proc(
 	clip_depth := parameters.context_.caps.clip_depth
 	frame_transform := compute(&frame.transform, depth_layout.range_size, clip_depth, frame.terrain)
 	parameters.lent_transform = frame_transform
-	ended := draw(orchestrator, gpu, &parameters, frame, image, draw_groups.count, cutoffs, depth_layout)
+	ended := draw(
+		orchestrator,
+		gpu,
+		&parameters,
+		frame,
+		image,
+		msaa,
+		main_targets,
+		draw_groups.count,
+		cutoffs,
+		depth_layout,
+	)
 	render_terrain_count(&orchestrator.terrain, parameters.context_)
 	start_rendering := mln_style.clock_now(nil)
 	if ended != nil {
@@ -1130,7 +1305,7 @@ draw_main_pass :: proc(
 		label = "main buffer",
 		color = mln_gfx.Color_Attachment{texture = image.color, load = {0.0, 0.0, 0.0, 0.0}},
 		size = image.size,
-		targets = {color = image.targets.color},
+		targets = {color = image.targets.color, sample_count = 1},
 	}
 	if err := paint_parameters_present_frame(parameters, gpu, present); err != nil {
 		draw_context_fail(parameters.context_, draw_error_message("Copying the frame into its target failed", err))
@@ -1140,7 +1315,8 @@ draw_main_pass :: proc(
 // The draw section of a frame's encode: encodes the passes of `frame` into
 // `image` through `gpu`, which holds the frame's work until it is
 // submitted, each pass drawing the `num_draw_groups` draw groups at depths
-// below the range size of `depth_layout`.
+// below the range size of `depth_layout`. The frame's pass draws into `msaa`,
+// where it is given, which resolve into `image`; `main_targets` are its formats.
 @(private = "file")
 draw :: proc(
 	orchestrator: ^Render_Orchestrator,
@@ -1148,6 +1324,8 @@ draw :: proc(
 	parameters: ^Paint_Parameters,
 	frame: ^Render_Frame,
 	image: ^mln_gfx.Frame_Image,
+	msaa: Maybe(Msaa_Attachments),
+	main_targets: mln_gfx.Target_Formats,
 	num_draw_groups: int,
 	cutoffs: Pass_Cutoffs,
 	depth_layout: Layer_Depth_Layout,
@@ -1183,7 +1361,16 @@ draw :: proc(
 		label = "main buffer",
 		color = mln_gfx.Color_Attachment{texture = frame_texture.? or_else image.color, load = color},
 		size = image.size,
-		targets = image.targets,
+		targets = main_targets,
+	}
+	if attachments, multisampled := msaa.?; multisampled {
+		pass.color = mln_gfx.Color_Attachment {
+			texture        = attachments.color,
+			load           = color,
+			store          = .Discard,
+			resolve_target = frame_texture.? or_else image.color,
+		}
+		frame_depth_stencil = attachments.depth_stencil
 	}
 	if texture, ok := frame_depth_stencil.?; ok {
 		pass.depth_stencil = mln_gfx.depth_stencil_attachment_cleared(texture, store)

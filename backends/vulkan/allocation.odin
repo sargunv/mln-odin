@@ -104,6 +104,9 @@ buffer_allocation_destroy :: proc(
 Image_Allocation :: struct {
 	image:      vk.Image, // Owned.
 	allocation: gpu_allocator.Allocation, // Owned.
+	// Memory of the image's own, outside the allocator, as
+	// `image_allocation_make_lazily_allocated` makes it. Owned; null for none.
+	dedicated:  vk.DeviceMemory,
 	image_view: vk.ImageView, // Owned; null without a view.
 	// Of an image with mips, a view of level 0, which framebuffers take. Owned; null
 	// without mips.
@@ -143,6 +146,66 @@ image_allocation_make :: proc(
 	}
 	memory, offset := made.allocation.memory, vk.DeviceSize(made.allocation.offset)
 	return made, device.BindImageMemory(device.handle, made.image, memory, offset) == .SUCCESS
+}
+
+// An image of `info`, whose usage has `TRANSIENT_ATTACHMENT`, in memory of its own that
+// the device commits only if a pass needs it, without a view. Not `ok` when the device
+// has no such memory for the image, or refuses.
+@(private)
+@(require_results)
+image_allocation_make_lazily_allocated :: proc(
+	device: ^Vulkan_Device,
+	memory_properties: ^vk.PhysicalDeviceMemoryProperties,
+	info: vk.ImageCreateInfo,
+) -> (
+	made: Image_Allocation,
+	ok: bool,
+) {
+	info := info
+	if device.CreateImage(device.handle, &info, nil, &made.image) != .SUCCESS {
+		return {}, false
+	}
+	defer if !ok {
+		device.DestroyImage(device.handle, made.image, nil)
+		device.FreeMemory(device.handle, made.dedicated, nil)
+		made = {}
+	}
+	requirements: vk.MemoryRequirements
+	device.GetImageMemoryRequirements(device.handle, made.image, &requirements)
+	// One of the GPU's, or else any.
+	index, found := lazily_allocated_type(memory_properties, requirements.memoryTypeBits, {.DEVICE_LOCAL})
+	if !found {
+		index = lazily_allocated_type(memory_properties, requirements.memoryTypeBits, {}) or_return
+	}
+	allocate_info := vk.MemoryAllocateInfo {
+		sType           = .MEMORY_ALLOCATE_INFO,
+		allocationSize  = max(requirements.size, 1),
+		memoryTypeIndex = index,
+	}
+	if device.AllocateMemory(device.handle, &allocate_info, nil, &made.dedicated) != .SUCCESS {
+		return made, false
+	}
+	return made, device.BindImageMemory(device.handle, made.image, made.dedicated, 0) == .SUCCESS
+}
+
+// The first of the memory types of `type_bits` that is lazily allocated and has `flags`.
+@(private)
+@(require_results)
+lazily_allocated_type :: proc(
+	properties: ^vk.PhysicalDeviceMemoryProperties,
+	type_bits: u32,
+	flags: vk.MemoryPropertyFlags,
+) -> (
+	index: u32,
+	ok: bool,
+) {
+	wanted := flags + {.LAZILY_ALLOCATED}
+	for i in 0 ..< min(properties.memoryTypeCount, u32(len(properties.memoryTypes))) {
+		if type_bits & (1 << i) != 0 && properties.memoryTypes[i].propertyFlags >= wanted {
+			return i, true
+		}
+	}
+	return 0, false
 }
 
 // Creates the image's view, of its `mip_levels` mip levels of `aspect`, and with
@@ -194,6 +257,7 @@ image_allocation_destroy :: proc(
 		}
 	}
 	device.DestroyImage(device.handle, self.image, nil)
+	device.FreeMemory(device.handle, self.dedicated, nil)
 	gpu_allocator.allocator_free(allocator, &self.allocation)
 	self^ = {}
 }

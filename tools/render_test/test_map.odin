@@ -82,19 +82,20 @@ map_error_equal :: proc(a, b: Map_Error) -> bool {
 //
 // Free it with `map_config_destroy`.
 Map_Config :: struct {
-	map_mode:                Map_Mode,
-	fade_duration:           time.Duration,
-	size:                    mln_style.Size,
-	pixel_ratio:             f32,
-	cross_source_collisions: bool,
-	terrain_skirt_length:    Terrain_Skirt_Length,
-	max_pitch:               Maybe(f64),
-	max_zoom:                Maybe(f64),
+	map_mode:                  Map_Mode,
+	fade_duration:             time.Duration,
+	size:                      mln_style.Size,
+	pixel_ratio:               f32,
+	antialiasing_sample_count: u32,
+	cross_source_collisions:   bool,
+	terrain_skirt_length:      Terrain_Skirt_Length,
+	max_pitch:                 Maybe(f64),
+	max_zoom:                  Maybe(f64),
 	// The directories that `local://` URLs load from, in order.
-	assets:                  [dynamic]string, // Owned, with its strings, all from its allocator.
+	assets:                    [dynamic]string, // Owned, with its strings, all from its allocator.
 	// The number of workers behind the worker codec that run a still map's tile
 	// workers; 0 runs them on the map's thread pool.
-	tile_worker_codec:       int,
+	tile_worker_codec:         int,
 }
 
 // Returns memory from `allocator`; free it with `map_config_destroy`.
@@ -118,6 +119,7 @@ map_config_equal :: proc(a, b: ^Map_Config) -> bool {
 		a.fade_duration == b.fade_duration &&
 		a.size == b.size &&
 		a.pixel_ratio == b.pixel_ratio &&
+		a.antialiasing_sample_count == b.antialiasing_sample_count &&
 		a.cross_source_collisions == b.cross_source_collisions &&
 		a.terrain_skirt_length == b.terrain_skirt_length &&
 		a.max_pitch == b.max_pitch &&

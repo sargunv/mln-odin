@@ -503,6 +503,7 @@ exported_gl_ring_import :: proc(
 		size = textures.size,
 		format = FRAME_DEPTH_STENCIL if depth else FRAME_COLOR,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	name := textures.canvas_depth if depth else textures.canvas
 	return gl_gpu_import_texture(container_of(gpu, Gl_Gpu, "gpu"), name, &desc), nil

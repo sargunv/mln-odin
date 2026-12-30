@@ -179,7 +179,7 @@ target_pass :: proc(
 	err: mln_gfx.Gpu_Error,
 ) {
 	color, format, size := target_color_attachment(self, gpu, context_) or_return
-	return {label = "render target", color = color, size = size, targets = {color = format}}, nil
+	return {label = "render target", color = color, size = size, targets = {color = format, sample_count = 1}}, nil
 }
 
 // The target's texture as a pass's color attachment that clears it to

@@ -668,7 +668,7 @@ video_converter_draw :: proc(
 			depth = mln_gfx.depth_state_from_depth_mode(&depth),
 			stencil = mln_gfx.stencil_state_from_stencil_mode(&stencil),
 		},
-		targets = {color = .Rgba8_Unorm},
+		targets = {color = .Rgba8_Unorm, sample_count = 1},
 	}
 	append(&key.vertex_buffers, layout(context.temp_allocator))
 	pipeline := draw_context_pipeline(context_, gpu, &key) or_return

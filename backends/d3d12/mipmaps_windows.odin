@@ -133,7 +133,7 @@ mipmapper_pipeline :: proc(
 		PS = {raw_data(self.pixel), len(self.pixel)},
 		BlendState = blend_desc(&state),
 		SampleMask = max(u32),
-		RasterizerState = rasterizer_desc(&state),
+		RasterizerState = rasterizer_desc(&state, false),
 		DepthStencilState = depth_stencil_desc(&state, false),
 		PrimitiveTopologyType = .TRIANGLE,
 		NumRenderTargets = 1,

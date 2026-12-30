@@ -76,6 +76,7 @@ when FEATURE_GPU_CONFORMANCE {
 		{"resources_in_use", resources_in_use},
 		{"instanced_walls", cases_instanced_walls},
 		{"pulled_walls", pulled_walls},
+		{"msaa_resolve", msaa_resolve},
 	}
 
 	// Runs `checks` and then `own`, each on a backend that `new_` makes for it,
@@ -419,11 +420,23 @@ when FEATURE_GPU_CONFORMANCE {
 	) {
 		color := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "color", size = SIZE, format = .Rgba8_Unorm, usage = {render_target = true, copy_src = true}},
+			&{
+				label = "color",
+				size = SIZE,
+				format = .Rgba8_Unorm,
+				usage = {render_target = true, copy_src = true},
+				sample_count = 1,
+			},
 		) or_return
 		depth_stencil := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "depth-stencil", size = SIZE, format = .Depth24_Plus_Stencil8, usage = {render_target = true}},
+			&{
+				label = "depth-stencil",
+				size = SIZE,
+				format = .Depth24_Plus_Stencil8,
+				usage = {render_target = true},
+				sample_count = 1,
+			},
 		) or_return
 		drawn := clipped_frame(gpu, prepare, allocator) or_return
 		defer if err != nil {
@@ -476,11 +489,23 @@ when FEATURE_GPU_CONFORMANCE {
 	) {
 		color = mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "color", size = SIZE, format = .Rgba8_Unorm, usage = {render_target = true, copy_src = true}},
+			&{
+				label = "color",
+				size = SIZE,
+				format = .Rgba8_Unorm,
+				usage = {render_target = true, copy_src = true},
+				sample_count = 1,
+			},
 		) or_return
 		depth_stencil = mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "depth-stencil", size = SIZE, format = .Depth24_Plus_Stencil8, usage = {render_target = true}},
+			&{
+				label = "depth-stencil",
+				size = SIZE,
+				format = .Depth24_Plus_Stencil8,
+				usage = {render_target = true},
+				sample_count = 1,
+			},
 		) or_return
 		drawn := clipped_frame(gpu, allocator = allocator) or_return
 		defer if err != nil {
@@ -596,6 +621,7 @@ when FEATURE_GPU_CONFORMANCE {
 		targets := mln_gfx.Target_Formats {
 			color         = .Rgba8_Unorm,
 			depth_stencil = .Depth24_Plus_Stencil8,
+			sample_count  = 1,
 		}
 		quad, indices := quad(gpu) or_return
 
@@ -754,6 +780,7 @@ when FEATURE_GPU_CONFORMANCE {
 				size = SIZE,
 				format = .Rgba8_Unorm,
 				usage = {render_target = true, copy_src = true},
+				sample_count = 1,
 			},
 		) or_return
 		native_depth_stencil := mln_gfx.gpu_create_texture(
@@ -763,6 +790,7 @@ when FEATURE_GPU_CONFORMANCE {
 				size = SIZE,
 				format = .Depth24_Plus_Stencil8,
 				usage = {render_target = true},
+				sample_count = 1,
 			},
 		) or_return
 		imported_color := import_(gpu, native_color) or_return

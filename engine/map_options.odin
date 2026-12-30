@@ -94,6 +94,12 @@ Map_Options :: struct {
 	// The language of the map's text, a BCP 47 tag such as `"sr"` or
 	// `"zh-Hant"`: nil, the default, draws each font's default forms.
 	text_language:             Maybe(string), // Owned.
+	// Samples per pixel for multisample antialiasing of what the map draws, 1
+	// by default. 0 and 1 turn it off. Of a value above 1, the map draws with
+	// the highest count that the device and backend support and that isn't
+	// above it, or with 1 where there is none. WebGPU has 1 and 4 only, so 4
+	// is the value to ask for everywhere.
+	antialiasing_sample_count: u32,
 }
 
 // The defaults that the fields of `Map_Options` name. Owns no memory.
@@ -110,6 +116,7 @@ MAP_OPTIONS_DEFAULT :: Map_Options {
 	system_fonts = true,
 	local_ideographs = true,
 	tile_cache_enabled = true,
+	antialiasing_sample_count = 1,
 }
 
 // A copy that shares the video players. Returns memory from `allocator`; free

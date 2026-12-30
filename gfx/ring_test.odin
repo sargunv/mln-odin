@@ -135,6 +135,7 @@ fake_gpu_caps :: proc(gpu: ^Gpu) -> ^Caps {
 		max_line_width            = 1.0,
 		binds_vertex_buffers      = false,
 		shader_tile_clip          = false,
+		sample_counts             = {.One},
 	}
 	return &caps
 }
@@ -404,7 +405,7 @@ fake_ring_check_replacement :: proc(ring: ^Fake_Ring, current: ^Images, next: ^I
 }
 
 fake_ring_targets :: proc(gpu: ^Gpu, images: ^Images) -> (formats: Target_Formats, err: Error) {
-	return Target_Formats{color = .Rgba8_Unorm, depth_stencil = .Depth24_Plus_Stencil8}, nil
+	return Target_Formats{color = .Rgba8_Unorm, depth_stencil = .Depth24_Plus_Stencil8, sample_count = 1}, nil
 }
 
 fake_ring_import :: proc(gpu: ^Gpu, images: ^Images, slot: int, depth: bool) -> (texture: Texture_Id, err: Gpu_Error) {

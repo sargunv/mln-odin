@@ -368,7 +368,7 @@ vulkan_ring_targets :: proc(
 	if !known {
 		return {}, mln_gfx.error_unsupportedf("the Vulkan target draws into no %v", images.format)
 	}
-	formats.color = color
+	formats.color, formats.sample_count = color, 1
 	if depth, has_depth := &images.depth.?; has_depth {
 		if format, found := vulkan_gpu_texture_format(self, depth.format); found {
 			formats.depth_stencil = format

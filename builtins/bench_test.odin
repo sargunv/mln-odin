@@ -112,6 +112,7 @@ update :: proc(t: ^testing.T, style: ^mln_style.Style, zoom: f64, width, height:
 			mln_engine.host_expression_epochs_destroy,
 		),
 		clear_color = {},
+		antialiasing_sample_count = 1,
 	}
 }
 

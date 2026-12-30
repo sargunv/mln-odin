@@ -67,7 +67,13 @@ port__render__clip_masks__masks_draw_and_clear_a_target_until_their_tiles_go :: 
 			size := mln_gfx.Size{16, 16}
 			stencil, err := mln_gfx.gpu_create_texture(
 				gpu,
-				&{label = "test", size = size, format = .Depth24_Plus_Stencil8, usage = {render_target = true}},
+				&{
+					label = "test",
+					size = size,
+					format = .Depth24_Plus_Stencil8,
+					usage = {render_target = true},
+					sample_count = 1,
+				},
 			)
 			testing.expectf(t, err == nil, "%v", err)
 			err = mln_gfx.gpu_begin_pass(
@@ -76,7 +82,7 @@ port__render__clip_masks__masks_draw_and_clear_a_target_until_their_tiles_go :: 
 			)
 			testing.expectf(t, err == nil, "%v", err)
 			target := Draw_Target {
-				targets = {color = nil, depth_stencil = .Depth24_Plus_Stencil8},
+				targets = {color = nil, depth_stencil = .Depth24_Plus_Stencil8, sample_count = 1},
 				scissor = mln_gfx.scissor_whole(size),
 			}
 

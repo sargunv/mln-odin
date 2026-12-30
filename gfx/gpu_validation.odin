@@ -12,10 +12,10 @@ import "mln:support"
 // `create_geometry`, with what it knows of the resources they name, and
 // keeps what they return. A draw then needs only `check_draw`'s
 // comparisons of what the pipeline, bindings and geometry it names were
-// made for. `check_mips` checks a texture's mips in `create_texture`,
-// `check_pass` a pass's attachments in `begin_pass`, `check_readback`
-// a readback in `read_texture`, and `check_write` a write in
-// `write_buffer`. `Dependents` keeps what pipelines, bindings
+// made for. `check_mips` checks a texture's mips and `check_samples` its
+// samples in `create_texture`, `check_pass` a pass's attachments in
+// `begin_pass`, `check_readback` a readback in `read_texture`, and
+// `check_write` a write in `write_buffer`. `Dependents` keeps what pipelines, bindings
 // and geometry are made of, which `destroy` checks.
 
 // What the checks read of a buffer.
@@ -31,9 +31,10 @@ Texture_Info :: struct {
 	// nil for a texture made elsewhere, of a format with no
 	// `Texture_Format`. Such a texture is a color attachment that no
 	// pipeline draws into.
-	format: Maybe(Texture_Format),
-	size:   Size,
-	usage:  Texture_Usage,
+	format:       Maybe(Texture_Format),
+	size:         Size,
+	usage:        Texture_Usage,
+	sample_count: u8,
 }
 
 // What the checks read of a sampler.
@@ -687,8 +688,11 @@ Pass_Target :: struct {
 	targets: Maybe(Target_Formats),
 }
 
-// Checks `desc`: its attachments are render targets of one size, a color
-// texture and a depth one, and at least one is given.
+// Checks `desc`: its attachments are render targets of one size and sample
+// count, a color texture and a depth one, and at least one is given. A
+// transient one is neither loaded nor stored. The color's resolve target is a
+// color render target of one sample, of the size and format of the color
+// attachment, which has several.
 check_pass :: proc(
 	desc: ^Pass_Desc,
 	texture: proc(id: Texture_Id, data: $D) -> (info: Texture_Info, ok: bool),
@@ -700,7 +704,9 @@ check_pass :: proc(
 	label := desc.label
 	size: Maybe(Size)
 	known := true
-	targets: Target_Formats
+	targets := Target_Formats {
+		sample_count = 1,
+	}
 	if attachment, ok := desc.color.?; ok {
 		info, found := texture(attachment.texture, data)
 		if !found {
@@ -711,9 +717,39 @@ check_pass :: proc(
 		if !info.usage.render_target || !color {
 			return {}, Gpu_Error_Invalid(fmt.tprintf("%s: the color attachment isn't a color render target", label))
 		}
+		if info.usage.transient && (is_load(attachment.load) || attachment.store == .Store) {
+			return {}, Gpu_Error_Invalid(fmt.tprintf("%s: transient color attachment cannot load or store", label))
+		}
 		size = info.size
 		known = has_format
 		targets.color = info.format
+		targets.sample_count = info.sample_count
+		if resolve_id, resolves := attachment.resolve_target.?; resolves {
+			if info.sample_count <= 1 {
+				return {}, Gpu_Error_Invalid(fmt.tprintf("%s: resolve target requires a multisampled color attachment", label))
+			}
+			if resolve_id == attachment.texture {
+				return {}, Gpu_Error_Invalid(fmt.tprintf("%s: resolve target matches color attachment", label))
+			}
+			resolve, resolve_found := texture(resolve_id, data)
+			if !resolve_found {
+				return {}, Gpu_Error_Unknown_Id("texture")
+			}
+			resolve_format, resolve_has_format := resolve.format.?
+			resolve_color := !resolve_has_format || !texture_format_is_depth(resolve_format)
+			if !resolve.usage.render_target || !resolve_color {
+				return {}, Gpu_Error_Invalid(fmt.tprintf("%s: the resolve target isn't a color render target", label))
+			}
+			if resolve.sample_count != 1 {
+				return {}, Gpu_Error_Invalid(fmt.tprintf("%s: resolve target must be single-sampled", label))
+			}
+			if resolve.size != info.size {
+				return {}, Gpu_Error_Invalid(fmt.tprintf("%s: resolve target size differs from color attachment", label))
+			}
+			if has_format && resolve_has_format && resolve_format != format {
+				return {}, Gpu_Error_Invalid(fmt.tprintf("%s: resolve target format differs from color attachment", label))
+			}
+		}
 	}
 	if attachment, ok := desc.depth_stencil.?; ok {
 		info, found := texture(attachment.texture, data)
@@ -724,17 +760,70 @@ check_pass :: proc(
 		if !has_format || !texture_format_is_depth(format) || !info.usage.render_target {
 			return {}, Gpu_Error_Invalid(fmt.tprintf("%s: the depth attachment isn't a depth render target", label))
 		}
-		if color_size, has_color := size.?; has_color && color_size != info.size {
-			return {}, Gpu_Error_Invalid(fmt.tprintf("%s: attachments of different sizes", label))
+		if info.usage.transient {
+			loads_or_stores :=
+				is_load(attachment.depth) ||
+				attachment.depth_store == .Store ||
+				(texture_format_has_stencil(format) &&
+						(is_load(attachment.stencil) || attachment.stencil_store == .Store))
+			if loads_or_stores {
+				return {}, Gpu_Error_Invalid(fmt.tprintf("%s: transient depth-stencil attachment cannot load or store", label))
+			}
+		}
+		if color_size, has_color := size.?; has_color {
+			if color_size != info.size {
+				return {}, Gpu_Error_Invalid(fmt.tprintf("%s: attachments of different sizes", label))
+			}
+			if targets.sample_count != info.sample_count {
+				return {}, Gpu_Error_Invalid(fmt.tprintf("%s: attachments of different sample counts", label))
+			}
 		}
 		size = info.size
 		targets.depth_stencil = format
+		targets.sample_count = info.sample_count
 	}
 	pass_size, ok := size.?
 	if !ok {
 		return {}, Gpu_Error_Invalid(fmt.tprintf("%s: a pass without attachments", label))
 	}
 	return Pass_Target{size = pass_size, targets = targets if known else nil}, nil
+}
+
+@(private = "file")
+is_load :: proc(op: Load_Op($T)) -> bool {
+	_, load := op.(Load_Op_Load)
+	return load
+}
+
+// Checks the samples of `desc`: its `sample_count` is 1 or one of
+// `supported`, and a multisampled or transient texture is a render target only:
+// neither sampled, copied from nor with mips. Fails with
+// `Gpu_Error_Unsupported` for a count that only this device lacks. Returns the
+// count.
+check_samples :: proc(desc: ^Texture_Desc, supported: Sample_Counts) -> (count: u8, err: Gpu_Error) {
+	label := desc.label
+	usage := desc.usage
+	render_target_only := usage.render_target && !usage.sampled && !usage.copy_src && !desc.mipmapped
+	if usage.transient && !render_target_only {
+		return 0, Gpu_Error_Invalid(
+			fmt.tprintf("%s: transient texture must be render-target-only without mipmaps", label),
+		)
+	}
+	if desc.sample_count == 1 {
+		return 1, nil
+	}
+	if !sample_counts_contains(~Sample_Counts{}, desc.sample_count) {
+		return 0, Gpu_Error_Invalid(fmt.tprintf("%s: invalid sample count %d", label, desc.sample_count))
+	}
+	if !render_target_only {
+		return 0, Gpu_Error_Invalid(
+			fmt.tprintf("%s: multisampled texture must be render-target-only without mipmaps", label),
+		)
+	}
+	if !sample_counts_contains(supported, desc.sample_count) {
+		return 0, Gpu_Error_Unsupported(fmt.tprintf("%s: sample count %d not supported", label, desc.sample_count))
+	}
+	return desc.sample_count, nil
 }
 
 // Checks that `desc`, if `mipmapped`, is of a `sampled` texture of a

@@ -98,6 +98,7 @@ d3d12_gpu_create_texture :: proc(
 	if size.width == 0 || size.height == 0 || size.width > MAX_TEXTURE_SIZE || size.height > MAX_TEXTURE_SIZE {
 		return {}, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("a texture of %dx%d", size.width, size.height))
 	}
+	sample_count := mln_gfx.check_samples(desc, self.caps.sample_counts) or_return
 	mip_levels := mln_gfx.check_mips(desc) or_return
 	format := TEXTURE_FORMATS[desc.format]
 	depth := mln_gfx.texture_format_is_depth(desc.format)
@@ -127,18 +128,19 @@ d3d12_gpu_create_texture :: proc(
 		DepthOrArraySize = 1,
 		MipLevels = u16(mip_levels),
 		Format = resource_format,
-		SampleDesc = {Count = 1},
+		SampleDesc = {Count = u32(sample_count)},
 		Layout = .UNKNOWN,
 		Flags = flags,
 	}
 	info := mln_gfx.Texture_Info {
-		format = desc.format,
-		size   = size,
-		usage  = desc.usage,
+		format       = desc.format,
+		size         = size,
+		usage        = desc.usage,
+		sample_count = sample_count,
 	}
 	rest := rest_state(desc.format, desc.usage)
 	texel, _ := mln_gfx.texture_format_bytes_per_texel(desc.format)
-	bytes := u64(size.width) * u64(size.height) * u64(texel if texel != 0 else 8)
+	bytes := u64(size.width) * u64(size.height) * u64(texel if texel != 0 else 8) * u64(sample_count)
 	device := device_device(&self.device)
 	memory := memory_texture(&self.memory, device, resource_desc, bytes, rest) or_return
 	id = d3d12_gpu_insert_texture(self, memory, format, info, rest, desc.mipmapped) or_return
@@ -240,13 +242,17 @@ d3d12_gpu_make_views :: proc(self: ^D3d12_Gpu, texture: ^Texture) -> mln_gfx.Gpu
 		slot := cpu_descriptors_allocate(&self.dsv_heap, device) or_return
 		view := d3d12.DEPTH_STENCIL_VIEW_DESC {
 			Format        = texture.format,
-			ViewDimension = .TEXTURE2D,
+			ViewDimension = .TEXTURE2DMS if info.sample_count > 1 else .TEXTURE2D,
 		}
 		device->CreateDepthStencilView(resource, &view, slot.handle)
 		texture.dsv = slot
 	} else if info.usage.render_target {
 		slot := cpu_descriptors_allocate(&self.rtv_heap, device) or_return
-		device->CreateRenderTargetView(resource, nil, slot.handle)
+		view := d3d12.RENDER_TARGET_VIEW_DESC {
+			Format        = texture.format,
+			ViewDimension = .TEXTURE2DMS,
+		}
+		device->CreateRenderTargetView(resource, &view if info.sample_count > 1 else nil, slot.handle)
 		texture.rtv = slot
 	}
 	if !texture.mipmapped {

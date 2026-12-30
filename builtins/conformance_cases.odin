@@ -22,7 +22,8 @@ when FEATURE_GPU_CONFORMANCE {
 	BLACK :: mln_gfx.Rgba{0.0, 0.0, 0.0, 1.0}
 	@(private = "file")
 	RGBA8 :: mln_gfx.Target_Formats {
-		color = .Rgba8_Unorm,
+		color        = .Rgba8_Unorm,
+		sample_count = 1,
 	}
 
 	// A color target of `SIZE`, and what the background shader reads to cover
@@ -152,7 +153,13 @@ when FEATURE_GPU_CONFORMANCE {
 	) {
 		return mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "target", size = SIZE, format = format, usage = {render_target = true, copy_src = true}},
+			&{
+				label = "target",
+				size = SIZE,
+				format = format,
+				usage = {render_target = true, copy_src = true},
+				sample_count = 1,
+			},
 		)
 	}
 
@@ -475,7 +482,10 @@ when FEATURE_GPU_CONFORMANCE {
 			invalid(solid_frame(&frame, gpu, {past_elements})),
 			"a global index past the storage buffers' elements",
 		) or_return
-		depth_desc := background(shader, {color = .Rgba8_Unorm, depth_stencil = .Depth24_Plus_Stencil8})
+		depth_desc := background(
+			shader,
+			{color = .Rgba8_Unorm, depth_stencil = .Depth24_Plus_Stencil8, sample_count = 1},
+		)
 		depth_pipeline := mln_gfx.gpu_create_pipeline(gpu, &depth_desc) or_return
 		check(
 			invalid(solid_frame(&frame, gpu, {solid_draw(&frame, depth_pipeline)})),
@@ -546,7 +556,13 @@ when FEATURE_GPU_CONFORMANCE {
 		// region's.
 		sampled := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "sampled", size = {width = 4, height = 4}, format = .Rgba8_Unorm, usage = {sampled = true}},
+			&{
+				label = "sampled",
+				size = {width = 4, height = 4},
+				format = .Rgba8_Unorm,
+				usage = {sampled = true},
+				sample_count = 1,
+			},
 		) or_return
 		texels := filled(255, 2 * 2 * 4)
 		region :: proc(x: u32, y: u32) -> mln_gfx.Texture_Region {
@@ -826,7 +842,7 @@ when FEATURE_GPU_CONFORMANCE {
 	depth_only :: proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error {
 		depth := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "depth", size = SIZE, format = .Depth32_Float, usage = {render_target = true}},
+			&{label = "depth", size = SIZE, format = .Depth32_Float, usage = {render_target = true}, sample_count = 1},
 		) or_return
 		frame := solid_at(gpu, .Rgba8_Unorm, {1.0, 0.0, 0.0, 1.0}, at_depth(tile_matrix(1.0), 0.5)) or_return
 		defer solid_destroy(&frame)
@@ -834,7 +850,7 @@ when FEATURE_GPU_CONFORMANCE {
 		defer solid_destroy(&left)
 
 		// The left half at depth 0.25, writing no color.
-		depth_desc := background(left.shader, {depth_stencil = .Depth32_Float})
+		depth_desc := background(left.shader, {depth_stencil = .Depth32_Float, sample_count = 1})
 		depth_desc.state.color_mask = {}
 		depth_desc.state.depth = {
 			compare = .Always,
@@ -851,7 +867,7 @@ when FEATURE_GPU_CONFORMANCE {
 
 		// The background at depth 0.5, where it is nearer than what the depth
 		// holds: the right half, which the depth-only pass left cleared.
-		desc := background(frame.shader, {color = .Rgba8_Unorm, depth_stencil = .Depth32_Float})
+		desc := background(frame.shader, {color = .Rgba8_Unorm, depth_stencil = .Depth32_Float, sample_count = 1})
 		desc.state.depth = {
 			compare = .Less,
 		}
@@ -889,6 +905,7 @@ when FEATURE_GPU_CONFORMANCE {
 				size = SIZE,
 				format = .Depth16_Unorm,
 				usage = {sampled = true, render_target = true, copy_src = false},
+				sample_count = 1,
 			},
 		) or_return
 		// Top-left quadrant in NDC: x in [-1, 0], y in [0, 1], at depth 0.25.
@@ -897,7 +914,7 @@ when FEATURE_GPU_CONFORMANCE {
 		top_left_matrix := [16]f32{s, 0.0, 0.0, 0.0, 0.0, -s, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 1.0, clip_z, 1.0}
 		caster := solid_at(gpu, .Rgba8_Unorm, {}, top_left_matrix) or_return
 		defer solid_destroy(&caster)
-		depth_desc := background(caster.shader, {depth_stencil = .Depth16_Unorm})
+		depth_desc := background(caster.shader, {depth_stencil = .Depth16_Unorm, sample_count = 1})
 		depth_desc.state.color_mask = {}
 		depth_desc.state.depth = {
 			compare = .Less_Equal,
@@ -996,11 +1013,12 @@ when FEATURE_GPU_CONFORMANCE {
 		format := mln_gfx.Texture_Format.Depth24_Plus_Stencil8
 		depth_stencil := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "depth-stencil", size = SIZE, format = format, usage = {render_target = true}},
+			&{label = "depth-stencil", size = SIZE, format = format, usage = {render_target = true}, sample_count = 1},
 		) or_return
 		targets := mln_gfx.Target_Formats {
 			color         = .Rgba8_Unorm,
 			depth_stencil = format,
+			sample_count  = 1,
 		}
 		frame := solid_at(gpu, .Rgba8_Unorm, {1.0, 0.0, 0.0, 1.0}, at_depth(tile_matrix(1.0), 0.5)) or_return
 		defer solid_destroy(&frame)
@@ -1082,7 +1100,7 @@ when FEATURE_GPU_CONFORMANCE {
 		}
 		texture := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "written", size = size, format = .Rgba8_Unorm, usage = {sampled = true}},
+			&{label = "written", size = size, format = .Rgba8_Unorm, usage = {sampled = true}, sample_count = 1},
 		) or_return
 		quadrants := QUADRANTS
 		mln_gfx.gpu_write_texture(
@@ -1109,7 +1127,13 @@ when FEATURE_GPU_CONFORMANCE {
 		}
 		texture := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "drawn", size = size, format = .Rgba8_Unorm, usage = {sampled = true, render_target = true}},
+			&{
+				label = "drawn",
+				size = size,
+				format = .Rgba8_Unorm,
+				usage = {sampled = true, render_target = true},
+				sample_count = 1,
+			},
 		) or_return
 		red_frame := solid_at(gpu, .Rgba8_Unorm, {1.0, 0.0, 0.0, 1.0}, tile_matrix(0.0)) or_return
 		defer solid_destroy(&red_frame)
@@ -1309,6 +1333,7 @@ when FEATURE_GPU_CONFORMANCE {
 				format = .Rgba8_Unorm,
 				usage = {sampled = true},
 				mipmapped = true,
+				sample_count = 1,
 			},
 		) or_return
 		red, green, blue := [4]u8{255, 0, 0, 255}, [4]u8{0, 255, 0, 255}, [4]u8{0, 0, 255, 255}
@@ -1375,11 +1400,12 @@ when FEATURE_GPU_CONFORMANCE {
 				format = format,
 				usage = {sampled = true, render_target = true, copy_src = true},
 				mipmapped = mipmapped,
+				sample_count = 1,
 			},
 		) or_return
 		red := solid(gpu, .Rgba8_Unorm, {1.0, 0.0, 0.0, 1.0}) or_return
 		defer solid_destroy(&red)
-		desc := background(red.shader, {color = format})
+		desc := background(red.shader, {color = format, sample_count = 1})
 		pipeline := mln_gfx.gpu_create_pipeline(gpu, &desc) or_return
 		mln_gfx.gpu_begin_pass(
 			gpu,
@@ -1415,7 +1441,13 @@ when FEATURE_GPU_CONFORMANCE {
 		}
 		target := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "minified", size = size, format = .Rgba8_Unorm, usage = {render_target = true, copy_src = true}},
+			&{
+				label = "minified",
+				size = size,
+				format = .Rgba8_Unorm,
+				usage = {render_target = true, copy_src = true},
+				sample_count = 1,
+			},
 		) or_return
 		raster := raster_draw(gpu, texture, state) or_return
 		mln_gfx.gpu_begin_pass(
@@ -1933,6 +1965,140 @@ when FEATURE_GPU_CONFORMANCE {
 		return nil
 	}
 
+	// Checks passes over multisampled attachments, on a device that has them: a
+	// pass over transient ones resolves into a target of one sample whatever the
+	// scissor of its last draw, transient ones are neither loaded nor stored, and
+	// a pass that goes on from what another stored resolves to the same texels.
+	// Returns the error of a call that should succeed, or of a check that doesn't
+	// hold.
+	msaa_resolve :: proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error {
+		samples := mln_gfx.sample_counts_resolve(mln_gfx.gpu_caps(gpu).sample_counts, 4)
+		if samples <= 1 {
+			return nil
+		}
+		attachment :: proc(
+			gpu: ^mln_gfx.Gpu,
+			label: string,
+			format: mln_gfx.Texture_Format,
+			samples: u8,
+			transient: bool,
+		) -> (
+			mln_gfx.Texture_Id,
+			mln_gfx.Gpu_Error,
+		) {
+			return mln_gfx.gpu_create_texture(
+				gpu,
+				&{
+					label = label,
+					size = SIZE,
+					format = format,
+					usage = {render_target = true, transient = transient},
+					sample_count = samples,
+				},
+			)
+		}
+		format := mln_gfx.Texture_Format.Depth24_Plus_Stencil8
+		transient_color := attachment(gpu, "transient msaa color", .Rgba8_Unorm, samples, true) or_return
+		transient_depth := attachment(gpu, "transient msaa depth", format, samples, true) or_return
+		backed_color := attachment(gpu, "backed msaa color", .Rgba8_Unorm, samples, false) or_return
+		backed_depth := attachment(gpu, "backed msaa depth", format, samples, false) or_return
+		resolved := target(gpu, .Rgba8_Unorm) or_return
+
+		white := solid(gpu, .Rgba8_Unorm, {1.0, 1.0, 1.0, 1.0}) or_return
+		defer solid_destroy(&white)
+		desc := background(white.shader, {color = .Rgba8_Unorm, depth_stencil = format, sample_count = samples})
+		pipeline := mln_gfx.gpu_create_pipeline(gpu, &desc) or_return
+		// The first triangle of the quad, whose edge is the target's diagonal.
+		triangle := draw(pipeline, white.bindings, white.geometry, 3)
+		// Draws nothing, and leaves its scissor behind.
+		last := triangle
+		last.index_count = 0
+		last.dynamic_.scissor = {0, 0, 1, 1}
+
+		mln_gfx.gpu_begin_pass(
+			gpu,
+			&{
+				label = "msaa resolve",
+				color = mln_gfx.Color_Attachment {
+					texture = transient_color,
+					load = BLACK,
+					store = .Discard,
+					resolve_target = resolved,
+				},
+				depth_stencil = mln_gfx.depth_stencil_attachment_cleared(transient_depth, .Discard),
+			},
+		) or_return
+		mln_gfx.gpu_draw(gpu, &triangle) or_return
+		mln_gfx.gpu_draw(gpu, &last) or_return
+		mln_gfx.gpu_end_pass(gpu) or_return
+
+		pixels := read(gpu, resolved) or_return
+		defer delete(pixels)
+		covered, uncovered, blended: bool
+		for i := 0; i < len(pixels); i += 4 {
+			switch pixels[i] {
+			case 0:
+				uncovered = true
+			case 255:
+				covered = true
+			case:
+				blended = true
+			}
+		}
+		check(covered && uncovered, "the triangle covers some pixels and not others") or_return
+		check(blended, "the pixels along the triangle's edge are gray") or_return
+
+		stores := mln_gfx.gpu_begin_pass(
+			gpu,
+			&{label = "transient store", color = mln_gfx.Color_Attachment{texture = transient_color, load = BLACK}},
+		)
+		check(invalid(stores), "a transient attachment can't be stored") or_return
+		loads := mln_gfx.gpu_begin_pass(
+			gpu,
+			&{
+				label = "transient load",
+				color = mln_gfx.Color_Attachment {
+					texture = transient_color,
+					load = mln_gfx.Load_Op_Load{},
+					store = .Discard,
+					resolve_target = resolved,
+				},
+			},
+		)
+		check(invalid(loads), "a transient attachment can't be loaded") or_return
+
+		mln_gfx.gpu_begin_pass(
+			gpu,
+			&{
+				label = "msaa store",
+				color = mln_gfx.Color_Attachment{texture = backed_color, load = BLACK},
+				depth_stencil = mln_gfx.depth_stencil_attachment_cleared(backed_depth, .Store),
+			},
+		) or_return
+		mln_gfx.gpu_draw(gpu, &triangle) or_return
+		mln_gfx.gpu_end_pass(gpu) or_return
+		loaded := mln_gfx.depth_stencil_attachment_loaded(backed_depth)
+		loaded.depth_store = .Discard
+		loaded.stencil_store = .Discard
+		mln_gfx.gpu_begin_pass(
+			gpu,
+			&{
+				label = "msaa resume and resolve",
+				color = mln_gfx.Color_Attachment {
+					texture = backed_color,
+					load = mln_gfx.Load_Op_Load{},
+					store = .Discard,
+					resolve_target = resolved,
+				},
+				depth_stencil = loaded,
+			},
+		) or_return
+		mln_gfx.gpu_end_pass(gpu) or_return
+		resumed := read(gpu, resolved) or_return
+		defer delete(resumed)
+		return check(slice.equal(resumed[:], pixels[:]), "a pass that goes on from another's store resolves the same")
+	}
+
 	// Checks readbacks: a region's texels come in rows from the top, a copy
 	// holds what the passes before it drew whatever later passes draw, a write
 	// before a readback reaches it, and a readback is gone once taken or
@@ -2026,7 +2192,13 @@ when FEATURE_GPU_CONFORMANCE {
 		}
 		written := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "written", size = size, format = .Rgba8_Unorm, usage = {sampled = true, copy_src = true}},
+			&{
+				label = "written",
+				size = size,
+				format = .Rgba8_Unorm,
+				usage = {sampled = true, copy_src = true},
+				sample_count = 1,
+			},
 		) or_return
 		whole_texture := mln_gfx.texture_region_whole(size)
 		mln_gfx.gpu_write_texture(gpu, written, whole_texture, filled(1, 4 * 4 * 2)) or_return
@@ -2094,13 +2266,19 @@ when FEATURE_GPU_CONFORMANCE {
 		check(unknown_id(gone, "readback"), "a destroyed readback") or_return
 		depth := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "depth", size = size, format = .Depth32_Float, usage = {render_target = true}},
+			&{label = "depth", size = size, format = .Depth32_Float, usage = {render_target = true}, sample_count = 1},
 		) or_return
 		_, refused := mln_gfx.gpu_read_texture(gpu, depth, whole_texture)
 		check(invalid(refused), "a depth texture") or_return
 		no_copy_src := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "no copy_src", size = size, format = .Rgba8_Unorm, usage = {render_target = true}},
+			&{
+				label = "no copy_src",
+				size = size,
+				format = .Rgba8_Unorm,
+				usage = {render_target = true},
+				sample_count = 1,
+			},
 		) or_return
 		_, refused = mln_gfx.gpu_read_texture(gpu, no_copy_src, whole_texture)
 		check(invalid(refused), "a texture without copy_src") or_return
@@ -2132,7 +2310,7 @@ when FEATURE_GPU_CONFORMANCE {
 		}
 		image := mln_gfx.gpu_create_texture(
 			gpu,
-			&{label = "image", size = size, format = .Rgba8_Unorm, usage = {sampled = true}},
+			&{label = "image", size = size, format = .Rgba8_Unorm, usage = {sampled = true}, sample_count = 1},
 		) or_return
 		image_texels: [4][4]u8
 		slice.fill(image_texels[:], [4]u8{255, 0, 0, 255})

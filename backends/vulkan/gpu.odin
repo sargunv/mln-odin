@@ -96,24 +96,25 @@ image_level_view :: proc(self: ^Image) -> vk.ImageView {
 
 @(private)
 Texture :: struct {
-	image:      Image, // Owned.
-	format:     mln_gfx.Texture_Format,
-	vk_format:  vk.Format,
-	size:       mln_gfx.Size,
-	usage:      mln_gfx.Texture_Usage,
-	aspect:     vk.ImageAspectFlags,
-	mipmapped:  bool,
-	mip_levels: u32,
+	image:        Image, // Owned.
+	format:       mln_gfx.Texture_Format,
+	vk_format:    vk.Format,
+	size:         mln_gfx.Size,
+	usage:        mln_gfx.Texture_Usage,
+	aspect:       vk.ImageAspectFlags,
+	mipmapped:    bool,
+	mip_levels:   u32,
+	sample_count: u8,
 	// The layout the image is in between commands, at every level.
-	layout:     vk.ImageLayout,
+	layout:       vk.ImageLayout,
 	// The queue family that each flush whose passes draw into the image releases it
 	// to.
-	release_to: Maybe(u32),
+	release_to:   Maybe(u32),
 	// Whether it is in `release_to`'s hands.
-	released:   bool,
+	released:     bool,
 	// The semaphores that the next flush whose passes draw into it, or that reads
 	// it back, waits for: of `vulkan_gpu_wait_before_using`. Owned.
-	waits:      [dynamic]Texture_Wait,
+	waits:        [dynamic]Texture_Wait,
 }
 
 // A semaphore, the value that a timeline reaches, nil for a binary one, and the
@@ -306,10 +307,21 @@ Attachment_Key :: struct {
 	stencil_store: bool,
 }
 
+// The single-sampled color attachment that a multisampled render pass resolves into.
+@(private)
+Resolve_Key :: struct {
+	format: vk.Format,
+	// The layout the image is in after the pass.
+	layout: vk.ImageLayout,
+}
+
 // An attachment of `format` `.UNDEFINED` is none.
 @(private)
 Render_Pass_Key :: struct {
+	// Of the color and depth attachments.
+	sample_count:  u8,
 	color:         Attachment_Key,
+	resolve:       Resolve_Key,
 	depth_stencil: Attachment_Key,
 }
 
@@ -318,6 +330,7 @@ Render_Pass_Key :: struct {
 Framebuffer_Key :: struct {
 	render_pass:   vk.RenderPass,
 	color:         mln_gfx.Texture_Id,
+	resolve:       mln_gfx.Texture_Id,
 	depth_stencil: mln_gfx.Texture_Id,
 }
 
@@ -379,6 +392,7 @@ Open_Pass :: struct {
 	state:                mln_gfx.Pass_State(mln_gfx.Geometry_Id),
 	render_pass:          vk.RenderPass,
 	extent:               vk.Extent2D,
+	sample_count:         u8,
 	color_format:         vk.Format,
 	depth_stencil_format: vk.Format,
 	// Whether the depth attachment has a stencil, which `gpu_clear_stencil` clears.
@@ -476,6 +490,10 @@ Vulkan_Gpu :: struct {
 	// Whether `VK_FORMAT_D16_UNORM` supports `SAMPLED_IMAGE_FILTER_LINEAR_BIT` in
 	// optimal tiling (optional in Vulkan 1.0-1.3).
 	depth16_linear_filtering: bool,
+	// The memory types of the device's GPU, and whether one is lazily allocated, for
+	// transient attachments.
+	memory_properties:        vk.PhysicalDeviceMemoryProperties,
+	lazily_allocated_memory:  bool,
 	// Where the device draws wide lines.
 	line_widths:              Maybe(Line_Widths),
 	// Bound where a descriptor set has a binding its shader doesn't use. Owned.
@@ -611,6 +629,7 @@ vulkan_gpu_with_frames :: proc(
 		prepared_pipelines = make([dynamic]Prepared_Pipeline, allocator),
 		depth24_stencil8 = .D32_SFLOAT_S8_UINT,
 		depth16_linear_filtering = .SAMPLED_IMAGE_FILTER_LINEAR in device_optimal_features(device, .D16_UNORM),
+		memory_properties = device_memory_properties(device),
 		next_serial = 1,
 		garbage = make([dynamic]Dated_Garbage, allocator),
 		staging = mln_gfx.staging_pages_make(Buffer_Allocation, allocator),
@@ -651,6 +670,21 @@ vulkan_gpu_with_frames :: proc(
 	if .DEPTH_STENCIL_ATTACHMENT in device_optimal_features(device, .D24_UNORM_S8_UINT) {
 		self.depth24_stencil8 = .D24_UNORM_S8_UINT
 	}
+	_, self.lazily_allocated_memory = lazily_allocated_type(&self.memory_properties, max(u32), {})
+	sample_counts := mln_gfx.Sample_Counts{.One}
+	attachment_counts :=
+		limits.framebufferColorSampleCounts &
+		limits.framebufferDepthSampleCounts &
+		limits.framebufferStencilSampleCounts
+	if ._2 in attachment_counts {
+		sample_counts += {.Two}
+	}
+	if ._4 in attachment_counts {
+		sample_counts += {.Four}
+	}
+	if ._8 in attachment_counts {
+		sample_counts += {.Eight}
+	}
 	max_line_width := f32(1)
 	if shared.enabled_features.wideLines {
 		self.line_widths = Line_Widths{limits.lineWidthRange[0], limits.lineWidthRange[1]}
@@ -669,6 +703,7 @@ vulkan_gpu_with_frames :: proc(
 		max_line_width            = max_line_width,
 		binds_vertex_buffers      = limits.maxPerStageDescriptorStorageBuffers >= u32(VERTEX_STAGE_STORAGE_BUFFERS),
 		shader_tile_clip          = false,
+		sample_counts             = sample_counts,
 	}
 	for &pool, kind in self.descriptor_pools {
 		shape := buffer_shape(kind, self.caps.binds_vertex_buffers)
@@ -936,6 +971,7 @@ vulkan_gpu_import_image :: proc(
 				usage = imported.usage,
 				aspect = format_aspect(format),
 				mip_levels = 1,
+				sample_count = 1,
 				layout = imported.layout,
 				release_to = imported.release_to,
 				released = imported.release_to != nil,

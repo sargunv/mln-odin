@@ -406,6 +406,7 @@ TEST_SIZE :: mln_gfx.Size{64, 64}
 TARGETS :: mln_gfx.Target_Formats {
 	color         = .Rgba8_Unorm,
 	depth_stencil = .Depth24_Plus_Stencil8,
+	sample_count  = 1,
 }
 
 // A draw that a `Recorder` drew, with its pipeline's depth and stencil.
@@ -538,6 +539,7 @@ scene_init :: proc(
 			size = TEST_SIZE,
 			format = format,
 			usage = {render_target = true},
+			sample_count = 1,
 		}
 		id, err := mln_gfx.gpu_create_texture(gpu, &desc)
 		testing.expectf(t, err == nil, "%v", err)
@@ -852,7 +854,13 @@ port__draw__draws__a_group_composites_in_the_translucent_pass :: proc(t: ^testin
 	group_upload(&group, gpu, context_, nil)
 	id, how, composited := group_composited(&group)
 	testing.expect(t, composited && id == group.id && how == composite)
-	layer_composite_update(&scene.layer_composite, gpu, context_, TEST_SIZE, nil, false, {{id, how}})
+	layer_composite_update(
+		&scene.layer_composite,
+		gpu,
+		context_,
+		{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+		{{id, how}},
+	)
 
 	draws := scene_render(t, &scene, &group, state_of(.Opaque, 1))
 	testing.expect(t, len(draws) == 1 && draws[0].pass == 1 && draws[0].global_index == 0)
@@ -867,7 +875,13 @@ port__draw__draws__a_group_composites_in_the_translucent_pass :: proc(t: ^testin
 
 	// A frame that doesn't composite the group draws it in the pass begun, and a
 	// cleared group doesn't composite.
-	layer_composite_update(&scene.layer_composite, gpu, context_, TEST_SIZE, nil, false, {})
+	layer_composite_update(
+		&scene.layer_composite,
+		gpu,
+		context_,
+		{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+		{},
+	)
 	draws = scene_render(t, &scene, &group, state_of(.Translucent, 1))
 	testing.expect(t, len(draws) == 1 && draws[0].pass == 5 && draws[0].global_index == 1)
 	group_clear(&group)
@@ -901,7 +915,13 @@ port__draw__draws__a_composite_of_runs_keeps_its_depth_for_the_next_pass :: proc
 		group_composite(&group, composite)
 		group_finish(&group, gpu, context_, nil, tiles[:])
 		group_upload(&group, gpu, context_, nil)
-		layer_composite_update(&scene.layer_composite, gpu, context_, TEST_SIZE, nil, false, {{group.id, composite}})
+		layer_composite_update(
+			&scene.layer_composite,
+			gpu,
+			context_,
+			{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+			{{group.id, composite}},
+		)
 		state := state_of(.Translucent, 0)
 		state.remaining_composites = 1
 		before := len(scene.recorder.fake.passes)
@@ -1021,10 +1041,17 @@ port__draw__draws__draws_take_the_pipelines_prepared_for_them :: proc(t: ^testin
 			blend   = .Normal,
 		}
 		group_composite(&group, composite)
-		layer_composite_update(&scene.layer_composite, gpu, context_, TEST_SIZE, nil, false, {{group.id, composite}})
+		layer_composite_update(
+			&scene.layer_composite,
+			gpu,
+			context_,
+			{size = TEST_SIZE, sample_count = 1, allow_frame_depth = true},
+			{{group.id, composite}},
+		)
 		onto := mln_gfx.Target_Formats {
 			color         = .Bgra8_Unorm,
 			depth_stencil = .Depth24_Plus_Stencil8,
+			sample_count  = 1,
 		}
 		targets = group_prepare_pipelines(&group, gpu, context_, &scene.layer_composite, onto, layer_depth_test, &jobs)
 		run_compile_jobs(&jobs)

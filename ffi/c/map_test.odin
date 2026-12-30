@@ -306,6 +306,37 @@ map__tests__map_options_check_only_the_settings_they_set :: proc(t: ^testing.T) 
 			Maybe(mln_style.Color)(mln_style.color_rgba(0.25, 0.5, 0.75, 1.0)),
 		)
 	}
+
+	{
+		msaa := settings_options({.ANTIALIASING_SAMPLE_COUNT})
+		msaa.antialiasing_sample_count = 4
+		settings, err := map_settings(&msaa)
+		defer mln_engine.map_map_settings_destroy(&settings.map_)
+		testing.expect(t, err == nil, "the count is valid")
+		testing.expect_value(t, settings.map_.antialiasing_sample_count, Maybe(u32)(4))
+	}
+}
+
+@(test)
+map__tests__antialiasing_sample_count_create_option_defaults_to_one_and_clamps_zero :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	expect_count :: proc(
+		t: ^testing.T,
+		fields: mln_map_create_option_fields,
+		sample_count, expected: u32,
+		loc := #caller_location,
+	) {
+		options := tests_options(1.0)
+		options.fields = fields
+		options.antialiasing_sample_count = sample_count
+		value, err := map_options(&options)
+		defer mln_engine.map_options_destroy(&value.map_)
+		testing.expect_value(t, refusal_text(err), "", loc)
+		testing.expect_value(t, value.map_.antialiasing_sample_count, expected, loc)
+	}
+	expect_count(t, {}, 8, 1)
+	expect_count(t, {.ANTIALIASING_SAMPLE_COUNT}, 0, 1)
+	expect_count(t, {.ANTIALIASING_SAMPLE_COUNT}, 4, 4)
 }
 
 // `MLN_MOMENTUM_MODEL_NONE` ignores `data`, `min_speed`, `max_speed`, and

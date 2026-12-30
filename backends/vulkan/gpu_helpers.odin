@@ -126,7 +126,24 @@ clear_color :: proc(color: mln_gfx.Rgba) -> (value: vk.ClearValue) {
 @(private)
 @(require_results)
 texture_info :: proc(texture: ^Texture) -> mln_gfx.Texture_Info {
-	return {format = texture.format, size = texture.size, usage = texture.usage}
+	return {format = texture.format, size = texture.size, usage = texture.usage, sample_count = texture.sample_count}
+}
+
+// The flag of `count` samples, one of `mln_gfx.Sample_Counts`, or of one for another.
+@(private)
+@(require_results)
+vk_sample_count :: proc(count: u8) -> vk.SampleCountFlags {
+	switch count {
+	case 2:
+		return {._2}
+	case 4:
+		return {._4}
+	case 8:
+		return {._8}
+	case 16:
+		return {._16}
+	}
+	return {._1}
 }
 
 // A barrier that moves `texture` from one queue family to another, in its resting

@@ -561,11 +561,31 @@ resources_device_attachment :: proc(
 	texture: Gpu_Texture,
 	err: mln_gfx.Gpu_Error,
 ) {
+	return resources_device_multisampled_attachment(self, gpu, label, size, format, 1, false)
+}
+
+// A texture as `resources_device_attachment` makes, of `sample_count`. Every
+// pass over a `transient` one clears it when it begins and discards it when it
+// ends, which lets a backend keep it in on-chip tile memory.
+@(private)
+resources_device_multisampled_attachment :: proc(
+	self: ^Resources_Device,
+	gpu: ^mln_gfx.Gpu,
+	label: string,
+	size: mln_gfx.Size,
+	format: mln_gfx.Texture_Format,
+	sample_count: u8,
+	transient: bool,
+) -> (
+	texture: Gpu_Texture,
+	err: mln_gfx.Gpu_Error,
+) {
 	desc := mln_gfx.Texture_Desc {
 		label = label,
 		size = size,
 		format = format,
-		usage = {render_target = true},
+		usage = {render_target = true, transient = transient},
+		sample_count = sample_count,
 	}
 	return resources_device_texture(self, gpu, &desc, nil)
 }

@@ -13,6 +13,7 @@ const RENDERER = 0x1f01;
 const VERSION = 0x1f02;
 const EXTENSIONS = 0x1f03;
 const NUM_EXTENSIONS = 0x821d;
+const NUM_SAMPLE_COUNTS = 0x9380;
 const SHADING_LANGUAGE_VERSION = 0x8b8c;
 const INFO_LOG_LENGTH = 0x8b84;
 const ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH = 0x8a35;
@@ -203,6 +204,8 @@ export function webgl2Imports(module) {
     glBindTexture: (target, texture) => gl.bindTexture(target, names[texture]),
     glBindVertexArray: (vertexArray) => gl.bindVertexArray(names[vertexArray]),
     glBeginQuery: (target, query) => gl.beginQuery(target, names[query]),
+    glBlitFramebuffer: (fromX0, fromY0, fromX1, fromY1, toX0, toY0, toX1, toY1, mask, filter) =>
+      gl.blitFramebuffer(fromX0, fromY0, fromX1, fromY1, toX0, toY0, toX1, toY1, mask, filter),
     glBlendColor: (r, g, b, a) => gl.blendColor(r, g, b, a),
     glBlendEquation: (mode) => gl.blendEquation(mode),
     glBlendFunc: (source, destination) => gl.blendFunc(source, destination),
@@ -302,6 +305,13 @@ export function webgl2Imports(module) {
         parameter === NUM_EXTENSIONS ? [gl.getSupportedExtensions()?.length ?? 0] : numbers(gl.getParameter(parameter));
       integers(output, value.length).set(value);
     },
+    glGetInternalformativ(target, format, parameter, size, output) {
+      // WebGL has the sample counts alone, as an array.
+      const counts = gl.getInternalformatParameter(target, format, gl.SAMPLES) ?? [];
+      const value = parameter === NUM_SAMPLE_COUNTS ? [counts.length] : counts;
+      const written = Math.min(value.length, size);
+      integers(output, written).set(value.slice(0, written));
+    },
     glGetProgramInfoLog: (program, size, length, output) =>
       writeText(gl.getProgramInfoLog(names[program]) ?? "", size, length, output),
     glGetProgramiv(program, parameter, output) {
@@ -371,6 +381,8 @@ export function webgl2Imports(module) {
       }
     },
     glRenderbufferStorage: (target, format, width, height) => gl.renderbufferStorage(target, format, width, height),
+    glRenderbufferStorageMultisample: (target, samples, format, width, height) =>
+      gl.renderbufferStorageMultisample(target, samples, format, width, height),
     glSamplerParameterf: (sampler, parameter, value) => gl.samplerParameterf(names[sampler], parameter, value),
     glSamplerParameteri: (sampler, parameter, value) => gl.samplerParameteri(names[sampler], parameter, value),
     glScissor: (x, y, width, height) => gl.scissor(x, y, width, height),
@@ -535,6 +547,7 @@ export function webgl2Imports(module) {
       return changed;
     },
 
+    context_has_alpha: () => gl.getContextAttributes()?.alpha ?? true,
     texture_import(texture) {
       const name = current.name(objects[texture]);
       current.imported.add(name);

@@ -407,14 +407,14 @@ vulkan_gpu_load_pass :: proc(
 	err: mln_gfx.Gpu_Error,
 ) {
 	entry := mln_gfx.slot_map_require(&self.textures, texture) or_return
-	size := entry.size
+	size, sample_count := entry.size, entry.sample_count
 	color := Attachment_Key {
 		format = entry.vk_format,
 		layout = entry.layout,
 		load   = true,
 		store  = true,
 	}
-	render_pass = vulkan_gpu_render_pass(self, {color = color}) or_return
+	render_pass = vulkan_gpu_render_pass(self, {sample_count = sample_count, color = color}) or_return
 	framebuffer = vulkan_gpu_framebuffer(self, {render_pass = render_pass, color = texture}, size) or_return
 	return render_pass, framebuffer, {size.width, size.height}, nil
 }

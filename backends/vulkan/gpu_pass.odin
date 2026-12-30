@@ -25,14 +25,17 @@ vulkan_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> ml
 		state = {target = target},
 		render_pass = render_pass,
 		extent = extent,
+		sample_count = 1,
 	}
 	if attachment, ok := desc.color.?; ok {
 		if texture := mln_gfx.slot_map_get(&self.textures, attachment.texture); texture != nil {
+			open.sample_count = texture.sample_count
 			open.color_format = texture.vk_format
 		}
 	}
 	if attachment, ok := desc.depth_stencil.?; ok {
 		if texture := mln_gfx.slot_map_get(&self.textures, attachment.texture); texture != nil {
+			open.sample_count = texture.sample_count
 			open.depth_stencil_format = texture.vk_format
 			open.has_stencil = mln_gfx.texture_format_has_stencil(texture.format)
 		}
@@ -45,10 +48,13 @@ vulkan_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> ml
 // acquires those it loads back from the queue family that a flush released them to.
 @(private = "file")
 vulkan_gpu_acquire_attachments :: proc(self: ^Vulkan_Gpu, command_buffer: vk.CommandBuffer, pass: ^mln_gfx.Pass_Desc) {
-	uses: [dynamic; 2]Texture_Use
+	uses: [dynamic; 3]Texture_Use
 	if attachment, ok := pass.color.?; ok {
 		_, loads := attachment.load.(mln_gfx.Load_Op_Load)
 		append(&uses, Texture_Use{attachment.texture, loads})
+		if resolve, resolves := attachment.resolve_target.?; resolves {
+			append(&uses, Texture_Use{resolve, false})
+		}
 	}
 	if attachment, ok := pass.depth_stencil.?; ok {
 		_, loads_depth := attachment.depth.(mln_gfx.Load_Op_Load)
@@ -81,9 +87,12 @@ vulkan_gpu_sync_vertex_render_targets :: proc(
 ) {
 	ATTACHMENT_STAGES :: vk.PipelineStageFlags{.COLOR_ATTACHMENT_OUTPUT, .EARLY_FRAGMENT_TESTS, .LATE_FRAGMENT_TESTS}
 	vulkan := &self.device.shared.device
-	attached: [dynamic; 2]mln_gfx.Texture_Id
+	attached: [dynamic; 3]mln_gfx.Texture_Id
 	if attachment, ok := pass.color.?; ok {
 		append(&attached, attachment.texture)
+		if resolve, resolves := attachment.resolve_target.?; resolves {
+			append(&attached, resolve)
+		}
 	}
 	if attachment, ok := pass.depth_stencil.?; ok {
 		append(&attached, attachment.texture)
@@ -118,9 +127,14 @@ vulkan_gpu_sync_vertex_render_targets :: proc(
 // stage reads them waits for the writes.
 @(private = "file")
 vulkan_gpu_note_pass_sampled_writes :: proc(self: ^Vulkan_Gpu, pass: ^mln_gfx.Pass_Desc) {
-	written: [dynamic; 2]mln_gfx.Texture_Id
+	written: [dynamic; 3]mln_gfx.Texture_Id
 	if attachment, ok := pass.color.?; ok {
-		append(&written, attachment.texture)
+		if attachment.store == .Store {
+			append(&written, attachment.texture)
+		}
+		if resolve, resolves := attachment.resolve_target.?; resolves {
+			append(&written, resolve)
+		}
 	}
 	if attachment, ok := pass.depth_stencil.?; ok && attachment.depth_store == .Store {
 		append(&written, attachment.texture)
@@ -292,7 +306,7 @@ vulkan_gpu_lend :: proc(gpu: ^mln_gfx.Gpu, f: support.Closure(proc(env: rawptr, 
 		command_buffer       = command_buffer,
 		render_pass          = open.render_pass,
 		subpass              = 0,
-		samples              = {._1},
+		samples              = vk_sample_count(open.sample_count),
 		color_format         = open.color_format,
 		depth_stencil_format = open.depth_stencil_format,
 		extent               = open.extent,

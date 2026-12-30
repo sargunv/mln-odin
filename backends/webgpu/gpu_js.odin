@@ -86,7 +86,7 @@ Web_Gpu :: struct {
 	pending_draws:     [dynamic]mln_gfx.Webgpu_Bundle_Draw, // Owned.
 	// The pass's commands since the last that reached the browser.
 	commands:          [dynamic]u32, // Owned.
-	bundles:           mln_gfx.Webgpu_Bundle_Cache(mln_gfx.Texture_Format, ^Bundle), // Owned.
+	bundles:           mln_gfx.Webgpu_Bundle_Cache(Attachment_Code, ^Bundle), // Owned.
 	// The bundles that `commands` name, which the cache may drop before the
 	// browser has them. Each Strong.
 	recorded:          [dynamic]^Bundle, // Owned.
@@ -113,19 +113,21 @@ web_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> Web_Gpu
 		gpu = {vtable = &web_gpu_vtable},
 		device = device_clone(device),
 		caps = {
-			buffer_offset_alignment = max(
+			buffer_offset_alignment   = max(
 				info.min_uniform_buffer_offset_alignment,
 				info.min_storage_buffer_offset_alignment,
 			),
-			max_texture_size = info.max_texture_dimension_2d,
+			max_texture_size          = info.max_texture_dimension_2d,
 			half_float_render_targets = true,
-			clip_depth = .Zero_To_One,
-			framebuffer_origin = .Top_Left,
-			stencil_clear = .Draw,
-			cpu_rasterizer = bool(info.is_fallback_adapter),
-			max_line_width = 1,
-			binds_vertex_buffers = info.max_storage_buffers_per_shader_stage >= VERTEX_STAGE_STORAGE_BUFFERS,
-			shader_tile_clip = true,
+			clip_depth                = .Zero_To_One,
+			framebuffer_origin        = .Top_Left,
+			stencil_clear             = .Draw,
+			cpu_rasterizer            = bool(info.is_fallback_adapter),
+			max_line_width            = 1,
+			binds_vertex_buffers      = info.max_storage_buffers_per_shader_stage >= VERTEX_STAGE_STORAGE_BUFFERS,
+			shader_tile_clip          = true,
+			// What WebGPU guarantees for every format that passes draw into, and all it has.
+			sample_counts             = {.One, .Four},
 		},
 		index_table = index_table,
 		buffers = mln_gfx.slot_map_make(mln_gfx.Buffer_Id, Buffer, buffer_destroy, allocator),
@@ -146,7 +148,7 @@ web_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> Web_Gpu
 		pending_draws = make([dynamic]mln_gfx.Webgpu_Bundle_Draw, allocator),
 		commands = make([dynamic]u32, allocator),
 		bundles = mln_gfx.webgpu_bundle_cache_make(
-			mln_gfx.Texture_Format,
+			Attachment_Code,
 			^Bundle,
 			proc(bundle: ^^Bundle) {support.arc_release(bundle^)},
 			allocator,

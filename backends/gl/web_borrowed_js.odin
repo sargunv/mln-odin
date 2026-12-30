@@ -224,6 +224,7 @@ gl_ring_import :: proc(
 		size = textures.size,
 		format = FRAME_DEPTH_STENCIL if depth else FRAME_COLOR,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	return gl_gpu_import_web_texture(container_of(gpu, Gl_Gpu, "gpu"), images[slot], &desc), nil
 }

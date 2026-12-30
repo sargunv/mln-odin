@@ -865,6 +865,7 @@ D3d12_Pass :: struct {
 	color_format:         u32,
 	depth_stencil_view:   u64,
 	depth_stencil_format: u32,
+	sample_count:         u32,
 }
 
 // Raw backend GPU encoder lent outside the map's render pass (`Lend_At.Before_Passes`).

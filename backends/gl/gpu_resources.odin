@@ -3,6 +3,7 @@ package mln_backends_gl
 // The resources of a `Gl_Gpu`: how it makes, writes and destroys them.
 
 import "core:fmt"
+import "core:slice"
 
 import mln_gfx "mln:gfx"
 import "mln:support"
@@ -13,6 +14,10 @@ Object_Texture :: struct {
 	name:  u32,
 	owned: bool,
 }
+
+// A multisampled renderbuffer, which the backend deletes with its entry.
+@(private)
+Object_Renderbuffer :: distinct u32 // Owned.
 
 // The attachments of a framebuffer made elsewhere, 0 for the default framebuffer, which
 // passes draw into as it is.
@@ -33,47 +38,72 @@ Object_Video :: struct {
 @(private)
 Texture_Object :: union #no_nil {
 	Object_Texture,
+	Object_Renderbuffer,
 	Object_Framebuffer,
 	Object_Video,
 }
 
-// The GL texture, 0 for a framebuffer's attachment.
+// The GL texture, 0 for a renderbuffer or a framebuffer's attachment.
 @(private)
 @(require_results)
 texture_object_name :: proc(self: Texture_Object) -> u32 {
 	switch object in self {
 	case Object_Texture:
 		return object.name
-	case Object_Framebuffer:
+	case Object_Renderbuffer, Object_Framebuffer:
 	case Object_Video:
 		return object.name
 	}
 	return 0
 }
 
-// The GL texture that the backend made, which it deletes; 0 for none.
+// A GL texture or renderbuffer that the backend made, which `delete_owned_object` deletes;
+// the zero value for none.
+@(private)
+Owned_Object :: struct {
+	name:         u32, // Owned.
+	renderbuffer: bool,
+}
+
 @(private)
 @(require_results)
-texture_object_owned :: proc(self: Texture_Object) -> u32 {
-	if object, is_texture := self.(Object_Texture); is_texture && !object.owned {
-		return 0
+texture_object_owned :: proc(self: Texture_Object) -> Owned_Object {
+	#partial switch object in self {
+	case Object_Texture:
+		return {name = object.name if object.owned else 0}
+	case Object_Renderbuffer:
+		return {u32(object), true}
 	}
-	return texture_object_name(self)
+	return {name = texture_object_name(self)}
+}
+
+@(private)
+delete_owned_object :: proc(gl: ^Gl, state: ^State, object: Owned_Object) {
+	if object.name == 0 {
+		return
+	}
+	if object.renderbuffer {
+		gl_delete(gl.DeleteRenderbuffers, object.name)
+		return
+	}
+	state_forget_texture(state, object.name)
+	gl_delete(gl.DeleteTextures, object.name)
 }
 
 @(private)
 Texture :: struct {
-	object:    Texture_Object,
-	size:      mln_gfx.Size,
-	format:    mln_gfx.Texture_Format,
-	usage:     mln_gfx.Texture_Usage,
-	mipmapped: bool,
+	object:       Texture_Object,
+	size:         mln_gfx.Size,
+	format:       mln_gfx.Texture_Format,
+	usage:        mln_gfx.Texture_Usage,
+	mipmapped:    bool,
+	sample_count: u8,
 }
 
 @(private)
 @(require_results)
 texture_info :: proc(self: ^Texture) -> mln_gfx.Texture_Info {
-	return {format = self.format, size = self.size, usage = self.usage}
+	return {format = self.format, size = self.size, usage = self.usage, sample_count = self.sample_count}
 }
 
 @(private)
@@ -315,9 +345,14 @@ gl_gpu_create_texture :: proc(
 	if mln_gfx.size_is_empty(size) || size.width > limit || size.height > limit {
 		return {}, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s: a texture of %d by %d pixels", desc.label, size.width, size.height))
 	}
+	sample_count := mln_gfx.check_samples(desc, self.caps.sample_counts) or_return
 	levels := mln_gfx.check_mips(desc) or_return
 	gl_gpu_current(self)
 	gl, state := &self.gl_context.gl, &self.gl_context.state
+	if sample_count > 1 {
+		renderbuffer := multisampled_renderbuffer(gl, desc, internal, sample_count) or_return
+		return gl_gpu_insert_texture(self, Object_Renderbuffer(renderbuffer), desc), nil
+	}
 	name := gl_generate(gl.GenTextures)
 	if name == 0 {
 		return {}, mln_gfx.Gpu_Error_Invalid("OpenGL made no texture")
@@ -332,13 +367,59 @@ gl_gpu_create_texture :: proc(
 	return gl_gpu_insert_texture(self, Object_Texture{name, true}, desc), nil
 }
 
+// A renderbuffer of `desc`'s size with `sample_count` samples of the format `internal`. The
+// context is current.
+@(private = "file")
+@(require_results)
+multisampled_renderbuffer :: proc(
+	gl: ^Gl,
+	desc: ^mln_gfx.Texture_Desc,
+	internal: u32,
+	sample_count: u8,
+) -> (
+	renderbuffer: u32,
+	err: mln_gfx.Gpu_Error,
+) {
+	// Errors recorded before belong to other calls.
+	log_gl_errors(gl, "OpenGL error before creating a multisampled renderbuffer")
+	renderbuffer = gl_generate(gl.GenRenderbuffers)
+	if renderbuffer == 0 {
+		return 0, mln_gfx.Gpu_Error_Invalid("OpenGL made no renderbuffer")
+	}
+	gl.BindRenderbuffer(GL_RENDERBUFFER, renderbuffer)
+	width, height := i32(desc.size.width), i32(desc.size.height)
+	gl.RenderbufferStorageMultisample(GL_RENDERBUFFER, i32(sample_count), internal, width, height)
+	gl.BindRenderbuffer(GL_RENDERBUFFER, 0)
+	errors := take_errors(gl)
+	if len(errors) == 0 {
+		return renderbuffer, nil
+	}
+	gl_delete(gl.DeleteRenderbuffers, renderbuffer)
+	exhausted := slice.contains(errors, GL_OUT_OF_MEMORY)
+	error := u32(GL_OUT_OF_MEMORY) if exhausted else errors[len(errors) - 1]
+	message := fmt.tprintf(
+		"%s: a renderbuffer of %d samples of %s (GL error %#x)",
+		desc.label,
+		sample_count,
+		mln_gfx.texture_format_debug_names[desc.format],
+		error,
+	)
+	switch error {
+	case GL_OUT_OF_MEMORY:
+		return 0, mln_gfx.Gpu_Error_Out_Of_Memory(message)
+	case GL_INVALID_OPERATION:
+		return 0, mln_gfx.Gpu_Error_Unsupported(message)
+	}
+	return 0, mln_gfx.Gpu_Error_Invalid(message)
+}
+
 @(private)
 gl_gpu_insert_texture :: proc(
 	self: ^Gl_Gpu,
 	object: Texture_Object,
 	desc: ^mln_gfx.Texture_Desc,
 ) -> mln_gfx.Texture_Id {
-	texture := Texture{object, desc.size, desc.format, desc.usage, desc.mipmapped}
+	texture := Texture{object, desc.size, desc.format, desc.usage, desc.mipmapped, max(desc.sample_count, 1)}
 	return mln_gfx.slot_map_insert(&self.textures, texture)
 }
 
@@ -375,6 +456,7 @@ gl_gpu_import_framebuffer :: proc(
 	desc := mln_gfx.Texture_Desc {
 		size = size,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	if format, has_color := color.?; has_color {
 		desc.format, desc.usage.copy_src = format, true
@@ -835,7 +917,7 @@ gl_gpu_destroy_resource :: proc(gpu: ^mln_gfx.Gpu, resource: mln_gfx.Resource_Id
 		}
 		owned := texture_object_owned(texture.object)
 		pass, is_open := &self.pass.?
-		if is_open && (pass.color == id || pass.depth_stencil == id) {
+		if is_open && (pass.color == id || pass.depth_stencil == id || pass.resolve_target == id) {
 			append(&pass.destroyed, Destroyed_Texture{id, owned})
 		} else {
 			gl_gpu_delete_texture(self, id, owned)
@@ -866,10 +948,10 @@ gl_gpu_destroy_resource :: proc(gpu: ^mln_gfx.Gpu, resource: mln_gfx.Resource_Id
 	return nil
 }
 
-// Deletes the framebuffers that draw into `texture`, and `owned`, its GL texture if the
-// backend made it, or 0.
+// Deletes the framebuffers that draw into `texture`, and `owned`, its GL object if the
+// backend made it.
 @(private)
-gl_gpu_delete_texture :: proc(self: ^Gl_Gpu, texture: mln_gfx.Texture_Id, owned: u32) {
+gl_gpu_delete_texture :: proc(self: ^Gl_Gpu, texture: mln_gfx.Texture_Id, owned: Owned_Object) {
 	gl_gpu_enter(self)
 	gl, state := &self.gl_context.gl, &self.gl_context.state
 	#reverse for framebuffer, index in self.framebuffers {
@@ -879,10 +961,7 @@ gl_gpu_delete_texture :: proc(self: ^Gl_Gpu, texture: mln_gfx.Texture_Id, owned:
 			unordered_remove(&self.framebuffers, index)
 		}
 	}
-	if owned != 0 {
-		state_forget_texture(state, owned)
-		gl_delete(gl.DeleteTextures, owned)
-	}
+	delete_owned_object(gl, state, owned)
 }
 
 // The framebuffer of `color` and `depth_stencil`, a zero id for none, made on first use, for
@@ -955,11 +1034,82 @@ imported_framebuffer :: proc(texture: ^Texture) -> (framebuffer: u32, ok: bool) 
 	return u32(object), true
 }
 
+// The framebuffer that a pass resolves into on its way to the default framebuffer, whose
+// format may be another than the samples', which OpenGL ES doesn't resolve them into. It
+// lasts until another pass needs one of another size or format.
+@(private)
+Resolve_Scratch :: struct {
+	framebuffer:  u32, // Owned; 0 before the first.
+	renderbuffer: u32, // Owned.
+	size:         mln_gfx.Size,
+	format:       mln_gfx.Texture_Format,
+}
+
+@(private)
+resolve_scratch_destroy :: proc(self: ^Resolve_Scratch, gl: ^Gl, state: ^State) {
+	if self.framebuffer != 0 {
+		state_forget_framebuffer(state, self.framebuffer)
+		gl_delete(gl.DeleteFramebuffers, self.framebuffer)
+	}
+	if self.renderbuffer != 0 {
+		gl_delete(gl.DeleteRenderbuffers, self.renderbuffer)
+	}
+	self^ = {}
+}
+
+// The scratch framebuffer of `size` and `format`, with one sample. The context is current.
+@(private)
+gl_gpu_resolve_scratch_of :: proc(
+	self: ^Gl_Gpu,
+	size: mln_gfx.Size,
+	format: mln_gfx.Texture_Format,
+) -> (
+	framebuffer: u32,
+	err: mln_gfx.Gpu_Error,
+) {
+	scratch := &self.resolve_scratch
+	if scratch.framebuffer != 0 && scratch.size == size && scratch.format == format {
+		return scratch.framebuffer, nil
+	}
+	internal, _, _, has_format := texture_format(format)
+	if !has_format {
+		return 0, mln_gfx.Gpu_Error_Unsupported(
+			fmt.tprintf("resolving %s on OpenGL ES 3.0", mln_gfx.texture_format_debug_names[format]),
+		)
+	}
+	gl, state := &self.gl_context.gl, &self.gl_context.state
+	resolve_scratch_destroy(scratch, gl, state)
+	defer if err != nil {
+		resolve_scratch_destroy(scratch, gl, state)
+	}
+	scratch^ = {
+		renderbuffer = gl_generate(gl.GenRenderbuffers),
+		framebuffer  = gl_generate(gl.GenFramebuffers),
+		size         = size,
+		format       = format,
+	}
+	if scratch.renderbuffer == 0 || scratch.framebuffer == 0 {
+		return 0, mln_gfx.Gpu_Error_Invalid("OpenGL made no framebuffer to resolve into")
+	}
+	gl.BindRenderbuffer(GL_RENDERBUFFER, scratch.renderbuffer)
+	gl.RenderbufferStorage(GL_RENDERBUFFER, internal, i32(size.width), i32(size.height))
+	gl.BindRenderbuffer(GL_RENDERBUFFER, 0)
+	state_bind_framebuffer(state, gl, scratch.framebuffer)
+	gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, scratch.renderbuffer)
+	if status := gl.CheckFramebufferStatus(GL_FRAMEBUFFER); status != GL_FRAMEBUFFER_COMPLETE {
+		return 0, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("GL can't resolve into a renderbuffer (%#x)", status))
+	}
+	return scratch.framebuffer, nil
+}
+
 // Attaches a texture that passes draw into to the bound framebuffer.
 @(private = "file")
 attach :: proc(gl: ^Gl, attachment: u32, object: Texture_Object) {
 	// A video frame's plane is only sampled, so no pass or readback attaches it.
-	if texture, is_texture := object.(Object_Texture); is_texture {
-		gl.FramebufferTexture2D(GL_FRAMEBUFFER, attachment, GL_TEXTURE_2D, texture.name, 0)
+	#partial switch it in object {
+	case Object_Texture:
+		gl.FramebufferTexture2D(GL_FRAMEBUFFER, attachment, GL_TEXTURE_2D, it.name, 0)
+	case Object_Renderbuffer:
+		gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, attachment, GL_RENDERBUFFER, u32(it))
 	}
 }

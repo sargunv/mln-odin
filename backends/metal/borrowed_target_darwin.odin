@@ -381,7 +381,7 @@ metal_ring_targets :: proc(
 	if !ok {
 		return {}, mln_gfx.error_unsupportedf("the Metal target draws into no MTLPixelFormat(%d)", uint(pixel_format_))
 	}
-	return mln_gfx.Target_Formats{color = color, depth_stencil = DEPTH_STENCIL}, nil
+	return mln_gfx.Target_Formats{color = color, depth_stencil = DEPTH_STENCIL, sample_count = 1}, nil
 }
 
 @(private = "file")

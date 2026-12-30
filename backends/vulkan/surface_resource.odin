@@ -463,6 +463,7 @@ surface_resource_init_images :: proc(
 		size = size,
 		format = DEPTH_STENCIL,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	depth_stencil, depth_err := mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
 	if depth_err != nil {
@@ -676,7 +677,7 @@ surface_resource_frame_image :: proc(
 		color = self.images[acquired.image].texture,
 		depth_stencil = self.depth_stencil,
 		depth_attachable_to_any_color = true,
-		targets = {depth_stencil = DEPTH_STENCIL},
+		targets = {depth_stencil = DEPTH_STENCIL, sample_count = 1},
 	}
 	if color, known := vulkan_gpu_texture_format(gpu, self.color_format); known {
 		image.targets.color = color

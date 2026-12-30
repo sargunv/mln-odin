@@ -156,6 +156,9 @@ Extrusion_Tile :: struct {
 	// only, straight onto the frame. They draw in the opaque pass while the
 	// layer stays opaque, and blend otherwise.
 	opaque:         bool,
+	// Whether the draws were built for a composite with the frame's depth: in
+	// color without blending, and with no depth before it.
+	composites:     bool,
 	// How the tile's walls draw.
 	walls:          Walls,
 	// What the draws read of the layer's paint values.
@@ -1074,14 +1077,22 @@ render_fill_extrusion_layer_make :: proc(
 }
 
 // A tile's draws are built for what the layer's ambient occlusion
-// darkens.
+// darkens and for whether the layer composites with the frame's depth.
 @(private = "file")
 render_fill_extrusion_layer_keeps :: proc(
 	self: ^Render_Fill_Extrusion_Layer,
 	cx: ^mln_engine.Tile_Cx(mln_style.Fill_Extrusion),
 	tile: ^Extrusion_Tile,
 ) -> bool {
-	return tile.occludes == occludes_of(cx.values.evaluated, tile.stands)
+	occludes := occludes_of(cx.values.evaluated, tile.stands)
+	if tile.occludes != occludes {
+		return false
+	}
+	if mln_engine.layer_frame_is_drape(cx.frame) {
+		return true
+	}
+	has_pattern := !mln_style.transitioning_value_is_undefined(&cx.values.transitioning.fill_extrusion_pattern)
+	return tile.composites == (composite(cx.values.evaluated, has_pattern, cx.frame, occludes) != nil)
 }
 
 // The layer may draw in the opaque pass where it is opaque
@@ -1599,6 +1610,7 @@ tile_builder_build :: proc(
 			has_shadows = self.shadow_map != nil,
 			shadow_map_id = shadow_map_id,
 			opaque = self.opaque,
+			composites = self.composites,
 			walls = self.walls,
 			read = {has_pattern = self.has_pattern},
 			occludes = self.occludes,
@@ -1849,6 +1861,7 @@ tile_builder_build :: proc(
 		has_shadows = has_shadows,
 		shadow_map_id = shadow_map_id,
 		opaque = self.opaque,
+		composites = self.composites,
 		walls = self.walls,
 		read = read,
 		paint_layout = pulled_paint_layout,

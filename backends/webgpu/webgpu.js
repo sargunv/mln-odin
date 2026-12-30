@@ -332,11 +332,12 @@ export function webgpuImports(module) {
         module.words(info, 2).set([texture.width, texture.height]);
         return 1;
       },
-      texture_create: (device, width, height, mipLevelCount, format, usage) =>
+      texture_create: (device, width, height, mipLevelCount, sampleCount, format, usage) =>
         store(
           objects[device].createTexture({
             size: [width, height],
             mipLevelCount,
+            sampleCount,
             format: formats[format],
             usage,
           }),
@@ -475,6 +476,7 @@ export function webgpuImports(module) {
         const [
           color,
           depth,
+          sampleCount,
           writeMask,
           blend,
           operation,
@@ -495,7 +497,7 @@ export function webgpuImports(module) {
           count,
         ] = words;
         const buffers = [];
-        let i = 20;
+        let i = 21;
         for (let slot = 0; slot < count; slot++) {
           const arrayStride = words[i++];
           const stepMode = words[i++] ? "instance" : "vertex";
@@ -524,6 +526,7 @@ export function webgpuImports(module) {
         const descriptor = {
           layout: objects[layout],
           primitive,
+          multisample: { count: sampleCount },
           vertex: { module: objects[vertex], entryPoint: "main", buffers },
           fragment: { module: objects[fragment], entryPoint: "main", targets },
         };
@@ -614,12 +617,17 @@ export function webgpuImports(module) {
 
       encoder_create: (device) => store(objects[device].createCommandEncoder()),
       // `clears` has the color's four floats, the depth and the stencil.
-      pass_begin(encoder, color, clearColor, depth, ops, clears) {
+      pass_begin(encoder, color, clearColor, storeColor, resolve, depth, ops, clears) {
         const words = module.words(clears, 6);
         const clear = new Float32Array(words.buffer, words.byteOffset, 6);
         const colorAttachments = [];
         if (color) {
-          const attachment = { view: objects[color], loadOp: clearColor ? "clear" : "load", storeOp: "store" };
+          const attachment = {
+            view: objects[color],
+            loadOp: clearColor ? "clear" : "load",
+            storeOp: storeColor ? "store" : "discard",
+          };
+          if (resolve) attachment.resolveTarget = objects[resolve];
           if (clearColor) attachment.clearValue = [clear[0], clear[1], clear[2], clear[3]];
           colorAttachments.push(attachment);
         }
@@ -646,10 +654,11 @@ export function webgpuImports(module) {
         objects[pass].end();
         free(pass);
       },
-      bundle_record(device, color, depth, words, count) {
+      bundle_record(device, color, depth, sampleCount, words, count) {
         const encoder = objects[device].createRenderBundleEncoder({
           colorFormats: formats[color] ? [formats[color]] : [],
           depthStencilFormat: formats[depth],
+          sampleCount,
         });
         run(encoder, words, count);
         // `executeBundles` takes a list.

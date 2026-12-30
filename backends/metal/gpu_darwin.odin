@@ -92,6 +92,7 @@ Texture :: struct {
 	format:     mln_gfx.Texture_Format,
 	copy_src:   bool,
 	mipmapped:  bool,
+	transient:  bool,
 	// The events that the next flush whose passes draw into it, or that
 	// reads it back, waits for: of `metal_gpu_wait_before_using`. Owned.
 	waits:      [dynamic]Texture_Wait,
@@ -334,10 +335,11 @@ readback_destroy :: proc(self: ^Readback) {
 // whose offsets are currently bound.
 @(private)
 Open_Pass :: struct {
-	encoder: ^MTL.RenderCommandEncoder, // Strong (+1).
-	state:   mln_gfx.Pass_State(Open_Pass_Geometry),
-	bound:   Bound,
-	formats: Attachment_Formats,
+	encoder:      ^MTL.RenderCommandEncoder, // Strong (+1).
+	state:        mln_gfx.Pass_State(Open_Pass_Geometry),
+	bound:        Bound,
+	formats:      Attachment_Formats,
+	sample_count: int,
 }
 
 // The geometry that the pass's last draw bound, and the offsets it bound it at.
@@ -714,6 +716,9 @@ Metal_Gpu :: struct {
 	// Whether draws may offset their base vertex and instance, by the
 	// device's GPU family.
 	base_vertex_instance: bool,
+	// Whether a transient texture lives in tile memory alone
+	// (`.Memoryless`).
+	supports_memoryless:  bool,
 	buffers:              mln_gfx.Slot_Map(mln_gfx.Buffer_Id, Buffer), // Owned.
 	textures:             mln_gfx.Slot_Map(mln_gfx.Texture_Id, Texture), // Owned.
 	samplers:             mln_gfx.Slot_Map(mln_gfx.Sampler_Id, Metal_Gpu_Sampler), // Owned.
@@ -870,6 +875,12 @@ metal_gpu_vtable := mln_gfx.Gpu_VTable {
 metal_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> Metal_Gpu {
 	mtl_device := device.device
 	modern := mtl_device->supportsFamily(.Apple3) || mtl_device->supportsFamily(.Mac2)
+	sample_counts := mln_gfx.Sample_Counts{.One}
+	for count in ([?]mln_gfx.Sample_Count{.Two, .Four, .Eight}) {
+		if mtl_device->supportsTextureSampleCount(1 << NS.UInteger(count)) {
+			sample_counts += {count}
+		}
+	}
 	caps := mln_gfx.Caps {
 		buffer_offset_alignment   = BUFFER_OFFSET_ALIGNMENT,
 		max_texture_size          = modern ? 16384 : 8192,
@@ -883,6 +894,7 @@ metal_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> Metal
 		// first from a first instance, which older GPUs don't take.
 		binds_vertex_buffers      = modern,
 		shader_tile_clip          = false,
+		sample_counts             = sample_counts,
 	}
 	release_buffer :: proc(buffer: ^^MTL.Buffer) {
 		buffer^->release()
@@ -899,6 +911,7 @@ metal_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> Metal
 		device = device_clone(device),
 		caps = caps,
 		base_vertex_instance = modern,
+		supports_memoryless = mtl_device->supportsFamily(.Apple1),
 		buffers = mln_gfx.slot_map_make(mln_gfx.Buffer_Id, Buffer, buffer_destroy, allocator),
 		textures = mln_gfx.slot_map_make(mln_gfx.Texture_Id, Texture, texture_destroy, allocator),
 		samplers = mln_gfx.slot_map_make(mln_gfx.Sampler_Id, Metal_Gpu_Sampler, metal_gpu_sampler_destroy, allocator),
@@ -1442,6 +1455,11 @@ metal_gpu_make_pipeline :: proc(
 	descriptor->setVertexFunction(shader.vertex)
 	descriptor->setFragmentFunction(shader.fragment)
 	descriptor->setVertexDescriptor(vertex_descriptor_)
+	sample_count := max(desc.targets.sample_count, 1)
+	if !mln_gfx.sample_counts_contains(self.caps.sample_counts, sample_count) {
+		return {}, mln_gfx.Gpu_Error_Unsupported(fmt.tprintf("%s: sample count %d not supported", name, sample_count))
+	}
+	descriptor->setRasterSampleCount(NS.UInteger(sample_count))
 	// A pipeline without a color target leaves the attachment's format
 	// invalid, and Metal discards what the fragment function writes.
 	if format, ok := desc.targets.color.?; ok {
@@ -1501,7 +1519,11 @@ metal_gpu_begin_render_pass :: proc(
 				MTL.ClearColor{red = f64(value.r), green = f64(value.g), blue = f64(value.b), alpha = f64(value.a)},
 			)
 		}
-		color->setStoreAction(.Store)
+		resolve_target, resolves := attachment.resolve_target.?
+		if resolves {
+			color->setResolveTexture((metal_gpu_texture(self, resolve_target) or_return).texture)
+		}
+		color->setStoreAction(color_store_action(attachment.store, resolves))
 	}
 	if attachment, ok := pass.depth_stencil.?; ok {
 		texture := (metal_gpu_texture(self, attachment.texture) or_return).texture
@@ -1736,9 +1758,14 @@ metal_gpu_create_texture :: proc(
 	if !(1 <= width && width <= max_size) || !(1 <= height && height <= max_size) {
 		return {}, mln_gfx.Gpu_Error_Unsupported(fmt.tprintf("%s: a %dx%d texture", desc.label, width, height))
 	}
+	sample_count := mln_gfx.check_samples(desc, self.caps.sample_counts) or_return
 	mip_levels := mln_gfx.check_mips(desc) or_return
 	descriptor := texture_descriptor(pixel_format(desc.format), desc.size)
 	defer descriptor->release()
+	if sample_count > 1 {
+		descriptor->setTextureType(._2DMultisample)
+		descriptor->setSampleCount(NS.UInteger(sample_count))
+	}
 	// The count is the full chain's for the size, or 1.
 	descriptor->setMipmapLevelCount(NS.UInteger(mip_levels))
 	usage: MTL.TextureUsage
@@ -1749,7 +1776,7 @@ metal_gpu_create_texture :: proc(
 		usage += {.RenderTarget}
 	}
 	descriptor->setUsage(usage)
-	descriptor->setStorageMode(.Private)
+	descriptor->setStorageMode(.Memoryless if self.supports_memoryless && desc.usage.transient else .Private)
 	texture := self.device.device->newTextureWithDescriptor(descriptor)
 	if texture == nil {
 		return {}, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s: Metal made no texture", desc.label))
@@ -1764,6 +1791,7 @@ metal_gpu_create_texture :: proc(
 				format = desc.format,
 				copy_src = desc.usage.copy_src,
 				mipmapped = desc.mipmapped,
+				transient = desc.usage.transient,
 				waits = make([dynamic]Texture_Wait, self.allocator),
 			},
 		),
@@ -2316,12 +2344,15 @@ metal_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> mln
 		return mln_gfx.open_pass("a pass")
 	}
 	target := mln_gfx.check_pass(desc, metal_gpu_texture_info, rawptr(self)) or_return
-	attachments := make([dynamic]mln_gfx.Texture_Id, 0, 2, context.temp_allocator)
+	attachments := make([dynamic]mln_gfx.Texture_Id, 0, 3, context.temp_allocator)
 	formats := Attachment_Formats {
 		color = .Invalid,
 	}
 	if color, ok := desc.color.?; ok {
 		append(&attachments, color.texture)
+		if resolve_target, resolves := color.resolve_target.?; resolves {
+			append(&attachments, resolve_target)
+		}
 		entry := metal_gpu_texture(self, color.texture) or_return
 		formats.color = entry.texture->pixelFormat()
 	}
@@ -2340,10 +2371,12 @@ metal_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> mln
 	defer frame->release()
 	metal_gpu_take_waits(self, attachments[:])
 	encoder := metal_gpu_begin_render_pass(self, frame, desc) or_return
+	targets, known := target.targets.?
 	self.pass = Open_Pass {
 		encoder = encoder,
 		state = mln_gfx.Pass_State(Open_Pass_Geometry){target = target},
 		formats = formats,
+		sample_count = int(targets.sample_count) if known else 1,
 	}
 	return nil
 }
@@ -2548,7 +2581,7 @@ metal_gpu_lend :: proc(gpu: ^mln_gfx.Gpu, f: support.Closure(proc(env: rawptr, v
 		encoder        = open.encoder->retain(),
 		command_buffer = command_buffer,
 		formats        = open.formats,
-		sample_count   = 1,
+		sample_count   = open.sample_count,
 	}
 	f.call(f.env, lent)
 	custom_layer_pass_destroy(&lent)
@@ -2672,7 +2705,9 @@ texture_info :: proc(texture: ^Texture) -> mln_gfx.Texture_Info {
 			sampled = .ShaderRead in usage,
 			render_target = .RenderTarget in usage,
 			copy_src = texture.copy_src,
+			transient = texture.transient,
 		},
+		sample_count = u8(texture.texture->sampleCount()),
 	}
 }
 

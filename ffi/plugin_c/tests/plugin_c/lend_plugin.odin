@@ -204,7 +204,13 @@ pass_is_valid :: proc(stage: mln_plugin.Lend_Stage_Pass) -> bool {
 	case mln_plugin.Vulkan_Pass:
 		return stage.backend == .Vulkan && p.command_buffer != nil && p.render_pass != 0 && p.color_format != 0
 	case mln_plugin.D3d12_Pass:
-		return stage.backend == .D3d12 && p.device != nil && p.command_list != nil && p.color_format != 0
+		return(
+			stage.backend == .D3d12 &&
+			p.device != nil &&
+			p.command_list != nil &&
+			p.color_format != 0 &&
+			p.sample_count >= 1 \
+		)
 	case mln_plugin.Open_Gl_Pass:
 		return stage.backend == .Open_Gl
 	case mln_plugin.Lend_Pass_Web_Gpu:

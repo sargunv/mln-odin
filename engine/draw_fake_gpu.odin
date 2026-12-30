@@ -52,6 +52,7 @@ when FEATURE_TESTING {
 		framebuffer_origin        = .Top_Left,
 		stencil_clear             = .Draw,
 		max_line_width            = 1.0,
+		sample_counts             = {.One, .Two, .Four},
 	}
 
 	// What a `Fake_Gpu` can fail to build.
@@ -564,9 +565,15 @@ when FEATURE_TESTING {
 			return {}, error
 		}
 		_ = mln_gfx.check_mips(desc) or_return
+		sample_count := mln_gfx.check_samples(desc, mln_gfx.gpu_caps(gpu).sample_counts) or_return
 		texture := mln_gfx.slot_map_insert(
 			&self.textures,
-			mln_gfx.Texture_Info{format = desc.format, size = desc.size, usage = desc.usage},
+			mln_gfx.Texture_Info {
+				format = desc.format,
+				size = desc.size,
+				usage = desc.usage,
+				sample_count = sample_count,
+			},
 		)
 		if desc.mipmapped {
 			self.mip_generations[texture] = 0
@@ -811,6 +818,15 @@ when FEATURE_TESTING {
 	}
 
 	@(private = "file")
+	fake_gpu_texture_info :: proc(id: mln_gfx.Texture_Id, self: ^Fake_Gpu) -> (info: mln_gfx.Texture_Info, ok: bool) {
+		found := mln_gfx.slot_map_get(&self.textures, id)
+		if found == nil {
+			return {}, false
+		}
+		return found^, true
+	}
+
+	@(private = "file")
 	fake_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> mln_gfx.Gpu_Error {
 		self := container_of(gpu, Fake_Gpu, "gpu")
 		fake_gpu_outside_pass(self, "begin_pass") or_return
@@ -827,6 +843,7 @@ when FEATURE_TESTING {
 		if !has_color && !has_depth {
 			return mln_gfx.Gpu_Error_Invalid("a pass without attachments")
 		}
+		_ = mln_gfx.check_pass(desc, fake_gpu_texture_info, self) or_return
 		if has_depth {
 			if paired, ok := self.paired[attachment.texture]; ok && (!has_color || color.texture != paired) {
 				return mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s: a depth and stencil with another color", desc.label))

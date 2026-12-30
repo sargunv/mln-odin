@@ -421,6 +421,13 @@ state_forget_framebuffer :: proc(self: ^State, framebuffer: u32) {
 	forget(&self.framebuffer, framebuffer)
 }
 
+// Forgets what is bound as `GL_FRAMEBUFFER`, after calls that bind `GL_READ_FRAMEBUFFER` and
+// `GL_DRAW_FRAMEBUFFER` apart.
+@(private)
+state_dirty_framebuffer :: proc(self: ^State) {
+	self.framebuffer = {}
+}
+
 // Forgets a sampler, which is being deleted.
 @(private)
 state_forget_sampler :: proc(self: ^State, sampler: u32) {

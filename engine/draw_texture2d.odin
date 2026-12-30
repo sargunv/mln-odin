@@ -132,6 +132,7 @@ texture2_d_create :: proc(
 		format = self.format,
 		usage = {sampled = true, render_target = self.render_target, copy_src = self.render_target},
 		mipmapped = self.mipmapped,
+		sample_count = 1,
 	}
 	made := resources_device_texture(device, gpu, &desc, texture2_d_bytes(self)) or_return
 	id := made.id

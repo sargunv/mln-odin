@@ -196,6 +196,38 @@ render_orchestrator_upload_draws :: proc(
 	}
 }
 
+// Whether the frame's pass can suspend or restart, which stores its
+// attachments between, and whether that of a group which composites with the
+// frame's depth can restart, for a stencil clear.
+@(private, require_results)
+render_orchestrator_main_pass_restarts :: proc(
+	self: ^Render_Orchestrator,
+	has_depth_stencil: bool,
+	stencil_clear: mln_gfx.Stencil_Clear_Method,
+) -> (
+	main, frame_depth_composite: bool,
+) {
+	suspends: bool
+	composites_with_frame_depth: bool
+	stencil_budget: int
+	for layer in self.layers {
+		if render_layer_is_routed(layer) {
+			continue
+		}
+		for &group in render_layer_draw_groups(layer) {
+			if _, composite, composited := group_composited(&group); composited {
+				suspends = true
+				composites_with_frame_depth ||= composite.frame_depth
+			}
+			stencil_budget = intrinsics.saturating_add(stencil_budget, group_stencil_budget(&group))
+		}
+	}
+	restarts := has_depth_stencil && stencil_clear == .New_Pass && stencil_budget > PAINT_PARAMETERS_MAX_STENCIL_VALUE
+	// A group that composites with the frame's depth goes on with the frame's
+	// stencil values too, so the whole frame's budget restarts its pass.
+	return suspends || restarts, composites_with_frame_depth && restarts
+}
+
 // Accounts for the main map pass's unrouted draw groups in `state`.
 @(private)
 render_orchestrator_account_main_pass_groups :: proc(

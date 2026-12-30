@@ -303,6 +303,7 @@ surface_target_frame_image :: proc(self: ^Surface_Target, gpu: ^Metal_Gpu) -> (i
 			size = size,
 			format = DEPTH_STENCIL,
 			usage = mln_gfx.Texture_Usage{sampled = false, render_target = true, copy_src = false},
+			sample_count = 1,
 		}
 		created, err := mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
 		if err != nil {
@@ -322,7 +323,7 @@ surface_target_frame_image :: proc(self: ^Surface_Target, gpu: ^Metal_Gpu) -> (i
 		color = frame.color,
 		depth_stencil = depth_stencil,
 		depth_attachable_to_any_color = true,
-		targets = mln_gfx.Target_Formats{color = COLOR, depth_stencil = DEPTH_STENCIL},
+		targets = mln_gfx.Target_Formats{color = COLOR, depth_stencil = DEPTH_STENCIL, sample_count = 1},
 	}
 	return image, true
 }

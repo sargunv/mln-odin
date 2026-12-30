@@ -350,7 +350,10 @@ port__render__terrain__ground__depth_draws_at_half_the_frames_size :: proc(t: ^t
 			pass, open := ground_ground_depth_pass(&depth, gpu, context_)
 			testing.expect(t, open)
 			testing.expect(t, pass.label == "ground depth" && pass.size == {33, 1})
-			testing.expect(t, pass.targets == {color = .Rgba8_Unorm, depth_stencil = .Depth24_Plus_Stencil8})
+			testing.expect(
+				t,
+				pass.targets == {color = .Rgba8_Unorm, depth_stencil = .Depth24_Plus_Stencil8, sample_count = 1},
+			)
 			color, stencil := pass.color.?, pass.depth_stencil.?
 			testing.expect(t, color.load == {0.0, 0.0, 0.0, 0.0})
 			testing.expect(t, stencil == mln_gfx.depth_stencil_attachment_cleared(stencil.texture, .Discard))

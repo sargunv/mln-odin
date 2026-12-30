@@ -55,7 +55,7 @@ when FEATURE_TESTING {
 		if entry == nil || texture_object_name(entry.object) == 0 {
 			return {}, false
 		}
-		desc := mln_gfx.Texture_Desc{"imported", entry.size, entry.format, entry.usage, entry.mipmapped}
+		desc := mln_gfx.Texture_Desc{"imported", entry.size, entry.format, entry.usage, entry.mipmapped, 1}
 		when ODIN_OS == .JS {
 			object := object_of(texture_object_name(entry.object))
 			defer web.object_destroy(&object)

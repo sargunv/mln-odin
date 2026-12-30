@@ -23,9 +23,9 @@ Custom_Layer_Encoder :: struct {
 //
 // Set your own pipeline state, root signature, descriptor heaps, vertex and index buffers,
 // topology, viewport, scissor rectangle and stencil reference, with pipelines of
-// `color_format` and `depth_stencil_format`, and draw. Record nothing that a render pass
-// can't hold, such as barriers, copies or other render targets, and don't end the pass. The
-// map sets what its next draws need again.
+// `color_format`, `depth_stencil_format` and `sample_count`, and draw. Record nothing that a
+// render pass can't hold, such as barriers, copies or other render targets, and don't end the
+// pass. The map sets what its next draws need again.
 Custom_Layer_Pass :: struct {
 	device:               ^d3d12.IDevice,
 	command_list:         ^d3d12.IGraphicsCommandList,
@@ -35,4 +35,6 @@ Custom_Layer_Pass :: struct {
 	// nil and `UNKNOWN` when the pass has no depth-stencil attachment.
 	depth_stencil:        Maybe(d3d12.CPU_DESCRIPTOR_HANDLE),
 	depth_stencil_format: dxgi.FORMAT,
+	// The samples per pixel of the pass's attachments, 1 where it isn't multisampled.
+	sample_count:         u32,
 }

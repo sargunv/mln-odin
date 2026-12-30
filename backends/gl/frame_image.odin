@@ -58,7 +58,7 @@ default_framebuffer_import :: proc(gpu: ^Gl_Gpu, size: mln_gfx.Size) -> (importe
 				size = size,
 				color = textures.color,
 				depth_stencil = textures.depth_stencil,
-				targets = {color = FRAME_COLOR, depth_stencil = FRAME_DEPTH_STENCIL},
+				targets = {color = FRAME_COLOR, depth_stencil = FRAME_DEPTH_STENCIL, sample_count = 1},
 			},
 			depth_imported = true,
 		},

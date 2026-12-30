@@ -14,29 +14,36 @@ Bound_Geometry :: struct {
 	bases:    mln_gfx.Draw_Offsets,
 }
 
-// An attachment destroyed while a pass draws into it, and its GL texture if the backend made
-// it, or 0.
+// An attachment destroyed while a pass draws into it, and its GL object if the backend made
+// it.
 @(private)
 Destroyed_Texture :: struct {
 	texture: mln_gfx.Texture_Id,
-	owned:   u32, // Owned.
+	owned:   Owned_Object, // Owned.
 }
 
 // The open pass, and what the draws in it set so far. The context is current while it is
 // open, for its draws.
 @(private)
 Open_Pass :: struct {
-	state:         mln_gfx.Pass_State(Bound_Geometry),
-	framebuffer:   u32, // Borrowed: valid while the pass is open.
+	state:               mln_gfx.Pass_State(Bound_Geometry),
+	framebuffer:         u32, // Borrowed: valid while the pass is open.
 	// The attachments, a zero id for one that the pass doesn't name.
-	color:         mln_gfx.Texture_Id,
-	depth_stencil: mln_gfx.Texture_Id,
-	// The attachments of `framebuffer` that the pass discards when it ends.
-	discards:      Discards,
+	color:               mln_gfx.Texture_Id,
+	depth_stencil:       mln_gfx.Texture_Id,
+	// What the pass resolves its color into when it ends, a zero id for nothing.
+	resolve_target:      mln_gfx.Texture_Id,
+	resolve_framebuffer: u32, // Borrowed: valid while the pass is open.
+	// The framebuffer that it resolves into on the way to there, or 0.
+	resolve_scratch:     u32, // Borrowed: valid while the pass is open.
+	// Whether the pass discards its color when it ends.
+	discards_color:      bool,
+	// The depth and stencil attachments of `framebuffer` that the pass discards when it ends.
+	discards:            Discards,
 	// The attachments destroyed while the pass draws into them, whose framebuffers, and GL
-	// textures if the backend made them, go when it ends: deleting an attachment of the bound
+	// objects if the backend made them, go when it ends: deleting an attachment of the bound
 	// framebuffer detaches it.
-	destroyed:     [dynamic]Destroyed_Texture, // Owned.
+	destroyed:           [dynamic]Destroyed_Texture, // Owned.
 }
 
 @(private)
@@ -71,7 +78,16 @@ gl_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> mln_gf
 		framebuffer = framebuffer,
 		color = color.texture,
 		depth_stencil = depth_stencil.texture,
-		destroyed = make([dynamic]Destroyed_Texture, self.allocator),
+		discards_color = has_color && color.store == .Discard && self.invalidates,
+	}
+	if resolve_target, resolves := color.resolve_target.?; resolves {
+		pass.resolve_target = resolve_target
+		pass.resolve_framebuffer = gl_gpu_framebuffer_of(self, resolve_target, {}, desc.label) or_return
+		// Only the default framebuffer lacks alpha.
+		if !gl_gpu_preserves_alpha(gpu, resolve_target) {
+			texture := mln_gfx.slot_map_require(&self.textures, color.texture) or_return
+			pass.resolve_scratch = gl_gpu_resolve_scratch_of(self, target.size, texture.format) or_return
+		}
 	}
 	clear_color: Maybe(mln_gfx.Rgba)
 	clear_depth: Maybe(f32)
@@ -103,6 +119,7 @@ gl_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> mln_gf
 			timer_begin(timer, gl)
 		}
 	}
+	pass.destroyed = make([dynamic]Destroyed_Texture, self.allocator)
 	gl_gpu_bind_pass(self, &pass)
 	state_clear(&self.gl_context.state, gl, clear_color, clear_depth, clear_stencil)
 	self.pass = pass
@@ -381,6 +398,33 @@ gl_gpu_lend :: proc(gpu: ^mln_gfx.Gpu, f: Lend) -> mln_gfx.Gpu_Error {
 	return nil
 }
 
+// Resolves the samples of `pass`'s color, first into the scratch framebuffer where it has
+// one.
+@(private = "file")
+gl_gpu_resolve :: proc(self: ^Gl_Gpu, pass: ^Open_Pass) {
+	gl, state := &self.gl_context.gl, &self.gl_context.state
+	blit :: proc(gl: ^Gl, from, to: u32, size: mln_gfx.Size) {
+		width, height := i32(size.width), i32(size.height)
+		gl.BindFramebuffer(GL_READ_FRAMEBUFFER, from)
+		gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, to)
+		gl.BlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_NEAREST)
+	}
+	// The scissor clips a blit.
+	state_set_scissor(state, gl, nil)
+	size := pass.state.target.size
+	if pass.resolve_scratch != 0 {
+		blit(gl, pass.framebuffer, pass.resolve_scratch, size)
+		blit(gl, pass.resolve_scratch, pass.resolve_framebuffer, size)
+		if self.invalidates {
+			color := u32(GL_COLOR_ATTACHMENT0)
+			gl.InvalidateFramebuffer(GL_READ_FRAMEBUFFER, 1, &color)
+		}
+	} else {
+		blit(gl, pass.framebuffer, pass.resolve_framebuffer, size)
+	}
+	state_dirty_framebuffer(state)
+}
+
 @(private)
 gl_gpu_end_pass :: proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error {
 	self := container_of(gpu, Gl_Gpu, "gpu")
@@ -389,15 +433,26 @@ gl_gpu_end_pass :: proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error {
 		return mln_gfx.no_pass("the end of a pass")
 	}
 	self.pass = nil
-	gl := &self.gl_context.gl
+	gl, state := &self.gl_context.gl, &self.gl_context.state
+	discards: [dynamic; 3]u32
+	append(&discards, ..pass.discards.attachments[:pass.discards.count])
+	if pass.discards_color {
+		append(&discards, u32(GL_COLOR if pass.framebuffer == 0 else GL_COLOR_ATTACHMENT0))
+	}
+	if pass.resolve_target != {} {
+		gl_gpu_resolve(self, &pass)
+		if len(discards) == 0 {
+			state_bind_framebuffer(state, gl, pass.resolve_framebuffer)
+		}
+	}
+	if len(discards) > 0 {
+		state_bind_framebuffer(state, gl, pass.framebuffer)
+		gl.InvalidateFramebuffer(GL_FRAMEBUFFER, i32(len(discards)), raw_data(discards[:]))
+	}
 	when FEATURE_BENCH {
 		if timer, times := &self.timer.?; times {
 			timer_end(timer, gl)
 		}
-	}
-	if pass.discards.count > 0 {
-		state_bind_framebuffer(&self.gl_context.state, gl, pass.framebuffer)
-		gl.InvalidateFramebuffer(GL_FRAMEBUFFER, i32(pass.discards.count), raw_data(pass.discards.attachments[:]))
 	}
 	for destroyed in pass.destroyed {
 		gl_gpu_delete_texture(self, destroyed.texture, destroyed.owned)

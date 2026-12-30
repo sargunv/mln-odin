@@ -146,7 +146,7 @@ foreign mln_webgpu {
 	texture_info :: proc(texture: Object, info: ^[4]u32) -> b32 ---
 	// Whether `texture` is an RGBA8 `GPUTexture` to copy from, and its size.
 	image_info :: proc(texture: Object, size: ^[2]u32) -> b32 ---
-	texture_create :: proc(device: Object, width, height, levels: u32, format: i32, usage: Texture_Usages) -> Object ---
+	texture_create :: proc(device: Object, width, height, levels, samples: u32, format: i32, usage: Texture_Usages) -> Object ---
 	// A view of `levels` mips from `base_level`, or of all for 0.
 	texture_view_create :: proc(texture: Object, base_level, levels: u32) -> Object ---
 	texture_write :: proc(queue, texture: Object, x, y, width, height, bytes_per_row: u32, data: [^]u8, size: i32) ---
@@ -192,12 +192,13 @@ foreign mln_webgpu {
 
 	encoder_create :: proc(device: Object) -> Object ---
 	// Begins a pass on the views `color` and `depth`, either of which may be the
-	// zero one. `clears` has the color, the depth and the stencil.
-	pass_begin :: proc(encoder, color: Object, clear_color: b32, depth: Object, ops: Depth_Ops, clears: ^[6]f32) -> Object ---
+	// zero one, which resolves `color` into the view `resolve` unless that is the zero
+	// one. `clears` has the color, the depth and the stencil.
+	pass_begin :: proc(encoder, color: Object, clear_color, store_color: b32, resolve, depth: Object, ops: Depth_Ops, clears: ^[6]f32) -> Object ---
 	pass_run :: proc(pass: Object, commands: [^]u32, count: i32) ---
 	// Frees `pass`.
 	pass_end :: proc(pass: Object) ---
-	bundle_record :: proc(device: Object, color, depth: i32, commands: [^]u32, count: i32) -> Object ---
+	bundle_record :: proc(device: Object, color, depth: i32, samples: u32, commands: [^]u32, count: i32) -> Object ---
 	// Submits the encoders, either of which may be the zero one, and frees them.
 	submit :: proc(queue, writes, commands: Object) ---
 }

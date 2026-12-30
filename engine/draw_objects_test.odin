@@ -215,6 +215,7 @@ with_scene :: proc(t: ^testing.T, f: proc(t: ^testing.T, scene: ^Scene, gpu: ^ml
 		size = {8, 8},
 		format = .Rgba8_Unorm,
 		usage = {render_target = true},
+		sample_count = 1,
 	}
 	err: mln_gfx.Gpu_Error
 	scene.target, err = mln_gfx.gpu_create_texture(gpu, &target_desc)
@@ -225,7 +226,7 @@ with_scene :: proc(t: ^testing.T, f: proc(t: ^testing.T, scene: ^Scene, gpu: ^ml
 		label = "test",
 		color = mln_gfx.Color_Attachment{texture = scene.target, load = mln_gfx.Load_Op_Load{}},
 		size = {8, 8},
-		targets = {color = .Rgba8_Unorm},
+		targets = {color = .Rgba8_Unorm, sample_count = 1},
 	}
 	scene.frame = draw_buffers_default()
 
