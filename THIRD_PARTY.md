@@ -149,6 +149,12 @@ The tables of character properties in `engine/text_*_generated.odin`,
 
 mln-rs records no other terms for the tiles, sprites, styles and models there.
 
+The desktop example's route shields draw with
+[`americana-shields.woff2`](examples/common/assets/highway-shields/README.md),
+which has shields and icons of OpenStreetMap Americana, CC0 1.0, and glyphs of
+Noto Sans, under the
+[SIL Open Font License 1.1](examples/common/assets/highway-shields/LICENSE-OFL.txt).
+
 The fonts under `third_party/*/testdata`, which only tests read:
 
 - `read_fonts` and `skrifa` have those of `font-test-data`, in
