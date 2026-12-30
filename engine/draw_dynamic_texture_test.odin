@@ -35,7 +35,9 @@ an_atlas_page_retries_its_pixels_after_a_gpu_failure :: proc(t: ^testing.T, crea
 	}
 	dynamic_texture_upload(&page, &gpu.gpu, &context_)
 	testing.expect(t, resources_device_take_failure(&context_.device) != nil)
-	testing.expect_value(t, len(dynamic_texture_queued_uploads(&page)), 2 if creation else 1)
+	// One upload writes both adjacent bins, so its failure keeps both for the
+	// next frame.
+	testing.expect_value(t, len(dynamic_texture_queued_uploads(&page)), 2)
 
 	dynamic_texture_upload(&page, &gpu.gpu, &context_)
 	testing.expect(t, !resources_device_failed(&context_.device))
@@ -170,6 +172,8 @@ Recorder :: struct {
 	width:  int,
 	stride: int,
 	texels: [dynamic]u8, // Owned.
+	// The regions of the writes that succeeded.
+	writes: [dynamic]mln_gfx.Texture_Region, // Owned.
 	copies: [dynamic]Recorder_Copy, // Owned.
 }
 
@@ -188,6 +192,7 @@ recorder_init :: proc(self: ^Recorder, width, height, stride: int) {
 	self.width = width
 	self.stride = stride
 	self.texels = filled(UNWRITTEN, width * height * stride)
+	self.writes = make([dynamic]mln_gfx.Texture_Region)
 	self.copies = make([dynamic]Recorder_Copy)
 	self.vtable.write_texture = proc(
 		gpu: ^mln_gfx.Gpu,
@@ -197,6 +202,7 @@ recorder_init :: proc(self: ^Recorder, width, height, stride: int) {
 	) -> mln_gfx.Gpu_Error {
 		self := container_of(container_of(gpu, Fake_Gpu, "gpu"), Recorder, "fake")
 		self.base.write_texture(gpu, texture, region, data) or_return
+		append(&self.writes, region)
 		row := int(region.size.width) * self.stride
 		for y in 0 ..< int(region.size.height) {
 			at := ((int(region.y) + y) * self.width + int(region.x)) * self.stride
@@ -220,6 +226,7 @@ recorder_init :: proc(self: ^Recorder, width, height, stride: int) {
 recorder_destroy :: proc(self: ^Recorder) {
 	recorder_clear_copies(self)
 	delete(self.copies)
+	delete(self.writes)
 	delete(self.texels)
 	fake_gpu_destroy(&self.fake)
 }
@@ -321,10 +328,10 @@ port__draw__dynamic_texture__a_glyph_is_padded_into_its_bin :: proc(t: ^testing.
 	testing.expect_value(t, texture.size, {64, 64})
 	testing.expect_value(t, texture.format, mln_gfx.texture_format(.Alpha, .Unsigned_Byte))
 	upload(t, &recorder, &context_, &page, glyph, 7, 6, padded)
-	// A bin with room for the first row only, then for none of the columns, and
+	// A bin with room for the first row only, then for the first two columns, and
 	// for none of the rows.
 	upload(t, &recorder, &context_, &page, glyph, 7, 3, padded)
-	upload(t, &recorder, &context_, &page, glyph, 4, 6, proc(x, y: int) -> u8 {return 0})
+	upload(t, &recorder, &context_, &page, glyph, 4, 6, padded)
 	upload(t, &recorder, &context_, &page, glyph, 7, 1, proc(x, y: int) -> u8 {return 0})
 	testing.expect_value(t, support.arc_strong_count(glyph), 1)
 }
@@ -447,6 +454,255 @@ port__draw__dynamic_texture__copies_batch_by_source_and_permanent_failures_go ::
 		testing.expect(t, dynamic_texture_queued_copies(&page, bins[0].id) == nil)
 		testing.expect_value(t, support.arc_strong_count(frames[0]), 1)
 	}
+}
+
+// Expects the texels of `rect` within `padding` of its edges to be zero, and the
+// others to be `pixel`.
+expect_padded :: proc(
+	t: ^testing.T,
+	recorder: ^Recorder,
+	rect: Rect_U16,
+	padding: int,
+	pixel: []u8,
+	loc := #caller_location,
+) {
+	for y in 0 ..< int(rect.h) {
+		for x in 0 ..< int(rect.w) {
+			at := ((int(rect.y) + y) * recorder.width + int(rect.x) + x) * recorder.stride
+			inside := x >= padding && x < int(rect.w) - padding && y >= padding && y < int(rect.h) - padding
+			for byte_, i in recorder.texels[at:][:recorder.stride] {
+				expected := pixel[i] if inside else 0
+				testing.expectf(t, byte_ == expected, "(%v, %v): %v, not %v", x, y, byte_, expected, loc = loc)
+			}
+		}
+	}
+}
+
+// A bin of `size` with an image of `pixel`s.
+add_filled :: proc(
+	t: ^testing.T,
+	page: ^Dynamic_Texture,
+	size: u32,
+	pixel: []u8,
+	loc := #caller_location,
+) -> Texture_Handle {
+	pixels := make([dynamic]u8, 0, int(size * size) * len(pixel))
+	for _ in 0 ..< size * size {
+		append(&pixels, ..pixel)
+	}
+	handle, ok := dynamic_texture_add_image(page, pixels, {size, size}, 0)
+	testing.expect(t, ok, "a bin", loc = loc)
+	return handle
+}
+
+@(test)
+draw__dynamic_texture__tests__coalesces_shelf_packed_glyphs_into_one_upload_with_exact_padded_pixels :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	recorder: Recorder
+	recorder_init(&recorder, 128, 128, 1)
+	defer recorder_destroy(&recorder)
+	context_ := draw_context_make(mln_gfx.gpu_caps(&recorder.fake.gpu)^)
+	defer draw_context_destroy(&context_)
+	page := dynamic_texture_make({128, 128}, .Alpha)
+	defer dynamic_texture_destroy(&page)
+	handles: [24]Texture_Handle
+	for &handle, i in handles {
+		handle = reserve(t, &page, 20, 20)
+		bitmap := mln_style.bitmap_image_make(mln_style.Exclusive, {16, 16})
+		slice.fill(bitmap.data[:], u8(i + 1))
+		glyph := support.arc_create(Glyph{bitmap = bitmap}, glyph_destroy)
+		dynamic_texture_upload_glyph(&page, glyph, 2, &handle)
+	}
+
+	dynamic_texture_upload(&page, &recorder.fake.gpu, &context_)
+	testing.expect(t, !resources_device_failed(&context_.device))
+	testing.expect_value(t, len(dynamic_texture_queued_uploads(&page)), 0)
+	testing.expect_value(t, len(recorder.writes), 1)
+	for handle, i in handles {
+		expect_padded(t, &recorder, handle.rectangle, 2, {u8(i + 1)})
+	}
+}
+
+@(test)
+draw__dynamic_texture__tests__incremental_shelf_uploads_never_overwrite_existing_live_bins :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	recorder: Recorder
+	recorder_init(&recorder, 128, 128, 1)
+	defer recorder_destroy(&recorder)
+	context_ := draw_context_make(mln_gfx.gpu_caps(&recorder.fake.gpu)^)
+	defer draw_context_destroy(&context_)
+	page := dynamic_texture_make({128, 128}, .Alpha)
+	defer dynamic_texture_destroy(&page)
+
+	// One frame fills a part of a shelf, and the next its rest and two others.
+	live: [3]Texture_Handle
+	for &handle, i in live {
+		handle = add_filled(t, &page, 24, {100 + u8(i)})
+	}
+	dynamic_texture_upload(&page, &recorder.fake.gpu, &context_)
+	testing.expect_value(t, len(recorder.writes), 1)
+	clear(&recorder.writes)
+	added: [12]Texture_Handle
+	for &handle, i in added {
+		handle = add_filled(t, &page, 24, {200 + u8(i)})
+	}
+	dynamic_texture_upload(&page, &recorder.fake.gpu, &context_)
+	testing.expectf(t, len(recorder.writes) <= 2, "%v uploads", len(recorder.writes))
+
+	for region in recorder.writes {
+		written := Texel_Bounds{region.x, region.y, region.x + region.size.width, region.y + region.size.height}
+		for handle in live {
+			testing.expect(t, !texel_bounds_intersects(written, texel_bounds_from_rect(handle.rectangle)))
+		}
+	}
+	for handle, i in live {
+		expect_padded(t, &recorder, handle.rectangle, 0, {100 + u8(i)})
+	}
+	for handle, i in added {
+		expect_padded(t, &recorder, handle.rectangle, 0, {200 + u8(i)})
+	}
+}
+
+pending_bin :: proc(id: Dynamic_Texture_Bin_Id, rect: Rect_U16) -> Pending_Bin {
+	return {id, rect, texel_bounds_from_rect(rect)}
+}
+
+@(test)
+draw__dynamic_texture__tests__sparse_opposite_corner_bins_stay_separate_instead_of_uploading_empty_atlas :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	pending := [2]Pending_Bin {
+		pending_bin(1, {x = 0, y = 0, w = 16, h = 16}),
+		pending_bin(2, {x = 1008, y = 1008, w = 16, h = 16}),
+	}
+	batches := plan_upload_batches(pending[:], nil, 4)
+	defer delete(batches)
+	expected := [2]Upload_Batch{{{0, 0, 16, 16}, {0, 1}}, {{1008, 1008, 1024, 1024}, {1, 2}}}
+	testing.expectf(t, slice.equal(batches, expected[:]), "%v", batches)
+}
+
+// More than half of the union is filled, so only the limit of what a merge adds
+// keeps the small bin from a tall empty span.
+@(test)
+draw__dynamic_texture__tests__distant_small_bin_does_not_hitchhike_onto_large_dense_batch :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	pending := [2]Pending_Bin {
+		pending_bin(1, {x = 0, y = 0, w = 512, h = 256}),
+		pending_bin(2, {x = 0, y = 400, w = 16, h = 16}),
+	}
+	batches := plan_upload_batches(pending[:], nil, 4)
+	defer delete(batches)
+	testing.expect_value(t, len(batches), 2)
+}
+
+@(test)
+draw__dynamic_texture__tests__failed_batch_retries_while_succeeding_batch_completes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	recorder: Recorder
+	recorder_init(&recorder, 1024, 1024, 4)
+	defer recorder_destroy(&recorder)
+	context_ := draw_context_make(mln_gfx.gpu_caps(&recorder.fake.gpu)^)
+	defer draw_context_destroy(&context_)
+	page := dynamic_texture_make({1024, 1024}, .Rgba)
+	defer dynamic_texture_destroy(&page)
+
+	// A live bin between two queued ones keeps them apart.
+	left := add_filled(t, &page, 16, {1, 1, 1, 1})
+	_ = add_filled(t, &page, 16, {2, 2, 2, 2})
+	right := add_filled(t, &page, 16, {3, 3, 3, 3})
+	dynamic_texture_upload(&page, &recorder.fake.gpu, &context_)
+	clear(&recorder.writes)
+	dynamic_texture_queue_upload(&page, left.id, left.rectangle, filled(7, 16 * 16 * 4))
+	dynamic_texture_queue_upload(&page, right.id, right.rectangle, filled(9, 16 * 16 * 4))
+
+	recorder.fake.next_texture_write_error = mln_gfx.Gpu_Error_Out_Of_Memory("first batch")
+	dynamic_texture_upload(&page, &recorder.fake.gpu, &context_)
+	testing.expect(t, resources_device_take_failure(&context_.device) != nil)
+	testing.expect_value(t, len(dynamic_texture_queued_uploads(&page)), 1)
+	testing.expect_value(t, len(recorder.writes), 1)
+
+	dynamic_texture_upload(&page, &recorder.fake.gpu, &context_)
+	testing.expect(t, !resources_device_failed(&context_.device))
+	testing.expect_value(t, len(dynamic_texture_queued_uploads(&page)), 0)
+	testing.expect_value(t, len(recorder.writes), 2)
+	expect_padded(t, &recorder, left.rectangle, 0, {7, 7, 7, 7})
+	expect_padded(t, &recorder, right.rectangle, 0, {9, 9, 9, 9})
+}
+
+@(test)
+draw__dynamic_texture__tests__coalesces_rgba_images_and_color_glyphs_while_respecting_transparent_clear_bins :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	recorder: Recorder
+	recorder_init(&recorder, 128, 128, 4)
+	defer recorder_destroy(&recorder)
+	context_ := draw_context_make(mln_gfx.gpu_caps(&recorder.fake.gpu)^)
+	defer draw_context_destroy(&context_)
+	page := dynamic_texture_make({128, 128}, .Rgba)
+	defer dynamic_texture_destroy(&page)
+
+	image := add_filled(t, &page, 16, {10, 20, 30, 255})
+	cleared := reserve(t, &page, 16, 16)
+	dynamic_texture_upload_clear(&page, 2, &cleared)
+	color := reserve(t, &page, 16, 16)
+	bitmap := mln_style.bitmap_image_make(mln_style.Premultiplied, {12, 12})
+	pixel := [4]u8{200, 100, 50, 255}
+	for &channel, i in bitmap.data {
+		channel = pixel[i % 4]
+	}
+	dynamic_texture_upload_glyph(&page, support.arc_create(Glyph{bitmap = bitmap}, glyph_destroy), 2, &color)
+	other := add_filled(t, &page, 16, {40, 50, 60, 255})
+
+	dynamic_texture_upload(&page, &recorder.fake.gpu, &context_)
+	testing.expect(t, !resources_device_failed(&context_.device))
+	testing.expect_value(t, len(dynamic_texture_queued_uploads(&page)), 0)
+	// The clear, the image before it, and the glyph with the image after it.
+	testing.expect_value(t, len(recorder.writes), 3)
+	expect_padded(t, &recorder, image.rectangle, 0, {10, 20, 30, 255})
+	expect_padded(t, &recorder, cleared.rectangle, 0, {0, 0, 0, 0})
+	expect_padded(t, &recorder, color.rectangle, 2, pixel[:])
+	expect_padded(t, &recorder, other.rectangle, 0, {40, 50, 60, 255})
+}
+
+@(test)
+draw__dynamic_texture__tests__border_only_transparent_clear_for_gpu_copy_is_not_overwritten_by_coalesced_uploads :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	Stub_Image :: struct {}
+	recorder: Recorder
+	recorder_init(&recorder, 128, 128, 4)
+	defer recorder_destroy(&recorder)
+	context_ := draw_context_make(mln_gfx.gpu_caps(&recorder.fake.gpu)^)
+	defer draw_context_destroy(&context_)
+	page := dynamic_texture_make({128, 128}, .Rgba)
+	defer dynamic_texture_destroy(&page)
+
+	left := add_filled(t, &page, 16, {10, 20, 30, 255})
+	copied := reserve(t, &page, 16, 16)
+	dynamic_texture_upload_clear(&page, 2, &copied)
+	frame := shared_image_frame_create(
+		Image_Frame_Texture{source = mln_gfx.gpu_image_create(Stub_Image{}), region = {x = 0, y = 0, size = {12, 12}}},
+	)
+	defer support.arc_release(frame)
+	dynamic_texture_queue_frame(&page, copied.id, copied.rectangle, frame, 2, false)
+	first := add_filled(t, &page, 16, {40, 50, 60, 255})
+	second := add_filled(t, &page, 16, {70, 80, 90, 255})
+
+	dynamic_texture_upload(&page, &recorder.fake.gpu, &context_)
+	testing.expect(t, !resources_device_failed(&context_.device))
+	testing.expect_value(t, len(dynamic_texture_queued_uploads(&page)), 0)
+	testing.expect(t, dynamic_texture_queued_copies(&page, copied.id) == nil)
+	// The four sides of the border, the image before it, and the two after it.
+	testing.expect_value(t, len(recorder.writes), 6)
+	expect_padded(t, &recorder, copied.rectangle, 2, {UNWRITTEN, UNWRITTEN, UNWRITTEN, UNWRITTEN})
+	expect_padded(t, &recorder, left.rectangle, 0, {10, 20, 30, 255})
+	expect_padded(t, &recorder, first.rectangle, 0, {40, 50, 60, 255})
+	expect_padded(t, &recorder, second.rectangle, 0, {70, 80, 90, 255})
 }
 
 // What a bin has queued: the first pixels asked for of a new bin stay, an update

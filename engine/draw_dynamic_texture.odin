@@ -1,5 +1,6 @@
 package mln_engine
 
+import "base:intrinsics"
 import "base:runtime"
 import "core:slice"
 
@@ -175,29 +176,254 @@ pixel_stride :: proc(pixel_type: mln_gfx.Texture_Pixel_Type) -> int {
 	return 0
 }
 
-// Writes into `padded` the pixels of a bin of `rect`'s size that holds
-// `bitmap` `padding` pixels in from its corner, the rest clear.
+// The most bytes that hold no queued pixels in a sparse upload of several bins,
+// or that joining two uploads may add to a dense one.
 @(private = "file")
-pad_glyph :: proc(bitmap: ^Glyph_Bitmap, rect: Rect_U16, padding: u16, padded: ^[dynamic]u8) {
-	stride := 4 if glyph_bitmap_is_color(bitmap) else 1
-	row_bytes := int(rect.w) * stride
-	padding_bytes := int(padding) * stride
-	source_bytes := int(glyph_bitmap_size(bitmap).width) * stride
-	clear(padded)
-	resize(padded, row_bytes * int(rect.h))
-	if row_bytes == 0 || source_bytes == 0 {
+MAX_MERGE_WASTE_BYTES :: 16 * 1024
+
+// The texels from (x0, y0) up to but not including (x1, y1) of a page.
+@(private)
+Texel_Bounds :: struct {
+	x0, y0, x1, y1: u32,
+}
+
+@(private, require_results)
+texel_bounds_from_rect :: proc(rect: Rect_U16) -> Texel_Bounds {
+	x, y := u32(rect.x), u32(rect.y)
+	return {x, y, x + u32(rect.w), y + u32(rect.h)}
+}
+
+@(private = "file", require_results)
+texel_bounds_area :: proc(self: Texel_Bounds) -> u64 {
+	return u64(self.x1 - self.x0) * u64(self.y1 - self.y0)
+}
+
+@(private = "file", require_results)
+texel_bounds_union :: proc(self, other: Texel_Bounds) -> Texel_Bounds {
+	return {min(self.x0, other.x0), min(self.y0, other.y0), max(self.x1, other.x1), max(self.y1, other.y1)}
+}
+
+@(private, require_results)
+texel_bounds_intersects :: proc(self, other: Texel_Bounds) -> bool {
+	return self.x0 < other.x1 && other.x0 < self.x1 && self.y0 < other.y1 && other.y0 < self.y1
+}
+
+// Orders by the top edge, then by the left one.
+@(private = "file", require_results)
+texel_bounds_less :: proc(a, b: Texel_Bounds) -> bool {
+	return a.x0 < b.x0 if a.y0 == b.y0 else a.y0 < b.y0
+}
+
+// A bin with queued pixels.
+@(private)
+Pending_Bin :: struct {
+	id:     Dynamic_Texture_Bin_Id,
+	rect:   Rect_U16,
+	bounds: Texel_Bounds, // `rect`'s.
+}
+
+// Texels written by one upload, and the bins in them.
+@(private)
+Upload_Batch :: struct {
+	bounds: Texel_Bounds,
+	// The bins' range in the sorted list of pending ones.
+	bins:   support.Range(int),
+}
+
+// The union of `a` and `b`, of whose texels bins fill `a_filled` and `b_filled`,
+// and how many they fill of the union; not `ok` where that has too many others.
+@(private = "file", require_results)
+can_merge :: proc(
+	a: Texel_Bounds,
+	a_filled: u64,
+	b: Texel_Bounds,
+	b_filled: u64,
+	stride: int,
+) -> (
+	merged: Texel_Bounds,
+	filled: u64,
+	ok: bool,
+) {
+	merged = texel_bounds_union(a, b)
+	filled = a_filled + b_filled
+	area := texel_bounds_area(merged)
+	added_waste := intrinsics.saturating_sub(area, texel_bounds_area(a) + texel_bounds_area(b)) * u64(stride)
+	total_waste := intrinsics.saturating_sub(area, filled) * u64(stride)
+	ok = total_waste <= MAX_MERGE_WASTE_BYTES || (added_waste <= MAX_MERGE_WASTE_BYTES && filled * 2 >= area)
+	return
+}
+
+// Whether any of `obstacles`, sorted by `texel_bounds_less` and at most `max_height`
+// high, has texels of `query`.
+@(private = "file", require_results)
+hits_obstacle :: proc(obstacles: []Texel_Bounds, max_height: u32, query: Texel_Bounds) -> bool {
+	// The first obstacle that starts below the query.
+	low, high := 0, len(obstacles)
+	for low < high {
+		middle := low + (high - low) / 2
+		if obstacles[middle].y0 < query.y1 {
+			low = middle + 1
+		} else {
+			high = middle
+		}
+	}
+	#reverse for obstacle in obstacles[:low] {
+		if obstacle.y0 + max_height <= query.y0 {
+			return false
+		}
+		if texel_bounds_intersects(obstacle, query) {
+			return true
+		}
+	}
+	return false
+}
+
+// Groups the pending bins, which a page packs on shelves, into uploads that don't
+// overlap each other, leave `obstacles` alone, and have few texels that no bin
+// fills. Sorts `pending`, whose ranges the batches name, and `obstacles` by
+// `texel_bounds_less`. Returns memory from `allocator`; free it with `delete`.
+@(private, require_results)
+plan_upload_batches :: proc(
+	pending: []Pending_Bin,
+	obstacles: []Texel_Bounds,
+	stride: int,
+	allocator := context.allocator,
+) -> []Upload_Batch {
+	Strip :: struct {
+		bounds:     Texel_Bounds,
+		filled:     u64,
+		start, end: int,
+		// Whether the strip has all the bins of its shelf, and the shelf shares
+		// no rows with the ones before and after it.
+		solo:       bool,
+	}
+
+	if len(pending) == 0 {
+		return nil
+	}
+	slice.sort_by(pending, proc(a, b: Pending_Bin) -> bool {return texel_bounds_less(a.bounds, b.bounds)})
+	slice.sort_by(obstacles, texel_bounds_less)
+	max_height := u32(0)
+	for obstacle in obstacles {
+		max_height = max(max_height, obstacle.y1 - obstacle.y0)
+	}
+
+	// Join neighboring bins from left to right along each shelf.
+	strips := make([dynamic]Strip, 0, len(pending), context.temp_allocator)
+	previous_y1 := u32(0)
+	shelf_start := 0
+	for shelf_start < len(pending) {
+		shelf_y0 := pending[shelf_start].bounds.y0
+		shelf_end := shelf_start + 1
+		for shelf_end < len(pending) && pending[shelf_end].bounds.y0 == shelf_y0 {
+			shelf_end += 1
+		}
+		next_y0 := pending[shelf_end].bounds.y0 if shelf_end < len(pending) else max(u32)
+		first_strip := len(strips)
+		shelf_y1 := u32(0)
+		next_bin: for bin, offset in pending[shelf_start:shelf_end] {
+			i := shelf_start + offset
+			shelf_y1 = max(shelf_y1, bin.bounds.y1)
+			area := texel_bounds_area(bin.bounds)
+			if len(strips) > first_strip && previous_y1 <= shelf_y0 {
+				strip := &strips[len(strips) - 1]
+				merged, filled, ok := can_merge(strip.bounds, strip.filled, bin.bounds, area, stride)
+				if ok &&
+				   strip.bounds.x1 <= bin.bounds.x0 &&
+				   merged.y1 <= next_y0 &&
+				   !hits_obstacle(obstacles, max_height, merged) {
+					strip.bounds, strip.filled, strip.end = merged, filled, i + 1
+					continue next_bin
+				}
+			}
+			append(&strips, Strip{bounds = bin.bounds, filled = area, start = i, end = i + 1})
+		}
+		if len(strips) == first_strip + 1 && previous_y1 <= shelf_y0 && shelf_y1 <= next_y0 {
+			strips[first_strip].solo = true
+		}
+		previous_y1 = max(previous_y1, shelf_y1)
+		shelf_start = shelf_end
+	}
+
+	// Join neighboring shelves of one strip each from top to bottom.
+	batches := make([dynamic]Upload_Batch, 0, len(strips), allocator)
+	last: Strip
+	for strip in strips {
+		if last.solo && strip.solo && last.bounds.y1 <= strip.bounds.y0 {
+			merged, filled, ok := can_merge(last.bounds, last.filled, strip.bounds, strip.filled, stride)
+			if ok && !hits_obstacle(obstacles, max_height, merged) {
+				last.bounds, last.filled, last.end = merged, filled, strip.end
+				batches[len(batches) - 1] = {merged, {last.start, last.end}}
+				continue
+			}
+		}
+		last = strip
+		append(&batches, Upload_Batch{strip.bounds, {strip.start, strip.end}})
+	}
+	return batches[:]
+}
+
+// Copies the first `row_bytes` bytes of each of `rows` rows of `source`, which are
+// `source_stride` bytes apart, to `offset` bytes into the rows of `target`,
+// `target_stride` bytes apart, from the row `y`. Leaves out the rows that either
+// lacks, and copies nothing where the target's rows have no room for them.
+@(private)
+blit_rows :: proc(
+	target: []u8,
+	target_stride: int,
+	offset, y: int,
+	source: []u8,
+	source_stride: int,
+	row_bytes: int,
+	rows: int,
+) {
+	row_bytes := min(row_bytes, source_stride)
+	if row_bytes <= 0 || offset + row_bytes > target_stride {
 		return
 	}
-	if padding_bytes + source_bytes > row_bytes {
-		// No row has room for one of the bitmap's.
-		return
+	for row in 0 ..< min(rows, len(source) / source_stride, len(target) / target_stride - y) {
+		copy(target[(y + row) * target_stride + offset:][:row_bytes], source[row * source_stride:][:row_bytes])
 	}
-	data := glyph_bitmap_data(bitmap)
-	rows := min(int(rect.h) - int(padding), len(data) / source_bytes)
-	for row in 0 ..< rows {
-		target := (int(padding) + row) * row_bytes + padding_bytes
-		copy(padded[target:][:source_bytes], data[row * source_bytes:][:source_bytes])
+}
+
+// Copies the pixels queued for the bin `rect` into `staging`, the zeroed texels of
+// `bounds`, of `stride` bytes each.
+@(private = "file")
+blit_queued :: proc(
+	staging: []u8,
+	bounds: Texel_Bounds,
+	rect: Rect_U16,
+	pixels: ^Queued_Pixels,
+	stride: int,
+) -> mln_gfx.Gpu_Error {
+	x, y := int(u32(rect.x) - bounds.x0), int(u32(rect.y) - bounds.y0)
+	row_bytes := int(bounds.x1 - bounds.x0) * stride
+	switch &queued in pixels {
+	case Queued_Pixels_Transparent:
+	case [dynamic]u8:
+		source_bytes := int(rect.w) * stride
+		blit_rows(staging, row_bytes, x * stride, y, queued[:], source_bytes, source_bytes, int(rect.h))
+	case Queued_Pixels_Glyph:
+		bitmap := &queued.glyph.bitmap
+		if (4 if glyph_bitmap_is_color(bitmap) else 1) != stride {
+			return mln_gfx.Gpu_Error_Invalid("glyph pixel format does not match atlas texture format")
+		}
+		size := glyph_bitmap_size(bitmap)
+		padding := int(queued.padding)
+		width := min(int(size.width), max(int(rect.w) - padding, 0))
+		height := min(int(size.height), max(int(rect.h) - padding, 0))
+		blit_rows(
+			staging,
+			row_bytes,
+			(x + padding) * stride,
+			y + padding,
+			glyph_bitmap_data(bitmap),
+			int(size.width) * stride,
+			width * stride,
+			height,
+		)
 	}
+	return nil
 }
 
 @(private = "file")
@@ -555,6 +781,74 @@ Copy_Entry :: struct {
 	copy: Dynamic_Texture_Copy, // Owned.
 }
 
+// The bins among or beside the pending ones that have none of their pixels
+// queued. Lives in temp memory.
+@(private = "file", require_results)
+dynamic_texture_obstacles :: proc(self: ^Dynamic_Texture, pending: []Pending_Bin) -> []Texel_Bounds {
+	if len(pending) < 2 {
+		return nil
+	}
+	around := pending[0].bounds
+	for bin in pending[1:] {
+		around = texel_bounds_union(around, bin.bounds)
+	}
+	obstacles := make([dynamic]Texel_Bounds, context.temp_allocator)
+	for id, bin in self.bins {
+		if queued, is_queued := &self.images_to_upload[id]; is_queued {
+			if _, transparent := queued.pixels.(Queued_Pixels_Transparent); !transparent {
+				continue
+			}
+		}
+		if bounds := texel_bounds_from_rect(bin.rectangle); texel_bounds_intersects(bounds, around) {
+			append(&obstacles, bounds)
+		}
+	}
+	return obstacles[:]
+}
+
+// Writes the queued pixels of `bins` to the texels `bounds` in one upload,
+// through `staging`, whose memory it reuses.
+@(private = "file")
+dynamic_texture_upload_batch :: proc(
+	self: ^Dynamic_Texture,
+	gpu: ^mln_gfx.Gpu,
+	context_: ^Draw_Context,
+	bounds: Texel_Bounds,
+	bins: []Pending_Bin,
+	stride: int,
+	staging: ^[dynamic]u8,
+) -> mln_gfx.Gpu_Error {
+	size := mln_gfx.Size{bounds.x1 - bounds.x0, bounds.y1 - bounds.y0}
+	data: []u8
+	if len(bins) == 1 {
+		// Bytes are already what the upload takes.
+		if queued, ok := &self.images_to_upload[bins[0].id]; ok {
+			if bytes_, is_bytes := queued.pixels.([dynamic]u8); is_bytes {
+				data = bytes_[:]
+			}
+		}
+	}
+	if data == nil {
+		clear(staging)
+		resize(staging, int(size.width) * int(size.height) * stride)
+		for bin in bins {
+			if queued, ok := &self.images_to_upload[bin.id]; ok {
+				blit_queued(staging[:], bounds, bin.rect, &queued.pixels, stride) or_return
+			}
+		}
+		data = staging[:]
+	}
+	return draw_context_upload_texture_region(
+		context_,
+		gpu,
+		dynamic_texture_texture(self),
+		data,
+		size,
+		bounds.x0,
+		bounds.y0,
+	)
+}
+
 // Makes the GPU texture on first use and uploads the queued images.
 @(private)
 dynamic_texture_upload :: proc(self: ^Dynamic_Texture, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
@@ -578,48 +872,43 @@ dynamic_texture_upload :: proc(self: ^Dynamic_Texture, gpu: ^mln_gfx.Gpu, contex
 	if len(self.images_to_upload) == 0 && len(self.copies) == 0 {
 		return
 	}
-	// The padded pixels of the glyph being uploaded, reused across bins.
-	padded := make([dynamic]u8, self.contents_allocator)
-	defer delete(padded)
-	// Other tiles can still share a failed bin on the next frame.
+	// Clear first, so that GPU copies see zeroed padding and the pixels of large
+	// frames aren't staged on the CPU.
 	zeros := make([dynamic]u8, self.contents_allocator)
 	defer delete(zeros)
-	uploaded := make([dynamic]Dynamic_Texture_Bin_Id, 0, len(self.images_to_upload), context.temp_allocator)
+	cleared := make([dynamic]Dynamic_Texture_Bin_Id, context.temp_allocator)
+	pending := make([dynamic]Pending_Bin, context.temp_allocator)
 	for id, &queued in self.images_to_upload {
-		rect := queued.rect
-		data: []u8
-		switch &pixels in queued.pixels {
-		case Queued_Pixels_Transparent:
-			border_only := id in self.copies
-			if err := clear_bin(context_, gpu, texture, &zeros, rect, pixels.padding, border_only); err != nil {
-				draw_context_fail(context_, draw_error_message("Clearing an atlas bin failed", err))
-				continue
-			}
-			append(&uploaded, id)
+		pixels, transparent := queued.pixels.(Queued_Pixels_Transparent)
+		if !transparent {
+			append(&pending, Pending_Bin{id, queued.rect, texel_bounds_from_rect(queued.rect)})
 			continue
-		case [dynamic]u8:
-			data = pixels[:]
-		case Queued_Pixels_Glyph:
-			pad_glyph(&pixels.glyph.bitmap, rect, pixels.padding, &padded)
-			data = padded[:]
 		}
-		size := mln_style.Size{u32(rect.w), u32(rect.h)}
-		if err := draw_context_upload_texture_region(
-			context_,
-			gpu,
-			texture,
-			data,
-			texture_size(size),
-			u32(rect.x),
-			u32(rect.y),
-		); err != nil {
+		border_only := id in self.copies
+		if err := clear_bin(context_, gpu, texture, &zeros, queued.rect, pixels.padding, border_only); err != nil {
+			draw_context_fail(context_, draw_error_message("Clearing an atlas bin failed", err))
+			continue
+		}
+		append(&cleared, id)
+	}
+	// Live bins that are not written: what they hold stays.
+	obstacles := dynamic_texture_obstacles(self, pending[:])
+	for id in cleared {
+		dynamic_texture_remove_upload(self, id)
+	}
+	stride := pixel_stride(self.pixel_format)
+	staging := make([dynamic]u8, self.contents_allocator)
+	defer delete(staging)
+	for batch in plan_upload_batches(pending[:], obstacles, stride, context.temp_allocator) {
+		bins := pending[batch.bins.start:batch.bins.end]
+		if err := dynamic_texture_upload_batch(self, gpu, context_, batch.bounds, bins, stride, &staging); err != nil {
+			// Its bins stay queued for the next frame.
 			draw_context_fail(context_, draw_error_message("Uploading to an atlas texture failed", err))
 			continue
 		}
-		append(&uploaded, id)
-	}
-	for id in uploaded {
-		dynamic_texture_remove_upload(self, id)
+		for bin in bins {
+			dynamic_texture_remove_upload(self, bin.id)
+		}
 	}
 	if shared := draw_context_gpu_texture(context_, texture); shared != nil {
 		dest := shared.id
