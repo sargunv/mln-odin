@@ -9,7 +9,7 @@ when FEATURE_LAYER_COLOR_RELIEF {
 	programs_color_relief := mln_gfx.Program {
 		name             = "ColorReliefShader",
 		buffers          = []mln_gfx.Program_Buffer {
-			mln_gfx.program_buffer_storage(&color_relief_tile_props_ubo_block, "tilePropsVector", .Both),
+			mln_gfx.program_buffer_storage(&color_relief_tile_props_ubo_block, "tilePropsVector", .Vertex),
 			mln_gfx.program_buffer_uniform(&color_relief_evaluated_props_ubo_block, "props", 1, .Fragment),
 		},
 		paint_params     = mln_gfx.Stages.Fragment,

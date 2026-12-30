@@ -2,7 +2,9 @@
 #+private file
 package mln_builtins
 
+@(require) import "core:fmt" // feature: layer-color-relief
 @(require) import "core:slice" // feature: layer-color-relief
+@(require) import "core:strings" // feature: layer-color-relief
 @(require) import "core:testing" // feature: layer-color-relief
 @(require) import mln_engine "mln:engine" // feature: layer-color-relief
 @(require) import mln_gfx "mln:gfx" // feature: layer-color-relief
@@ -170,8 +172,29 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		return values
 	}
 
-	// An interpolated ramp keeps its own stops, each with the color there, cut to
-	// bytes; the layer is opaque if every one is and so is the layer.
+	@(test)
+	layers__color_relief__layer__tests__uniform_grid_detects_evenly_spaced_elevations :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		fallback: [256]f32
+		for &elevation, i in fallback {
+			elevation = -500.0 + (f32(i) / 255.0) * 9500.0
+		}
+		min_elevation, inv_step, ok := uniform_grid(fallback[:])
+		testing.expect(t, ok, "fallback ramp is uniform")
+		testing.expect_value(t, min_elevation, -500.0)
+		testing.expect(t, abs(inv_step - 255.0 / 9500.0) < 1e-6)
+
+		expect_none :: proc(t: ^testing.T, elevations: []f32, loc := #caller_location) {
+			_, _, uniform := uniform_grid(elevations)
+			testing.expect(t, !uniform, loc = loc)
+		}
+		expect_none(t, {0.0, 100.0, 500.0})
+		expect_none(t, {100.0})
+		expect_none(t, {100.0, 100.0})
+	}
+
+	// An interpolated ramp keeps its own stops, each with the premultiplied color
+	// there; the layer is opaque if every one is and so is the layer.
 	@(test)
 	port__layers__color_relief__layer__an_interpolated_ramp_keeps_its_stops :: proc(t: ^testing.T) {
 		testkit.begin(t)
@@ -185,19 +208,12 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		defer type.destroy(&layer)
 		testing.expect_value(t, layer.color_ramp_size, 3)
 		testing.expect(t, layer.color_ramp_changed)
-		testing.expectf(
-			t,
-			slice.equal(layer.elevation_stops_data[:], []f32{-100, 0, 0, 1, 0, 0, 0, 1, 2500.5, 0, 0, 1}),
-			"%v",
-			layer.elevation_stops_data,
-		)
-		testing.expect_value(t, layer.color_stops.size, {3, 1})
-		testing.expectf(
-			t,
-			slice.equal(layer.color_stops.data[:], []u8{255, 0, 0, 255, 127, 127, 127, 127, 0, 0, 255, 255}),
-			"%v",
-			layer.color_stops.data,
-		)
+		testing.expect_value(t, layer.ramp_mode, RAMP_MODE_UBO)
+		testing.expect_value(t, layer.ubo_elevations[0], [4]f32{-100, 0, 2500.5, 0})
+		testing.expect_value(t, layer.ubo_colors[0], [4]f32{1, 0, 0, 1})
+		testing.expect_value(t, layer.ubo_colors[1], [4]f32{0.5, 0.5, 0.5, 0.5})
+		testing.expect_value(t, layer.ubo_colors[2], [4]f32{0, 0, 1, 1})
+		testing.expect_value(t, layer.ubo_colors[3], [4]f32{})
 
 		// Its colors aren't all opaque; those of the ramp it changes to are.
 		opaque := ramp_values(t, `["interpolate", ["linear"], ["elevation"], 0, "red", 10, "blue"]`)
@@ -213,7 +229,8 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		evaluation = type.evaluate(&layer, {&opaque, &parameters, &evaluated})
 		testing.expect(t, evaluation.draws && evaluation.opaque && !evaluation.drapes_by_zoom)
 		testing.expect_value(t, layer.color_ramp_size, 2)
-		testing.expect_value(t, len(layer.elevation_stops_data), 8)
+		testing.expect_value(t, layer.ubo_elevations[0], [4]f32{0, 10, 0, 0})
+		testing.expect_value(t, layer.ubo_colors[2], [4]f32{})
 		evaluated.paint.color_relief_opacity = 0.5
 		evaluation = type.evaluate(&layer, {&opaque, &parameters, &evaluated})
 		testing.expect(t, evaluation.draws && !evaluation.opaque)
@@ -223,7 +240,7 @@ when FEATURE_LAYER_COLOR_RELIEF {
 	}
 
 	// A ramp of another form is sampled evenly from 500 m under the sea to 9000 m
-	// over it, and a layer without a ramp keeps the transparent one it starts with.
+	// over it, and a layer without a ramp keeps the empty one it starts with.
 	@(test)
 	port__layers__color_relief__layer__another_ramp_is_sampled_over_the_earths_heights :: proc(t: ^testing.T) {
 		testkit.begin(t)
@@ -233,9 +250,10 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		layer := type.new(&values, context.allocator)
 		defer type.destroy(&layer)
 		testing.expect_value(t, layer.color_ramp_size, 256)
-		testing.expect_value(t, layer.elevation_stops_data[0], -500)
-		testing.expect_value(t, layer.elevation_stops_data[4 * 51], 1400)
-		testing.expect_value(t, layer.elevation_stops_data[4 * 255], 9000)
+		testing.expect_value(t, layer.ramp_mode, RAMP_MODE_UNIFORM_TEXTURE)
+		testing.expect_value(t, layer.ramp_min_elevation, -500)
+		testing.expect(t, abs(layer.ramp_inv_step * 1900 - 51) < 1e-3)
+		testing.expect(t, layer.ramp_opaque)
 		colors := slice.reinterpret([][4]u8, layer.color_stops.data[:])
 		// The 128th sample, at 4268.6 m, is the first past the step.
 		testing.expect_value(t, colors[127], [4]u8{255, 0, 0, 255})
@@ -244,9 +262,62 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		undefined: mln_engine.Layer_Values(mln_style.Color_Relief)
 		blank := type.new(&undefined, context.allocator)
 		defer type.destroy(&blank)
-		testing.expect_value(t, blank.color_ramp_size, 256)
-		testing.expect_value(t, len(blank.elevation_stops_data), 4 * 256)
-		testing.expect(t, blank.color_ramp_changed)
-		testing.expect(t, slice.all_of(blank.color_stops.data[:], 0))
+		testing.expect_value(t, blank.color_ramp_size, 0)
+		testing.expect_value(t, blank.ramp_mode, RAMP_MODE_UBO)
+		testing.expect(t, blank.color_ramp_changed && !blank.ramp_opaque)
+	}
+
+	// Up to 64 stops are in the block. More are in textures, their elevations too
+	// unless they are evenly spaced.
+	@(test)
+	port__layers__color_relief__layer__a_ramp_is_looked_up_by_its_stops :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		type := &render_color_relief_layer_type
+		ramp_of :: proc(stops: int, last: int) -> string {
+			b := strings.builder_make(context.temp_allocator)
+			strings.write_string(&b, `["interpolate", ["linear"], ["elevation"]`)
+			for i in 0 ..< stops {
+				elevation := last if i == stops - 1 else 10 * i
+				fmt.sbprintf(&b, `, %d, "%s"`, elevation, "red" if i % 2 == 0 else "rgba(0, 0, 255, 0.5)")
+			}
+			strings.write_string(&b, "]")
+			return strings.to_string(b)
+		}
+		Case :: struct {
+			stops, last:             int,
+			mode:                    u32,
+			min_elevation, inv_step: f32,
+		}
+		cases := [?]Case {
+			{64, 630, RAMP_MODE_UBO, 0, 0},
+			{65, 640, RAMP_MODE_UNIFORM_TEXTURE, 0, 0.1},
+			{65, 9000, RAMP_MODE_TEXTURE_SEARCH, 0, 0},
+		}
+		for c in cases {
+			values := ramp_values(t, ramp_of(c.stops, c.last))
+			defer mln_style.color_ramp_property_value_destroy(&values.transitioning.color_relief_color.value)
+			layer := type.new(&values, context.allocator)
+			defer type.destroy(&layer)
+			testing.expect_value(t, layer.ramp_mode, c.mode)
+			testing.expect_value(t, layer.color_ramp_size, u32(c.stops))
+			testing.expect_value(t, layer.ramp_min_elevation, c.min_elevation)
+			testing.expect_value(t, layer.ramp_inv_step, c.inv_step)
+			testing.expect(t, !layer.ramp_opaque)
+			if c.mode == RAMP_MODE_UBO {
+				testing.expect_value(t, layer.ubo_elevations[15], [4]f32{600, 610, 620, 630})
+				testing.expect_value(t, layer.ubo_colors[63], [4]f32{0, 0, 0.5, 0.5})
+				continue
+			}
+			colors := slice.reinterpret([][4]u8, layer.color_stops.data[:])
+			testing.expect_value(t, len(colors), c.stops)
+			testing.expect_value(t, colors[63], [4]u8{0, 0, 127, 127})
+			testing.expect_value(t, colors[64], [4]u8{255, 0, 0, 255})
+			if c.mode == RAMP_MODE_TEXTURE_SEARCH {
+				stops := slice.reinterpret([][4]f32, layer.elevation_stops_data[:])
+				testing.expect_value(t, len(stops), c.stops)
+				testing.expect_value(t, stops[63], [4]f32{630, 0, 0, 1})
+				testing.expect_value(t, stops[64], [4]f32{9000, 0, 0, 1})
+			}
+		}
 	}
 }

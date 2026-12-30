@@ -15,6 +15,7 @@ package mln_builtins
 
 @(require) import "base:intrinsics" // feature: layer-color-relief
 @(require) import "base:runtime" // feature: layer-color-relief
+@(require) import "core:math" // feature: layer-color-relief
 @(require) import "core:slice" // feature: layer-color-relief
 @(require) import "core:strings" // feature: layer-color-relief
 @(require) import mln_engine "mln:engine" // feature: layer-color-relief
@@ -78,13 +79,21 @@ when FEATURE_LAYER_COLOR_RELIEF {
 	@(private)
 	Render_Color_Relief_Layer :: struct {
 		// Color ramp data
+		ramp_mode:               u32,
 		color_ramp_size:         u32,
+		ramp_min_elevation:      f32,
+		ramp_inv_step:           f32,
+		ramp_opaque:             bool,
 		color_ramp_changed:      bool,
 		color_ramp_state:        Color_Ramp_State, // Owned.
 
-		// Elevation values for each stop (RGBA floats, elevation in R).
+		// Inline stop elevations and premultiplied RGBA colors for mode 0.
+		ubo_elevations:          [UBO_ELEVATION_VECTORS][4]f32,
+		ubo_colors:              [UBO_MAX_STOPS][4]f32,
+
+		// Elevation values for each stop (RGBA floats, elevation in R), mode 2.
 		elevation_stops_data:    [dynamic]f32, // Owned.
-		// RGB colors for each stop
+		// Premultiplied RGBA colors for each stop, modes 1 and 2.
 		color_stops:             mln_style.Premultiplied_Image, // Owned.
 
 		// GPU textures
@@ -106,6 +115,30 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		}
 		masked_tile_geometry_destroy(&self.geometry)
 		self^ = {}
+	}
+
+	// If `elevations` form a strictly ascending uniform grid of at least 2
+	// stops, returns the first and the inverse of the step between them.
+	@(private, require_results)
+	uniform_grid :: proc(elevations: []f32) -> (min_elevation, inv_step: f32, ok: bool) {
+		if len(elevations) < 2 {
+			return
+		}
+		first, last := elevations[0], elevations[len(elevations) - 1]
+		if last <= first {
+			return
+		}
+		step := (last - first) / f32(len(elevations) - 1)
+		if step <= 0.0 || math.is_nan(step) || math.is_inf(step) {
+			return
+		}
+		tolerance := step * 1e-4
+		for elevation, i in elevations {
+			if !(abs(elevation - (first + f32(i) * step)) <= tolerance) {
+				return
+			}
+		}
+		return first, 1.0 / step, true
 	}
 
 	// Makes the ramps of the layer's `values`, in the allocators of the last ones.
@@ -192,32 +225,49 @@ when FEATURE_LAYER_COLOR_RELIEF {
 			return
 		}
 
-		// The ramps at their new size, as RGBA floats and colors, keeping
-		// what fits of the last.
-		resize(&self.elevation_stops_data, int(ramp_size) * 4)
-		color_stops := mln_style.bitmap_image_make(
-			mln_style.Premultiplied,
-			{ramp_size, 1},
-			self.color_stops.data.allocator,
-		)
-		copy(color_stops.data[:], self.color_stops.data[:])
 		self.color_ramp_size = ramp_size
-
-		for i in 0 ..< int(ramp_size) {
-			// Store elevation in the R channel of an RGBA float vector
-			self.elevation_stops_data[i * 4] = elevation_stops_vector[i] // R = elevation
-			self.elevation_stops_data[i * 4 + 1] = 0.0 // G = unused
-			self.elevation_stops_data[i * 4 + 2] = 0.0 // B = unused
-			self.elevation_stops_data[i * 4 + 3] = 1.0 // A = unused
-
-			rgba := mln_style.color_to_premultiplied(color_stops_vector[i])
-			color_stops.data[i * 4] = support.saturating_cast(u8, rgba.r * 255.0)
-			color_stops.data[i * 4 + 1] = support.saturating_cast(u8, rgba.g * 255.0)
-			color_stops.data[i * 4 + 2] = support.saturating_cast(u8, rgba.b * 255.0)
-			color_stops.data[i * 4 + 3] = support.saturating_cast(u8, rgba.a * 255.0)
+		self.ramp_opaque = true
+		for color in color_stops_vector {
+			self.ramp_opaque &&= mln_style.color_to_premultiplied(color).a >= 1.0
 		}
-		mln_style.bitmap_image_destroy(&self.color_stops)
-		self.color_stops = color_stops
+		self.ramp_min_elevation, self.ramp_inv_step = 0.0, 0.0
+
+		if ramp_size <= UBO_MAX_STOPS {
+			self.ramp_mode = RAMP_MODE_UBO
+			self.ubo_elevations, self.ubo_colors = {}, {}
+			for elevation, i in elevation_stops_vector {
+				self.ubo_elevations[i / 4][i % 4] = elevation
+				self.ubo_colors[i] = mln_style.color_to_premultiplied(color_stops_vector[i])
+			}
+		} else {
+			if min_elevation, inv_step, uniform := uniform_grid(elevation_stops_vector[:]); uniform {
+				self.ramp_mode = RAMP_MODE_UNIFORM_TEXTURE
+				self.ramp_min_elevation = min_elevation
+				self.ramp_inv_step = inv_step
+			} else {
+				self.ramp_mode = RAMP_MODE_TEXTURE_SEARCH
+				resize(&self.elevation_stops_data, int(ramp_size) * 4)
+				for elevation, i in elevation_stops_vector {
+					texel := [4]f32{elevation, 0.0, 0.0, 1.0}
+					copy(self.elevation_stops_data[i * 4:], texel[:])
+				}
+			}
+
+			color_stops := mln_style.bitmap_image_make(
+				mln_style.Premultiplied,
+				{ramp_size, 1},
+				self.color_stops.data.allocator,
+			)
+			for color, i in color_stops_vector {
+				rgba := mln_style.color_to_premultiplied(color)
+				color_stops.data[i * 4] = support.saturating_cast(u8, rgba.r * 255.0)
+				color_stops.data[i * 4 + 1] = support.saturating_cast(u8, rgba.g * 255.0)
+				color_stops.data[i * 4 + 2] = support.saturating_cast(u8, rgba.b * 255.0)
+				color_stops.data[i * 4 + 3] = support.saturating_cast(u8, rgba.a * 255.0)
+			}
+			mln_style.bitmap_image_destroy(&self.color_stops)
+			self.color_stops = color_stops
+		}
 
 		self.color_ramp_changed = true
 	}
@@ -227,7 +277,7 @@ when FEATURE_LAYER_COLOR_RELIEF {
 	// opaque.
 	@(private = "file", require_results)
 	render_color_relief_layer_draws_opaque :: proc(self: ^Render_Color_Relief_Layer, opacity: f32) -> bool {
-		return opacity >= 1.0 && opaque_image(&self.color_stops)
+		return opacity >= 1.0 && self.ramp_opaque
 	}
 
 	// Makes the ramps' textures again if the ramps changed since.
@@ -244,27 +294,46 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		nearest.filter = .Nearest
 		nearest.wrap_u = .Clamp
 		nearest.wrap_v = .Clamp
-		elevation_stops := mln_engine.resources_texture(res, .Rgba32_Float, nearest)
-		data := slice.reinterpret([]u8, self.elevation_stops_data[:])
-		if err := mln_engine.resources_write_texture(res, &elevation_stops, data, {self.color_ramp_size, 1});
-		   err != nil {
-			fail(res, "Uploading the elevation stops failed", err)
+		if self.ramp_mode == RAMP_MODE_TEXTURE_SEARCH {
+			elevation_stops := mln_engine.resources_texture(res, .Rgba32_Float, nearest)
+			data := slice.reinterpret([]u8, self.elevation_stops_data[:])
+			if err := mln_engine.resources_write_texture(res, &elevation_stops, data, {self.color_ramp_size, 1});
+			   err != nil {
+				fail(res, "Uploading the elevation stops failed", err)
+			}
+			if texture, ok := &self.elevation_stops_texture.?; ok {
+				mln_engine.store_shared_destroy(texture)
+			}
+			self.elevation_stops_texture = elevation_stops
+		} else if self.elevation_stops_texture == nil {
+			// Modes 0 and 1 don't sample `elevation_stops`, but the shared shader
+			// layout still binds a texture at its slot.
+			placeholder := mln_engine.resources_texture(res, .Rgba32_Float, nearest)
+			zero: [4]f32
+			if err := mln_engine.resources_write_texture(res, &placeholder, slice.reinterpret([]u8, zero[:]), {1, 1});
+			   err != nil {
+				fail(res, "Uploading the elevation stops placeholder failed", err)
+			}
+			self.elevation_stops_texture = placeholder
 		}
-		if texture, ok := &self.elevation_stops_texture.?; ok {
-			mln_engine.store_shared_destroy(texture)
-		}
-		self.elevation_stops_texture = elevation_stops
 
 		linear := mln_gfx.SAMPLER_STATE_DEFAULT
 		linear.filter = .Linear
 		linear.wrap_u = .Clamp
 		linear.wrap_v = .Clamp
-		color_stops := mln_style.shared_premultiplied_image_create(mln_style.bitmap_image_clone(&self.color_stops))
-		if texture, ok := &self.color_stops_texture.?; ok {
-			mln_engine.resources_set_image(res, texture, color_stops)
-			mln_engine.resources_set_sampler(res, texture, linear)
-		} else {
-			self.color_stops_texture = mln_engine.resources_image_texture(res, color_stops, linear)
+		if self.ramp_mode != RAMP_MODE_UBO {
+			color_stops := mln_style.shared_premultiplied_image_create(mln_style.bitmap_image_clone(&self.color_stops))
+			if texture, ok := &self.color_stops_texture.?; ok {
+				mln_engine.resources_set_image(res, texture, color_stops)
+				mln_engine.resources_set_sampler(res, texture, linear)
+			} else {
+				self.color_stops_texture = mln_engine.resources_image_texture(res, color_stops, linear)
+			}
+		} else if self.color_stops_texture == nil {
+			placeholder := mln_style.shared_premultiplied_image_create(
+				mln_style.bitmap_image_make(mln_style.Premultiplied, {1, 1}),
+			)
+			self.color_stops_texture = mln_engine.resources_image_texture(res, placeholder, linear)
 		}
 
 		self.color_ramp_changed = false
@@ -456,13 +525,11 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		values: ^mln_engine.Layer_Values(mln_style.Color_Relief),
 		allocator: runtime.Allocator,
 	) -> Render_Color_Relief_Layer {
-		// Initialize color ramp data with RGBA format (4 floats per stop)
-		color_ramp_size := u32(256)
 		layer := Render_Color_Relief_Layer {
-			color_ramp_size = color_ramp_size,
+			ramp_mode = RAMP_MODE_UBO,
 			color_ramp_changed = true,
-			elevation_stops_data = make([dynamic]f32, int(color_ramp_size) * 4, allocator),
-			color_stops = mln_style.bitmap_image_make(mln_style.Premultiplied, {color_ramp_size, 1}, allocator),
+			elevation_stops_data = make([dynamic]f32, allocator),
+			color_stops = mln_style.bitmap_image_make(mln_style.Premultiplied, {1, 1}, allocator),
 			geometry = {globe_meshes = globe_tile_mesh_cache_make(allocator)},
 		}
 
@@ -545,8 +612,7 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		tile_props := Color_Relief_Tile_Props_UBO {
 			// Use stride (dim + 4) for dimension, as the texture includes a
 			// 2-pixel border
-			dimension       = {f32(dem_data.stride), f32(dem_data.stride)},
-			color_ramp_size = i32(self.color_ramp_size),
+			dimension = {f32(dem_data.stride), f32(dem_data.stride)},
 		}
 		previous_dem: Maybe(Dem_Texture)
 		if value, ok := &previous.?; ok {
@@ -659,11 +725,17 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		}
 
 		props := Color_Relief_Evaluated_Props_UBO {
-			opacity      = opacity,
-			lighting_mix = layer_lighting_mix(
+			opacity       = opacity,
+			ramp_mode     = self.ramp_mode,
+			stop_count    = self.color_ramp_size,
+			min_elevation = self.ramp_min_elevation,
+			inv_step      = self.ramp_inv_step,
+			lighting_mix  = layer_lighting_mix(
 				cx.frame,
 				mln_style.evaluated_uniform(&cx.values.evaluated.paint.color_relief_lighting_mix),
 			),
+			elevations    = self.ubo_elevations,
+			colors        = self.ubo_colors,
 		}
 		mln_engine.group_block(&out.main, &color_relief_evaluated_props_ubo_block, &props)
 	}

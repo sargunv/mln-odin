@@ -6,8 +6,8 @@ import mln_gfx "mln:gfx"
 
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Color_Relief_Tile_Props_UBO, dimension) % 8 == 0, "ColorReliefTilePropsUBO::dimension is at an offset that the shading languages don't align it to")
-#assert(offset_of(Color_Relief_Tile_Props_UBO, color_ramp_size) % 4 == 0, "ColorReliefTilePropsUBO::color_ramp_size is at an offset that the shading languages don't align it to")
 #assert(offset_of(Color_Relief_Tile_Props_UBO, pad_tile0) % 4 == 0, "ColorReliefTilePropsUBO::pad_tile0 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Color_Relief_Tile_Props_UBO, pad_tile1) % 4 == 0, "ColorReliefTilePropsUBO::pad_tile1 is at an offset that the shading languages don't align it to")
 #assert(size_of(Color_Relief_Tile_Props_UBO) % 16 == 0, "ColorReliefTilePropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Color_Relief_Tile_Props_UBO), "ColorReliefTilePropsUBO has padding: name the gap's members `pad*`")
 
@@ -18,16 +18,22 @@ color_relief_tile_props_ubo_block := mln_gfx.Block {
 	size    = size_of(Color_Relief_Tile_Props_UBO),
 	members = {
 		{name = "dimension", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Color_Relief_Tile_Props_UBO, dimension))},
-		{name = "color_ramp_size", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Color_Relief_Tile_Props_UBO, color_ramp_size))},
 		{name = "pad_tile0", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Tile_Props_UBO, pad_tile0))},
+		{name = "pad_tile1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Tile_Props_UBO, pad_tile1))},
 	},
 }
 
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Color_Relief_Evaluated_Props_UBO, opacity) % 4 == 0, "ColorReliefEvaluatedPropsUBO::opacity is at an offset that the shading languages don't align it to")
+#assert(offset_of(Color_Relief_Evaluated_Props_UBO, ramp_mode) % 4 == 0, "ColorReliefEvaluatedPropsUBO::ramp_mode is at an offset that the shading languages don't align it to")
+#assert(offset_of(Color_Relief_Evaluated_Props_UBO, stop_count) % 4 == 0, "ColorReliefEvaluatedPropsUBO::stop_count is at an offset that the shading languages don't align it to")
+#assert(offset_of(Color_Relief_Evaluated_Props_UBO, min_elevation) % 4 == 0, "ColorReliefEvaluatedPropsUBO::min_elevation is at an offset that the shading languages don't align it to")
+#assert(offset_of(Color_Relief_Evaluated_Props_UBO, inv_step) % 4 == 0, "ColorReliefEvaluatedPropsUBO::inv_step is at an offset that the shading languages don't align it to")
 #assert(offset_of(Color_Relief_Evaluated_Props_UBO, lighting_mix) % 4 == 0, "ColorReliefEvaluatedPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
 #assert(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval1) % 4 == 0, "ColorReliefEvaluatedPropsUBO::pad_eval1 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval2) % 4 == 0, "ColorReliefEvaluatedPropsUBO::pad_eval2 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Color_Relief_Evaluated_Props_UBO, elevations) % 16 == 0, "ColorReliefEvaluatedPropsUBO::elevations is at an offset that the shading languages don't align it to")
+#assert(offset_of(Color_Relief_Evaluated_Props_UBO, colors) % 16 == 0, "ColorReliefEvaluatedPropsUBO::colors is at an offset that the shading languages don't align it to")
 #assert(size_of(Color_Relief_Evaluated_Props_UBO) % 16 == 0, "ColorReliefEvaluatedPropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Color_Relief_Evaluated_Props_UBO), "ColorReliefEvaluatedPropsUBO has padding: name the gap's members `pad*`")
 
@@ -38,8 +44,14 @@ color_relief_evaluated_props_ubo_block := mln_gfx.Block {
 	size    = size_of(Color_Relief_Evaluated_Props_UBO),
 	members = {
 		{name = "opacity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, opacity))},
+		{name = "ramp_mode", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, ramp_mode))},
+		{name = "stop_count", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, stop_count))},
+		{name = "min_elevation", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, min_elevation))},
+		{name = "inv_step", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, inv_step))},
 		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, lighting_mix))},
 		{name = "pad_eval1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval1))},
 		{name = "pad_eval2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval2))},
+		{name = "elevations", ty = int(UBO_ELEVATION_VECTORS), offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, elevations))},
+		{name = "colors", ty = int(UBO_MAX_STOPS), offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, colors))},
 	},
 }

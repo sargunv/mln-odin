@@ -641,10 +641,10 @@ program TerrainHillshadeShader
   Globe [PROJECTION_GLOBE,SHADOWS] 17898:4153e301a37813f8 23552:04bae4ea3ded80eb index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
     immediate 17853:168e4639b6bc5a88 23507:d87e60f1a3f9c59b
 program ColorReliefShader
-  Mercator [CLIP_LAYER_DEPTH] 6549:f600005d568c3edc 9762:b108d1a1bb633816 index=2 buffers=0:fragment:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:non-filtering,3:fragment:unfilterable-float,4:fragment:filtering,5:fragment:float
-    immediate 6504:63f9b20d073b621e 9717:2e6bb4a2956005e8
-  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 13835:7655c05498a4939c 16988:b92877add457c384 index=2 buffers=0:fragment:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:non-filtering,3:fragment:unfilterable-float,4:fragment:filtering,5:fragment:float
-    immediate 13790:87a974010f5a0fd6 16943:6aece3db8b5e0536
+  Mercator [CLIP_LAYER_DEPTH] 6699:62b50a409abd0d8e 11116:963f0ccabfe14fae index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:non-filtering,3:fragment:unfilterable-float,4:fragment:filtering,5:fragment:float
+    immediate 6654:35504165a2ccd404 11071:e324ebf1b2beb58c
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 13985:539c2752e273082e 18342:f57860a97c6e52ac index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:non-filtering,3:fragment:unfilterable-float,4:fragment:filtering,5:fragment:float
+    immediate 13940:63d3e6e50262d62c 18297:5816a98d650af602
 program SymbolIconShader
   Mercator [CLIP_LAYER_DEPTH] 13025:65859f27293d141d 8469:bf6e1a4e983fbf27 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float
     immediate 12980:b9aad2fe7dcbc073 8424:3fda439a0852c09d
