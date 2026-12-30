@@ -559,6 +559,18 @@ Draw_Objects :: struct {
 	storage_vertices:            [dynamic]Draw_Objects_Storage_Vertex, // Owned.
 	// How often a buffer of `storage_vertices` changed.
 	storage_epoch:               u64,
+	// Whether the mesh changed since its last upload, or that one didn't write
+	// all.
+	upload_dirty:                bool,
+	// Whether a texture is in `textures`.
+	has_textures:                bool,
+	// Whether its indexes, and whether anything it reads, are dynamic, as of its
+	// last upload.
+	has_dynamic_indexes:         bool,
+	has_dynamic_buffers:         bool,
+	// The context's epoch, `dynamic_` with `has_dynamic_buffers` and `static_`
+	// without, as of its last upload.
+	uploaded_epoch:              u64,
 	color_mode:                  mln_gfx.Color_Mode,
 	cull_face_mode:              mln_gfx.Cull_Face_Mode,
 	mode:                        mln_gfx.Draw_Mode,
@@ -629,9 +641,12 @@ draw_objects_make :: proc(
 	textures: Textures,
 	allocator := context.allocator,
 ) -> Draw_Objects {
+	textures := textures
 	return {
 		id = simple_identity_make(),
 		shader = shader,
+		upload_dirty = true,
+		has_textures = textures_any(&textures),
 		vertex_attributes = geometry.vertices,
 		instance_attributes = geometry.instances,
 		vertex_attributes_changed = true,
@@ -686,6 +701,16 @@ maybe_texture_destroy :: proc(self: ^Maybe(Texture)) {
 	self^ = nil
 }
 
+@(private = "file", require_results)
+textures_any :: proc(self: ^Textures) -> bool {
+	for texture in self {
+		if texture != nil {
+			return true
+		}
+	}
+	return false
+}
+
 @(private = "file")
 textures_destroy :: proc(self: ^Textures) {
 	support.destroy_all(self[:], maybe_texture_destroy)
@@ -725,10 +750,26 @@ draw_objects_destroy_geometry :: proc(self: ^Draw_Objects) {
 	self.geometry = nil
 }
 
+// Whether an upload has nothing to write: neither the mesh nor what it shares
+// changed since the last one, as the context's `epochs` say.
+@(private, require_results)
+draw_objects_is_upload_clean :: proc(self: ^Draw_Objects, epochs: Upload_Epochs) -> bool {
+	return !self.upload_dirty && self.uploaded_epoch == draw_objects_upload_epoch(self, epochs)
+}
+
+// The epoch that tells whether what the mesh reads changed.
+@(private = "file", require_results)
+draw_objects_upload_epoch :: proc(self: ^Draw_Objects, epochs: Upload_Epochs) -> u64 {
+	return epochs.dynamic_ if self.has_dynamic_buffers else epochs.static_
+}
+
 // Uploads the indexes, vertex attributes, vertices read as storage
 // buffers and textures, where they changed since the last upload.
 @(private)
 draw_objects_upload :: proc(self: ^Draw_Objects, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
+	if draw_objects_is_upload_clean(self, context_.epochs) {
+		return
+	}
 	if err := draw_objects_upload_in(self, gpu, context_); err != nil {
 		message := fmt.tprintf("Uploading %s failed", self.shader.program.name)
 		draw_context_fail(context_, draw_error_message(message, err))
@@ -738,12 +779,17 @@ draw_objects_upload :: proc(self: ^Draw_Objects, gpu: ^mln_gfx.Gpu, context_: ^D
 @(private = "file")
 draw_objects_upload_in :: proc(self: ^Draw_Objects, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) -> mln_gfx.Gpu_Error {
 	program := self.shader.program
-	if _, uploaded := draw_indexes_buffer(&self.indexes, context_);
-	   !uploaded && draw_indexes_len(&self.indexes, context_) == 0 {
-		// Not an assert: a host's layer type may make a mesh of no indexes.
-		return nil
+	was_dirty := self.upload_dirty
+	uploaded := true
+	if was_dirty || self.has_dynamic_indexes {
+		if _, made := draw_indexes_buffer(&self.indexes, context_);
+		   !made && draw_indexes_len(&self.indexes, context_) == 0 {
+			// Not an assert: a host's layer type may make a mesh of no indexes.
+			return nil
+		}
+		draw_indexes_upload(&self.indexes, gpu, context_) or_return
+		_, uploaded = draw_indexes_buffer(&self.indexes, context_)
 	}
-	draw_indexes_upload(&self.indexes, gpu, context_) or_return
 
 	// An attribute binds again where its array changed, or where the
 	// upload writes what it reads, which may be new. A failed upload
@@ -799,14 +845,44 @@ draw_objects_upload_in :: proc(self: ^Draw_Objects, gpu: ^mln_gfx.Gpu, context_:
 		}
 	}
 
-	for &slot in self.textures {
-		texture := (&slot.?) or_continue
-		if err := draw_context_upload_texture(context_, gpu, texture); err != nil {
-			draw_context_fail(context_, draw_error_message("Uploading a texture failed", err))
+	if self.has_textures {
+		for &slot in self.textures {
+			texture := (&slot.?) or_continue
+			if err := draw_context_upload_texture(context_, gpu, texture); err != nil {
+				uploaded = false
+				draw_context_fail(context_, draw_error_message("Uploading a texture failed", err))
+			}
 		}
 	}
 
+	if was_dirty {
+		self.has_dynamic_indexes = draw_indexes_is_dynamic(&self.indexes, context_)
+		self.has_dynamic_buffers = self.has_dynamic_indexes || draw_objects_reads_dynamic_vertices(self, context_)
+	}
+	if uploaded {
+		self.upload_dirty = false
+		self.uploaded_epoch = draw_objects_upload_epoch(self, context_.epochs)
+	}
 	return nil
+}
+
+// Whether an attribute or a storage buffer that it reads is of dynamic vertices.
+@(private = "file", require_results)
+draw_objects_reads_dynamic_vertices :: proc(self: ^Draw_Objects, context_: ^Draw_Context) -> bool {
+	if reads_dynamic_vertices(context_, &self.vertex_attributes, &self.vertex_slots_of) {
+		return true
+	}
+	if attrs, ok := &self.instance_attributes.?;
+	   ok && reads_dynamic_vertices(context_, attrs, &self.instance_slots_of) {
+		return true
+	}
+	for &storage in self.storage_vertices {
+		vertices := draw_context_vertices(context_, &storage.vertices)
+		if vertices != nil && vertices_is_dynamic(vertices) {
+			return true
+		}
+	}
+	return false
 }
 
 // The program the mesh draws with. Borrowed: static.
@@ -1078,6 +1154,7 @@ draw_objects_draw_in :: proc(
 @(private)
 draw_objects_change_vertex_attributes :: proc(self: ^Draw_Objects) -> ^Vertex_Attribute_Array {
 	self.vertex_attributes_changed = true
+	self.upload_dirty = true
 	if vertex_attribute_array_has_own(&self.vertex_attributes) {
 		draw_objects_destroy_geometry(self)
 	}
@@ -1094,6 +1171,7 @@ draw_objects_change_paint_attributes :: proc(self: ^Draw_Objects) -> ^Vertex_Att
 		attributes, changed = instances, &self.instance_attributes_changed
 	}
 	changed^ = true
+	self.upload_dirty = true
 	if vertex_attribute_array_has_own(attributes) {
 		draw_objects_destroy_geometry(self)
 	}
@@ -1123,6 +1201,7 @@ draw_objects_read_as_storage :: proc(
 	if buffer, ok := vertices.?; ok {
 		append(&self.storage_vertices, Draw_Objects_Storage_Vertex{id, buffer, nil})
 	}
+	self.upload_dirty = true
 	self.storage_epoch += 1
 }
 
@@ -1170,6 +1249,8 @@ draw_objects_set_texture :: proc(self: ^Draw_Objects, slot: mln_gfx.Texture_Slot
 		replaced := self.textures[slot]
 		self.textures[slot] = store_shared_clone(texture) if texture != nil else nil
 		maybe_texture_destroy(&replaced)
+		self.has_textures = textures_any(&self.textures)
+		self.upload_dirty = true
 	}
 }
 
@@ -1194,6 +1275,7 @@ draw_objects_replace_indexes :: proc(self: ^Draw_Objects, indexes: Draw_Indexes,
 	self.indexes = indexes
 	delete(self.ranges)
 	self.ranges = ranges
+	self.upload_dirty = true
 }
 
 // Culls faces as `cull_face_mode` says from the next draw on.
@@ -1241,6 +1323,7 @@ draw_objects_set_shader_define :: proc(self: ^Draw_Objects, define: mln_gfx.Defi
 	self.shader_id = nil
 	clear(&self.pipelines)
 	draw_objects_destroy_geometry(self)
+	self.upload_dirty = true
 	self.storage_epoch += 1
 }
 
@@ -1385,6 +1468,10 @@ objects_mesh_seq :: proc(self: ^Objects_Mesh) -> i64 {
 // See `draw_objects_upload`.
 @(private)
 objects_mesh_upload :: proc(self: ^Objects_Mesh, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
+	if objects := draw_context_mesh(context_, self);
+	   objects != nil && draw_objects_is_upload_clean(objects, context_.epochs) {
+		return
+	}
 	if objects := draw_context_take_mesh(context_, self); objects != nil {
 		draw_objects_upload(objects, gpu, context_)
 		draw_context_put_mesh(context_, self, objects)

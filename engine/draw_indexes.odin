@@ -128,6 +128,27 @@ indexes_update :: proc(self: ^Indexes, indexes: []u16) -> bool {
 	return true
 }
 
+// Whether updates may replace the indexes.
+@(private = "file", require_results)
+indexes_is_dynamic :: proc(self: ^Indexes) -> bool {
+	_, ok := self.place.(Dynamic_Indexes)
+	return ok
+}
+
+// Whether the next upload makes or writes the indexes' buffer.
+@(private, require_results)
+indexes_needs_upload :: proc(self: ^Indexes) -> bool {
+	switch &place in self.place {
+	case Index_Data:
+		return true
+	case Buffer:
+		return false
+	case Dynamic_Indexes:
+		return place.dirty || place.buffer == nil && place.capacity > 0
+	}
+	return false
+}
+
 // Makes the next upload write dynamic indexes over their buffer, whose writes
 // so far the GPU may not have taken.
 @(private)
@@ -278,6 +299,13 @@ draw_indexes_buffer :: proc(self: ^Draw_Indexes, context_: ^Draw_Context) -> (id
 		return
 	}
 	return indexes_buffer(indexes)
+}
+
+// Whether updates may replace the indexes.
+@(private, require_results)
+draw_indexes_is_dynamic :: proc(self: ^Draw_Indexes, context_: ^Draw_Context) -> bool {
+	indexes := draw_indexes_indexes(self, context_)
+	return indexes != nil && indexes_is_dynamic(indexes)
 }
 
 // What geometry made of the indexes holds: the store's indexes, which

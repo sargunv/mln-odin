@@ -42,7 +42,7 @@ texture_image_size :: proc(self: ^Texture_Image) -> mln_gfx.Size {
 	return {}
 }
 
-@(private = "file")
+@(private)
 texture_image_destroy :: proc(self: ^Texture_Image) {
 	switch &image in self {
 	case ^mln_style.Shared_Premultiplied_Image:
@@ -335,7 +335,9 @@ texture2_d_set_sampler :: proc(self: ^Texture2_D, sampler: mln_gfx.Sampler_State
 }
 
 // Sets the RGBA image the next upload writes, and the texture's size to
-// the image's. Takes ownership of `image`.
+// the image's, of a texture that no draw binds yet: that of one that draws bind is
+// set through the context (`draw_context_set_texture_image`). Takes ownership of
+// `image`.
 @(private)
 texture2_d_set_image :: proc(self: ^Texture2_D, image: Maybe(Texture_Image)) {
 	image := image
@@ -351,7 +353,8 @@ texture2_d_set_image :: proc(self: ^Texture2_D, image: Maybe(Texture_Image)) {
 }
 
 // Sets the texels, of the texture's format, that the next upload writes, and the
-// texture's size to `size`. Takes ownership of `texels`.
+// texture's size to `size`, of a texture that no draw binds yet. Takes ownership
+// of `texels`.
 @(private)
 texture2_d_set_texels :: proc(self: ^Texture2_D, texels: [dynamic]u8, size: mln_gfx.Size) {
 	texture2_d_set_size(self, size)

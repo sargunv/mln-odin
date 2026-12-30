@@ -66,6 +66,9 @@ Attribute_Slots :: struct {
 	// The slot of each of the shader's attributes that the array has and
 	// the variant reads.
 	slots:  [mln_gfx.MAX_ATTRIBUTES]Maybe(u8),
+	// The first `count` are those of `slots` that are there.
+	used:   [mln_gfx.MAX_ATTRIBUTES]u8,
+	count:  int,
 }
 
 // Finds the slots in `array` of those of `attributes` that `shader`
@@ -80,7 +83,7 @@ attribute_slots_update :: proc(
 	if layout, ok := self.layout.?; ok && layout == array.layout {
 		return
 	}
-	self.slots = {}
+	self.slots, self.count = {}, 0
 	for &slot, i in self.slots[:min(len(self.slots), len(attributes))] {
 		if !mln_gfx.shader_key_reads(shader, &attributes[i]) {
 			continue
@@ -88,6 +91,8 @@ attribute_slots_update :: proc(
 		found := vertex_attribute_array_slot_of(array, attributes[i].name) or_continue
 		if at, ok := support.try_int_cast(u8, found); ok {
 			slot = at
+			self.used[self.count] = at
+			self.count += 1
 		}
 	}
 	self.layout = array.layout
@@ -201,10 +206,31 @@ binding :: proc(
 // `update_attribute_bindings`.
 @(private, require_results)
 needs_upload :: proc(context_: ^Draw_Context, overrides: ^Vertex_Attribute_Array, slots: ^Attribute_Slots) -> bool {
-	for slot in slots.slots {
-		at := slot.? or_continue
+	for at in slots.used[:slots.count] {
 		attribute := vertex_attribute_array_at(overrides, int(at))
 		if attribute != nil && attribute_source_needs_upload(attribute, context_) {
+			return true
+		}
+	}
+	return false
+}
+
+// Whether one of `overrides`' attributes that the shader reads, at `slots`, reads
+// dynamic vertices, as of the last `update_attribute_bindings`.
+@(private, require_results)
+reads_dynamic_vertices :: proc(
+	context_: ^Draw_Context,
+	overrides: ^Vertex_Attribute_Array,
+	slots: ^Attribute_Slots,
+) -> bool {
+	for at in slots.used[:slots.count] {
+		attribute := vertex_attribute_array_at(overrides, int(at))
+		if attribute == nil {
+			continue
+		}
+		shared := (&attribute.(Shared_Attribute)) or_continue
+		vertices := draw_context_vertices(context_, &shared.vertices)
+		if vertices != nil && vertices_is_dynamic(vertices) {
 			return true
 		}
 	}

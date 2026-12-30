@@ -187,11 +187,7 @@ add_image_texture :: proc(
 // Makes `image` what `texture` holds, which the next draw that binds it
 // uploads. Takes ownership of the reference `image`.
 resources_set_image :: proc(self: ^Resources, texture: ^Texture, image: ^mln_style.Shared_Premultiplied_Image) {
-	if texture_mut := draw_context_texture(self.context_, texture); texture_mut != nil {
-		texture2_d_set_image(texture_mut, Texture_Image(image))
-	} else {
-		support.arc_release(image)
-	}
+	draw_context_set_texture_image(self.context_, texture, image)
 }
 
 // Writes `data`, the texels of an image of `size` in rows from the top,

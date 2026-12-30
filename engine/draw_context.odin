@@ -18,6 +18,29 @@ import mln_wire "mln:wire"
 // no `Gpu`: each call that makes, writes or destroys a resource takes the
 // one the renderer was made for.
 
+// How often what draws share changed, so that a mesh whose upload is done
+// (`draw_objects_is_upload_clean`) looks for no more to write until it does.
+@(private)
+Upload_Epochs :: struct {
+	// Raised when dynamic vertices or indexes get new data, when a submission that
+	// failed makes them write all of it again, and with `static_`.
+	dynamic_: u64,
+	// Raised when vertices that aren't dynamic get new data, and when a texture
+	// gets an image or texels to upload.
+	static_:  u64,
+}
+
+@(private)
+upload_epochs_raise_dynamic :: proc(self: ^Upload_Epochs) {
+	self.dynamic_ += 1
+}
+
+@(private)
+upload_epochs_raise_static :: proc(self: ^Upload_Epochs) {
+	self.static_ += 1
+	self.dynamic_ += 1
+}
+
 // What the renderer draws with: its device, and the stores of the
 // textures, vertices, indexes, meshes and targets that draws share, which
 // the GPU objects of each are made from and released with.
@@ -29,6 +52,7 @@ Draw_Context :: struct {
 	style_textures:         map[string]Sample, // Owned, with its keys.
 	device:                 Resources_Device, // Owned.
 	caps:                   mln_gfx.Caps,
+	epochs:                 Upload_Epochs,
 	global_uniform_buffers: Uniform_Buffer_Array, // Owned.
 	// The sampler of each state a texture is sampled with.
 	samplers:               map[mln_gfx.Sampler_State]mln_gfx.Sampler_Id, // Owned.
@@ -510,7 +534,13 @@ draw_context_indexes :: proc(self: ^Draw_Context, handle: ^Index_Buffer) -> ^Ind
 @(private, require_results)
 draw_context_update_indexes :: proc(self: ^Draw_Context, handle: ^Index_Buffer, data: []u16) -> bool {
 	indexes := store_get(&self.indexes, handle)
-	return indexes != nil && indexes_update(indexes, data)
+	if indexes == nil || !indexes_update(indexes, data) {
+		return false
+	}
+	if indexes_needs_upload(indexes) {
+		upload_epochs_raise_dynamic(&self.epochs)
+	}
+	return true
 }
 
 // Writes the indexes of `handle` to a buffer, unless they have one that holds
@@ -575,7 +605,24 @@ when ODIN_TEST {
 // leaving them be, for another number of vertices.
 @(private)
 draw_context_update_vertices :: proc(self: ^Draw_Context, buffer: ^Vertex_Buffer, data: []$V) -> bool {
-	return vertex_store_update(&self.vertices, buffer, data)
+	vertices := vertex_store_get(&self.vertices, buffer)
+	if vertices == nil {
+		return false
+	}
+	// Those that take new bytes may no longer be dynamic.
+	was_dynamic := vertices_is_dynamic(vertices)
+	if !vertex_store_update(&self.vertices, buffer, data) {
+		return false
+	}
+	if !vertices_needs_upload(vertices) {
+		return true
+	}
+	if was_dynamic {
+		upload_epochs_raise_dynamic(&self.epochs)
+	} else {
+		upload_epochs_raise_static(&self.epochs)
+	}
+	return true
 }
 
 // Makes the next uploads of dynamic vertices and indexes write all of them, after
@@ -588,6 +635,7 @@ draw_context_write_dynamic_vertices_again :: proc(self: ^Draw_Context) {
 		indexes_write_all_again(indexes)
 	}
 	resources_device_invalidate_uniform_writes(&self.device)
+	upload_epochs_raise_dynamic(&self.epochs)
 }
 
 // The buffer of the vertices of `shared`, made of them by their first upload
@@ -618,6 +666,20 @@ draw_context_add_texture :: proc(self: ^Draw_Context, texture: Texture2_D) -> Te
 @(private, require_results)
 draw_context_texture :: proc(self: ^Draw_Context, handle: ^Texture) -> ^Texture2_D {
 	return store_get(&self.textures, handle)
+}
+
+// Makes `image` what the texture of `handle` holds, which the next draw that binds
+// it uploads. Takes ownership of `image`.
+@(private)
+draw_context_set_texture_image :: proc(self: ^Draw_Context, handle: ^Texture, image: Texture_Image) {
+	image := image
+	texture := draw_context_texture(self, handle)
+	if texture == nil {
+		texture_image_destroy(&image)
+		return
+	}
+	texture2_d_set_image(texture, image)
+	upload_epochs_raise_static(&self.epochs)
 }
 
 // The texture of `handle` and what changes it, or the error of a handle

@@ -249,6 +249,111 @@ draw__context__tests__a_draw_writes_an_update_of_the_vertices_it_binds :: proc(t
 	)
 }
 
+// A mesh whose buffers and textures did not change since its last upload skips
+// its walk, and an update of anything it reads ends that: its dynamic indexes,
+// the vertices of a frame that the GPU never got, and a texture's image.
+@(test)
+draw__context__tests__mesh_upload_still_writes_mutated_dynamic_buffers_and_textures :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	with_context(
+		t,
+		proc(t: ^testing.T, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
+			vertex :: proc(x: i16) -> Raster_Layout_Vertex {
+				return {a1 = {x, x}, a2 = {0, 0}}
+			}
+			image :: proc() -> ^mln_style.Shared_Premultiplied_Image {
+				pixels := mln_style.bitmap_image_make(mln_style.Premultiplied, {2, 2})
+				return mln_style.shared_premultiplied_image_create(pixels)
+			}
+			// A triangle of `vertices` and `indexes`, which the mesh takes.
+			triangle_mesh :: proc(
+				context_: ^Draw_Context,
+				vertices: Vertex_Buffer,
+				indexes: Index_Buffer,
+				textures: Textures,
+			) -> Objects_Mesh {
+				shader := draw_context_shader_key(context_, &programs_clipping_mask, Uniforms{}, .Mercator)
+				attrs := vertex_attribute_array_make()
+				stride := u32(size_of(Raster_Layout_Vertex))
+				vertex_attribute_array_set(&attrs, "pos", shared_attribute_make(vertices, .Short2, 0, stride))
+				return objects_mesh_make(
+					context_,
+					shader,
+					mln_gfx.COLOR_MODE_ALPHA_BLENDED,
+					mln_gfx.CULL_FACE_MODE_DISABLED,
+					Draw_Geometry {
+						vertices = attrs,
+						vertex_count = 3,
+						mode = mln_gfx.DRAW_MODE_TRIANGLES,
+						indexes = indexes,
+						ranges = slice.clone_to_dynamic([]Draw_Range{draw_range_indexes(0)}),
+						instances = nil,
+					},
+					textures,
+				)
+			}
+			corners := []Raster_Layout_Vertex{vertex(0), vertex(1), vertex(2)}
+			res := Resources {
+				gpu      = gpu,
+				context_ = context_,
+			}
+
+			// Buffers that never change, and a texture.
+			texture := resources_image_texture(&res, image(), mln_gfx.SAMPLER_STATE_DEFAULT)
+			defer store_shared_destroy(&texture)
+			textures: Textures
+			textures[0] = store_shared_clone(&texture)
+			static_mesh := triangle_mesh(
+				context_,
+				draw_context_add_vertices(context_, slice.clone_to_dynamic(corners)),
+				draw_context_add_indexes(context_, indexes_make(slice.clone_to_dynamic([]u16{0, 1, 2}))),
+				textures,
+			)
+			defer objects_mesh_destroy(&static_mesh)
+
+			// Vertices and indexes that change.
+			indexes := draw_context_add_indexes(context_, indexes_dynamic([]u16{0, 1, 2}, 6))
+			defer store_shared_destroy(&indexes)
+			dynamic_mesh := triangle_mesh(
+				context_,
+				draw_context_add_dynamic_vertices(context_, corners),
+				store_shared_clone(&indexes),
+				Textures{},
+			)
+			defer objects_mesh_destroy(&dynamic_mesh)
+
+			objects_mesh_upload(&static_mesh, gpu, context_)
+			objects_mesh_upload(&dynamic_mesh, gpu, context_)
+			stats := &context_.device.stats
+
+			// New indexes go up with the next upload.
+			testing.expect(t, draw_context_update_indexes(context_, &indexes, []u16{0, 2, 1}))
+			buffer_updates := stats.buffer_updates
+			objects_mesh_upload(&dynamic_mesh, gpu, context_)
+			testing.expect_value(t, stats.buffer_updates, buffer_updates + 1)
+
+			// The dynamic buffers of a frame that failed go up again.
+			draw_context_write_dynamic_vertices_again(context_)
+			buffer_updates = stats.buffer_updates
+			objects_mesh_upload(&dynamic_mesh, gpu, context_)
+			testing.expect(t, stats.buffer_updates > buffer_updates)
+
+			// So does a new image of a texture whose mesh is otherwise static.
+			resources_set_image(&res, &texture, image())
+			texture_updates := stats.num_texture_updates
+			objects_mesh_upload(&static_mesh, gpu, context_)
+			testing.expect_value(t, stats.num_texture_updates, texture_updates + 1)
+
+			// Without a change, an upload writes nothing.
+			buffer_updates, texture_updates = stats.buffer_updates, stats.num_texture_updates
+			objects_mesh_upload(&static_mesh, gpu, context_)
+			objects_mesh_upload(&dynamic_mesh, gpu, context_)
+			testing.expect_value(t, stats.buffer_updates, buffer_updates)
+			testing.expect_value(t, stats.num_texture_updates, texture_updates)
+		},
+	)
+}
+
 // What draws share stays in the context's stores while a handle to it lasts,
 // and goes once the last one drops and the context destroys what the
 // renderer released.

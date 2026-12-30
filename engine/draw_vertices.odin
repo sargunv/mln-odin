@@ -242,6 +242,16 @@ vertices_needs_upload :: proc(self: ^Vertices) -> bool {
 	return true
 }
 
+// Whether they were made as dynamic vertices.
+@(private, require_results)
+vertices_is_dynamic :: proc(self: ^Vertices) -> bool {
+	#partial switch _ in self.data {
+	case Vertex_Data_Dynamic, Vertex_Data_Written:
+		return true
+	}
+	return false
+}
+
 when ODIN_TEST {
 	// The bytes of the vertices while they are in memory for an upload, else
 	// empty. Borrowed: valid until the vertices change.
