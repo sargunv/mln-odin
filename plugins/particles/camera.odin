@@ -73,7 +73,7 @@ camera_forward_enu :: proc(angle_rad, pitch_rad: f64) -> [3]f32 {
 // parameters for `org.maplibre.mlnrs.plugin.particle-overlay`.
 @(private)
 Camera_Basis :: struct {
-	center_tile:   mln_plugin.Tile_Id,
+	center_tile:   mln_plugin.Draw_Tile_Id,
 	c:             [4]f32,
 	x:             [4]f32,
 	y:             [4]f32,
@@ -179,7 +179,7 @@ overlay_camera_state :: proc(frame: ^mln_plugin.Frame) -> (basis: Camera_Basis, 
 	last := support.saturating_cast(u32, tiles) - 1
 	cx := min(support.saturating_cast(u32, support.max_num(center_wx * tiles, 0.0)), last)
 	cy := min(support.saturating_cast(u32, support.max_num(center_wy * tiles, 0.0)), last)
-	center_tile := mln_plugin.tile_id_unwrapped(wrap, zoom_u, cx, cy)
+	center_tile := mln_plugin.Draw_Tile_Id(mln_plugin.tile_id_unwrapped(wrap, zoom_u, cx, cy))
 
 	eye := mln_plugin.view_eye_world(view)
 	world_size := TILE_SIZE * support.exp2(vinfo.zoom)

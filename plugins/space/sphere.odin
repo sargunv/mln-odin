@@ -16,7 +16,7 @@ camera :: proc(frame: ^mln_plugin.Frame) -> (m: matrix[4, 4]f32, err: mln_plugin
 	if info.is_globe {
 		tile_projection := mln_plugin.frame_tile_projection(
 			frame,
-			mln_plugin.tile_id_from_canonical(0, 0, 0),
+			mln_plugin.Draw_Tile_Id(mln_plugin.tile_id_from_canonical(0, 0, 0)),
 			{},
 		) or_return
 		return glam.mat4_from_cols_array(tile_projection.matrix_), nil

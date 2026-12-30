@@ -1349,11 +1349,11 @@ gltf_instance_prepare :: proc(
 			has_caster_proj = caster_err == nil
 		}
 
-		pixels_to_tile_units := mln_plugin.tile_id_pixels_to_tile_units(draw_id, 1.0, zoom)
-		globe_extrude_scale := mln_plugin.view_globe_extrude_scale(view, draw_id)
+		pixels_to_tile_units := mln_plugin.tile_id_pixels_to_tile_units(tile_id, 1.0, zoom)
+		globe_extrude_scale := mln_plugin.view_globe_extrude_scale(view, tile_id)
 		height_tile_units_per_meter := f32(
 			f64(mln_plugin.TILE_EXTENT) *
-			support.powi(f64(2.0), i32(draw_id.canonical_z)) /
+			support.powi(f64(2.0), i32(tile_id.canonical_z)) /
 			height_meters_per_world_unit,
 		)
 
@@ -1430,7 +1430,7 @@ gltf_instance_prepare :: proc(
 					clip = false,
 				}
 				main_group := mln_plugin.draws_main(draws)
-				_ = mln_plugin.draw_group_push_at(main_group, d.depth_mesh, tile_id, &depth_proj, opts, blocks[:])
+				_ = mln_plugin.draw_group_push_at(main_group, d.depth_mesh, draw_id, &depth_proj, opts, blocks[:])
 			}
 
 			is_blend := p.alpha_mode == ALPHA_MODE_BLEND
@@ -1447,7 +1447,7 @@ gltf_instance_prepare :: proc(
 				clip  = render_mode.use_depth_prepass && !is_blend,
 			}
 			main_group := mln_plugin.draws_main(draws)
-			_ = mln_plugin.draw_group_push_at(main_group, d.mesh, tile_id, &color_proj, opts, blocks[:])
+			_ = mln_plugin.draw_group_push_at(main_group, d.mesh, draw_id, &color_proj, opts, blocks[:])
 
 			if d.shadow_mesh != nil && has_caster_proj {
 				caster_opts := mln_plugin.Draw_Options {
@@ -1460,7 +1460,7 @@ gltf_instance_prepare :: proc(
 				_ = mln_plugin.draw_group_push_at(
 					shadow_group,
 					d.shadow_mesh,
-					tile_id,
+					draw_id,
 					&caster_proj,
 					caster_opts,
 					blocks[:],

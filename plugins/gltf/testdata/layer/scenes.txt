@@ -61,10 +61,10 @@
 > instance attribute color 27 all
 > instance attribute material_color 27 all
 > instance attribute ground_height 24 standing
-> texture 'base_color' 0 1 all
+> texture 'base_color' 0 1 defined HAS_TEXTURE
 > texture 'shadow_map' 3 1 defined SHADOWS
 > properties heading pitch roll scale altitude color material_color
-> msl vertexMain fragmentMain 1 13194 68b1041cdb2c8eb0
+> msl vertexMain fragmentMain 1 13270 0b8d97ba707b2a81
 > texture_slot 0 base_color
 > texture_slot 0 shadow_map
 > create
@@ -117,10 +117,10 @@
 > instance attribute color 27 all
 > instance attribute material_color 27 all
 > instance attribute ground_height 24 standing
-> texture 'base_color' 0 1 all
+> texture 'base_color' 0 1 defined HAS_TEXTURE
 > texture 'shadow_map' 3 1 defined SHADOWS
 > properties heading pitch roll scale altitude color material_color
-> msl vertexMain fragmentMain 1 13194 68b1041cdb2c8eb0
+> msl vertexMain fragmentMain 1 13270 0b8d97ba707b2a81
 > texture_slot 1 base_color
 > texture_slot 1 shadow_map
 > create
@@ -174,10 +174,10 @@
 > instance attribute color 27 all
 > instance attribute material_color 27 all
 > instance attribute ground_height 24 standing
-> texture 'base_color' 0 1 all
+> texture 'base_color' 0 1 defined HAS_TEXTURE
 > texture 'shadow_map' 3 1 defined SHADOWS
 > properties heading pitch roll scale altitude color material_color
-> msl vertexMain fragmentMain 1 13194 68b1041cdb2c8eb0
+> msl vertexMain fragmentMain 1 13270 0b8d97ba707b2a81
 > texture_slot 2 base_color
 > texture_slot 2 shadow_map
 > create
@@ -231,10 +231,10 @@
 > instance attribute color 27 all
 > instance attribute material_color 27 all
 > instance attribute ground_height 24 standing
-> texture 'base_color' 0 1 all
+> texture 'base_color' 0 1 defined HAS_TEXTURE
 > texture 'shadow_map' 3 1 defined SHADOWS
 > properties heading pitch roll scale altitude color material_color
-> msl vertexMain fragmentMain 1 13194 68b1041cdb2c8eb0
+> msl vertexMain fragmentMain 1 13270 0b8d97ba707b2a81
 > texture_slot 3 base_color
 > texture_slot 3 shadow_map
 > create
@@ -243,7 +243,7 @@
 > drop instance
 > drop program 3
 < plugin 1000 60
-> 13684 71935c698588b848
+> 13684 38e2a41e9dbf4df2
 < decode 1
 > decode invalid 986e16387c067b34
 > error InvalidArgument: invalid GLB declared length 1853190772 for 17 byte input
@@ -772,34 +772,31 @@
 > id
 > paint_attributes layer-7
 > paint 2
-> create_texture 0 1 0 0 0 0
-> texture 3
-> write_texture 3 1 1 4 994f76653e2a3951
 > tile resource 2
-> resource 4
-> buffer 4 0
-> buffer 4 1
-> buffer 4 2
-> buffer 4 4
+> resource 3
+> buffer 3 0
+> buffer 3 1
+> buffer 3 2
+> buffer 3 4
 > create_vertices 2 36 72 4cfaaa6b3ca41189
-> vertices 5
+> vertices 4
 > create_indexes 6 0baeb1cfe195b496
-> indexes 6
-> image_count 4 = 3
-> image_count 4 = 3
-> image 4 0
-> image 4 1
+> indexes 5
+> image_count 3 = 3
+> image_count 3 = 3
+> image 3 0
+> image 3 1
+> create_texture 0 1 0 0 0 0
+> texture 6
+> write_texture 6 1 2 8 e90c629469547c02
+> image 3 2
 > create_texture 0 1 0 0 0 0
 > texture 7
-> write_texture 7 1 2 8 e90c629469547c02
-> image 4 2
-> create_texture 0 1 0 0 0 0
-> texture 8
-> write_texture 8 1 3 12 07199d65ccc4a0ce
-> downgrade 4
-> weak 9
+> write_texture 7 1 3 12 07199d65ccc4a0ce
+> downgrade 3
+> weak 8
 > create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 0 0 0
-> vertex binding 5 36 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
@@ -807,14 +804,12 @@
 > attribute anchor 9 0
 > attribute ground_frame 27 4
 > range 28 11 21 2 2
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 10
-> mesh_set_sampler 10 1 1 1 1 1 0
+> triangles 1 vertices 2 indexes 5
+> mesh 9
 > create_ground_heights
-> heights 11
+> heights 10
 > create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint 2 color 4 cull 0 0 0
-> vertex binding 5 36 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
@@ -822,13 +817,12 @@
 > attribute anchor 9 0
 > attribute ground_frame 27 4
 > range 28 11 21 2 2
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 12
+> triangles 1 vertices 2 indexes 5
+> mesh 11
 > create_ground_heights
-> heights 13
-> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 1 0 0
-> vertex binding 5 36 0
+> heights 12
+> create_mesh program 0 variant 2 defines [HAS_TEXTURE] paint 2 color 0 cull 1 0 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
@@ -836,14 +830,14 @@
 > attribute anchor 9 0
 > attribute ground_frame 27 4
 > range 17 6 24 2 2
-> binds 1 7
-> triangles 1 vertices 2 indexes 6
-> mesh 14
-> mesh_set_sampler 14 1 1 1 0 1 0
+> binds 1 6
+> triangles 1 vertices 2 indexes 5
+> mesh 13
+> mesh_set_sampler 13 1 1 1 0 1 0
 > create_ground_heights
-> heights 15
+> heights 14
 > create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint 2 color 4 cull 1 0 0
-> vertex binding 5 36 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
@@ -851,13 +845,12 @@
 > attribute anchor 9 0
 > attribute ground_frame 27 4
 > range 17 6 24 2 2
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 16
+> triangles 1 vertices 2 indexes 5
+> mesh 15
 > create_ground_heights
-> heights 17
+> heights 16
 > create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 1 0 0
-> vertex binding 5 36 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
@@ -865,79 +858,20 @@
 > attribute anchor 9 0
 > attribute ground_frame 27 4
 > range 20 16 45 2 2
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 18
-> mesh_set_sampler 18 1 1 0 1 1 0
+> triangles 1 vertices 2 indexes 5
+> mesh 17
 > create_ground_heights
-> heights 19
-> drop resource 4
+> heights 18
+> drop resource 3
 > tile resource 3
-> resource 20
-> buffer 20 0
-> buffer 20 1
-> buffer 20 2
-> buffer 20 4
-> create_vertices 4 36 144 12e14640c397ede3
-> vertices 21
-> create_indexes 7 6fa5375c50fdf93e
-> indexes 22
-> image_count 20 = 0
-> image_count 20 = 0
-> downgrade 20
-> weak 23
-> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 0 0 0
-> vertex binding 21 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 1 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 30 21 6 6 4
-> binds 1 3
-> triangles 1 vertices 4 indexes 22
-> mesh 24
-> create_ground_heights
-> heights 25
-> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 1 0 0
-> vertex binding 21 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 1 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 29 2 48 6 4
-> binds 1 3
-> triangles 1 vertices 4 indexes 22
-> mesh 26
-> mesh_set_sampler 26 1 1 1 0 1 0
-> create_ground_heights
-> heights 27
-> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 0 0 0
-> vertex binding 21 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 1 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 13 8 0 6 4
-> binds 1 3
-> triangles 1 vertices 4 indexes 22
-> mesh 28
-> mesh_set_sampler 28 1 1 0 1 1 0
-> create_ground_heights
-> heights 29
-> drop resource 20
+> no resource
 > drop paint 2
 > drop vertices 1
 > made
 > create_tile_resources
 > has_data_for_pass 1 1
 > tile geometry
-> metadata 44
+> metadata 20
 > frame info 0 0 1
 > paint_f32 7
 > = 3f434d0c
@@ -947,277 +881,115 @@
 > = 0
 > shadow_frame 0
 > geometry_vertices 0
-> vertices 30
+> vertices 19
 > paint_is_constant 9 0
 > id
 > paint_attributes layer-7
-> no paint
+> paint 20
 > tile resource 2
-> resource 31
-> paint_map_is_constant 9 '' 0
-> id
-> paint_attributes_with_keys layer-7
-> key 9 ''
-> paint 32
-> create_mesh program 0 variant 2 defines [] paint 32 color 0 cull 0 0 0
-> vertex binding 5 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 30 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 28 11 21 3 1
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 33
-> mesh_set_sampler 33 1 1 1 1 1 0
-> create_ground_heights
-> heights 34
-> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint none color 4 cull 0 0 0
-> vertex binding 5 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 30 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 28 11 21 3 1
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 35
-> create_ground_heights
-> heights 36
+> resource 21
 > paint_map_is_constant 9 '' 1
-> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
-> vertex binding 5 36 0
+> create_mesh program 0 variant 2 defines [] paint 20 color 0 cull 0 0 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
-> instance binding 30 20 0
+> instance binding 19 20 0
 > attribute anchor 9 0
 > attribute ground_frame 27 4
-> range 17 6 24 3 1
-> binds 1 7
-> triangles 1 vertices 2 indexes 6
-> mesh 37
-> mesh_set_sampler 37 1 1 1 0 1 0
+> range 28 11 21 8 3
+> triangles 1 vertices 2 indexes 5
+> mesh 22
 > create_ground_heights
-> heights 38
-> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint none color 4 cull 1 0 0
-> vertex binding 5 36 0
+> heights 23
+> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint 20 color 4 cull 0 0 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
-> instance binding 30 20 0
+> instance binding 19 20 0
 > attribute anchor 9 0
 > attribute ground_frame 27 4
-> range 17 6 24 3 1
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 39
+> range 28 11 21 8 3
+> triangles 1 vertices 2 indexes 5
+> mesh 24
 > create_ground_heights
-> heights 40
-> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
-> vertex binding 5 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 30 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 20 16 45 3 1
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 41
-> mesh_set_sampler 41 1 1 0 1 1 0
-> create_ground_heights
-> heights 42
-> drop resource 31
-> tile resource 3
-> resource 43
-> paint_map_is_constant 9 'body' 1
-> create_mesh program 0 variant 2 defines [] paint none color 0 cull 0 0 0
-> vertex binding 21 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 30 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 30 21 6 5 4
-> binds 1 3
-> triangles 1 vertices 4 indexes 22
-> mesh 44
-> create_ground_heights
-> heights 45
-> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
-> vertex binding 21 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 30 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 29 2 48 5 4
-> binds 1 3
-> triangles 1 vertices 4 indexes 22
-> mesh 46
-> mesh_set_sampler 46 1 1 1 0 1 0
-> create_ground_heights
-> heights 47
-> create_mesh program 0 variant 2 defines [] paint none color 0 cull 0 0 0
-> vertex binding 21 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 30 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 13 8 0 5 4
-> binds 1 3
-> triangles 1 vertices 4 indexes 22
-> mesh 48
-> mesh_set_sampler 48 1 1 0 1 1 0
-> create_ground_heights
-> heights 49
-> drop resource 43
-> tile resource 2
-> resource 50
+> heights 25
 > paint_map_is_constant 9 '' 1
-> create_mesh program 0 variant 2 defines [] paint none color 0 cull 0 0 0
-> vertex binding 5 36 0
+> create_mesh program 0 variant 2 defines [HAS_TEXTURE] paint 20 color 0 cull 1 0 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
-> instance binding 30 20 0
+> instance binding 19 20 0
 > attribute anchor 9 0
 > attribute ground_frame 27 4
-> range 28 11 21 4 4
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 51
-> mesh_set_sampler 51 1 1 1 1 1 0
+> range 17 6 24 8 3
+> binds 1 6
+> triangles 1 vertices 2 indexes 5
+> mesh 26
+> mesh_set_sampler 26 1 1 1 0 1 0
 > create_ground_heights
-> heights 52
-> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint none color 4 cull 0 0 0
-> vertex binding 5 36 0
+> heights 27
+> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint 20 color 4 cull 1 0 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
-> instance binding 30 20 0
+> instance binding 19 20 0
 > attribute anchor 9 0
 > attribute ground_frame 27 4
-> range 28 11 21 4 4
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 53
+> range 17 6 24 8 3
+> triangles 1 vertices 2 indexes 5
+> mesh 28
 > create_ground_heights
-> heights 54
-> paint_map_is_constant 9 '' 1
-> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
-> vertex binding 5 36 0
+> heights 29
+> create_mesh program 0 variant 2 defines [] paint 20 color 0 cull 1 0 0
+> vertex binding 4 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
-> instance binding 30 20 0
+> instance binding 19 20 0
 > attribute anchor 9 0
 > attribute ground_frame 27 4
-> range 17 6 24 4 4
-> binds 1 7
-> triangles 1 vertices 2 indexes 6
-> mesh 55
-> mesh_set_sampler 55 1 1 1 0 1 0
+> range 20 16 45 8 3
+> triangles 1 vertices 2 indexes 5
+> mesh 30
 > create_ground_heights
-> heights 56
-> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint none color 4 cull 1 0 0
-> vertex binding 5 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 30 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 17 6 24 4 4
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 57
-> create_ground_heights
-> heights 58
-> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
-> vertex binding 5 36 0
-> attribute pos_u 27 0
-> attribute normal_v 27 16
-> attribute vertex_color 28 32
-> instance binding 30 20 0
-> attribute anchor 9 0
-> attribute ground_frame 27 4
-> range 20 16 45 4 4
-> binds 1 3
-> triangles 1 vertices 2 indexes 6
-> mesh 59
-> mesh_set_sampler 59 1 1 0 1 1 0
-> create_ground_heights
-> heights 60
-> drop resource 50
-> drop paint 32
-> drop vertices 30
+> heights 31
+> drop resource 21
+> drop paint 20
+> drop vertices 19
 > made
 > drop first
-> drop mesh 10
-> drop heights 11
-> drop mesh 12
-> drop heights 13
-> drop mesh 14
-> drop heights 15
-> drop mesh 16
-> drop heights 17
-> drop mesh 18
-> drop heights 19
+> drop mesh 9
+> drop heights 10
+> drop mesh 11
+> drop heights 12
+> drop mesh 13
+> drop heights 14
+> drop mesh 15
+> drop heights 16
+> drop mesh 17
+> drop heights 18
+> drop instance
+> drop program 0
+> drop weak 8
+> drop vertices 4
+> drop indexes 5
+> drop texture 6
+> drop texture 7
+> drop second
+> drop mesh 22
+> drop heights 23
 > drop mesh 24
 > drop heights 25
 > drop mesh 26
 > drop heights 27
 > drop mesh 28
 > drop heights 29
-> drop instance
-> drop program 0
-> drop texture 3
-> drop weak 9
-> drop vertices 5
-> drop indexes 6
-> drop texture 7
-> drop texture 8
-> drop weak 23
-> drop vertices 21
-> drop indexes 22
-> drop second
-> drop mesh 33
-> drop heights 34
-> drop mesh 35
-> drop heights 36
-> drop mesh 37
-> drop heights 38
-> drop mesh 39
-> drop heights 40
-> drop mesh 41
-> drop heights 42
-> drop mesh 44
-> drop heights 45
-> drop mesh 46
-> drop heights 47
-> drop mesh 48
-> drop heights 49
-> drop mesh 51
-> drop heights 52
-> drop mesh 53
-> drop heights 54
-> drop mesh 55
-> drop heights 56
-> drop mesh 57
-> drop heights 58
-> drop mesh 59
-> drop heights 60
+> drop mesh 30
+> drop heights 31
 < tile 2
 > create_tile_resources
 > has_data_for_pass 1 1
@@ -1239,30 +1011,27 @@
 > id
 > paint_attributes layer-7
 > paint 3
-> create_texture 0 1 0 0 0 0
-> texture 4
-> write_texture 4 1 1 4 994f76653e2a3951
 > tile resource 0
+> resource 4
+> buffer 4 0
+> buffer 4 1
+> buffer 4 2
+> buffer 4 4
+> drop resource 4
+> tile resource 3
 > resource 5
 > buffer 5 0
 > buffer 5 1
 > buffer 5 2
 > buffer 5 4
 > drop resource 5
-> tile resource 3
+> tile resource 0
 > resource 6
 > buffer 6 0
 > buffer 6 1
 > buffer 6 2
 > buffer 6 4
 > drop resource 6
-> tile resource 0
-> resource 7
-> buffer 7 0
-> buffer 7 1
-> buffer 7 2
-> buffer 7 4
-> drop resource 7
 > drop paint 3
 > drop vertices 2
 > drop texture 1
@@ -1270,7 +1039,7 @@
 > create_tile_resources
 > has_data_for_pass 1 1
 > tile geometry
-> metadata 40
+> metadata 20
 > frame info 0 0 1
 > paint_f32 7
 > = 80000000
@@ -1280,13 +1049,13 @@
 > = 2
 > shadow_frame 1
 > shadow_map_texture
-> texture 8
+> texture 7
 > geometry_vertices 0
-> vertices 9
+> vertices 8
 > paint_is_constant 9 0
 > id
 > paint_attributes layer-7
-> no paint
+> paint 9
 > tile resource 0
 > resource 10
 > buffer 10 0
@@ -1294,94 +1063,94 @@
 > buffer 10 2
 > buffer 10 4
 > drop resource 10
-> drop vertices 9
-> drop texture 8
+> drop paint 9
+> drop vertices 8
+> drop texture 7
 > made
 > drop first
 > drop instance
 > drop program 0
-> drop texture 4
 > drop second
 < tile 1000 50
-> 7088 0c145a1c366209cd
+> 6071 de3a05f88dcfcd27
 < tile 2000 50
-> 6400 3b255108c4ecfe9c
+> 6232 c9cf716cd54532a3
 < tile 3000 50
-> 5420 5863506b5532d79e
+> 5712 ee7d7ea98c1c174f
 < tile 4000 50
-> 7221 c63dbf1685baac65
+> 7077 18e3a7858cd8af2f
 < tile 5000 50
-> 6917 05d80cb0e673ceca
+> 6027 d33f7ac9b2a1e48b
 < tile 6000 50
-> 6907 e929a7c9442a1423
+> 7493 67f2f6538141e667
 < tile 7000 50
-> 6242 1a12445f7c5fe474
+> 6207 930da56e2b4199c1
 < tile 8000 50
-> 5576 ad3af209f8e142f4
+> 5672 41aac0d675630033
 < tile 9000 50
-> 8417 495427d347dc5fe0
+> 7415 71ef50a211d78ff4
 < tile 10000 50
-> 5401 617d3471d45a27c9
+> 5199 87b35b4507a54740
 < tile 11000 50
-> 5966 5b8743d076f021d9
+> 6072 132ba69dd15cfc87
 < tile 12000 50
-> 7304 c832b5bb1f75b9d7
+> 7501 ad8be0f92cbc2885
 < tile 13000 50
-> 6242 e48f60ad64eca329
+> 5682 4103e070252eda56
 < tile 14000 50
-> 6939 90f67924db34451f
+> 7089 b7a63378d2e10406
 < tile 15000 50
-> 6568 7ae1a5fefa009654
+> 5951 6686ba439bc5c90c
 < tile 16000 50
-> 5992 d51e4a45e4080b4f
+> 5869 9e458e6bf4141068
 < tile 17000 50
-> 6933 1f231b4b0f3dd854
+> 6920 e22afe236650293a
 < tile 18000 50
-> 6892 fabe4fbf3f8d3a56
+> 6803 7188b79a3ce4f1b3
 < tile 19000 50
-> 5011 d004d96a61ceb600
+> 5358 15dc132a175c3a4d
 < tile 20000 50
-> 7065 8747b17f451a38c9
+> 6618 2fceccb80704bf7e
 < tile 21000 50
-> 6710 5fc0d14763e57f06
+> 6854 a20181ba6281dd10
 < tile 22000 50
-> 6096 5fb2aeba5fb6aa0f
+> 6173 1c852395f92e2ab0
 < tile 23000 50
-> 5420 c712994a61cbda3b
+> 5675 e325f24a122c2346
 < tile 24000 50
-> 6238 95673096be5c8794
+> 5537 4b2ae3e694ab8db2
 < tile 25000 50
-> 7385 f6230edca72e2b7a
+> 7175 239668c8a3150407
 < tile 26000 50
-> 6310 253cdb7cf29cf021
+> 5833 0805a06e551e07e6
 < tile 27000 50
-> 5254 72fffc341010fe56
+> 5260 20703161070590c4
 < tile 28000 50
-> 6639 61f7741148f1a4b9
+> 6702 846fa53eb4733e9e
 < tile 29000 50
-> 7301 e3d2bce65d1805be
+> 7274 b064883962f87664
 < tile 30000 50
-> 6776 44ead171805cfbb4
+> 6944 68fbaf697b06605e
 < tile 31000 50
-> 6687 edf38952df839b0a
+> 6049 e49465cb21967b08
 < tile 32000 50
-> 6088 ac60e81f04d445ba
+> 5070 6d0b0abc31f6488f
 < tile 33000 50
-> 6710 e35d0c6009e83ef5
+> 7032 9e228628470dc45e
 < tile 34000 50
-> 6667 8633d9cc5b11908b
+> 6691 8e39a1d02a1dff26
 < tile 35000 50
-> 8113 b23b7604678b4bd0
+> 6773 86bbfabdc225b513
 < tile 36000 50
-> 7562 336b7731b2bbd5bf
+> 6763 e156f4abd28c9b30
 < tile 37000 50
-> 7320 a2d39a45c90dfb18
+> 7366 d085a2c3f64f4b67
 < tile 38000 50
-> 6267 265aeb68696309d4
+> 6163 a9eb871517e2c5d9
 < tile 39000 50
-> 8210 ddd7e971ec421ec2
+> 6816 f3bf850fe02aebc0
 < tile 40000 50
-> 6065 44fec69a8c0ff04c
+> 5909 9c2d8bd116a1bb65
 < prepare 1
 > prepare
 > frame info 0 0 1
@@ -1516,25 +1285,22 @@
 > id
 > paint_attributes layer-7
 > paint 3
-> create_texture 0 1 0 0 0 0
-> texture 4
-> write_texture 4 1 1 4 994f76653e2a3951
 > tile resource 1
-> resource 5
-> buffer 5 0
-> buffer 5 1
-> buffer 5 2
-> buffer 5 4
+> resource 4
+> buffer 4 0
+> buffer 4 1
+> buffer 4 2
+> buffer 4 4
 > create_vertices 4 36 144 88b0a3e1523f824b
-> vertices 6
+> vertices 5
 > create_indexes 9 de5c4c47ae94261d
-> indexes 7
-> image_count 5 = 0
-> image_count 5 = 0
-> downgrade 5
-> weak 8
+> indexes 6
+> image_count 4 = 0
+> image_count 4 = 0
+> downgrade 4
+> weak 7
 > create_mesh program 0 variant 3 defines [SHADOWS] paint 3 color 0 cull 1 0 0
-> vertex binding 6 36 0
+> vertex binding 5 36 0
 > attribute pos_u 27 0
 > attribute normal_v 27 16
 > attribute vertex_color 28 32
@@ -1542,11 +1308,26 @@
 > attribute anchor 9 0
 > attribute ground_frame 27 4
 > range 11 29 19 7 1
-> binds 1 4
 > binds 1 1
-> triangles 1 vertices 4 indexes 7
+> triangles 1 vertices 4 indexes 6
+> mesh 8
+> create_ground_heights
+> heights 9
+> create_mesh program 0 variant 3 defines [SHADOWS ALPHA_MASK] paint 3 color 0 cull 0 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 2 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 11 14 4 7 1
+> binds 1 1
+> triangles 1 vertices 4 indexes 6
 > create_mesh fails
-> drop resource 5
+> drop resource 4
+> drop mesh 8
+> drop heights 9
 > drop paint 3
 > drop vertices 2
 > drop texture 1
@@ -1565,28 +1346,28 @@
 > = 2
 > shadow_frame 1
 > shadow_map_texture
-> texture 9
+> texture 10
 > geometry_vertices 0
-> vertices 10
+> vertices 11
 > paint_is_constant 9 1
 > id
 > paint_attributes layer-7
-> paint 11
+> paint 12
 > tile resource 0
-> resource 12
-> buffer 12 0
-> buffer 12 1
-> buffer 12 2
-> buffer 12 4
-> drop resource 12
+> resource 13
+> buffer 13 0
+> buffer 13 1
+> buffer 13 2
+> buffer 13 4
+> drop resource 13
 > tile resource 1
 > no resource
-> drop paint 11
-> drop vertices 10
-> drop texture 9
+> drop paint 12
+> drop vertices 11
+> drop texture 10
 > made
 > prepare
-> is_alive 8 = 1
+> is_alive 7 = 1
 > frame info 0 0 1
 > frame view
 > view info 40056cdedce08b15 70 4015b447f3537c0c c03912790d032a94 c06071a05b4f0386
@@ -1601,7 +1382,7 @@
 > = 2
 > shadow_frame 1
 > shadow_map_texture
-> texture 13
+> texture 14
 > id
 > paint_is_constant 9 1
 > tile_count 2
@@ -1640,10 +1421,10 @@
 > id
 > paint_attributes layer-7
 > no paint
-> drop texture 13
+> drop texture 14
 > prepared
 > prepare
-> is_alive 8 = 1
+> is_alive 7 = 1
 > frame info 0 0 1
 > frame view
 > view info 402224e13e9c8efa 98 401667a02abf1f78 c01880fae4a49930 403355a9bc6a3a70
@@ -1658,7 +1439,7 @@
 > = 2
 > shadow_frame 1
 > shadow_map_texture
-> texture 14
+> texture 15
 > id
 > paint_is_constant 9 0
 > tile_count 2
@@ -1696,12 +1477,12 @@
 > paint_is_constant 9 0
 > id
 > paint_attributes layer-7
-> paint 15
-> drop paint 15
-> drop texture 14
+> paint 16
+> drop paint 16
+> drop texture 15
 > prepared
 > prepare
-> is_alive 8 = 1
+> is_alive 7 = 1
 > frame info 0 0 1
 > frame view
 > view info 4016b7351ada90f9 58 40108fb0764a6d84 c04f768b98fae95a c04957ad7a96e380
@@ -1716,7 +1497,7 @@
 > = 2
 > shadow_frame 1
 > shadow_map_texture
-> texture 16
+> texture 17
 > id
 > paint_is_constant 9 1
 > tile_count 2
@@ -1755,177 +1536,176 @@
 > paint_is_constant 9 0
 > id
 > paint_attributes layer-7
-> paint 17
-> drop paint 17
-> drop texture 16
+> paint 18
+> drop paint 18
+> drop texture 17
 > prepared
 > drop tiles
 > drop instance
-> drop texture 4
-> drop weak 8
-> drop vertices 6
-> drop indexes 7
+> drop weak 7
+> drop vertices 5
+> drop indexes 6
 > drop program 0
 < prepare 1000 25
-> 6926 c41267172b8c19bb
+> 7676 f50c0262cf54133c
 < prepare 2000 25
-> 9019 5a39cd7875691551
+> 9512 f5368e8eaa6915e9
 < prepare 3000 25
-> 8793 98ac4a67bca60107
+> 9542 dc8a44190fa664af
 < prepare 4000 25
-> 7528 db39b588e07cad65
+> 8574 820ed80ba33bf4f7
 < prepare 5000 25
-> 7064 fbeb2eb01e7f5feb
+> 6653 207ca8feb3598481
 < prepare 6000 25
-> 6792 884def58ec11ab41
+> 6327 a9efbf4104989425
 < prepare 7000 25
-> 6709 ff95d662a4ab0c3e
+> 5985 0bd9057deb220be0
 < prepare 8000 25
-> 8374 ff9dbb9ff0f5bdf3
+> 8460 f6231e202b43adcc
 < prepare 9000 25
-> 7962 92c9a0fcd0e489c3
+> 7413 d273be15b72d3df9
 < prepare 10000 25
-> 7801 09cff7db7c37631b
+> 7274 1df6aca9055619d6
 < prepare 11000 25
-> 7655 6ec9620e0efc2002
+> 8139 49a31f11b6a67959
 < prepare 12000 25
-> 7040 29cc29dc5f21bbd9
+> 7440 aabd8ae2d8f19db8
 < prepare 13000 25
-> 7079 c952349d45be4328
+> 7793 1df48be11ebf6fc2
 < prepare 14000 25
-> 8224 abaff91bc76f49c6
+> 6801 bc0567f9fb276065
 < prepare 15000 25
-> 7897 b847e0226c800315
+> 8070 6c743ea96b2a372b
 < prepare 16000 25
-> 6808 5386bff1e7a13594
+> 6601 4bd20628480b6985
 < prepare 17000 25
-> 7162 6a608d360881c198
+> 7736 8b2f62fd9d11045c
 < prepare 18000 25
-> 9935 44a3bb4cd4b4b63e
+> 9562 e1e0df537b10db84
 < prepare 19000 25
-> 7644 99268c81e75fb554
+> 7640 eeb9477d05c57356
 < prepare 20000 25
-> 6974 0553a1a2c01d7cda
+> 7473 139895ee1ec58e31
 < prepare 21000 25
-> 7970 161fbf8620145ca5
+> 8866 8312106ea01de10c
 < prepare 22000 25
-> 8337 f5ade4726fbeb06d
+> 7956 02077d3e742d215e
 < prepare 23000 25
-> 7212 fd8fafd248181c3b
+> 6936 b69a658a2464a434
 < prepare 24000 25
-> 7049 37396c7d54faa46c
+> 7277 ce1cce146bde03c5
 < prepare 25000 25
-> 7771 42734380eb061c46
+> 7466 e7a12208cf401d59
 < prepare 26000 25
-> 6986 0f9e8ad479aa4699
+> 6902 a133e42f5ee9d5bd
 < prepare 27000 25
-> 7556 f0f65ab3e561df66
+> 7282 3b34d4b4eadc7fd4
 < prepare 28000 25
-> 9592 a4f9e271644f63bf
+> 7948 fdcd01611318b0b4
 < prepare 29000 25
-> 8755 391295e1bc7c244b
+> 9082 afaf8f91c8f781cf
 < prepare 30000 25
-> 8666 2716387a1a7cbe91
+> 9819 5294d1072018a7f7
 < prepare 31000 25
-> 8254 7c650f0fac15f6a0
+> 8293 4f8b583e67edf99e
 < prepare 32000 25
-> 8359 0b07006d2ee6f27c
+> 7903 c6992178cf489815
 < prepare 33000 25
-> 5949 82271e4444d93e27
+> 5712 4026a37c191097ae
 < prepare 34000 25
-> 7573 4ccf7b6f29b9aaed
+> 7409 32390bf68acc70c5
 < prepare 35000 25
-> 6824 987050fa34fb7015
+> 6764 58f0622addc3da26
 < prepare 36000 25
-> 7567 50417bc0b0a23d5f
+> 7430 3a875b5591c0aa8c
 < prepare 37000 25
-> 11756 71daf722771c08ef
+> 10084 a4648a1f7076a468
 < prepare 38000 25
-> 6860 ee66e08a566f5013
+> 6516 dd3e9a0b13c46113
 < prepare 39000 25
-> 10961 dc8d7df78f288400
+> 11345 9563ca8d15e5ddf3
 < prepare 40000 25
-> 6570 388d5362fbc3487e
+> 6673 d7606e6b26b0e152
 < prepare 41000 25
-> 7058 bc288bf20ee814f6
+> 7208 fc70d6601059b371
 < prepare 42000 25
-> 7660 7946bd777973420a
+> 6863 9265d3703911367b
 < prepare 43000 25
-> 7477 113c5c7095469dde
+> 7855 c4b6a216235aed9d
 < prepare 44000 25
-> 7702 bd60e7973df3ce6b
+> 7290 8e2bf7698a857801
 < prepare 45000 25
-> 6108 06c19b54e532111f
+> 6390 af4e64e87edf6467
 < prepare 46000 25
-> 8534 ec3e629b55655244
+> 9396 303dbc6ec1a886de
 < prepare 47000 25
-> 7281 72632fd4aa672bb3
+> 7839 dd7bde112cd1f49e
 < prepare 48000 25
-> 8171 f2ebf66ca0b9765e
+> 7824 15526395d33c1948
 < prepare 49000 25
-> 7526 811e0c266747426a
+> 7808 de21eebc5190a413
 < prepare 50000 25
-> 10990 c3dd8b160a285be0
+> 9878 817083a739e07b3b
 < prepare 51000 25
-> 9796 79bc9cf89ef84566
+> 9412 998c07f6edaa7f36
 < prepare 52000 25
-> 6417 0a04502e1b9e632b
+> 6323 c51ca855d8b17854
 < prepare 53000 25
-> 7402 56b14ccaeaa9169f
+> 9465 2e30033d178aef4a
 < prepare 54000 25
-> 6686 479283fcfb7c1a6e
+> 6874 2597a86a9c157192
 < prepare 55000 25
-> 6399 dbba0679b5b40b42
+> 7361 3ae15cca18cf1415
 < prepare 56000 25
-> 7946 42dc276ded7d2855
+> 8427 39286cfaa00ed19c
 < prepare 57000 25
-> 7345 5e84c13608039ece
+> 7426 529b75787abc6ec2
 < prepare 58000 25
-> 7825 91400f69f84c4d21
+> 7879 a6a418303aff5768
 < prepare 59000 25
-> 9571 894ceffa3524fb00
+> 8619 dbe24e6ff4348545
 < prepare 60000 25
-> 6682 b7eac167ba4b5686
+> 7137 ba09a4ed39bf1ee3
 < prepare 61000 25
-> 10619 92edffb1edc4e298
+> 10599 7cdd6cecabe2f150
 < prepare 62000 25
-> 8376 cc942d3cca1bdb88
+> 8786 8fb83d2acea04aa3
 < prepare 63000 25
-> 9021 9341defc0853ac25
+> 8583 4620193a40b50a61
 < prepare 64000 25
-> 7186 bfb2335c0d9ce08c
+> 5889 af2a7d44fe095027
 < prepare 65000 25
-> 9074 ed7ea201286c6133
+> 8757 011d0bc8149e22fe
 < prepare 66000 25
-> 6245 d382c28b6188840b
+> 6304 238df2c640efe636
 < prepare 67000 25
-> 8967 0d79d63faa45ff70
+> 8389 b8905e30d17e0506
 < prepare 68000 25
-> 8585 e36e93c24d1d75c4
+> 9823 348e14fd6442efca
 < prepare 69000 25
-> 11637 6e12f471c6566ac0
+> 12115 7273d7eb262ba94b
 < prepare 70000 25
-> 8351 21df92dbcd8c4786
+> 8517 817284325c4395f1
 < prepare 71000 25
-> 6308 ffbfa919f2ee73a6
+> 6747 a98ff87a36d3563f
 < prepare 72000 25
-> 7338 664151cb1d921e0b
+> 6639 d97b59478809a029
 < prepare 73000 25
-> 9413 0e0bb9c6904a3abd
+> 9174 097b4a5afcaf2f98
 < prepare 74000 25
-> 7618 6197f26f43160dd1
+> 7250 962ff633402b1daf
 < prepare 75000 25
-> 7647 a5a80be85ec40d88
+> 7604 f7ce34055c8b2ed6
 < prepare 76000 25
-> 7244 a88f9d792dcbd743
+> 6869 3e8e181550a2af22
 < prepare 77000 25
-> 6825 c691d1a2c2c3d01a
+> 6596 f9cd8b123618b81b
 < prepare 78000 25
-> 10039 1fe69d25f5302da9
+> 9411 d3496aa9695b0af2
 < prepare 79000 25
-> 6989 174455e20d0b1020
+> 7831 408f58b47d6d22fe
 < prepare 80000 25
-> 9314 446422a4db975b0e
+> 8324 1880cb82d56592a1
 < hit 1
 > paint_f32 7
 > = 3f434d0c
@@ -2146,45 +1926,45 @@
 < update 1019000 100
 > 1803 ec6702809bc3cd31
 < prepare 1000000 25
-> 9258 16eb8c5df7536640
+> 10649 23ebae5934c3183d
 < prepare 1001000 25
-> 7045 171abe1acbc15dde
+> 7049 29b6b98ac7a22492
 < prepare 1002000 25
-> 7024 61de94de3cfb27e7
+> 6695 5a656005e90d8429
 < prepare 1003000 25
-> 6400 2b19fc5c5054f157
+> 6843 63d3f8d4260ece85
 < prepare 1004000 25
-> 6909 8155a250e55e6fc5
+> 6725 c5cdc04e5ef690b9
 < prepare 1005000 25
-> 9022 15ac3b00fd15488c
+> 9125 2866210ff2ac6193
 < prepare 1006000 25
-> 6899 158420a355b2abf7
+> 7083 41f2fa6dadec8191
 < prepare 1007000 25
-> 6118 ba2c1346e7f4abb4
+> 6469 01beaca85114b32f
 < prepare 1008000 25
-> 8305 c2b4145bdee56b00
+> 8606 b80d0a5f96dcc0bc
 < prepare 1009000 25
-> 9532 1fb27b7bd282f253
+> 10098 eb15619d8b28877d
 < prepare 1010000 25
-> 7106 fad6134017f8d15d
+> 7234 8c2bbeb1dcd6f65d
 < prepare 1011000 25
-> 7525 66f28698d3a521e0
+> 7740 963c9bd1cad240ef
 < prepare 1012000 25
-> 8464 dab815fc3a729e0a
+> 8635 a585ce92b1e21c5c
 < prepare 1013000 25
-> 6745 20fb7ebfcd80d3f6
+> 6266 94f924bbedb3b330
 < prepare 1014000 25
-> 7564 e26b5c353a8ef996
+> 6869 1ff5d8022b88b0fc
 < prepare 1015000 25
-> 8067 469b6da2b1109e77
+> 8960 d23af50c65b88167
 < prepare 1016000 25
-> 9332 f3e0e64ae17c2f72
+> 8915 37076bc5717031bc
 < prepare 1017000 25
-> 7686 fd25a70a4e276f33
+> 7192 a8210356c1d13a57
 < prepare 1018000 25
-> 9511 7d8661f09e9c75e9
+> 9540 83934b42578a6b75
 < prepare 1019000 25
-> 7729 34176cd7ee097e83
+> 7501 79501c278060dfb8
 < hit 1000000 100
 > 1291 7c4bf498dc77d5bc
 < hit 1001000 100

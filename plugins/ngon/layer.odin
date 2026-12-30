@@ -203,7 +203,7 @@ decode_centers :: proc(metadata: []u8, allocator := context.allocator) -> [][2]i
 @(private = "file")
 ngon_uniforms :: proc(
 	evaluated: ^mln_plugin.Evaluated_Layer,
-	tile_id: mln_plugin.Tile_Id,
+	tile: ^mln_plugin.Tile,
 	geometry: ^mln_plugin.Tile_Geometry,
 	frame: ^mln_plugin.Frame,
 ) -> (
@@ -222,8 +222,8 @@ ngon_uniforms :: proc(
 		translate        = translate,
 		translate_anchor = translate_anchor,
 	}
-	projection = mln_plugin.frame_tile_projection(frame, tile_id, transform) or_return
-	pixels_to_tile_units := mln_plugin.tile_id_pixels_to_tile_units(tile_id, 1.0, zoom)
+	projection = mln_plugin.frame_tile_projection(frame, mln_plugin.tile_draw_id(tile), transform) or_return
+	pixels_to_tile_units := mln_plugin.tile_id_pixels_to_tile_units(mln_plugin.tile_id(tile), 1.0, zoom)
 	draw = {
 		matrix_             = projection.fallback_matrix,
 		extrude_scale       = [2]f32{pixels_to_tile_units, pixels_to_tile_units} if pitch_with_map else frame_info.pixels_to_gl_units,
@@ -281,7 +281,7 @@ ngon_uniforms :: proc(
 			SLOT_STROKE_OPACITY,
 			zoom,
 		),
-		globe_extrude_scale = mln_plugin.view_globe_extrude_scale(view, tile_id),
+		globe_extrude_scale = mln_plugin.view_globe_extrude_scale(view, mln_plugin.tile_id(tile)),
 	}
 	return draw, projection, nil
 }
@@ -606,11 +606,11 @@ ngon_instance_prepare :: proc(
 			centers,
 		)
 		_ = mln_plugin.mesh_set_texture(tile_res.mesh, res, instance.ground_depth_slot, ground_depth)
-		if draw_ubo, projection, err := ngon_uniforms(evaluated, draw_id, geometry, frame); err == nil {
+		if draw_ubo, projection, err := ngon_uniforms(evaluated, tile, geometry, frame); err == nil {
 			_ = mln_plugin.draw_group_push_at(
 				main_group,
 				tile_res.mesh,
-				tile_id,
+				draw_id,
 				&projection,
 				{},
 				[][]u8{mem.ptr_to_bytes(&draw_ubo)},

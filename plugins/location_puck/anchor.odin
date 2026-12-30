@@ -20,7 +20,7 @@ TILE_SIZE :: f64(512.0)
 @(private)
 Anchor :: struct {
 	// The tile, in the world copy.
-	tile:                 mln_plugin.Tile_Id,
+	tile:                 mln_plugin.Draw_Tile_Id,
 	// The position, in the tile's units from its top left corner.
 	point:                [2]f64,
 	// The height of the ground under the position, in meters.
@@ -44,7 +44,7 @@ Anchor :: struct {
 anchors :: proc(
 	view: ^mln_plugin.View,
 	at: mln_plugin.Lat_Lng,
-	height: proc(tile: mln_plugin.Tile_Id, point: [2]f64, data: $D) -> f64,
+	height: proc(tile: mln_plugin.Draw_Tile_Id, point: [2]f64, data: $D) -> f64,
 	data: D,
 	allocator := context.allocator,
 ) -> []Anchor {
@@ -89,7 +89,8 @@ anchors :: proc(
 		x, y := copy_.px * tiles, copy_.py * tiles
 		cx := min(support.saturating_cast(u32, x), last)
 		cy := min(support.saturating_cast(u32, support.max_num(y, 0.0)), last)
-		tile := mln_plugin.tile_id_unwrapped(copy_.wrap, zoom, cx, cy)
+		tile_id := mln_plugin.tile_id_unwrapped(copy_.wrap, zoom, cx, cy)
+		tile := mln_plugin.Draw_Tile_Id(tile_id)
 		point := [2]f64{(x - f64(cx)) * EXTENT, (y - f64(cy)) * EXTENT}
 		h := height(tile, point, data)
 		drawn := mln_plugin.view_project_tile_point(view, tile, point[0], point[1], h) or_continue
@@ -99,7 +100,7 @@ anchors :: proc(
 		}
 		frame, has_frame := cached_frame.?
 		if !has_frame {
-			frame = ground_axes(view, at, tile, point, tiles)
+			frame = ground_axes(view, at, tile_id, point, tiles)
 			cached_frame = frame
 		}
 		append(
@@ -109,8 +110,8 @@ anchors :: proc(
 				point = point,
 				height = h,
 				pixels_to_tile_units = pixels_to_tile_units *
-				mln_plugin.view_map_aligned_scale_at(view, tile, point[0], point[1]),
-				globe_extrude_scale = f64(mln_plugin.view_globe_extrude_scale(view, tile)) if info.is_globe else 0.0,
+				mln_plugin.view_map_aligned_scale_at(view, tile_id, point[0], point[1]),
+				globe_extrude_scale = f64(mln_plugin.view_globe_extrude_scale(view, tile_id)) if info.is_globe else 0.0,
 				east = frame[0],
 				north = frame[1],
 				distance = distance,
@@ -154,7 +155,7 @@ ground_axes :: proc(
 @(private, require_results)
 to_screen :: proc(
 	view: ^mln_plugin.View,
-	tile: mln_plugin.Tile_Id,
+	tile: mln_plugin.Draw_Tile_Id,
 	point: [2]f64,
 	height: f64,
 ) -> (

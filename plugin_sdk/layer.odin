@@ -423,20 +423,20 @@ Ground_Heights :: struct {
 	using vtable: ^Ground_Heights_VTable,
 }
 
-// Samples terrain heights at `centers`, points of `tile_id` in tile units, and
+// Samples terrain heights at `centers`, points of `draw_id` in tile units, and
 // binds them to `attribute_name` on `mesh` when terrain data changes.
 ground_heights_apply :: proc(
 	g: ^Ground_Heights,
 	mesh: ^Mesh,
 	res: ^Resources,
 	frame: ^Frame,
-	tile_id: Tile_Id,
+	draw_id: Draw_Tile_Id,
 	attribute_name: string,
 	centers: [][2]i16,
 ) -> (
 	err: Error,
 ) {
-	return res->apply_ground_heights(g, mesh, frame, tile_id, attribute_name, centers)
+	return res->apply_ground_heights(g, mesh, frame, Tile_Id(draw_id), attribute_name, centers)
 }
 
 // Destroys the sampler cache. Nil is allowed.
@@ -1122,14 +1122,16 @@ Tile :: struct {
 	using vtable: ^Tile_VTable,
 }
 
+// Use this to look up the tile's resources and changes.
 @(require_results)
 tile_id :: proc(tile: ^Tile) -> Tile_Id {
 	return tile->id()
 }
 
+// Use this to draw the tile.
 @(require_results)
-tile_draw_id :: proc(tile: ^Tile) -> Tile_Id {
-	return tile->draw_id()
+tile_draw_id :: proc(tile: ^Tile) -> Draw_Tile_Id {
+	return Draw_Tile_Id(tile->draw_id())
 }
 
 @(require_results)
@@ -1631,13 +1633,13 @@ frame_light :: proc(frame: ^Frame) -> Light_Info {
 
 frame_tile_projection :: proc(
 	frame: ^Frame,
-	tile_id: Tile_Id,
+	draw_id: Draw_Tile_Id,
 	transform: Tile_Transform,
 ) -> (
 	projection: Projection_Ubo,
 	err: Error,
 ) {
-	return frame->tile_projection(tile_id, transform)
+	return frame->tile_projection(Tile_Id(draw_id), transform)
 }
 
 // Computes a column-major world-to-clip matrix in `f64` relative to
@@ -1652,8 +1654,8 @@ frame_camera_relative_projection :: proc(frame: ^Frame, origin_world: [3]f64, vo
 }
 
 @(require_results)
-frame_ground_height :: proc(frame: ^Frame, tile_id: Tile_Id, x: f32, y: f32) -> f32 {
-	return frame->ground_height(tile_id, x, y)
+frame_ground_height :: proc(frame: ^Frame, draw_id: Draw_Tile_Id, x: f32, y: f32) -> f32 {
+	return frame->ground_height(Tile_Id(draw_id), x, y)
 }
 
 // The depth texture of the frame's ground; nil for none. Free it with
@@ -1713,30 +1715,30 @@ frame_shadow_map :: proc(s: ^Frame_Shadow) -> (texture: ^Texture, err: Error) {
 	return s.frame->shadow_map_texture()
 }
 
-// Light-space projection UBO for casting `tile_id`'s geometry into
+// Light-space projection UBO for casting `draw_id`'s geometry into
 // `draws_shadow`.
 frame_shadow_caster_projection :: proc(
 	s: ^Frame_Shadow,
-	tile_id: Tile_Id,
+	draw_id: Draw_Tile_Id,
 	transform: Tile_Transform,
 ) -> (
 	projection: Projection_Ubo,
 	err: Error,
 ) {
-	return s.frame->shadow_caster_projection(tile_id, transform)
+	return s.frame->shadow_caster_projection(Tile_Id(draw_id), transform)
 }
 
 // Compact per-tile affine shadow receiver coordinates (`32` bytes), paired
 // with `Frame_Shadow.frame_receiver`.
 frame_shadow_tile_receiver :: proc(
 	s: ^Frame_Shadow,
-	tile_id: Tile_Id,
+	draw_id: Draw_Tile_Id,
 	transform: Tile_Transform,
 ) -> (
 	receiver: Shadow_Tile_Receiver,
 	err: Error,
 ) {
-	return s.frame->shadow_tile_receiver(tile_id, transform)
+	return s.frame->shadow_tile_receiver(Tile_Id(draw_id), transform)
 }
 
 // Borrowed camera/projection view handle. Never stored: valid until the
@@ -1777,7 +1779,7 @@ view_world_copies :: proc(view: ^View, allocator := context.allocator) -> (copie
 
 view_project_tile_point :: proc(
 	view: ^View,
-	tile_id: Tile_Id,
+	draw_id: Draw_Tile_Id,
 	x: f64,
 	y: f64,
 	elevation_m: f64,
@@ -1785,7 +1787,7 @@ view_project_tile_point :: proc(
 	point: Projected_Point,
 	err: Error,
 ) {
-	return view->project_tile_point(tile_id, x, y, elevation_m)
+	return view->project_tile_point(Tile_Id(draw_id), x, y, elevation_m)
 }
 
 @(require_results)
@@ -1992,17 +1994,19 @@ draw_group_push :: proc(g: ^Draw_Group, mesh: ^Mesh, options: Draw_Options, bloc
 	return g->push(mesh, options, blocks)
 }
 
+// Draws `mesh` at the tile `draw_id`. Set `Draw_Options.clip` to clip it to
+// that tile.
 draw_group_push_at :: proc(
 	g: ^Draw_Group,
 	mesh: ^Mesh,
-	tile_id: Tile_Id,
+	draw_id: Draw_Tile_Id,
 	projection: ^Projection_Ubo,
 	options: Draw_Options,
 	blocks: [][]u8,
 ) -> (
 	err: Error,
 ) {
-	return g->push_at(mesh, tile_id, projection, options, blocks)
+	return g->push_at(mesh, Tile_Id(draw_id), projection, options, blocks)
 }
 
 draw_group_set_block :: proc(g: ^Draw_Group, program: ^Program, buffer_name: string, bytes_: []u8) -> (err: Error) {
@@ -2292,19 +2296,19 @@ frame_query_cx_has_ground :: proc(cx: ^Frame_Query_Cx) -> bool {
 }
 
 @(require_results)
-frame_query_cx_ground_height :: proc(cx: ^Frame_Query_Cx, tile_id: Tile_Id, x: f32, y: f32) -> f32 {
-	return cx.ro->ground_height(tile_id, x, y)
+frame_query_cx_ground_height :: proc(cx: ^Frame_Query_Cx, draw_id: Draw_Tile_Id, x: f32, y: f32) -> f32 {
+	return cx.ro->ground_height(Tile_Id(draw_id), x, y)
 }
 
 @(require_results)
 frame_query_cx_ground_visibility :: proc(
 	cx: ^Frame_Query_Cx,
-	tile_id: Tile_Id,
+	draw_id: Draw_Tile_Id,
 	x: f64,
 	y: f64,
 	elevation_m: f64,
 ) -> f64 {
-	return cx.ro->ground_visibility(tile_id, x, y, elevation_m)
+	return cx.ro->ground_visibility(Tile_Id(draw_id), x, y, elevation_m)
 }
 
 frame_query_cx_push_feature_json :: proc(cx: ^Frame_Query_Cx, geojson_feature: string) -> (err: Error) {

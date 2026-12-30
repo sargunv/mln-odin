@@ -647,7 +647,9 @@
 > = 1
 > paint_enum 11
 > = 2
+> tile draw_id 2/-1/0/0/0
 > tile_projection 2/-1/0/0/0 c1223014 c17266fd 1 0 0 00000000
+> tile id 1/-1/0/0/0
 > binder_interpolation_factor layer-7 0 4144e5f3 = 3f37422e
 > binder_interpolation_factor layer-7 1 4144e5f3 = 3df76e4d
 > binder_interpolation_factor layer-7 2 4144e5f3 = 3ec78205
@@ -657,8 +659,9 @@
 > binder_interpolation_factor layer-7 6 4144e5f3 = 3f440292
 > binder_interpolation_factor layer-7 7 4144e5f3 = 3dcac46e
 > binder_interpolation_factor layer-7 8 4144e5f3 = 3f7f19ef
-> globe_extrude_scale 2/-1/0/0/0 = 3f2a41de
-> push_at 4 1/-1/0/0/0 be7faeb6 3dc850dd 3f04b396 3f20281f be8533af bf27b538 bf59d9a6 bec7bc6e bd2d2cc0 3f6de5c7 3f5c294b 3f04f73f 3f5e10b6 beb76cb7 3f38d5c4 be6c5508 3f447e44 order 0 opaque 0 depth layer 0 0 clip 0
+> tile id 1/-1/0/0/0
+> globe_extrude_scale 1/-1/0/0/0 = 3f2a41de
+> push_at 4 2/-1/0/0/0 be7faeb6 3dc850dd 3f04b396 3f20281f be8533af bf27b538 bf59d9a6 bec7bc6e bd2d2cc0 3f6de5c7 3f5c294b 3f04f73f 3f5e10b6 beb76cb7 3f38d5c4 be6c5508 3f447e44 order 0 opaque 0 depth layer 0 0 clip 0
 > block bf0a2733 bdc1c0ef beaa57b3 3e097c11 3f70c0da bf3f3004 3dbc513e 3ec7a80a 3f5be20e be894706 3f305ec7 bec4c051 be504838 3eaf6131 3f42bcf4 bf7fe884 3e355ff8 bed645e4 3f37422e 3df76e4d 3ec78205 3f4b9f83 3f17a55f 3f70f847 3f440292 3dcac46e 3f7f19ef 3f2a41de
 > push_at fails
 > paint_color 3
@@ -717,7 +720,9 @@
 > = 0
 > paint_enum 11
 > = 0
+> tile draw_id 2/1/2/0/3
 > tile_projection 2/1/2/0/3 40ae2d8c 41964e88 0 0 0 00000000
+> tile id 3/0/3/6/7
 > binder_interpolation_factor layer-7 0 40a800c9 = 3f6a6471
 > binder_interpolation_factor layer-7 1 40a800c9 = 3f7a38a6
 > binder_interpolation_factor layer-7 2 40a800c9 = 3e9e2610
@@ -727,9 +732,10 @@
 > binder_interpolation_factor layer-7 6 40a800c9 = 3e2bfbfe
 > binder_interpolation_factor layer-7 7 40a800c9 = 3eaca593
 > binder_interpolation_factor layer-7 8 40a800c9 = 3e948363
-> globe_extrude_scale 2/1/2/0/3 = 3d5aacd6
-> push_at 4 3/0/3/6/7 3e99d62d 3d36e3f0 3f3d524a 3daa3030 3f59e177 3f357a65 3e23d8e5 bf6ed650 3f571456 3f04a23e bf7e6edd be86f9c3 3f18c89d bea24cc9 be624f24 3f3c9d4a 3f1e399a order 0 opaque 0 depth layer 0 0 clip 0
-> block be93b812 3ede56a0 3f755181 bf5eef86 bf27dc52 3f6425b1 3e433628 3f350385 bebc9ecd bf5a3836 3f00c76c becd2033 3efc0dfd bf268f49 3f2a7c9e 3f64ae54 3fd74154 3fd74154 3f6a6471 3f7a38a6 3e9e2610 3e4a1a49 3f598f82 3ed7bdb4 3e2bfbfe 3eaca593 3e948363 3d5aacd6
+> tile id 3/0/3/6/7
+> globe_extrude_scale 3/0/3/6/7 = 3d5aacd6
+> push_at 4 2/1/2/0/3 3e99d62d 3d36e3f0 3f3d524a 3daa3030 3f59e177 3f357a65 3e23d8e5 bf6ed650 3f571456 3f04a23e bf7e6edd be86f9c3 3f18c89d bea24cc9 be624f24 3f3c9d4a 3f1e399a order 0 opaque 0 depth layer 0 0 clip 0
+> block be93b812 3ede56a0 3f755181 bf5eef86 bf27dc52 3f6425b1 3e433628 3f350385 bebc9ecd bf5a3836 3f00c76c becd2033 3efc0dfd bf268f49 3f2a7c9e 3f64ae54 40574154 40574154 3f6a6471 3f7a38a6 3e9e2610 3e4a1a49 3f598f82 3ed7bdb4 3e2bfbfe 3eaca593 3e948363 3d5aacd6
 > tile 2
 > has_data_for_pass 1 1
 > tile geometry
@@ -757,7 +763,9 @@
 > = 0
 > paint_enum 11
 > = 1
+> tile draw_id 4/-1/2/1/0
 > tile_projection 4/-1/2/1/0 c029f360 41201cdc 0 0 0 00000000
+> tile id 2/-1/2/3/1
 > binder_interpolation_factor layer-7 0 413f435e = 3f1c143b
 > binder_interpolation_factor layer-7 1 413f435e = 3ebd6599
 > binder_interpolation_factor layer-7 2 413f435e = 3c925ea6
@@ -767,8 +775,9 @@
 > binder_interpolation_factor layer-7 6 413f435e = 3ed07c63
 > binder_interpolation_factor layer-7 7 413f435e = 3f5aee2b
 > binder_interpolation_factor layer-7 8 413f435e = 3ee58291
-> globe_extrude_scale 4/-1/2/1/0 = 3f30a9f5
-> push_at 4 2/-1/2/3/1 3e766811 beb589b5 bf2285f9 bf1c61cb bebbc01e 3e969b11 bf5a7876 3e5dc492 bf25028b 3ed262fa 3ebb775e 3e032979 3dc58a6c be842c01 bf7fd056 3f581bc1 3f180853 order 0 opaque 0 depth layer 0 0 clip 0
+> tile id 2/-1/2/3/1
+> globe_extrude_scale 2/-1/2/3/1 = 3f30a9f5
+> push_at 4 4/-1/2/1/0 3e766811 beb589b5 bf2285f9 bf1c61cb bebbc01e 3e969b11 bf5a7876 3e5dc492 bf25028b 3ed262fa 3ebb775e 3e032979 3dc58a6c be842c01 bf7fd056 3f581bc1 3f180853 order 0 opaque 0 depth layer 0 0 clip 0
 > block bf02f292 3d04b0a8 3eb7d6f3 bf32e397 bf322edd 3e932e88 bed03add bf049f46 3eb2c365 3eca08d4 3edcb724 3e8aa013 bece65cb 3f6761e0 3d88d68c 3f53209a 3e464053 be1d2b8a 3f1c143b 3ebd6599 3c925ea6 3e8cd5d2 3f6d4d52 3f7a1a3f 3ed07c63 3f5aee2b 3ee58291 3f30a9f5
 > paint_color 3
 > = bf800000 nan 3f000000 nan
@@ -831,45 +840,45 @@
 > drop heights 5
 > drop program 0
 < prepare 1000 100
-> 7456 806c5b6d89297864
+> 7805 c810cb5f138e5b92
 < prepare 2000 100
-> 7397 1995d1c251f48991
+> 7742 30e1e7b5ed731828
 < prepare 3000 100
-> 6356 3b17e8021e380bec
+> 6626 66aa67a646a39ec8
 < prepare 4000 100
-> 7345 4380b571cf5ceec3
+> 7684 ef0d3608e16f2d62
 < prepare 5000 100
-> 6957 c79f44226c562e11
+> 7251 946f59783172a40a
 < prepare 6000 100
-> 6241 d2dc477198ecfadf
+> 6508 46bbc5580f41afc4
 < prepare 7000 100
-> 7179 b8e112208a035609
+> 7518 ff7b2ab4cee0015d
 < prepare 8000 100
-> 6894 e6f1cf5e5d122b0c
+> 7194 4d0175e9d1abe955
 < prepare 9000 100
-> 7557 f0a91ea55b8ebe16
+> 7902 6627a3ac724bff01
 < prepare 10000 100
-> 7074 850df45e72bc965b
+> 7389 97c005052e0b359b
 < prepare 11000 100
-> 6620 7acef040cd15159d
+> 6910 cd36e651e07fe2c3
 < prepare 12000 100
-> 6471 2b49a497af082c40
+> 6751 d644296261e7b1a3
 < prepare 13000 100
-> 6915 fb17f6b5179ec720
+> 7214 7a0b97ffa832c8ba
 < prepare 14000 100
-> 7092 95affb1f2dd414e6
+> 7407 d4c542f65615624e
 < prepare 15000 100
-> 7292 8d19a6d91fee1b84
+> 7646 7cfbad0a61fd0644
 < prepare 16000 100
-> 7548 95d3caa846071f2b
+> 7898 94663996c01a2b3d
 < prepare 17000 100
-> 7369 74bb98f14c12c12c
+> 7704 37929a091553170a
 < prepare 18000 100
-> 7152 bb8cf17a2f0f6174
+> 7472 a4d1ae5001724f0e
 < prepare 19000 100
-> 7354 81b17e94d81377f7
+> 7703 a11ae2afc70def33
 < prepare 20000 100
-> 7054 ec81deaf1bbf99eb
+> 7350 f23d2199dfd30920
 < hit 1
 > hit info 1/1/0/0/0 404128d7 1 0
 > paint_vec2 9

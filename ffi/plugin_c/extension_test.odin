@@ -1743,7 +1743,7 @@ replay_geometry :: proc(r: ^Replay, g: ^mln_plugin.Tile_Geometry) {
 
 replay_whole_tile :: proc(r: ^Replay, tile: ^mln_plugin.Tile) {
 	tr(r, "tile", mln_plugin.tile_id(tile))
-	tr(r, "draw_id", mln_plugin.tile_draw_id(tile))
+	tr(r, "draw_id", mln_plugin.Tile_Id(mln_plugin.tile_draw_id(tile)))
 	tr(r, "passes", mln_plugin.tile_render_passes(tile))
 	tr(r, "opaque", mln_plugin.tile_has_data_for_pass(tile, .Opaque))
 	tr(r, "translucent", mln_plugin.tile_has_data_for_pass(tile, .Translucent))
@@ -1780,7 +1780,7 @@ replay_view :: proc(r: ^Replay, v: ^mln_plugin.View) {
 	tr(r, "ground_meters", mln_plugin.view_ground_meters_per_world_unit_at(v, REPLAY_PLACE))
 	{value, err := mln_plugin.view_world_copies(v); tr(r, "copies", value, err); delete(value, context.allocator)}
 	{
-		value, err := mln_plugin.view_project_tile_point(v, REPLAY_TILE, 1, 2, 3)
+		value, err := mln_plugin.view_project_tile_point(v, mln_plugin.Draw_Tile_Id(REPLAY_TILE), 1, 2, 3)
 		tr(r, "project", value, err)
 	}
 	tr(r, "scale_at", mln_plugin.view_map_aligned_scale_at(v, REPLAY_TILE, 4, 5))
@@ -1800,11 +1800,11 @@ replay_whole_frame :: proc(r: ^Replay, f: ^mln_plugin.Frame) {
 	tr(r, "light", mln_plugin.frame_light(f))
 	{
 		transform := mln_plugin.Tile_Transform{{1, 2}, .Viewport, .Near_Clipped, true, 0.75}
-		value, err := mln_plugin.frame_tile_projection(f, REPLAY_TILE, transform)
+		value, err := mln_plugin.frame_tile_projection(f, mln_plugin.Draw_Tile_Id(REPLAY_TILE), transform)
 		tr(r, "projection", value, err)
 	}
 	tr(r, "camera_relative", mln_plugin.frame_camera_relative_projection(f, {1, 2, 3}, true))
-	tr(r, "ground_height", mln_plugin.frame_ground_height(f, REPLAY_TILE, 1.5, 2.5))
+	tr(r, "ground_height", mln_plugin.frame_ground_height(f, mln_plugin.Draw_Tile_Id(REPLAY_TILE), 1.5, 2.5))
 	tr_texture(r, "depth_texture", mln_plugin.frame_ground_depth_texture(f))
 	if shadow, ok := mln_plugin.frame_shadow(f); ok {
 		tr(r, "params", shadow.params)
@@ -1812,11 +1812,15 @@ replay_whole_frame :: proc(r: ^Replay, f: ^mln_plugin.Frame) {
 		{texture, err := mln_plugin.frame_shadow_map(&shadow); tr_texture(r, "map", texture, err)}
 		transform := mln_plugin.Tile_Transform{{3, 4}, .Map, .Pixel_Aligned, false, 0.5}
 		{
-			value, err := mln_plugin.frame_shadow_caster_projection(&shadow, REPLAY_TILE, transform)
+			value, err := mln_plugin.frame_shadow_caster_projection(
+				&shadow,
+				mln_plugin.Draw_Tile_Id(REPLAY_TILE),
+				transform,
+			)
 			tr(r, "caster", value, err)
 		}
 		transform = mln_plugin.Tile_Transform{}
-		value, err := mln_plugin.frame_shadow_tile_receiver(&shadow, REPLAY_TILE, transform)
+		value, err := mln_plugin.frame_shadow_tile_receiver(&shadow, mln_plugin.Draw_Tile_Id(REPLAY_TILE), transform)
 		tr(r, "tile_receiver", value, err)
 	} else {
 		tr(r, "shadow", Maybe(bool)(nil))
@@ -2029,7 +2033,19 @@ replay_meshes :: proc(
 	heights := mln_plugin.resources_create_ground_heights(res) or_return
 	defer mln_plugin.ground_heights_destroy(heights)
 	centers := [][2]i16{REPLAY_POINT, {1, 2}}
-	tr_ok(r, "apply", mln_plugin.ground_heights_apply(heights, mesh, res, frame, REPLAY_TILE, "a_height", centers))
+	tr_ok(
+		r,
+		"apply",
+		mln_plugin.ground_heights_apply(
+			heights,
+			mesh,
+			res,
+			frame,
+			mln_plugin.Draw_Tile_Id(REPLAY_TILE),
+			"a_height",
+			centers,
+		),
+	)
 	return nil
 }
 
@@ -2259,7 +2275,11 @@ replay_draw :: proc(r: ^Replay, group: ^mln_plugin.Draw_Group, mesh: ^mln_plugin
 		tr_ok(r, "push", mln_plugin.draw_group_push(group, mesh, options, blocks[:i % 4]))
 	}
 	plain: mln_plugin.Draw_Options
-	tr_ok(r, "push_at", mln_plugin.draw_group_push_at(group, mesh, REPLAY_TILE, &projection, plain, {{7}}))
+	tr_ok(
+		r,
+		"push_at",
+		mln_plugin.draw_group_push_at(group, mesh, mln_plugin.Draw_Tile_Id(REPLAY_TILE), &projection, plain, {{7}}),
+	)
 	tr_ok(r, "set_block", mln_plugin.draw_group_set_block(group, program, "globals", {8, 9}))
 	tr_ok(r, "set_composite", mln_plugin.draw_group_set_composite(group, {0.5, .Hue, true}))
 }
@@ -2424,7 +2444,7 @@ replay_prepare :: proc(
 	for index in 0 ..< 3 {
 		id: Maybe(mln_plugin.Tile_Id)
 		if tile := mln_plugin.prepare_cx_tile(cx, index); tile != nil {
-			id = mln_plugin.tile_draw_id(tile)
+			id = mln_plugin.Tile_Id(mln_plugin.tile_draw_id(tile))
 		}
 		tr(r, "tile", id)
 	}
@@ -2544,8 +2564,12 @@ replay_hit_frame :: proc(self: ^Replay_Instance, cx: ^mln_plugin.Frame_Query_Cx)
 	tr(r, "view", mln_plugin.view_info(mln_plugin.frame_query_cx_view(cx)))
 	tr(r, "geometry", mln_plugin.frame_query_cx_geometry(cx))
 	tr(r, "has_ground", mln_plugin.frame_query_cx_has_ground(cx))
-	tr(r, "ground_height", mln_plugin.frame_query_cx_ground_height(cx, REPLAY_TILE, 1.5, 2.5))
-	tr(r, "ground_visibility", mln_plugin.frame_query_cx_ground_visibility(cx, REPLAY_TILE, 3.5, 4.5, 5.5))
+	tr(r, "ground_height", mln_plugin.frame_query_cx_ground_height(cx, mln_plugin.Draw_Tile_Id(REPLAY_TILE), 1.5, 2.5))
+	tr(
+		r,
+		"ground_visibility",
+		mln_plugin.frame_query_cx_ground_visibility(cx, mln_plugin.Draw_Tile_Id(REPLAY_TILE), 3.5, 4.5, 5.5),
+	)
 	tr_ok(r, "push_json", mln_plugin.frame_query_cx_push_feature_json(cx, "{\"type\":\"Feature\"}"))
 	tr_ok(r, "push_point", mln_plugin.frame_query_cx_push_point_feature(cx, REPLAY_PLACE))
 }

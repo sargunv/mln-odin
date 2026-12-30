@@ -469,7 +469,10 @@ mesh_body :: proc(t: ^testing.T, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
 	bad_tile := mln_plugin.Tile_Id {
 		canonical_x = 1,
 	}
-	testing.expect(t, mln_plugin.draw_group_push_at(group, mesh, bad_tile, &ubo, options, nil) != nil)
+	testing.expect(
+		t,
+		mln_plugin.draw_group_push_at(group, mesh, mln_plugin.Draw_Tile_Id(bad_tile), &ubo, options, nil) != nil,
+	)
 	testing.expect(t, mln_plugin.draw_group_push_at(group, mesh, {}, &ubo, options, nil) == nil)
 	testing.expect(t, mln_plugin.draw_group_set_composite(group, {opacity = 0.5}) == nil)
 	composite, composites := draws.main.composite.?
@@ -1291,10 +1294,16 @@ host_instance_hit_frame :: proc(instance: ^Host_Instance, cx: ^mln_plugin.Frame_
 	bad := mln_plugin.Tile_Id {
 		canonical_x = 1,
 	}
-	testing.expect_value(t, mln_plugin.frame_query_cx_ground_height(cx, bad, 1, 1), 0)
-	testing.expect_value(t, mln_plugin.frame_query_cx_ground_visibility(cx, bad, 1, 1, 0), 1)
-	height := mln_plugin.frame_query_cx_ground_height(cx, HOST_TILE, 4096, 10)
-	visibility := mln_plugin.frame_query_cx_ground_visibility(cx, HOST_TILE, 4551, 3840, -10000)
+	testing.expect_value(t, mln_plugin.frame_query_cx_ground_height(cx, mln_plugin.Draw_Tile_Id(bad), 1, 1), 0)
+	testing.expect_value(t, mln_plugin.frame_query_cx_ground_visibility(cx, mln_plugin.Draw_Tile_Id(bad), 1, 1, 0), 1)
+	height := mln_plugin.frame_query_cx_ground_height(cx, mln_plugin.Draw_Tile_Id(HOST_TILE), 4096, 10)
+	visibility := mln_plugin.frame_query_cx_ground_visibility(
+		cx,
+		mln_plugin.Draw_Tile_Id(HOST_TILE),
+		4551,
+		3840,
+		-10000,
+	)
 	if seen_log.elevation == nil {
 		testing.expect(t, height == 0 && visibility == 1)
 	} else {
@@ -1542,11 +1551,11 @@ host_check_frame :: proc(seen_log: ^Host_Log, frame: ^mln_plugin.Frame) {
 	tile := Unwrapped_Tile_ID{0, mln_style.canonical_tile_id_make(4, 3, 2)}
 	projector := tile_projector_make(v, tile)
 	point: mln_plugin.Projected_Point
-	point, err = mln_plugin.view_project_tile_point(view, HOST_TILE, 100, 200, 30)
+	point, err = mln_plugin.view_project_tile_point(view, mln_plugin.Draw_Tile_Id(HOST_TILE), 100, 200, 30)
 	drawn := tile_projector_project_as_drawn(&projector, &{100, 200}, 30)
 	testing.expect(t, err == nil && point.clip_x == drawn.point.x && point.clip_y == drawn.point.y)
 	testing.expect(t, point.signed_distance_from_camera == drawn.signed_distance_from_camera && !point.occluded)
-	_, err = mln_plugin.view_project_tile_point(view, no_tile, 100, 200, 30)
+	_, err = mln_plugin.view_project_tile_point(view, mln_plugin.Draw_Tile_Id(no_tile), 100, 200, 30)
 	testing.expect(t, err != nil)
 	testing.expect_value(
 		t,
@@ -1597,10 +1606,10 @@ host_check_frame :: proc(seen_log: ^Host_Log, frame: ^mln_plugin.Frame) {
 		matrix_   = .Near_Clipped,
 	}
 	ubo: mln_plugin.Projection_Ubo
-	ubo, err = mln_plugin.frame_tile_projection(frame, HOST_TILE, transform)
+	ubo, err = mln_plugin.frame_tile_projection(frame, mln_plugin.Draw_Tile_Id(HOST_TILE), transform)
 	testing.expect(t, err == nil && ubo.matrix_ != {})
 	testing.expect(t, ubo_equal(ubo, from_projection_ubo(tile_projection_ubo_with_depth(tile, f, engines, true, 0.5))))
-	_, err = mln_plugin.frame_tile_projection(frame, no_tile, transform)
+	_, err = mln_plugin.frame_tile_projection(frame, mln_plugin.Draw_Tile_Id(no_tile), transform)
 	testing.expect(t, err != nil)
 	testing.expect_value(
 		t,
@@ -1609,9 +1618,9 @@ host_check_frame :: proc(seen_log: ^Host_Log, frame: ^mln_plugin.Frame) {
 	)
 
 	ground := frame_ground_tile(f.ground, tile)
-	height := mln_plugin.frame_ground_height(frame, HOST_TILE, 4096, 10)
+	height := mln_plugin.frame_ground_height(frame, mln_plugin.Draw_Tile_Id(HOST_TILE), 4096, 10)
 	testing.expect(t, height > 0 && height == tile_ground_height(&ground, {4096, 10}))
-	testing.expect_value(t, mln_plugin.frame_ground_height(frame, no_tile, 4096, 10), 0)
+	testing.expect_value(t, mln_plugin.frame_ground_height(frame, mln_plugin.Draw_Tile_Id(no_tile), 4096, 10), 0)
 	depth := mln_plugin.frame_ground_depth_texture(frame)
 	inner, inner_err := downcast_texture(depth)
 	testing.expect(t, depth != nil && inner_err == nil && store_shared_equal(inner, frame_ground_depth(f.ground)))
@@ -1628,13 +1637,13 @@ host_check_frame :: proc(seen_log: ^Host_Log, frame: ^mln_plugin.Frame) {
 	inner, inner_err = downcast_texture(map_)
 	testing.expect(t, err == nil && inner_err == nil && store_shared_equal(inner, &f.shadow.map_))
 	mln_plugin.texture_destroy(map_)
-	ubo, err = mln_plugin.frame_shadow_caster_projection(&shadow, HOST_TILE, transform)
+	ubo, err = mln_plugin.frame_shadow_caster_projection(&shadow, mln_plugin.Draw_Tile_Id(HOST_TILE), transform)
 	testing.expect(t, err == nil)
 	testing.expect(t, ubo_equal(ubo, from_projection_ubo(frame_shadow_caster_projection(f.shadow, tile, engines))))
-	_, err = mln_plugin.frame_shadow_caster_projection(&shadow, no_tile, transform)
+	_, err = mln_plugin.frame_shadow_caster_projection(&shadow, mln_plugin.Draw_Tile_Id(no_tile), transform)
 	testing.expect(t, err != nil)
 	of_tile: mln_plugin.Shadow_Tile_Receiver
-	of_tile, err = mln_plugin.frame_shadow_tile_receiver(&shadow, HOST_TILE, transform)
+	of_tile, err = mln_plugin.frame_shadow_tile_receiver(&shadow, mln_plugin.Draw_Tile_Id(HOST_TILE), transform)
 	rx := frame_shadow_tile_receiver(f.shadow, tile, engines)
 	testing.expect(t, err == nil && of_tile.flat == rx.flat && of_tile.globe == rx.globe)
 
@@ -1681,7 +1690,7 @@ host_instance_prepare :: proc(
 	testing.expect_value(t, mln_plugin.tile_id(tile), HOST_TILE)
 	copy_ := HOST_TILE
 	copy_.wrap = 1
-	testing.expect_value(t, mln_plugin.tile_draw_id(tile), copy_)
+	testing.expect_value(t, mln_plugin.tile_draw_id(tile), mln_plugin.Draw_Tile_Id(copy_))
 	testing.expect_value(t, mln_plugin.tile_render_passes(tile), mln_plugin.Render_Passes{.Translucent})
 	testing.expect(t, mln_plugin.tile_has_data_for_pass(tile, .Translucent))
 	testing.expect(t, !mln_plugin.tile_has_data_for_pass(tile, .Opaque))

@@ -715,7 +715,7 @@ fake_create_program :: proc(
 
 @(rodata)
 fake_tile_vtable := mln_plugin.Tile_VTable {
-	id = proc(self: ^mln_plugin.Tile) -> mln_plugin.Tile_Id {
+	draw_id = proc(self: ^mln_plugin.Tile) -> mln_plugin.Tile_Id {
 		return container_of(self, Fake_Tile, "tile_backend").id
 	},
 }

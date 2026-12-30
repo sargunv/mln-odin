@@ -1822,7 +1822,7 @@ port__calls__tile_calls_the_slot_of_each_method :: proc(t: ^testing.T) {
 	resources_: Resources
 
 	expect_call(t, "id() = tile 7", tile_id(tile_))
-	expect_call(t, "draw_id() = tile 7", tile_draw_id(tile_))
+	expect_call(t, "draw_id() = tile 7", Tile_Id(tile_draw_id(tile_)))
 	expect_call(t, "render_passes() = 3", tile_render_passes(tile_))
 	expect_call(t, "has_data_for_pass(Translucent) = true", tile_has_data_for_pass(tile_, .Translucent))
 	expect_call(t, "geometry() = nil", tile_geometry(tile_))

@@ -128,6 +128,13 @@ tile_id_pixels_to_tile_units :: proc(id: Tile_Id, pixels, zoom: f32) -> f32 {
 	return pixels * (f32(TILE_EXTENT) / (512.0 * math.pow(f32(2.0), zoom - f32(id.canonical_z))))
 }
 
+// Where a frame draws a tile: `wrap` is the copy of the world it is drawn in.
+//
+// Get it from `tile_draw_id`. It can differ from `tile_id`, because terrain may
+// draw a tile in another copy of the world. A layer that chooses for itself where
+// to draw converts a `Tile_Id`.
+Draw_Tile_Id :: distinct Tile_Id
+
 // A tile geometry's vertex stream: the `index`-th stream added with
 // `tile_geometry_builder_add_vertices`.
 Vertex_Stream_Id :: distinct u32

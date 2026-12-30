@@ -536,7 +536,7 @@ location_puck_instance_prepare :: proc(
 	anchor_list := anchors(
 		view,
 		position,
-		proc(tile: mln_plugin.Tile_Id, point: [2]f64, ground: Ground_Source) -> f64 {
+		proc(tile: mln_plugin.Draw_Tile_Id, point: [2]f64, ground: Ground_Source) -> f64 {
 			if !ground.has_ground {
 				return 0.0
 			}
@@ -597,7 +597,7 @@ location_puck_instance_hit_frame :: proc(instance: ^Location_Puck_Instance, cx: 
 	anchor_list := anchors(
 		view,
 		position,
-		proc(tile: mln_plugin.Tile_Id, point: [2]f64, ground: Ground_Source) -> f64 {
+		proc(tile: mln_plugin.Draw_Tile_Id, point: [2]f64, ground: Ground_Source) -> f64 {
 			if !ground.has_ground {
 				return 0.0
 			}
@@ -659,7 +659,7 @@ part_meets :: proc(ground: ^Ground, part: ^Part, view: ^mln_plugin.View, anchor:
 		outline = subdivide_ring(outline, 4, context.temp_allocator)
 	}
 	visible := visible_outline(outline, proc(unit_pt: [2]f64, drawn: Drawn) -> (at: [2]f32, ok: bool) {
-			tile_pt := ground_part_point(drawn.ground, drawn.part, drawn.anchor.tile, unit_pt)
+			tile_pt := ground_part_point(drawn.ground, drawn.part, mln_plugin.Tile_Id(drawn.anchor.tile), unit_pt)
 			s := to_screen(drawn.view, drawn.anchor.tile, tile_pt, drawn.anchor.height) or_return
 			return ([2]f32)(s), true
 		}, Drawn{ground, part, view, anchor}, context.temp_allocator)

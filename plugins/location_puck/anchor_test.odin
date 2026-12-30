@@ -58,7 +58,7 @@ flat :: proc(view: ^mln_engine.View, at: mln_plugin.Lat_Lng) -> []Anchor {
 	return anchors(
 		&engine_view.view_backend,
 		at,
-		proc(_: mln_plugin.Tile_Id, _: [2]f64, height: f64) -> f64 {return height},
+		proc(_: mln_plugin.Draw_Tile_Id, _: [2]f64, height: f64) -> f64 {return height},
 		0.0,
 	)
 }
@@ -73,7 +73,7 @@ screen :: proc(view: ^mln_engine.View, at: mln_plugin.Lat_Lng) -> mln_engine.Scr
 @(require_results)
 shown_at :: proc(
 	view: ^mln_engine.View,
-	tile: mln_plugin.Tile_Id,
+	tile: mln_plugin.Draw_Tile_Id,
 	point: [2]f64,
 ) -> (
 	screen: mln_plugin.Screen_Point,
@@ -146,7 +146,13 @@ anchor__tests__an_anchor_is_the_position_in_a_tile_of_the_views_integer_zoom :: 
 	testkit.expect_abs_diff_eq(t, found[1].east[0], expected, epsilon = 1e-9)
 	testkit.expect_abs_diff_eq(t, found[1].north[1], -expected, epsilon = 1e-9)
 	testkit.expect_abs_diff_eq(t, found[1].distance, mln_engine.view_camera_to_center_distance(view), epsilon = 1.0)
-	tile_units := f64(mln_plugin.tile_id_pixels_to_tile_units(found[1].tile, 1.0, f32(mln_engine.view_zoom(view))))
+	tile_units := f64(
+		mln_plugin.tile_id_pixels_to_tile_units(
+			mln_plugin.Tile_Id(found[1].tile),
+			1.0,
+			f32(mln_engine.view_zoom(view)),
+		),
+	)
 	testkit.expect_abs_diff_eq(t, found[1].pixels_to_tile_units, tile_units, epsilon = 1e-4)
 }
 
@@ -230,7 +236,7 @@ anchor__tests__in_a_registered_projection_a_position_anchors_once_where_the_proj
 		if !testing.expect_value(t, len(found), 1) {
 			return
 		}
-		testing.expect_value(t, found[0].tile, mln_plugin.tile_id_unwrapped(0, 2, 2, 1))
+		testing.expect_value(t, found[0].tile, mln_plugin.Draw_Tile_Id(mln_plugin.tile_id_unwrapped(0, 2, 2, 1)))
 		testing.expect_value(t, found[0].point, [2]f64{4096.0, 4096.0})
 		expected := screen(view, at)
 		expect_shown_at(t, expected, shown_at(view, found[0].tile, found[0].point))

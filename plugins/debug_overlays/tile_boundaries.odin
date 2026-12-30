@@ -171,10 +171,10 @@ tile_boundaries_instance_prepare :: proc(
 	label_color := mln_plugin.evaluated_layer_paint_color(evaluated, SLOT_LABEL_COLOR) or_else {}
 	label_background := mln_plugin.evaluated_layer_paint_color(evaluated, SLOT_LABEL_BACKGROUND_COLOR) or_else {}
 	frame := cx.frame
-	tiles := make([dynamic]mln_plugin.Tile_Id, context.temp_allocator)
+	tiles := make([dynamic]mln_plugin.Draw_Tile_Id, context.temp_allocator)
 	it := mln_plugin.prepare_cx_tiles(cx)
 	for tile in mln_plugin.prepare_cx_tiles_next(&it) {
-		append(&tiles, mln_plugin.tile_id(tile))
+		append(&tiles, mln_plugin.tile_draw_id(tile))
 	}
 
 	clear(&instance.quads.vertices)
@@ -185,7 +185,7 @@ tile_boundaries_instance_prepare :: proc(
 	}
 	// The labels draw over every edge.
 	for tile in tiles {
-		label_text := label(tile)
+		label_text := label(mln_plugin.Tile_Id(tile))
 		size := text_size(label_text, LABEL_DOT)
 		at := label_position(frame, tile, size) or_continue
 		quads_rect(&instance.quads, at - LABEL_PADDING, at + size + LABEL_PADDING, label_background)
@@ -198,7 +198,13 @@ tile_boundaries_instance_prepare :: proc(
 
 // Draws the edges of `tile`, `width` wide, where they show.
 @(private = "file")
-edges :: proc(quads: ^Quads, frame: ^mln_plugin.Frame, tile: mln_plugin.Tile_Id, width: f32, color: mln_plugin.Color) {
+edges :: proc(
+	quads: ^Quads,
+	frame: ^mln_plugin.Frame,
+	tile: mln_plugin.Draw_Tile_Id,
+	width: f32,
+	color: mln_plugin.Color,
+) {
 	corners := [5][2]f64{{0.0, 0.0}, {EXTENT, 0.0}, {EXTENT, EXTENT}, {0.0, EXTENT}, {0.0, 0.0}}
 	for end, i in corners[1:] {
 		start := corners[i]
@@ -223,7 +229,7 @@ edges :: proc(quads: ^Quads, frame: ^mln_plugin.Frame, tile: mln_plugin.Tile_Id,
 @(private = "file")
 label_position :: proc(
 	frame: ^mln_plugin.Frame,
-	tile: mln_plugin.Tile_Id,
+	tile: mln_plugin.Draw_Tile_Id,
 	size: [2]f32,
 ) -> (
 	position: [2]f32,
@@ -257,7 +263,7 @@ label_position :: proc(
 // Where `(x, y)` of `tile`, on the ground, is in the view, in logical
 // pixels from its top-left corner; `ok` is false where it doesn't show.
 @(private = "file")
-to_screen :: proc(frame: ^mln_plugin.Frame, tile: mln_plugin.Tile_Id, x, y: f64) -> (point: [2]f32, ok: bool) {
+to_screen :: proc(frame: ^mln_plugin.Frame, tile: mln_plugin.Draw_Tile_Id, x, y: f64) -> (point: [2]f32, ok: bool) {
 	height := f64(0.0)
 	if mln_plugin.frame_info(frame).has_ground {
 		height = f64(mln_plugin.frame_ground_height(frame, tile, f32(x), f32(y)))
