@@ -300,7 +300,8 @@ shown_update_bucket_positions :: proc(
 	layout := &bucket.layout.symbol_layout_properties
 	along_line := mln_style.evaluated_uniform(&layout.symbol_placement) != .Point
 	has_text := symbol_bucket_has_text_data(bucket)
-	has_variable_anchors := symbol_bucket_has_variable_text_anchors(bucket) && has_text
+	cpu_variable_anchors :=
+		has_text && symbol_bucket_has_variable_text_anchors(bucket) && !uses_gpu_variable_anchors(bucket)
 	text_translation := translation(tile.id, text_translate, view)
 	icon_translation := translation(tile.id, icon_translate, view)
 	follower_id, is_follower := layer_id.?
@@ -310,15 +311,16 @@ shown_update_bucket_positions :: proc(
 	} else {
 		moved :=
 			text_translation != state.dynamic_text_translation || icon_translation != state.dynamic_icon_translation
-		if (!along_line && !has_variable_anchors) ||
+		if (!along_line && !cpu_variable_anchors) ||
 		   (!symbol_placement_state_has_layer_dynamic_attribute_data(state, follower_id) && !moved) {
 			return false
 		}
 	}
 
-	// Labels at their anchors that turn upright follow only what
-	// placement shows; the others follow the camera too.
-	follows_view := along_line || has_variable_anchors
+	// Labels at their anchors that turn upright, and those that the shader
+	// shifts to their variable anchors, follow only what placement shows; the
+	// others follow the camera too.
+	follows_view := along_line || cpu_variable_anchors
 	stamp := Positions_Stamp {
 		placement               = self.stamps.placement,
 		cross_tile_ids_revision = state.cross_tile_ids_revision,
@@ -393,6 +395,10 @@ shown_lay_out_positions :: proc(
 	}
 	heights := symbol_heights_make(self.ground, tile.id, layout)
 	if !along_line {
+		if has_variable_anchors && uses_gpu_variable_anchors(bucket) {
+			shown_lay_out_gpu_variable_anchors(self, bucket, state, layer_id)
+			return true
+		}
 		if has_variable_anchors {
 			shown_lay_out_variable_anchors(
 				self,
@@ -510,6 +516,54 @@ shown_lay_out_positions :: proc(
 		laid_out = true
 	}
 	return laid_out
+}
+
+// Gives the glyphs of each label the shift per em to the variable anchor it
+// took, by which the vertex shader moves them from their projected anchor.
+@(private = "file")
+shown_lay_out_gpu_variable_anchors :: proc(
+	self: ^Shown,
+	bucket: ^Symbol_Bucket,
+	state: ^Symbol_Placement_State,
+	layer_id: Maybe(string),
+) {
+	allow_vertical := bucket.allow_vertical_placement
+	placed_any := false
+	positions, hidden, _ := buffer_placement_state_positions_and_hidden(
+		&state.text,
+		layer_id,
+		mln_engine.geometry_list_len(&bucket.text.attribute_data),
+	)
+	runs := bucket.text.placed_symbols[:]
+	for &symbol, index in bucket.symbol_instances {
+		text := (&symbol.text.?) or_continue
+		id := symbol_placement_state_cross_tile_id(state, index)
+		offset: ^Variable_Offset
+		if id != 0 {
+			offset, _ = &self.symbols.variable_offsets[id]
+		}
+		text_runs := text_runs_all(&text.runs)
+		for run_index, orientation in text_runs_all_next(&text_runs) {
+			if run_index >= len(runs) {
+				continue
+			}
+			run := &runs[run_index]
+			glyphs := pool_range_len(run.glyph_offsets)
+			is_hidden := run_index < len(hidden) && hidden[run_index]
+			if offset == nil || is_hidden || !shown_shows_run(self, allow_vertical, text, id, run_index, orientation) {
+				hide_glyphs(glyphs, positions)
+				continue
+			}
+			placed_any = true
+			shift_per_em := variable_offset_render_shift(offset, 1.0)
+			for _ in 0 ..< glyphs {
+				add_dynamic_attributes(shift_per_em, run.angle, 0.0, positions)
+			}
+		}
+	}
+	if layer_id == nil {
+		state.has_variable_placement = placed_any
+	}
 }
 
 // Moves each label to the variable anchor it took, and an icon fitted

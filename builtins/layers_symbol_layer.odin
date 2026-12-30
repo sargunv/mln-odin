@@ -176,6 +176,23 @@ text_property_values :: proc(
 	}
 }
 
+// Whether the vertex shader shifts the bucket's text to its variable anchors, so
+// that its vertices change only when placement runs and not with the camera.
+@(private, require_results)
+uses_gpu_variable_anchors :: proc(bucket: ^Symbol_Bucket) -> bool {
+	layout := &bucket.layout.symbol_layout_properties
+	if mln_style.evaluated_uniform(&layout.symbol_placement) != .Point ||
+	   !symbol_bucket_has_variable_text_anchors(bucket) ||
+	   !symbol_bucket_has_text_data(bucket) {
+		return false
+	}
+	alignment := label_alignment_text(layout)
+	fit_icons :=
+		mln_style.evaluated_uniform(&layout.icon_text_fit) != .None &&
+		(symbol_bucket_has_icon_data(bucket) || symbol_bucket_has_sdf_icon_data(bucket))
+	return alignment.pitch == .Viewport && alignment.rotation == .Viewport && !fit_icons
+}
+
 // The attributes of the layout vertices (`Symbol_Layout_Vertex`).
 //
 // A binding borrows it, and the next four, as it is
@@ -857,8 +874,9 @@ render_symbol_layer_uniforms :: proc(
 	alignment := data.alignment
 	along_line := data.along_line
 	has_variable_placement := data.bucket_variable_placement && (is_text || data.text_fit != .None)
+	gpu_variable_placement := has_variable_placement && is_text && uses_gpu_variable_anchors(bucket)
 	label_plane := linalg.MATRIX4F64_IDENTITY
-	if !along_line && !has_variable_placement {
+	if !along_line && (!has_variable_placement || gpu_variable_placement) {
 		label_plane = label_plane_matrix(alignment, state, pixels_to_tile_units)
 	}
 	gl_coord := gl_coord_matrix(alignment, state, pixels_to_tile_units)
@@ -919,7 +937,7 @@ render_symbol_layer_uniforms :: proc(
 		halo_width_t       = halo_width_t,
 		halo_blur_t        = halo_blur_t,
 		is_along_line      = i32(along_line),
-		is_variable_anchor = i32(has_variable_placement),
+		is_variable_anchor = 2 if gpu_variable_placement else i32(has_variable_placement),
 		pitched_scale      = f32(mln_engine.projection_map_aligned_scale(mln_engine.view_projection(state), state)),
 		translation        = tile_translation,
 		gamma_scale        = gamma_scale,

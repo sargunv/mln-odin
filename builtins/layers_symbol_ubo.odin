@@ -25,6 +25,9 @@ Symbol_Drawable_UBO :: struct #align (16) {
 	halo_width_t:       f32,
 	halo_blur_t:        f32,
 	is_along_line:      i32,
+	// 0 for a label at its anchor, 1 for one at a variable anchor whose position
+	// placement projected, and 2 for one that the shader projects, whose
+	// `projected_pos.xy` is the shift from its anchor per em.
 	is_variable_anchor: i32,
 	pitched_scale:      f32,
 	translation:        [2]f32,
