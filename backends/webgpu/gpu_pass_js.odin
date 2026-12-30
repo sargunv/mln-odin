@@ -153,7 +153,6 @@ web_gpu_flush_pending_draws :: proc(self: ^Web_Gpu, open: ^Open_Pass) -> mln_gfx
 			web_gpu_run_commands(self, open.pass)
 			index_table_reserve(table, &self.device, index, &self.deferred)
 			mln_gfx.webgpu_bundle_cache_clear(&self.bundles)
-			open.state.global_index = nil
 		}
 	}
 
@@ -242,8 +241,7 @@ web_gpu_encode_draws :: proc(
 			set.pipeline = draw.pipeline
 			emit(commands, .Set_Pipeline, u32(pipeline.pipeline))
 		}
-		bindings_changed := set.bindings != draw.bindings
-		if bindings_changed {
+		if set.bindings != draw.bindings {
 			set.bindings = draw.bindings
 			for &group, slot in bindings.groups {
 				if group.group == {} {
@@ -256,25 +254,28 @@ web_gpu_encode_draws :: proc(
 				}
 			}
 		}
-		index_changed := set.global_index != draw.global_index
 		switch index in bindings.index {
 		case mln_gfx.Webgpu_Draw_Index_Immediate:
-			if index_changed {
+			if set.global_index != draw.global_index {
 				set.global_index = draw.global_index
 				emit(commands, .Set_Draw_Index, draw.global_index)
 			}
 		case mln_gfx.Webgpu_Draw_Index_Uniform:
-			if index_changed || bindings_changed {
-				table, has_table := &self.index_table.?
-				if !has_table || !index_table_contains(table, draw.global_index) {
-					return mln_gfx.Gpu_Error_Invalid("missing draw index")
-				}
-				offset := draw.global_index * table.stride
-				set.global_index = draw.global_index
-				emit(commands, .Set_Bind_Group_Dynamic, u32(index), u32(table.bind_group), offset)
-				if int(index) < len(bound.groups) {
-					bound.groups[index] = nil
-				}
+			// Set also where a draw repeats the last one's index, as the ranges
+			// of one mesh do. A dynamic offset lasts until the next
+			// `setBindGroup`, but in the render bundles of Safari versions
+			// without the fix below, only until the next draw, and the one after
+			// it reads index 0.
+			// Spec: https://gpuweb.github.io/gpuweb/#dom-gpubindingcommandsmixin-setbindgroup
+			// Fix: https://commits.webkit.org/326480@main
+			table, has_table := &self.index_table.?
+			if !has_table || !index_table_contains(table, draw.global_index) {
+				return mln_gfx.Gpu_Error_Invalid("missing draw index")
+			}
+			offset := draw.global_index * table.stride
+			emit(commands, .Set_Bind_Group_Dynamic, u32(index), u32(table.bind_group), offset)
+			if int(index) < len(bound.groups) {
+				bound.groups[index] = nil
 			}
 		}
 		if set.geometry != draw.geometry {
