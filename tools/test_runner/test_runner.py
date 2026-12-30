@@ -171,6 +171,8 @@ def run(argv, cwd, limit, env=None, progress=None, end=None):
     finally:
         with live_lock:
             del live[p.pid]
+    if ending.is_set():
+        raise Terminated
     status = p.returncode
     if WINDOWS and status >= 0x8000_0000:
         status -= 1 << 32  # an exception's code; negative, as a signal's is

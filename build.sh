@@ -711,13 +711,11 @@ cmd_check_features() {
 		feature_sets
 		return 0
 	fi
-	sets=$(feature_sets)
-	if [ $# -gt 0 ]; then
-		for s in "$@"; do
-			echo "$sets" | awk -v s="$s" '$1 == s { f = 1 } END { exit !f }' ||
-				die "no feature set $s (check-features --list)"
-		done
-	fi
+	feature_sets >"$T/sets"
+	for s in "$@"; do
+		awk -v s="$s" '$1 == s { f = 1 } END { exit !f }' "$T/sets" ||
+			die "no feature set $s (check-features --list)"
+	done
 	pkgs=$(all_packages)
 	[ -n "$pkgs" ] || die "check-features: no packages under $COLL"
 	# The MLN_* defines that a `#config` of the tree reads, from the sources:
@@ -727,7 +725,7 @@ cmd_check_features() {
 		grep -o '#config([[:space:]]*MLN_[A-Z0-9_]*' | sed 's/.*[([:space:]]//' | sort -u >"$T/defines"
 	failed=""
 	while read -r d; do
-		! echo "$sets" | grep -q " $d=" || continue
+		! grep -q " $d=" "$T/sets" || continue
 		why=$(echo "$UNCHECKED_DEFINES" | sed -n "s/^$d //p")
 		echo "in no feature set: $d (${why:-add it to one, or to UNCHECKED_DEFINES with the reason})"
 		[ -n "$why" ] || failed="$failed (no-set):$d"
@@ -736,7 +734,6 @@ cmd_check_features() {
 	package_table $pkgs >"$T/packages"
 	# shellcheck disable=SC2046
 	expect_read package_defines $(cut -d ' ' -f 3- "$T/packages")
-	echo "$sets" >"$T/sets"
 	n_sets=0
 	while read -r name defines; do
 		if [ $# -gt 0 ]; then
