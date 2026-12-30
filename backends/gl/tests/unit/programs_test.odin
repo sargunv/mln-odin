@@ -119,6 +119,25 @@ port__shaders__shader_source__the_programs_glsl_es_is_rusts :: proc(t: ^testing.
 	}
 }
 
+// GLSL ES has a macro for each member of a uniform block that the shaders read
+// by element, and the block's own name stands for nothing: a program that reads
+// `MLN_PROJECTION.translate` compiles for Vulkan alone.
+@(test)
+port__shaders__shader_source__the_programs_read_members_through_macros :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	programs := make([dynamic]^mln_gfx.Program, context.temp_allocator)
+	append(&programs, ..glsl_es_programs())
+	append(&programs, ..plugins(t))
+	for program in programs {
+		source := program.sources.glsl_es
+		for stage in ([2]string{source.vertex, source.fragment}) {
+			for block in ([2]string{"MLN_PROJECTION.", "MLN_ELEM("}) {
+				testing.expectf(t, !strings.contains(stage, block), "%s reads %s", program.name, block)
+			}
+		}
+	}
+}
+
 // Writes the lines of a program as glsl_es.txt has them.
 @(private = "file")
 write_program :: proc(
