@@ -489,6 +489,17 @@ Feature :: struct {
 	height_mode: Maybe(mln_style.Height_Mode),
 }
 
+// Extends `bbox` to `points`, and adds how many they are to `count`.
+@(private = "file")
+bbox_extend_all :: proc(bbox: ^Bbox, count: ^u32, points: []Vertex) {
+	extended := bbox^
+	for v in points {
+		bbox_extend(&extended, {min = vertex_coord(v), max = vertex_coord(v)})
+	}
+	bbox^ = extended
+	count^ += u32(len(points))
+}
+
 // The feature of `geometry`; not `ok` if it has no points. Takes ownership of
 // `geometry` and `id`, which come from `allocator`, and of a strong reference
 // to `properties`, on every path. Free the result with `feature_destroy`.
@@ -506,10 +517,21 @@ feature_make :: proc(
 	geometry, id := geometry, id
 	bbox := BBOX_EMPTY
 	num_points := u32(0)
-	it := geometry_vertices(&geometry)
-	for v in geometry_vertices_next(&it) {
-		bbox_extend(&bbox, {min = vertex_coord(v^), max = vertex_coord(v^)})
-		num_points += 1
+	// Each cut passes over every vertex here, so by the list, not through
+	// `geometry_vertices_next`, whose steps cost more than what they add.
+	switch &parts in geometry {
+	case Geometry_Points:
+		bbox_extend_all(&bbox, &num_points, parts_slice(&parts))
+	case Geometry_Lines:
+		for &line in parts_slice(&parts) {
+			bbox_extend_all(&bbox, &num_points, line.points[:])
+		}
+	case Geometry_Polygons:
+		for &polygon in parts_slice(&parts) {
+			for &ring in polygon.rings {
+				bbox_extend_all(&bbox, &num_points, ring.points[:])
+			}
+		}
 	}
 	if num_points == 0 {
 		geometry_destroy(&geometry)
