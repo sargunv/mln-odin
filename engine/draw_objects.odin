@@ -891,7 +891,7 @@ draw_objects_program :: proc(self: ^Draw_Objects) -> ^mln_gfx.Program {
 	return self.shader.program
 }
 
-// Draws the ranges `at` selects into `parameters`' open pass on `gpu`,
+// Draws the ranges `at` selects into the open pass of `target` on `gpu`,
 // the context's, with `depth_mode` and `stencil_mode`, binding the
 // buffers of the draws in `frame`. Returns whether it didn't fail; a
 // draw that fails fails the frame (`draw_context_fail`).
@@ -899,16 +899,17 @@ draw_objects_program :: proc(self: ^Draw_Objects) -> ^mln_gfx.Program {
 draw_objects_draw :: proc(
 	self: ^Draw_Objects,
 	gpu: ^mln_gfx.Gpu,
-	parameters: ^Paint_Parameters,
+	context_: ^Draw_Context,
+	target: Draw_Target,
 	frame: ^Draw_Buffers,
 	depth_mode: mln_gfx.Depth_Mode,
 	stencil_mode: mln_gfx.Stencil_Mode,
 	at: Draw_At,
 ) -> bool {
-	err := draw_objects_draw_in(self, gpu, parameters, frame, depth_mode, stencil_mode, at)
+	err := draw_objects_draw_in(self, gpu, context_, target, frame, depth_mode, stencil_mode, at)
 	if err != nil {
 		message := fmt.tprintf("Drawing %s failed", self.shader.program.name)
-		draw_context_fail(parameters.context_, draw_error_message(message, err))
+		draw_context_fail(context_, draw_error_message(message, err))
 	}
 	return err == nil
 }
@@ -1038,17 +1039,13 @@ draw_objects_prepare_pipeline :: proc(
 draw_objects_draw_in :: proc(
 	self: ^Draw_Objects,
 	gpu: ^mln_gfx.Gpu,
-	parameters: ^Paint_Parameters,
+	context_: ^Draw_Context,
+	target: Draw_Target,
 	frame: ^Draw_Buffers,
 	depth_mode: mln_gfx.Depth_Mode,
 	stencil_mode: mln_gfx.Stencil_Mode,
 	at: Draw_At,
 ) -> mln_gfx.Gpu_Error {
-	target, ok := paint_parameters_draw_target(parameters)
-	if !ok {
-		return nil
-	}
-	context_ := parameters.context_
 	index_buffer, uploaded := draw_indexes_buffer(&self.indexes, context_)
 	if !uploaded {
 		// Not an assert that an upload failed: a mesh of no indexes, which a

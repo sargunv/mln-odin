@@ -1827,7 +1827,10 @@ port__render__renderer__a_composited_groups_pipelines_are_prepared_for_its_own_f
 	defer layer.vtable = clipped.inner
 	made := len(renderer.renderer.encoder.clip_masks.pipelines)
 	frame(&renderer, update_)
-	testing.expect_value(t, len(renderer.renderer.encoder.clip_masks.pipelines), made + 2)
+	// The group has no draws in the opaque pass, so its masks draw in its own alone.
+	pipelines := renderer.renderer.encoder.clip_masks.pipelines[made:]
+	testing.expect_value(t, len(pipelines), 1)
+	testing.expect_value(t, pipelines[0].formats.color, mln_gfx.Texture_Format.Rgba8_Unorm)
 	testing.expect_value(t, unprepared_pipelines(&renderer.gpu), 0)
 }
 

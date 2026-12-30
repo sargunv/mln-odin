@@ -311,7 +311,9 @@ draw_it :: proc(
 	objects := draw_context_take_mesh(context_, mesh)
 	stencil_mode := mln_gfx.STENCIL_MODE_DISABLED
 	stencil_mode.ref = stencil
-	drawn := draw_objects_draw(objects, gpu, &scene.parameters, &scene.frame, depth, stencil_mode, at)
+	target, open := paint_parameters_draw_target(&scene.parameters)
+	testing.expect(t, open, loc = loc)
+	drawn := draw_objects_draw(objects, gpu, context_, target, &scene.frame, depth, stencil_mode, at)
 	draw_context_put_mesh(context_, mesh, objects)
 	testing.expect(t, mln_gfx.gpu_end_pass(gpu) == nil, loc = loc)
 	return drawn
@@ -952,25 +954,6 @@ port__draw__objects__failures_name_the_program :: proc(t: ^testing.T) {
 			mln_gfx.gpu_error_format(&text, mln_gfx.Gpu_Error_Out_Of_Memory("no buffer"))
 			expect_failure(t, context_, strings.to_string(text))
 			testing.expect(t, objects_fine.geometry == nil && objects_fine.vertex_attributes_changed)
-
-			// Outside a pass a draw does nothing.
-			open := scene.parameters.pass_state.open_pass
-			scene.parameters.pass_state.open_pass = nil
-			objects := draw_context_take_mesh(context_, &empty)
-			testing.expect(
-				t,
-				draw_objects_draw(
-					objects,
-					gpu,
-					&scene.parameters,
-					&scene.frame,
-					mln_gfx.DEPTH_MODE_DISABLED,
-					mln_gfx.STENCIL_MODE_DISABLED,
-					{},
-				),
-			)
-			draw_context_put_mesh(context_, &empty, objects)
-			scene.parameters.pass_state.open_pass = open
 		},
 	)
 }

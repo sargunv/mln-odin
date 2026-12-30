@@ -663,6 +663,12 @@ Group :: struct {
 	// Whether `draws` changed since the last `group_upload` and
 	// needs its meshes uploaded.
 	meshes_dirty:        bool,
+	// Whether any of `draws` can draw in either pass, any draws in the
+	// translucent one alone, and any is a volume, so that `group_render` skips a
+	// pass without draws.
+	has_opaque:          bool,
+	has_translucent:     bool,
+	has_volume:          bool,
 	// How the draws composite onto the frame in the translucent pass, as one
 	// surface, after they draw into a texture of their own; nil where
 	// they draw straight onto the frame.
@@ -1039,6 +1045,7 @@ group_clear_pushed :: proc(self: ^Group) {
 group_clear_draws :: proc(self: ^Group) {
 	support.destroy_all(self.draws[:], group_draw_destroy)
 	clear(&self.draws)
+	self.has_opaque, self.has_translucent, self.has_volume = false, false, false
 }
 
 // Drops the runs, and keeps their list's memory.
@@ -1079,9 +1086,12 @@ group_finish :: proc(
 			group_drop_late_depth(self)
 		}
 	}
-	support.sort_unstable_by(self.order[:], proc(a, b: Group_Order) -> bool {
+	in_order :: proc(a, b: Group_Order) -> bool {
 		return a.order < b.order || a.order == b.order && a.pending_index < b.pending_index
-	})
+	}
+	if !slice.is_sorted_by(self.order[:], in_order) {
+		support.sort_unstable_by(self.order[:], in_order)
+	}
 	if len(self.order) == 0 {
 		clear(&self.projections)
 	} else {
@@ -1095,6 +1105,12 @@ group_finish :: proc(
 			self.pending[pushed.pending_index] = nil // The draw moved out.
 			append(&self.draws, draw)
 			clips ||= draw.clip
+			if draw.passes == PASSES_ALL {
+				self.has_opaque = true
+			} else {
+				self.has_translucent = true
+			}
+			self.has_volume ||= is_volume(draw.depth)
 		}
 	}
 	clear(&self.stencil_tiles)
@@ -1366,8 +1382,18 @@ group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Paramet
 	if self.ground_shadow == nil && paint_parameters_opaque_pass_enabled_for_layer(parameters) {
 		drawn_in = .Opaque
 	}
+	pass := parameters.pass_state.pass
+	has_draws := self.has_opaque && drawn_in == pass
+	if pass == .Translucent {
+		has_draws ||= self.has_translucent
+	}
+	_, _, composites := group_composited(self)
+	composites &&= pass == .Translucent
+	if !has_draws && !composites {
+		return true
+	}
 	composited: Maybe(Composited)
-	if _, _, composites := group_composited(self); composites && parameters.pass_state.pass == .Translucent {
+	if composites {
 		composited = paint_parameters_begin_composited(
 			parameters,
 			gpu,
@@ -1375,20 +1401,21 @@ group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Paramet
 			group_stencil_budget(self) > PAINT_PARAMETERS_MAX_STENCIL_VALUE,
 		)
 	}
-	drawing := true
+	drawing := has_draws
 	if begun, ok := &composited.?; ok {
-		drawing = begun.began
+		drawing &&= begun.began
 	}
 	draws := self.draws[:] if drawing else nil
-	pass := parameters.pass_state.pass
 	in_pass :: proc(draw: ^Group_Draw, pass, drawn_in: Pass) -> bool {
 		return pass in draw.passes && (pass == drawn_in || draw.passes != PASSES_ALL)
 	}
 	volume, volume_clips := false, false
-	for &draw in draws {
-		if in_pass(&draw, pass, drawn_in) && is_volume(draw.depth) {
-			volume = true
-			volume_clips ||= draw.clip
+	if self.has_volume {
+		for &draw in draws {
+			if in_pass(&draw, pass, drawn_in) && is_volume(draw.depth) {
+				volume = true
+				volume_clips ||= draw.clip
+			}
 		}
 	}
 	in_runs := !volume && len(self.stencil_runs) != 0
@@ -1402,6 +1429,13 @@ group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Paramet
 	}
 	masked_run := -1 // None.
 	drawn := true
+	target, open := paint_parameters_draw_target(parameters)
+	if !open {
+		draws = nil
+	}
+	// The stencil mode of the tile whose draws come next to each other.
+	clip_tile: Maybe(Unwrapped_Tile_ID)
+	clip_mode: mln_gfx.Stencil_Mode
 	for &draw, index in draws {
 		if !in_pass(&draw, pass, drawn_in) {
 			continue
@@ -1417,33 +1451,39 @@ group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Paramet
 					&self.stencil_runs[run].tiles,
 				)
 				masked_run = run
+				clip_tile = nil
+				// The masks may have ended the pass that the draws were in.
+				target, open = paint_parameters_draw_target(parameters)
+				if !open {
+					break
+				}
 			}
 		}
-		tile_stencil :: proc(draw: ^Group_Draw, parameters: ^Paint_Parameters) -> mln_gfx.Stencil_Mode {
-			if tile, ok := draw.tile.?; ok && draw.clip {
-				return paint_parameters_stencil_mode_for_clipping(parameters, overscaled_tile_id_to_unwrapped(tile))
+		stencil := mln_gfx.STENCIL_MODE_DISABLED
+		if is_volume(draw.depth) {
+			if mode, ok := volume_stencil.?; ok && draw.clip {
+				stencil = mode
 			}
-			return mln_gfx.STENCIL_MODE_DISABLED
+		} else if tile, ok := draw.tile.?; ok && draw.clip {
+			unwrapped := overscaled_tile_id_to_unwrapped(tile)
+			if clip_tile != unwrapped {
+				clip_tile = unwrapped
+				clip_mode = paint_parameters_stencil_mode_for_clipping(parameters, unwrapped)
+			}
+			stencil = clip_mode
 		}
 		depth: mln_gfx.Depth_Mode
-		stencil: mln_gfx.Stencil_Mode
 		switch how in draw.depth {
 		case Depth_Off:
 			depth = mln_gfx.DEPTH_MODE_DISABLED
-			stencil = tile_stencil(&draw, parameters)
 		case Depth_Layer:
 			if draw.clip_depth_patch == .Fixed_Viewport {
 				depth = paint_parameters_depth_mode_for_clip_sublayer(parameters, how.mask)
 			} else {
 				depth = paint_parameters_depth_mode_for_sublayer(parameters, how.sub_layer, how.mask)
 			}
-			stencil = tile_stencil(&draw, parameters)
 		case Depth_Volume:
 			depth = paint_parameters_depth_mode_for_3d(parameters, how.mask)
-			stencil = mln_gfx.STENCIL_MODE_DISABLED
-			if mode, ok := volume_stencil.?; ok && draw.clip {
-				stencil = mode
-			}
 		}
 		objects := draw_context_take_mesh(parameters.context_, &draw.mesh)
 		if objects == nil {
@@ -1454,7 +1494,7 @@ group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Paramet
 			global_index = u32(index),
 			ranges       = draw.ranges,
 		}
-		if !draw_objects_draw(objects, gpu, parameters, &self.buffers, depth, stencil, at) {
+		if !draw_objects_draw(objects, gpu, parameters.context_, target, &self.buffers, depth, stencil, at) {
 			drawn = false
 		}
 		draw_context_put_mesh(parameters.context_, &draw.mesh, objects)
