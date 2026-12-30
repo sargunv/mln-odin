@@ -51,6 +51,7 @@ fill_style_layer_type := Style_Layer_Type_Type(Fill) {
 		evaluated_dependencies = fill_paint_properties_dependencies,
 		constants_mask = fill_paint_properties_constants_mask,
 		has_feature_transition = fill_paint_properties_has_feature_transition,
+		same_for_layout = fill_paint_properties_same_for_layout,
 		collect_evaluated_global_state_refs = fill_paint_properties_collect_global_state_refs,
 		collect_evaluated_host_function_refs = fill_paint_properties_collect_host_function_refs,
 		write = fill_paint_properties_write,

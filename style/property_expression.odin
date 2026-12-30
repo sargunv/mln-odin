@@ -635,3 +635,25 @@ property_expression_equal :: proc(a, b: ^Property_Expression($T)) -> bool {
 		expr_equal(&a.inner.expression.expr, &b.inner.expression.expr) \
 	)
 }
+
+// Whether both are of the same shared expression, read with the same state, so
+// that a tile laid out with one matches the other.
+@(require_results)
+property_expression_same_for_layout :: proc(a, b: ^Property_Expression($T)) -> bool {
+	return property_expression_inner_same_for_layout(&a.inner, &b.inner)
+}
+
+@(private = "file", require_results)
+property_expression_inner_same_for_layout :: proc(a, b: ^Property_Expression_Inner) -> bool {
+	if a.expression != b.expression ||
+	   a.captured_global_state != b.captured_global_state ||
+	   a.use_integer_zoom != b.use_integer_zoom ||
+	   a.global_state_pinned != b.global_state_pinned ||
+	   a.experimental_style != b.experimental_style {
+		return false
+	}
+	if a.default_value == nil || b.default_value == nil {
+		return a.default_value == b.default_value
+	}
+	return expression_value_equal(a.default_value, b.default_value)
+}

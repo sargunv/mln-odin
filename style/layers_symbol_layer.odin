@@ -64,6 +64,7 @@ symbol_style_layer_type := Style_Layer_Type_Type(Symbol) {
 		evaluated_dependencies = symbol_paint_properties_dependencies,
 		constants_mask = symbol_paint_properties_constants_mask,
 		has_feature_transition = symbol_paint_properties_has_feature_transition,
+		same_for_layout = symbol_paint_properties_same_for_layout,
 		collect_evaluated_global_state_refs = symbol_paint_properties_collect_global_state_refs,
 		collect_evaluated_host_function_refs = symbol_paint_properties_collect_host_function_refs,
 		write = symbol_paint_properties_write,

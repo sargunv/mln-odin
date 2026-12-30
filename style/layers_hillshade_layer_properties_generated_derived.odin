@@ -233,6 +233,11 @@ hillshade_paint_properties_has_feature_transition :: proc(self: ^Hillshade_Paint
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+hillshade_paint_properties_same_for_layout :: proc(a, b: ^Hillshade_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 hillshade_paint_properties_table := Set_Table {

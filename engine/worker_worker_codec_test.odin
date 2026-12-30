@@ -2005,6 +2005,84 @@ worker__worker_codec__tests__layout_resources_cross_without_reparsing :: proc(t:
 	testing.expect_value(t, string(bucket.metadata[:]), "aabb-24-bytes")
 }
 
+// While a zoom changes only paint values that no layout reads, the source keeps
+// its style, and once a layer's pattern changes, the next one keeps the values
+// of the other layers.
+@(test)
+worker__worker_codec__tests__source_style_stays_stable_across_zoom_only_constant_paint_changes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	registry_ := registry()
+	defer support.arc_release(registry_)
+	make_layer :: proc(t: ^testing.T, registry_: ^Registry, json_: string) -> ^Render_Layer {
+		style_ := convert_with(t, registry_, json_)
+		defer mln_style.layer_destroy(&style_)
+		layer_type := registry_layer_type(registry_, mln_style.erased_layer_style_type_name(style_.style))
+		defer erased_layer_type_release(layer_type)
+		return erased_layer_type_create_render_layer(layer_type, style_.style)
+	}
+	fill := make_layer(
+		t,
+		registry_,
+		`{
+			"id": "water", "type": "fill", "source": "s", "source-layer": "water",
+			"paint": {
+				"fill-color": ["interpolate", ["linear"], ["zoom"], 10, "#112233", 15, "#445566"],
+				"fill-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0.2, 15, 1.0]
+			}
+		}`,
+	)
+	defer render_layer_destroy(fill)
+	pattern := make_layer(
+		t,
+		registry_,
+		`{
+			"id": "patterned", "type": "fill", "source": "s", "source-layer": "land",
+			"paint": {
+				"fill-pattern": ["step", ["zoom"], "a", 12, "b"]
+			}
+		}`,
+	)
+	defer render_layer_destroy(pattern)
+	evaluated_at :: proc(render_layer_: ^Render_Layer, z: f64) -> ^Erased_Evaluated_Layer {
+		parameters := mln_style.property_evaluation_parameters_make(z)
+		defer mln_style.property_evaluation_parameters_destroy(&parameters)
+		parameters.zoom_changed = true
+		render_layer_evaluate(render_layer_, &parameters)
+		return evaluated_properties(render_layer_)
+	}
+	transforms := source_transforms_default()
+	defer source_transforms_destroy(&transforms)
+	world: mln_style.World_Mapping
+
+	at_10 := [2]^Erased_Evaluated_Layer{evaluated_at(fill, 10.5), evaluated_at(pattern, 10.5)}
+	defer support.destroy_all(at_10[:], layer_slot_release)
+	first := source_style_resolve(nil, at_10[:], &transforms, nil, nil, "", &world)
+	defer support.arc_release(first)
+
+	// The fill's constants change, and the pattern doesn't.
+	at_11 := [2]^Erased_Evaluated_Layer{evaluated_at(fill, 11.5), evaluated_at(pattern, 11.5)}
+	defer support.destroy_all(at_11[:], layer_slot_release)
+	testing.expect(t, at_10[0] != at_11[0])
+	second := source_style_resolve(first, at_11[:], &transforms, nil, nil, "", &world)
+	defer support.arc_release(second)
+	testing.expect(t, first == second)
+
+	// The pattern changes from "a" to "b".
+	at_12 := [2]^Erased_Evaluated_Layer{evaluated_at(fill, 12.5), evaluated_at(pattern, 12.5)}
+	defer support.destroy_all(at_12[:], layer_slot_release)
+	third := source_style_resolve(second, at_12[:], &transforms, nil, nil, "", &world)
+	defer support.arc_release(third)
+	testing.expect(t, second != third)
+	testing.expect_value(t, third.version, second.version + 1)
+	testing.expect(t, third.layers[0] == first.layers[0])
+	testing.expect(t, third.layers[1] != first.layers[1])
+}
+
+@(private = "file")
+layer_slot_release :: proc(self: ^^Erased_Evaluated_Layer) {
+	erased_evaluated_layer_release(self^)
+}
+
 // Destroying `Thread_Worker_Instances` waits for each thread, which handles
 // what it was sent first: every job then has its reply.
 @(test)

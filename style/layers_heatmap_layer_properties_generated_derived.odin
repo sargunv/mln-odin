@@ -262,6 +262,17 @@ heatmap_paint_properties_has_feature_transition :: proc(self: ^Heatmap_Paint_Pro
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+heatmap_paint_properties_same_for_layout :: proc(a, b: ^Heatmap_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if !evaluated_same_for_layout(&a.heatmap_radius, &b.heatmap_radius) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.heatmap_weight, &b.heatmap_weight) {
+		return false
+	}
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 heatmap_paint_properties_table := Set_Table {

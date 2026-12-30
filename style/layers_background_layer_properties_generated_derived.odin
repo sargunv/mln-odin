@@ -122,6 +122,11 @@ background_paint_properties_has_feature_transition :: proc(self: ^Background_Pai
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+background_paint_properties_same_for_layout :: proc(a, b: ^Background_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 background_paint_properties_table := Set_Table {

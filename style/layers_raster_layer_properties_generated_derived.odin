@@ -241,6 +241,11 @@ raster_paint_properties_has_feature_transition :: proc(self: ^Raster_Paint_Prope
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+raster_paint_properties_same_for_layout :: proc(a, b: ^Raster_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 raster_paint_properties_table := Set_Table {

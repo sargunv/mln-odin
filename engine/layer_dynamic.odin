@@ -1310,6 +1310,7 @@ dynamic_evaluated_layer_vtable := Erased_Evaluated_Layer_VTable {
 	shared_style                         = dynamic_evaluated_layer_shared_style,
 	constants_mask                       = dynamic_evaluated_layer_constants_mask,
 	has_same_constants                   = dynamic_evaluated_layer_has_same_constants,
+	same_for_layout                      = dynamic_evaluated_layer_same_for_layout,
 	evaluated_dependencies               = dynamic_evaluated_layer_evaluated_dependencies,
 	collect_evaluated_global_state_refs  = dynamic_evaluated_layer_collect_evaluated_global_state_refs,
 	collect_evaluated_host_function_refs = dynamic_evaluated_layer_collect_evaluated_host_function_refs,
@@ -1345,6 +1346,16 @@ dynamic_evaluated_layer_has_same_constants :: proc(self, other: ^Erased_Evaluate
 	}
 	layer := dynamic_evaluated_layer_self(self)
 	return mln_style.dynamic_evaluated_paint_has_same_constants(&layer.paint, layer.style.layer_type, &other.paint)
+}
+
+@(private = "file")
+dynamic_evaluated_layer_same_for_layout :: proc(self, other: ^Erased_Evaluated_Layer) -> bool {
+	other := dynamic_evaluated_layer_recover_ref(other)
+	if other == nil {
+		return false
+	}
+	layer := dynamic_evaluated_layer_self(self)
+	return layer.style == other.style && mln_style.dynamic_evaluated_paint_equal(&layer.paint, &other.paint)
 }
 
 @(private = "file")

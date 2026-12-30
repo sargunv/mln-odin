@@ -80,6 +80,8 @@ API_NAMES :: []Api_Name {
 	{.Style, "evaluated_dependencies"},
 	{.Style, "evaluated_collect_global_state_refs"},
 	{.Style, "evaluated_collect_host_function_refs"},
+	{.Style, "evaluated_same_for_layout"},
+	{.Style, "evaluated_same_for_pattern_layout"},
 	{.Style, "evaluated_transition_progress"},
 	{.Style, "evaluated_is_constant"},
 	{.Style, "evaluated_is_zoom_constant"},

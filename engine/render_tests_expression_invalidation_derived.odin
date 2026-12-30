@@ -74,6 +74,11 @@ probe_paint_has_feature_transition :: proc(self: ^Probe_Paint(.Possibly_Evaluate
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+probe_paint_same_for_layout :: proc(a, b: ^Probe_Paint(.Possibly_Evaluated)) -> bool {
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 probe_paint_table := mln_style.Set_Table {

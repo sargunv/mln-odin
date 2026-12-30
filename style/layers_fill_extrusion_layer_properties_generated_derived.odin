@@ -502,6 +502,32 @@ fill_extrusion_paint_properties_has_feature_transition :: proc(self: ^Fill_Extru
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+fill_extrusion_paint_properties_same_for_layout :: proc(a, b: ^Fill_Extrusion_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if !evaluated_same_for_layout(&a.fill_extrusion_base, &b.fill_extrusion_base) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.fill_extrusion_color, &b.fill_extrusion_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.fill_extrusion_height, &b.fill_extrusion_height) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.fill_extrusion_opacity, &b.fill_extrusion_opacity) {
+		return false
+	}
+	if !evaluated_same_for_pattern_layout(&a.fill_extrusion_pattern, &b.fill_extrusion_pattern) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.fill_extrusion_roof_color, &b.fill_extrusion_roof_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.fill_extrusion_roof_height, &b.fill_extrusion_roof_height) {
+		return false
+	}
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 fill_extrusion_paint_properties_table := Set_Table {

@@ -83,6 +83,11 @@ paint_set_has_transition :: proc {
 	every_kind_paint_has_transition,
 }
 
+paint_set_same_for_layout :: proc {
+	circle_paint_properties_same_for_layout,
+	every_kind_paint_same_for_layout,
+}
+
 paint_set_table :: proc {
 	circle_paint_properties_table_of,
 	every_kind_paint_table_of,

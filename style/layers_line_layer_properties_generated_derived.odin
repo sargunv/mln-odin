@@ -579,6 +579,38 @@ line_paint_properties_has_feature_transition :: proc(self: ^Line_Paint_Propertie
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+line_paint_properties_same_for_layout :: proc(a, b: ^Line_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if !evaluated_same_for_layout(&a.line_blur, &b.line_blur) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.line_color, &b.line_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.line_dasharray, &b.line_dasharray) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.line_gap_width, &b.line_gap_width) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.line_offset, &b.line_offset) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.line_opacity, &b.line_opacity) {
+		return false
+	}
+	if !evaluated_same_for_pattern_layout(&a.line_pattern, &b.line_pattern) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.line_width, &b.line_width) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.line_floor_width, &b.line_floor_width) {
+		return false
+	}
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 line_paint_properties_table := Set_Table {

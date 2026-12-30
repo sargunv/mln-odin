@@ -364,6 +364,23 @@ fill_paint_properties_has_feature_transition :: proc(self: ^Fill_Paint_Propertie
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+fill_paint_properties_same_for_layout :: proc(a, b: ^Fill_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if !evaluated_same_for_layout(&a.fill_color, &b.fill_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.fill_opacity, &b.fill_opacity) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.fill_outline_color, &b.fill_outline_color) {
+		return false
+	}
+	if !evaluated_same_for_pattern_layout(&a.fill_pattern, &b.fill_pattern) {
+		return false
+	}
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 fill_paint_properties_table := Set_Table {

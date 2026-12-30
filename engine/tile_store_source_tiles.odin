@@ -236,6 +236,11 @@ Source_Tiles :: struct {
 	// unloads, or the tile could not come back while its symbols show.
 	max_content_elevation:        f32,
 	style:                        ^Source_Style, // Strong. Nil for none.
+	// The layers' values of the last update, with which it synced the rendered
+	// tiles' contents, and how often they changed (`Synced_Style.version`).
+	// `style` keeps older ones while those lay out the same.
+	evaluated_layers:             [dynamic]^Erased_Evaluated_Layer, // Owned; each Strong.
+	evaluated_version:            u64,
 	// The source's bounds in the world square of a registered projection,
 	// with the mapping and the bounds it was found for.
 	bounds_world_box:             Maybe(Source_Tiles_Bounds_World_Box), // Owned.
@@ -268,6 +273,7 @@ source_tiles_make :: proc(info: Source_Info, allocator := context.allocator) -> 
 		clip_occluders               = make([dynamic]Unwrapped_Tile_ID, allocator),
 		cache_enabled                = true,
 		last_subdivision_granularity = mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE,
+		evaluated_layers             = make([dynamic]^Erased_Evaluated_Layer, allocator),
 		scratch                      = cover_scratch_default(allocator),
 		animated                     = make([dynamic]Simple_Identity, allocator),
 		allocator                    = allocator,
@@ -288,6 +294,10 @@ source_tiles_destroy :: proc(self: ^Source_Tiles) {
 	delete(self.occluders)
 	delete(self.clip_occluders)
 	support.arc_release(self.style)
+	for layer in self.evaluated_layers {
+		erased_evaluated_layer_release(layer)
+	}
+	delete(self.evaluated_layers)
 	if kept, ok := &self.bounds_world_box.?; ok {
 		mln_style.world_mapping_destroy(&kept.world)
 	}
@@ -1249,19 +1259,31 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 	scratch: ^Cover_Scratch,
 ) {
 	parameters := update.parameters
+	if !slice.equal(self.evaluated_layers[:], update.layers) {
+		// Retained before the old ones go: most of them are the same.
+		for layer in update.layers {
+			erased_evaluated_layer_retain(layer)
+		}
+		for layer in self.evaluated_layers {
+			erased_evaluated_layer_release(layer)
+		}
+		clear(&self.evaluated_layers)
+		append(&self.evaluated_layers, ..update.layers)
+		self.evaluated_version += 1
+	}
 	relayout := make([dynamic]Data_Tile_ID, context.temp_allocator)
 	for &entry in mln_style.sorted_map_values(&self.rendered) {
 		entry.needs_rendering = false
 		slot := mln_style.sorted_map_get(&self.tiles, entry.key) or_continue
 		assert(tile_is_renderable(&slot.tile))
-		// The contents to sync with the source's style, nil where every layer
+		// The contents to sync with the layers' values, nil where every layer
 		// has to be asked.
 		geometry: ^Geometry_Contents
-		if contents := tile_contents(&slot.tile); contents != nil && self.style != nil && !rendered_is_held(&entry) {
+		if contents := tile_contents(&slot.tile); contents != nil && !rendered_is_held(&entry) {
 			geometry, _ = contents.(^Geometry_Contents)
 		}
 		if geometry != nil && !relayout_requested {
-			if synced, ok := geometry.synced_style.?; ok && synced.version == self.style.version {
+			if synced, ok := geometry.synced_style.?; ok && synced.version == self.evaluated_version {
 				entry.needs_rendering = synced.draws
 				continue
 			}
@@ -1287,7 +1309,7 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 			}
 		}
 		if geometry != nil {
-			geometry.synced_style = Synced_Style{self.style.version, entry.needs_rendering}
+			geometry.synced_style = Synced_Style{self.evaluated_version, entry.needs_rendering}
 		}
 	}
 	// A tile whose buckets couldn't write a layer's new values lays out with
@@ -1401,6 +1423,7 @@ source_tiles_content_elevations :: proc(
 	// Only the buckets know the heights of an expression.
 	expression_layers := make([dynamic]^mln_style.Erased_Layer_Style, context.temp_allocator)
 	for layer in layers {
+		max_ = support.max_num(max_, erased_evaluated_layer_evaluated_content_elevation(layer))
 		if range, ok := source_tiles_height_range(self, layer).?; ok {
 			heights.min = support.min_num(heights.min, range.min)
 			heights.max = support.max_num(heights.max, range.max)
@@ -1705,8 +1728,9 @@ source_tiles_update_raster_pixels :: proc(
 	self.info.raster_pixels = pixels
 }
 
-// The source's style: the last one, while its values stay the same. Returns a
-// new strong reference; release it with `support.arc_release`.
+// The source's style for its layouts: the last one, while tiles laid out with it
+// match the values. Returns a new strong reference; release it with
+// `support.arc_release`.
 @(private = "file", require_results)
 source_tiles_source_style :: proc(
 	self: ^Source_Tiles,
@@ -1714,38 +1738,20 @@ source_tiles_source_style :: proc(
 	transforms: ^Source_Transforms,
 	parameters: ^Tile_Parameters,
 ) -> ^Source_Style {
-	global_state := parameters.global_state
-	font_faces := parameters.font_faces
-	world := view_world(parameters.view)
-	if self.style != nil &&
-	   source_style_is(self.style, layers, transforms, global_state, font_faces, parameters.glyph_url, world) {
-		return support.arc_clone(self.style)
-	}
-	allocator := self.allocator
-	kept := make([dynamic]^Erased_Evaluated_Layer, 0, len(layers), allocator)
-	for layer in layers {
-		append(&kept, erased_evaluated_layer_retain(layer))
-	}
-	style := support.arc_create(
-		Source_Style {
-			version = self.style.version + 1 if self.style != nil else 0,
-			layers = kept,
-			transforms = support.arc_create(
-				source_transforms_clone(transforms, allocator),
-				source_transforms_destroy,
-				allocator,
-			),
-			global_state = support.arc_clone(global_state),
-			font_faces = support.arc_clone(font_faces),
-			glyph_url = strings.clone(parameters.glyph_url, allocator),
-			world = mln_style.world_mapping_clone(world),
-			contents_allocator = allocator,
-		},
-		source_style_destroy,
-		allocator,
+	style := source_style_resolve(
+		self.style,
+		layers,
+		transforms,
+		parameters.global_state,
+		parameters.font_faces,
+		parameters.glyph_url,
+		view_world(parameters.view),
+		self.allocator,
 	)
-	support.arc_release(self.style)
-	self.style = support.arc_clone(style)
+	if style != self.style {
+		support.arc_release(self.style)
+		self.style = support.arc_clone(style)
+	}
 	return style
 }
 

@@ -78,6 +78,14 @@ dot_paint_has_feature_transition :: proc(self: ^Dot_Paint(.Possibly_Evaluated)) 
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+dot_paint_same_for_layout :: proc(a, b: ^Dot_Paint(.Possibly_Evaluated)) -> bool {
+	if !mln_style.evaluated_same_for_layout(&a.dot_radius, &b.dot_radius) {
+		return false
+	}
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 dot_paint_table := mln_style.Set_Table {

@@ -3198,7 +3198,7 @@ port__worker__job__a_source_style_tells_its_values_apart :: proc(t: ^testing.T) 
 		font_faces: ^Shared_Font_Faces = nil,
 		glyph_url := "glyphs/{fontstack}/{range}.pbf",
 	) -> bool {
-		return source_style_is(self, {}, transforms, global_state, font_faces, glyph_url, &self.world)
+		return source_style_same_for_layout(self, {}, transforms, global_state, font_faces, glyph_url, &self.world)
 	}
 	testing.expect(t, is(a, b.transforms), "equal transforms")
 	append(&b.transforms.external_aux, Source_Key(3))

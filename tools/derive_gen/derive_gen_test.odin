@@ -1882,6 +1882,7 @@ port__derive_gen__every_kind_of_property_and_its_table :: proc(t: ^testing.T) {
 	again := mln_style.paint_set_evaluate_with_previous(&transitioning, &parameters, &evaluated)
 	defer mln_style.every_kind_paint_destroy(&again)
 	testing.expect_value(t, again.width.constant, 3)
+	testing.expect(t, mln_style.paint_set_same_for_layout(&evaluated, &again))
 
 	refs: mln_style.Sorted_Set(string)
 	defer delete(refs.items)

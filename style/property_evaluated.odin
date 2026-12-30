@@ -524,6 +524,49 @@ evaluated_is_constant :: proc(self: ^Evaluated($T)) -> bool {
 	return true
 }
 
+// Whether a tile laid out with one matches the other, both of a layer whose
+// style is unchanged. A value that is the same for every feature takes no part
+// in a layout, so it may differ.
+@(require_results)
+evaluated_same_for_layout :: proc(a, b: ^Evaluated($T)) -> bool {
+	switch &x in a {
+	case T:
+		_, ok := b.(T)
+		return ok
+	case Faded(T):
+		_, ok := b.(Faded(T))
+		return ok
+	case Evaluated_Per_Feature(T):
+		y, ok := &b.(Evaluated_Per_Feature(T))
+		return ok && evaluated_per_feature_same_for_layout(&x, y)
+	case ^Evaluated_Transition(T):
+	}
+	return false
+}
+
+// `evaluated_same_for_layout` of a pattern, whose images a layout finds in the
+// atlas even where they are the same for every feature.
+@(require_results)
+evaluated_same_for_pattern_layout :: proc(a, b: ^Evaluated($T)) -> bool {
+	switch &x in a {
+	case T, Faded(T):
+		return evaluated_equal(a, b)
+	case Evaluated_Per_Feature(T):
+		y, ok := &b.(Evaluated_Per_Feature(T))
+		return ok && evaluated_per_feature_same_for_layout(&x, y)
+	case ^Evaluated_Transition(T):
+	}
+	return false
+}
+
+@(private = "file", require_results)
+evaluated_per_feature_same_for_layout :: proc(a, b: ^Evaluated_Per_Feature($T)) -> bool {
+	return(
+		property_expression_same_for_layout(&a.expression, &b.expression) &&
+		converted_value_equal(&a.default, &b.default) \
+	)
+}
+
 // The value, or of a transition, the value it goes to: for what can't mix each
 // feature's values, such as plugin layers' draws. Takes ownership of `self`,
 // which came from `allocator`.

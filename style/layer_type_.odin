@@ -150,6 +150,9 @@ Paint_Set_Type :: struct($P, $T, $E: typeid) {
 	constants_mask:                       proc(evaluated: ^E) -> u64,
 	// Whether any value blends the features' values on its way to another.
 	has_feature_transition:               proc(evaluated: ^E) -> bool,
+	// Whether a tile laid out with `a` matches `b`, evaluated from the same layer
+	// style. nil: whether they have the same constants and no feature transition.
+	same_for_layout:                      proc(a, b: ^E) -> bool,
 	collect_evaluated_global_state_refs:  proc(evaluated: ^E, refs: ^Sorted_Set(string)),
 	collect_evaluated_host_function_refs: proc(evaluated: ^E, refs: ^Sorted_Set(string)),
 	write:                                proc(self: ^P, w: ^mln_wire.Writer),
@@ -220,6 +223,9 @@ Style_Layer_Type_Type :: struct($T: typeid) {
 	// the tiles whose raised content stands in view. The result borrows
 	// `style`; nil, as the result or as the proc, means none.
 	content_elevation:               proc(style: ^Layer_Style(T)) -> ^Property_Value(f32),
+	// The highest elevation of the layer's content, in meters, that the paint
+	// values `paint` of a frame give for every feature. nil: 0.
+	evaluated_content_elevation:     proc(paint: ^intrinsics.type_field_type(T, "evaluated")) -> f32,
 	// The property that names the collision groups the layer is in, if the
 	// type has one, such as a symbol layer's
 	// `org.maplibre.mlnrs:symbol-collision-groups`. What the layer places

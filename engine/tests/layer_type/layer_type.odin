@@ -78,6 +78,7 @@ dot_style_layer_type := mln_style.Style_Layer_Type_Type(Dot) {
 		evaluated_dependencies = dot_paint_dependencies,
 		constants_mask = dot_paint_constants_mask,
 		has_feature_transition = dot_paint_has_feature_transition,
+		same_for_layout = dot_paint_same_for_layout,
 		collect_evaluated_global_state_refs = dot_paint_collect_global_state_refs,
 		collect_evaluated_host_function_refs = dot_paint_collect_host_function_refs,
 		write = dot_paint_write,

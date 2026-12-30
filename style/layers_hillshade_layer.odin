@@ -36,6 +36,7 @@ hillshade_style_layer_type := Style_Layer_Type_Type(Hillshade) {
 		evaluated_dependencies = hillshade_paint_properties_dependencies,
 		constants_mask = hillshade_paint_properties_constants_mask,
 		has_feature_transition = hillshade_paint_properties_has_feature_transition,
+		same_for_layout = hillshade_paint_properties_same_for_layout,
 		collect_evaluated_global_state_refs = hillshade_paint_properties_collect_global_state_refs,
 		collect_evaluated_host_function_refs = hillshade_paint_properties_collect_host_function_refs,
 		write = hillshade_paint_properties_write,

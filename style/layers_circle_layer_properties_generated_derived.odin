@@ -393,6 +393,32 @@ circle_paint_properties_has_feature_transition :: proc(self: ^Circle_Paint_Prope
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+circle_paint_properties_same_for_layout :: proc(a, b: ^Circle_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if !evaluated_same_for_layout(&a.circle_blur, &b.circle_blur) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.circle_color, &b.circle_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.circle_opacity, &b.circle_opacity) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.circle_radius, &b.circle_radius) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.circle_stroke_color, &b.circle_stroke_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.circle_stroke_opacity, &b.circle_stroke_opacity) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.circle_stroke_width, &b.circle_stroke_width) {
+		return false
+	}
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 circle_paint_properties_table := Set_Table {

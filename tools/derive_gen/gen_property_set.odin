@@ -558,7 +558,7 @@ property_set_procs :: proc(set: ^Property_Set, snake: string) -> []string {
 		append(&names, default_name(p, snake))
 	}
 	common :=
-		set.scope == .Paint ? []string{"transitioned", "untransitioned", "dependencies", "has_transition", "evaluate", "evaluate_with_previous", "collect_global_state_refs", "collect_host_function_refs", "constants_mask", "has_feature_transition", "table", "table_of", "field", "write", "read", "equal", "clone", "destroy"} : []string{"evaluate", "dependencies", "collect_global_state_refs", "collect_host_function_refs", "constants_mask", "table", "table_of", "field", "write", "read", "equal", "clone", "destroy"}
+		set.scope == .Paint ? []string{"transitioned", "untransitioned", "dependencies", "has_transition", "evaluate", "evaluate_with_previous", "collect_global_state_refs", "collect_host_function_refs", "constants_mask", "has_feature_transition", "same_for_layout", "table", "table_of", "field", "write", "read", "equal", "clone", "destroy"} : []string{"evaluate", "dependencies", "collect_global_state_refs", "collect_host_function_refs", "constants_mask", "table", "table_of", "field", "write", "read", "equal", "clone", "destroy"}
 	for name in common {
 		append(&names, strings.concatenate({snake, "_", name}))
 	}
@@ -583,6 +583,7 @@ property_set_impls :: proc(decl: ^Type_Decl, snake: string, impls: ^[dynamic]Imp
 			{"paint_set_evaluated_dependencies", "dependencies"},
 			{"paint_set_constants_mask", "constants_mask"},
 			{"paint_set_has_feature_transition", "has_feature_transition"},
+			{"paint_set_same_for_layout", "same_for_layout"},
 			{"paint_set_collect_evaluated_global_state_refs", "collect_global_state_refs"},
 			{"paint_set_collect_evaluated_host_function_refs", "collect_host_function_refs"},
 		}
@@ -1051,6 +1052,28 @@ emit_has_feature_transition :: proc(o: ^Out, set: ^Property_Set, snake: string, 
 	ln(o, 0, "}")
 }
 
+emit_same_for_layout :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string) {
+	start_decl(o, strings.concatenate({snake, "_same_for_layout"}))
+	ln(o, 0, "// Whether a tile laid out with `a` matches `b`, of the same layer style.")
+	emit_attr(o, attr)
+	ln(o, 0, snake, "_same_for_layout :: proc(a, b: ^", stage_type(set, "Possibly_Evaluated"), ") -> bool {")
+	for p in stage_properties(set, "Possibly_Evaluated") {
+		if !kind_data_driven(p.kind) {
+			continue
+		}
+		same := api(
+			o,
+			.Style,
+			p.kind == .Cross_Faded_Data_Driven ? "evaluated_same_for_pattern_layout" : "evaluated_same_for_layout",
+		)
+		ln(o, 1, "if !", same, "(&a.", p.field, ", &b.", p.field, ") {")
+		ln(o, 2, "return false")
+		ln(o, 1, "}")
+	}
+	ln(o, 1, "return true")
+	ln(o, 0, "}")
+}
+
 emit_methods :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string, stages, evaluated_stages: []string) {
 	name := set.decl.name
 	start_decl(o, strings.concatenate({snake, "_dependencies"}))
@@ -1109,6 +1132,7 @@ emit_methods :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string, s
 	emit_constants_mask(o, set, snake, attr)
 	if set.scope == .Paint {
 		emit_has_feature_transition(o, set, snake, attr)
+		emit_same_for_layout(o, set, snake, attr)
 	}
 }
 

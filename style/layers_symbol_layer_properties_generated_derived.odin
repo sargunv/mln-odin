@@ -1630,6 +1630,41 @@ symbol_paint_properties_has_feature_transition :: proc(self: ^Symbol_Paint_Prope
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+symbol_paint_properties_same_for_layout :: proc(a, b: ^Symbol_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if !evaluated_same_for_layout(&a.icon_color, &b.icon_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.icon_halo_blur, &b.icon_halo_blur) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.icon_halo_color, &b.icon_halo_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.icon_halo_width, &b.icon_halo_width) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.icon_opacity, &b.icon_opacity) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.text_color, &b.text_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.text_halo_blur, &b.text_halo_blur) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.text_halo_color, &b.text_halo_color) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.text_halo_width, &b.text_halo_width) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.text_opacity, &b.text_opacity) {
+		return false
+	}
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 symbol_paint_properties_table := Set_Table {

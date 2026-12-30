@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:runtime"
 import "core:container/queue"
-import "core:slice"
 import "core:strings"
 import "core:sync"
 import "core:time"
@@ -398,10 +397,10 @@ source_style_glyphs_as :: proc(self, other: ^Source_Style) -> bool {
 	return same_font_faces(self.font_faces, other.font_faces) && self.glyph_url == other.glyph_url
 }
 
-// Whether this style has these exact values: the same `layers`, `global_state`
-// and `font_faces` by address, each may be nil, the others by value.
-@(private)
-source_style_is :: proc(
+// Whether a tile laid out with this style matches one laid out with these
+// values.
+@(private, require_results)
+source_style_same_for_layout :: proc(
 	self: ^Source_Style,
 	layers: []^Erased_Evaluated_Layer,
 	transforms: ^Source_Transforms,
@@ -410,13 +409,85 @@ source_style_is :: proc(
 	glyph_url: string,
 	world: ^mln_style.World_Mapping,
 ) -> bool {
+	if len(self.layers) != len(layers) {
+		return false
+	}
+	for layer, i in layers {
+		if !erased_evaluated_layer_same_for_layout(self.layers[i], layer) {
+			return false
+		}
+	}
 	return(
-		slice.equal(self.layers[:], layers) &&
 		source_transforms_equal(self.transforms, transforms) &&
 		self.global_state == global_state &&
 		self.font_faces == font_faces &&
 		self.glyph_url == glyph_url &&
 		mln_style.world_mapping_equal(self.world, world^) \
+	)
+}
+
+// The style of these values: `previous`, nil for none, while a tile laid out
+// with it matches them, or else its next version, which keeps `previous`'
+// reference of each layer that still does, as the worker codec sends a layer
+// that a worker has by its key. Returns a new strong reference; release it with
+// `support.arc_release`.
+@(private, require_results)
+source_style_resolve :: proc(
+	previous: ^Source_Style,
+	layers: []^Erased_Evaluated_Layer,
+	transforms: ^Source_Transforms,
+	global_state: ^mln_style.Shared_Global_State_Map,
+	font_faces: ^Shared_Font_Faces,
+	glyph_url: string,
+	world: ^mln_style.World_Mapping,
+	allocator := context.allocator,
+) -> ^Source_Style {
+	if previous != nil &&
+	   source_style_same_for_layout(previous, layers, transforms, global_state, font_faces, glyph_url, world) {
+		return support.arc_clone(previous)
+	}
+	// The one of `previous` that lays out as `layer`, which is at `index`.
+	kept_layer :: proc(
+		previous: ^Source_Style,
+		layer: ^Erased_Evaluated_Layer,
+		index: int,
+	) -> ^Erased_Evaluated_Layer {
+		if previous == nil {
+			return layer
+		}
+		if index < len(previous.layers) && erased_evaluated_layer_same_for_layout(previous.layers[index], layer) {
+			return previous.layers[index]
+		}
+		id := mln_style.erased_layer_style_base(erased_evaluated_layer_style(layer)).id
+		for old in previous.layers {
+			if mln_style.erased_layer_style_base(erased_evaluated_layer_style(old)).id == id &&
+			   erased_evaluated_layer_same_for_layout(old, layer) {
+				return old
+			}
+		}
+		return layer
+	}
+	kept := make([dynamic]^Erased_Evaluated_Layer, 0, len(layers), allocator)
+	for layer, i in layers {
+		append(&kept, erased_evaluated_layer_retain(kept_layer(previous, layer, i)))
+	}
+	return support.arc_create(
+		Source_Style {
+			version = previous.version + 1 if previous != nil else 0,
+			layers = kept,
+			transforms = support.arc_create(
+				source_transforms_clone(transforms, allocator),
+				source_transforms_destroy,
+				allocator,
+			),
+			global_state = support.arc_clone(global_state),
+			font_faces = support.arc_clone(font_faces),
+			glyph_url = strings.clone(glyph_url, allocator),
+			world = mln_style.world_mapping_clone(world),
+			contents_allocator = allocator,
+		},
+		source_style_destroy,
+		allocator,
 	)
 }
 

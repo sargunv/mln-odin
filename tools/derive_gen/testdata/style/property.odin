@@ -455,6 +455,14 @@ evaluated_transition_progress :: proc(self: ^Evaluated($T)) -> (progress: f32, o
 	return
 }
 
+evaluated_same_for_layout :: proc(a, b: ^Evaluated($T)) -> bool {
+	return a.expression == b.expression
+}
+
+evaluated_same_for_pattern_layout :: proc(a, b: ^Evaluated($T)) -> bool {
+	return a.constant == b.constant && a.expression == b.expression
+}
+
 evaluated_clone :: proc(self: ^Evaluated($T), allocator := context.allocator) -> Evaluated(T) {
 	return {constant = self.constant, expression = self.expression != nil ? expression_clone(self.expression, allocator) : nil}
 }

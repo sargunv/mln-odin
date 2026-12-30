@@ -1,5 +1,6 @@
 package mln_style
 
+import "mln:support"
 import mln_wire "mln:wire"
 
 // The `fill-extrusion` layer type.
@@ -28,6 +29,7 @@ fill_extrusion_style_layer_type := Style_Layer_Type_Type(Fill_Extrusion) {
 	paint_layout_global_state_refs = fill_extrusion_paint_layout_global_state_refs,
 	paint_layout_host_function_refs = fill_extrusion_paint_layout_host_function_refs,
 	content_elevation = fill_extrusion_content_elevation,
+	evaluated_content_elevation = fill_extrusion_evaluated_content_elevation,
 	clone_layout = fill_extrusion_layout_properties_clone,
 	destroy_layout = fill_extrusion_layout_properties_destroy,
 	clone_paint = fill_extrusion_paint_properties_clone,
@@ -54,6 +56,7 @@ fill_extrusion_style_layer_type := Style_Layer_Type_Type(Fill_Extrusion) {
 		evaluated_dependencies = fill_extrusion_paint_properties_dependencies,
 		constants_mask = fill_extrusion_paint_properties_constants_mask,
 		has_feature_transition = fill_extrusion_paint_properties_has_feature_transition,
+		same_for_layout = fill_extrusion_paint_properties_same_for_layout,
 		collect_evaluated_global_state_refs = fill_extrusion_paint_properties_collect_global_state_refs,
 		collect_evaluated_host_function_refs = fill_extrusion_paint_properties_collect_host_function_refs,
 		write = fill_extrusion_paint_properties_write,
@@ -117,6 +120,15 @@ fill_extrusion_content_elevation :: proc(style: ^Layer_Style(Fill_Extrusion)) ->
 		}
 	}
 	return height
+}
+
+@(private = "file", require_results)
+fill_extrusion_evaluated_content_elevation :: proc(
+	paint: ^Fill_Extrusion_Paint_Properties(.Possibly_Evaluated),
+) -> f32 {
+	height := evaluated_constant_or(&paint.fill_extrusion_height, 0.0)
+	base := evaluated_constant_or(&paint.fill_extrusion_base, 0.0)
+	return support.max_num(support.max_num(0.0, height), base)
 }
 
 // The height's, which a color by `["elevation"]` is laid out up to. Borrows

@@ -195,7 +195,7 @@ It checks the kinds, options and defaults, and writes for the set:
 	<set>_field             the field of the property in a slot of the table, to read or to write
 	<set>_<step>            `transitioned`, `untransitioned`, `has_transition`, `evaluate`,
 	                        `evaluate_with_previous`, `dependencies`, `constants_mask`,
-	                        `has_feature_transition` (a paint set's) and
+	                        `has_feature_transition` and `same_for_layout` (a paint set's) and
 	                        `collect_{global_state,host_function}_refs`
 	<set>_write, _read      the wire encoding of the first stage and of .Possibly_Evaluated
 	<set>_equal, _clone, _destroy

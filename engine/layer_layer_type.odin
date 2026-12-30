@@ -167,6 +167,10 @@ Erased_Evaluated_Layer_VTable :: struct {
 	paint:                                proc(self: ^Erased_Evaluated_Layer) -> any,
 	// nil: compares the constants masks.
 	has_same_constants:                   proc(self, other: ^Erased_Evaluated_Layer) -> bool,
+	// nil: only the same values.
+	same_for_layout:                      proc(self, other: ^Erased_Evaluated_Layer) -> bool,
+	// nil: 0.
+	evaluated_content_elevation:          proc(self: ^Erased_Evaluated_Layer) -> f32,
 	evaluated_dependencies:               proc(self: ^Erased_Evaluated_Layer) -> mln_style.Dependencies,
 	collect_evaluated_global_state_refs:  proc(self: ^Erased_Evaluated_Layer, refs: ^mln_style.Sorted_Set(string)),
 	// nil: adds nothing.
@@ -239,6 +243,23 @@ erased_evaluated_layer_has_same_constants :: proc(self, other: ^Erased_Evaluated
 	return self.vtable.has_same_constants(self, other)
 }
 
+// Whether a tile laid out with `self` matches `other`, so that the tile workers
+// can keep `self` where only values that no layout reads changed.
+@(private, require_results)
+erased_evaluated_layer_same_for_layout :: proc(self, other: ^Erased_Evaluated_Layer) -> bool {
+	return self == other || self.vtable.same_for_layout != nil && self.vtable.same_for_layout(self, other)
+}
+
+// The highest elevation of the layer's content, in meters, that its paint
+// values of the frame give for every feature.
+@(private, require_results)
+erased_evaluated_layer_evaluated_content_elevation :: proc(self: ^Erased_Evaluated_Layer) -> f32 {
+	if self.vtable.evaluated_content_elevation == nil {
+		return 0.0
+	}
+	return self.vtable.evaluated_content_elevation(self)
+}
+
 // The combined dependencies of the evaluated paint properties that still
 // differ by feature.
 @(private)
@@ -304,6 +325,14 @@ evaluated_layer_vtable :: proc($S: typeid) -> ^Erased_Evaluated_Layer_VTable {
 			paint := &self_of(s).paint
 			return any{paint, typeid_of(type_of(paint^))}
 		},
+		same_for_layout = proc(s, o: ^Erased_Evaluated_Layer) -> bool {
+			return s.vtable == o.vtable && evaluated_layer_same_for_layout(self_of(s), self_of(o))
+		},
+		evaluated_content_elevation = proc(s: ^Erased_Evaluated_Layer) -> f32 {
+			self := self_of(s)
+			elevation := self.style.type.evaluated_content_elevation
+			return elevation(&self.paint) if elevation != nil else 0.0
+		},
 		evaluated_dependencies = proc(s: ^Erased_Evaluated_Layer) -> mln_style.Dependencies {
 			return evaluated_layer_evaluated_dependencies(self_of(s))
 		},
@@ -318,6 +347,22 @@ evaluated_layer_vtable :: proc($S: typeid) -> ^Erased_Evaluated_Layer_VTable {
 		},
 	}
 	return &vtable
+}
+
+@(private = "file", require_results)
+evaluated_layer_same_for_layout :: proc(self, other: ^Evaluated_Layer($S)) -> bool {
+	if self.style != other.style {
+		return false
+	}
+	paint_set := &self.style.type.paint_set
+	if paint_set.same_for_layout != nil {
+		return paint_set.same_for_layout(&self.paint, &other.paint)
+	}
+	transitions := paint_set.has_feature_transition
+	return(
+		evaluated_layer_constants_mask(self) == evaluated_layer_constants_mask(other) &&
+		(transitions == nil || !transitions(&self.paint) && !transitions(&other.paint)) \
+	)
 }
 
 @(private = "file")

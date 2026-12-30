@@ -223,6 +223,26 @@ every_kind_paint_has_feature_transition :: proc(self: ^Every_Kind_Paint(.Possibl
 	return false
 }
 
+// Whether a tile laid out with `a` matches `b`, of the same layer style.
+every_kind_paint_same_for_layout :: proc(a, b: ^Every_Kind_Paint(.Possibly_Evaluated)) -> bool {
+	if !evaluated_same_for_layout(&a.width, &b.width) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.offset, &b.offset) {
+		return false
+	}
+	if !evaluated_same_for_pattern_layout(&a.fill_pattern, &b.fill_pattern) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.dasharray, &b.dasharray) {
+		return false
+	}
+	if !evaluated_same_for_layout(&a.floor_width, &b.floor_width) {
+		return false
+	}
+	return true
+}
+
 // The set's properties, by slot.
 @(rodata)
 every_kind_paint_table := Set_Table {
