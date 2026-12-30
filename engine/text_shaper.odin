@@ -222,10 +222,15 @@ when FEATURE_FONT_FACE_SHAPER {
 		shape_plan: harfrust.Shape_Plan, // Owned.
 	}
 
-	// Shape plans by script tag, direction and language: the keys' languages
-	// are owned and each plan is a strong reference.
+	// Shape plans by script tag, direction and language: each a strong
+	// reference.
 	@(private = "file")
-	Shape_Plans :: map[Shape_Plans_Key]^Shared_Shape_Plan
+	Shape_Plans :: Lru(Shape_Plans_Key, ^Shared_Shape_Plan)
+
+	// How many shape plans a shaper keeps: a layer whose language is
+	// data-driven can take a different plan for every label.
+	@(private = "file")
+	SHAPE_PLANS_CAPACITY :: 256
 
 	// A font file that shapes text with HarfRust and draws its glyphs.
 	//
@@ -332,7 +337,18 @@ when FEATURE_FONT_FACE_SHAPER {
 			Shaper {
 				font = font,
 				face = face_with_palette(data, weight, italic, palette, overrides, allocator),
-				plans = make(Shape_Plans, allocator),
+				plans = lru_with_capacity(
+					Shape_Plans_Key,
+					^Shared_Shape_Plan,
+					SHAPE_PLANS_CAPACITY,
+					proc(key: ^Shape_Plans_Key) {
+						if language, ok := &key.language.?; ok {
+							harfrust.language_destroy(language, context.allocator)
+						}
+					},
+					proc(plan: ^^Shared_Shape_Plan) {support.arc_release(plan^)},
+					allocator,
+				),
 				contents_allocator = allocator,
 			},
 			shaper_destroy,
@@ -344,13 +360,7 @@ when FEATURE_FONT_FACE_SHAPER {
 	shaper_destroy :: proc(self: ^Shaper) {
 		face_destroy(&self.face)
 		delete(self.features, self.contents_allocator)
-		for key, plan in self.plans {
-			if language, ok := key.language.?; ok {
-				harfrust.language_destroy(&language, self.contents_allocator)
-			}
-			support.arc_release(plan)
-		}
-		delete(self.plans)
+		lru_destroy(&self.plans)
 	}
 
 	// Whether the data is a font the shaper reads.
@@ -415,8 +425,8 @@ when FEATURE_FONT_FACE_SHAPER {
 		if language != nil {
 			key.language = language^ // Borrowed for the lookup; the entry gets a copy.
 		}
-		if plan, ok := self.plans[key]; ok {
-			return support.arc_clone(plan)
+		if plan := lru_get(&self.plans, key); plan != nil {
+			return support.arc_clone(plan^)
 		}
 		plan := support.arc_create(
 			Shared_Shape_Plan {
@@ -435,8 +445,8 @@ when FEATURE_FONT_FACE_SHAPER {
 		if language != nil {
 			key.language = harfrust.language_clone(language^, self.contents_allocator)
 		}
-		self.plans[key] = plan
-		return support.arc_clone(plan)
+		lru_try_insert(&self.plans, key, support.arc_clone(plan), 1)
+		return plan
 	}
 
 	// Whether `c_` has `Grapheme_Cluster_Break=Other`, `InCB=None`, and

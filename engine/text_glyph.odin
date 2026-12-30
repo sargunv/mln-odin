@@ -1299,20 +1299,44 @@ Text_Orientation :: enum u8 {
 }
 
 // The key of `Shape_Requests` and `Shape_Results`: the font face that shapes a
-// text, and how.
+// text, and how. Texts of the same key shape together.
 // derive(Wire)
 Shape_Requests_Key :: struct {
 	font:        Glyph_Font,
 	orientation: Text_Orientation,
+	// The language the text shapes in, a BCP 47 tag; nil for the map's.
+	language:    Maybe(string), // Owned.
 }
 
-// Orders by the font, then the orientation.
+// Returns memory from `allocator`; free it with `shape_requests_key_destroy`.
+@(require_results)
+shape_requests_key_clone :: proc(self: ^Shape_Requests_Key, allocator := context.allocator) -> Shape_Requests_Key {
+	return {self.font, self.orientation, maybe_string_clone(self.language, allocator)}
+}
+
+// Frees the language, which `context.allocator` allocated.
+@(private)
+shape_requests_key_destroy :: proc(self: ^Shape_Requests_Key) {
+	maybe_string_destroy(self.language, context.allocator)
+	self^ = {}
+}
+
+// Orders by the font, then the orientation, then the language, the map's
+// before any other.
 @(require_results)
 shape_requests_key_cmp :: proc(a, b: Shape_Requests_Key) -> slice.Ordering {
 	if ordering := slice.cmp(a.font, b.font); ordering != .Equal {
 		return ordering
 	}
-	return slice.cmp(a.orientation, b.orientation)
+	if ordering := slice.cmp(a.orientation, b.orientation); ordering != .Equal {
+		return ordering
+	}
+	a_language, a_has := a.language.?
+	b_language, b_has := b.language.?
+	if a_has != b_has {
+		return .Less if b_has else .Greater
+	}
+	return slice.cmp(a_language, b_language)
 }
 
 // Copies `text`, as style's containers take a key's clone. Returns memory from
@@ -1348,7 +1372,8 @@ Shape_Requests_Texts :: mln_style.Sorted_Map([dynamic]rune, u8)
 // The entries of one font stack of `Shape_Requests`.
 Shape_Requests_Stack :: mln_style.Sorted_Map(Shape_Requests_Key, Shape_Requests_Texts)
 
-// The texts that each font face of each font stack shapes, in each orientation.
+// The texts that each font face of each font stack shapes, in each orientation
+// and language.
 // Make one, and what it holds, with the `_default` procs, which set the orders
 // and what frees the entries.
 Shape_Requests :: mln_style.Sorted_Map(Font_Stack, Shape_Requests_Stack)
@@ -1366,7 +1391,7 @@ shape_requests_stack_default :: proc(allocator := context.allocator) -> Shape_Re
 	return mln_style.sorted_map_make(
 		Shape_Requests_Key,
 		Shape_Requests_Texts,
-		nil,
+		shape_requests_key_destroy,
 		proc(texts: ^Shape_Requests_Texts) {
 			mln_style.sorted_map_destroy(texts)
 		},
@@ -1502,7 +1527,7 @@ shape_requests_stack_clone :: proc(
 	stack: ^Shape_Requests_Stack,
 	allocator: runtime.Allocator,
 ) -> Shape_Requests_Stack {
-	return mln_style.sorted_map_clone(stack, nil, shape_requests_texts_clone, allocator)
+	return mln_style.sorted_map_clone(stack, shape_requests_key_clone, shape_requests_texts_clone, allocator)
 }
 
 @(private = "file", require_results)
@@ -1548,7 +1573,7 @@ Shape_Results_Texts :: mln_style.Sorted_Map([dynamic]rune, ^Shaped_Text)
 Shape_Results_Stack :: mln_style.Sorted_Map(Shape_Requests_Key, Shape_Results_Texts)
 
 // Each font-face text of each font stack, shaped by its face in its
-// orientation: what `Shape_Requests` resolve to. Make one, and what it holds,
+// orientation and language: what `Shape_Requests` resolve to. Make one, and what it holds,
 // with the `_default` procs, which set the orders and what frees the entries.
 Shape_Results :: mln_style.Sorted_Map(Font_Stack, Shape_Results_Stack)
 
@@ -1565,9 +1590,14 @@ shape_results_texts_default :: proc(allocator := context.allocator) -> Shape_Res
 // `mln_style.sorted_map_destroy`.
 @(require_results)
 shape_results_stack_default :: proc(allocator := context.allocator) -> Shape_Results_Stack {
-	return mln_style.sorted_map_make(Shape_Requests_Key, Shape_Results_Texts, nil, proc(texts: ^Shape_Results_Texts) {
-			mln_style.sorted_map_destroy(texts)
-		}, shape_requests_key_cmp, allocator)
+	return mln_style.sorted_map_make(
+		Shape_Requests_Key,
+		Shape_Results_Texts,
+		shape_requests_key_destroy,
+		proc(texts: ^Shape_Results_Texts) {mln_style.sorted_map_destroy(texts)},
+		shape_requests_key_cmp,
+		allocator,
+	)
 }
 
 // Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.

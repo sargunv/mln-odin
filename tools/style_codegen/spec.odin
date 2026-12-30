@@ -220,6 +220,21 @@ load :: proc(text: string) -> (spec: serde_json.Value, err: Maybe(string)) {
 		symbol_collision_groups,
 	) or_return
 
+	text_language := serde_json.json_object(
+		{"type", "string"},
+		{"default", ""},
+		{"property-type", "data-driven"},
+		{
+			"expression",
+			serde_json.json_object({"interpolated", false}, {"parameters", serde_json.json_array("zoom", "feature")}),
+		},
+		{
+			"doc",
+			"The BCP 47 language tag of the label, used to select localized glyph forms when shaping text. An empty string uses the map's text language.",
+		},
+	)
+	set_property(&spec, "layout_symbol", "org.maplibre.mlnrs:text-language", text_language) or_return
+
 	roof_orientation := serde_json.json_object(
 		{"type", "enum"},
 		{

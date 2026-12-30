@@ -52,6 +52,9 @@ SYMBOL_LAYOUT_PROPERTIES_DEFAULT_ICON_TEXT_FIT: Icon_Text_Fit_Type : .None
 // The default of `icon-text-fit-padding`.
 SYMBOL_LAYOUT_PROPERTIES_DEFAULT_ICON_TEXT_FIT_PADDING: [4]f32 : {0.0, 0.0, 0.0, 0.0}
 
+// The default of `org.maplibre.mlnrs:text-language`.
+SYMBOL_LAYOUT_PROPERTIES_DEFAULT_TEXT_LANGUAGE: string : ""
+
 // The default of `symbol-avoid-edges`.
 SYMBOL_LAYOUT_PROPERTIES_DEFAULT_SYMBOL_AVOID_EDGES: bool : false
 
@@ -168,6 +171,7 @@ symbol_layout_properties_evaluate :: proc(self: ^Symbol_Layout_Properties(.Uneva
 	out.icon_size = property_value_evaluate(&self.icon_size, .Plain, parameters, SYMBOL_LAYOUT_PROPERTIES_DEFAULT_ICON_SIZE)
 	out.icon_text_fit = property_value_evaluate(&self.icon_text_fit, .Plain, parameters, SYMBOL_LAYOUT_PROPERTIES_DEFAULT_ICON_TEXT_FIT)
 	out.icon_text_fit_padding = property_value_evaluate(&self.icon_text_fit_padding, .Plain, parameters, SYMBOL_LAYOUT_PROPERTIES_DEFAULT_ICON_TEXT_FIT_PADDING)
+	out.text_language = property_value_evaluate(&self.text_language, .Plain, parameters, SYMBOL_LAYOUT_PROPERTIES_DEFAULT_TEXT_LANGUAGE)
 	out.symbol_avoid_edges = property_value_evaluate(&self.symbol_avoid_edges, .Plain, parameters, SYMBOL_LAYOUT_PROPERTIES_DEFAULT_SYMBOL_AVOID_EDGES)
 	out.symbol_height_anchor = property_value_evaluate(&self.symbol_height_anchor, .Plain, parameters, SYMBOL_LAYOUT_PROPERTIES_DEFAULT_SYMBOL_HEIGHT_ANCHOR)
 	out.symbol_height_offset = property_value_evaluate(&self.symbol_height_offset, .Plain, parameters, SYMBOL_LAYOUT_PROPERTIES_DEFAULT_SYMBOL_HEIGHT_OFFSET)
@@ -221,6 +225,7 @@ symbol_layout_properties_dependencies :: proc(self: ^Symbol_Layout_Properties($S
 		deps |= property_value_dependencies(&self.icon_text_fit)
 		deps |= property_value_dependencies(&self.icon_text_fit_padding)
 		deps |= property_value_dependencies(&self.symbol_collision_groups)
+		deps |= property_value_dependencies(&self.text_language)
 		deps |= property_value_dependencies(&self.symbol_avoid_edges)
 		deps |= property_value_dependencies(&self.symbol_height_anchor)
 		deps |= property_value_dependencies(&self.symbol_height_offset)
@@ -268,6 +273,7 @@ symbol_layout_properties_dependencies :: proc(self: ^Symbol_Layout_Properties($S
 		deps |= evaluated_dependencies(&self.icon_size)
 		deps |= evaluated_dependencies(&self.icon_text_fit)
 		deps |= evaluated_dependencies(&self.icon_text_fit_padding)
+		deps |= evaluated_dependencies(&self.text_language)
 		deps |= evaluated_dependencies(&self.symbol_avoid_edges)
 		deps |= evaluated_dependencies(&self.symbol_height_anchor)
 		deps |= evaluated_dependencies(&self.symbol_height_offset)
@@ -352,6 +358,9 @@ symbol_layout_properties_collect_global_state_refs :: proc(self: ^Symbol_Layout_
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := property_value_global_state_refs(&self.symbol_collision_groups); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := property_value_global_state_refs(&self.text_language); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := property_value_global_state_refs(&self.symbol_avoid_edges); property_refs != nil {
@@ -491,6 +500,9 @@ symbol_layout_properties_collect_global_state_refs :: proc(self: ^Symbol_Layout_
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.icon_text_fit_padding); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_global_state_refs(&self.text_language); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.symbol_avoid_edges); property_refs != nil {
@@ -640,6 +652,9 @@ symbol_layout_properties_collect_host_function_refs :: proc(self: ^Symbol_Layout
 		if property_refs := property_value_host_function_refs(&self.symbol_collision_groups); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_host_function_refs(&self.text_language); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := property_value_host_function_refs(&self.symbol_avoid_edges); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -779,6 +794,9 @@ symbol_layout_properties_collect_host_function_refs :: proc(self: ^Symbol_Layout
 		if property_refs := evaluated_host_function_refs(&self.icon_text_fit_padding); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := evaluated_host_function_refs(&self.text_language); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := evaluated_host_function_refs(&self.symbol_avoid_edges); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -895,6 +913,7 @@ symbol_layout_properties_table := Set_Table {
 		{name = "icon-text-fit", scope = .Layout},
 		{name = "icon-text-fit-padding", scope = .Layout, interpolated = true},
 		{name = "org.maplibre.mlnrs:symbol-collision-groups", scope = .Layout},
+		{name = "org.maplibre.mlnrs:text-language", scope = .Layout, data_driven = true},
 		{name = "symbol-avoid-edges", scope = .Layout},
 		{name = "symbol-height-anchor", scope = .Layout},
 		{name = "symbol-height-offset", scope = .Layout, data_driven = true, interpolated = true},
@@ -927,7 +946,7 @@ symbol_layout_properties_table := Set_Table {
 		{name = "text-variable-anchor-offset", scope = .Layout, data_driven = true, interpolated = true},
 		{name = "text-writing-mode", scope = .Layout},
 	},
-	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46},
+	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -971,66 +990,68 @@ symbol_layout_properties_field :: proc(self: ^Symbol_Layout_Properties(.Unevalua
 	case 15:
 		field = as_style_value_field(&self.symbol_collision_groups)
 	case 16:
-		field = as_style_value_field(&self.symbol_avoid_edges)
+		field = as_style_value_field(&self.text_language)
 	case 17:
-		field = as_style_value_field(&self.symbol_height_anchor)
+		field = as_style_value_field(&self.symbol_avoid_edges)
 	case 18:
-		field = as_style_value_field(&self.symbol_height_offset)
+		field = as_style_value_field(&self.symbol_height_anchor)
 	case 19:
-		field = as_style_value_field(&self.symbol_placement)
+		field = as_style_value_field(&self.symbol_height_offset)
 	case 20:
-		field = as_style_value_field(&self.symbol_sort_key)
+		field = as_style_value_field(&self.symbol_placement)
 	case 21:
-		field = as_style_value_field(&self.symbol_spacing)
+		field = as_style_value_field(&self.symbol_sort_key)
 	case 22:
-		field = as_style_value_field(&self.symbol_z_order)
+		field = as_style_value_field(&self.symbol_spacing)
 	case 23:
-		field = as_style_value_field(&self.text_allow_overlap)
+		field = as_style_value_field(&self.symbol_z_order)
 	case 24:
-		field = as_style_value_field(&self.text_anchor)
+		field = as_style_value_field(&self.text_allow_overlap)
 	case 25:
-		field = as_style_value_field(&self.text_field)
+		field = as_style_value_field(&self.text_anchor)
 	case 26:
-		field = as_style_value_field(&self.text_font)
+		field = as_style_value_field(&self.text_field)
 	case 27:
-		field = as_style_value_field(&self.text_ignore_placement)
+		field = as_style_value_field(&self.text_font)
 	case 28:
-		field = as_style_value_field(&self.text_justify)
+		field = as_style_value_field(&self.text_ignore_placement)
 	case 29:
-		field = as_style_value_field(&self.text_keep_upright)
+		field = as_style_value_field(&self.text_justify)
 	case 30:
-		field = as_style_value_field(&self.text_letter_spacing)
+		field = as_style_value_field(&self.text_keep_upright)
 	case 31:
-		field = as_style_value_field(&self.text_line_height)
+		field = as_style_value_field(&self.text_letter_spacing)
 	case 32:
-		field = as_style_value_field(&self.text_max_angle)
+		field = as_style_value_field(&self.text_line_height)
 	case 33:
-		field = as_style_value_field(&self.text_max_width)
+		field = as_style_value_field(&self.text_max_angle)
 	case 34:
-		field = as_style_value_field(&self.text_offset)
+		field = as_style_value_field(&self.text_max_width)
 	case 35:
-		field = as_style_value_field(&self.text_optional)
+		field = as_style_value_field(&self.text_offset)
 	case 36:
-		field = as_style_value_field(&self.text_overlap)
+		field = as_style_value_field(&self.text_optional)
 	case 37:
-		field = as_style_value_field(&self.text_padding)
+		field = as_style_value_field(&self.text_overlap)
 	case 38:
-		field = as_style_value_field(&self.text_pitch_alignment)
+		field = as_style_value_field(&self.text_padding)
 	case 39:
-		field = as_style_value_field(&self.text_radial_offset)
+		field = as_style_value_field(&self.text_pitch_alignment)
 	case 40:
-		field = as_style_value_field(&self.text_rotate)
+		field = as_style_value_field(&self.text_radial_offset)
 	case 41:
-		field = as_style_value_field(&self.text_rotation_alignment)
+		field = as_style_value_field(&self.text_rotate)
 	case 42:
-		field = as_style_value_field(&self.text_size)
+		field = as_style_value_field(&self.text_rotation_alignment)
 	case 43:
-		field = as_style_value_field(&self.text_transform)
+		field = as_style_value_field(&self.text_size)
 	case 44:
-		field = as_style_value_field(&self.text_variable_anchor)
+		field = as_style_value_field(&self.text_transform)
 	case 45:
-		field = as_style_value_field(&self.text_variable_anchor_offset)
+		field = as_style_value_field(&self.text_variable_anchor)
 	case 46:
+		field = as_style_value_field(&self.text_variable_anchor_offset)
+	case 47:
 		field = as_style_value_field(&self.text_writing_mode)
 	case:
 		return
@@ -1057,6 +1078,7 @@ symbol_layout_properties_write :: proc(self: ^Symbol_Layout_Properties($S), w: ^
 		property_value_write(&self.icon_text_fit, w)
 		property_value_write(&self.icon_text_fit_padding, w)
 		property_value_write(&self.symbol_collision_groups, w)
+		property_value_write(&self.text_language, w)
 		property_value_write(&self.symbol_avoid_edges, w)
 		property_value_write(&self.symbol_height_anchor, w)
 		property_value_write(&self.symbol_height_offset, w)
@@ -1104,6 +1126,7 @@ symbol_layout_properties_write :: proc(self: ^Symbol_Layout_Properties($S), w: ^
 		evaluated_write(&self.icon_size, w)
 		evaluated_write(&self.icon_text_fit, w)
 		evaluated_write(&self.icon_text_fit_padding, w)
+		evaluated_write(&self.text_language, w)
 		evaluated_write(&self.symbol_avoid_edges, w)
 		evaluated_write(&self.symbol_height_anchor, w)
 		evaluated_write(&self.symbol_height_offset, w)
@@ -1157,6 +1180,7 @@ symbol_layout_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value
 			value.icon_text_fit = property_value_read(type_of(value.icon_text_fit), r) or_break read
 			value.icon_text_fit_padding = property_value_read(type_of(value.icon_text_fit_padding), r) or_break read
 			value.symbol_collision_groups = property_value_read(type_of(value.symbol_collision_groups), r) or_break read
+			value.text_language = property_value_read(type_of(value.text_language), r) or_break read
 			value.symbol_avoid_edges = property_value_read(type_of(value.symbol_avoid_edges), r) or_break read
 			value.symbol_height_anchor = property_value_read(type_of(value.symbol_height_anchor), r) or_break read
 			value.symbol_height_offset = property_value_read(type_of(value.symbol_height_offset), r) or_break read
@@ -1204,6 +1228,7 @@ symbol_layout_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value
 			value.icon_size = evaluated_read(type_of(value.icon_size), r) or_break read
 			value.icon_text_fit = evaluated_read(type_of(value.icon_text_fit), r) or_break read
 			value.icon_text_fit_padding = evaluated_read(type_of(value.icon_text_fit_padding), r) or_break read
+			value.text_language = evaluated_read(type_of(value.text_language), r) or_break read
 			value.symbol_avoid_edges = evaluated_read(type_of(value.symbol_avoid_edges), r) or_break read
 			value.symbol_height_anchor = evaluated_read(type_of(value.symbol_height_anchor), r) or_break read
 			value.symbol_height_offset = evaluated_read(type_of(value.symbol_height_offset), r) or_break read
@@ -1261,6 +1286,7 @@ symbol_layout_properties_clone :: proc(self: ^Symbol_Layout_Properties($S), allo
 		out.icon_text_fit = property_value_clone(&self.icon_text_fit, allocator)
 		out.icon_text_fit_padding = property_value_clone(&self.icon_text_fit_padding, allocator)
 		out.symbol_collision_groups = property_value_clone(&self.symbol_collision_groups, allocator)
+		out.text_language = property_value_clone(&self.text_language, allocator)
 		out.symbol_avoid_edges = property_value_clone(&self.symbol_avoid_edges, allocator)
 		out.symbol_height_anchor = property_value_clone(&self.symbol_height_anchor, allocator)
 		out.symbol_height_offset = property_value_clone(&self.symbol_height_offset, allocator)
@@ -1308,6 +1334,7 @@ symbol_layout_properties_clone :: proc(self: ^Symbol_Layout_Properties($S), allo
 		out.icon_size = evaluated_clone(&self.icon_size, allocator)
 		out.icon_text_fit = evaluated_clone(&self.icon_text_fit, allocator)
 		out.icon_text_fit_padding = evaluated_clone(&self.icon_text_fit_padding, allocator)
+		out.text_language = evaluated_clone(&self.text_language, allocator)
 		out.symbol_avoid_edges = evaluated_clone(&self.symbol_avoid_edges, allocator)
 		out.symbol_height_anchor = evaluated_clone(&self.symbol_height_anchor, allocator)
 		out.symbol_height_offset = evaluated_clone(&self.symbol_height_offset, allocator)
@@ -1362,6 +1389,7 @@ symbol_layout_properties_destroy :: proc(self: ^Symbol_Layout_Properties($S), al
 		property_value_destroy(&self.icon_text_fit, allocator)
 		property_value_destroy(&self.icon_text_fit_padding, allocator)
 		property_value_destroy(&self.symbol_collision_groups, allocator)
+		property_value_destroy(&self.text_language, allocator)
 		property_value_destroy(&self.symbol_avoid_edges, allocator)
 		property_value_destroy(&self.symbol_height_anchor, allocator)
 		property_value_destroy(&self.symbol_height_offset, allocator)
@@ -1409,6 +1437,7 @@ symbol_layout_properties_destroy :: proc(self: ^Symbol_Layout_Properties($S), al
 		evaluated_destroy(&self.icon_size, allocator)
 		evaluated_destroy(&self.icon_text_fit, allocator)
 		evaluated_destroy(&self.icon_text_fit_padding, allocator)
+		evaluated_destroy(&self.text_language, allocator)
 		evaluated_destroy(&self.symbol_avoid_edges, allocator)
 		evaluated_destroy(&self.symbol_height_anchor, allocator)
 		evaluated_destroy(&self.symbol_height_offset, allocator)

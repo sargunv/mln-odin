@@ -25,6 +25,7 @@ Symbol_Layout_Properties :: struct($S: Stage = .Unevaluated) {
 	icon_text_fit:               intrinsics.type_field_type(Of(Icon_Text_Fit_Type), STAGE[S]) `property:"interpolated=false" default:".None"`,
 	icon_text_fit_padding:       intrinsics.type_field_type(Of([4]f32), STAGE[S]) `property:"interpolated=true" default:"{0.0, 0.0, 0.0, 0.0}"`,
 	symbol_collision_groups:     intrinsics.type_field_type(Unevaluated([dynamic]string), STAGE[S]) `property:"name=org.maplibre.mlnrs:symbol-collision-groups,interpolated=false" default:"slice.clone_to_dynamic([]string{strings.clone(\"default\")})"`,
+	text_language:               intrinsics.type_field_type(Of(string), STAGE[S]) `property:"name=org.maplibre.mlnrs:text-language,data_driven,interpolated=false" default:"\"\""`,
 	symbol_avoid_edges:          intrinsics.type_field_type(Of(bool), STAGE[S]) `property:"interpolated=false" default:"false"`,
 	symbol_height_anchor:        intrinsics.type_field_type(Of(Symbol_Height_Anchor_Type), STAGE[S]) `property:"interpolated=false" default:".Ground"`,
 	symbol_height_offset:        intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"0.0"`,

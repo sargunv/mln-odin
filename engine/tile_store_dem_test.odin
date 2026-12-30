@@ -1416,7 +1416,7 @@ port__tile_store__contents__trimmed_cuts_each_kind :: proc(t: ^testing.T) {
 		Missing_Image,
 		Layer_Resource,
 	}
-	FACE :: Shape_Requests_Key{Glyph_Font(1), .Upright}
+	FACE :: Shape_Requests_Key{Glyph_Font(1), .Upright, nil}
 	stack_of :: proc(name: string) -> Font_Stack {
 		stack := make(Font_Stack)
 		append(&stack, strings.clone(name))

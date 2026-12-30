@@ -467,7 +467,12 @@ kept_texts :: proc(
 	}
 	texts, has_texts := mln_style.sorted_map_get(stack, key)
 	if !has_texts {
-		_, _ = mln_style.sorted_map_insert(stack, key, shape_results_texts_default(allocator))
+		key_ := key
+		_, _ = mln_style.sorted_map_insert(
+			stack,
+			shape_requests_key_clone(&key_, allocator),
+			shape_results_texts_default(allocator),
+		)
 		texts, _ = mln_style.sorted_map_get(stack, key)
 	}
 	return texts

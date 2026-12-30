@@ -593,7 +593,7 @@ add_texts :: proc(
 		mln_style.sorted_map_entry(&dependencies_.shapes, font_stack),
 		proc() -> Shape_Requests_Stack {return shape_requests_stack_default()},
 	)
-	mln_style.sorted_map_insert(types, Shape_Requests_Key{font, orientation}, texts)
+	mln_style.sorted_map_insert(types, Shape_Requests_Key{font, orientation, nil}, texts)
 }
 
 one_text :: proc(text: []rune) -> Shape_Requests_Texts {
@@ -667,7 +667,7 @@ shaped_texts :: proc(
 ) -> ^Shape_Results_Texts {
 	types, stack_ok := mln_style.sorted_map_index(&answer.shaping, stack_of(font_stack, context.temp_allocator))
 	fmt.assertf(stack_ok, "no entry found for key")
-	texts, font_ok := mln_style.sorted_map_index(types, Shape_Requests_Key{font, orientation})
+	texts, font_ok := mln_style.sorted_map_index(types, Shape_Requests_Key{font, orientation, nil})
 	fmt.assertf(font_ok, "no entry found for key")
 	return texts
 }
@@ -3403,7 +3403,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 			mln_style.sorted_map_insert(&texts, text, 0)
 		}
 		types := shape_requests_stack_default()
-		mln_style.sorted_map_insert(&types, Shape_Requests_Key{200, .Horizontal}, texts)
+		mln_style.sorted_map_insert(&types, Shape_Requests_Key{200, .Horizontal, nil}, texts)
 		mln_style.sorted_map_insert(&deps.shapes, script_stack(0), types)
 		return deps
 	}
@@ -3425,7 +3425,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 			texts := shape_requests_texts_default()
 			mln_style.sorted_map_insert(&texts, text, 0)
 			types := shape_requests_stack_default()
-			mln_style.sorted_map_insert(&types, Shape_Requests_Key{font, .Horizontal}, texts)
+			mln_style.sorted_map_insert(&types, Shape_Requests_Key{font, .Horizontal, nil}, texts)
 			mln_style.sorted_map_insert(&deps.shapes, script_stack(index), types)
 		}
 		return deps
@@ -3464,7 +3464,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 					}
 					mln_style.sorted_map_insert(&texts, text, 0)
 				}
-				mln_style.sorted_map_insert(&types, Shape_Requests_Key{font, orientation}, texts)
+				mln_style.sorted_map_insert(&types, Shape_Requests_Key{font, orientation, nil}, texts)
 			}
 		}
 		if mln_style.sorted_map_is_empty(&types) {
@@ -3800,7 +3800,7 @@ script_numbers :: proc(index, first, count: int) -> Glyph_Dependencies {
 		mln_style.sorted_map_insert(&texts, text, 0)
 	}
 	types := shape_requests_stack_default()
-	mln_style.sorted_map_insert(&types, Shape_Requests_Key{200, .Horizontal}, texts)
+	mln_style.sorted_map_insert(&types, Shape_Requests_Key{200, .Horizontal, nil}, texts)
 	deps := glyph_dependencies_default()
 	mln_style.sorted_map_insert(&deps.shapes, script_stack(index), types)
 	return deps
@@ -4346,7 +4346,7 @@ text__glyph_store__tests__missing_mark_in_primary_face_falls_back_whole_cluster_
 		answer := fixture_answered(&fixture, wanted)
 		defer resolved_glyphs_destroy(&answer)
 		types, _ := mln_style.sorted_map_index(&answer.shaping, stack(name, context.temp_allocator))
-		texts, _ := mln_style.sorted_map_index(types, Shape_Requests_Key{primary, .Horizontal})
+		texts, _ := mln_style.sorted_map_index(types, Shape_Requests_Key{primary, .Horizontal, nil})
 		shaping, _ := mln_style.sorted_map_index(texts, slice.clone_to_dynamic(text[:], context.temp_allocator))
 		// 'H' stays on `Limited`, while 'I' and its mark both come from the
 		// fallback.

@@ -20,17 +20,21 @@ end :: proc(text: int, in_ancestor_units: bool, point: mln_style.Geometry_Coordi
 	return {text = text, in_ancestor_units = in_ancestor_units, x = point.x, y = point.y}
 }
 
-// The index of each feature's text among the distinct texts, if it has
-// one. Returns memory from `allocator`; free it with `delete`.
+// The index of each feature's text among the distinct texts, by their
+// characters and language, if it has one. Returns memory from `allocator`; free it with `delete`.
 @(private = "file", require_results)
 text_ids :: proc(features: []Symbol_Feature, allocator := context.allocator) -> []Maybe(int) {
 	result := make([]Maybe(int), len(features), allocator)
-	// By the bytes of the text's characters, which a slice of them can't key.
-	ids := make(map[string]int)
+	Text :: struct {
+		// The bytes of the text's characters, which a slice of them can't key.
+		text:     string, // Borrowed: the feature has it, as the language.
+		language: Maybe(string), // Borrowed.
+	}
+	ids := make(map[Text]int)
 	defer delete(ids)
 	for &feature, i in features {
 		formatted_text := (&feature.formatted_text.?) or_continue
-		text := string(slice.reinterpret([]u8, formatted_text.styled_text.text[:]))
+		text := Text{string(slice.reinterpret([]u8, formatted_text.styled_text.text[:])), feature.text_language}
 		id, known := ids[text]
 		if !known {
 			id = len(ids)
@@ -79,8 +83,8 @@ prepend :: proc(features: []Symbol_Feature, to, from: int) {
 	inject_at(first_line(features, to), 0, ..head[:])
 }
 
-// Joins the first lines of features with the same text where one ends and
-// another starts. The joined line takes the place of one of them, and the
+// Joins the first lines of features whose labels have the same text and
+// language where one ends and another starts. The joined line takes the place of one of them, and the
 // others are left empty. Returns the feature that holds each feature's
 // line, in memory from `allocator`: free it with `delete`.
 @(private, require_results)

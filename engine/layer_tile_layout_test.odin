@@ -319,7 +319,7 @@ layer__tile_layout__tests__dependencies_are_satisfied_once_each_is_answered :: p
 		code = u16('a'),
 	}
 	text := slice.clone_to_dynamic([]rune{'a'}, context.temp_allocator)
-	shape_key := Shape_Requests_Key{GLYPH_FONT_SYSTEM, .Horizontal}
+	shape_key := Shape_Requests_Key{GLYPH_FONT_SYSTEM, .Horizontal, nil}
 	style_key := layout_resource_key_make("test:models", 0, "file:///a.bin", .Style)
 	defer layout_resource_key_destroy(&style_key)
 	// Remote URLs share one key regardless of `Url_Origin` so URL-only lookup works.

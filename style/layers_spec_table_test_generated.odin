@@ -93,6 +93,7 @@ SPEC_TABLES :: [12]Spec_Tables_Entry {
 			{name = "icon-text-fit", scope = .Layout},
 			{name = "icon-text-fit-padding", scope = .Layout, interpolated = true},
 			{name = "org.maplibre.mlnrs:symbol-collision-groups", scope = .Layout},
+			{name = "org.maplibre.mlnrs:text-language", scope = .Layout, data_driven = true},
 			{name = "symbol-avoid-edges", scope = .Layout},
 			{name = "symbol-height-anchor", scope = .Layout},
 			{name = "symbol-height-offset", scope = .Layout, data_driven = true, interpolated = true},

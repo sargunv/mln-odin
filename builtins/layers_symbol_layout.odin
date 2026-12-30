@@ -2,6 +2,7 @@ package mln_builtins
 
 import "base:runtime"
 import "core:slice"
+import "core:strings"
 import "core:unicode/utf8"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
@@ -382,7 +383,7 @@ feature_loop_add :: proc(
 }
 
 // Lays out the text of `ft`: evaluates it for `feature`, asks for its glyphs,
-// shapings and images, and sets the vertical text of `ft`. Returns memory from
+// shapings and images, and sets the language and the vertical text of `ft`. Returns memory from
 // the allocator of `ft`; free it with `mln_engine.tagged_string_destroy`.
 @(private = "file", require_results)
 feature_loop_format :: proc(
@@ -399,6 +400,10 @@ feature_loop_format :: proc(
 	text_context.font_faces = self.font_faces
 	formatted := mln_style.evaluated_evaluate(&layout.text_field, &text_context, context.temp_allocator)
 	text_transform := mln_style.evaluated_evaluate(&layout.text_transform, &feature_cx)
+	if language := mln_style.evaluated_evaluate(&layout.text_language, &feature_cx, context.temp_allocator);
+	   language != "" {
+		ft.text_language = strings.clone(language, ft.allocator)
+	}
 	base_font_stack := mln_style.evaluated_uniform(&layout.text_font)
 	if !mln_style.evaluated_is_constant(&layout.text_font) {
 		base_font_stack = mln_style.evaluated_evaluate(&layout.text_font, &feature_cx, context.temp_allocator)
@@ -461,6 +466,7 @@ feature_loop_format :: proc(
 					section_font_stack,
 					chars[start:i],
 					char_types[start],
+					ft.text_language,
 					color_scale,
 					false,
 				)
@@ -475,6 +481,7 @@ feature_loop_format :: proc(
 				section_font_stack,
 				chars[start:],
 				char_types[start],
+				ft.text_language,
 				color_scale,
 				true,
 			)
@@ -505,7 +512,7 @@ feature_loop_format :: proc(
 				glyph_dependencies_add_shape(
 					cx.parameters.glyph_dependencies,
 					&section.font_stack,
-					{section.font, run.orientation},
+					{section.font, run.orientation, ft.text_language},
 					section.color_scale,
 					formatted_text.styled_text.text[:][run.range.start:run.range.end],
 				)
@@ -567,7 +574,7 @@ feature_loop_format :: proc(
 }
 
 // Adds `run`, characters of `section` that `font` draws, to `formatted_text`,
-// and asks for their shaping if a font face draws them.
+// and asks for their shaping in `language` if a font face draws them.
 @(private = "file")
 feature_loop_add_run :: proc(
 	self: ^Feature_Loop,
@@ -576,6 +583,7 @@ feature_loop_add_run :: proc(
 	font_stack: ^mln_engine.Font_Stack,
 	run: []rune,
 	font: mln_engine.Glyph_Font,
+	language: Maybe(string),
 	color_scale: u8,
 	key_section: bool,
 ) {
@@ -597,7 +605,7 @@ feature_loop_add_run :: proc(
 		glyph_dependencies_add_shape(
 			self.cx.parameters.glyph_dependencies,
 			font_stack,
-			{font, .Horizontal},
+			{font, .Horizontal, language},
 			color_scale,
 			run,
 		)
@@ -627,6 +635,7 @@ glyph_dependencies_add_shape :: proc(
 	color_scale: u8,
 	text: []rune,
 ) {
+	face := face
 	allocator := self.shapes.allocator
 	stack, has_stack := mln_style.sorted_map_get(&self.shapes, font_stack^)
 	if !has_stack {
@@ -638,7 +647,7 @@ glyph_dependencies_add_shape :: proc(
 	texts, has_texts := mln_style.sorted_map_get(stack, face)
 	if !has_texts {
 		texts = mln_style.entry_or_insert(
-			mln_style.sorted_map_entry(stack, face),
+			mln_style.sorted_map_entry(stack, mln_engine.shape_requests_key_clone(&face, allocator)),
 			mln_engine.shape_requests_texts_default(allocator),
 		)
 	}

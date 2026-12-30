@@ -303,7 +303,8 @@ layer_set_type_property :: proc(
 		type_name := erased_style_layer_type_name(self.layer_type)
 		blocked_layout :=
 			scope != Property_Scope.Paint &&
-			((name == "org.maplibre.mlnrs:symbol-collision-groups" && type_name == "symbol") ||
+			(((name == "org.maplibre.mlnrs:symbol-collision-groups" || name == "org.maplibre.mlnrs:text-language") &&
+						type_name == "symbol") ||
 					(name == "org.maplibre.mlnrs:line-pitch-alignment" && type_name == "line") ||
 					(name == "org.maplibre.mlnrs:fill-extrusion-roof-orientation" && type_name == "fill-extrusion"))
 		blocked_paint := scope != Property_Scope.Layout && is_experimental_lighting_mix(name, type_name)

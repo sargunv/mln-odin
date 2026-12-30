@@ -304,7 +304,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		defer shaped_text_destroy(&shaped)
 		shaper_shape(shaper, characters[:], direction, nil, &shaped)
 		scripts := make([dynamic]string, context.temp_allocator)
-		for key in shaper.plans {
+		for key in shaper.plans.map_ {
 			script := key.script
 			testing.expect_value(t, key.direction, direction)
 			append(&scripts, strings.clone(string(script[:]), context.temp_allocator))

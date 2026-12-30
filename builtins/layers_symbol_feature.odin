@@ -2,6 +2,7 @@ package mln_builtins
 
 import "base:runtime"
 import "core:slice"
+import "core:strings"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 
@@ -105,6 +106,8 @@ Symbol_Feature :: struct {
 	// The text sizes at the tile's zoom and one zoom higher, which pick the
 	// scale of color glyphs and shape the label.
 	text_sizes:        [2]f32,
+	// The language the label shapes in, a BCP 47 tag; nil for the map's.
+	text_language:     Maybe(string), // Owned.
 	formatted_text:    Maybe(mln_engine.Tagged_String), // Owned.
 	// What laying out `formatted_text` vertically takes, for a label that font
 	// faces shape and that may be laid out vertically; else nil.
@@ -115,7 +118,7 @@ Symbol_Feature :: struct {
 	// Whether `geometry` is in an overzoomed ancestor tile's
 	// units (from `mln_engine.Uncut`) rather than this tile's units.
 	in_ancestor_units: bool,
-	// What the icon and `vertical_text`'s box are from.
+	// What the language, the icon and `vertical_text`'s box are from.
 	allocator:         runtime.Allocator,
 }
 
@@ -144,6 +147,9 @@ symbol_feature_clone :: proc(self: ^Symbol_Feature, allocator := context.allocat
 		in_ancestor_units = self.in_ancestor_units,
 		allocator         = allocator,
 	}
+	if language, ok := self.text_language.?; ok {
+		copied.text_language = strings.clone(language, allocator)
+	}
 	if text, ok := &self.formatted_text.?; ok {
 		copied.formatted_text = mln_engine.tagged_string_clone(text, allocator)
 	}
@@ -159,6 +165,9 @@ symbol_feature_clone :: proc(self: ^Symbol_Feature, allocator := context.allocat
 @(private)
 symbol_feature_destroy :: proc(self: ^Symbol_Feature) {
 	mln_style.tile_feature_geometry_collection_destroy(&self.geometry)
+	if language, ok := self.text_language.?; ok {
+		delete(language, self.allocator)
+	}
 	if text, ok := &self.formatted_text.?; ok {
 		mln_engine.tagged_string_destroy(text)
 	}

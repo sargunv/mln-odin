@@ -305,6 +305,25 @@ style__json__tests__roof_orientation_is_skipped_on_load_and_refused_on_edit_by_d
 }
 
 @(test)
+style__json__tests__text_language_needs_the_experimental_style :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	LANGUAGE :: "org.maplibre.mlnrs:text-language"
+	layer := `{"id":"labels","type":"symbol","source":"points",
+        "layout":{"org.maplibre.mlnrs:text-language":"zh-Hans"}}`
+	{
+		with_dots := style_with_dots(t)
+		defer style_destroy(&with_dots)
+		assert_fails(t, style_add_layer_json(&with_dots, layer, nil), .Invalid_Argument, "experimental")
+	}
+
+	experimental := style_make(style_registry_experimental_builtins())
+	defer style_destroy(&experimental)
+	style_add_source_json(&experimental, "points", EMPTY_GEOJSON_SOURCE)
+	expect_ok(t, style_add_layer_json(&experimental, layer, nil))
+	testing.expect_value(t, property(t, &experimental, "labels", LANGUAGE), Maybe(string)(`"zh-Hans"`))
+}
+
+@(test)
 style__json__tests__collision_groups_are_skipped_on_load_and_refused_on_edit_by_default :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	GROUPS :: "org.maplibre.mlnrs:symbol-collision-groups"

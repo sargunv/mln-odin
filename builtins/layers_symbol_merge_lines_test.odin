@@ -3,6 +3,7 @@
 package mln_builtins
 
 import "core:slice"
+import "core:strings"
 import "core:testing"
 import "core:unicode/utf8"
 import mln_engine "mln:engine"
@@ -119,6 +120,22 @@ lines_with_the_same_text_join_where_one_ends_and_another_starts :: proc(
 			want.rings,
 		)
 	}
+}
+
+@(test)
+layers__symbol__merge_lines__tests__lines_with_the_same_text_in_different_languages_stay_separate :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	features := make([dynamic]Symbol_Feature)
+	defer destroy_features(&features)
+	append(&features, labeled(collection({{{0, 0}, {1, 0}}}), "骨"))
+	append(&features, labeled(collection({{{1, 0}, {2, 0}}}), "骨"))
+	features[0].text_language = strings.clone("ja")
+	features[1].text_language = strings.clone("zh-Hans")
+	holders := merge_lines(features[:])
+	defer delete(holders, context.allocator)
+	testing.expectf(t, slice.equal(holders, []int{0, 1}), "%v", holders)
 }
 
 @(test)

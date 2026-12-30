@@ -208,12 +208,13 @@ symbol_layout_finalize_symbols :: proc(self: ^Symbol_Layout, results: ^mln_engin
 		for range, section in section_runs_next(&it) {
 			append(&horizontal, Vertical_Runs_Result{range, section, .Horizontal})
 		}
-		shaped := with_shaping(formatted_text, horizontal[:], results, unshaped, feature.allocator)
+		language := feature.text_language
+		shaped := with_shaping(formatted_text, horizontal[:], language, results, unshaped, feature.allocator)
 		if feature.vertical_text != nil {
 			if upright, ok := feature.vertical_text.([dynamic]bool); ok {
 				runs := vertical_runs(formatted_text, upright[:])
 				defer delete(runs, context.allocator)
-				shaped_vertical := with_shaping(formatted_text, runs, results, unshaped, feature.allocator)
+				shaped_vertical := with_shaping(formatted_text, runs, language, results, unshaped, feature.allocator)
 				vertical_text_destroy(feature.vertical_text)
 				feature.vertical_text^ = shaped_vertical
 			}
@@ -577,7 +578,7 @@ Vertical_Runs_Result :: struct {
 
 // `text` with its font sections' runs replaced by their shaping in
 // `results`: each of `runs`, a range of characters of one section, shaped
-// in its orientation. A run that `results` lacks takes `unshaped`, which is
+// in its orientation and in `language`, nil for the map's. A run that `results` lacks takes `unshaped`, which is
 // borrowed: a section takes a reference of its own.
 //
 // Returns memory from `allocator`; free it with
@@ -586,6 +587,7 @@ Vertical_Runs_Result :: struct {
 with_shaping :: proc(
 	text: ^mln_engine.Tagged_String,
 	runs: []Vertical_Runs_Result,
+	language: Maybe(string),
 	results: ^mln_engine.Shape_Results,
 	unshaped: ^mln_engine.Shaped_Text,
 	allocator := context.allocator,
@@ -609,7 +611,7 @@ with_shaping :: proc(
 			mln_engine.tagged_string_add_text_section(&shaped_string, sub_string, options)
 			continue
 		}
-		shaped := shaping_of(results, section, orientation, sub_string) or_else unshaped
+		shaped := shaping_of(results, section, orientation, language, sub_string) or_else unshaped
 		switch orientation {
 		case .Horizontal:
 			mln_engine.tagged_string_add_shaped_section(
@@ -630,20 +632,24 @@ with_shaping :: proc(
 	return shaped_string
 }
 
-// The shaping of `text`, of a section `section`, in `orientation`; `ok` is
-// false for none. Borrowed: valid while `results` lives.
+// The shaping of `text`, of a section `section`, in `orientation` and
+// `language`; `ok` is false for none. Borrowed: valid while `results` lives.
 @(private = "file", require_results)
 shaping_of :: proc(
 	results: ^mln_engine.Shape_Results,
 	section: ^mln_engine.Section_Options,
 	orientation: mln_engine.Text_Orientation,
+	language: Maybe(string),
 	text: []rune,
 ) -> (
 	shaped: ^mln_engine.Shaped_Text,
 	ok: bool,
 ) {
 	types := mln_style.sorted_map_get(results, section.font_stack) or_return
-	texts := mln_style.sorted_map_get(types, mln_engine.Shape_Requests_Key{section.font, orientation}) or_return
+	texts := mln_style.sorted_map_get(
+		types,
+		mln_engine.Shape_Requests_Key{section.font, orientation, language},
+	) or_return
 	key := slice.clone_to_dynamic(text)
 	defer delete(key)
 	held := mln_style.sorted_map_get(texts, key) or_return

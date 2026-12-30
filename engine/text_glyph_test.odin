@@ -173,7 +173,7 @@ port__text__glyph__dependencies_cross_the_wire :: proc(t: ^testing.T) {
 	mln_style.sorted_map_insert(&texts, runes("ab"), 0)
 	mln_style.sorted_map_insert(&texts, runes("ab"), 0)
 	stack := shape_requests_stack_default()
-	mln_style.sorted_map_insert(&stack, Shape_Requests_Key{Glyph_Font(3), .Upright}, texts)
+	mln_style.sorted_map_insert(&stack, Shape_Requests_Key{Glyph_Font(3), .Upright, strings.clone("zh-Hans")}, texts)
 	mln_style.sorted_map_insert(&dependencies.shapes, font_stack_of("Noto Sans"), stack)
 
 	clone := glyph_dependencies_clone(&dependencies)
@@ -263,7 +263,7 @@ port__text__glyph__shape_results_cross_the_wire :: proc(t: ^testing.T) {
 	texts := shape_results_texts_default()
 	mln_style.sorted_map_insert(&texts, runes("ab"), support.arc_create(shaped, shaped_text_destroy))
 	stack := shape_results_stack_default()
-	key := Shape_Requests_Key{Glyph_Font(3), .Horizontal}
+	key := Shape_Requests_Key{Glyph_Font(3), .Horizontal, strings.clone("ja")}
 	mln_style.sorted_map_insert(&stack, key, texts)
 	mln_style.sorted_map_insert(&results, font_stack_of("Noto Sans"), stack)
 
@@ -365,10 +365,12 @@ port__text__glyph__keys_order_as_in_rust :: proc(t: ^testing.T) {
 		{first = 1, second = 0, font = Glyph_Font_Font_PBF},
 	}
 	keys := [?]Shape_Requests_Key {
-		{Glyph_Font_Font_PBF, .Horizontal},
-		{Glyph_Font_Font_PBF, .Upright},
-		{face(1), .Horizontal},
-		{GLYPH_FONT_SYSTEM, .Horizontal},
+		{Glyph_Font_Font_PBF, .Horizontal, nil},
+		{Glyph_Font_Font_PBF, .Horizontal, "ja"},
+		{Glyph_Font_Font_PBF, .Horizontal, "zh"},
+		{Glyph_Font_Font_PBF, .Upright, nil},
+		{face(1), .Horizontal, nil},
+		{GLYPH_FONT_SYSTEM, .Horizontal, nil},
 	}
 	ids := [?]Glyph_ID{{code = 9, font = Glyph_Font_Font_PBF}, {code = 0, font = face(1)}, {code = 1, font = face(1)}}
 	stacks := [?]Font_Stack{font_stack_of(), font_stack_of("a"), font_stack_of("a", "b"), font_stack_of("b")}
