@@ -32,6 +32,17 @@ named_read :: proc($V: typeid/Named($T), r: ^Reader) -> (value: V, ok: bool) {
 	return value, true
 }
 
+defaulted_write :: proc(self: ^Defaulted, w: ^Writer) {
+	u32_write(&self.a, w)
+}
+
+defaulted_read :: proc($T: typeid, r: ^Reader) -> (value: T, ok: bool) where T == Defaulted {
+	value = defaulted_default()
+	value.a = u32_read(type_of(value.a), r) or_return
+	value.c = defaulted_c()
+	return value, true
+}
+
 shape_write :: proc(self: ^Shape, w: ^Writer) {
 	switch &v in self {
 	case Shape_Empty:

@@ -124,13 +124,14 @@ wire_options :: proc(pkg: ^Package, src: ^Source, field: ^ast.Field, name: strin
 		key, has_value, argument := strings.partition(option, "=")
 		key = strings.trim_space(key)
 		argument = strings.trim_space(argument)
+		repeated := false
 		switch {
 		case key == "skip" && has_value == "":
-			f.skip = true
+			repeated, f.skip = f.skip, true
 		case key == "with" && argument != "":
-			f.with = argument
+			repeated, f.with = f.with != "", argument
 		case key == "default" && argument != "":
-			f.default = argument
+			repeated, f.default = f.default != "", argument
 		case:
 			error_at(
 				pkg,
@@ -139,6 +140,10 @@ wire_options :: proc(pkg: ^Package, src: ^Source, field: ^ast.Field, name: strin
 				"expected `wire:\"skip\"`, `wire:\"skip,default=<proc>\"` or `wire:\"with=<prefix>\"`, not `%s`",
 				option,
 			)
+			ok = false
+		}
+		if repeated {
+			error_at(pkg, src.path, field.tag.pos, "a second `%s` in a `wire` tag", key)
 			ok = false
 		}
 	}

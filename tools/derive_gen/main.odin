@@ -68,6 +68,8 @@ Tags are Odin struct tags, `key:"value"` pairs; `\"` escapes a quote in a value.
 	wire:"with=p"                  write it with `p_write(&field, w)`, read it with
 	                               `field = p_read(type_of(field), r) or_return`; `p` is
 	                               qualified when another package owns it: `mln_wire.sorted_map`
+	                               An option given twice, and `with` or `default` where it would do
+	                               nothing, is an error
 	property:"<options>"           a property's options, comma-separated:
 	                               a kind (constant, data_driven, integer_zoom, cross_faded,
 	                               cross_faded_data_driven, cross_faded_or_data_driven, color_ramp),

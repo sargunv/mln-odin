@@ -807,22 +807,36 @@ port__derive_gen__a_field_without_a_wire_encoding_is_an_error :: proc(t: ^testin
 }
 
 @(test)
+tests__field_attributes_without_an_effect_are_errors :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Case :: struct {
+		options, message: string,
+	}
+	with := "a skipped field isn't written `with` anything"
+	default := "only a skipped field reads as a `default`"
+	for c in ([]Case{{"with=a,skip", with}, {"skip,default=b,with=a", with}, {"default=b", default}, {"with=a,default=b", default}}) {
+		expect_tag_error(t, fmt.tprintf("wire:\"%s\"", c.options), c.message)
+	}
+}
+
+@(test)
+tests__repeated_field_attributes_are_errors :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	expect_tag_error(t, "wire:\"with=a,with=b\"", "a second `with` in a `wire` tag")
+	expect_tag_error(t, "wire:\"skip,skip\"", "a second `skip` in a `wire` tag")
+	expect_tag_error(t, "wire:\"skip,default=a,default=b\"", "a second `default` in a `wire` tag")
+	expect_tag_error(t, "wire:\"with=a\" wire:\"with=b\"", "a second `wire` tag")
+}
+
+// Expects the error `message` for a field with `tag`.
+expect_tag_error :: proc(t: ^testing.T, tag: string, message: string, loc := #caller_location) {
+	src := fmt.tprintf("package p\n\n// derive(Wire)\nX :: struct {{\n\tn: int `%s`,\n}}\n", tag)
+	expect_error(t, src, 5, message, set = false, loc = loc)
+}
+
+@(test)
 port__derive_gen__a_bad_wire_tag_is_an_error :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_error(
-		t,
-		"package p\n\n// derive(Wire)\nX :: struct {\n\tn: int `wire:\"skip,with=p\"`,\n}\n",
-		5,
-		"a skipped field isn't written `with` anything",
-		set = false,
-	)
-	expect_error(
-		t,
-		"package p\n\n// derive(Wire)\nX :: struct {\n\tn: int `wire:\"default=p\"`,\n}\n",
-		5,
-		"only a skipped field reads as a `default`",
-		set = false,
-	)
 	expect_error(
 		t,
 		"package p\n\n// derive(Wire)\nX :: struct {\n\tn: int `wire:\"flatten\"`,\n}\n",

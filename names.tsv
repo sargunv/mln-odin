@@ -4428,6 +4428,7 @@ style_codegen::defaults::tests::padding_takes_one_or_four_values	test	tools/styl
 style_codegen[test:generated_code_test]::generated_code_is_up_to_date	test	tools/style_codegen/tests/generated_code_test	generated_code_test.odin	generated_code_is_up_to_date	rust
 style_codegen[test:generated_code_test]::the_generator_writes_each_layer_type_s_sets_and_the_table_test	test	tools/style_codegen/tests/generated_code_test	generated_code_test.odin	the_generator_writes_each_layer_type_s_sets_and_the_table_test	rust
 mln_wire::tests::values_round_trip	test	wire	lib_test.odin	tests__values_round_trip	rust
+mln_wire::tests::a_skipped_fields_own_default_replaces_the_structs	test	wire	lib_test.odin	tests__a_skipped_fields_own_default_replaces_the_structs	rust
 mln_wire::tests::truncated_input_is_an_error	test	wire	lib_test.odin	tests__truncated_input_is_an_error	rust
 mln_wire::tests::a_length_past_the_bytes_left_is_an_error	test	wire	lib_test.odin	tests__a_length_past_the_bytes_left_is_an_error	rust
 mln_wire::tests::values_ask_the_context_for_their_parts	test	wire	lib_test.odin	tests__values_ask_the_context_for_their_parts	rust
@@ -4437,6 +4438,8 @@ mln_wire::payload::tests::plain_values_require_whole_elements	test	wire	payload_
 mln_wire::payload::tests::missing_payloads_are_errors	test	wire	payload_test.odin	payload__tests__missing_payloads_are_errors	rust
 mln_wire::shared::tests::values_cross_once	test	wire	shared_test.odin	shared__tests__values_cross_once	rust
 mln_wire::shared::tests::the_copies_forget_dead_values_and_an_unsent_message_defines_nothing	test	wire	shared_test.odin	shared__tests__the_copies_forget_dead_values_and_an_unsent_message_defines_nothing	rust
+mln_wire_derive::tests::field_attributes_without_an_effect_are_errors	test	tools/derive_gen	derive_gen_test.odin	tests__field_attributes_without_an_effect_are_errors	rust
+mln_wire_derive::tests::repeated_field_attributes_are_errors	test	tools/derive_gen	derive_gen_test.odin	tests__repeated_field_attributes_are_errors	rust
 -	file	engine	camera_transform_test.odin	camera_transform_test.odin	rust
 -	file	engine	gestures_recognizer_test.odin	gestures_recognizer_test.odin	rust
 -	file	engine	lib_test.odin	lib_test.odin	rust

@@ -17,6 +17,25 @@ Named :: struct($T: typeid) {
 	c: u8 `wire:"skip"`,
 }
 
+// A read starts from `defaulted_default`.
+// derive(Wire)
+@(private = "package")
+Defaulted :: struct {
+	a: u32,
+	b: u8 `wire:"skip"`,
+	c: u8 `wire:"skip,default=defaulted_c"`,
+}
+
+@(private = "package")
+defaulted_default :: proc() -> Defaulted {
+	return {a = 1, b = 2, c = 3}
+}
+
+@(private = "package")
+defaulted_c :: proc() -> u8 {
+	return 9
+}
+
 // derive(Wire)
 @(private = "package")
 Shape :: union #no_nil {
@@ -111,6 +130,20 @@ tests__values_round_trip :: proc(t: ^testing.T) {
 		shape_destroy(&read)
 		delete(encoded, context.allocator)
 	}
+}
+
+@(test)
+tests__a_skipped_fields_own_default_replaces_the_structs :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	written := Defaulted {
+		a = 300,
+	}
+	bytes_, err := to_bytes(&written)
+	defer delete(bytes_, context.allocator)
+	testing.expect(t, err == nil)
+	read, read_err := from_slice(Defaulted, bytes_)
+	testing.expect_value(t, read_err, Error(""))
+	testing.expect_value(t, read, Defaulted{a = 300, b = 2, c = 9})
 }
 
 @(test)
