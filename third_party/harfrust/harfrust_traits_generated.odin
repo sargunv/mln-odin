@@ -155,6 +155,11 @@ morph_chain_default_flags :: proc {
 	morx_chain_default_flags,
 }
 
+morph_chain_feature_count :: proc {
+	mort_chain_feature_count,
+	morx_chain_feature_count,
+}
+
 morph_chain_for_each_feature :: proc {
 	mort_chain_for_each_feature,
 	morx_chain_for_each_feature,
@@ -175,9 +180,19 @@ morph_state_table_collect_glyphs_filtered :: proc {
 	state_table_collect_glyphs_filtered,
 }
 
+morph_state_table_collect_second_glyphs :: proc {
+	extended_state_table_collect_second_glyphs,
+	state_table_collect_second_glyphs,
+}
+
 morph_state_table_entry :: proc {
 	extended_state_table_entry,
 	state_table_entry,
+}
+
+morph_state_table_n_classes :: proc {
+	extended_state_table_n_classes,
+	state_table_n_classes,
 }
 
 simple_kerning :: proc {
@@ -190,7 +205,6 @@ simple_kerning :: proc {
 }
 
 simple_kerning_collect_glyphs :: proc {
-	kern_subtable0_collect_glyphs,
 	kern_subtable2_collect_glyphs,
 	kerx_subtable0_collect_glyphs,
 	kerx_subtable2_collect_glyphs,

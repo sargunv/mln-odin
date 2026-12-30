@@ -45,6 +45,13 @@ ot_map_get_1_mask :: proc(self: ^Ot_Map, feature_tag: font_types.Tag) -> Mask {
 	return feature.one_mask if feature != nil else 0
 }
 
+// Whether a feature of the plan applies to all characters.
+@(private)
+ot_map_is_global :: proc(self: ^Ot_Map, feature_tag: font_types.Tag) -> bool {
+	feature := ot_map_find(self, feature_tag)
+	return feature != nil && feature.is_global
+}
+
 @(private)
 ot_map_needs_fallback :: proc(self: ^Ot_Map, feature_tag: font_types.Tag) -> bool {
 	feature := ot_map_find(self, feature_tag)
@@ -284,7 +291,9 @@ ot_map_builder_collect_feature_maps :: proc(
 	// Sort features and merge duplicates.
 	ot_map_builder_dedup_feature_infos(self)
 
-	for info in self.feature_infos {
+	language_features := ot_map_builder_find_language_features(self, context.temp_allocator)
+
+	for info, info_index in self.feature_infos {
 		uses_global_bit := .Global in info.flags && info.max_value == 1
 		bits_needed: u32
 		if !uses_global_bit {
@@ -293,7 +302,7 @@ ot_map_builder_collect_feature_maps :: proc(
 			bits_needed = min(OT_MAP_MAX_BITS, num_bits)
 		}
 
-		if info.max_value == 0 || next_bit + bits_needed >= GLOBAL_BIT_SHIFT {
+		if info.max_value == 0 || next_bit + bits_needed > GLOBAL_BIT_SHIFT {
 			// Feature disabled, or not enough bits.
 			continue
 		}
@@ -302,15 +311,12 @@ ot_map_builder_collect_feature_maps :: proc(
 		feature_index: [Layout_Table_Kind]Maybe(u16)
 
 		it := ot_data_layout_tables(self.layout.ot)
-		for table_index, table in ot_data_layout_tables_next(&it) {
-			table := table
+		for table_index in ot_data_layout_tables_next(&it) {
 			if required_tag[table_index] == info.tag {
 				required_stage[table_index] = info.stage[table_index]
 			}
 
-			script := self.script_index[table_index].? or_continue
-			lang := self.lang_index[table_index]
-			feature_index[table_index] = layout_table_find_language_feature(&table, script, lang, info.tag) or_continue
+			feature_index[table_index] = language_features[info_index][table_index].? or_continue
 			found = true
 		}
 
@@ -349,6 +355,7 @@ ot_map_builder_collect_feature_maps :: proc(
 				mask = mask,
 				one_mask = (Mask(1) << shift) & mask,
 				needs_fallback = !found,
+				is_global = .Global in info.flags,
 				auto_zwnj = .Manual_ZWNJ not_in info.flags,
 				auto_zwj = .Manual_ZWJ not_in info.flags,
 				random = .Random in info.flags,
@@ -362,6 +369,65 @@ ot_map_builder_collect_feature_maps :: proc(
 	}
 
 	return features, required_stage, global_mask
+}
+
+// Finds every feature info in the chosen language system of each table,
+// as `layout_table_find_language_feature` would one by one. The result, from
+// `allocator`, has an entry for each of `feature_infos`.
+//
+// A language system can list 65535 feature indices and the caller can
+// request any number of features, so rather than searching the list
+// once per feature, this walks it once per table and looks each listed
+// tag up among the requested ones.
+@(private = "file")
+ot_map_builder_find_language_features :: proc(
+	self: ^Ot_Map_Builder,
+	allocator := context.allocator,
+) -> [][Layout_Table_Kind]Maybe(u16) {
+	Requested :: struct {
+		tag:   font_types.Tag,
+		index: int,
+	}
+	// The infos are only sorted by tag when `is_simple` is unset.
+	tags := make([]Requested, len(self.feature_infos), context.temp_allocator)
+	for info, i in self.feature_infos {
+		tags[i] = {info.tag, i}
+	}
+	sort_unstable_by(tags, proc(a, b: Requested) -> slice.Ordering {
+		if c := font_types.tag_cmp(a.tag, b.tag); c != .Equal {
+			return c
+		}
+		return slice.cmp(a.index, b.index)
+	})
+
+	indices := make([][Layout_Table_Kind]Maybe(u16), len(self.feature_infos), allocator)
+	it := ot_data_layout_tables(self.layout.ot)
+	for table_index, table in ot_data_layout_tables_next(&it) {
+		table := table
+		script := self.script_index[table_index].? or_continue
+		features := layout_table_language_features(&table, script, self.lang_index[table_index])
+		for index, tag in language_features_next(&features) {
+			start, _ := slice.binary_search_by(
+			tags,
+			tag,
+			proc(r: Requested, tag: font_types.Tag) -> slice.Ordering {
+				// The first request of the tag: none compares equal.
+				return .Less if font_types.tag_cmp(r.tag, tag) == .Less else .Greater
+			},
+			)
+			for requested in tags[start:] {
+				if requested.tag != tag {
+					break
+				}
+				// Like the search, keep the first index listed with the tag.
+				found := &indices[requested.index][table_index]
+				if found^ == nil {
+					found^ = index
+				}
+			}
+		}
+	}
+	return indices
 }
 
 @(private = "file")
@@ -418,29 +484,28 @@ ot_map_builder_collect_lookup_stages :: proc(
 		stages[table_index] = make([dynamic]Stage_Map, allocator)
 		// Collect lookup indices for features.
 		stage_index := 0
-		last_lookup := 0
 
 		variation_index := self.layout.ot.feature_variations[table_index]
 		variations: read_fonts.Lookup_Variations
 		lookup_variations: ^read_fonts.Lookup_Variations // points at `variations`
-		if self.layout.ot.has_lookup_variations {
-			table, ok := ot_data_layout_table(self.layout.ot, table_index)
-			if ok {
-				variations, ok = layout_table_lookup_variations(&table)
-			}
-			if ok {
-				lookup_variations = &variations
+		lookup_count: u16
+		if table, ok := ot_data_layout_table(self.layout.ot, table_index); ok {
+			lookup_count = layout_table_lookup_count(&table)
+			if self.layout.ot.has_lookup_variations {
+				if variations, ok = layout_table_lookup_variations(&table); ok {
+					lookup_variations = &variations
+				}
 			}
 		}
 
-		map_lookups := &lookups[table_index]
+		collector := lookup_collector_make(&lookups[table_index], lookup_count, context.temp_allocator)
 
 		for stage in 0 ..< self.current_stage[table_index] {
 			if feature_index, ok := required_feature_index[table_index].?;
 			   ok && required_feature_stage[table_index] == stage {
 				ot_map_builder_add_lookups(
 					self,
-					map_lookups,
+					&collector,
 					table_index,
 					feature_index,
 					variation_index,
@@ -459,7 +524,7 @@ ot_map_builder_collect_lookup_stages :: proc(
 				}
 				ot_map_builder_add_lookups(
 					self,
-					map_lookups,
+					&collector,
 					table_index,
 					feature.index[table_index].? or_continue,
 					variation_index,
@@ -472,27 +537,8 @@ ot_map_builder_collect_lookup_stages :: proc(
 				)
 			}
 
-			// Sort lookups and merge duplicates.
-			if last_lookup + 1 < len(map_lookups) {
-				sort_unstable_by(map_lookups[last_lookup:], lookup_map_cmp)
-
-				last := last_lookup
-				for lookup in map_lookups[last_lookup + 1:] {
-					kept := &map_lookups[last]
-					if lookup.index != kept.index {
-						last += 1
-						map_lookups[last] = lookup
-						continue
-					}
-					kept.mask |= lookup.mask
-					kept.auto_zwnj &= lookup.auto_zwnj
-					kept.auto_zwj &= lookup.auto_zwj
-				}
-
-				resize(map_lookups, last + 1)
-			}
-
-			last_lookup = len(map_lookups)
+			// Sort lookups; duplicates were merged as they were added.
+			last_lookup := lookup_collector_finish_stage(&collector)
 
 			if stage_index < len(self.stages[table_index]) {
 				info := self.stages[table_index][stage_index]
@@ -508,12 +554,70 @@ ot_map_builder_collect_lookup_stages :: proc(
 	return lookups, stages
 }
 
+// `merged` comes from `allocator`.
+@(private = "file")
+lookup_collector_make :: proc(
+	lookups: ^[dynamic]Lookup_Map,
+	lookup_count: u16,
+	allocator := context.allocator,
+) -> Lookup_Collector {
+	merged := make([]Merged_Lookup, int(lookup_count), allocator)
+	for &lookup in merged {
+		lookup.position = -1
+	}
+	return {lookups = lookups, merged = merged}
+}
+
+// Adds a reference to a lookup from the current stage; one to a lookup
+// the table does not have is ignored.
+@(private = "file")
+lookup_collector_add :: proc(self: ^Lookup_Collector, lookup: Lookup_Map) {
+	if int(lookup.index) >= len(self.merged) {
+		return
+	}
+	merged := &self.merged[lookup.index]
+	if merged.position < self.stage_start {
+		merged^ = {
+			position  = len(self.lookups),
+			mask      = lookup.mask,
+			auto_zwnj = lookup.auto_zwnj,
+			auto_zwj  = lookup.auto_zwj,
+		}
+		append(self.lookups, lookup)
+		return
+	}
+	// Keep the reference that sorts first, as sorting the stage
+	// and merging adjacent duplicates would.
+	if first := &self.lookups[merged.position]; lookup_map_cmp(lookup, first^) == .Less {
+		first^ = lookup
+	}
+	merged.mask |= lookup.mask
+	merged.auto_zwnj &= lookup.auto_zwnj
+	merged.auto_zwj &= lookup.auto_zwj
+}
+
+// Gives the lookups of the current stage their merged masks and flags,
+// sorts them, and returns where the next stage starts.
+@(private = "file")
+lookup_collector_finish_stage :: proc(self: ^Lookup_Collector) -> int {
+	stage := self.lookups[self.stage_start:]
+	for &lookup in stage {
+		merged := self.merged[lookup.index]
+		lookup.mask = merged.mask
+		lookup.auto_zwnj = merged.auto_zwnj
+		lookup.auto_zwj = merged.auto_zwj
+	}
+	sort_unstable_by(stage, lookup_map_cmp)
+	self.stage_start = len(self.lookups)
+	return self.stage_start
+}
+
 // Adds the lookups of a feature to `lookups`. `lookup_variations` is nil for a
 // font without them; `ok` is false when the font has no such table or feature.
 @(private = "file")
 ot_map_builder_add_lookups :: proc(
 	self: ^Ot_Map_Builder,
-	lookups: ^[dynamic]Lookup_Map,
+	lookups: ^Lookup_Collector,
 	table_index: Layout_Table_Kind,
 	feature_index: u16,
 	variation_index: Maybe(u32),
@@ -528,7 +632,6 @@ ot_map_builder_add_lookups :: proc(
 ) {
 	table := ot_data_layout_table(self.layout.ot, table_index) or_return
 
-	lookup_count := layout_table_lookup_count(&table)
 	feature: read_fonts.Layout_Feature
 	substituted := false
 	if index, has_variation := variation_index.?; has_variation {
@@ -545,17 +648,16 @@ ot_map_builder_add_lookups :: proc(
 		mask         = mask,
 		per_syllable = per_syllable,
 	}
-	add_lookup :: proc(lookups: ^[dynamic]Lookup_Map, lookup: Lookup_Map, index: u16, lookup_count: u16) {
-		if index < lookup_count {
-			lookup := lookup
-			lookup.index = index
-			append(lookups, lookup)
-		}
-	}
 	indices := read_fonts.layout_feature_lookup_list_indices(&feature)
-	if lookup_variations == nil {
+	// Condition records may name overlapping lookup index lists, so what
+	// they add is not bounded by the table's size. Lookup variations that
+	// could add more indices than there are lookup index values are
+	// ignored, as nothing a feature can use needs that many.
+	if lookup_variations == nil ||
+	   lookup_variations_len(lookup_variations, feature_index) > MAX_LOOKUP_VARIATION_INDICES {
 		for index in indices {
-			add_lookup(lookups, lookup, font_types.big_endian_get(index), lookup_count)
+			lookup.index = font_types.big_endian_get(index)
+			lookup_collector_add(lookups, lookup)
 		}
 		return true
 	}
@@ -576,7 +678,8 @@ ot_map_builder_add_lookups :: proc(
 		&deltas,
 	)
 	for index in resolved {
-		add_lookup(lookups, lookup, index, lookup_count)
+		lookup.index = index
+		lookup_collector_add(lookups, lookup)
 	}
 
 	return true

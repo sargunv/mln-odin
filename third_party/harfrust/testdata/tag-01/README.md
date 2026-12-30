@@ -1,6 +1,6 @@
 # harfrust tag-01 goldens
 
-What harfrust 0.15.0 (default features, read-fonts 0.46.0, as mln-rs's
+What harfrust 0.16.2 (default features, read-fonts 0.47.0, as mln-rs's
 `Cargo.lock` builds them) does in `src/tag.rs` and `src/tag_table.rs`: the
 OpenType script and language-system tags of scripts and BCP 47 languages.
 `../../tag_test.odin` runs the same rows through this package and compares

@@ -5,8 +5,20 @@ package mln_third_party_harfrust
 // constants are in aat_common.odin.
 
 import "base:intrinsics"
+import "core:slice"
 import font_types "mln:third_party/font_types"
 import read_fonts "mln:third_party/read_fonts"
+
+// Moves past the current glyph if `advance`; a transition that stays on it
+// spends one operation. Returns false when the machine must stop.
+@(private)
+advance_state_machine :: #force_inline proc(buffer: ^Buffer, advance: bool) -> bool {
+	if advance {
+		buffer_next_glyph(buffer)
+		return buffer.successful
+	}
+	return buffer_charge_ops(buffer, 1)
+}
 
 // The class of a glyph, through `cache`; out of bounds when the machine's
 // class table can't be read.
@@ -96,8 +108,26 @@ aat_apply_context_buffer_intersects_machine :: proc(self: ^Aat_Apply_Context) ->
 	if self.using_buffer_glyph_set {
 		return read_fonts.u32_set_intersects_set(&self.buffer.glyph_set, first_set)
 	}
-	for info in self.buffer.info {
-		if read_fonts.u32_set_contains(first_set, info.glyph_id) {
+	return buffer_has_glyph_of(self.buffer, first_set)
+}
+
+// A machine can act only when the buffer contains a completer glyph.
+// Pair formats keep their finer per-pair check instead.
+@(private)
+aat_apply_context_buffer_intersects_second :: proc(self: ^Aat_Apply_Context) -> bool {
+	if !self.second_set_gates || self.second_set == nil {
+		return true
+	}
+	if self.using_buffer_glyph_set {
+		return read_fonts.u32_set_intersects_set(&self.buffer.glyph_set, self.second_set)
+	}
+	return buffer_has_glyph_of(self.buffer, self.second_set)
+}
+
+@(private = "file")
+buffer_has_glyph_of :: proc(buffer: ^Buffer, set: ^read_fonts.U32_Set) -> bool {
+	for info in buffer_glyph_infos(buffer) {
+		if read_fonts.u32_set_contains(set, info.glyph_id) {
 			return true
 		}
 	}
@@ -224,6 +254,24 @@ aat_apply_context_replace_glyph_inplace :: #force_inline proc(
 	return true
 }
 
+// The heap bytes that `set` keeps: a page of 512 bits with its length and
+// page-map entry for every block of 512 glyph ids it has a member in. A
+// lookup segment spanning the glyph space fills 128 pages from six bytes
+// of font data, so this is charged to the table's preprocessing budget.
+@(private)
+set_heap_bytes :: proc(set: ^read_fonts.U32_Set) -> int {
+	PAGE_BYTES :: 80
+	pages := 0
+	last_page := -1
+	it := read_fonts.u32_set_iter_ranges(set)
+	for start, end in read_fonts.u32_set_range_iter_next(&it) {
+		first, last := int(start / 512), int(end / 512)
+		pages += last - first + int(last_page != first)
+		last_page = last
+	}
+	return pages * PAGE_BYTES
+}
+
 // A digest of the glyphs in `set`.
 @(private)
 set_digest :: proc(set: ^read_fonts.U32_Set) -> Set_Digest {
@@ -238,8 +286,10 @@ set_digest :: proc(set: ^read_fonts.U32_Set) -> Set_Digest {
 // ---- Safe to break ----
 
 @(private)
-pack_wouldbe :: #force_inline proc(new_state: u16, advance: bool) -> u16 {
-	return new_state | (u16(advance) << 15)
+pack_wouldbe :: #force_inline proc(new_state: i32, advance: bool) -> i32 {
+	// State indices are resolved from u16 offsets or indices, so shifting
+	// preserves their sign and cannot collide with WOULDBE_NONE.
+	return (new_state << 1) | i32(advance)
 }
 
 // Condition 2c: would starting from the start state on this class
@@ -249,7 +299,7 @@ pack_wouldbe :: #force_inline proc(new_state: u16, advance: bool) -> u16 {
 safe_to_break_wouldbe_matches :: #force_inline proc(
 	self: ^Safe_To_Break,
 	class: u16,
-	next_state: u16,
+	next_state: i32,
 	advance: bool,
 ) -> bool {
 	class := int(class)
@@ -262,7 +312,7 @@ safe_to_break_wouldbe_matches :: #force_inline proc(
 // Condition 3 for states 64 and up: no end-of-text action can fire
 // out of this state.
 @(private)
-safe_to_break_eot_safe_high :: #force_inline proc(self: ^Safe_To_Break, state: u16) -> bool {
+safe_to_break_eot_safe_high :: #force_inline proc(self: ^Safe_To_Break, state: i32) -> bool {
 	ix := int(state) - 64
 	word := ix / 64
 	return word < len(self.eot_tail) && self.eot_tail[word] & (u64(1) << uint(ix % 64)) != 0
@@ -272,7 +322,7 @@ safe_to_break_eot_safe_high :: #force_inline proc(self: ^Safe_To_Break, state: u
 // `safe_to_break_accel_destroy`.
 @(private)
 safe_to_break_accel_default :: proc(allocator := context.allocator) -> Safe_To_Break_Accel {
-	return Safe_To_Break_Accel{wouldbe = make([dynamic]u16, allocator), eot_tail = make([dynamic]u64, allocator)}
+	return Safe_To_Break_Accel{wouldbe = make([dynamic]i32, allocator), eot_tail = make([dynamic]u64, allocator)}
 }
 
 // Returns a view of the acceleration data described by a top-level
@@ -333,15 +383,16 @@ safe_to_break_accel_build_extended :: #force_no_inline proc(
 	// Cover the OUT_OF_BOUNDS column the runtime clamp can select
 	// even on degenerate machines; extended_state_table_entry applies the
 	// same clamp internally, so the aliasing matches.
-	// Classes are u16 values, so columns past 0x10000 are
-	// unreachable and need no slots.
-	wouldbe_len := min(max(n_classes, int(read_fonts.CLASS_OUT_OF_BOUNDS) + 1), 1 << 16)
+	// Columns that cannot hold an entry need no slots: the drive
+	// loops stop when extended_state_table_entry fails, before consulting
+	// this table.
+	wouldbe_len := max(extended_class_count(n_classes, data), int(read_fonts.CLASS_OUT_OF_BOUNDS) + 1)
 	reserve(&self.wouldbe, wouldbe_start + wouldbe_len)
 	for class in 0 ..< wouldbe_len {
 		word := WOULDBE_NONE
-		entry, err := read_fonts.extended_state_table_entry(machine, i32(START_OF_TEXT), u16(class))
+		entry, err := read_fonts.extended_state_table_entry(machine, START_OF_TEXT, u16(class))
 		if err == nil && !is_actionable(&entry) {
-			word = pack_wouldbe(u16(entry.new_state), can_advance(&entry))
+			word = pack_wouldbe(entry.new_state, can_advance(&entry))
 		}
 		append(&self.wouldbe, word)
 	}
@@ -381,24 +432,6 @@ safe_to_break_accel_build_extended :: #force_no_inline proc(
 	)
 }
 
-// The entry of a legacy table for a state and class. The drivers count states
-// from 0, so a transition to a row before the initial state is an error.
-@(private)
-legacy_state_entry :: #force_inline proc(
-	machine: ^read_fonts.State_Table($T),
-	state: u16,
-	class: u8,
-) -> (
-	entry: read_fonts.State_Entry(T),
-	err: read_fonts.Read_Error,
-) {
-	entry = read_fonts.state_table_entry(machine, i32(state), class) or_return
-	if entry.new_state < 0 {
-		return {}, read_fonts.Read_Error_Out_Of_Bounds{}
-	}
-	return entry, nil
-}
-
 // The legacy (`kern` Format1) counterpart of
 // `safe_to_break_accel_build_extended`: one-byte state cells and u8 classes.
 @(private)
@@ -416,9 +449,9 @@ safe_to_break_accel_build_legacy :: #force_no_inline proc(
 	reserve(&self.wouldbe, wouldbe_start + wouldbe_len)
 	for class in 0 ..< wouldbe_len {
 		word := WOULDBE_NONE
-		entry, err := legacy_state_entry(machine, START_OF_TEXT, u8(class))
+		entry, err := read_fonts.state_table_entry(machine, START_OF_TEXT, u8(class))
 		if err == nil && !is_actionable(&entry) {
-			word = pack_wouldbe(u16(entry.new_state), can_advance(&entry))
+			word = pack_wouldbe(entry.new_state, can_advance(&entry))
 		}
 		append(&self.wouldbe, word)
 	}
@@ -431,7 +464,7 @@ safe_to_break_accel_build_legacy :: #force_no_inline proc(
 				tail_start := len(self.eot_tail)
 				resize(&self.eot_tail, tail_start + (n_rows - 64 + 63) / 64)
 				for state in 64 ..< n_rows {
-					entry, entry_err := legacy_state_entry(machine, u16(state), read_fonts.CLASS_END_OF_TEXT)
+					entry, entry_err := read_fonts.state_table_entry(machine, i32(state), read_fonts.CLASS_END_OF_TEXT)
 					if entry_err == nil && !is_actionable(&entry) {
 						ix := state - 64
 						self.eot_tail[tail_start + ix / 64] |= u64(1) << uint(ix % 64)
@@ -465,6 +498,83 @@ safe_to_break_subtable_make :: proc(
 		eot_tail_start = u32(eot_tail_start),
 		eot_tail_end = u32(eot_tail_end),
 	}
+}
+
+// The bytes of `Safe_To_Break_Accel` that this subtable's view covers.
+@(private)
+safe_to_break_subtable_accel_bytes :: proc(self: Safe_To_Break_Subtable) -> int {
+	return(
+		int(self.wouldbe_end - self.wouldbe_start) * size_of(i32) +
+		int(self.eot_tail_end - self.eot_tail_start) * size_of(u64) \
+	)
+}
+
+// How many columns of the extended state table at the start of `data` can
+// hold an entry. `nClasses` is not checked against the state array, which runs
+// from its offset to the end of the subtable, matching how the table reader
+// slices it; a column past its end fails `extended_state_table_entry` in every
+// state. Classes are u16 values, so columns past 0x10000 are unreachable as
+// well.
+@(private)
+extended_class_count :: proc(n_classes: int, data: []u8) -> int {
+	n_cells := 0
+	if parts, err := read_fonts.state_table_parts_read(read_fonts.Font_Data{data}); err == nil {
+		n_cells = max(len(data) - int(parts.state_array_offset), 0) / size_of(u16)
+	}
+	return min(n_classes, n_cells, 1 << 16)
+}
+
+// Collects the glyphs whose class triggers an action from a reachable state.
+// `ok` is false when the set cannot gate this machine: an end-of-text or
+// out-of-bounds transition can act without a glyph from the class lookup,
+// or the machine is malformed or has too many classes to collect cheaply.
+// Legacy machines are excluded by their callers, since states can be negative.
+// Returns memory from `allocator`; free it with `u32_set_destroy`.
+@(private)
+collect_second_glyphs :: #force_no_inline proc(
+	machine: ^read_fonts.Extended_State_Table($T),
+	num_glyphs: u32,
+	is_actionable: proc(entry: ^read_fonts.State_Entry(T)) -> bool,
+	allocator := context.allocator,
+) -> (
+	glyphs: read_fonts.U32_Set,
+	ok: bool,
+) {
+	// A class filter of one bitset page. The reserved columns are required
+	// as well, so even a degenerate machine's OUT_OF_BOUNDS clamp is covered.
+	if machine.n_classes < 4 || machine.n_classes > 512 {
+		return {}, false
+	}
+
+	classes := read_fonts.u32_set_empty(context.temp_allocator)
+	visited := read_fonts.u32_set_empty(context.temp_allocator)
+	queue := make([dynamic]i32, context.temp_allocator)
+	read_fonts.u32_set_insert(&visited, u32(START_OF_TEXT))
+	append(&queue, START_OF_TEXT)
+	for state in pop_safe(&queue) {
+		for class in 0 ..< machine.n_classes {
+			entry, err := read_fonts.extended_state_table_entry(machine, state, u16(class))
+			if err != nil {
+				return {}, false
+			}
+			if is_actionable(&entry) {
+				if class == int(read_fonts.CLASS_END_OF_TEXT) || class == int(read_fonts.CLASS_OUT_OF_BOUNDS) {
+					return {}, false
+				}
+				read_fonts.u32_set_insert(&classes, u32(class))
+			}
+			if read_fonts.u32_set_insert(&visited, u32(entry.new_state)) {
+				append(&queue, entry.new_state)
+			}
+		}
+	}
+
+	glyphs = read_fonts.u32_set_empty(allocator)
+	if read_fonts.u32_set_contains(&classes, u32(read_fonts.CLASS_DELETED_GLYPH)) {
+		read_fonts.u32_set_insert(&glyphs, DELETED_GLYPH)
+	}
+	typed_lookup_collect_glyphs_filtered(&machine.class_table, &glyphs, num_glyphs, class_in_set, &classes)
+	return glyphs, true
 }
 
 // ---- The glyphs a lookup covers ----
@@ -571,6 +681,34 @@ lookup0_collect_glyphs_filtered :: proc(
 	}
 }
 
+// Inserts the union of inclusive glyph ranges without repeatedly rewriting the
+// same bitset pages. Malformed lookups may overlap ranges, list them out of
+// order, or end one before its start. Sorts `ranges` in place.
+@(private = "file")
+insert_glyph_ranges :: proc(set: ^read_fonts.U32_Set, ranges: [][2]u32) {
+	slice.sort_by(ranges, proc(a, b: [2]u32) -> bool {
+		return a[0] < b[0] || (a[0] == b[0] && a[1] < b[1])
+	})
+	merged: Maybe([2]u32)
+	for range in ranges {
+		if range[0] == DELETED_GLYPH || range[0] > range[1] {
+			continue
+		}
+		last, ok := merged.?
+		if !ok {
+			merged = range
+		} else if range[0] <= last[1] + 1 {
+			merged = [2]u32{last[0], max(last[1], range[1])}
+		} else {
+			read_fonts.u32_set_insert_range(set, last[0], last[1])
+			merged = range
+		}
+	}
+	if last, ok := merged.?; ok {
+		read_fonts.u32_set_insert_range(set, last[0], last[1])
+	}
+}
+
 @(private = "file")
 lookup2_collect_glyphs :: proc(self: ^read_fonts.Lookup2, $T: typeid, set: ^read_fonts.U32_Set, num_glyphs: u32) {
 	segments, err := read_fonts.lookup2_segments(self, T)
@@ -598,26 +736,32 @@ lookup2_collect_glyphs_filtered :: proc(
 	if err != nil {
 		return
 	}
+	ranges := make([dynamic][2]u32, 0, len(segments), context.temp_allocator)
 	for segment in segments {
 		if filter(font_types.big_endian_get(segment.value), data) {
-			first_glyph := u32(font_types.big_endian_get(segment.first_glyph))
-			if first_glyph == DELETED_GLYPH {
-				continue
-			}
-			read_fonts.u32_set_insert_range(set, first_glyph, u32(font_types.big_endian_get(segment.last_glyph)))
+			append(
+				&ranges,
+				[2]u32 {
+					u32(font_types.big_endian_get(segment.first_glyph)),
+					u32(font_types.big_endian_get(segment.last_glyph)),
+				},
+			)
 		}
 	}
+	insert_glyph_ranges(set, ranges[:])
 }
 
 @(private = "file")
 lookup4_collect_glyphs :: proc(self: ^read_fonts.Lookup4, $T: typeid, set: ^read_fonts.U32_Set, num_glyphs: u32) {
-	for segment in read_fonts.lookup4_segments(self) {
-		first_glyph := u32(font_types.big_endian_get(segment.first_glyph))
-		if first_glyph == DELETED_GLYPH {
-			continue
+	segments := read_fonts.lookup4_segments(self)
+	ranges := make([][2]u32, len(segments), context.temp_allocator)
+	for segment, i in segments {
+		ranges[i] = {
+			u32(font_types.big_endian_get(segment.first_glyph)),
+			u32(font_types.big_endian_get(segment.last_glyph)),
 		}
-		read_fonts.u32_set_insert_range(set, first_glyph, u32(font_types.big_endian_get(segment.last_glyph)))
 	}
+	insert_glyph_ranges(set, ranges)
 }
 
 @(private = "file")
@@ -629,11 +773,22 @@ lookup4_collect_glyphs_filtered :: proc(
 	filter: proc(value: T, data: $D) -> bool,
 	data: D,
 ) {
+	// Walk disjoint segments once. Overlapping or unordered segments
+	// contribute unfiltered ranges, keeping the result conservative
+	// without repeatedly scanning aliased arrays or rewriting set pages.
+	next_glyph := u32(0)
+	unwalked := make([dynamic][2]u32, context.temp_allocator)
 	for segment, segment_idx in read_fonts.lookup4_segments(self) {
 		first_glyph := u32(font_types.big_endian_get(segment.first_glyph))
-		if first_glyph == DELETED_GLYPH {
+		last_glyph := u32(font_types.big_endian_get(segment.last_glyph))
+		if first_glyph == DELETED_GLYPH || first_glyph > last_glyph {
 			continue
 		}
+		if first_glyph < next_glyph {
+			append(&unwalked, [2]u32{first_glyph, last_glyph})
+			continue
+		}
+		next_glyph = last_glyph + 1
 		if segment_values, err := read_fonts.lookup4_segment_values(self, T, segment_idx); err == nil {
 			for value, i in segment_values {
 				if filter(font_types.big_endian_get(value), data) {
@@ -642,6 +797,7 @@ lookup4_collect_glyphs_filtered :: proc(
 			}
 		}
 	}
+	insert_glyph_ranges(set, unwalked[:])
 }
 
 @(private = "file")

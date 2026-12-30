@@ -13,6 +13,9 @@ shape :: proc(font: ^Shaper_Font, buffer: ^Buffer, options: Shape_Options) -> Sh
 	if buffer.content_type == .Glyphs {
 		return Shape_Error_Already_Shaped{}
 	}
+	if buffer_is_empty(buffer) {
+		return nil
+	}
 	if options.plan != nil {
 		return shape_with_font(options.plan, font, buffer, options.features, options.point_size)
 	}

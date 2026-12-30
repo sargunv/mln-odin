@@ -477,7 +477,8 @@ buffer_step :: proc(t: ^testing.T, buffer: ^Buffer, operation: string) -> string
 	case "sort":
 		buffer_sort(buffer, args[0], args[1], proc(a, b: ^Glyph_Info) -> bool {return a.glyph_id > b.glyph_id})
 	case "set_masks":
-		buffer_set_masks(buffer, u32(args[0]), u32(args[1]), u32(args[2]), u32(args[3]))
+		order: Maybe(Cluster_Order)
+		buffer_set_masks(buffer, u32(args[0]), u32(args[1]), u32(args[2]), u32(args[3]), &order)
 	case "enter":
 		buffer.scratch_flags = transmute(Scratch_Flags)max(u32)
 		buffer_enter(buffer)
@@ -711,20 +712,17 @@ port__buffer__golden_unicode_props :: proc(t: ^testing.T) {
 @(test)
 port__shaper_font__tests__extents_scale_from_corners_like_harfbuzz :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	// HarfBuzz scales corners in floating point, floors the bearings,
-	// ceils the far corners, and then derives width/height from them.
-	scale := scale_make([2]i32{1500, 1500}, 1000)
-	extents := Glyph_Extents {
-		x_bearing = 1,
-		y_bearing = 4,
-		width     = 3,
-		height    = -2,
+	// HarfBuzz scales corners in floating point, rounds each of them
+	// outward, and then derives width/height from them.
+	Case :: struct {
+		scale: [2]i32,
+		want:  Glyph_Extents,
 	}
-	scaled := scale_extents(&scale, extents)
-	testing.expect_value(t, scaled.x_bearing, 1)
-	testing.expect_value(t, scaled.y_bearing, 6)
-	testing.expect_value(t, scaled.width, 5)
-	testing.expect_value(t, scaled.height, -3)
+	for c_ in ([]Case{{{1500, 1500}, {1, 6, 5, -5}}, {{-1500, 1500}, {-1, 6, -5, -5}}, {{1500, -1500}, {1, -6, 5, 5}}, {{-1500, -1500}, {-1, -6, -5, 5}}, {{0, 1500}, {0, 6, 0, -5}}, {{1500, 0}, {1, 0, 5, 0}}, {{0, 0}, {}}}) {
+		scale := scale_make(c_.scale, 1000)
+		scaled := scale_extents(&scale, Glyph_Extents{1, 4, 3, -3})
+		testing.expectf(t, scaled == c_.want, "scale %v: got %v, want %v", c_.scale, scaled, c_.want)
+	}
 }
 
 @(test)
@@ -1517,8 +1515,10 @@ port__ot__golden_anchors :: proc(t: ^testing.T) {
 			read_fonts.Font_Data{golden_bytes(t, row[2])},
 		)
 		testing.expect(t, err == nil)
-		x, y := ot_data_resolve_anchor(&ot, &anchor)
-		got := fmt.tprintf("%08x %08x", transmute(u32)x, transmute(u32)y)
+		max_ops := i32(1 << 20)
+		position, resolved := ot_data_resolve_anchor(&ot, &anchor, &max_ops)
+		testing.expect(t, resolved)
+		got := fmt.tprintf("%08x %08x", transmute(u32)position.x, transmute(u32)position.y)
 		testing.expectf(
 			t,
 			got == row[3],
@@ -1695,7 +1695,8 @@ port__ot__gpos__tests__propagate_attachment_offsets_saturates_deep_mark_chains :
 		glyph_position_set_attach_chain(&pos[i], -1)
 	}
 
-	propagate_attachment_offsets(pos, LEN, LEN - 1, .Left_To_Right, MAX_NESTING_LEVEL)
+	sums := advance_sums(pos, context.temp_allocator)
+	propagate_attachment_offsets(pos, sums, LEN, LEN - 1, .Left_To_Right, MAX_NESTING_LEVEL)
 
 	testing.expect_value(t, pos[LEN - 1].x_offset, max(i32))
 	testing.expect_value(t, pos[LEN - 1].y_offset, 40_000_000)
@@ -2339,7 +2340,7 @@ port__aat__common__tests__safe_to_break_subtable_views_are_packed_and_bounded ::
 	testkit.begin(t)
 	testing.expect_value(t, size_of(Safe_To_Break_Subtable), 16)
 
-	wouldbe := make([dynamic]u16, 8)
+	wouldbe := make([dynamic]i32, 8)
 	for &word in wouldbe {
 		word = WOULDBE_NONE
 	}
@@ -2353,6 +2354,8 @@ port__aat__common__tests__safe_to_break_subtable_views_are_packed_and_bounded ::
 		eot_tail_end   = 1,
 	}
 	last_subtable := safe_to_break_subtable_make(4, 4, 8, 1, 2)
+	testing.expect_value(t, safe_to_break_subtable_accel_bytes(first_subtable), 4 * 4 + 8)
+	testing.expect_value(t, safe_to_break_subtable_accel_bytes(empty_subtable), 0)
 	accel := Safe_To_Break_Accel {
 		wouldbe  = wouldbe,
 		eot_tail = slice.clone_to_dynamic([]u64{1, 2}),
@@ -2778,14 +2781,14 @@ port__aat__common__golden_safe_to_break :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	for row in aat_rows(t, "aat-01/leaf.tsv", "pack", 24) {
 		input := aat_ints(t, row[1])
-		packed := pack_wouldbe(u16(input[0]), input[1] == 1)
+		packed := pack_wouldbe(i32(input[0]), input[1] == 1)
 		testing.expectf(t, int(packed) == golden_int(t, row[2]), "pack %s: got %d, want %s", row[1], packed, row[2])
 	}
 	for row in aat_rows(t, "aat-01/leaf.tsv", "view", 60) {
 		input := strings.split(row[1], " ", context.temp_allocator)
-		wouldbe := make([dynamic]u16, context.temp_allocator)
+		wouldbe := make([dynamic]i32, context.temp_allocator)
 		for word in aat_words(t, input[1]) {
-			append(&wouldbe, u16(word))
+			append(&wouldbe, i32(u32(word)))
 		}
 		view := Safe_To_Break {
 			n_classes = u32(golden_int(t, input[0])),
@@ -2794,14 +2797,14 @@ port__aat__common__golden_safe_to_break :: proc(t: ^testing.T) {
 		}
 		b := strings.builder_make(context.temp_allocator)
 		for class in 0 ..< u16(10) {
-			for state in 0 ..< u16(3) {
+			for state in 0 ..< i32(3) {
 				for advance in ([2]bool{false, true}) {
 					strings.write_rune(&b, bit(safe_to_break_wouldbe_matches(&view, class, state, advance)))
 				}
 			}
 		}
 		fmt.sbprintf(&b, " %r ", bit(safe_to_break_wouldbe_matches(&view, 1, 0x7fff, true)))
-		states := [?]u16{64, 65, 100, 126, 127, 128, 129, 191, 192, 200, 255, 256, 319, 320, 0x7fff, 0xffff}
+		states := [?]i32{64, 65, 100, 126, 127, 128, 129, 191, 192, 200, 255, 256, 319, 320, 0x7fff, 0xffff}
 		for state in states {
 			strings.write_rune(&b, bit(safe_to_break_eot_safe_high(&view, state)))
 		}
@@ -3488,6 +3491,7 @@ port__aat__kerx__golden_caches :: proc(t: ^testing.T) {
 // The AAT cache of a font with only `font`'s tables. Free it with
 // `aat_cache_destroy`. The tables borrow `font`, not a cart.
 kern_golden_cache :: proc(font: Kern_Golden_Font) -> (cache: Aat_Cache) {
+	cache.budget = budget_for_table_bytes(len(font.table))
 	cache.allocator = context.allocator
 	cache.tables = new(Cached_Aat_Tables_Yoke)
 	tables := &cache.tables.yoke
@@ -3606,7 +3610,7 @@ expect_table_kerned :: proc(t: ^testing.T, kind: string, count: int) {
 @(test)
 port__aat__kern__golden_applications :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_table_kerned(t, "kern", 421)
+	expect_table_kerned(t, "kern", 423)
 }
 
 @(test)
@@ -3958,7 +3962,8 @@ port__shape__golden_options :: proc(t: ^testing.T) {
 		testing.expectf(t, buffer.successful, "%s: buffer failed", name)
 		testing.expectf(t, buffer.direction == direction, "%s: direction %v", name, buffer.direction)
 		_, already_shaped := shape(&shaper_font, &buffer, options).(Shape_Error_Already_Shaped)
-		testing.expectf(t, already_shaped, "%s: shaped twice", name)
+		// An empty buffer stays unshaped.
+		testing.expectf(t, already_shaped == (len(text) > 0), "%s: shaped twice", name)
 		testing.expectf(t, options_glyphs_text(&buffer) == got, "%s: glyphs changed by the second call", name)
 	}
 }
@@ -4259,7 +4264,7 @@ port__ot__apply__golden_matches :: proc(t: ^testing.T) {
 		}
 		end := 0
 		components := u8(0)
-		matched, ok := match_input(&ctx, input_len, func, &end, &components)
+		matched, ok := match_input(&ctx, {count = int(input_len)}, func, &end, &components)
 		result := strings.builder_make(context.temp_allocator)
 		fmt.sbprintf(&result, "%r %d %d", bit(matched) if ok else '-', end, components)
 		after := strings.builder_make(context.temp_allocator)
@@ -4268,9 +4273,9 @@ port__ot__apply__golden_matches :: proc(t: ^testing.T) {
 				fmt.sbprintf(&result, "%s%d", " " if i == 0 else ",", position)
 			}
 			match_end := 0
-			ahead := match_lookahead(&ctx, lookahead_len, func, end, &match_end)
+			ahead := match_lookahead(&ctx, {count = int(lookahead_len)}, func, end, &match_end)
 			match_start := 0
-			back := match_backtrack(&ctx, backtrack_len, func, &match_start)
+			back := match_backtrack(&ctx, {count = int(backtrack_len)}, func, &match_start)
 			fmt.sbprintf(&result, " %r %d %r %d", bit(ahead), match_end, bit(back), match_start)
 			if gsub {
 				done := ligate_input(&ctx, int(input_len) + 1, end, components, font_types.Glyph_Id(100))
@@ -4483,6 +4488,7 @@ port__ot__shaper__indic__golden_plans :: proc(t: ^testing.T) {
 		positions := strings.builder_make(context.temp_allocator)
 		virama: font_types.Glyph_Id
 		mapped: bool
+		max_ops := max(i32)
 		if p.config.virama != 0 {
 			virama, mapped = read_fonts.charmap_map_unicode(shaper_font.charmap, p.config.virama)
 		}
@@ -4490,7 +4496,7 @@ port__ot__shaper__indic__golden_plans :: proc(t: ^testing.T) {
 			block := p.config.virama &~ 0x7F
 			for u in block ..< block + 0x80 {
 				if glyph, ok := read_fonts.charmap_map_unicode(shaper_font.charmap, u); ok {
-					position := consonant_position_from_ot(&plan, &p, &shaper_font.ot, glyph, virama)
+					position := consonant_position_from_ot(&plan, &p, &shaper_font.ot, glyph, virama, &max_ops)
 					fmt.sbprintf(&positions, "%x", position)
 				} else {
 					strings.write_byte(&positions, '.')
@@ -4684,6 +4690,7 @@ port__ot__shaper__syllabic__stops_at_a_full_buffer :: proc(t: ^testing.T) {
 			u8(Indic_Machine_Syllable_Type.Broken_Cluster),
 			INDIC_CATEGORY_OT_DOTTEDCIRCLE,
 			repha,
+			nil,
 			nil,
 		)
 		testing.expect(t, inserted && ok)
@@ -6326,7 +6333,7 @@ aat_morx_tables :: proc(t: ^testing.T, row: []string) -> (tables: Cached_Aat_Tab
 // them. Free them with `morph_table_cache_destroy`.
 aat_morx_caches :: proc(tables: ^Cached_Aat_Tables) -> (caches: Morph_Table_Cache) {
 	caches.safe_to_break = {
-		wouldbe  = make([dynamic]u16),
+		wouldbe  = make([dynamic]i32),
 		eot_tail = make([dynamic]u64),
 	}
 	caches.subtables = make([dynamic]Morph_Subtable_Cache)
@@ -7144,9 +7151,11 @@ ext_would_apply :: proc(
 	for glyph in glyphs {
 		append(&ids, font_types.Glyph_Id(glyph))
 	}
+	max_ops := max(i32)
 	ctx := Would_Apply_Context {
 		glyphs       = ids[:],
 		zero_context = zero_context,
+		max_ops      = &max_ops,
 	}
 	applies, ok := cached_lookup_would_apply(&lookup, &ctx)
 	return ok && applies
@@ -9245,9 +9254,11 @@ port__ot__lookup__golden_lookups_would_apply :: proc(t: ^testing.T) {
 			for glyph in strings.split(want[2:equals], ",", context.temp_allocator) {
 				append(&glyphs, font_types.Glyph_Id(parse_hex(t, glyph)))
 			}
+			max_ops := max(i32)
 			ctx := Would_Apply_Context {
 				glyphs       = glyphs[:],
 				zero_context = want[0] == '1',
+				max_ops      = &max_ops,
 			}
 			applies, ok := cached_lookup_would_apply(&lookup, &ctx)
 			got := bit(applies) if ok else '-'
@@ -9864,9 +9875,11 @@ port__ot__lookup__golden_would_apply :: proc(t: ^testing.T) {
 		for field in strings.fields(row[3], context.temp_allocator) {
 			append(&glyphs, font_types.Glyph_Id(parse_hex(t, field)))
 		}
+		max_ops := max(i32)
 		ctx := Would_Apply_Context {
 			glyphs       = glyphs[:],
 			zero_context = row[2] == "1",
+			max_ops      = &max_ops,
 		}
 		would := false
 		#partial switch &data in subtable {
@@ -12280,4 +12293,2803 @@ port__shape__golden_crafted_fonts :: proc(t: ^testing.T) {
 		want := fmt.tprintf("%s\t%s", row[4], row[5])
 		testing.expectf(t, got == want, "%v: got %s, want %s", row[:4], got, want)
 	}
+}
+
+// ---- Damaged and hostile fonts ----
+//
+// What bounds their work, and the machines and caches of `morx`, `kern` and
+// `kerx`.
+
+LIMITS_KERX_LONG_LIST :: #load("testdata/limits-01/fonts/kerx-long-list-64.ttf")
+LIMITS_KERX_STREAM :: #load("testdata/limits-01/fonts/kerx-stream-20.ttf")
+LIMITS_KERN_FORMAT1 :: #load("testdata/limits-01/fonts/kern-format1.ttf")
+LIMITS_LATIN :: #load("testdata/limits-01/fonts/e671efb00d233d04699b796e0495015fa4e73335.ttf")
+
+// What the table function of `replaced_table_font` captures.
+Replaced_Table_Env :: struct {
+	source: []u8, // The font file. Borrowed; must outlive the font.
+	tag:    font_types.Tag,
+	table:  []u8, // Owned.
+}
+
+replaced_table_env_destroy :: proc(self: ^Replaced_Table_Env) {
+	delete(self.table)
+}
+
+replaced_table_env_table :: proc(env: rawptr, tag: font_types.Tag) -> (blob: read_fonts.Blob, ok: bool) {
+	self := (^Replaced_Table_Env)(env)
+	if tag == self.tag {
+		return read_fonts.blob_from_dynamic(slice.clone_to_dynamic(self.table)), true
+	}
+	source, err := read_fonts.font_ref_make(self.source)
+	if err != nil {
+		return {}, false
+	}
+	data := read_fonts.font_ref_data_for_tag(&source, tag) or_return
+	return read_fonts.blob_from_dynamic(slice.clone_to_dynamic(data.bytes)), true
+}
+
+// The font of the file `source` with the table `tag` replaced by, or extended
+// with, a copy of `table`. Free it with `read_fonts.font_destroy`.
+replaced_table_font :: proc(
+	t: ^testing.T,
+	source: []u8,
+	tag: font_types.Tag,
+	table: []u8,
+	loc := #caller_location,
+) -> read_fonts.Font {
+	font, ok := read_fonts.font_make(
+		read_fonts.source_from_arc(
+			support.arc_closure_create(
+				Replaced_Table_Env{source, tag, slice.clone(table)},
+				read_fonts.Table_Fn(replaced_table_env_table),
+				replaced_table_env_destroy,
+			),
+		),
+		0,
+	)
+	testing.expect(t, ok, "not a font", loc = loc)
+	return font
+}
+
+// `words` as big-endian bytes, in temp memory; a word is taken modulo 65536.
+be_words :: proc(words: []int) -> [dynamic]u8 {
+	bytes_ := make([dynamic]u8, 0, 2 * len(words), context.temp_allocator)
+	for word in words {
+		append(&bytes_, u8(word >> 8), u8(word))
+	}
+	return bytes_
+}
+
+// Free it with `read_fonts.u32_set_destroy`.
+glyph_set_make :: proc(glyphs: []u32) -> read_fonts.U32_Set {
+	set := read_fonts.u32_set_empty()
+	read_fonts.u32_set_extend_unsorted(&set, glyphs)
+	return set
+}
+
+// The members of `set`, in temp memory.
+set_glyphs :: proc(set: ^read_fonts.U32_Set) -> []u32 {
+	glyphs := make([dynamic]u32, context.temp_allocator)
+	iter := read_fonts.u32_set_iter(set)
+	for glyph in read_fonts.u32_set_iter_next(&iter) {
+		append(&glyphs, glyph)
+	}
+	return glyphs[:]
+}
+
+expect_slice :: proc(t: ^testing.T, got, want: []$T, loc := #caller_location) {
+	testing.expectf(t, slice.equal(got, want), "got %v, want %v", got, want, loc = loc)
+}
+
+// ---- aat_common_2.odin ----
+
+// The cells of `completer_machine`: class 4 reaches state 2; class 5
+// completes it. State 1 is unreachable and has actions even on
+// end-of-text/out-of-bounds.
+completer_machine_data :: proc() -> [dynamic]u8 {
+	//odinfmt: disable
+	return be_words({
+		0, 7, 0, 16, 0, 28, 0, 70, // extended header
+		8, 1, 3, 4, 5, 6, // lookup: glyphs 1, 2, 3 -> classes 4, 5, 6
+		0, 0, 0, 0, 1, 0, 0, // state 0
+		2, 2, 2, 2, 2, 2, 2, // state 1 (unreachable)
+		0, 0, 0, 0, 1, 2, 0, // state 2
+		0, 0, // entry 0: return to start, no action
+		2, 0, // entry 1: enter/stay in state 2, no action
+		2, 1, // entry 2: action, stay in state 2
+	})
+	//odinfmt: enable
+}
+
+Completer_Machine :: read_fonts.Extended_State_Table(read_fonts.No_Payload)
+
+completer_machine :: proc(t: ^testing.T, data: []u8, loc := #caller_location) -> Completer_Machine {
+	machine, err := read_fonts.extended_state_table_read_with_args(Completer_Machine, {data}, {})
+	testing.expectf(t, err == nil, "%v", err, loc = loc)
+	return machine
+}
+
+completer_acts :: proc(entry: ^read_fonts.State_Entry(read_fonts.No_Payload)) -> bool {
+	return entry.flags != 0
+}
+
+@(test)
+port__aat__common__tests__state_machine_can_spend_its_last_operation_without_advancing :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_make()
+	defer buffer_destroy(&buffer)
+	push_str(&buffer, "ab")
+	buffer.max_ops = 1
+	testing.expect(t, advance_state_machine(&buffer, false))
+	testing.expect_value(t, buffer.idx, 0)
+	testing.expect_value(t, buffer.max_ops, 0)
+	testing.expect(t, advance_state_machine(&buffer, true))
+	testing.expect_value(t, buffer.idx, 1)
+	testing.expect_value(t, buffer.max_ops, 0)
+	testing.expect(t, !advance_state_machine(&buffer, false))
+	testing.expect(t, !buffer.successful)
+}
+
+@(test)
+port__aat__common__tests__second_glyphs_follow_only_reachable_states :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	data := completer_machine_data()
+	machine := completer_machine(t, data[:])
+	glyphs, ok := collect_second_glyphs(&machine, 4, completer_acts)
+	defer read_fonts.u32_set_destroy(&glyphs)
+	testing.expect(t, ok)
+	expect_slice(t, set_glyphs(&glyphs), []u32{2})
+
+	// A machine with no actions can always be skipped.
+	none, none_ok := collect_second_glyphs(
+		&machine,
+		4,
+		proc(_: ^read_fonts.State_Entry(read_fonts.No_Payload)) -> bool {return false},
+	)
+	defer read_fonts.u32_set_destroy(&none)
+	testing.expect(t, none_ok)
+	testing.expect(t, read_fonts.u32_set_is_empty(&none))
+}
+
+@(test)
+port__aat__common__tests__second_glyphs_handle_reserved_classes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for class in ([]u8{read_fonts.CLASS_END_OF_TEXT, read_fonts.CLASS_OUT_OF_BOUNDS, read_fonts.CLASS_DELETED_GLYPH}) {
+		data := completer_machine_data()
+		put16(data[:], 28 + (2 * 7 + int(class)) * 2, 2)
+		machine := completer_machine(t, data[:])
+		glyphs, ok := collect_second_glyphs(&machine, 4, completer_acts)
+		defer read_fonts.u32_set_destroy(&glyphs)
+		if class == read_fonts.CLASS_DELETED_GLYPH {
+			testing.expect(t, ok)
+			expect_slice(t, set_glyphs(&glyphs), []u32{2, DELETED_GLYPH})
+		} else {
+			testing.expectf(t, !ok, "class %d", class)
+		}
+	}
+}
+
+@(test)
+port__aat__common__tests__second_glyphs_leave_malformed_or_large_machines_ungated :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for n_classes in ([]int{0, 1, 3, 513, 0xffff_ffff}) {
+		data := completer_machine_data()
+		put32(data[:], 0, n_classes)
+		machine := completer_machine(t, data[:])
+		glyphs, ok := collect_second_glyphs(&machine, 4, completer_acts)
+		defer read_fonts.u32_set_destroy(&glyphs)
+		testing.expectf(t, !ok, "%d classes", n_classes)
+	}
+	data := completer_machine_data()
+	// A reachable transition names a state beyond the state array.
+	put16(data[:], 74, 0xffff)
+	machine := completer_machine(t, data[:])
+	glyphs, ok := collect_second_glyphs(&machine, 4, completer_acts)
+	defer read_fonts.u32_set_destroy(&glyphs)
+	testing.expect(t, !ok)
+}
+
+@(test)
+port__aat__common__tests__second_gate_uses_live_glyphs_in_short_and_cached_buffers :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	font := aat_test_font(t, AAT_TEST_MORX_ONE)
+	defer read_fonts.font_destroy(&font)
+	shaper_font := shaper_font_make(&font)
+	plan := shape_plan_make(&font, .Left_To_Right, nil, nil, nil)
+	defer shape_plan_destroy(&plan)
+	second_set := glyph_set_make({2})
+	defer read_fonts.u32_set_destroy(&second_set)
+	empty_set := read_fonts.u32_set_empty()
+	for count in ([]int{1, 3, 4, 8}) {
+		buffer := buffer_make()
+		defer buffer_destroy(&buffer)
+		for i in 0 ..< count {
+			buffer_push(&buffer, 1, u32(i))
+		}
+		c_ := aat_apply_context_make(&plan, shaper_font_layout(&shaper_font), SCALE_DEFAULT, &buffer)
+		aat_apply_context_setup_buffer_glyph_set(&c_)
+		c_.second_set = &second_set
+		testing.expect(t, aat_apply_context_buffer_intersects_second(&c_)) // Pair/ungateable format.
+		c_.second_set_gates = true
+		testing.expect(t, !aat_apply_context_buffer_intersects_second(&c_))
+		testing.expect(t, aat_apply_context_replace_glyph_inplace(&c_, count - 1, 2))
+		testing.expect(t, aat_apply_context_buffer_intersects_second(&c_))
+		c_.second_set = &empty_set
+		testing.expect(t, !aat_apply_context_buffer_intersects_second(&c_))
+	}
+}
+
+@(test)
+port__aat__common__tests__safe_to_break_distinguishes_signed_states_and_advance :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for state in ([]i32{-65535, -1, 0, 32767, 32768, 65535}) {
+		for advance in ([]bool{false, true}) {
+			wouldbe := [2]i32{pack_wouldbe(state, advance), WOULDBE_NONE}
+			safe := Safe_To_Break {
+				n_classes = 2,
+				wouldbe   = wouldbe[:],
+			}
+			testing.expect(t, safe_to_break_wouldbe_matches(&safe, 0, state, advance))
+			testing.expect(t, !safe_to_break_wouldbe_matches(&safe, 0, state, !advance))
+			testing.expect(t, !safe_to_break_wouldbe_matches(&safe, 0, state ~ 0x8000, advance))
+			testing.expect(t, !safe_to_break_wouldbe_matches(&safe, 1, state, advance))
+		}
+	}
+}
+
+@(test)
+port__aat__common__tests__set_heap_bytes_counts_each_page_once :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	set := read_fonts.u32_set_empty()
+	defer read_fonts.u32_set_destroy(&set)
+	testing.expect_value(t, set_heap_bytes(&set), 0)
+	read_fonts.u32_set_extend_unsorted(&set, {1, 3, 511, 512, 2000})
+	page_bytes := set_heap_bytes(&set) / 3
+	testing.expect_value(t, set_heap_bytes(&set), 3 * page_bytes)
+	testing.expect(t, page_bytes >= 512 / 8)
+	read_fonts.u32_set_insert_range(&set, 0, 0xfffe)
+	testing.expect_value(t, set_heap_bytes(&set), 128 * page_bytes)
+}
+
+@(test)
+port__aat__common__tests__safe_to_break_table_is_bounded_by_the_state_array :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	//odinfmt: disable
+	data := []u8{
+		0, 1, 0, 0, // nClasses: 65536
+		0, 0, 0, 16, // classTableOffset
+		0, 0, 0, 24, // stateArrayOffset
+		0, 0, 0, 34, // entryTableOffset
+		0, 8, 0, 1, 0, 1, 0, 4, // lookup format 8: glyph 1 is class 4
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // five cells, followed by the entry
+		0, 0, 0, 0, 0xFF, 0xFF, // entry 0
+	}
+	//odinfmt: enable
+	Payload :: font_types.Big_Endian(u16)
+	machine, err := read_fonts.extended_state_table_read_with_args(
+		read_fonts.Extended_State_Table(Payload),
+		{data},
+		{},
+	)
+	testing.expectf(t, err == nil, "%v", err)
+	// The state array is read to the end of the data: 8 cells.
+	testing.expect_value(t, extended_class_count(machine.n_classes, data), 8)
+	accel := safe_to_break_accel_default()
+	defer safe_to_break_accel_destroy(&accel)
+	subtable := safe_to_break_accel_build_extended(
+		&accel,
+		&machine,
+		data,
+		proc(_: ^read_fonts.State_Entry(Payload)) -> bool {return false},
+		proc(_: ^read_fonts.State_Entry(Payload)) -> bool {return true},
+	)
+	testing.expect_value(t, len(accel.wouldbe), 8)
+	view, ok := safe_to_break_accel_subtable(&accel, subtable)
+	testing.expect(t, ok)
+	testing.expect(t, safe_to_break_wouldbe_matches(&view, 4, 0, true))
+}
+
+aat_lookup_from_words :: proc(t: ^testing.T, words: []int, loc := #caller_location) -> read_fonts.Aat_Lookup {
+	data := be_words(words)
+	lookup, err := read_fonts.aat_lookup_read_with_args(read_fonts.Aat_Lookup, {data[:]}, {})
+	testing.expectf(t, err == nil, "%v", err, loc = loc)
+	return lookup
+}
+
+@(test)
+port__aat__common__tests__lookup2_merges_accepted_overlapping_and_unordered_ranges :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	words := slice.clone_to_dynamic([]int{2, 6, 5, 0, 0, 0}, context.temp_allocator)
+	for range in ([][3]int{{100, 199, 1}, {0, 99, 1}, {50, 149, 1}, {300, 399, 0}, {500, 499, 1}}) {
+		append(&words, range[1], range[0], range[2])
+	}
+	lookup := aat_lookup_from_words(t, words[:])
+	classes := glyph_set_make({1})
+	defer read_fonts.u32_set_destroy(&classes)
+	set := read_fonts.u32_set_empty()
+	defer read_fonts.u32_set_destroy(&set)
+	aat_lookup_collect_glyphs_filtered(&lookup, u16, &set, 600, class_in_set, &classes)
+	testing.expect_value(t, len(set_glyphs(&set)), 200)
+	testing.expect_value(t, slice.last(set_glyphs(&set)), 199)
+	testing.expect(t, !read_fonts.u32_set_contains(&set, 300))
+}
+
+@(test)
+port__aat__common__tests__lookup4_overlapping_segments_are_walked_once :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// A format 4 lookup with 100 segments that all cover glyphs 0..=999
+	// and share one value array, followed by one well-formed segment.
+	N_SEGMENTS :: 101
+	VALUES_OFFSET :: 12 + 6 * N_SEGMENTS
+	words := slice.clone_to_dynamic([]int{4, 6, N_SEGMENTS, 0, 0, 0}, context.temp_allocator)
+	for _ in 0 ..< 100 {
+		append(&words, 999, 0, VALUES_OFFSET)
+	}
+	append(&words, 1999, 1000, VALUES_OFFSET)
+	for _ in 0 ..< 1000 {
+		append(&words, 1)
+	}
+	lookup := aat_lookup_from_words(t, words[:])
+	classes := glyph_set_make({1})
+	defer read_fonts.u32_set_destroy(&classes)
+	set := read_fonts.u32_set_empty()
+	defer read_fonts.u32_set_destroy(&set)
+	aat_lookup_collect_glyphs_filtered(&lookup, u16, &set, 2000, class_in_set, &classes)
+	testing.expect_value(t, len(set_glyphs(&set)), 2000)
+	testing.expect(t, !read_fonts.u32_set_contains(&set, 2000))
+}
+
+// ---- aat_kern_2.odin ----
+
+@(test)
+port__aat__kern__tests__legacy_kern_class_does_not_truncate_glyph_ids :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Class table covers only glyph 2, which is class 4. A 32-bit id that
+	// truncates to 2 or to 0xFFFF must be out of bounds, not that class
+	// and not the deleted-glyph class.
+	//odinfmt: disable
+	data := []u8{
+		0x00, 0x01, // stateSize
+		0x00, 0x0A, // class table offset
+		0x00, 0x0F, // state array offset
+		0x00, 0x10, // entry table offset
+		0x00, 0x10, // values offset
+		0x00, 0x02, // firstGlyph
+		0x00, 0x01, // nGlyphs
+		0x04, // glyph 2 -> class 4
+		0x00, // state array
+		0x00, // entry
+	}
+	//odinfmt: enable
+	machine, err := read_fonts.state_table_read({data})
+	testing.expectf(t, err == nil, "%v", err)
+	for c_ in ([][2]u32{{2, 4}, {65_538, 1}, {0x1_FFFF, 1}}) {
+		cache := cache_make(16, 8, 256, u16) // Class_Cache's parameters
+		testing.expect_value(t, u32(kern_get_class(&machine, font_types.Glyph_Id(c_[0]), &cache)), c_[1])
+	}
+}
+
+// ---- aat_kerx_2.odin ----
+
+@(test)
+port__aat__kerx__tests__machine_caches_collect_completers_unless_end_of_text_can_act :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for format in ([]int{1, 4}) {
+		for end_of_text_action in ([]bool{false, true}) {
+					//odinfmt: disable
+			words := []int{
+				0, 6, 0, 20, 0, 30, 0, 54, // extended header
+				0, 72, // value offset (format 1) / action flags (format 4)
+				8, 1, 2, 4, 5, // glyphs 1, 2 -> classes 4, 5
+				0, 0, 0, 0, 1, 0, // state 0
+				0, 0, 0, 0, 1, 2, // state 1
+				0, 0, 0xFFFF, // entry 0: no action
+				1, 0x8000, 0xFFFF, // entry 1: push/mark
+				0, 0, 0, // entry 2: action index 0
+				0, 0, 0, 0, // kerning values / control point coordinates
+			}
+			//odinfmt: enable
+			if format == 4 {
+				words[8] = 0x8000 // Coordinate actions.
+			}
+			if end_of_text_action {
+				words[21] = 2 // State 1's end-of-text cell.
+			}
+			bytes_ := make([dynamic]u8, context.temp_allocator)
+			append_u32s(&bytes_, 12 + 2 * len(words), format, 0) // Length, coverage, tuple count.
+			append_u16s(&bytes_, ..words)
+			subtable, err := read_fonts.font_read_read(read_fonts.Kerx_Subtable, {bytes_[:]})
+			testing.expectf(t, err == nil, "%v", err)
+			accel := safe_to_break_accel_default()
+			defer safe_to_break_accel_destroy(&accel)
+			cache := kerx_subtable_cache_make(&subtable, 4, &accel)
+			defer kerx_subtable_cache_destroy(&cache)
+			testing.expect(t, cache.kind != nil)
+			testing.expect_value(t, cache.second_set_gates, !end_of_text_action)
+			if !end_of_text_action {
+				expect_slice(t, set_glyphs(&cache.second_set), []u32{2})
+			}
+		}
+	}
+}
+
+@(test)
+port__aat__kerx__tests__format1_action_lists_respect_operation_budget :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	source, err := read_fonts.font_ref_make(LIMITS_KERX_LONG_LIST)
+	testing.expectf(t, err == nil, "%v", err)
+	original, found := read_fonts.font_ref_data_for_tag(&source, {'k', 'e', 'r', 'x'})
+	if !testing.expect(t, found) {
+		return
+	}
+	values_offset := 20 + int((^u32be)(raw_data(original.bytes[36:]))^)
+	for terminated in ([]bool{false, true}) {
+		kerx := make([dynamic]u8, context.temp_allocator)
+		append(&kerx, ..original.bytes[:values_offset])
+		// One glyph has a budget of 524288 operations. Reusing its history
+		// must not make a longer action list exempt from that budget.
+		for _ in 0 ..< 524_289 {
+			append(&kerx, 0, 1)
+		}
+		if terminated {
+			append(&kerx, 0xFF, 0xFF)
+		}
+		put32(kerx[:], 8, len(kerx) - 8)
+		font := replaced_table_font(t, LIMITS_KERX_LONG_LIST, {'k', 'e', 'r', 'x'}, kerx[:])
+		defer read_fonts.font_destroy(&font)
+		shaper := shaper_font_make(&font)
+		buffer, shape_err := aat_shape_text(&shaper, "a", nil)
+		defer buffer_destroy(&buffer)
+		testing.expectf(t, shape_err == nil, "shape: %v", shape_err)
+		testing.expect(t, !buffer.successful)
+	}
+}
+
+// An extended state table whose glyph 1 is class 65535, the only class with an
+// action, with the machine's `entries` at 24 and its states at `states`.
+highest_class_machine :: proc(entries: []u8, states: int) -> []u8 {
+	data := make([]u8, states + (1 << 16) * 2, context.temp_allocator)
+	put32(data, 4, 16) // Class table offset.
+	put32(data, 8, states) // State array offset.
+	put32(data, 12, 24) // Entry table offset.
+	copy(data[16:], []u8{0, 8, 0, 1, 0, 1, 0xFF, 0xFF}) // lookup format 8: glyph 1 -> class 65535
+	copy(data[24:], entries)
+	// Only the highest reachable class uses entry 1.
+	data[len(data) - 1] = 1
+	return data
+}
+
+@(test)
+port__aat__kerx__tests__collect_initial_glyphs_bounds_extended_classes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	//odinfmt: disable
+	data := highest_class_machine({
+		0, 0, 0, 0, 0xFF, 0xFF, // entry 0: no action
+		0, 0, 0x80, 0, 0xFF, 0xFF, // entry 1: push/mark
+	}, 36)
+	//odinfmt: enable
+	for n_classes in ([]int{1 << 16, 0xffff_ffff}) {
+		put32(data, 0, n_classes)
+		machine, err := read_fonts.extended_state_table_read_with_args(Kerx_State_Table, {data}, {})
+		testing.expectf(t, err == nil, "%v", err)
+		glyphs := read_fonts.u32_set_empty()
+		defer read_fonts.u32_set_destroy(&glyphs)
+		kerx_collect_initial_glyphs(&machine, data, &glyphs, 2)
+		expect_slice(t, set_glyphs(&glyphs), []u32{1})
+	}
+}
+
+// ---- aat_2.odin ----
+
+@(test)
+port__aat__tests__advancing_kerning_transitions_preserve_the_budget :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Case :: struct {
+		data:   []u8,
+		budget: i32,
+	}
+	// Allow for marking unsafe breaks and, in kerx, reading the action
+	// values. All transitions in these two runs advance.
+	for c_ in ([]Case{{LIMITS_KERN_FORMAT1, 2}, {LIMITS_KERX_STREAM, 8}}) {
+		font := aat_test_font(t, c_.data)
+		defer read_fonts.font_destroy(&font)
+		shaper := shaper_font_make(&font)
+		plan := aat_plan_for_text(&font, "ab")
+		defer shape_plan_destroy(&plan)
+		buffer := buffer_make()
+		defer buffer_destroy(&buffer)
+		// Glyph 0 takes the start-state fast path. Glyphs 1 and 2
+		// exercise the ordinary transitions and their kerning actions.
+		for glyph, i in ([]u32{0, 0, 1, 2}) {
+			buffer_push(&buffer, glyph, u32(i))
+		}
+		buffer_set_direction(&buffer, .Left_To_Right)
+		buffer_clear_positions(&buffer)
+		for &glyph in buffer.info {
+			glyph.mask = plan.kern_mask
+		}
+		buffer.max_ops = c_.budget
+		if plan.apply_kerx {
+			layout_position(&plan, shaper_font_layout(&shaper), shaper.scale, &buffer)
+		} else {
+			testing.expect(t, plan.apply_kern)
+			testing.expect(t, kern_apply(&plan, shaper_font_layout(&shaper), shaper.scale, &buffer))
+		}
+		testing.expect(t, buffer.successful)
+		testing.expect_value(t, buffer.max_ops, 0)
+		moved := false
+		for position in buffer_glyph_positions(&buffer) {
+			moved ||= position.x_advance != 0
+		}
+		testing.expect(t, moved)
+	}
+}
+
+// The glyphs of TestKERNOne.otf for `u` and `T`.
+kern_one_glyphs :: proc(t: ^testing.T, loc := #caller_location) -> (u, big_t: u16) {
+	font := aat_test_font(t, AAT_TEST_KERN_ONE, loc = loc)
+	defer read_fonts.font_destroy(&font)
+	charmap := read_fonts.font_charmap(&font)
+	u_id, u_ok := read_fonts.charmap_map_unicode(charmap, u32('u'))
+	t_id, t_ok := read_fonts.charmap_map_unicode(charmap, u32('T'))
+	testing.expect(t, u_ok && t_ok, loc = loc)
+	return u16(u_id), u16(t_id)
+}
+
+// A `morx` table with one insertion subtable, which inserts the `count` glyphs
+// of `list`, from `start`, after each of `glyphs`. In temp memory.
+insertion_morx :: proc(glyphs: [2]u16, list: []u16, start: int, count: int) -> []u8 {
+	first := int(min(glyphs[0], glyphs[1]))
+	last := int(max(glyphs[0], glyphs[1]))
+	// A format 8 lookup giving `glyphs` class 4, padded to four bytes.
+	classes := make([dynamic]int, context.temp_allocator)
+	append(&classes, 8, first, last - first + 1)
+	for glyph in first ..= last {
+		append(&classes, 4 if glyph == int(glyphs[0]) || glyph == int(glyphs[1]) else 1)
+	}
+	if len(classes) % 2 != 0 {
+		append(&classes, 0)
+	}
+	states := []int{0, 0, 0, 0, 1, 0, 0, 0, 0, 1}
+	entries := []int{0, 0, 0xFFFF, 0xFFFF, 0, count << 5, start, 0xFFFF}
+	class_table := 20
+	state_array := class_table + 2 * len(classes)
+	entry_table := state_array + 2 * len(states)
+	insertion_action := entry_table + 2 * len(entries)
+	subtable_len := 12 + insertion_action + 2 * len(list)
+	morx := make([dynamic]u8, context.temp_allocator)
+	// version 2, one chain of one subtable, an insertion in every direction
+	append_u32s(&morx, 0x0002_0000, 1, 1, 16 + subtable_len, 0, 1, subtable_len, 0x2000_0005, 1)
+	append_u32s(&morx, 5, class_table, state_array, entry_table, insertion_action)
+	append_u16s(&morx, ..classes[:])
+	append_u16s(&morx, ..states)
+	append_u16s(&morx, ..entries)
+	for glyph in list {
+		append_u16s(&morx, int(glyph))
+	}
+	return morx[:]
+}
+
+@(test)
+port__aat__tests__morx_insertion_index_past_u16 :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	u, big_t := kern_one_glyphs(t)
+	shape_with :: proc(t: ^testing.T, glyphs: [2]u16, list: []u16, start: int, count: int) -> []u32 {
+		font := replaced_table_font(
+			t,
+			AAT_TEST_KERN_ONE,
+			{'m', 'o', 'r', 'x'},
+			insertion_morx(glyphs, list, start, count),
+		)
+		defer read_fonts.font_destroy(&font)
+		shaper := shaper_font_make(&font)
+		plan := aat_plan_for_text(&font, "uT")
+		defer shape_plan_destroy(&plan)
+		buffer, err := aat_shape_text(&shaper, "uT", &plan)
+		defer buffer_destroy(&buffer)
+		testing.expectf(t, err == nil, "shape: %v", err)
+		return buffer_glyph_ids(&buffer)
+	}
+	// 65,536 glyphs, the first different from the rest.
+	long := make([]u16, 0x1_0000, context.temp_allocator)
+	slice.fill(long, u)
+	long[0] = big_t
+	short := []u16{big_t, u, u, u}
+	glyphs := [2]u16{u, big_t}
+	in_range := shape_with(t, glyphs, short, 2, 2)
+	expect_slice(t, in_range, []u32{u32(u), u32(u), u32(u), u32(big_t), u32(u), u32(u)})
+	expect_slice(t, shape_with(t, glyphs, long, 0xFFFE, 2), in_range)
+	// The third glyph's index is past the end of either list.
+	expect_slice(t, shape_with(t, glyphs, long, 0xFFFE, 3), shape_with(t, glyphs, short, 2, 3))
+}
+
+// In temp memory.
+buffer_glyph_ids :: proc(buffer: ^Buffer) -> []u32 {
+	infos := buffer_glyph_infos(buffer)
+	glyphs := make([]u32, len(infos), context.temp_allocator)
+	for info, i in infos {
+		glyphs[i] = info.glyph_id
+	}
+	return glyphs
+}
+
+@(test)
+port__aat__tests__kerx_format4_leaves_distant_glyphs_unattached :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	base, attached := kern_one_glyphs(t)
+	classes := [2][2]int{{int(base), 4}, {int(attached), 5}}
+	if base > attached {
+		classes[0], classes[1] = classes[1], classes[0]
+	}
+	// A format-4 kerx subtable that marks `base` and attaches every
+	// following `attached` glyph to it.
+	kerx := make([dynamic]u8, context.temp_allocator)
+	//odinfmt: disable
+	append(&kerx,
+		0, 2, 0, 0, // version 2, padding
+		0, 0, 0, 1, // nTables
+		0, 0, 0, 102, // subtable length
+		0, 0, 0, 4, // coverage: horizontal, format 4
+		0, 0, 0, 0, // tupleCount
+		0, 0, 0, 6, // nClasses
+		0, 0, 0, 20, // classTableOffset
+		0, 0, 0, 40, // stateArrayOffset
+		0, 0, 0, 64, // entryTableOffset
+		0x80, 0, 0, 82, // flags: control point coordinates, action offset
+		0, 6, 0, 4, 0, 2, 0, 0, 0, 0, 0, 0, // lookup format 6, two units
+	)
+	append_u16s(&kerx, classes[0][0], classes[0][1], classes[1][0], classes[1][1])
+	append(&kerx,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, // state 0: class 4 takes entry 1
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, // state 1: class 5 takes entry 2
+		0, 0, 0, 0, 0xFF, 0xFF, // entry 0: no action
+		0, 1, 0x80, 0, 0xFF, 0xFF, // entry 1: mark, go to state 1
+		0, 1, 0, 0, 0, 0, // entry 2: action 0, stay in state 1
+		0, 0, 0, 0, 0, 0, 0, 0, // action 0: both points at the origin
+	)
+	//odinfmt: enable
+	font := replaced_table_font(t, AAT_TEST_KERN_ONE, {'k', 'e', 'r', 'x'}, kerx[:])
+	defer read_fonts.font_destroy(&font)
+	shaper := shaper_font_make(&font)
+	text := strings.concatenate({"u", strings.repeat("T", 40000, context.temp_allocator)}, context.temp_allocator)
+	plan := aat_plan_for_text(&font, text)
+	defer shape_plan_destroy(&plan)
+	testing.expect(t, plan.apply_kerx)
+
+	buffer, err := aat_shape_text(&shaper, text, &plan)
+	defer buffer_destroy(&buffer)
+	testing.expectf(t, err == nil, "shape: %v", err)
+	positions := buffer_glyph_positions(&buffer)
+	base_advance := shaper_font_glyph_h_advance(&shaper, font_types.Glyph_Id(base))
+	testing.expect_value(t, positions[1].x_offset, -base_advance)
+	testing.expect(t, positions[32768].x_offset != 0)
+	// 32769 glyphs do not fit the 16-bit attachment chain.
+	testing.expect_value(t, positions[32769].x_offset, 0)
+}
+
+@(test)
+port__aat__tests__morx_cache_stops_at_the_preprocessing_allowance :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	N_SUBTABLES :: 8
+	data := make([dynamic]u8, context.temp_allocator)
+	// version 2, nChains, defaultFlags, chainLength, nFeatureEntries, nSubtables
+	append_u32s(&data, 0x2_0000, 1, 1, 16 + 30 * N_SUBTABLES, 0, N_SUBTABLES)
+	for _ in 0 ..< N_SUBTABLES {
+		// A non-contextual subtable whose single format 2 segment maps the
+		// whole glyph space to glyph 1: 30 bytes of font, 128 set pages.
+			//odinfmt: disable
+		append(&data,
+			0, 0, 0, 30, // length
+			0, 0, 0, 4, // coverage: non-contextual
+			0, 0, 0, 1, // subFeatureFlags
+			0, 2, 0, 6, 0, 1, // lookup format 2, unitSize, nUnits
+			0, 6, 0, 0, 0, 0, // searchRange, entrySelector, rangeShift
+			0xFF, 0xFE, 0, 0, 0, 1, // lastGlyph, firstGlyph, value
+		)
+		//odinfmt: enable
+	}
+	morx, err := read_fonts.font_read_read(read_fonts.Morx, {data[:]})
+	testing.expectf(t, err == nil, "%v", err)
+
+	budget := budget_for_table_bytes(len(data))
+	cache := morph_table_cache_make_morx(&morx, 4, &budget)
+	defer morph_table_cache_destroy(&cache)
+	testing.expect_value(t, len(cache.subtables), N_SUBTABLES)
+	entry_bytes := morph_subtable_cache_retained_bytes(&cache.subtables[0])
+	testing.expect(t, entry_bytes > 128 * 80)
+	_, left := budget_remaining(&budget)
+	testing.expect(t, left <= (4 << 20) - N_SUBTABLES * entry_bytes)
+
+	small := budget_make(max(int), 3 * entry_bytes)
+	partial := morph_table_cache_make_morx(&morx, 4, &small)
+	defer morph_table_cache_destroy(&partial)
+	testing.expect_value(t, len(partial.subtables), 3)
+	testing.expect_value(t, len(partial.descriptors), 3)
+	_, left = budget_remaining(&small)
+	testing.expect_value(t, left, 0)
+}
+
+// ---- aat_morx_2.odin ----
+
+@(test)
+port__aat__morx__tests__non_advancing_machine_fails_the_buffer_when_the_budget_is_spent :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// One Contextual subtable. On `a`, glyph 1, its machine replaces the
+	// glyph by itself and goes from the start state back to the start
+	// state without advancing: a loop that only the buffer's work budget
+	// ends. `b`, glyph 2, is out of the machine's classes.
+	//odinfmt: disable
+	morx := []u8{
+		0, 2, 0, 0,  0, 0, 0, 1, // version 2, one chain
+		0, 0, 0, 1,  0, 0, 0, 104,  0, 0, 0, 0,  0, 0, 0, 1, // default flags, length, no features, one subtable
+		0, 0, 0, 88,  0x20, 0, 0, 1,  0, 0, 0, 1, // length, Contextual in any direction, flags
+		0, 0, 0, 5,  0, 0, 0, 20,  0, 0, 0, 28,  0, 0, 0, 48, // nClasses, class, state, entry offsets
+		0, 0, 0, 64, // substitution tables at 64
+		0, 8,  0, 1,  0, 1,  0, 4, // class lookup format 8: glyph 1 is class 4
+		0, 0,  0, 0,  0, 0,  0, 0,  0, 1, // state 0: class 4 takes entry 1
+		0, 0,  0, 0,  0, 0,  0, 0,  0, 1, // state 1: class 4 takes entry 1
+		0, 0,  0x00, 0,  0xFF, 0xFF,  0xFF, 0xFF, // entry 0: to state 0
+		0, 0,  0x40, 0,  0xFF, 0xFF,  0, 0, // entry 1: to state 0, DontAdvance, substitute current by table 0
+		0, 0, 0, 4, // substitution table 0 at 4
+		0, 8,  0, 1,  0, 1,  0, 1, // lookup format 8: glyph 1 becomes glyph 1
+	}
+	//odinfmt: enable
+	// Glyphs .notdef, a, b, c, d.
+	font := replaced_table_font(t, LIMITS_LATIN, {'m', 'o', 'r', 'x'}, morx)
+	defer read_fonts.font_destroy(&font)
+	shaper := shaper_font_make(&font)
+	Case :: struct {
+		text:       string,
+		successful: bool,
+	}
+	for c_ in ([]Case{{"b", true}, {"ab", false}}) {
+		buffer, _ := aat_shape_text(&shaper, c_.text, nil)
+		defer buffer_destroy(&buffer)
+		testing.expectf(t, buffer.successful == c_.successful, "%s", c_.text)
+	}
+}
+
+@(test)
+port__aat__morx__tests__second_gate_skips_incomplete_rearrangements_and_preserves_output :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	bytes_ := make([dynamic]u8, context.temp_allocator)
+	append_u32s(&bytes_, 12 + 60, 0, 1) // Length, Rearrangement coverage, feature flags.
+	//odinfmt: disable
+	append_u16s(&bytes_,
+		0, 6, 0, 16, 0, 26, 0, 50, // extended header
+		8, 1, 2, 4, 5, // glyphs 1, 2 -> classes 4, 5
+		0, 0, 0, 0, 1, 0, // state 0
+		0, 0, 0, 0, 1, 2, // state 1
+		0, 0, // entry 0: return to start
+		1, 0x8000, // entry 1: mark first
+		0, 0x2003, // entry 2: mark last, swap first and last
+	)
+	//odinfmt: enable
+	put32(bytes_[:], 0, len(bytes_))
+	subtable, err := read_fonts.font_read_read(read_fonts.Morx_Subtable, {bytes_[:]})
+	testing.expectf(t, err == nil, "%v", err)
+	accel := safe_to_break_accel_default()
+	defer safe_to_break_accel_destroy(&accel)
+	caches := [1]Morph_Subtable_Cache{morph_subtable_cache_make_morx(&subtable, 4, &accel)}
+	defer morph_subtable_cache_destroy(&caches[0])
+	second_set, has_second_set := &caches[0].second_set.?
+	if !testing.expect(t, has_second_set) {
+		return
+	}
+	expect_slice(t, set_glyphs(second_set), []u32{2})
+	descriptors := []Morph_Subtable_Descriptor{morph_subtable_cache_descriptor_morx(0, &subtable)}
+	map_ := aat_map_default()
+	defer aat_map_destroy(&map_)
+	append(&map_.chain_flags, slice.clone_to_dynamic([]Range_Flags{{1, 0, max(u32)}}))
+
+	font := aat_test_font(t, AAT_TEST_MORX_ONE)
+	defer read_fonts.font_destroy(&font)
+	shaper_font := shaper_font_make(&font)
+	plan := shape_plan_make(&font, .Left_To_Right, nil, nil, nil)
+	defer shape_plan_destroy(&plan)
+	Output :: struct {
+		glyph_id, cluster: u32,
+		flags:             Glyph_Flags,
+	}
+	gated_outputs: [4][]Output
+	for gated in ([]bool{true, false}) {
+		if !gated {
+			read_fonts.u32_set_destroy(second_set)
+			caches[0].second_set = nil
+		}
+		for glyphs, case_index in ([][]u32{{1, 3}, {1, 3, 3, 3}, {1, 2}, {1, 2, 3, 3}}) {
+			buffer := buffer_make()
+			defer buffer_destroy(&buffer)
+			for glyph, i in glyphs {
+				buffer_push(&buffer, glyph, u32(i))
+			}
+			buffer_set_direction(&buffer, .Left_To_Right)
+			buffer.flags = {.Produce_Unsafe_To_Concat}
+			buffer_unsafe_to_concat(&buffer, nil, nil)
+			c_ := aat_apply_context_make(&plan, shaper_font_layout(&shaper_font), SCALE_DEFAULT, &buffer)
+			aat_apply_context_setup_buffer_glyph_set(&c_)
+			testing.expect(t, apply_table(&c_, &map_, &accel, caches[:], descriptors))
+			acts := slice.contains(glyphs, 2)
+			testing.expect_value(t, buffer.idx, 0 if gated && !acts else len(glyphs))
+			output := make([]Output, len(buffer_glyph_infos(&buffer)), context.temp_allocator)
+			for info, i in buffer_glyph_infos(&buffer) {
+				output[i] = {info.glyph_id, info.cluster, transmute(Glyph_Flags)info.mask & GLYPH_FLAGS_ALL}
+			}
+			if acts {
+				testing.expect_value(t, output[0].glyph_id, 2)
+				testing.expect_value(t, output[1].glyph_id, 1)
+			}
+			if gated {
+				gated_outputs[case_index] = output
+			} else {
+				expect_slice(t, gated_outputs[case_index], output)
+			}
+		}
+	}
+}
+
+@(test)
+port__aat__morx__tests__legacy_negative_states_rearrange_and_check_end_of_text :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	font := aat_test_font(t, AAT_TEST_MORX_ONE)
+	defer read_fonts.font_destroy(&font)
+	shaper_font := shaper_font_make(&font)
+	plan := shape_plan_make(&font, .Left_To_Right, nil, nil, nil)
+	defer shape_plan_destroy(&plan)
+	for eot_entry in ([]u8{0, 2}) {
+			//odinfmt: disable
+		data := []u8{
+			0, 6, 0, 8, 0, 20, 0, 26, // classes, class/state/entry offsets
+			0, 1, 0, 2, 4, 5, // glyphs 1 and 2 have classes 4 and 5
+			eot_entry, 0, 0, 0, 0, 2, // state -1, before the initial state
+			0, 0, 0, 0, 1, 0, // state 0
+			0, 20, 0, 0, // entry 0: return to state 0, no action
+			0, 14, 0x80, 0, // entry 1: mark first, transition to state -1
+			0, 14, 0x20, 3, // entry 2: swap first/last, stay in state -1
+		}
+		//odinfmt: enable
+		machine, err := read_fonts.font_read_read(read_fonts.State_Table(read_fonts.No_Payload), {data})
+		testing.expectf(t, err == nil, "%v", err)
+		_, gated := morph_state_table_collect_second_glyphs(&machine, 4, rearrangement_entry_acts)
+		testing.expect(t, !gated)
+		accel := safe_to_break_accel_default()
+		defer safe_to_break_accel_destroy(&accel)
+		subtable := safe_to_break_accel_build_legacy(
+			&accel,
+			&machine,
+			rearrangement_entry_acts,
+			proc(entry: ^read_fonts.State_Entry(read_fonts.No_Payload)) -> bool {
+				return driver_context_can_advance(Rearrangement_Ctx, entry)
+			},
+		)
+		class_cache := cache_make(16, 8, 256, u16) // Class_Cache's parameters
+		buffer := buffer_make()
+		defer buffer_destroy(&buffer)
+		for glyph in u32(1) ..= 3 {
+			buffer_push(&buffer, glyph, glyph - 1)
+		}
+		ac := aat_apply_context_make(&plan, shaper_font_layout(&shaper_font), SCALE_DEFAULT, &buffer)
+		ac.machine_class_cache = &class_cache
+		ac.start_end_safe_to_break = morph_collect_start_end_safe_to_break(Rearrangement_Ctx, &machine)
+		safe, safe_ok := safe_to_break_accel_subtable(&accel, subtable)
+		testing.expect(t, safe_ok)
+		ac.safe_to_break = safe
+
+		ctx: Rearrangement_Ctx
+		testing.expect(t, drive(&machine, &ctx, &ac))
+		expect_slice(t, buffer_glyph_ids(&buffer), []u32{2, 1, 3})
+		// Breaking before glyph 3 is unsafe only when the negative
+		// state's end-of-text transition would rearrange the prefix.
+		infos := buffer_glyph_infos(&buffer)
+		testing.expect_value(t, .Unsafe_To_Break in transmute(Glyph_Flags)infos[2].mask, eot_entry == 2)
+	}
+}
+
+rearrangement_entry_acts :: proc(entry: ^read_fonts.State_Entry(read_fonts.No_Payload)) -> bool {
+	return driver_context_is_actionable(Rearrangement_Ctx, entry)
+}
+
+@(test)
+port__aat__morx__tests__noncontextual_caches_collect_overlapping_lookup_segments :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The caches of `morx` and `mort` use the unfiltered collector. All 4096
+	// segments cover the same range and share the value array.
+	COUNT :: 4096
+	VALUES_OFFSET :: 12 + 6 * COUNT
+	lookup :: proc(last_glyph: int) -> [dynamic]u8 {
+		bytes_ := make([dynamic]u8, context.temp_allocator)
+		append_u16s(&bytes_, 4, 6, COUNT, 0, 0, 0)
+		for _ in 0 ..< COUNT {
+			append_u16s(&bytes_, last_glyph, 0, VALUES_OFFSET)
+		}
+		for _ in 0 ..= last_glyph {
+			append_u16s(&bytes_, 1)
+		}
+		return bytes_
+	}
+	accel := safe_to_break_accel_default()
+	defer safe_to_break_accel_destroy(&accel)
+
+	table := lookup(65534)
+	bytes_ := make([dynamic]u8, context.temp_allocator)
+	append_u32s(&bytes_, 12 + len(table), 4, 0) // Non-contextual coverage.
+	append(&bytes_, ..table[:])
+	subtable, err := read_fonts.font_read_read(read_fonts.Morx_Subtable, {bytes_[:]})
+	testing.expectf(t, err == nil, "%v", err)
+	cache := morph_subtable_cache_make_morx(&subtable, 65535, &accel)
+	defer morph_subtable_cache_destroy(&cache)
+	testing.expect(t, cache.second_set == nil)
+	testing.expect_value(t, cache.glyph_set.length, 65535)
+	testing.expect(t, read_fonts.u32_set_contains(&cache.glyph_set, 0))
+	testing.expect(t, read_fonts.u32_set_contains(&cache.glyph_set, 65534))
+	testing.expect(t, !read_fonts.u32_set_contains(&cache.glyph_set, 65535))
+
+	// Legacy mort uses a 16-bit subtable length, so use the same segment
+	// pattern over a smaller glyph range and value array.
+	legacy_table := lookup(999)
+	legacy_bytes := make([dynamic]u8, context.temp_allocator)
+	append_u16s(&legacy_bytes, 8 + len(legacy_table), 4, 0, 0)
+	append(&legacy_bytes, ..legacy_table[:])
+	legacy_subtable, legacy_err := read_fonts.font_read_read(read_fonts.Mort_Subtable, {legacy_bytes[:]})
+	testing.expectf(t, legacy_err == nil, "%v", legacy_err)
+	legacy_cache := morph_subtable_cache_make_mort(&legacy_subtable, 1000, &accel)
+	defer morph_subtable_cache_destroy(&legacy_cache)
+	testing.expect(t, legacy_cache.second_set == nil)
+	testing.expect_value(t, legacy_cache.glyph_set.length, 1000)
+	glyphs := set_glyphs(&legacy_cache.glyph_set)
+	testing.expect_value(t, glyphs[0], 0)
+	testing.expect_value(t, slice.last(glyphs), 999)
+}
+
+@(test)
+port__aat__morx__tests__collect_initial_glyphs_bounds_extended_classes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	//odinfmt: disable
+	data := highest_class_machine({
+		0, 0, 0, 0, // entry 0: no action
+		0, 0, 0x80, 0, // entry 1: mark first
+	}, 32)
+	//odinfmt: enable
+	for n_classes in ([]int{1 << 16, 0xffff_ffff}) {
+		put32(data, 0, n_classes)
+		machine, err := read_fonts.font_read_read(read_fonts.Extended_State_Table(read_fonts.No_Payload), {data})
+		testing.expectf(t, err == nil, "%v", err)
+		glyphs := read_fonts.u32_set_empty()
+		defer read_fonts.u32_set_destroy(&glyphs)
+		collect_initial_glyphs(Rearrangement_Ctx, &machine, data, &glyphs, 2)
+		expect_slice(t, set_glyphs(&glyphs), []u32{1})
+	}
+}
+
+@(test)
+port__aat__morx__tests__range_for_cluster_from_any_range :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Ranges of one, two, ... clusters; the last one runs to the end.
+	ranges: [20]Range_Flags
+	for &range, index in ranges {
+		i := u32(index)
+		range = {0, i * (i + 1) / 2, (i + 1) * (i + 2) / 2 - 1}
+	}
+	ranges[len(ranges) - 1].cluster_last = FEATURE_GLOBAL_END
+	for last_range in 0 ..< len(ranges) {
+		for flags, range in ranges {
+			for cluster in ([]u32{flags.cluster_first, flags.cluster_last}) {
+				testing.expect_value(t, range_for_cluster(ranges[:], last_range, cluster), range)
+			}
+		}
+	}
+}
+
+// An `Aat_Map` for the given `morx` table, with a `liga` range for each of
+// `length` clusters, on when `i % period != 0`. Free it with `aat_map_destroy`.
+compile_liga_ranges :: proc(t: ^testing.T, morx_bytes: []u8, length: u32, period: u32) -> Aat_Map {
+	// A `feat` table exposing feature type 1 (ligatures) with settings 2 (on)
+	// and 3 (off), so `liga` ranges can be added to a map builder.
+	//odinfmt: disable
+	feat_bytes := []u8{
+		0, 1, 0, 0,   0, 1,   0, 0,   0, 0, 0, 0,        // version 1.0, one feature name
+		0, 1,   0, 2,   0, 0, 0, 0x18,   0, 0,   1, 0,  // feature 1, 2 settings at offset 24
+		0, 2, 1, 0,   0, 3, 1, 0,                    // settings 2 and 3
+	}
+	//odinfmt: enable
+	morx, morx_err := read_fonts.font_read_read(read_fonts.Morx, {morx_bytes})
+	testing.expectf(t, morx_err == nil, "%v", morx_err)
+	feat, feat_err := read_fonts.font_read_read(read_fonts.Feat, {feat_bytes})
+	testing.expectf(t, feat_err == nil, "%v", feat_err)
+	tables := Cached_Aat_Tables {
+		morx = morx,
+		feat = feat,
+	}
+	aat := Aat_Data{nil, &tables}
+	builder := aat_map_builder_make(nil)
+	defer aat_map_builder_destroy(&builder)
+	for i in 0 ..< length {
+		feature := Feature {
+			tag   = {'l', 'i', 'g', 'a'},
+			value = u32(i % period != 0),
+			start = i,
+			end   = i + 1,
+		}
+		aat_map_builder_add_feature(&builder, &aat, &feature)
+	}
+	map_ := aat_map_default()
+	aat_map_builder_compile(&builder, &aat, &map_)
+	return map_
+}
+
+// An `Aat_Map` for a `morx` table with one chain that turns glyph 1 into glyph
+// 2 when common ligatures are on (off by default), followed by `empty_chains`
+// chains that react to no feature. Free it with `aat_map_destroy`.
+compile_ranged_liga_map :: proc(t: ^testing.T, empty_chains: int, length: u32, period: u32) -> Aat_Map {
+	morx := make([dynamic]u8, context.temp_allocator)
+	append_u32s(&morx, 0x2_0000, 1 + empty_chains) // version 2, chain count
+	//odinfmt: disable
+	append(&morx,
+		0, 0, 0, 0, // defaultFlags = 0
+		0, 0, 0, 0x3C, // chainLength = 60
+		0, 0, 0, 2, // nFeatureEntries = 2
+		0, 0, 0, 1, // nSubtables = 1
+		0, 1, 0, 2, 0, 0, 0, 1, 0xFF, 0xFF, 0xFF, 0xFF, // type 1, setting 2 (on)
+		0, 1, 0, 3, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFE, // type 1, setting 3 (off)
+		0, 0, 0, 0x14, // subtable length = 20
+		0x20, 0, 0, 4, // coverage: all directions, noncontextual
+		0, 0, 0, 1, // subFeatureFlags = 1
+		0, 8, 0, 1, 0, 1, 0, 2, // lookup format 8: glyph 1 -> glyph 2
+	)
+	//odinfmt: enable
+	for _ in 0 ..< empty_chains {
+		// defaultFlags 0, chainLength 16, 0 feature entries, 0 subtables.
+		append_u32s(&morx, 0, 16, 0, 0)
+	}
+	return compile_liga_ranges(t, morx[:], length, period)
+}
+
+@(test)
+port__aat__morx__tests__equal_flag_ranges_merge_per_chain :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	LENGTH :: 100
+	PERIOD :: 3
+	EMPTY_CHAINS :: 5
+	map_ := compile_ranged_liga_map(t, EMPTY_CHAINS, LENGTH, PERIOD)
+	defer aat_map_destroy(&map_)
+	if !testing.expect_value(t, len(map_.chain_flags), 1 + EMPTY_CHAINS) {
+		return
+	}
+	// Chains that react to nothing collapse to a single entry spanning the
+	// whole text, instead of one entry per feature range.
+	for chain in map_.chain_flags[1:] {
+		if testing.expect_value(t, len(chain), 1) {
+			testing.expect_value(t, chain[0].cluster_first, 0)
+			testing.expect_value(t, chain[0].cluster_last, FEATURE_GLOBAL_END)
+		}
+	}
+	// The reacting chain keeps distinct ranges but still merges equal-flag
+	// neighbours, so it has more than one entry and fewer than one per range.
+	reacting := map_.chain_flags[0][:]
+	testing.expect(t, len(reacting) > 1)
+	testing.expect(t, len(reacting) < LENGTH)
+	testing.expect_value(t, slice.last(reacting).cluster_last, FEATURE_GLOBAL_END)
+	// The flag seen at every cluster matches the feature the caller set there.
+	range := 0
+	for i in u32(0) ..< LENGTH {
+		range = range_for_cluster(reacting, range, i)
+		testing.expect_value(t, reacting[range].flags != 0, i % PERIOD != 0)
+	}
+	// Well within budget.
+	testing.expect(t, map_.budget >= 0)
+	// The empty chains do not perturb the reacting chain's compiled ranges.
+	baseline := compile_ranged_liga_map(t, 0, LENGTH, PERIOD)
+	defer aat_map_destroy(&baseline)
+	expect_slice(t, baseline.chain_flags[0][:], reacting)
+}
+
+@(test)
+port__aat__morx__tests__budget_bounds_chains_times_ranges :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The product of chains and ranges is what must not be paid in full,
+	// in time or memory.
+	LENGTH :: 2000
+	PERIOD :: 2
+	EMPTY_CHAINS :: 20_000
+	map_ := compile_ranged_liga_map(t, EMPTY_CHAINS, LENGTH, PERIOD)
+	defer aat_map_destroy(&map_)
+	if !testing.expect_value(t, len(map_.chain_flags), 1 + EMPTY_CHAINS) {
+		return
+	}
+	// The budget was exhausted, so compilation stopped before the last
+	// ranges and the reacting chain holds fewer entries than there are
+	// ranges.
+	reacting := map_.chain_flags[0][:]
+	testing.expect(t, map_.budget < 0)
+	testing.expect(t, len(reacting) < LENGTH)
+	// The ranges compiled before the budget ran out are still correct, and
+	// the last one extends to the end of the text.
+	testing.expect_value(t, slice.last(reacting).cluster_last, FEATURE_GLOBAL_END)
+	range := 0
+	for i in u32(0) ..< 100 {
+		range = range_for_cluster(reacting, range, i)
+		testing.expect_value(t, reacting[range].flags != 0, i % PERIOD != 0)
+	}
+	// Empty chains still collapse to a single entry, however many ranges.
+	testing.expect_value(t, len(map_.chain_flags[1]), 1)
+}
+
+@(test)
+port__aat__morx__tests__budget_bounds_unparseable_chains :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// A morx whose chains are all too short to parse (chainLength 4): the
+	// chain iterator advances four bytes and yields an error for each. They
+	// compile nothing, but are still visited once per range, so they must be
+	// charged or compilation is quadratic in the number of ranges at no cost.
+	N_CHAINS :: 20_000
+	morx := make([dynamic]u8, context.temp_allocator)
+	append_u32s(&morx, 0x2_0000, N_CHAINS) // version 2, chain count
+	// Every four-byte word reads as 4, so each chain's length field (the
+	// u32 after its four-byte defaultFlags) is 4. A couple of extra words
+	// keep the final length read in bounds.
+	for _ in 0 ..< N_CHAINS + 2 {
+		append_u32s(&morx, 4)
+	}
+	map_ := compile_liga_ranges(t, morx[:], 2000, 2)
+	defer aat_map_destroy(&map_)
+	// The unparseable chains were visited and charged, exhausting the
+	// budget before all ranges were compiled.
+	testing.expect(t, len(map_.chain_flags) > 1000)
+	testing.expect(t, map_.budget < 0)
+	// None of them store any range, so the map stays empty.
+	for chain in map_.chain_flags {
+		testing.expect_value(t, len(chain), 0)
+	}
+}
+
+// ---- buffer_2.odin ----
+
+// A buffer of `count` glyphs 0 at cluster 0, with positions. Free it with
+// `buffer_destroy`.
+buffer_of_length :: proc(count: int) -> Buffer {
+	buffer := buffer_make()
+	resize(&buffer.info, count)
+	resize(&buffer.pos, count)
+	buffer.len = count
+	return buffer
+}
+
+@(test)
+port__buffer__tests__ascii_props_match_the_unicode_backend :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for glyph_id in u32(0) ..< 128 {
+		info := Glyph_Info {
+			glyph_id = glyph_id,
+		}
+		flags: Scratch_Flags
+		glyph_info_init_unicode_props(&info, &flags)
+		testing.expect_value(t, glyph_info_unicode_props(&info), u16(general_category_for(glyph_id)))
+		testing.expect_value(t, flags, Scratch_Flags{})
+	}
+}
+
+@(test)
+port__buffer__tests__flag_ranges_follow_cluster_monotonicity :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	FEATURE :: Mask(0x100)
+	flag := transmute(Mask)Glyph_Flags{.Unsafe_To_Break}
+	for level in Cluster_Level_Code(0) ..= 3 {
+		// Both monotone directions remain valid at every level.
+		cases := make([dynamic][]u32, context.temp_allocator)
+		append(&cases, []u32{1, 1, 2, 3}, []u32{3, 2, 1, 1})
+		if !cluster_level_is_monotone(cluster_level_make(level)) {
+			// Interior minimum; repeated minima must not stop flagging.
+			append(&cases, []u32{3, 1, 2, 4}, []u32{1, 2, 1, 3}, []u32{4, 1, 2, 1})
+		}
+		for clusters in cases {
+			buffer := buffer_of_length(len(clusters))
+			defer buffer_destroy(&buffer)
+			buffer.cluster_level = level
+			for &info, i in buffer.info {
+				info.cluster = clusters[i]
+				info.mask = FEATURE
+			}
+			minimum := slice.min(clusters)
+			count := len(clusters)
+			testing.expect_value(t, buffer_infos_find_min_cluster(&buffer, buffer.info[:], 0, count, nil), minimum)
+			// An existing minimum is included, even outside the range.
+			testing.expect_value(t, buffer_infos_find_min_cluster(&buffer, buffer.info[:], 0, count, 0), 0)
+			buffer_infos_set_glyph_flags(&buffer, false, 0, count, minimum, flag)
+			for info in buffer.info {
+				testing.expect_value(t, info.mask, FEATURE | (0 if info.cluster == minimum else flag))
+			}
+			remaining := buffer.max_ops
+			testing.expect_value(t, buffer_infos_find_min_cluster(&buffer, buffer.info[:], 2, 2, 7), 7)
+			buffer_infos_set_glyph_flags(&buffer, false, 2, 2, minimum, flag)
+			testing.expect_value(t, buffer.max_ops, remaining)
+		}
+	}
+}
+
+@(test)
+port__buffer__tests__enter_caps_the_work_budget_for_long_inputs :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// At this length the uncapped allowance is 2^32.
+	buffer := buffer_of_length(1 << 16)
+	defer buffer_destroy(&buffer)
+	buffer.max_ops = 0
+	buffer_enter(&buffer)
+	testing.expect_value(t, buffer.max_ops, BUFFER_MAX_OPS_DEFAULT)
+}
+
+@(test)
+port__buffer__tests__clear_undoes_what_an_unfinished_shape_leaves :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_of_length(4)
+	defer buffer_destroy(&buffer)
+	// Shaping stopped after `buffer_enter` and a variable allocation, without
+	// `buffer_leave`.
+	buffer_enter(&buffer)
+	buffer_allocate_unicode_vars(&buffer)
+	testing.expect(t, buffer.allocated_var_bits != 0)
+	testing.expect(t, buffer.max_len < BUFFER_MAX_LEN_DEFAULT)
+	testing.expect(t, buffer.max_ops < BUFFER_MAX_OPS_DEFAULT)
+	buffer_clear(&buffer)
+	testing.expect_value(t, buffer.max_len, BUFFER_MAX_LEN_DEFAULT)
+	testing.expect_value(t, buffer.max_ops, BUFFER_MAX_OPS_DEFAULT)
+	testing.expect_value(t, buffer.allocated_var_bits, 0)
+}
+
+@(test)
+port__buffer__tests__set_masks_stops_once_the_operation_limit_is_spent :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_make()
+	defer buffer_destroy(&buffer)
+	push_str(&buffer, "abcd")
+	all_masks :: proc(buffer: ^Buffer, mask: Mask) -> bool {
+		for info in buffer_glyph_infos(buffer) {
+			if info.mask != mask {
+				return false
+			}
+		}
+		return true
+	}
+	// Room for one full pass; the second one overruns the limit.
+	buffer.max_ops = 2 * i32(buffer.len) - 1
+	order: Maybe(Cluster_Order)
+	buffer_set_masks(&buffer, 1, 1, 0, max(u32), &order)
+	testing.expect(t, buffer.successful)
+	testing.expect(t, all_masks(&buffer, 1))
+
+	// The pass that spends the limit fails the buffer without scanning...
+	buffer_set_masks(&buffer, 2, 2, 1, 2, &order)
+	testing.expect(t, !buffer.successful)
+	testing.expect(t, all_masks(&buffer, 1))
+	spent := buffer.max_ops
+
+	// ...and later passes neither scan nor charge, so `max_ops` cannot
+	// keep sinking (and wrapping) under a long list of ranged features.
+	for value in ([]Mask{4, 8}) {
+		buffer_set_masks(&buffer, value, value, 0, max(u32), &order)
+	}
+	testing.expect_value(t, buffer.max_ops, spent)
+	testing.expect(t, all_masks(&buffer, 1))
+}
+
+@(test)
+port__buffer__tests__merge_out_clusters_charges_what_it_walks :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_of_length(1000)
+	defer buffer_destroy(&buffer)
+	for &info, i in buffer.info {
+		info.cluster = u32(i / 500)
+	}
+	buffer.have_output = true
+	buffer.idx = buffer.len
+	buffer.out_len = buffer.len
+
+	// Merging across the boundary rewrites the whole second half.
+	ops := buffer.max_ops
+	buffer_merge_out_clusters(&buffer, 499, 501)
+	for info in buffer_out_info(&buffer) {
+		testing.expect_value(t, info.cluster, 0)
+	}
+	testing.expect_value(t, buffer.max_ops, ops - 2 - 499)
+
+	// A range already inside the merged cluster is not walked again.
+	ops = buffer.max_ops
+	buffer_merge_out_clusters(&buffer, 998, 1000)
+	testing.expect_value(t, buffer.max_ops, ops - 2)
+	testing.expect(t, buffer.successful)
+}
+
+@(test)
+port__buffer__tests__clear_positions_touches_only_live_items :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_of_length(4)
+	defer buffer_destroy(&buffer)
+	buffer.pos[3].x_advance = 7
+	buffer.pos[0].x_advance = 7
+	buffer.len = 1
+
+	buffer_clear_positions(&buffer)
+
+	testing.expect_value(t, buffer.pos[0].x_advance, 0)
+	testing.expect_value(t, buffer.pos[3].x_advance, 7)
+}
+
+@(test)
+port__buffer__tests__glyph_set_holds_wide_glyph_ids_in_any_order :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// One glyph per 512-id page, descending, mixed with ordinary ids:
+	// the worst order for building the set's sorted page map.
+	PAGES :: 4096
+	buffer := buffer_of_length(3 * PAGES)
+	defer buffer_destroy(&buffer)
+	expected := read_fonts.u32_set_empty()
+	defer read_fonts.u32_set_destroy(&expected)
+	for i in 0 ..< PAGES {
+		page := u32(PAGES - i)
+		for glyph, j in ([3]u32{page * 512 + 1, page % 3, u32(max(u16))}) {
+			buffer.info[3 * i + j].glyph_id = glyph
+			read_fonts.u32_set_insert(&expected, glyph)
+		}
+	}
+	buffer_update_glyph_set(&buffer)
+	expect_slice(t, set_glyphs(&buffer.glyph_set), set_glyphs(&expected))
+	testing.expect(t, read_fonts.u32_set_contains(&buffer.glyph_set, u32(max(u16))))
+	testing.expect(t, read_fonts.u32_set_contains(&buffer.glyph_set, PAGES * 512 + 1))
+}
+
+// ---- ot_apply_2.odin ----
+
+@(test)
+port__ot__apply__tests__skipped_run_charges_do_not_clamp_the_count :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	LIMIT :: int(max(i32))
+	for count in ([]int{1, 31, 32, max(int), 32 * LIMIT, 32 * (LIMIT + 1)}) {
+		for budget in ([]i32{max(i32), 0, -1, min(i32) + 1, min(i32)}) {
+			for successful in ([]bool{false, true}) {
+				buffer := buffer_make()
+				defer buffer_destroy(&buffer)
+				buffer.max_ops = budget
+				buffer.successful = successful
+				spend_skip_ops(&buffer, count)
+				expected := i32(max(i128(budget) - i128(count / 32), i128(min(i32))))
+				testing.expect_value(t, buffer.max_ops, expected)
+				testing.expect_value(t, buffer.successful, successful && expected >= 0)
+			}
+		}
+	}
+}
+
+@(test)
+port__ot__apply__tests__skipping_iterator_preserves_budget_and_unsafe_endpoints :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// 2 is an ignorable that fails the predicate; 1 matches and 3 is a
+	// visible nonmatch. Try direct matches, skipped runs and both ends.
+	for reverse in ([]bool{false, true}) {
+		for skips in ([]int{0, 1, 3, 70}) {
+			for terminal in ([]u32{1, 3, 0}) { 	// 0 for none
+				charge := i32(skips / 32)
+				for budget in ([]i32{0, charge, charge - 1, min(i32) + 1}) {
+					for successful in ([]bool{false, true}) {
+						check_skipping_iterator(t, reverse, skips, terminal, budget, successful)
+					}
+				}
+			}
+		}
+	}
+}
+
+check_skipping_iterator :: proc(
+	t: ^testing.T,
+	reverse: bool,
+	skips: int,
+	terminal: u32,
+	budget: i32,
+	successful: bool,
+) {
+	glyphs := make([dynamic]u32, context.temp_allocator)
+	append(&glyphs, 0)
+	for _ in 0 ..< skips {
+		append(&glyphs, 2)
+	}
+	if terminal != 0 {
+		// Leave unvisited glyphs beyond the result so the
+		// unsafe endpoint need not be a buffer boundary.
+		append(&glyphs, terminal, 3, 3)
+	}
+	if reverse {
+		slice.reverse(glyphs[:])
+	}
+	buffer := buffer_of_length(len(glyphs))
+	defer buffer_destroy(&buffer)
+	for &info, i in buffer.info {
+		info.glyph_id = glyphs[i]
+		info.mask = 1
+		if glyphs[i] == 2 {
+			glyph_info_set_default_ignorable(&info)
+		}
+	}
+	buffer.max_ops = budget
+	buffer.successful = successful
+	if reverse {
+		buffer.have_output = true
+		buffer.out_len = buffer.len
+	}
+	layout := Layout_Data {
+		ot           = &empty_ot_data,
+		aat          = &empty_aat_data,
+		units_per_em = 1000,
+	}
+	ctx := apply_context_make(.Gsub, layout, SCALE_DEFAULT, &buffer)
+	ctx.matcher.mask = 1
+	matches_one :: proc(env: rawptr, info: ^Glyph_Info, value: u32) -> bool {
+		return value == 9 && info.glyph_id == 1
+	}
+	iter := skipping_iterator_with_match_fn(&ctx, false, Match_Func{call = matches_one})
+	iter.buf_idx = iter.buf_len - 1 if reverse else 0
+	unsafe_end := max(int)
+	matched: bool
+	if reverse {
+		matched = skipping_iterator_prev(&iter, &unsafe_end, 9)
+	} else {
+		matched = skipping_iterator_next(&iter, &unsafe_end, 9)
+	}
+	testing.expect_value(t, matched, terminal == 1)
+	walked := skips + int(terminal != 0)
+	expected_index := iter.buf_len - 1 - walked if reverse else walked
+	testing.expect_value(t, iter.buf_idx, expected_index)
+	expected_end := max(int)
+	if !matched {
+		expected_end = max(expected_index, 1) - 1 if reverse else expected_index + 1
+	}
+	testing.expect_value(t, unsafe_end, expected_end)
+	remaining := i32(max(i64(budget) - i64(skips / 32), i64(min(i32))))
+	testing.expect_value(t, buffer.max_ops, remaining)
+	// Only a run of skipped glyphs is charged, and only then is the budget looked at.
+	testing.expect_value(t, buffer.successful, successful && (skips == 0 || remaining >= 0))
+}
+
+// ---- ot_gpos.odin ----
+
+@(test)
+port__ot__gpos__tests__cursive_only_attachments_do_not_allocate_advance_sums :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	pos: [2]Glyph_Position
+	pos[0].y_offset = 20
+	pos[1].y_offset = 10
+	glyph_position_set_attach_type(&pos[1], ATTACH_TYPE_CURSIVE)
+	glyph_position_set_attach_chain(&pos[1], -1)
+	sums := advance_sums(pos[:])
+	testing.expect(t, sums == nil)
+	propagate_attachment_offsets(pos[:], sums, 2, 1, .Left_To_Right, MAX_NESTING_LEVEL)
+	testing.expect_value(t, pos[1].y_offset, 30)
+}
+
+@(test)
+port__ot__gpos__tests__mark_advance_correction_saturates_the_exact_mixed_sign_sum :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	pos: [3]Glyph_Position
+	pos[0].x_advance = 1
+	pos[1].x_advance = -1
+	pos[2].x_offset = min(i32)
+	glyph_position_set_attach_type(&pos[2], ATTACH_TYPE_MARK)
+	glyph_position_set_attach_chain(&pos[2], -2)
+	sums := advance_sums(pos[:], context.temp_allocator)
+	propagate_attachment_offsets(pos[:], sums, 3, 2, .Left_To_Right, MAX_NESTING_LEVEL)
+	// The exact net advance is zero. Per-step saturation would instead
+	// lose the first subtraction's underflow and produce `min(i32) + 1`.
+	testing.expect_value(t, pos[2].x_offset, min(i32))
+}
+
+@(test)
+port__ot__gpos__tests__propagate_attachment_offsets_undoes_advances_between_mark_and_base :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// One base followed by three marks, or preceded by them as `kerx` can
+	// produce, with distinct advances so that each range of the advance sums
+	// is pinned.
+	mark_offsets :: proc(direction: Direction, marks_first: bool) -> [4]i32 {
+		pos: [4]Glyph_Position
+		base := 3 if marks_first else 0
+		for &p, i in pos {
+			p.x_advance = 100 * (i32(i) + 1)
+			if i != base {
+				glyph_position_set_attach_type(&p, ATTACH_TYPE_MARK)
+				glyph_position_set_attach_chain(&p, i16(base - i))
+			}
+		}
+		sums := advance_sums(pos[:], context.temp_allocator)
+		for i in 0 ..< len(pos) {
+			if glyph_position_attach_chain(&pos[i]) != 0 {
+				propagate_attachment_offsets(pos[:], sums, len(pos), i, direction, MAX_NESTING_LEVEL)
+			}
+		}
+		return {pos[0].x_offset, pos[1].x_offset, pos[2].x_offset, pos[3].x_offset}
+	}
+	testing.expect_value(t, mark_offsets(.Left_To_Right, false), [4]i32{0, -100, -300, -600})
+	testing.expect_value(t, mark_offsets(.Right_To_Left, false), [4]i32{0, 200, 500, 900})
+	testing.expect_value(t, mark_offsets(.Left_To_Right, true), [4]i32{600, 500, 300, 0})
+	testing.expect_value(t, mark_offsets(.Right_To_Left, true), [4]i32{-900, -700, -400, 0})
+}
+
+// ---- ot_lookup_build_2.odin ----
+
+// Appends `value` `count` times.
+append_repeated :: proc(bytes_: ^[dynamic]u8, value: int, count: int) {
+	for _ in 0 ..< count {
+		append_u16s(bytes_, value)
+	}
+}
+
+// Whether building the lookup at the start of `data` spends the whole `budget`.
+build_exhausts :: proc(data: []u8, budget: Budget, is_subst := true) -> bool {
+	budget := budget
+	lookup, err := lookup_built(data, is_subst, &budget)
+	defer cached_lookup_destroy(&lookup)
+	return err == .Exhausted
+}
+
+// Expects that the lookup at the start of `data` fits its budget and has one
+// subtable.
+expect_one_subtable :: proc(t: ^testing.T, data: []u8, loc := #caller_location) {
+	budget := budget_for_table_bytes(len(data))
+	lookup, err := lookup_built(data, true, &budget)
+	defer cached_lookup_destroy(&lookup)
+	testing.expect_value(t, err, Build_Error.None, loc = loc)
+	testing.expect_value(t, len(lookup.subtables), 1, loc = loc)
+}
+
+// A ChainContextFormat1 lookup on glyph 1 whose one rule set, at byte 22,
+// lists `rule_count` offsets to a single rule with one input glyph and a
+// lookahead of `lookahead_len` glyphs.
+aliased_chain_rules :: proc(rule_count: int, lookahead_len: int) -> [dynamic]u8 {
+	data := u16s(6, 0, 1, 8) // Lookup.
+	append_u16s(&data, 1, 8, 1, 14, 1, 1, 1) // Subtable, coverage.
+	append_u16s(&data, rule_count)
+	append_repeated(&data, 2 + 2 * rule_count, rule_count)
+	append_u16s(&data, 0, 1, lookahead_len)
+	append_repeated(&data, 1, lookahead_len)
+	append_u16s(&data, 0)
+	return data
+}
+
+@(test)
+port__ot__lookup__build__tests__aliased_chain_rules_are_charged_by_their_length :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Many offsets to one long rule exhaust the budget; one does not.
+	data := aliased_chain_rules(1, 2000)
+	testing.expect(t, !build_exhausts(data[:], budget_make(1 << 20, 1 << 20)))
+	data = aliased_chain_rules(1000, 2000)
+	testing.expect(t, build_exhausts(data[:], budget_make(1 << 20, 1 << 20)))
+}
+
+@(test)
+port__ot__lookup__build__tests__a_readable_first_rule_does_not_exempt_later_rules :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The first rule set offset points to an appended, valid chain rule
+	// with one input glyph and no lookahead. The glyph digest gives up
+	// on it (no second glyph), which must not stop the remaining aliased
+	// rules from being charged.
+	data := aliased_chain_rules(1000, 2000)
+	put16(data[:], 24, len(data) - 22)
+	append_u16s(&data, 1, 2, 1, 0, 0)
+	testing.expect(t, build_exhausts(data[:], budget_make(1 << 20, 1 << 20)))
+}
+
+@(test)
+port__ot__lookup__build__tests__an_unreadable_first_rule_does_not_exempt_later_rules :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	data := aliased_chain_rules(1000, 2000)
+	put16(data[:], 24, int(max(u16)))
+	testing.expect(t, build_exhausts(data[:], budget_make(1 << 20, 1 << 20)))
+}
+
+@(test)
+port__ot__lookup__build__tests__absent_input_classes_do_not_exempt_the_rules :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// A missing input class definition makes the class digest give up at
+	// once, before it walks any rule. The rules must be charged anyway.
+	for rule_count in ([]int{1, 1000}) {
+		// A ChainContextFormat2 lookup on glyph 1 with no input class
+		// definition, whose one rule set lists the offsets to a single
+		// class rule with a lookahead of 2000 classes.
+		data := u16s(6, 0, 1, 8) // Lookup.
+		// Format 2 subtable: coverage at 14, no class defs, rule set at 20.
+		append_u16s(&data, 2, 14, 0, 0, 0, 1, 20)
+		append_u16s(&data, 1, 1, 1) // Coverage of glyph 1.
+		append_u16s(&data, rule_count)
+		append_repeated(&data, 2 + 2 * rule_count, rule_count)
+		append_u16s(&data, 0, 1, 2000)
+		append_repeated(&data, 1, 2000)
+		append_u16s(&data, 0)
+		testing.expect_value(t, build_exhausts(data[:], budget_make(1 << 20, 1 << 20)), rule_count > 1)
+	}
+}
+
+// A contextual lookup with a one-glyph input and records whose sequence
+// indices fall outside that input. No record reaches the runtime recursion
+// charge, so construction must account for them.
+context_with_skipped_records :: proc(chained: bool, format: int, count: int) -> [dynamic]u8 {
+	data := u16s(6 if chained else 5, 0, 1, 8)
+	switch format {
+	case 1:
+		append_u16s(&data, 1, 8, 1, 14)
+	case 2:
+		if chained {
+			append_u16s(&data, 2, 14, 0, 0, 0, 1, 20)
+		} else {
+			append_u16s(&data, 2, 10, 0, 1, 16)
+		}
+	case 3:
+		if chained {
+			append_u16s(&data, 3, 0, 1, 12 + 4 * count, 0, count)
+		} else {
+			append_u16s(&data, 3, 1, count, 8 + 4 * count)
+		}
+	}
+	if format != 3 {
+		append_u16s(&data, 1, 1, 1) // Coverage of glyph 1.
+		append_u16s(&data, 1, 4) // One rule at offset 4.
+		if chained {
+			append_u16s(&data, 0, 1, 0, count)
+		} else {
+			append_u16s(&data, 1, count)
+		}
+	}
+	for _ in 0 ..< count {
+		append_u16s(&data, 1, 0)
+	}
+	if format == 3 {
+		append_u16s(&data, 1, 1, 1) // Input coverage.
+	}
+	return data
+}
+
+@(test)
+port__ot__lookup__build__tests__context_lookup_records_are_charged_on_every_build :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for chained in ([]bool{false, true}) {
+		for format in 1 ..= 3 {
+			for is_subst in ([]bool{false, true}) {
+				data := context_with_skipped_records(chained, format, 1000)
+				if !is_subst {
+					// GPOS context lookup types are two above GSUB's.
+					data[1] += 2
+				}
+				budget := budget_make(1 << 20, max(int))
+				builds := 0
+				// Distinct lookup-list entries can alias this lookup.
+				// One build fits; 4 MB of repeated record visits don't.
+				for ; builds < 1000; builds += 1 {
+					lookup, err := lookup_built(data[:], is_subst, &budget)
+					defer cached_lookup_destroy(&lookup)
+					if err == .Exhausted {
+						break
+					}
+					testing.expect_value(t, len(lookup.subtables), 1)
+				}
+				testing.expectf(
+					t,
+					builds >= 1 && builds < 1000,
+					"chained %v, format %d, subst %v: %d builds",
+					chained,
+					format,
+					is_subst,
+					builds,
+				)
+				work, _ := budget_remaining(&budget)
+				testing.expect(t, work < 8192)
+			}
+		}
+	}
+}
+
+@(test)
+port__ot__lookup__build__tests__plain_context_input_arrays_are_charged :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Many rule offsets alias one long input, with no lookup records.
+	RULE_COUNT :: 1000
+	INPUT_COUNT :: 2000
+	data := u16s(5, 0, 1, 8, 1, 8, 1, 14, 1, 1, 1)
+	append_u16s(&data, RULE_COUNT)
+	append_repeated(&data, 2 + 2 * RULE_COUNT, RULE_COUNT)
+	append_u16s(&data, INPUT_COUNT, 0)
+	append_repeated(&data, 1, INPUT_COUNT - 1)
+	testing.expect(t, build_exhausts(data[:], budget_make(1 << 20, 1 << 20)))
+}
+
+// A GSUB ChainContextFormat3 lookup whose `subtable_count` offsets all
+// alias one subtable with a one-glyph input and `lookahead_len`
+// lookahead coverage offsets, all aliasing one coverage (glyph 1).
+aliased_lookahead_context :: proc(subtable_count: int, lookahead_len: int) -> [dynamic]u8 {
+	data := u16s(6, 0, subtable_count)
+	append_repeated(&data, 6 + 2 * subtable_count, subtable_count)
+	// Format 3: no backtrack, one input, `lookahead_len` lookahead, no
+	// records. One coverage follows.
+	coverage := 12 + 2 * lookahead_len
+	append_u16s(&data, 3, 0, 1, coverage, lookahead_len)
+	append_repeated(&data, coverage, lookahead_len)
+	append_u16s(&data, 0, 1, 1, 1)
+	return data
+}
+
+// As `aliased_lookahead_context`, with a ReverseChainSingleSubstFormat1
+// subtable of one substitute.
+aliased_lookahead_reverse :: proc(subtable_count: int, lookahead_len: int) -> [dynamic]u8 {
+	data := u16s(8, 0, subtable_count)
+	append_repeated(&data, 6 + 2 * subtable_count, subtable_count)
+	coverage := 12 + 2 * lookahead_len
+	append_u16s(&data, 1, coverage, 0, lookahead_len)
+	append_repeated(&data, coverage, lookahead_len)
+	append_u16s(&data, 1, 2) // One substitute glyph.
+	append_u16s(&data, 1, 1, 1) // Coverage of glyph 1.
+	return data
+}
+
+@(test)
+port__ot__lookup__build__tests__long_coverage_arrays_are_charged_even_when_read_lazily :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// One subtable with a long lookahead is accepted and retained, which
+	// also confirms the bytes reach the lazy-coverage path.
+	expect_one_subtable(t, aliased_lookahead_context(1, 2000)[:])
+	expect_one_subtable(t, aliased_lookahead_reverse(1, 2000)[:])
+	// Thousands of subtables aliasing that lookahead overrun the budget,
+	// although the array is read lazily and never cached.
+	for data in ([][dynamic]u8{aliased_lookahead_context(3000, 2000), aliased_lookahead_reverse(3000, 2000)}) {
+		testing.expect(t, build_exhausts(data[:], budget_for_table_bytes(len(data))))
+	}
+}
+
+// The start of a GSUB ligature lookup of `set_count` glyphs from 1, whose set
+// offsets, at byte 14, are still to be written.
+ligature_lookup_header :: proc(set_count: int) -> [dynamic]u8 {
+	data := u16s(4, 0, 1, 8, 1, 0, set_count)
+	append_repeated(&data, 0, set_count)
+	// A range coverage avoids a large glyph array.
+	put16(data[:], 10, len(data) - 8)
+	append_u16s(&data, 2, 1, 1, set_count, 0)
+	return data
+}
+
+@(test)
+port__ot__lookup__build__tests__aliased_ligature_components_are_charged :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The lookup's set offsets all alias one set, whose ligature offsets all
+	// alias one ligature of `component_count` glyphs.
+	aliased :: proc(set_count: int, ligature_count: int, component_count: int) -> [dynamic]u8 {
+		data := ligature_lookup_header(set_count)
+		// Ligature offsets are relative to the set, not the subtable.
+		set_offset := len(data) - 8
+		append_u16s(&data, ligature_count)
+		append_repeated(&data, 2 + 2 * ligature_count, ligature_count)
+		// The ligature: its glyph, its count, and `component_count - 1`
+		// stored components.
+		append_u16s(&data, 9, component_count)
+		append_repeated(&data, 1, component_count - 1)
+		for i in 0 ..< set_count {
+			put16(data[:], 14 + 2 * i, set_offset)
+		}
+		return data
+	}
+	// A single long ligature is accepted, so one legitimate ligature is not
+	// over-charged.
+	expect_one_subtable(t, aliased(1, 1, 64)[:])
+	// Thousands of sets aliasing one set whose offsets all alias one long
+	// ligature overrun the budget, although the set and offset counts
+	// alone would not.
+	data := aliased(1000, 1000, 64)
+	testing.expect(t, build_exhausts(data[:], budget_for_table_bytes(len(data))))
+}
+
+@(test)
+port__ot__lookup__build__tests__a_singleton_ligature_does_not_exempt_later_sets :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	SET_COUNT :: 2000
+	LIGATURE_COUNT :: 3000
+	data := ligature_lookup_header(SET_COUNT)
+	singleton_offset := len(data) - 8
+	append_u16s(&data, 1, 4, 3, 1) // Set and singleton ligature.
+	large_set_offset := len(data) - 8
+	append_u16s(&data, LIGATURE_COUNT)
+	append_repeated(&data, 2 + 2 * LIGATURE_COUNT, LIGATURE_COUNT)
+	append_u16s(&data, 3, 3, 2, 3) // A three-component ligature.
+	for i in 0 ..< SET_COUNT {
+		put16(data[:], 14 + 2 * i, large_set_offset)
+	}
+	// All sets are large: the walk exhausts its budget.
+	testing.expect(t, build_exhausts(data[:], budget_for_table_bytes(len(data))))
+	// Giving up on the digest in the first set must not bypass that work.
+	put16(data[:], 14, singleton_offset)
+	testing.expect(t, build_exhausts(data[:], budget_for_table_bytes(len(data))))
+}
+
+@(test)
+port__ot__lookup__build__tests__extension_subtables_against_the_lookup_direction_are_skipped :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// An extension lookup over a SingleSubst of glyph 3 and a
+	// ReverseChainSingleSubst of glyph 1. Each subtable is followed by its
+	// coverage.
+	single := []int{1, 6, 1, 1, 1, 3}
+	reverse := []int{1, 12, 0, 0, 1, 1, 1, 1, 1}
+	for reverse_first in ([]bool{false, true}) {
+		first, first_type, second, second_type := single, 1, reverse, 8
+		if reverse_first {
+			first, first_type, second, second_type = second, second_type, first, first_type
+		}
+		// Lookup table with the two ExtensionSubstFormat1 subtables at 10
+		// and 18, which point at the subtables that follow them.
+		data := u16s(7, 0, 2, 10, 18)
+		append_u16s(&data, 1, first_type, 0, 16)
+		append_u16s(&data, 1, second_type, 0, 8 + 2 * len(first))
+		append_u16s(&data, ..first)
+		append_u16s(&data, ..second)
+		budget := budget_for_table_bytes(len(data))
+		lookup, err := lookup_built(data[:], true, &budget)
+		defer cached_lookup_destroy(&lookup)
+		testing.expect_value(t, err, Build_Error.None)
+		// A reverse chain walked forward would never advance; the
+		// single substitution walked backward has no output buffer.
+		testing.expect_value(t, lookup.is_reversed, reverse_first)
+		if testing.expect_value(t, len(lookup.subtables), 1) {
+			testing.expect(t, coverage_covers(&lookup.subtables[0].coverage, 1 if reverse_first else 3))
+		}
+	}
+}
+
+// A context lookup, chained or not, whose `subtable_count` offsets alias one
+// format 3 subtable with `coverage` as its one input coverage.
+first_coverage_lookup :: proc(is_subst, chained: bool, subtable_count: int, coverage: []int) -> [dynamic]u8 {
+	data := u16s((6 if chained else 5) + (0 if is_subst else 2), 0, subtable_count)
+	append_repeated(&data, 6 + 2 * subtable_count, subtable_count)
+	if chained {
+		// No backtrack/lookahead, one input, no actions.
+		append_u16s(&data, 3, 0, 1, 12, 0, 0)
+	} else {
+		append_u16s(&data, 3, 1, 0, 8)
+	}
+	append_u16s(&data, ..coverage)
+	return data
+}
+
+@(test)
+port__ot__lookup__build__tests__coverage_cache_only_chains_with_four_records_in_first_eight_positions :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	for is_subst in ([]bool{false, true}) {
+		for chained in ([]bool{false, true}) {
+			for records in ([]int{3, 4}) {
+				for ranges in ([]bool{false, true}) {
+					coverage := make([dynamic]int, context.temp_allocator)
+					append(&coverage, 2 if ranges else 1, records)
+					for index in 0 ..< records {
+						if ranges {
+							// Three large ranges still get no cache: record
+							// count, not covered glyph population, matters.
+							append(&coverage, index * 100, index * 100 + 9, index * 10)
+						} else {
+							append(&coverage, index + 1)
+						}
+					}
+					data := first_coverage_lookup(is_subst, chained, 9, coverage[:])
+					budget := budget_for_table_bytes(len(data))
+					lookup, err := lookup_built(data[:], is_subst, &budget)
+					defer cached_lookup_destroy(&lookup)
+					testing.expect_value(t, err, Build_Error.None)
+					testing.expect_value(t, len(lookup.subtables), 9)
+					for &subtable, position in lookup.subtables {
+						cached := chained && records >= 4 && position < 8
+						_, is_binary := subtable.coverage_cache.(^Binary_Cache)
+						testing.expect_value(t, subtable.coverage_cache != nil, cached)
+						testing.expect_value(t, is_binary, cached)
+						glyph := u32(4 if ranges else records)
+						expected, covered := coverage_get(&subtable.coverage, font_types.Glyph_Id(glyph))
+						testing.expect(t, covered)
+						index, found := cached_subtable_coverage_index(&subtable, glyph)
+						testing.expect(t, found)
+						testing.expect_value(t, index, 0 if cached else expected)
+						_, found = cached_subtable_coverage_index(&subtable, 99)
+						testing.expect(t, !found)
+					}
+				}
+			}
+		}
+	}
+	// An invalid original position still consumes one of the eight slots.
+	data := first_coverage_lookup(true, true, 9, {1, 4, 1, 2, 3, 4})
+	put16(data[:], 6, 0)
+	budget := budget_for_table_bytes(len(data))
+	lookup, err := lookup_built(data[:], true, &budget)
+	defer cached_lookup_destroy(&lookup)
+	testing.expect_value(t, err, Build_Error.None)
+	testing.expect_value(t, len(lookup.subtables), 8)
+	cached := 0
+	for subtable in lookup.subtables {
+		cached += int(subtable.coverage_cache != nil)
+	}
+	testing.expect_value(t, cached, 7)
+}
+
+// ---- ot_lookup_coverage_2.odin ----
+
+@(test)
+port__ot__lookup__coverage__tests__long_arrays_are_charged_before_being_left_uncached :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// An array longer than MAX_CONTEXT_LENGTH is read on demand, but the
+	// matchers still walk it, so building it must charge its length even
+	// though it is never cached.
+	COUNT :: MAX_CONTEXT_LENGTH + 1
+	offsets: [COUNT]Maybe(u16)
+	slice.fill(offsets[:], 0)
+	bytes_ := offsets_then(offsets[:], {0, 1, 0, 1, 0, 42})
+	// One unit short of the offset count is not enough.
+	small := budget_make(COUNT - 1, max(int))
+	_, err := coverage_array_make(offsets_make({bytes_[:]}, {0, COUNT * 2}, 2), &small)
+	testing.expect_value(t, err, Exhausted.Exhausted)
+	// With exactly the offset count it stays uncached, spending the work
+	// allowance but allocating nothing from the byte allowance.
+	budget := budget_make(COUNT, 0)
+	coverages := coverage_array_of(t, bytes_[:], COUNT, &budget)
+	defer coverage_array_destroy(&coverages)
+	_, uncached := coverages.(Coverage_Array_Uncached)
+	testing.expect(t, uncached)
+	work, bytes_left := budget_remaining(&budget)
+	testing.expect_value(t, work, 0)
+	testing.expect_value(t, bytes_left, 0)
+}
+
+// ---- ot_lookup_2.odin ----
+
+@(test)
+port__ot__lookup__tests__would_apply_charges_aliased_rules_to_max_ops :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// A context lookup covering glyph 1, whose rule set lists one
+	// two-glyph rule (second glyph 2) many times over.
+	RULE_COUNT :: 1000
+	data := u16s(5, 0, 1, 8, 1, 8, 1, 14, 1, 1, 1, RULE_COUNT)
+	append_repeated(&data, 2 + 2 * RULE_COUNT, RULE_COUNT)
+	append_u16s(&data, 2, 0, 2)
+	budget := budget_for_table_bytes(len(data))
+	lookup, err := lookup_built(data[:], true, &budget)
+	defer cached_lookup_destroy(&lookup)
+	testing.expect_value(t, err, Build_Error.None)
+	max_ops := max(i32)
+	ctx := Would_Apply_Context {
+		glyphs       = {1, 2},
+		zero_context = true,
+		max_ops      = &max_ops,
+	}
+	applies, ok := cached_lookup_would_apply(&lookup, &ctx)
+	testing.expect(t, ok && applies)
+	testing.expect(t, max_ops <= max(i32) - RULE_COUNT)
+	// With fewer operations left than rules, the walk does not run.
+	max_ops = RULE_COUNT - 1
+	applies, ok = cached_lookup_would_apply(&lookup, &ctx)
+	testing.expect(t, !(ok && applies))
+	testing.expect(t, max_ops < 0)
+}
+
+// ---- The budget of applying a lookup ----
+
+@(test)
+port__ot__lookup__extended_tests__cursive_pos_leaves_glyph_unattached_when_reversed_chain_overflows :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	//odinfmt: disable
+	subtable := []u8{
+		0, 1, 0, 14, 0, 2, // Header and two records.
+		0, 0, 0, 22, // First glyph's exit anchor.
+		0, 28, 0, 0, // Second glyph's entry anchor.
+		0, 1, 0, 2, 0, 1, 0, 2, // Coverage.
+		0, 1, 0, 100, 0, 50, // Exit anchor.
+		0, 1, 0, 20, 0, 10, // Entry anchor.
+	}
+	//odinfmt: enable
+	Case :: struct {
+		marks: int,
+		chain: i16,
+	}
+	// Left to right the child follows its parent across the skipped marks.
+	// A chain of -32768 fits the field but its reverse doesn't.
+	for c_ in ([]Case{{32766, -32767}, {32767, 0}}) {
+		glyphs := make([]u32, c_.marks + 2, context.temp_allocator)
+		slice.fill(glyphs, 3)
+		glyphs[0] = 1
+		glyphs[c_.marks + 1] = 2
+		output := apply_subtable(t, 3, false, subtable, glyphs, proc(ctx: ^Apply_Context, marks: int) {
+				ctx.lookup_props |= u32(LOOKUP_FLAGS_IGNORE_MARKS)
+				for &info in buffer_glyph_infos(ctx.buffer)[1:marks + 1] {
+					ext_set_props(&info, {.Mark})
+				}
+			}, c_.marks)
+		defer buffer_destroy(&output)
+		expect_attach_chain(t, &output, c_.marks + 1, c_.chain)
+	}
+}
+
+@(test)
+port__ot__lookup__extended_tests__variation_deltas_are_charged_to_max_ops :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// A GDEF whose variation store has one axis, one region peaking at 1,
+	// and a delta set of 640 indices naming it, each with a delta of 1:
+	// a delta costs 640 region evaluations, so 10 operations.
+	REGIONS :: 640
+	gdef := make([dynamic]u8, context.temp_allocator)
+	append(&gdef, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18)
+	append(&gdef, 0, 1, 0, 0, 0, 12, 0, 1, 0, 0, 0, 22)
+	append(&gdef, 0, 1, 0, 1, 0, 0, 0x40, 0, 0x40, 0)
+	append(&gdef, 0, 1, 0, 0)
+	append_u16s(&gdef, REGIONS)
+	append_repeated(&gdef, 0, REGIONS)
+	for _ in 0 ..< REGIONS {
+		append(&gdef, 1)
+	}
+	// Lookup 0 is a cursive lookup whose exit anchor varies x and y, and
+	// whose entry anchor varies x: three deltas per attachment. Lookup 1 is
+	// a single adjustment varying both placements: two deltas. All of them
+	// use that delta set.
+	gpos := make([dynamic]u8, context.temp_allocator)
+	//odinfmt: disable
+	append(&gpos,
+		0, 1, 0, 0, 0, 0, 0, 0, 0, 10, 0, 2, 0, 6, 0, 74,
+		0, 3, 0, 0, 0, 1, 0, 8, // Lookup 0.
+		0, 1, 0, 14, 0, 2, // Header and two records.
+		0, 0, 0, 22, // First glyph's exit anchor.
+		0, 44, 0, 0, // Second glyph's entry anchor.
+		0, 1, 0, 2, 0, 1, 0, 2, // Coverage.
+		0, 3, 0, 100, 0, 50, 0, 10, 0, 16, // Exit anchor.
+		0, 0, 0, 0, 0x80, 0, 0, 0, 0, 0, 0x80, 0, // Its variation indices.
+		0, 3, 0, 20, 0, 10, 0, 10, 0, 0, // Entry anchor.
+		0, 0, 0, 0, 0x80, 0, // Its variation index.
+		0, 1, 0, 0, 0, 1, 0, 8, // Lookup 1.
+		0, 1, 0, 10, 0, 0x30, 0, 16, 0, 22, // Header and value record.
+		0, 1, 0, 1, 0, 1, // Coverage.
+		0, 0, 0, 0, 0x80, 0, 0, 0, 0, 0, 0x80, 0, // Variation indices.
+	)
+	//odinfmt: enable
+	tables, tables_ok := read_fonts.font_make(
+		read_fonts.source_from_arc(
+			support.arc_closure_create(
+				Layout_Tables_Env{slice.clone(gdef[:]), slice.clone(gpos[:])},
+				read_fonts.Table_Fn(layout_tables_env_table),
+				layout_tables_env_destroy,
+			),
+		),
+		0,
+	)
+	defer read_fonts.font_destroy(&tables)
+	testing.expect(t, tables_ok, "not a font")
+	cache := layout_cache_make(&tables)
+	defer layout_cache_destroy(&cache)
+	ot := ot_data_make(&cache.ot, {font_types.f2_dot14_from_f32(1)}, read_fonts.Selected_Feature_Variations{})
+	gpos_table, has_gpos := ot_data_gpos(&ot)
+	if !testing.expect(t, has_gpos) {
+		return
+	}
+	layout := golden_layout()
+	layout.ot = &ot
+	apply_with :: proc(
+		t: ^testing.T,
+		lookups: ^Lookup_Cache,
+		layout: Layout_Data,
+		index: u16,
+		glyphs: []u32,
+		max_ops: i32,
+	) -> Buffer {
+		lookup := lookup_cache_get(lookups, index)
+		return apply_lookup_configured(t, lookup, layout, glyphs, false, proc(ctx: ^Apply_Context, max_ops: i32) {
+				ctx.buffer.max_ops = max_ops
+			}, max_ops)
+	}
+	{
+		// Three variation deltas cost 30 operations, and marking the pair unsafe
+		// to break two more.
+		output := apply_with(t, gpos_table.lookups, layout, 0, {1, 2}, 32)
+		defer buffer_destroy(&output)
+		testing.expect(t, output.successful)
+		testing.expect_value(t, output.max_ops, 0)
+		expect_x_advance(t, &output, 0, 740)
+		expect_offsets(t, &output, 1, {-660, 680})
+		expect_attach_chain(t, &output, 1, -1)
+	}
+	{
+		// One operation short fails shaping after the attachment.
+		output := apply_with(t, gpos_table.lookups, layout, 0, {1, 2}, 31)
+		defer buffer_destroy(&output)
+		testing.expect(t, !output.successful)
+	}
+	{
+		// Short of the deltas, it fails before the positions change.
+		output := apply_with(t, gpos_table.lookups, layout, 0, {1, 2}, 29)
+		defer buffer_destroy(&output)
+		testing.expect(t, !output.successful)
+		expect_x_advance(t, &output, 0, 0)
+		expect_attach_chain(t, &output, 1, 0)
+	}
+	{
+		output := apply_with(t, gpos_table.lookups, layout, 1, {1}, 20)
+		defer buffer_destroy(&output)
+		testing.expect(t, output.successful)
+		testing.expect_value(t, output.max_ops, 0)
+		expect_offsets(t, &output, 0, {640, 640})
+	}
+	{
+		output := apply_with(t, gpos_table.lookups, layout, 1, {1}, 19)
+		defer buffer_destroy(&output)
+		testing.expect(t, !output.successful)
+		expect_offsets(t, &output, 0, {640, 0})
+	}
+}
+
+// The GDEF and GPOS tables of a font that has no other.
+Layout_Tables_Env :: struct {
+	gdef, gpos: []u8, // Owned.
+}
+
+layout_tables_env_destroy :: proc(self: ^Layout_Tables_Env) {
+	delete(self.gdef)
+	delete(self.gpos)
+}
+
+layout_tables_env_table :: proc(env: rawptr, tag: font_types.Tag) -> (blob: read_fonts.Blob, ok: bool) {
+	self := (^Layout_Tables_Env)(env)
+	switch tag {
+	case {'G', 'D', 'E', 'F'}:
+		return read_fonts.blob_from_dynamic(slice.clone_to_dynamic(self.gdef)), true
+	case {'G', 'P', 'O', 'S'}:
+		return read_fonts.blob_from_dynamic(slice.clone_to_dynamic(self.gpos)), true
+	}
+	return {}, false
+}
+
+// Expects that applying the GSUB lookup of `data` to a string of `glyphs` runs
+// out of its `max_ops`, and stops a bounded step past zero. `configure` sets up
+// each glyph.
+expect_string_exhausts :: proc(
+	t: ^testing.T,
+	data: []u8,
+	glyphs: []u32,
+	max_ops: i32,
+	configure: proc(info: ^Glyph_Info, is_last: bool),
+	loc := #caller_location,
+) {
+	budget := budget_make(1 << 20, 16 << 20)
+	lookup, err := lookup_built(data, true, &budget)
+	defer cached_lookup_destroy(&lookup)
+	testing.expect_value(t, err, Build_Error.None, loc = loc)
+	buffer := buffer_of_length(len(glyphs))
+	defer buffer_destroy(&buffer)
+	buffer_set_direction(&buffer, .Left_To_Right)
+	buffer_allocate_gsubgpos_vars(&buffer)
+	for &info, i in buffer.info {
+		info.glyph_id = glyphs[i]
+		info.mask = 1
+		configure(&info, i == len(glyphs) - 1)
+	}
+	buffer_enter(&buffer)
+	buffer.max_ops = max_ops
+	ctx := apply_context_make(.Gsub, golden_layout(), SCALE_DEFAULT, &buffer)
+	apply_string(Gsub_Table, &ctx, &lookup)
+	testing.expect(t, !buffer.successful, loc = loc)
+	testing.expectf(t, buffer.max_ops < 0 && buffer.max_ops > -4096, "%d operations left", buffer.max_ops, loc = loc)
+}
+
+// `expect_string_exhausts` with glyphs 1 that are all default-ignorable, so that
+// the skipping iterator skips rather than stops.
+expect_ignorables_exhaust :: proc(t: ^testing.T, data: []u8, count: int, max_ops: i32, loc := #caller_location) {
+	glyphs := make([]u32, count, context.temp_allocator)
+	slice.fill(glyphs, 1)
+	expect_string_exhausts(t, data, glyphs, max_ops, proc(info: ^Glyph_Info, _: bool) {
+			glyph_info_set_default_ignorable(info)
+		}, loc)
+}
+
+// A GSUB ligature lookup: coverage of glyph `coverage`, one ligature set whose
+// `ligature_count` offsets all alias one two-component ligature whose second
+// component is `second`.
+aliased_ligature :: proc(ligature_count: int, coverage: int, second: int) -> [dynamic]u8 {
+	data := u16s(4, 0, 1, 8)
+	// LigatureSubstFormat1: format, coverageOffset, ligSetCount, ligSetOffset.
+	append_u16s(&data, 1, 8, 1, 14)
+	append_u16s(&data, 1, 1, coverage)
+	append_u16s(&data, ligature_count)
+	append_repeated(&data, 2 + 2 * ligature_count, ligature_count)
+	// Ligature: glyph 9, two components.
+	append_u16s(&data, 9, 2, second)
+	return data
+}
+
+@(test)
+port__ot__lookup__extended_tests__skip_walk_exhaustion_stops_forward_matching :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// 256 aliased ligatures, each walking up to 63 default-ignorables per
+	// position, skip ~500k glyphs. Runs of 32 or more cost a unit each, ~8k in
+	// all; the allowance is 4096. The skip charge must stop the retries, not
+	// merely decrement past zero.
+	expect_ignorables_exhaust(t, aliased_ligature(256, 1, 2)[:], 64, 4096)
+}
+
+@(test)
+port__ot__lookup__extended_tests__skip_walk_exhaustion_stops_reverse_matching :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// 256 offsets that alias one ReverseChainSingleSubstFormat1 subtable. Each
+	// walks the backtrack for the absent glyph 2.
+	data := u16s(8, 0, 256)
+	append_repeated(&data, 6 + 2 * 256, 256)
+	//odinfmt: disable
+	append_u16s(&data,
+		1, 14, // format, coverageOffset
+		1, 20, // backtrackCount, backtrackCoverageOffset[0]
+		0,  // lookaheadCount
+		1, 3, // substituteCount, substitute[0]
+		1, 1, 1, // coverage of glyph 1 (byte 14)
+		1, 1, 2, // coverage of glyph 2 (byte 20)
+	)
+	//odinfmt: enable
+	expect_ignorables_exhaust(t, data[:], 64, 4096)
+}
+
+@(test)
+port__ot__lookup__extended_tests__ligature_base_walk_exhaustion_stops_candidate_retries :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// 8192 aliased ligatures each re-scan the 32-glyph prefix, ~262k ops; the
+	// allowance is ~139k. The ligature-base charge must stop the retries.
+	glyphs := make([]u32, 34, context.temp_allocator)
+	slice.fill(glyphs, 1)
+	glyphs[32], glyphs[33] = 10, 11
+	// One ligature base: the prefix and the first input glyph are component
+	// 1 (non-zero, so the walk never finds the base and scans to the start);
+	// the second input glyph is component 2, which triggers the walk.
+	expect_string_exhausts(
+		t,
+		aliased_ligature(8192, 10, 11)[:],
+		glyphs,
+		34 * 4096,
+		proc(info: ^Glyph_Info, is_last: bool) {
+			glyph_info_set_lig_props_for_mark(info, 1, 2 if is_last else 1)
+		},
+	)
+}
+
+@(test)
+port__ot__lookup__extended_tests__subtable_retry_stops_at_shared_guard :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// 16384 aliased chain-context format-3 subtables: no backtrack, one input
+	// coverage (glyph 1), one lookahead coverage (glyph 2), no records. Each
+	// rescans the lookahead for the absent glyph 2. No per-rule guard covers
+	// this path, so only the shared subtable loop bounds the repetition.
+	COUNT :: 16384
+	data := u16s(6, 0, COUNT)
+	append_repeated(&data, 6 + 2 * COUNT, COUNT)
+	append_u16s(&data, 3, 0, 1, 14, 1, 20, 0, 1, 1, 1, 1, 1, 2)
+	expect_ignorables_exhaust(t, data[:], 513, 513 * 4096)
+}
+
+// ---- ot_lookup_gpos_2.odin ----
+
+@(test)
+port__ot__lookup__gpos__tests__cross_offset_bounds_a_looping_chain_by_the_glyph_count :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Two cursive lookups with different flags can link glyphs into a
+	// ring, 0 -> 2 -> 1 -> 0, that no walk escapes. The walk follows at
+	// most len - 1 links.
+	buffer := buffer_of_length(4)
+	defer buffer_destroy(&buffer)
+	buffer.direction = .Left_To_Right
+	for link, i in ([]i16{2, -1, -1}) {
+		buffer.pos[i].y_offset = 10
+		glyph_position_set_attach_type(&buffer.pos[i], ATTACH_TYPE_CURSIVE)
+		glyph_position_set_attach_chain(&buffer.pos[i], link)
+	}
+	offset, ok := cross_offset(&buffer, 2, false)
+	testing.expect(t, ok)
+	testing.expect_value(t, offset, 40)
+
+	// A chain that ends is summed once per link.
+	glyph_position_set_attach_chain(&buffer.pos[0], 0)
+	offset, ok = cross_offset(&buffer, 2, false)
+	testing.expect(t, ok)
+	testing.expect_value(t, offset, 30)
+
+	// AAT stores attachment chains in the original buffer order.
+	slice.reverse(buffer.pos[:])
+	offset, ok = cross_offset(&buffer, 1, true)
+	testing.expect(t, ok)
+	testing.expect_value(t, offset, 30)
+}
+
+@(test)
+port__ot__lookup__gpos__tests__reverse_cursive_minor_offset_stops_at_the_nesting_limit :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The first MAX_NESTING_LEVEL + 1 links of a long chain are reversed and
+	// the rest are left as they were.
+	pos := make([]Glyph_Position, 1 << 20, context.temp_allocator)
+	for &glyph in pos[:len(pos) - 1] {
+		glyph_position_set_attach_type(&glyph, ATTACH_TYPE_CURSIVE)
+		glyph_position_set_attach_chain(&glyph, 1)
+	}
+	reverse_cursive_minor_offset(pos, 0, .Left_To_Right, max(int))
+	REVERSED :: MAX_NESTING_LEVEL + 1
+	testing.expect_value(t, glyph_position_attach_chain(&pos[0]), 0)
+	wrong := 0
+	for &glyph, i in pos[1:len(pos) - 1] {
+		wrong += int(glyph_position_attach_chain(&glyph) != (-1 if i < REVERSED else 1))
+	}
+	testing.expect_value(t, wrong, 0)
+}
+
+// ---- ot_lookup_variations_2.odin ----
+
+@(test)
+port__ot__lookup_variations_tests__overlapping_lookup_index_lists_are_bounded :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Each record reads its list one byte further into a run of 0x01 bytes:
+	// 257 indices of lookup 257, which does not exist, from an 8-byte record.
+	// Past 65536 indices in all, the feature keeps its own lookups.
+	for count in ([]int{255, 256}) {
+		conditional := make([dynamic]u8, 10 + count * 8, context.temp_allocator)
+		put16(conditional[:], 0, 1)
+		put32(conditional[:], 6, count)
+		lists := len(conditional)
+		for index in 0 ..< count {
+			put32(conditional[:], 14 + index * 8, lists + index)
+		}
+		append_repeated(&conditional, 0x0101, (count + 2 + 257 * 2 + 1) / 2)
+		resize(&conditional, lists + count + 2 + 257 * 2)
+		for kind in Layout_Table_Kind {
+			font := variation_font(t, kind, variation_table(conditional[:], false)[:])
+			defer read_fonts.font_destroy(&font)
+			expect_lookups(t, plan_lookups(&font, kind), {} if count == 255 else {0})
+		}
+	}
+}
+
+// ---- ot_map_2.odin ----
+
+// A GSUB whose DFLT script lists `indices` of `features` in its default
+// language system, with no lookups.
+language_system_gsub :: proc(features: []font_types.Tag, indices: []int) -> [dynamic]u8 {
+	feature_list := 10 + 8 + 4 + 6 + 2 * len(indices)
+	lookup_list := feature_list + 2 + 6 * len(features) + 4 * len(features)
+	data := u16s(1, 0, 10, feature_list, lookup_list)
+	// DFLT script, with a default language system and no others.
+	append_u16s(&data, 1, 0x4446, 0x4C54, 8, 4, 0)
+	append_u16s(&data, 0, 0xFFFF, len(indices))
+	append_u16s(&data, ..indices)
+	append_u16s(&data, len(features))
+	for tag, index in features {
+		tag := ([4]u8)(tag)
+		append(&data, ..tag[:])
+		append_u16s(&data, 2 + 6 * len(features) + 4 * index)
+	}
+	for _ in features {
+		append_u16s(&data, 0, 0)
+	}
+	append_u16s(&data, 0)
+	return data
+}
+
+// Expects the GSUB feature index that a plan for `font` resolves `tag` to, or
+// none for -1.
+expect_feature_index :: proc(
+	t: ^testing.T,
+	font: ^read_fonts.Font,
+	user_features: []Feature,
+	tag: font_types.Tag,
+	want: int,
+	loc := #caller_location,
+) {
+	plan := shape_plan_make(font, .Left_To_Right, nil, nil, user_features)
+	defer shape_plan_destroy(&plan)
+	index, ok := ot_map_get_feature_index(&plan.ot_map, .Gsub, tag)
+	testing.expect_value(t, int(index) if ok else -1, want, loc = loc)
+}
+
+@(test)
+port__ot__map__tests__language_features_resolve_like_a_search_of_the_language_system :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	LIGA :: font_types.Tag{'l', 'i', 'g', 'a'}
+	SS01 :: font_types.Tag{'s', 's', '0', '1'}
+	KERN :: font_types.Tag{'k', 'e', 'r', 'n'}
+	CALT :: font_types.Tag{'c', 'a', 'l', 't'}
+	// Index 9 is beyond the feature list, `calt` is not listed, and the
+	// `liga` listed first is not the lower index.
+	gsub := language_system_gsub({LIGA, LIGA, SS01, KERN, CALT}, {9, 2, 1, 0, 3})
+	font := replaced_table_font(t, LIMITS_LATIN, {'G', 'S', 'U', 'B'}, gsub[:])
+	defer read_fonts.font_destroy(&font)
+	ss01 := []Feature{{SS01, 1, FEATURE_GLOBAL_START, FEATURE_GLOBAL_END}}
+	expect_feature_index(t, &font, nil, LIGA, 1)
+	expect_feature_index(t, &font, nil, KERN, 3)
+	expect_feature_index(t, &font, nil, CALT, -1)
+	expect_feature_index(t, &font, nil, SS01, -1)
+	expect_feature_index(t, &font, ss01, SS01, 2)
+	expect_feature_index(t, &font, ss01, LIGA, 1)
+}
+
+@(test)
+port__ot__map__tests__empty_language_system_finds_no_features :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	gsub := language_system_gsub({{'l', 'i', 'g', 'a'}}, {})
+	font := replaced_table_font(t, LIMITS_LATIN, {'G', 'S', 'U', 'B'}, gsub[:])
+	defer read_fonts.font_destroy(&font)
+	expect_feature_index(t, &font, nil, {'l', 'i', 'g', 'a'}, -1)
+}
+
+@(test)
+port__ot__map__tests__shared_feature_tables_do_not_multiply_lookups :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Features the default shaper enables, and ones the user requests.
+	features := make([dynamic]font_types.Tag, context.temp_allocator)
+	append(&features, font_types.Tag{'c', 'c', 'm', 'p'}, font_types.Tag{'l', 'o', 'c', 'l'})
+	append(&features, font_types.Tag{'c', 'a', 'l', 't'}, font_types.Tag{'l', 'i', 'g', 'a'})
+	user_features: [20]Feature
+	for &feature, i in user_features {
+		n := u8(i) + 1
+		feature = {{'s', 's', '0' + n / 10, '0' + n % 10}, 1, FEATURE_GLOBAL_START, FEATURE_GLOBAL_END}
+		append(&features, feature.tag)
+	}
+	// Two lookups, and features that all share one Feature table listing
+	// lookup 0 many times and then lookup 1.
+	REPEATS :: 4096
+	count := len(features)
+	data := u16s(1, 0, 10, 0, 0)
+	// DFLT script whose default language system uses every feature.
+	append_u16s(&data, 1, 0x4446, 0x4C54, 8, 4, 0, 0, 0xFFFF, count)
+	for index in 0 ..< count {
+		append_u16s(&data, index)
+	}
+	put16(data[:], 6, len(data))
+	append_u16s(&data, count)
+	for tag in features {
+		tag := ([4]u8)(tag)
+		append(&data, ..tag[:])
+		append_u16s(&data, 2 + 6 * count)
+	}
+	append_u16s(&data, 0, REPEATS + 1)
+	append_repeated(&data, 0, REPEATS)
+	append_u16s(&data, 1)
+	put16(data[:], 8, len(data))
+	// Two single substitutions with empty coverage.
+	append_u16s(&data, 2, 6, 24)
+	for _ in 0 ..< 2 {
+		append_u16s(&data, 1, 0, 1, 8, 1, 6, 0, 1, 0)
+	}
+	font := replaced_table_font(t, LIMITS_LATIN, {'G', 'S', 'U', 'B'}, data[:])
+	defer read_fonts.font_destroy(&font)
+	plan := shape_plan_make(&font, .Left_To_Right, nil, nil, user_features[:])
+	defer shape_plan_destroy(&plan)
+	// Each lookup once, merged from every feature as it was added: the
+	// list never holds (features x listed lookups) entries.
+	lookups := plan.ot_map.lookups[.Gsub]
+	if testing.expect_value(t, len(lookups), 2) {
+		testing.expect_value(t, lookups[0].index, 0)
+		testing.expect_value(t, lookups[1].index, 1)
+	}
+	for lookup in lookups {
+		testing.expect(t, lookup.mask & GLOBAL_BIT_MASK != 0)
+	}
+	testing.expect(t, cap(lookups) < REPEATS)
+}
+
+// ---- The shapers ----
+
+// The category of `glyph` in each of the shapers' syllable machines is one
+// variable. Free the buffer with `buffer_destroy`.
+buffer_with_categories :: proc(glyph: u32, categories: []u8) -> Buffer {
+	buffer := buffer_make()
+	for category, i in categories {
+		buffer_push(&buffer, glyph, u32(i))
+		glyph_info_set_ot_shaper_var_u8_category(&buffer.info[i], category)
+	}
+	return buffer
+}
+
+// `count` of `category` after `first`, in temp memory.
+category_run :: proc(first: []u8, category: u8, count: int, last: []u8 = nil) -> []u8 {
+	categories := make([dynamic]u8, context.temp_allocator)
+	append(&categories, ..first)
+	for _ in 0 ..< count {
+		append(&categories, category)
+	}
+	append(&categories, ..last)
+	return categories[:]
+}
+
+// Expects that all glyphs are in one syllable of type `type`.
+expect_one_syllable :: proc(t: ^testing.T, buffer: ^Buffer, type: u8, loc := #caller_location) {
+	syllable := glyph_info_syllable(&buffer.info[0])
+	testing.expect_value(t, syllable & 0x0F, type, loc = loc)
+	others := 0
+	for &info in buffer_glyph_infos(buffer) {
+		others += int(glyph_info_syllable(&info) != syllable)
+	}
+	testing.expect_value(t, others, 0, loc = loc)
+}
+
+@(test)
+port__ot__shaper__indic__tests__joiner_run_is_scanned_in_linear_time :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The scanner may look for the matra of a consonant and a long run of
+	// joiners only once, not again at every joiner.
+	buffer := buffer_with_categories(0x0915, category_run({INDIC_CATEGORY_OT_C}, INDIC_CATEGORY_OT_ZWJ, 100_000))
+	defer buffer_destroy(&buffer)
+	find_syllables_indic(&buffer)
+	first := glyph_info_syllable(&buffer.info[0])
+	testing.expect_value(t, first & 0x0F, u8(Indic_Machine_Syllable_Type.Consonant_Syllable))
+	testing.expect_value(t, glyph_info_syllable(&buffer.info[1]), first)
+	testing.expect_value(
+		t,
+		glyph_info_syllable(&buffer.info[2]) & 0x0F,
+		u8(Indic_Machine_Syllable_Type.Non_Indic_Cluster),
+	)
+}
+
+@(test)
+port__ot__shaper__indic__tests__short_joiner_run_before_matra_stays_in_the_syllable :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_with_categories(
+		0x0915,
+		{
+			INDIC_CATEGORY_OT_C,
+			INDIC_CATEGORY_OT_ZWJ,
+			INDIC_CATEGORY_OT_ZWNJ,
+			INDIC_CATEGORY_OT_ZWJ,
+			INDIC_CATEGORY_OT_M,
+		},
+	)
+	defer buffer_destroy(&buffer)
+	find_syllables_indic(&buffer)
+	expect_one_syllable(t, &buffer, u8(Indic_Machine_Syllable_Type.Consonant_Syllable))
+}
+
+@(test)
+port__ot__shaper__indic__tests__long_joiner_run_before_matra_stays_in_the_syllable :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// What bounds the scanner's work must not split a long but valid syllable.
+	buffer := buffer_with_categories(
+		0x0915,
+		category_run({INDIC_CATEGORY_OT_C}, INDIC_CATEGORY_OT_ZWJ, 1_000, {INDIC_CATEGORY_OT_M}),
+	)
+	defer buffer_destroy(&buffer)
+	find_syllables_indic(&buffer)
+	expect_one_syllable(t, &buffer, u8(Indic_Machine_Syllable_Type.Consonant_Syllable))
+}
+
+@(test)
+port__ot__shaper__khmer__tests__joiner_run_is_scanned_in_linear_time :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_with_categories(0x1780, category_run({INDIC_CATEGORY_OT_C}, INDIC_CATEGORY_OT_ZWJ, 100_000))
+	defer buffer_destroy(&buffer)
+	testing.expect(t, find_syllables_khmer(&buffer))
+	testing.expect_value(
+		t,
+		glyph_info_syllable(&buffer.info[0]) & 0x0F,
+		u8(Khmer_Machine_Syllable_Type.Consonant_Syllable),
+	)
+	testing.expect_value(
+		t,
+		glyph_info_syllable(&buffer.info[1]) & 0x0F,
+		u8(Khmer_Machine_Syllable_Type.Non_Khmer_Cluster),
+	)
+}
+
+@(test)
+port__ot__shaper__use___tests__segment_begin_run_is_scanned_in_linear_time :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_with_categories(0x13437, category_run({}, USE_CATEGORY_SB, 100_000))
+	defer buffer_destroy(&buffer)
+	testing.expect(t, find_syllables(&buffer))
+	first := glyph_info_syllable(&buffer.info[0])
+	testing.expect_value(t, first & 0x0F, u8(Use_Machine_Syllable_Type.Symbol_Cluster))
+	testing.expect(t, glyph_info_syllable(&buffer.info[1]) != first)
+}
+
+@(test)
+port__ot__shaper__use___tests__long_segment_begin_run_before_hieroglyph_stays_one_cluster :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_with_categories(0x13437, category_run({}, USE_CATEGORY_SB, 1_000, {USE_CATEGORY_G}))
+	defer buffer_destroy(&buffer)
+	testing.expect(t, find_syllables(&buffer))
+	expect_one_syllable(t, &buffer, u8(Use_Machine_Syllable_Type.Hieroglyph_Cluster))
+}
+
+// ---- ot_shaper_syllabic.odin ----
+
+Syllable_Run :: struct {
+	syllable: u8,
+	count:    int,
+}
+
+// A buffer whose glyphs each have their own cluster. Free it with
+// `buffer_destroy`.
+buffer_with_syllables :: proc(runs: []Syllable_Run) -> Buffer {
+	buffer := buffer_make()
+	for run in runs {
+		for _ in 0 ..< run.count {
+			buffer_push(&buffer, 0, u32(buffer.len))
+			glyph_info_set_syllable(&buffer.info[buffer.len - 1], run.syllable)
+		}
+	}
+	return buffer
+}
+
+// The syllable and the cluster of each item, those past the end included, in
+// temp memory.
+syllables_and_clusters :: proc(buffer: ^Buffer) -> [][2]u32 {
+	pairs := make([][2]u32, len(buffer.info), context.temp_allocator)
+	for &info, i in buffer.info {
+		pairs[i] = {u32(glyph_info_syllable(&info)), info.cluster}
+	}
+	return pairs
+}
+
+record_all_syllable_cuts :: proc(buffer: ^Buffer) {
+	for start, end := 0, 0; start < buffer.len; start = end {
+		end = buffer_next_syllable(buffer, start)
+		record_syllable_cut(buffer, start, end)
+	}
+}
+
+@(test)
+port__ot__shaper__syllabic__tests__uncut_syllables_keep_their_serials_and_clusters :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Include serial wraparound, an exact-limit syllable followed by a
+	// different one, and an exact-limit syllable at the live buffer end.
+	buffer := buffer_with_syllables({{0xF1, 63}, {0x12, 64}, {0x23, 64}})
+	defer buffer_destroy(&buffer)
+	// Items past the end must not turn the last syllable into a cut.
+	for i in buffer.len - 8 ..< buffer.len {
+		append(&buffer.info, buffer.info[i])
+	}
+	before := syllables_and_clusters(&buffer)
+	record_all_syllable_cuts(&buffer)
+	testing.expect(t, buffer.successful)
+	expect_slice(t, syllables_and_clusters(&buffer), before)
+}
+
+@(test)
+port__ot__shaper__syllabic__tests__cut_pieces_stay_distinct_from_each_other_and_their_neighbours :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	for count in ([]int{65, 127, 128, 129, 192, 193, 302}) {
+		// Zero tests a cut at the start of the buffer. The other values
+		// exercise every possible preceding and original serial.
+		for prev_serial in u8(0) ..< 16 {
+			for serial in u8(1) ..< 16 {
+				check_syllable_cut(t, count, prev_serial, serial)
+			}
+		}
+	}
+}
+
+check_syllable_cut :: proc(t: ^testing.T, count: int, prev_serial: u8, serial: u8) {
+	start := int(prev_serial != 0)
+	syllable := serial << 4 | 7
+	buffer := buffer_with_syllables({{prev_serial << 4 | 6, start}, {syllable, count}, {0x18, 1}})
+	defer buffer_destroy(&buffer)
+	before := syllables_and_clusters(&buffer)
+	syllable_end := start + count
+	record_syllable_cut(&buffer, start, start + MAX_SYLLABLE_LENGTH)
+
+	testing.expect(t, buffer.successful)
+	recorded := syllables_and_clusters(&buffer)
+	expect_slice(t, recorded[:start], before[:start])
+	expect_slice(t, recorded[syllable_end:], before[syllable_end:])
+	testing.expect_value(t, recorded[syllable_end - 1][0], u32(syllable))
+	for pair in recorded[start:syllable_end] {
+		testing.expect(t, pair[0] & 0x0F == 7 && pair[1] == u32(start))
+	}
+	previous := prev_serial
+	for piece_start, end := start, 0; piece_start < syllable_end; piece_start = end {
+		end = buffer_next_syllable(&buffer, piece_start)
+		piece_serial := glyph_info_syllable(&buffer.info[piece_start]) >> 4
+		testing.expect(t, piece_serial != previous && piece_serial != 0)
+		testing.expect(t, end <= syllable_end && end - piece_start <= MAX_SYLLABLE_LENGTH)
+		previous = piece_serial
+	}
+	// All cuts were recorded by the first call. Another full pass changes
+	// nothing.
+	record_all_syllable_cuts(&buffer)
+	expect_slice(t, syllables_and_clusters(&buffer), recorded)
+}
+
+@(test)
+port__ot__shaper__syllabic__tests__substitutions_that_shorten_pieces_preserve_the_cuts :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	buffer := buffer_with_syllables({{0xF7, 129}})
+	defer buffer_destroy(&buffer)
+	record_syllable_cut(&buffer, 0, MAX_SYLLABLE_LENGTH)
+	// Substitutions that replace each piece with a single glyph, which
+	// inherits its syllable.
+	buffer.info[1] = buffer.info[64]
+	buffer.info[2] = buffer.info[128]
+	resize(&buffer.info, 3)
+	buffer.len = 3
+	for start in 0 ..< 3 {
+		testing.expect_value(t, buffer_next_syllable(&buffer, start), start + 1)
+		testing.expect_value(t, buffer.info[start].cluster, 0)
+	}
+}
+
+// ---- scale.odin ----
+
+@(test)
+port__scale__tests__fractional_scaling_rounds_halves_towards_positive_infinity :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Case :: struct {
+		value: f32,
+		want:  i32,
+	}
+	for c_ in ([]Case{{-2.5, -2}, {-1.5, -1}, {-0.5, 0}, {0, 0}, {0.5, 1}, {1.5, 2}, {2.5, 3}}) {
+		for factor in ([]i32{-2, -1, 0, 1, 2}) {
+			scale := scale_make([2]i32{factor * 1000, -factor * 1000}, 1000)
+			// Divide the input by the factor so both axes encounter the
+			// same halfway cases at positive and negative font scales.
+			input := c_.value / f32(factor) if factor != 0 else c_.value
+			want := c_.want if factor != 0 else 0
+			testing.expect_value(t, scale_x_f(&scale, input), want)
+			testing.expect_value(t, scale_y_f(&scale, -input), want)
+		}
+	}
+}
+
+@(test)
+port__scale__tests__fractional_scaling_preserves_precision_when_rounding :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	scale := SCALE_DEFAULT
+	Case :: struct {
+		value: f32,
+		want:  i32,
+	}
+	for c_ in ([]Case{{transmute(f32)(transmute(u32)f32(0.5) - 1), 0}, {transmute(f32)(transmute(u32)f32(-0.5) + 1), -1}, {8_388_609, 8_388_609}, {-8_388_609, -8_388_609}}) {
+		testing.expect_value(t, scale_x_f(&scale, c_.value), c_.want)
+		testing.expect_value(t, scale_y_f(&scale, c_.value), c_.want)
+	}
+}
+
+@(test)
+port__scale__tests__font_metrics_and_rectangles_use_the_same_rounding :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	fixed :: font_types.f48_dot16_from_f64
+	halved := scale_make([2]i32{500, -500}, 1000)
+	testing.expect_value(t, scale_type.scale_x(&halved, fixed(-5)), -2)
+	testing.expect_value(t, scale_type.scale_y(&halved, fixed(5)), -2)
+	scale := SCALE_DEFAULT
+	testing.expect_value(t, scale_type.scale_x(&scale, fixed(-2.5)), -2)
+	testing.expect_value(t, scale_type.scale_y(&scale, fixed(-2.5)), -2)
+	testing.expect_value(
+		t,
+		scale_type.scale_rect(
+			&scale,
+			{x_min = fixed(-2.5), y_min = fixed(-1.5), x_max = fixed(0.5), y_max = fixed(2.5)},
+		),
+		font_types.Bounding_Box(i32){x_min = -2, y_min = -1, x_max = 1, y_max = 3},
+	)
+}
+
+// ---- shaper_font_2.odin ----
+
+@(test)
+port__shaper_font__tests__legacy_arabic_default_uvs_uses_the_nominal_mapping :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	//odinfmt: disable
+	dmap := []u8{
+		0, 0, 0, 1, 0, 0, 0, 5, 0, 0, 0, 12, // One Unicode UVS subtable.
+		0, 14, 0, 0, 0, 38, 0, 0, 0, 1, // Format 14, one selector.
+		0, 0xFE, 0, 0, 0, 0, 21, 0, 0, 0, 29, // FE00, both mapping offsets.
+		0, 0, 0, 1, 0, 6, 0x27, 0, // Default: U+0627.
+		0, 0, 0, 1, 0, 6, 0x28, 0, 5, // Non-default: U+0628 -> glyph 5.
+	}
+	//odinfmt: enable
+	font := replaced_table_font(t, #load("testdata/font-01/fonts/SimpArabicTest.ttf"), {'D', 'M', 'A', 'P'}, dmap)
+	defer read_fonts.font_destroy(&font)
+	shaper := shaper_font_make(&font)
+	glyph, ok := shaper_font_variation_glyph(&shaper, 0x0627, 0xFE00)
+	testing.expect(t, ok)
+	testing.expect_value(t, glyph, font_types.Glyph_Id(45))
+	glyph, ok = shaper_font_variation_glyph(&shaper, 0x0628, 0xFE00)
+	testing.expect(t, ok)
+	testing.expect_value(t, glyph, font_types.Glyph_Id(5))
+	_, ok = shaper_font_variation_glyph(&shaper, 0x0627, 0xFE01)
+	testing.expect(t, !ok)
 }

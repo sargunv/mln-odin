@@ -1,9 +1,8 @@
 # harfrust goldens
 
-What harfrust 0.15.0 (default features, with one codegen unit, over read-fonts
-0.47.0 for `shape_cases.tsv`, `shape_random.tsv` and `aat-03/apply.tsv` and
-over 0.46.0 for the rest) shapes,
-run as `crates/core/engine/src/text/shaper.rs` runs it: a `ShaperFont` at `24 * 64` units per em, a `ShapePlan` per script,
+What harfrust 0.16.2 (default features, with one codegen unit, over read-fonts
+0.47.0) shapes, run as `crates/core/engine/src/text/shaper.rs` runs it: a
+`ShaperFont` at `24 * 64` units per em, a `ShapePlan` per script,
 direction and language, one character per cluster, one `Buffer` reused for
 every run, and a variable font at its weight (and italic) as
 `crates/core/engine/src/text/weight.rs` sets it. `../shape_test.odin` shapes

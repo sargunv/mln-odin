@@ -1,6 +1,6 @@
 # harfrust lookup application goldens
 
-What harfrust 0.15.0's private lookup machinery (`src/ot/apply.rs`,
+What harfrust 0.16.2's private lookup machinery (`src/ot/apply.rs`,
 `src/ot/layout.rs`, `src/ot/gpos/mod.rs`) computes over seeded synthetic
 buffers, on a font without layout tables. `../../shape_test.odin` runs the
 same operations through this package and compares every row exactly. Whole fonts

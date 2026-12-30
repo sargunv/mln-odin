@@ -12,7 +12,19 @@ import read_fonts "mln:third_party/read_fonts"
 // `aat_map_destroy`.
 @(private)
 aat_map_default :: proc(allocator := context.allocator) -> Aat_Map {
-	return Aat_Map{allocator = allocator, chain_flags = make([dynamic][dynamic]Range_Flags, allocator)}
+	return Aat_Map {
+		allocator = allocator,
+		chain_flags = make([dynamic][dynamic]Range_Flags, allocator),
+		budget = BUDGET_AAT_MAP,
+	}
+}
+
+// Charges `cost * mult` against `budget` and reports whether it stayed
+// non-negative.
+@(private)
+budget_spend :: #force_inline proc(budget: ^i64, cost: i64, mult: i64) -> bool {
+	budget^ -= cost * mult
+	return budget^ >= 0
 }
 
 // Returns memory from `allocator`; free it with `aat_map_builder_destroy`.
@@ -39,8 +51,7 @@ aat_map_builder_make :: proc(language: ^Language, allocator := context.allocator
 }
 
 // Adds what a feature selects in the font's `feat` table. Returns false when
-// the font has no `feat` table, when AAT has no such feature, and, with nothing
-// added, for an `aalt` feature whose value is above 65535.
+// the font has no `feat` table and when AAT has no such feature.
 @(private)
 aat_map_builder_add_feature :: proc(self: ^Aat_Map_Builder, aat: ^Aat_Data, feature: ^Feature) -> (ok: bool) {
 	feat := (&aat.tables.feat.?) or_return
@@ -53,7 +64,11 @@ aat_map_builder_add_feature :: proc(self: ^Aat_Map_Builder, aat: ^Aat_Data, feat
 			return true
 		}
 
-		setting := support.try_int_cast(u16, feature.value) or_return
+		// AAT selectors are 16-bit; no chain can match a larger value.
+		setting, fits := support.try_int_cast(u16, feature.value)
+		if !fits {
+			return true
+		}
 		append(
 			&self.features,
 			Feature_Range {
@@ -63,6 +78,7 @@ aat_map_builder_add_feature :: proc(self: ^Aat_Map_Builder, aat: ^Aat_Data, feat
 					kind = u16(FEATURE_TYPE_CHARACTER_ALTERNATIVES),
 					setting = setting,
 					is_exclusive = true,
+					seq = len(self.features),
 				},
 			},
 		)
@@ -102,6 +118,7 @@ aat_map_builder_add_feature :: proc(self: ^Aat_Map_Builder, aat: ^Aat_Data, feat
 					kind = u16(mapping.aat_feature_type),
 					setting = setting,
 					is_exclusive = read_fonts.feature_name_is_exclusive(feature_name),
+					seq = len(self.features),
 				},
 			},
 		)
@@ -133,8 +150,17 @@ aat_map_builder_compile :: proc(self: ^Aat_Map_Builder, aat: ^Aat_Data, m: ^Aat_
 
 	sort_unstable_by(feature_events[:], feature_event_cmp)
 
-	// Add a strategic final event.
-	append(&feature_events, Feature_Event{index = int(max(u32)), start = false, seq = len(feature_events)})
+	// Add a strategic final event, with a feature `seq` that no added feature
+	// has, so that it deactivates none.
+	append(
+		&feature_events,
+		Feature_Event {
+			index = int(max(u32)),
+			start = false,
+			seq = len(feature_events),
+			feature = {seq = len(self.features) + 1},
+		},
+	)
 
 	// Scan events and save features for each range.
 	active_features := make([dynamic]Aat_Map_Feature_Info, context.temp_allocator)
@@ -169,13 +195,25 @@ aat_map_builder_compile :: proc(self: ^Aat_Map_Builder, aat: ^Aat_Data, m: ^Aat_
 			}
 
 			compile_flags(aat, self, m)
+
+			// Out of budget? Stop here; the fix-up below extends the
+			// ranges compiled so far to the end of the text.
+			if !budget_spend(&m.budget, 1, i64(len(active_features))) {
+				break
+			}
+
 			last_index = event.index
 		}
 
 		if event.start {
 			append(&active_features, event.feature)
-		} else if index, found := slice.linear_search(active_features[:], event.feature); found {
-			ordered_remove(&active_features, index)
+		} else {
+			for feature, i in active_features {
+				if feature.seq == event.feature.seq {
+					ordered_remove(&active_features, i)
+					break
+				}
+			}
 		}
 	}
 
@@ -186,8 +224,8 @@ aat_map_builder_compile :: proc(self: ^Aat_Map_Builder, aat: ^Aat_Data, m: ^Aat_
 	}
 }
 
-// Orders by kind, then by setting unless `a` is exclusive. The two settings of
-// an on/off pair compare equal.
+// Orders by kind, then by setting unless `a` is exclusive, then with the
+// feature added last first. The two settings of an on/off pair count as one.
 @(private)
 aat_map_feature_info_cmp :: proc(a, b: Aat_Map_Feature_Info) -> slice.Ordering {
 	if a.kind != b.kind {
@@ -196,7 +234,7 @@ aat_map_feature_info_cmp :: proc(a, b: Aat_Map_Feature_Info) -> slice.Ordering {
 	if !a.is_exclusive && (a.setting &~ 1) != (b.setting &~ 1) {
 		return slice.cmp(a.setting, b.setting)
 	}
-	return .Equal
+	return slice.cmp(b.seq, a.seq)
 }
 
 // Orders by index, ends before starts, then by the order of addition.

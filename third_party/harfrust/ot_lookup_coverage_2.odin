@@ -21,10 +21,14 @@ coverage_array_make :: proc(
 ) {
 	offsets := offsets
 	count := offsets_len(&offsets)
+	// Charge the offset array whether or not it is cached. The matchers walk it
+	// either way, and only the input is bounded by `MAX_CONTEXT_LENGTH`, so a long
+	// lookahead or backtrack aliased across subtables would otherwise be walked at
+	// every covered glyph for free.
+	budget_work(budget, count) or_return
 	if count > MAX_CONTEXT_LENGTH {
 		return Coverage_Array_Uncached(offsets), .None
 	}
-	budget_work(budget, count) or_return
 	budget_alloc(budget, Coverage, count) or_return
 	coverages := make([]Coverage, count, allocator)
 	for &coverage, index in coverages {
@@ -42,6 +46,12 @@ coverage_array_len :: proc(self: ^Coverage_Array) -> int {
 		return offsets_len((^Offsets)(&array))
 	}
 	return 0
+}
+
+// Values for a match function that looks up a coverage for each position.
+@(private)
+coverage_array_match_values :: proc(self: ^Coverage_Array) -> Match_Values {
+	return {count = coverage_array_len(self)}
 }
 
 @(private)

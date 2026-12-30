@@ -97,6 +97,8 @@ Morph_Subtable_Cache :: struct {
 	safe_to_break:           Safe_To_Break_Subtable,
 	glyph_set:               read_fonts.U32_Set, // Owned.
 	glyph_digest:            Set_Digest,
+	// A buffer without a glyph of this set can skip the subtable. Owned.
+	second_set:              Maybe(read_fonts.U32_Set),
 	class_cache:             Class_Cache,
 	// The parsed subtable, or `nil` if it is unreadable.
 	kind:                    Maybe(Morph_Subtable_Kind),
@@ -105,5 +107,8 @@ Morph_Subtable_Cache :: struct {
 @(private)
 morph_subtable_cache_destroy :: proc(self: ^Morph_Subtable_Cache) {
 	read_fonts.u32_set_destroy(&self.glyph_set)
+	if second_set, ok := &self.second_set.?; ok {
+		read_fonts.u32_set_destroy(second_set)
+	}
 	self^ = {}
 }

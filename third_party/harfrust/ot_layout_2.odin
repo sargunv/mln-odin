@@ -38,6 +38,59 @@ buffer_assert_gsubgpos_vars :: proc(self: ^Buffer) {
 	buffer_assert_var(self, GLYPH_INFO_GLYPH_PROPS_VAR)
 }
 
+// Whether an earlier token (one with a smaller start `ts`) already visited
+// the machine state `cs` at `p`, so that this one can be cut short.
+// Otherwise records the visit. Called only once the look-ahead has passed
+// `MAX_SYLLABLE_LOOKAHEAD`; `len_` is the length of the buffer.
+@(private)
+syllable_lookahead_memo_is_doomed_revisit :: proc(
+	self: ^Syllable_Lookahead_Memo,
+	p: int,
+	ts: int,
+	cs: int,
+	len_: int,
+) -> bool {
+	if self.seen == nil {
+		self.seen = make([]Syllable_Visit, len_, context.temp_allocator)
+		for &entry in self.seen {
+			entry.state = max(u32)
+		}
+	}
+	if p < 0 || p >= len(self.seen) {
+		return false
+	}
+	entry := &self.seen[p]
+	if entry.state == u32(cs) && entry.token_start < u32(ts) {
+		return true
+	}
+	entry^ = {
+		state       = u32(cs),
+		token_start = u32(ts),
+	}
+	return false
+}
+
+// Whether a syllable machine at `p` in the state `cs` can stop looking ahead,
+// `te` being the end of the last match of the token that starts at `ts`. It
+// then takes a category no rule continues with, which makes it fall back to
+// `te` exactly as an unbounded scan eventually would. This keeps the scan
+// linear on a joiner run while leaving the output of every real syllable
+// unchanged; see `Syllable_Lookahead_Memo`.
+@(private)
+syllable_lookahead_is_doomed :: #force_inline proc(
+	memo: ^Syllable_Lookahead_Memo,
+	p: int,
+	ts: int,
+	te: int,
+	cs: int,
+	len_: int,
+) -> bool {
+	return(
+		p - max(ts, te) >= MAX_SYLLABLE_LOOKAHEAD &&
+		syllable_lookahead_memo_is_doomed_revisit(memo, p, ts, cs, len_) \
+	)
+}
+
 @(private)
 has_kerning :: proc(aat: ^Aat_Data) -> bool {
 	return aat.tables.kern != nil
@@ -150,9 +203,18 @@ apply_layout_table :: proc(plan: ^Shape_Plan, font: ^Shaper_Font, buffer: ^Buffe
 	}
 }
 
-@(private = "file")
+@(private)
 apply_string :: proc($T: typeid, ctx: ^Apply_Context, lookup: ^Cached_Lookup) {
 	if buffer_is_empty(ctx.buffer) || ctx.lookup_mask == 0 {
+		return
+	}
+
+	// Lookups can share subtables, features can share lookups, and each
+	// stage applies its lookups anew, so the number of passes over the
+	// buffer is not bounded by the font size. Charge each pass for walking
+	// the buffer, even if it ends up applying at no glyph. Skipping a glyph
+	// is cheap, hence the division. Same as HarfBuzz's apply_string().
+	if !buffer_charge_ops(ctx.buffer, ctx.buffer.len / 16) {
 		return
 	}
 
@@ -229,6 +291,10 @@ apply_synthesized_subst_lookup :: proc(ctx: ^Apply_Context, lookup: ^Cached_Look
 
 	assert(lookup.is_subst)
 	assert(!lookup.is_reversed)
+	// Charged as in `apply_string`, which HarfBuzz uses for these too.
+	if !buffer_charge_ops(ctx.buffer, ctx.buffer.len / 16) {
+		return
+	}
 	ctx.lookup_props = lookup.props
 	apply_context_update_matchers(ctx)
 	buffer_clear_output(ctx.buffer)
@@ -266,6 +332,10 @@ apply_backward :: proc(ctx: ^Apply_Context, lookup: ^Cached_Lookup) {
 
 		ctx.buffer.idx = idx
 		lookup.walk(lookup, ctx, false)
+
+		if !ctx.buffer.successful {
+			break
+		}
 
 		if idx == 0 {
 			break

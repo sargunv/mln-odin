@@ -141,6 +141,7 @@ build_lookup_at :: proc(
 			table_data  = table_data,
 			offset      = offset + int(u32(font_types.big_endian_get(subtable_offset))),
 			is_subst    = is_subst,
+			is_reversed = cached.is_reversed,
 			with_caches = index < MAX_CACHED_SUBTABLES,
 			budget      = budget,
 		}
@@ -499,6 +500,12 @@ source_build :: proc(
 		if is_extension(self.is_subst, ext_type) {
 			return {}, .Invalid
 		}
+		// The direction is fixed by the first subtable: a reverse chain walked
+		// forward never advances past a glyph it keeps matching, and the other
+		// kinds need the output buffer that a backward walk does not have.
+		if self.is_subst && (ext_type == 8) != self.is_reversed {
+			return {}, .Invalid
+		}
 		// Two 32-bit offsets and a 16-bit one: the sum can't overflow.
 		source := self
 		source.offset += int(u32(read_fonts.extension_subst_format1_extension_offset(&ext)))
@@ -528,6 +535,35 @@ source_class_pairs :: proc(
 	data, ok, exhausted := pair_pos2_make(pairs, caches, budget, allocator)
 	build_error_from_exhausted(exhausted) or_return
 	return source_finish(self, coverage, coverage_err, data, ok, allocator)
+}
+
+// A glyph lookup cache for `coverage`, if the kind uses one and the coverage is
+// worth caching. Returns memory from `allocator`; free it with
+// `coverage_cache_destroy`.
+@(private = "file")
+source_coverage_cache :: proc(
+	self: Source,
+	coverage: ^Coverage,
+	caches_coverage: bool,
+	membership: bool,
+	allocator := context.allocator,
+) -> (
+	cache: Coverage_Cache,
+	err: Exhausted,
+) {
+	if !self.with_caches {
+		return nil, .None
+	}
+	cost := coverage_cost(coverage)
+	if membership && cost >= MIN_CACHED_MEMBERSHIP_COST {
+		budget_alloc(self.budget, Binary_Cache, 1) or_return
+		return new_clone(cache_make(14, 1, 256, u8), allocator), .None
+	}
+	if !caches_coverage || cost < MIN_CACHED_COVERAGE_COST {
+		return nil, .None
+	}
+	budget_alloc(self.budget, Mapping_Cache, 1) or_return
+	return new_clone(cache_make(16, 8, 256, u16), allocator), .None
 }
 
 // Completes a subtable from the two results of reading its first glyph's
@@ -560,23 +596,31 @@ source_finish :: proc(
 		return {}, .Exhausted
 	}
 	cache_cost := subtable_digests_cache_cost(&data)
-	coverage_cache: ^Mapping_Cache
-	if self.with_caches && subtable_digests_caches_coverage(T) && coverage_cost(&table) >= MIN_CACHED_COVERAGE_COST {
-		if budget_alloc(self.budget, Mapping_Cache, 1) != .None {
-			subtable_data_destroy(&data, allocator)
-			return {}, .Exhausted
-		}
-		coverage_cache = new_clone(cache_make(16, 8, 256, u16), allocator)
+	membership := false
+	when T == Chain_Context3 {
+		// A chained context by coverages ignores the index of its first glyph.
+		membership = data.chained
+	}
+	coverage_cache, cache_exhausted := source_coverage_cache(
+		self,
+		&table,
+		subtable_digests_caches_coverage(T),
+		membership,
+		allocator,
+	)
+	if cache_exhausted != .None {
+		subtable_data_destroy(&data, allocator)
+		return {}, .Exhausted
 	}
 	kind, kind_exhausted := into_kind(data, self.budget, allocator)
 	if kind_exhausted != .None {
-		free(coverage_cache, allocator)
+		coverage_cache_destroy(&coverage_cache, allocator)
 		return {}, .Exhausted
 	}
 	digest, digest_exhausted := coverage_digest(&table, self.budget)
 	if digest_exhausted != .None {
 		cached_subtable_kind_destroy(&kind, allocator)
-		free(coverage_cache, allocator)
+		coverage_cache_destroy(&coverage_cache, allocator)
 		return {}, .Exhausted
 	}
 	fns := into_kind_fns(T)

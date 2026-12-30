@@ -1,6 +1,6 @@
 # harfrust shape-01 goldens
 
-What harfrust 0.15.0 (default features, read-fonts 0.46.0, as mln-rs's
+What harfrust 0.16.2 (default features, read-fonts 0.47.0, as mln-rs's
 `Cargo.lock` builds them) does in `src/fallback.rs` and `src/shape.rs` where
 `../shape_cases.tsv` and `../shape_random.tsv` do not look: the fallback
 positioning run directly on given glyphs, and shaping with every option a

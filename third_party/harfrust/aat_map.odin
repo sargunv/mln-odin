@@ -11,7 +11,16 @@ import "base:runtime"
 Aat_Map :: struct {
 	allocator:   runtime.Allocator,
 	chain_flags: [dynamic][dynamic]Range_Flags, // Owned.
+	// Remaining allowance for this compilation; see `BUDGET_AAT_MAP`.
+	budget:      i64,
 }
+
+// Starting allowance for compiling one AAT feature map. The morx/mort chains
+// come from the font and the feature ranges from the caller, so neither input
+// bounds their product; compilation stops once this is spent and the last
+// ranges compiled extend to the end of the text (best-effort degradation).
+@(private)
+BUDGET_AAT_MAP :: i64(1 << 24)
 
 // HB: hb_aat_map_t::range_flags_t
 @(private)
@@ -40,6 +49,9 @@ Aat_Map_Feature_Info :: struct {
 	kind:         u16,
 	setting:      u16,
 	is_exclusive: bool,
+	// The feature's place among the added ones; the last of two settings of a
+	// kind wins.
+	seq:          int,
 }
 
 // HB: hb_aat_map_builder_t::feature_range_t

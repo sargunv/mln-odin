@@ -1,6 +1,6 @@
 # harfrust `morx` and `mort` goldens
 
-What harfrust 0.15.0's `src/aat/morx.rs` computes for whole tables, called the
+What harfrust 0.16.2's `src/aat/morx.rs` computes for whole tables, called the
 way `AatCache` and `aat::layout::substitute` call it: the cache of every
 subtable, the flags `compile_flags` gives each chain and cluster range, and the
 glyphs `apply_table` leaves in a buffer. `../../shape_test.odin` does the same

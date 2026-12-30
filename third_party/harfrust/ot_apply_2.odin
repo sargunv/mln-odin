@@ -3,6 +3,7 @@ package mln_third_party_harfrust
 // The matchers, the skipping iterator and the apply context's procs. The
 // module's types are ot_apply.odin's.
 
+import "base:intrinsics"
 import "core:slice"
 import font_types "mln:third_party/font_types"
 import read_fonts "mln:third_party/read_fonts"
@@ -18,13 +19,21 @@ match_always :: proc(env: rawptr, info: ^Glyph_Info, value: u32) -> bool {
 	return true
 }
 
-// Matches the input sequence of `input_len` glyphs after the current one. `ok`
-// is false if an index fell outside the buffer; `p_total_component_count` may
-// be nil.
+@(private)
+match_values_get :: #force_inline proc(self: ^Match_Values, index: int) -> u32 {
+	if self.width == 0 {
+		return u32(index)
+	}
+	return read_uint(self.bytes, index * self.width, self.width)
+}
+
+// Matches the glyphs after the current one with the values of `input`. `ok` is
+// false if an index fell outside the buffer; `p_total_component_count` may be
+// nil.
 @(private)
 match_input :: proc(
 	ctx: ^Apply_Context,
-	input_len: u16,
+	input: Match_Values,
 	match_func: Match_Func,
 	end_position: ^int,
 	p_total_component_count: ^u8,
@@ -60,7 +69,8 @@ match_input :: proc(
 		May_Skip,
 	}
 
-	count := int(input_len) + 1
+	input := input
+	count := input.count + 1
 
 	if count == 1 {
 		end_position^ = ctx.buffer.idx + 1
@@ -98,7 +108,7 @@ match_input :: proc(
 
 	for i in 1 ..< count {
 		unsafe_to := 0
-		if !skipping_iterator_next(&iter, &unsafe_to) {
+		if !skipping_iterator_next(&iter, &unsafe_to, match_values_get(&input, i - 1)) {
 			end_position^ = unsafe_to
 			return false, true
 		}
@@ -134,6 +144,9 @@ match_input :: proc(
 							break
 						}
 					}
+
+					// Charge the walk; it repeats for every match attempt.
+					buffer_spend_ops(iter.buffer, iter.buffer.out_len - j)
 
 					if found && j < len(out) && skipping_iterator_may_skip(&iter, &out[j]) == .Yes {
 						ligbase = .May_Skip
@@ -171,8 +184,14 @@ match_input :: proc(
 }
 
 @(private)
-match_backtrack :: proc(ctx: ^Apply_Context, backtrack_len: u16, match_func: Match_Func, match_start: ^int) -> bool {
-	if backtrack_len == 0 {
+match_backtrack :: proc(
+	ctx: ^Apply_Context,
+	backtrack: Match_Values,
+	match_func: Match_Func,
+	match_start: ^int,
+) -> bool {
+	backtrack := backtrack
+	if backtrack.count == 0 {
 		match_start^ = buffer_backtrack_len(ctx.buffer)
 		return true
 	}
@@ -182,9 +201,9 @@ match_backtrack :: proc(ctx: ^Apply_Context, backtrack_len: u16, match_func: Mat
 		buffer_index_failed(iter.buffer)
 	}
 
-	for _ in 0 ..< backtrack_len {
+	for i in 0 ..< backtrack.count {
 		unsafe_from := 0
-		if !skipping_iterator_prev(&iter, &unsafe_from) {
+		if !skipping_iterator_prev(&iter, &unsafe_from, match_values_get(&backtrack, i)) {
 			match_start^ = unsafe_from
 			return false
 		}
@@ -197,12 +216,13 @@ match_backtrack :: proc(ctx: ^Apply_Context, backtrack_len: u16, match_func: Mat
 @(private)
 match_lookahead :: proc(
 	ctx: ^Apply_Context,
-	lookahead_len: u16,
+	lookahead: Match_Values,
 	match_func: Match_Func,
 	start_index: int,
 	end_index: ^int,
 ) -> bool {
-	if lookahead_len == 0 {
+	lookahead := lookahead
+	if lookahead.count == 0 {
 		end_index^ = start_index
 		return true
 	}
@@ -215,9 +235,9 @@ match_lookahead :: proc(
 		buffer_index_failed(iter.buffer)
 	}
 
-	for _ in 0 ..< lookahead_len {
+	for i in 0 ..< lookahead.count {
 		unsafe_to := 0
-		if !skipping_iterator_next(&iter, &unsafe_to) {
+		if !skipping_iterator_next(&iter, &unsafe_to, match_values_get(&lookahead, i)) {
 			end_index^ = unsafe_to
 			return false
 		}
@@ -244,14 +264,8 @@ matcher_make :: proc(ctx: ^Apply_Context, context_match: bool) -> Matcher {
 }
 
 @(private = "file")
-matcher_may_match :: proc(
-	self: ^Matcher,
-	info: ^Glyph_Info,
-	glyph_data: u32,
-	match_func: Match_Func,
-	syllable: u8,
-) -> May_Match {
-	if info.mask & self.mask == 0 || (self.per_syllable && syllable != 0 && syllable != glyph_info_syllable(info)) {
+matcher_may_match :: proc(self: ^Matcher, info: ^Glyph_Info, glyph_data: u32, match_func: Match_Func) -> May_Match {
+	if info.mask & self.mask == 0 {
 		return .No
 	}
 
@@ -293,13 +307,18 @@ match_info :: #force_inline proc(
 	match_func: Match_Func,
 	syllable: u8,
 ) -> Match_Result {
+	// Do not skip glyphs from another syllable.
+	if matcher.per_syllable && syllable != 0 && syllable != glyph_info_syllable(info) {
+		return .Not_Match
+	}
+
 	skip := matcher_may_skip(matcher, info, ot, lookup_props)
 
 	if skip == .Yes {
 		return .Skip
 	}
 
-	match := matcher_may_match(matcher, info, glyph_data, match_func, syllable)
+	match := matcher_may_match(matcher, info, glyph_data, match_func)
 
 	if match == .Yes || (match == .Maybe && skip == .No) {
 		return .Match
@@ -310,6 +329,20 @@ match_info :: #force_inline proc(
 	}
 
 	return .Skip
+}
+
+// Charges a nonempty run of skipped glyphs.
+//
+// A work-budget unit stands for roughly a hundred nanoseconds of shaping;
+// skipping a glyph costs a few. Charge the run accordingly; short runs are free.
+@(private)
+spend_skip_ops :: #force_inline proc(buffer: ^Buffer, count: int) {
+	assert(count > 0)
+	// `buffer_spend_ops` clamps the count to an i32. A run can be longer after
+	// GSUB expansion, so subtract in a wider type.
+	remaining := intrinsics.saturating_sub(i64(buffer.max_ops), i64(count / 32))
+	buffer.max_ops = i32(max(remaining, i64(min(i32))))
+	buffer.successful &= buffer.max_ops >= 0
 }
 
 // In harfbuzz, skipping iterator works quite differently than it works here. In harfbuzz,
@@ -354,82 +387,143 @@ skipping_iterator_set_match_position :: proc(self: ^Skipping_Iterator, idx: int,
 	self.match_positions[idx] = u32(position)
 }
 
-// Moves to the next matching glyph. When none matches, returns false and
-// writes the end of the range the failure depended on to `unsafe_to`, if
-// it is not nil.
+// Moves to the next glyph that matches `glyph_data`. When none does, returns
+// false and writes the end of the range the failure depended on to `unsafe_to`,
+// if it is not nil.
 @(private)
-skipping_iterator_next :: proc(self: ^Skipping_Iterator, unsafe_to: ^int) -> bool {
-	stop := max(self.buf_len - 1, 0)
-
-	for self.buf_idx < stop {
+skipping_iterator_next :: #force_inline proc(self: ^Skipping_Iterator, unsafe_to: ^int, glyph_data: u32 = 0) -> bool {
+	if self.buf_idx < max(self.buf_len - 1, 0) {
+		start := self.buf_idx
 		self.buf_idx += 1
-
-		switch skipping_iterator_match_at(self, self.buf_idx) {
+		switch skipping_iterator_match_at(self, self.buf_idx, glyph_data) {
 		case .Match:
-			self.glyph_data += 1
 			return true
 		case .Not_Match:
-			if unsafe_to != nil {
-				unsafe_to^ = self.buf_idx + 1
-			}
-
-			return false
 		case .Skip:
-			continue
+			return skipping_iterator_next_slow(self, start, unsafe_to, glyph_data)
 		}
 	}
-
 	if unsafe_to != nil {
 		unsafe_to^ = self.buf_idx + 1
 	}
-
 	return false
 }
 
-// Moves to the previous matching glyph of the output. When none matches,
-// returns false and writes the start of the range the failure depended on
-// to `unsafe_from`, if it is not nil.
-@(private)
-skipping_iterator_prev :: proc(self: ^Skipping_Iterator, unsafe_from: ^int) -> bool {
-	stop := 0
-	out_info := buffer_out_info(self.buffer)
-
-	for self.buf_idx > stop {
-		self.buf_idx -= 1
-
-		// A position outside the output ends the search.
-		result := Match_Result.Not_Match
-		if self.buf_idx < len(out_info) {
-			result = match_info(
-				self.matcher,
-				&out_info[self.buf_idx],
-				self.ot,
-				self.lookup_props,
-				self.glyph_data,
-				self.match_func,
-				self.syllable,
-			)
-		}
-		switch result {
+// Entered after the first skip. Finishes the walk before charging it, as the
+// callers stop repeated walks once `successful` clears. Kept out of line, so
+// that budget writes stay out of the common first-candidate path.
+@(private = "file")
+skipping_iterator_next_slow :: #force_no_inline proc(
+	self: ^Skipping_Iterator,
+	start: int,
+	unsafe_to: ^int,
+	glyph_data: u32,
+) -> bool {
+	stop := max(self.buf_len - 1, 0)
+	walk: for self.buf_idx < stop {
+		self.buf_idx += 1
+		switch skipping_iterator_match_at(self, self.buf_idx, glyph_data) {
 		case .Match:
-			self.glyph_data += 1
+			spend_skip_ops(self.buffer, self.buf_idx - start - 1)
+			return true
+		case .Not_Match:
+			spend_skip_ops(self.buffer, self.buf_idx - start - 1)
+			if unsafe_to != nil {
+				unsafe_to^ = self.buf_idx + 1
+			}
+			return false
+		case .Skip:
+			continue walk
+		}
+	}
+	spend_skip_ops(self.buffer, self.buf_idx - start)
+	if unsafe_to != nil {
+		unsafe_to^ = self.buf_idx + 1
+	}
+	return false
+}
+
+// Moves to the previous glyph of the output that matches `glyph_data`. When
+// none does, returns false and writes the start of the range the failure
+// depended on to `unsafe_from`, if it is not nil.
+@(private)
+skipping_iterator_prev :: #force_inline proc(
+	self: ^Skipping_Iterator,
+	unsafe_from: ^int,
+	glyph_data: u32 = 0,
+) -> bool {
+	if self.buf_idx > 0 {
+		start := self.buf_idx
+		self.buf_idx -= 1
+		switch skipping_iterator_match_back_at(self, self.buf_idx, glyph_data) {
+		case .Match:
 			return true
 		case .Not_Match:
 			if unsafe_from != nil {
 				unsafe_from^ = max(self.buf_idx, 1) - 1
 			}
-
 			return false
 		case .Skip:
-			continue
+			return skipping_iterator_prev_slow(self, start, unsafe_from, glyph_data)
 		}
 	}
-
 	if unsafe_from != nil {
 		unsafe_from^ = 0
 	}
-
 	return false
+}
+
+// As `skipping_iterator_next_slow`.
+@(private = "file")
+skipping_iterator_prev_slow :: #force_no_inline proc(
+	self: ^Skipping_Iterator,
+	start: int,
+	unsafe_from: ^int,
+	glyph_data: u32,
+) -> bool {
+	walk: for self.buf_idx > 0 {
+		self.buf_idx -= 1
+		switch skipping_iterator_match_back_at(self, self.buf_idx, glyph_data) {
+		case .Match:
+			spend_skip_ops(self.buffer, start - self.buf_idx - 1)
+			return true
+		case .Not_Match:
+			spend_skip_ops(self.buffer, start - self.buf_idx - 1)
+			if unsafe_from != nil {
+				unsafe_from^ = max(self.buf_idx, 1) - 1
+			}
+			return false
+		case .Skip:
+			continue walk
+		}
+	}
+	spend_skip_ops(self.buffer, start - self.buf_idx)
+	if unsafe_from != nil {
+		unsafe_from^ = 0
+	}
+	return false
+}
+
+@(private = "file")
+skipping_iterator_match_back_at :: #force_inline proc(
+	self: ^Skipping_Iterator,
+	idx: int,
+	glyph_data: u32,
+) -> Match_Result {
+	// A position outside the output ends the search without charging it.
+	out_info := buffer_out_info(self.buffer)
+	if idx >= len(out_info) {
+		return .Not_Match
+	}
+	return match_info(
+		self.matcher,
+		&out_info[idx],
+		self.ot,
+		self.lookup_props,
+		glyph_data,
+		self.match_func,
+		self.syllable,
+	)
 }
 
 @(private)
@@ -469,7 +563,7 @@ skipping_iterator_may_skip :: proc(self: ^Skipping_Iterator, info: ^Glyph_Info) 
 }
 
 @(private)
-skipping_iterator_match_at :: proc(self: ^Skipping_Iterator, idx: int) -> Match_Result {
+skipping_iterator_match_at :: #force_inline proc(self: ^Skipping_Iterator, idx: int, glyph_data: u32) -> Match_Result {
 	// A position outside the buffer never matches.
 	if idx < 0 || idx >= len(self.buffer.info) {
 		return .Not_Match
@@ -479,7 +573,7 @@ skipping_iterator_match_at :: proc(self: ^Skipping_Iterator, idx: int) -> Match_
 		&self.buffer.info[idx],
 		self.ot,
 		self.lookup_props,
-		self.glyph_data,
+		glyph_data,
 		self.match_func,
 		self.syllable,
 	)
@@ -518,8 +612,11 @@ apply_lookup :: proc(
 			break
 		}
 
+		// A record that recurses is charged by `apply_context_recurse`; the ones
+		// skipped below are charged here, as a rule can carry up to 65535 of them.
 		idx := int(read_fonts.sequence_lookup_record_sequence_index(record))
 		if idx >= count {
+			buffer_charge_ops(ctx.buffer, 1)
 			continue
 		}
 
@@ -527,6 +624,7 @@ apply_lookup :: proc(
 
 		// This can happen if earlier recursed lookups deleted many entries.
 		if int(ctx.match_positions[idx]) >= orig_len {
+			buffer_charge_ops(ctx.buffer, 1)
 			continue
 		}
 
@@ -642,6 +740,14 @@ rule_set_digest_is_full :: proc(self: Rule_Set_Digest) -> bool {
 @(private)
 rule_set_digest_may_have :: proc(self: Rule_Set_Digest, value: u32) -> bool {
 	return self & (1 << (value & 63)) != 0
+}
+
+// Charges `count` lookups, subtables, rules or ligatures about to be examined.
+// Returns false once the operations are spent.
+@(private)
+would_apply_context_charge :: proc(self: ^Would_Apply_Context, count: int) -> bool {
+	self.max_ops^ = intrinsics.saturating_sub(self.max_ops^, i32(min(count, int(max(i32)))))
+	return self.max_ops^ >= 0
 }
 
 @(private = "file")
@@ -1002,10 +1108,12 @@ ligate_input :: proc(
 	if !is_mark_ligature && last_lig_id != 0 {
 		// Re-adjust components for any marks following.
 		slice_ := buffer_info_slice(ctx.buffer)
+		walked := 0
 		for &info in slice_[min(ctx.buffer.idx, len(slice_)):] {
 			if last_lig_id != glyph_info_lig_id(&info) {
 				break
 			}
+			walked += 1
 
 			this_comp := glyph_info_lig_comp(&info)
 			if this_comp == 0 {
@@ -1016,6 +1124,9 @@ ligate_input :: proc(
 			new_lig_comp := comps_so_far - last_num_comps + min(this_comp, last_num_comps)
 			glyph_info_set_lig_props_for_mark(&info, lig_id, new_lig_comp)
 		}
+		// The marks are rewritten again by the next ligation, so a run of
+		// ligatures over the same marks is quadratic; charge the walk once.
+		buffer_charge_ops(ctx.buffer, walked)
 	}
 
 	return true

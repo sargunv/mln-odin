@@ -1,6 +1,6 @@
 # harfrust GPOS subtable goldens
 
-What harfrust 0.15.0's private `src/ot/lookup/gpos.rs` computes: every kind and
+What harfrust 0.16.2's private `src/ot/lookup/gpos.rs` computes: every kind and
 width of positioning subtable, built from its table and applied glyph by glyph
 over random buffers. `../../shape_test.odin` does the same through this package
 and compares every row exactly. Whole fonts shaped from text are covered by the

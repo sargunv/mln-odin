@@ -24,6 +24,9 @@ Aat_Cache :: struct {
 	kerx_once: sync.Once,
 	kerx:      ^Kerx_Table_Cache_Yoke, // Owned; set once by `kerx_once`.
 	tables:    ^Cached_Aat_Tables_Yoke, // Owned; nil for a font without tables.
+	// The allowance shared by the accelerators above, as the layout
+	// lookups share theirs.
+	budget:    Budget,
 }
 
 @(private)

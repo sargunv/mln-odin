@@ -1,6 +1,6 @@
 # harfrust lookup cache goldens
 
-What harfrust 0.15.0's lookup cache (`src/ot/lookup/mod.rs`, `coverage.rs` and
+What harfrust 0.16.2's lookup cache (`src/ot/lookup/mod.rs`, `coverage.rs` and
 `build.rs`) makes of coverages, class definitions and lookups, and what the
 lookups do to synthetic buffers, on a font without layout tables.
 `../../shape_test.odin` runs the same operations through this package and
@@ -67,7 +67,7 @@ SHA-256 of the rest (`../README.md`).
 `harfrust/tests/fonts/rb_custom/PT_Sans-Caption-Web-Regular.ttf` and
 `fonts/clusterfuzz-5665051575648256-overlapping-pair-sets.otf` is
 `fuzz/corpus/fuzz_shape/clusterfuzz-5665051575648256-overlapping-pair-sets.otf`
-of github.com/harfbuzz/harfrust at tag 0.15.0, unchanged; the published crate
+of github.com/harfbuzz/harfrust at tag 0.16.2, unchanged; the published crate
 leaves them out. The unit tests of `src/ot/lookup/mod.rs` read them.
 
 ## Oracle

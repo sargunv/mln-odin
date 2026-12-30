@@ -33,21 +33,50 @@ rule_set :: proc(sets: ^Rule_Sets, index: int, layout: Rule_Layout) -> (rules: R
 	return rules_read(offsets_data(sets, index) or_return, layout)
 }
 
+// Charges every rule of every rule set in `sets` to `budget`, as the lookup is
+// built, so that a lookup whose rule offsets alias one long rule is discarded
+// here rather than walked at every glyph.
+//
+// Unlike digest construction, this walk is unconditional: it visits and pays
+// for every set and rule, so no early exit can leave a retained rule uncharged:
+// neither a digest giving up, nor an absent class definition, nor an unreadable
+// rule. It charges each offset it visits before following it, so the walk
+// itself stays bounded.
+@(private = "file")
+charge_rules :: proc($W: int, sets: ^Rule_Sets, layout: Rule_Layout, budget: ^Budget) -> (err: Exhausted) {
+	budget_work(budget, offsets_len(sets)) or_return
+	for index in 0 ..< offsets_len(sets) {
+		if offsets_is_null(sets, index) {
+			continue
+		}
+		rules := rule_set(sets, index, layout) or_continue
+		budget_work(budget, rules_len(&rules)) or_return
+		for rule_index in 0 ..< rules_len(&rules) {
+			data := rules_rule(&rules, rule_index) or_continue
+			rule := parsed_rule_try_parse(W, data, layout) or_continue
+			budget_work(budget, parsed_rule_byte_len(&rule)) or_return
+		}
+	}
+	return .None
+}
+
 // Calls `f` with each rule of each rule set present in `sets`, stopping
 // with `ok` false at one that can't be read, and where `f` returns it.
+//
+// This builds digests only and charges no budget. Every caller runs
+// `charge_rules` first, which pays for the same rules, so stopping early here
+// never leaves a retained rule uncharged.
 @(private = "file")
 for_each_rule :: proc(
 	$W: int,
 	sets: ^Rule_Sets,
 	layout: Rule_Layout,
-	budget: ^Budget,
 	f: proc(rule: ^Parsed_Rule(W), data_: $D) -> (ok: bool, err: Exhausted),
 	data_: D,
 ) -> (
 	ok: bool,
 	err: Exhausted,
 ) {
-	budget_work(budget, offsets_len(sets)) or_return
 	for index in 0 ..< offsets_len(sets) {
 		if offsets_is_null(sets, index) {
 			continue
@@ -56,7 +85,6 @@ for_each_rule :: proc(
 		if !readable {
 			return false, .None
 		}
-		budget_work(budget, rules_len(&rules)) or_return
 		for rule_index in 0 ..< rules_len(&rules) {
 			data, has_rule := rules_rule(&rules, rule_index)
 			if !has_rule {
@@ -245,12 +273,12 @@ glyph_seconds :: proc(
 	digest: Set_Digest,
 	err: Exhausted,
 ) {
+	charge_rules(W, sets, layout, budget) or_return
 	set: Set_Digest
 	valid := for_each_rule(
 		W,
 		sets,
 		layout,
-		budget,
 		proc(rule: ^Parsed_Rule(W), set: ^Set_Digest) -> (ok: bool, err: Exhausted) {
 			second, has_second := values_first(&rule.input)
 			if !has_second {
@@ -517,6 +545,8 @@ chain_context2_digest_second :: proc(self: ^Chain_Context2, budget: ^Budget) -> 
 		budget: ^Budget,
 	}
 
+	// Charge the rules before any early return, so that none goes uncharged.
+	charge_rules(CLASS, &self.rule_sets, self.layout, budget) or_return
 	if class_def_is_none(&self.input) {
 		return SET_DIGEST_FULL, .None
 	}
@@ -528,7 +558,6 @@ chain_context2_digest_second :: proc(self: ^Chain_Context2, budget: ^Budget) -> 
 		CLASS,
 		&self.rule_sets,
 		self.layout,
-		budget,
 		proc(rule: ^Parsed_Rule(CLASS), env: ^Env) -> (ok: bool, err: Exhausted) {
 			if second, has_second := values_first(&rule.input); has_second {
 				class_def_add_class_to(&env.self.input, &env.digest, second, env.budget) or_return
@@ -566,6 +595,8 @@ chain_context3_make :: proc(
 ) {
 	data := read_fonts.chained_sequence_context_format3_offset_data(table)
 	narrow := int(CONTEXT_NARROW)
+	records := read_fonts.chained_sequence_context_format3_seq_lookup_records(table)
+	budget_work(budget, len(records) * size_of(read_fonts.Sequence_Lookup_Record)) or_return
 	inputs := coverage_array_make(
 		offsets_after_first(
 			data,
@@ -603,7 +634,7 @@ chain_context3_make :: proc(
 			inputs = inputs,
 			backtrack = backtrack,
 			lookahead = lookahead,
-			records = read_fonts.chained_sequence_context_format3_seq_lookup_records(table),
+			records = records,
 			chained = true,
 		},
 		.None
@@ -657,6 +688,7 @@ chain_context3_from_plain_parts :: proc(
 	value: Chain_Context3,
 	err: Exhausted,
 ) {
+	budget_work(budget, len(records) * size_of(read_fonts.Sequence_Lookup_Record)) or_return
 	coverages := coverage_array_make(inputs, budget, allocator) or_return
 	return Chain_Context3{inputs = coverages, records = records, chained = false}, .None
 }
@@ -667,7 +699,7 @@ chain_context3_apply :: proc(self: ^Chain_Context3, ctx: ^Apply_Context, _index:
 	match_end := 0
 	input_matches := match_input(
 		ctx,
-		u16(coverage_array_len(&self.inputs)),
+		coverage_array_match_values(&self.inputs),
 		covered_at_func(&self.inputs),
 		&match_end,
 		nil,
@@ -687,7 +719,7 @@ chain_context3_apply :: proc(self: ^Chain_Context3, ctx: ^Apply_Context, _index:
 	if !(input_matches &&
 		   match_lookahead(
 			   ctx,
-			   u16(coverage_array_len(&self.lookahead)),
+			   coverage_array_match_values(&self.lookahead),
 			   covered_at_func(&self.lookahead),
 			   match_end,
 			   &end_index,
@@ -698,7 +730,7 @@ chain_context3_apply :: proc(self: ^Chain_Context3, ctx: ^Apply_Context, _index:
 	start_index := ctx.buffer.out_len
 	if !match_backtrack(
 		ctx,
-		u16(coverage_array_len(&self.backtrack)),
+		coverage_array_match_values(&self.backtrack),
 		covered_at_func(&self.backtrack),
 		&start_index,
 	) {
@@ -869,29 +901,29 @@ parsed_rule_try_chain :: proc($W: int, data: read_fonts.Font_Data) -> (rule: Par
 		true
 }
 
+// The bytes of the rule, with its counts and lookup records: also of records
+// whose sequence indices are out of range, which shaping skips and so never
+// charges.
+@(private = "file")
+parsed_rule_byte_len :: proc(self: ^Parsed_Rule($W)) -> int {
+	counts := 8 if self.chained else 4
+	return(
+		counts +
+		(values_len(&self.backtrack) + values_len(&self.input) + values_len(&self.lookahead)) * W +
+		len(self.records) * size_of(read_fonts.Sequence_Lookup_Record) \
+	)
+}
+
 // Matches the input, lookahead and backtrack sequences in that order
 // and applies the lookup records.
 @(private = "file")
 parsed_rule_apply :: proc(self: ^Parsed_Rule($W), ctx: ^Apply_Context, matchers: ^Chain_Matchers) -> (ok: bool) {
-	Env :: struct($W: int) {
-		sequence: ^Values(W),
-		matches:  Match_Func,
+	if !ctx.buffer.successful {
+		return false
 	}
-	matches :: proc(env: rawptr, info: ^Glyph_Info, index: u32) -> bool {
-		env := (^Env(W))(env)
-		return sequence_matches(env.sequence, index, info, env.matches)
-	}
-
 	end_index := ctx.buffer.idx
 	match_end := 0
-	input_env := Env(W){&self.input, matchers.input}
-	matched := match_input(
-		ctx,
-		u16(values_len(&self.input)),
-		{env = &input_env, call = matches},
-		&match_end,
-		nil,
-	) or_return
+	matched := match_input(ctx, values_match_values(&self.input), matchers.input, &match_end, nil) or_return
 	if !matched {
 		if self.chained {
 			buffer_unsafe_to_concat(ctx.buffer, ctx.buffer.idx, end_index)
@@ -904,20 +936,12 @@ parsed_rule_apply :: proc(self: ^Parsed_Rule($W), ctx: ^Apply_Context, matchers:
 		return true
 	}
 	end_index = match_end
-	lookahead_env := Env(W){&self.lookahead, matchers.lookahead}
-	if !match_lookahead(
-		ctx,
-		u16(values_len(&self.lookahead)),
-		{env = &lookahead_env, call = matches},
-		match_end,
-		&end_index,
-	) {
+	if !match_lookahead(ctx, values_match_values(&self.lookahead), matchers.lookahead, match_end, &end_index) {
 		buffer_unsafe_to_concat(ctx.buffer, ctx.buffer.idx, end_index)
 		return false
 	}
 	start_index := ctx.buffer.out_len
-	backtrack_env := Env(W){&self.backtrack, matchers.backtrack}
-	if !match_backtrack(ctx, u16(values_len(&self.backtrack)), {env = &backtrack_env, call = matches}, &start_index) {
+	if !match_backtrack(ctx, values_match_values(&self.backtrack), matchers.backtrack, &start_index) {
 		buffer_unsafe_to_concat_from_outbuffer(ctx.buffer, start_index, end_index)
 		return false
 	}
@@ -926,12 +950,6 @@ parsed_rule_apply :: proc(self: ^Parsed_Rule($W), ctx: ^Apply_Context, matchers:
 	return true
 }
 
-// Whether the glyph matches value `index` of `sequence`.
-@(private = "file")
-sequence_matches :: proc(sequence: ^Values($W), index: u32, info: ^Glyph_Info, matches: Match_Func) -> bool {
-	value := values_get(sequence, int(index)) or_return
-	return matches.call(matches.env, info, value)
-}
 
 // The first input value of a rule, after any backtrack: the second glyph
 // of a match.
@@ -1189,9 +1207,13 @@ apply_chain_rules :: #force_no_inline proc(
 	return finish_rules(ctx, unsafe_to, false)
 }
 
-// Whether a rule of `rules` matches the glyphs of `ctx`.
+// Whether a rule of `rules` matches the glyphs of `ctx`. The rules may all alias
+// one another, so the walk is charged to `ctx` before it runs.
 @(private = "file")
 would_apply_chain_rules :: proc($W: int, ctx: ^Would_Apply_Context, rules: ^Rules, input_classes: ^Class_Def) -> bool {
+	if !would_apply_context_charge(ctx, rules_len(rules)) {
+		return false
+	}
 	for index in 0 ..< rules_len(rules) {
 		data := rules_rule(rules, index) or_continue
 		rule := parsed_rule_try_parse(W, data, rules.layout) or_continue

@@ -1,6 +1,6 @@
 # harfrust `kern` and `kerx` goldens
 
-What harfrust 0.15.0's private `src/aat/kern.rs` and `src/aat/kerx.rs` build
+What harfrust 0.16.2's private `src/aat/kern.rs` and `src/aat/kerx.rs` build
 from seeded synthetic tables, and do to buffers with them: every subtable format, alone and
 several to a table, over lookups of every AAT format, with tuples, `ankr`
 points, state machines of more than 64 states, and tables cut short or with
@@ -9,9 +9,8 @@ overwritten bytes. The tests of `../../shape_test.odin` named
 tables through this package and compare every row exactly. Whole fonts are
 covered by the shaping goldens one directory up.
 
-`apply.tsv` is from harfrust over read-fonts 0.47.0, which takes the class values
-of a `kerx` format 2 subtable as byte offsets. A legacy state table's transition
-to a state before the first is an error there, as over read-fonts 0.46.0.
+The class values of a `kerx` format 2 subtable are byte offsets. A legacy state
+table can go to a state before the first.
 
 ## Rows
 

@@ -126,8 +126,8 @@ lookup_variations_add_all :: proc(self: ^Lookup_Variations, feature_index: u16, 
 	return true
 }
 
-// The conditional lookups of a feature, if it has readable ones.
-@(private = "file")
+// The conditional lookups of a feature, if it has readable ones. Borrowed:
+// valid until the font data is freed.
 lookup_variations_feature_lookups :: proc(
 	self: ^Lookup_Variations,
 	feature_index: u16,

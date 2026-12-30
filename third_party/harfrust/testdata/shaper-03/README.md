@@ -1,6 +1,6 @@
 # harfrust Khmer and Myanmar shaper goldens
 
-What harfrust 0.15.0 (default features, read-fonts 0.46.0, as mln-rs's
+What harfrust 0.16.2 (default features, read-fonts 0.47.0, as mln-rs's
 `Cargo.lock` builds them) does in `src/ot/shaper/khmer.rs`, `myanmar.rs`, and
 the syllable machines `indic_machine.rs`, `khmer_machine.rs` and
 `myanmar_machine.rs`. `../../shape_test.odin` runs the same rows through this

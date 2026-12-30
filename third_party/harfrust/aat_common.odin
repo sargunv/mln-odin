@@ -9,7 +9,7 @@ import read_fonts "mln:third_party/read_fonts"
 SCRATCH_FLAG_AAT_HAS_DELETED :: Scratch_Flag.Shaper0
 
 @(private)
-START_OF_TEXT :: u16(0)
+START_OF_TEXT :: i32(0)
 
 @(private)
 Class_Cache :: Mapping_Cache
@@ -35,6 +35,8 @@ Aat_Apply_Context :: struct {
 	// A digest of `first_set`.
 	first_digest:            Set_Digest,
 	second_set:              ^read_fonts.U32_Set, // Borrowed; nil for none.
+	// Whether a machine without a glyph of `second_set` in the buffer can't act.
+	second_set_gates:        bool,
 	machine_class_cache:     ^Class_Cache, // Borrowed; nil for none.
 	start_end_safe_to_break: u64,
 	safe_to_break:           Safe_To_Break,
@@ -52,7 +54,7 @@ MIN_DIGESTED_SUBTABLES :: 4
 // cache while retaining O(classes) + O(states) storage.
 @(private)
 Safe_To_Break_Accel :: struct {
-	wouldbe:  [dynamic]u16, // Owned.
+	wouldbe:  [dynamic]i32, // Owned.
 	eot_tail: [dynamic]u64, // Owned.
 }
 
@@ -75,16 +77,16 @@ Safe_To_Break_Subtable :: struct {
 @(private)
 Safe_To_Break :: struct {
 	n_classes: u32,
-	// Per class: `entry(START_OF_TEXT, class)` packed as 15 bits of
-	// new state with the advance bit on top when present and
-	// non-actionable, `~0` otherwise — so condition 2c is a single
-	// compare. Real machines' state counts fit 15 bits.
-	wouldbe:   []u16, // Borrowed from the table's `Safe_To_Break_Accel`.
-	// Condition-3 bits for states 64 and up; states below 64 keep
-	// using the `start_end_safe_to_break` word. Empty for machines
-	// with at most 64 states.
+	// Per class: the signed new state of `entry(START_OF_TEXT, class)`
+	// shifted left with the advance bit at the bottom when present and
+	// non-actionable, `WOULDBE_NONE` otherwise — so condition 2c is a
+	// single compare. Legacy tables can transition to negative states.
+	wouldbe:   []i32, // Borrowed from the table's `Safe_To_Break_Accel`.
+	// Condition-3 bits for states 64 and up; states 0 through 63 use
+	// the `start_end_safe_to_break` word. Negative states are probed
+	// directly. Empty for machines with at most 64 non-negative states.
 	eot_tail:  []u64, // Borrowed from the table's `Safe_To_Break_Accel`.
 }
 
 @(private)
-WOULDBE_NONE :: ~u16(0)
+WOULDBE_NONE :: max(i32)

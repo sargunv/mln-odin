@@ -155,6 +155,8 @@ USE_CATEGORY_HM :: u8(54) // HIEROGLYPH_MOD
 USE_CATEGORY_HR :: u8(55) // HIEROGLYPH_MIRROR
 @(private)
 USE_CATEGORY_RK :: u8(56) // REORDERING_KILLER
+@(private)
+USE_CATEGORY_SP :: u8(57) // SPACE (independent cluster)
 
 // These features are applied all at once, before reordering,
 // constrained to the syllable.
@@ -334,13 +336,32 @@ setup_topographical_masks :: proc(plan: ^Shape_Plan, buffer: ^Buffer) -> (ok: bo
 			return false
 		}
 		syllable := glyph_info_syllable(&buffer.info[start]) & 0x0F
+		// Generic bases can take marks, but don't join neighbouring words.
+		base := start
+		if first := glyph_info_use_category(&buffer.info[base]); first == USE_CATEGORY_R || first == USE_CATEGORY_CS {
+			base += 1
+		}
+		if base < end {
+			if base >= len(buffer.info) {
+				return false
+			}
+			if glyph_info_use_category(&buffer.info[base]) == USE_CATEGORY_GB {
+				syllable = u8(Use_Machine_Syllable_Type.Non_Cluster)
+			}
+		}
 		if syllable == u8(Use_Machine_Syllable_Type.Hieroglyph_Cluster) ||
-		   syllable == u8(Use_Machine_Syllable_Type.Non_Cluster) {
+		   syllable == u8(Use_Machine_Syllable_Type.Non_Cluster) ||
+		   syllable == u8(Use_Machine_Syllable_Type.Symbol_Cluster) {
+			if last_form != nil {
+				buffer_unsafe_to_concat(buffer, last_start, end)
+			}
 			last_form = nil
 		} else {
 			join := last_form == .Terminal || last_form == .Isolated
+			buffer_unsafe_to_concat(buffer, last_start, end)
 
 			if join {
+				buffer_unsafe_to_break(buffer, last_start, end)
 				// Fixup previous syllable's form.
 				form: Joining_Form = .Medial if last_form == .Terminal else .Initial
 
@@ -354,6 +375,14 @@ setup_topographical_masks :: proc(plan: ^Shape_Plan, buffer: ^Buffer) -> (ok: bo
 			last_form = form
 			for &info in buffer_info_range(buffer, start, end) or_return {
 				info.mask = (info.mask & other_masks) | masks[form]
+			}
+		}
+
+		// ZWNJ can be retained inside the preceding syllable.
+		for &info in buffer_info_range(buffer, start, end) or_return {
+			if glyph_info_use_category(&info) == USE_CATEGORY_ZWNJ {
+				last_form = nil
+				break
 			}
 		}
 		last_start = start
@@ -397,6 +426,7 @@ reorder_use :: proc(_: ^Shape_Plan, font: ^Shaper_Font, buffer: ^Buffer) -> (add
 		u8(Use_Machine_Syllable_Type.Broken_Cluster),
 		USE_CATEGORY_B,
 		USE_CATEGORY_R,
+		nil,
 		nil,
 	) or_return
 

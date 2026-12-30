@@ -44,7 +44,7 @@ trak_apply :: proc(
 			if horizontal {
 				pos.x_advance = intrinsics.saturating_add(pos.x_advance, advance_to_add)
 			} else {
-				pos.y_advance = intrinsics.saturating_add(pos.y_advance, advance_to_add)
+				pos.y_advance = intrinsics.saturating_sub(pos.y_advance, advance_to_add)
 			}
 		}
 	}
@@ -127,10 +127,14 @@ track_data_get_tracking :: proc(
 
 	t0 := track_at(tracks, i)
 	t1 := track_at(tracks, j)
-	interp := f32(0.0) if abs(t1 - t0) < math.F32_EPSILON else (track - t0) / (t1 - t0)
-
 	a := get_value(tracks[i], offset_data, ptem, sizes)
 	b := get_value(tracks[j], offset_data, ptem, sizes)
+
+	if t0 == t1 { 	// The same track twice.
+		return support.midpoint(a, b)
+	}
+
+	interp := (track - t0) / (t1 - t0)
 	return a + interp * (b - a)
 }
 

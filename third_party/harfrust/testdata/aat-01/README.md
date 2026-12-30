@@ -1,6 +1,6 @@
 # harfrust AAT layout goldens
 
-What harfrust 0.15.0's `src/aat/{common,layout,trak,mod}.rs` make of random
+What harfrust 0.16.2's `src/aat/{common,layout,trak,mod}.rs` make of random
 lookups, `trak` tables and glyph operations, and of whole fonts. The tests of
 `../../shape_test.odin` named `port__aat__*golden_*` that read this directory
 run the same through this package and compare every row exactly.
@@ -14,7 +14,8 @@ missing table.
 - `leaf.tsv`: `mapping`: an OpenType feature, then its AAT type and the selectors
   that turn it on and off, in the table's order. `blocklisted`: the lengths of a
   font's `morx`, `GSUB` and `GDEF` tables, then whether its `morx` is ignored.
-  `pack`: a new state and whether it advances, then `pack_wouldbe`. `view`: a
+  `pack`: a new state, negative for one before the first of a legacy table, and
+  whether it advances, then `pack_wouldbe`. `view`: a
   `SafeToBreak`'s class count, `wouldbe` and `eot_tail` (hex); then
   `wouldbe_matches` of the classes 0 to 9, each with the states 0 to 2, each not
   advancing and advancing, `wouldbe_matches(1, 0x7fff, true)`, and `eot_safe_high`
@@ -57,7 +58,7 @@ missing table.
 `fonts/` holds the fonts that the crate's own tests of these files read, and
 `TRAK.ttf`, whose `trak` table has two sizes. They come unchanged from
 `harfrust/tests/fonts/{in-house,rb_custom,text-rendering-tests}` of
-github.com/harfbuzz/harfrust at tag 0.15.0; the published crate leaves them
+github.com/harfbuzz/harfrust at tag 0.16.2; the published crate leaves them
 out.
 
 ## Oracle

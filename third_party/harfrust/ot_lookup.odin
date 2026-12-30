@@ -103,7 +103,7 @@ Cached_Subtable :: struct {
 	digest:         Set_Digest,
 	// The coverage of the glyph that a match starts at.
 	coverage:       Coverage,
-	coverage_cache: ^Mapping_Cache, // Owned; nil for none.
+	coverage_cache: Coverage_Cache, // Owned.
 	// How `kind` applies.
 	fns:            ^Kind_Fns, // Borrowed: a static table.
 	// `fns.apply_sharing`, kept here for the pair walk.
@@ -113,8 +113,36 @@ Cached_Subtable :: struct {
 @(private)
 cached_subtable_destroy :: proc(self: ^Cached_Subtable, allocator := context.allocator) {
 	cached_subtable_kind_destroy(&self.kind, allocator)
-	free(self.coverage_cache, allocator)
+	coverage_cache_destroy(&self.coverage_cache, allocator)
 	self^ = {}
+}
+
+// Remembers whether a glyph is covered: 0 if it is, else 1.
+@(private)
+Binary_Cache :: Cache(
+	14, // KEY_BITS
+	1, // VALUE_BITS
+	256, // CACHE_SIZE
+	u8, // STORAGE_BITS: 8
+)
+
+// Remembers the coverage index of a glyph, or only whether it has one, for a
+// kind that ignores the index: a covered glyph then has index 0. nil for none.
+@(private)
+Coverage_Cache :: union {
+	^Mapping_Cache, // Owned.
+	^Binary_Cache, // Owned.
+}
+
+@(private)
+coverage_cache_destroy :: proc(self: ^Coverage_Cache, allocator := context.allocator) {
+	switch cache in self {
+	case ^Mapping_Cache:
+		free(cache, allocator)
+	case ^Binary_Cache:
+		free(cache, allocator)
+	}
+	self^ = nil
 }
 
 // Applies a subtable of one kind at the given coverage index, returning false

@@ -33,9 +33,8 @@ normalize_context_set_current_glyph :: proc(self: ^Normalize_Context) -> (ok: bo
 	if info == nil {
 		return false
 	}
-	if glyph_id, mapped := shaper_font_nominal_glyph(self.font, info.glyph_id); mapped {
-		glyph_info_set_normalizer_glyph_index(info, u32(glyph_id))
-	}
+	glyph_id, mapped := shaper_font_nominal_glyph(self.font, info.glyph_id)
+	glyph_info_set_normalizer_glyph_index(info, u32(glyph_id) if mapped else (self.buffer.not_found.? or_else 0))
 	return true
 }
 
@@ -244,8 +243,8 @@ decompose_current_character :: proc(ctx: ^Normalize_Context, shortest: bool) -> 
 		}
 	}
 
-	// Insert a .notdef glyph if decomposition failed.
-	if !next_char(ctx.buffer, 0) {
+	// Use the not-found glyph if decomposition and character fallbacks failed.
+	if !next_char(ctx.buffer, ctx.buffer.not_found.? or_else 0) {
 		buffer_index_failed(ctx.buffer)
 	}
 	return true
@@ -447,6 +446,10 @@ normalize :: proc(plan: ^Shape_Plan, buffer: ^Buffer, font: ^Shaper_Font) -> (ok
 			}
 		}
 
+		// Decomposition can introduce marks into otherwise simple input.
+		if buffer.successful && buffer.out_len != count {
+			all_simple = false
+		}
 		buffer_sync(buffer)
 	}
 

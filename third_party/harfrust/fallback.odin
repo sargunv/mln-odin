@@ -363,7 +363,7 @@ position_around_base :: proc(ctx: ^Fallback_Shape_Context, base: int, end: int) 
 	}
 
 	base_extents.y_bearing = intrinsics.saturating_add(base_extents.y_bearing, base_pos.y_offset)
-	base_extents.x_bearing = 0
+	base_extents.x_bearing = base_pos.x_offset
 
 	// Use horizontal advance for horizontal positioning.
 	// Generally a better idea. Also works for zero-ink glyphs. See:

@@ -14,6 +14,11 @@ MAX_CACHED_SUBTABLES :: 8
 @(private)
 MIN_CACHED_COVERAGE_COST :: u32(4)
 
+// The same for a cache that only says whether a glyph is covered, which takes
+// half as much: three cost bits means at least four glyph or range records.
+@(private)
+MIN_CACHED_MEMBERSHIP_COST :: u32(3)
+
 // A malformed subtable is skipped; exhausted preprocessing aborts its lookup.
 // `.None` is success.
 @(private)
@@ -39,6 +44,8 @@ Source :: struct {
 	table_data:  read_fonts.Font_Data,
 	offset:      int,
 	is_subst:    bool,
+	// Whether the lookup is applied backward, as its first subtable says.
+	is_reversed: bool,
 	with_caches: bool,
 	budget:      ^Budget, // Borrowed.
 }

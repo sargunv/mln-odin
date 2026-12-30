@@ -1,6 +1,6 @@
 # harfrust plan-01 goldens
 
-What harfrust 0.15.0 (default features, read-fonts 0.46.0, as mln-rs's
+What harfrust 0.16.2 (default features, read-fonts 0.47.0, as mln-rs's
 `Cargo.lock` builds them) builds before it shapes: the shaper `categorize`
 picks (`src/ot/shaper/mod.rs`), the maps `OtMapBuilder` and `AatMapBuilder`
 compile (`src/ot/map.rs`, `src/aat/map.rs`) and whole plans
@@ -38,7 +38,7 @@ fraction, `rtlm` and kerning masks, then its map and its chains.
 
 `fonts/Roboto-Regular.ttf` (Apache License 2.0) is
 `harfrust/benches/fonts/Roboto-Regular.ttf` of github.com/harfbuzz/harfrust at
-tag 0.15.0, unchanged; the published crate leaves it out. The tests of
+tag 0.16.2, unchanged; the published crate leaves it out. The tests of
 `src/ot/lookup_variations_tests.rs` read it.
 
 ## Oracle

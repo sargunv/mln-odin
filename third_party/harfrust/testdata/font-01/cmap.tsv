@@ -517,7 +517,7 @@ roboto	110000	1100ff	0	cbf29ce484222325
 roboto	200000	2000ff	0	cbf29ce484222325
 roboto	ffffff00	ffffffff	0	cbf29ce484222325
 simp-arabic-test	0	5ff	33	a3a9556dacba3fbd
-simp-arabic-test	600	1fff	77	2ec1b18ee341335f
+simp-arabic-test	600	1fff	60	6f7b52c3f457eca1
 simp-arabic-test	2000	2fff	6	e32f66cc3c47a94a
 simp-arabic-test	3000	33ff	0	cbf29ce484222325
 simp-arabic-test	4e00	51ff	0	cbf29ce484222325
@@ -528,7 +528,7 @@ simp-arabic-test	110000	1100ff	0	cbf29ce484222325
 simp-arabic-test	200000	2000ff	0	cbf29ce484222325
 simp-arabic-test	ffffff00	ffffffff	0	cbf29ce484222325
 trad-arabic-test	0	5ff	22	4a07940b8ecd2851
-trad-arabic-test	600	1fff	77	4b433d33e5c25110
+trad-arabic-test	600	1fff	60	bcfd3797979097fa
 trad-arabic-test	2000	2fff	6	dda63894fa00f7e6
 trad-arabic-test	3000	33ff	0	cbf29ce484222325
 trad-arabic-test	4e00	51ff	0	cbf29ce484222325

@@ -19,17 +19,19 @@ Kern_State_Table :: read_fonts.State_Table(read_fonts.No_Payload)
 
 // The class of a glyph, through `cache`; out of bounds when the machine's class
 // table can't be read. `get_class` does the same for the extended state tables.
-@(private = "file")
+@(private)
 kern_get_class :: proc(machine: ^Kern_State_Table, glyph_id: font_types.Glyph_Id, cache: ^Class_Cache) -> u8 {
 	if class, ok := cache_get(cache, u32(glyph_id)); ok {
 		return u8(class)
 	}
-	class, err := read_fonts.state_table_class(
-		machine,
-		font_types.Glyph_Id16(u16(glyph_id)), // the table has 16-bit glyph ids
-	)
-	if err != nil {
-		class = read_fonts.CLASS_OUT_OF_BOUNDS
+	// The class table is indexed by a 16-bit glyph id, so a wider id is out of
+	// bounds. Truncating would alias it onto a different glyph, or onto
+	// `DELETED_GLYPH`.
+	class := read_fonts.CLASS_OUT_OF_BOUNDS
+	if u32(glyph_id) <= u32(max(u16)) {
+		if found, err := read_fonts.state_table_class(machine, font_types.Glyph_Id16(u16(glyph_id))); err == nil {
+			class = found
+		}
 	}
 	cache_set(cache, u32(glyph_id), u32(class))
 	return class
@@ -41,11 +43,13 @@ kern_get_class :: proc(machine: ^Kern_State_Table, glyph_id: font_types.Glyph_Id
 kern_apply :: proc(plan: ^Shape_Plan, layout: Layout_Data, scale: Scale, buffer: ^Buffer) -> (ok: bool) {
 	c_ := aat_apply_context_make(plan, layout, scale, buffer)
 
-	aat_apply_context_setup_buffer_glyph_set(&c_)
-
 	cache := aat_data_kern_cache(layout.aat)
 	if cache == nil {
 		return false
+	}
+	// A single intersection can stop at the first matching input glyph.
+	if len(cache.subtables) > 1 {
+		aat_apply_context_setup_buffer_glyph_set(&c_)
 	}
 	aat_apply_context_setup_buffer_digest(&c_, len(cache.subtables))
 	safe_to_break := &cache.safe_to_break
@@ -60,6 +64,19 @@ kern_apply :: proc(plan: ^Shape_Plan, layout: Layout_Data, scale: Scale, buffer:
 
 		if direction_is_horizontal(c_.buffer.direction) != read_fonts.kern_subtable_is_horizontal(subtable) {
 			continue
+		}
+
+		// Only simple, in-stream kerning may run alongside GPOS.
+		if plan.apply_gpos {
+			if read_fonts.kern_subtable_is_cross_stream(subtable) {
+				continue
+			}
+			if kind, readable := subtable_cache.kind.?; readable {
+				#partial switch _ in kind {
+				case Kern_State_Table:
+					continue
+				}
+			}
 		}
 
 		c_.first_set = &subtable_cache.first_set
@@ -80,7 +97,7 @@ kern_apply :: proc(plan: ^Shape_Plan, layout: Layout_Data, scale: Scale, buffer:
 			seen_cross_stream = true
 
 			// Attach all glyphs into a chain.
-			for &pos in c_.buffer.pos {
+			for &pos in c_.buffer.pos[:min(c_.buffer.len, len(c_.buffer.pos))] {
 				glyph_position_set_attach_type(&pos, ATTACH_TYPE_CURSIVE)
 				glyph_position_set_attach_chain(&pos, -1 if direction_is_forward(c_.buffer.direction) else 1)
 				// We intentionally don't set Scratch_Flag.Has_Gpos_Attachment,
@@ -98,7 +115,7 @@ kern_apply :: proc(plan: ^Shape_Plan, layout: Layout_Data, scale: Scale, buffer:
 		switch &format in kind {
 		case read_fonts.Kern_Subtable0:
 			if plan.requested_kerning {
-				apply_simple_kerning(&c_, &format, is_cross_stream)
+				apply_simple_kerning(&c_, &format, is_cross_stream, subtable_cache.pair_filter)
 			}
 		case Kern_State_Table:
 			if !apply_state_machine_kerning(&c_, &format, is_cross_stream) {
@@ -106,23 +123,33 @@ kern_apply :: proc(plan: ^Shape_Plan, layout: Layout_Data, scale: Scale, buffer:
 			}
 		case read_fonts.Kern_Subtable2:
 			if plan.requested_kerning {
-				apply_simple_kerning(&c_, &format, is_cross_stream)
+				apply_simple_kerning(&c_, &format, is_cross_stream, nil)
 			}
 		case read_fonts.Subtable3:
 			if plan.requested_kerning {
-				apply_simple_kerning(&c_, &format, is_cross_stream)
+				apply_simple_kerning(&c_, &format, is_cross_stream, nil)
 			}
+		}
+
+		if !c_.buffer.successful {
+			break
 		}
 	}
 	if c_.buffer_is_reversed {
 		aat_apply_context_reverse_buffer(&c_)
 	}
+
+	// Cross-stream offsets propagate beyond the matched pairs.
+	if seen_cross_stream && .Has_Gpos_Attachment in c_.buffer.scratch_flags {
+		buffer_unsafe_to_break(c_.buffer, nil, nil)
+	}
 	return true
 }
 
 // Kerns every pair of adjacent glyphs that `kern_mask` selects, skipping
-// marks, by what `subtable` gives for the two glyphs where they are in
-// `first_set` and `second_set`. `T` is a type that `simple_kerning` takes.
+// marks, by what `subtable` gives for the two glyphs where `pair_filter` (nil
+// for none) or, for higher glyph ids, `first_set` and `second_set` allow a
+// value. `T` is a type that `simple_kerning` takes.
 @(private = "file")
 machine_kern :: proc(
 	layout: Layout_Data,
@@ -132,6 +159,7 @@ machine_kern :: proc(
 	cross_stream: bool,
 	first_set: ^read_fonts.U32_Set,
 	second_set: ^read_fonts.U32_Set,
+	pair_filter: ^Pair_Filter,
 	subtable: ^$T,
 ) {
 	buffer_unsafe_to_concat(buffer, nil, nil)
@@ -141,8 +169,6 @@ machine_kern :: proc(
 	apply_context_update_matchers(&ctx)
 
 	horizontal := direction_is_horizontal(ctx.buffer.direction)
-	use_x_scale := horizontal != cross_stream
-	scale := scale
 	i := 0
 	iter := skipping_iterator_make(&ctx, false)
 	for i < iter.buffer.len {
@@ -151,15 +177,27 @@ machine_kern :: proc(
 			continue
 		}
 
-		skipping_iterator_reset_fast(&iter, i)
-
-		unsafe_to := 0
-		if !skipping_iterator_next(&iter, &unsafe_to) {
-			i = unsafe_to
-			continue
+		// With IgnoreMarks and no match function, an enabled ordinary glyph
+		// is an immediate match. Let the iterator handle all other cases.
+		j := i + 1
+		next: ^Glyph_Info
+		if j < iter.buffer.len && j < len(iter.buffer.info) {
+			next = &iter.buffer.info[j]
 		}
+		if next == nil ||
+		   next.mask & kern_mask == 0 ||
+		   glyph_info_is_mark(next) ||
+		   glyph_info_is_default_ignorable(next) {
+			skipping_iterator_reset_fast(&iter, i)
 
-		j := iter.buf_idx
+			unsafe_to := 0
+			if !skipping_iterator_next(&iter, &unsafe_to) {
+				i = unsafe_to
+				continue
+			}
+
+			j = iter.buf_idx
+		}
 
 		if i >= len(iter.buffer.info) || j >= len(iter.buffer.info) {
 			i = j
@@ -167,13 +205,18 @@ machine_kern :: proc(
 		}
 		left, right := iter.buffer.info[i].glyph_id, iter.buffer.info[j].glyph_id
 		kern: i32
-		if read_fonts.u32_set_contains(first_set, left) && read_fonts.u32_set_contains(second_set, right) {
+		possible: bool
+		if pair_filter != nil && (left | right) < 256 {
+			possible = pair_filter_may_contain(pair_filter, left, right)
+		} else {
+			possible = read_fonts.u32_set_contains(first_set, left) && read_fonts.u32_set_contains(second_set, right)
+		}
+		if possible {
 			kern = simple_kerning(subtable, font_types.Glyph_Id(left), font_types.Glyph_Id(right)) or_else 0
 		}
-		kern = scale_scale_x(&scale, kern) if use_x_scale else scale_scale_y(&scale, kern)
 
 		if kern != 0 {
-			_ = apply_pair_kerning(iter.buffer.pos[:], i, j, kern, horizontal, cross_stream)
+			_ = apply_pair_kerning(iter.buffer.pos[:], i, j, kern, horizontal, cross_stream, scale)
 			if cross_stream {
 				iter.buffer.scratch_flags |= {.Has_Gpos_Attachment}
 			}
@@ -185,9 +228,10 @@ machine_kern :: proc(
 	}
 }
 
-// Applies a pair kerning value, splitting it across the two glyphs unless
-// it is cross-stream, in which case only the second glyph moves. Returns false
-// when `i` or `j` is outside `pos`.
+// Applies a pair kerning value in font units, splitting it across the two
+// glyphs unless it is cross-stream, in which case only the second glyph moves;
+// a cross-stream -0x8000 returns that glyph to the baseline. Returns false when
+// `i` or `j` is outside `pos`.
 @(private)
 apply_pair_kerning :: proc(
 	pos: []Glyph_Position,
@@ -196,23 +240,42 @@ apply_pair_kerning :: proc(
 	kern: i32,
 	horizontal: bool,
 	cross_stream: bool,
+	scale: Scale,
 ) -> (
 	ok: bool,
 ) {
+	if cross_stream && kern == -0x8000 {
+		if j >= len(pos) {
+			return false
+		}
+		second := &pos[j]
+		glyph_position_set_attach_type(second, 0)
+		glyph_position_set_attach_chain(second, 0)
+		if horizontal {
+			second.y_offset = 0
+		} else {
+			second.x_offset = 0
+		}
+		return true
+	}
+	scale := scale
+	scaled := scale_scale_x(&scale, kern) if horizontal != cross_stream else scale_scale_y(&scale, kern)
 	if cross_stream {
 		if j >= len(pos) {
 			return false
 		}
 		second := &pos[j]
 		if horizontal {
-			second.y_offset = kern
+			second.y_offset = scaled
 		} else {
-			second.x_offset = kern
+			second.x_offset = scaled
 		}
 		return true
 	}
-	kern1 := kern >> 1
-	kern2 := kern - kern1
+	kern1 := scaled >> 1
+	kern2 := scaled - kern1
+	// A positive value moves the glyphs apart. Vertical advances are
+	// negative, so there the value is subtracted.
 	if i >= len(pos) {
 		return false
 	}
@@ -220,7 +283,7 @@ apply_pair_kerning :: proc(
 	if horizontal {
 		first.x_advance = intrinsics.saturating_add(first.x_advance, kern1)
 	} else {
-		first.y_advance = intrinsics.saturating_add(first.y_advance, kern1)
+		first.y_advance = intrinsics.saturating_sub(first.y_advance, kern1)
 	}
 	if j >= len(pos) {
 		return false
@@ -230,15 +293,15 @@ apply_pair_kerning :: proc(
 		second.x_advance = intrinsics.saturating_add(second.x_advance, kern2)
 		second.x_offset = intrinsics.saturating_add(second.x_offset, kern2)
 	} else {
-		second.y_advance = intrinsics.saturating_add(second.y_advance, kern2)
-		second.y_offset = intrinsics.saturating_add(second.y_offset, kern2)
+		second.y_advance = intrinsics.saturating_sub(second.y_advance, kern2)
+		second.y_offset = intrinsics.saturating_sub(second.y_offset, kern2)
 	}
 	return true
 }
 
-// `T` is a type that `simple_kerning` takes.
+// `T` is a type that `simple_kerning` takes. `pair_filter` is nil for none.
 @(private = "file")
-apply_simple_kerning :: proc(c_: ^Aat_Apply_Context, subtable: ^$T, is_cross_stream: bool) {
+apply_simple_kerning :: proc(c_: ^Aat_Apply_Context, subtable: ^$T, is_cross_stream: bool, pair_filter: ^Pair_Filter) {
 	machine_kern(
 		c_.layout,
 		c_.scale,
@@ -247,6 +310,7 @@ apply_simple_kerning :: proc(c_: ^Aat_Apply_Context, subtable: ^$T, is_cross_str
 		is_cross_stream,
 		c_.first_set,
 		c_.second_set,
+		pair_filter,
 		subtable,
 	)
 }
@@ -283,8 +347,8 @@ collect_initial_glyphs :: proc(machine: ^Kern_State_Table, glyphs: ^read_fonts.U
 
 	n_classes := read_fonts.state_header_state_size(&machine.header)
 	for i in 0 ..< n_classes {
-		if entry, err := legacy_state_entry(machine, START_OF_TEXT, u8(i)); err == nil {
-			if u16(entry.new_state) == START_OF_TEXT &&
+		if entry, err := read_fonts.state_table_entry(machine, START_OF_TEXT, u8(i)); err == nil {
+			if entry.new_state == START_OF_TEXT &&
 			   !kern_state_entry_is_action_initiable(&entry) &&
 			   !kern_state_entry_is_actionable(&entry) {
 				continue
@@ -307,10 +371,10 @@ collect_initial_glyphs :: proc(machine: ^Kern_State_Table, glyphs: ^read_fonts.U
 @(private = "file")
 collect_start_end_safe_to_break :: proc(machine: ^Kern_State_Table) -> u64 {
 	result := u64(0)
-	for state in u16(0) ..< 64 {
-		entry, err := legacy_state_entry(machine, state, read_fonts.CLASS_END_OF_TEXT)
+	for state in i32(0) ..< 64 {
+		entry, err := read_fonts.state_table_entry(machine, state, read_fonts.CLASS_END_OF_TEXT)
 		if err != nil || !kern_state_entry_is_actionable(&entry) {
-			result |= 1 << state
+			result |= 1 << uint(state)
 		}
 	}
 	return result
@@ -330,7 +394,7 @@ apply_state_machine_kerning :: proc(
 	state := START_OF_TEXT
 	// Condition 3 below, precomputed for the start-of-text state: no
 	// end-of-text action can fire if we stop while in the start state.
-	start_state_safe_to_break_eot := (c_.start_end_safe_to_break & (1 << START_OF_TEXT)) != 0
+	start_state_safe_to_break_eot := (c_.start_end_safe_to_break & (1 << uint(START_OF_TEXT))) != 0
 	c_.buffer.idx = 0
 	drive: for {
 		class := read_fonts.CLASS_END_OF_TEXT
@@ -342,12 +406,12 @@ apply_state_machine_kerning :: proc(
 			class = kern_get_class(subtable, glyph_info_as_glyph(info), c_.machine_class_cache)
 		}
 
-		entry, err := legacy_state_entry(subtable, state, class)
+		entry, err := read_fonts.state_table_entry(subtable, state, class)
 		if err != nil {
 			break
 		}
 
-		next_state := u16(entry.new_state)
+		next_state := entry.new_state
 
 		// Fast path for when transitioning from start-state to start-state with
 		// no action and advancing. Do so as long as the class remains the same.
@@ -363,7 +427,6 @@ apply_state_machine_kerning :: proc(
 				if c_.buffer.idx >= c_.buffer.len {
 					break drive
 				}
-				c_.buffer.max_ops -= 1
 				buffer_next_glyph(c_.buffer)
 
 				new_class := read_fonts.CLASS_END_OF_TEXT
@@ -412,6 +475,17 @@ apply_state_machine_kerning :: proc(
 		//
 		//   https://github.com/harfbuzz/harfbuzz/issues/2860
 
+		// Condition 3.
+		end_of_text_safe: bool
+		if state < 0 {
+			end_entry, end_err := read_fonts.state_table_entry(subtable, state, read_fonts.CLASS_END_OF_TEXT)
+			end_of_text_safe = end_err != nil || !kern_state_entry_is_actionable(&end_entry)
+		} else if state < 64 {
+			end_of_text_safe = c_.start_end_safe_to_break & (u64(1) << uint(state)) != 0
+		} else {
+			end_of_text_safe = safe_to_break_eot_safe_high(&c_.safe_to_break, state)
+		}
+
 		is_safe_to_break := !kern_state_entry_is_actionable(&entry) && // 1
 			// 2
 			(state == START_OF_TEXT ||
@@ -424,7 +498,7 @@ apply_state_machine_kerning :: proc(
 						kern_state_entry_has_advance(&entry),
 					)) &&
 			// 3
-			((c_.start_end_safe_to_break & (u64(1) << state)) != 0 if state < 64 else safe_to_break_eot_safe_high(&c_.safe_to_break, state))
+			end_of_text_safe
 
 		if !is_safe_to_break && buffer_backtrack_len(c_.buffer) > 0 && c_.buffer.idx < c_.buffer.len {
 			buffer_unsafe_to_break_from_outbuffer(c_.buffer, buffer_backtrack_len(c_.buffer) - 1, c_.buffer.idx + 1)
@@ -438,9 +512,8 @@ apply_state_machine_kerning :: proc(
 			break
 		}
 
-		c_.buffer.max_ops -= 1
-		if kern_state_entry_has_advance(&entry) || c_.buffer.max_ops <= 0 {
-			buffer_next_glyph(c_.buffer)
+		if !advance_state_machine(c_.buffer, kern_state_entry_has_advance(&entry)) {
+			break
 		}
 	}
 	return true
@@ -536,9 +609,12 @@ state_machine_transition :: #force_inline proc(
 					pos.x_offset = intrinsics.saturating_add(pos.x_offset, scaled_v)
 					buffer.scratch_flags |= {.Has_Gpos_Attachment}
 				}
-			} else if glyph_mask & kern_mask != 0 && pos.y_offset == 0 {
-				pos.y_advance = intrinsics.saturating_add(pos.y_advance, scaled_v)
-				pos.y_offset = intrinsics.saturating_add(pos.y_offset, scaled_v)
+			} else if glyph_mask & kern_mask != 0 {
+				// A positive value moves the glyph away from the one
+				// before it. Vertical advances are negative, so the
+				// value is subtracted.
+				pos.y_advance = intrinsics.saturating_sub(pos.y_advance, scaled_v)
+				pos.y_offset = intrinsics.saturating_sub(pos.y_offset, scaled_v)
 			}
 		}
 	}
@@ -588,20 +664,6 @@ kern_subtable0_simple_kerning :: proc(
 	ok: bool,
 ) {
 	return read_fonts.kern_subtable0_kerning(self, left, right)
-}
-
-// impl(SimpleKerning)
-@(private)
-kern_subtable0_collect_glyphs :: proc(
-	self: ^read_fonts.Kern_Subtable0,
-	first_set: ^read_fonts.U32_Set,
-	second_set: ^read_fonts.U32_Set,
-	num_glyphs: u32,
-) {
-	for pair in read_fonts.kern_subtable0_pairs(self) {
-		read_fonts.u32_set_insert(first_set, u32(read_fonts.subtable0_pair_left(pair)))
-		read_fonts.u32_set_insert(second_set, u32(read_fonts.subtable0_pair_right(pair)))
-	}
 }
 
 // impl(SimpleKerning)
@@ -665,6 +727,19 @@ subtable3_collect_glyphs :: proc(
 
 // ---- The subtable cache ----
 
+@(private = "file")
+pair_filter_insert :: proc(self: ^Pair_Filter, left, right: u32) {
+	if (left | right) < 256 {
+		self[left & 63] |= u64(1) << (right & 63)
+	}
+}
+
+// Whether the pair of two glyph ids below 256 may have a kerning value.
+@(private = "file")
+pair_filter_may_contain :: #force_inline proc(self: ^Pair_Filter, left, right: u32) -> bool {
+	return self[left & 63] & (u64(1) << (right & 63)) != 0
+}
+
 // Returns memory from `allocator`; free it with
 // `kern_subtable_cache_destroy`. The safe-to-break data goes to the table's
 // `safe_to_break`.
@@ -679,12 +754,23 @@ kern_subtable_cache_make :: proc(
 	safe_to_break_subtable := safe_to_break_accel_empty_subtable(safe_to_break)
 	first_set := read_fonts.u32_set_empty(allocator)
 	second_set := read_fonts.u32_set_empty(allocator)
+	class_cache: ^Class_Cache
+	pair_filter: ^Pair_Filter
 	kind: Maybe(read_fonts.Kern_Subtable_Kind)
 	if parsed, err := read_fonts.kern_subtable_kind(subtable); err == nil {
 		switch &format in parsed {
 		case read_fonts.Kern_Subtable0:
-			simple_kerning_collect_glyphs(&format, &first_set, &second_set, num_glyphs)
+			pair_filter = new(Pair_Filter, allocator)
+			for pair in read_fonts.kern_subtable0_pairs(&format) {
+				left := u32(read_fonts.subtable0_pair_left(pair))
+				right := u32(read_fonts.subtable0_pair_right(pair))
+				read_fonts.u32_set_insert(&first_set, left)
+				read_fonts.u32_set_insert(&second_set, right)
+				pair_filter_insert(pair_filter, left, right)
+			}
 		case Kern_State_Table:
+			class_cache = new(Class_Cache, allocator)
+			class_cache^ = cache_make(16, 8, 256, u16) // Class_Cache's parameters
 			start_end_safe_to_break = collect_start_end_safe_to_break(&format)
 			safe_to_break_subtable = safe_to_break_accel_build_legacy(
 				safe_to_break,
@@ -700,8 +786,6 @@ kern_subtable_cache_make :: proc(
 		}
 		kind = parsed
 	}
-	class_cache := new(Class_Cache, allocator)
-	class_cache^ = cache_make(16, 8, 256, u16) // Class_Cache's parameters
 	return Kern_Subtable_Cache {
 		start_end_safe_to_break = start_end_safe_to_break,
 		safe_to_break = safe_to_break_subtable,
@@ -709,7 +793,22 @@ kern_subtable_cache_make :: proc(
 		first_set = first_set,
 		second_set = second_set,
 		class_cache = class_cache,
+		pair_filter = pair_filter,
 		subtable = subtable^,
 		kind = kind,
 	}
+}
+
+// The bytes this entry keeps for the life of the font. Its glyph sets
+// and safe-to-break data can be far larger than the subtable.
+@(private)
+kern_subtable_cache_retained_bytes :: proc(self: ^Kern_Subtable_Cache) -> int {
+	return(
+		size_of(Kern_Subtable_Cache) +
+		(size_of(Class_Cache) if self.class_cache != nil else 0) +
+		(size_of(Pair_Filter) if self.pair_filter != nil else 0) +
+		set_heap_bytes(&self.first_set) +
+		set_heap_bytes(&self.second_set) +
+		safe_to_break_subtable_accel_bytes(self.safe_to_break) \
+	)
 }

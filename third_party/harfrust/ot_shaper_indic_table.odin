@@ -16,7 +16,7 @@ _OT_A :: INDIC_CATEGORY_OT_A // 53 chars; A
 @(private = "file")
 _OT_AS :: INDIC_CATEGORY_OT_AS // 1 chars; As
 @(private = "file")
-_OT_C :: INDIC_CATEGORY_OT_C // 476 chars; C
+_OT_C :: INDIC_CATEGORY_OT_C // 478 chars; C
 @(private = "file")
 _OT_CM :: INDIC_CATEGORY_OT_CM // 1 chars; CM
 @(private = "file")
@@ -52,7 +52,7 @@ _OT_RF :: INDIC_CATEGORY_OT_REPHA // 1 chars; Repha
 @(private = "file")
 _OT_RT :: INDIC_CATEGORY_OT_ROBATIC // 3 chars; Robatic
 @(private = "file")
-_OT_SM :: INDIC_CATEGORY_OT_SM // 50 chars; SM
+_OT_SM :: INDIC_CATEGORY_OT_SM // 51 chars; SM
 @(private = "file")
 _OT_SP :: INDIC_CATEGORY_OT_SM_PST // 6 chars; SMPst
 @(private = "file")
@@ -88,7 +88,7 @@ _POS_AP :: INDIC_POSITION_POS_AFTER_POST // 50 chars; AFTER_POST
 @(private = "file")
 _POS_AS :: INDIC_POSITION_POS_AFTER_SUB // 51 chars; AFTER_SUB
 @(private = "file")
-_POS_C :: INDIC_POSITION_POS_BASE_C // 853 chars; BASE_C
+_POS_C :: INDIC_POSITION_POS_BASE_C // 855 chars; BASE_C
 @(private = "file")
 _POS_BS :: INDIC_POSITION_POS_BEFORE_SUB // 25 chars; BEFORE_SUB
 @(private = "file")
@@ -102,7 +102,7 @@ _POS_L :: INDIC_POSITION_POS_PRE_C // 5 chars; PRE_C
 @(private = "file")
 _POS_LM :: INDIC_POSITION_POS_PRE_M // 14 chars; PRE_M
 @(private = "file")
-_POS_SM :: INDIC_POSITION_POS_SMVD // 130 chars; SMVD
+_POS_SM :: INDIC_POSITION_POS_SMVD // 131 chars; SMVD
 
 // The distinct results: the category in the low byte, the position in the high
 // one.
@@ -153,17 +153,136 @@ indic_values := [42]u16 {
 }
 
 @(private, rodata)
-indic_u8 := [1224]u8 {
-	1,
+indic_u8 := [1348]u8 {
+	8,
 	0,
-	50,
-	4,
-	5,
+	0,
+	0,
+	16,
+	24,
+	32,
+	0,
+	40,
+	0,
+	0,
+	48,
+	0,
+	0,
+	56,
+	0,
+	64,
+	0,
+	72,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	80,
+	88,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
 	96,
 	0,
-	7,
-	8,
-	9,
 	0,
 	0,
 	0,
@@ -172,58 +291,12 @@ indic_u8 := [1224]u8 {
 	0,
 	0,
 	0,
+	104,
 	0,
+	112,
 	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	186,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	0,
-	192,
-	0,
-	0,
-	0,
-	0,
-	208,
-	224,
+	120,
+	128,
 	0,
 	0,
 	0,
@@ -340,6 +413,26 @@ indic_u8 := [1224]u8 {
 	0,
 	0,
 	37,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	38,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	39,
 	0,
 	0,
 	0,
@@ -640,8 +733,25 @@ indic_u8 := [1224]u8 {
 	0,
 	2,
 	2,
-	2,
-	10,
+	127,
+	0,
+	0,
+	0,
+	0,
+	128,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	129,
 	0,
 	0,
 	0,
@@ -1150,6 +1260,18 @@ indic_u8 := [1224]u8 {
 	226,
 	72,
 	0,
+	4,
+	4,
+	0,
+	0,
+	0,
+	10,
+	0,
+	0,
+	228,
+	0,
+	0,
+	0,
 	37,
 	37,
 	2,
@@ -1378,25 +1500,23 @@ indic_u8 := [1224]u8 {
 	23,
 	37,
 	22,
+	29,
+	2,
 }
 
-@(private = "file")
-indic_b4 :: #force_inline proc(a: []u8, i: int) -> u8 {
-	return (a[i >> 1] >> (uint(i & 1) << 2)) & 15
-}
 
 @(private)
 indic_get_categories_index :: #force_inline proc(u: int) -> u8 {
-	// packtab: [2^4,2^3,2^3,2^2,2^1]
-	if u >= 71396 {
+	// packtab: [2^8,2^3,2^3,2^2,2^1]
+	if u >= 73202 {
 		return 37
 	}
 
-	i := int(indic_b4(indic_u8[:], u >> 9))
-	i = int(indic_u8[70 + (i << 3) + ((u >> 6) & 7)])
-	i = int(indic_u8[186 + (i << 3) + ((u >> 3) & 7)])
-	i = int(indic_u8[488 + (i << 2) + ((u >> 1) & 3)])
-	return indic_u8[996 + i + (u & 1)]
+	i := int(indic_u8[u >> 9])
+	i = int(indic_u8[143 + i + ((u >> 6) & 7)])
+	i = int(indic_u8[279 + (i << 3) + ((u >> 3) & 7)])
+	i = int(indic_u8[598 + (i << 2) + ((u >> 1) & 3)])
+	return indic_u8[1118 + i + (u & 1)]
 }
 
 // The `INDIC_CATEGORY_*` and `INDIC_POSITION_*` of a code point.

@@ -138,6 +138,9 @@ shape_planner_collect_features :: proc(self: ^Shape_Planner, user_features: []Fe
 			ot_map_builder_add_feature(&self.ot_map, entry.tag, entry.flags, 1)
 		}
 	} else {
+		// Keep a fallback mask when vertical kerning is requested.
+		ot_map_builder_add_feature(&self.ot_map, {'v', 'k', 'r', 'n'}, {.Global, .Has_Fallback}, 0)
+
 		// We only apply `vert` feature. See:
 		// https://github.com/harfbuzz/harfbuzz/commit/d71c0df2d17f4590d5611239577a6cb532c26528
 		// https://lists.freedesktop.org/archives/harfbuzz/2013-August/003490.html
@@ -195,7 +198,6 @@ shape_planner_compile :: proc(self: ^Shape_Planner, features: []Feature) -> Shap
 	// Decide who does substitutions. GSUB, morx, or fallback.
 	apply_morx := self.apply_morx
 
-	apply_gpos := false
 	apply_kerx := false
 	apply_kern := false
 
@@ -205,27 +207,28 @@ shape_planner_compile :: proc(self: ^Shape_Planner, features: []Feature) -> Shap
 	has_gsub &&= !apply_morx
 	_, has_gpos := ot_data_gpos(self.layout.ot)
 	has_gpos &&= !disable_gpos
+	apply_gpos := has_gpos
 
 	// Prefer GPOS over kerx if GSUB is present;
 	// https://github.com/harfbuzz/harfbuzz/issues/3008
 	if has_kerx && !(has_gsub && has_gpos) {
 		apply_kerx = true
-	} else if has_gpos {
-		apply_gpos = true
+		apply_gpos = false
 	}
 
-	if !apply_kerx && (!has_gpos_kern || !apply_gpos) {
-		if has_kerx {
-			apply_kerx = true
-		} else if has_kerning(self.layout.aat) {
-			apply_kern = self.script_fallback_position
-		}
+	needs_kerning := !has_gpos_kern || !apply_gpos
+	if needs_kerning && has_kerx {
+		apply_kerx = true
+	}
+	if needs_kerning && !apply_kerx && has_kerning(self.layout.aat) {
+		apply_kern = self.script_fallback_position
 	}
 
 	apply_fallback_kern := !(apply_gpos || apply_kerx || apply_kern)
-	zero_marks := self.script_zero_marks && !apply_kerx && (!apply_kern || !has_machine_kerning(self.layout.aat))
+	zero_marks :=
+		self.script_zero_marks && (!apply_kerx || apply_gpos) && (!apply_kern || !has_machine_kerning(self.layout.aat))
 
-	has_gpos_mark := ot_map_get_1_mask(&ot_map, {'m', 'a', 'r', 'k'}) != 0
+	has_gpos_mark := apply_gpos && ot_map_get_1_mask(&ot_map, {'m', 'a', 'r', 'k'}) != 0
 
 	adjust_mark_positioning_when_zeroing :=
 		!apply_gpos && !apply_kerx && (!apply_kern || !has_cross_kerning(self.layout.aat))

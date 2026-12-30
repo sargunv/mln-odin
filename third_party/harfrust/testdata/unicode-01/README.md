@@ -1,6 +1,6 @@
 # harfrust Unicode table goldens
 
-What harfrust 0.15.0's packed Unicode 18.0.0 tables (`src/unicode/ucd_table.rs`
+What harfrust 0.16.2's packed Unicode 18.0.0 tables (`src/unicode/ucd_table.rs`
 and `src/unicode/emoji_table.rs`) hold and what the lookups into them return.
 `../../unicode_test.odin` compares every row of `tables.tsv` exactly.
 

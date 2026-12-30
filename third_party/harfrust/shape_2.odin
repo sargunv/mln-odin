@@ -249,7 +249,8 @@ ot_shape_context_position_by_plan :: proc(self: ^Ot_Shape_Context) {
 	buffer := self.buffer
 	if plan.apply_gpos {
 		gpos_position(plan, self.font, buffer)
-	} else if plan.apply_kerx {
+	}
+	if plan.apply_kerx {
 		layout_position(plan, layout, self.font.scale, buffer)
 	}
 	if plan.apply_kern {
@@ -274,12 +275,17 @@ ot_shape_context_setup_masks :: proc(self: ^Ot_Shape_Context) {
 		func(self.plan, self.font, self.buffer)
 	}
 
+	// For large inputs, detect cluster order on the first applicable range.
+	cluster_order: Maybe(Cluster_Order) = .Unsorted
+	if len(self.features) >= 4 && self.buffer.len >= 64 {
+		cluster_order = nil
+	}
 	for &feature in self.features {
-		if feature_is_global(&feature) {
+		if feature_is_global(&feature) || ot_map_is_global(&self.plan.ot_map, feature.tag) {
 			continue
 		}
 		mask, shift := ot_map_get_mask(&self.plan.ot_map, feature.tag)
-		buffer_set_masks(self.buffer, feature.value << shift, mask, feature.start, feature.end)
+		buffer_set_masks(self.buffer, feature.value << shift, mask, feature.start, feature.end, &cluster_order)
 	}
 }
 
@@ -459,6 +465,10 @@ ot_shape_context_insert_dotted_circle :: proc(self: ^Ot_Shape_Context) -> (ok: b
 		glyph_info_is_unicode_mark(&buffer.info[0])
 
 	if should_insert && shaper_font_has_glyph(self.font, 0x25CC) {
+		// Rewind the cursor before reading through it: the previous
+		// shaping of this buffer may have left it anywhere, and emptying
+		// the buffer does not move it.
+		buffer_clear_output(buffer)
 		cur := buffer_cur(buffer, 0)
 		if cur == nil {
 			return false
@@ -470,7 +480,6 @@ ot_shape_context_insert_dotted_circle :: proc(self: ^Ot_Shape_Context) -> (ok: b
 		}
 
 		glyph_info_init_unicode_props(&info, &buffer.scratch_flags)
-		buffer_clear_output(buffer)
 		buffer_output_info(buffer, info)
 		buffer_sync(buffer)
 	}
@@ -544,7 +553,7 @@ ensure_native_direction :: proc(buffer: ^Buffer) {
 		found_number := false
 		found_letter := false
 		found_ri := false
-		for &info in buffer.info {
+		for &info in buffer_glyph_infos(buffer) {
 			gc := glyph_info_general_category(&info)
 			if gc == GENERAL_CATEGORY_DECIMAL_NUMBER {
 				found_number = true

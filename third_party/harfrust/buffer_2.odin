@@ -74,10 +74,12 @@ glyph_info_as_gid16 :: #force_inline proc(self: ^Glyph_Info) -> (gid: font_types
 @(private)
 glyph_info_init_unicode_props :: proc(self: ^Glyph_Info, scratch_flags: ^Scratch_Flags) {
 	u := self.glyph_id
-	gc := general_category_for(u)
-	props := u16(gc)
-
-	if u >= 0x80 {
+	props: u16
+	if u < len(general_category_ascii) {
+		props = u16(general_category_ascii[u])
+	} else {
+		gc := general_category_for(u)
+		props = u16(gc)
 		if u32_is_default_ignorable(u) {
 			props |= transmute(u16)Unicode_Props{.Ignorable}
 			scratch_flags^ |= {.Has_Default_Ignorables}
@@ -364,16 +366,33 @@ buffer_update_digest :: proc(self: ^Buffer) {
 @(private)
 buffer_update_glyph_set :: proc(self: ^Buffer) {
 	read_fonts.u32_set_clear(&self.glyph_set)
-	// All of `info`, not only the glyphs in use, a chunk at a time.
+	infos, _ := glyphs_range(self.info[:], 0, self.len)
+	// Ids up to max(u16) share at most 128 pages of the set, so the order in
+	// which they arrive does not matter. They are added a chunk at a time.
+	//
+	// Wider ids can need a page each. The set keeps its pages in a sorted map
+	// that every new page is inserted into, so a page per glyph in descending
+	// order would cost quadratic time to build. Insert them in ascending order
+	// so that each new page is appended instead.
+	wide_glyphs := make([dynamic]u32, context.temp_allocator)
 	ids: [64]u32
-	infos := self.info[:]
-	for len(infos) > 0 {
-		count := min(len(infos), len(ids))
-		for info, i in infos[:count] {
-			ids[i] = info.glyph_id
+	count := 0
+	for info in infos {
+		if info.glyph_id > u32(max(u16)) {
+			append(&wide_glyphs, info.glyph_id)
+			continue
 		}
-		read_fonts.u32_set_extend_unsorted(&self.glyph_set, ids[:count])
-		infos = infos[count:]
+		ids[count] = info.glyph_id
+		count += 1
+		if count == len(ids) {
+			read_fonts.u32_set_extend_unsorted(&self.glyph_set, ids[:])
+			count = 0
+		}
+	}
+	read_fonts.u32_set_extend_unsorted(&self.glyph_set, ids[:count])
+	if len(wide_glyphs) > 0 {
+		slice.sort(wide_glyphs[:])
+		read_fonts.u32_set_extend_unsorted(&self.glyph_set, wide_glyphs[:])
 	}
 }
 
@@ -509,7 +528,10 @@ buffer_clear_positions :: proc(self: ^Buffer) {
 	self.out_len = 0
 	self.have_separate_output = false
 
-	slice.zero(self.pos[:])
+	// Only the live items: the arrays keep the largest size the buffer has had
+	// since `buffer_clear`, which can be far more than `len`.
+	positions, _ := glyphs_range(self.pos[:], 0, self.len)
+	slice.zero(positions)
 }
 
 @(private)
@@ -666,9 +688,20 @@ buffer_skip_glyph :: proc(self: ^Buffer) {
 	self.idx += 1
 }
 
+// Sets the bits `value` of `mask` on the glyphs whose cluster is in
+// `cluster_start..<cluster_end`. `cluster_order` is found out and set by the
+// first range that needs it.
 @(private)
-buffer_set_masks :: proc(self: ^Buffer, value: Mask, mask: Mask, cluster_start: u32, cluster_end: u32) {
-	if mask == 0 {
+buffer_set_masks :: proc(
+	self: ^Buffer,
+	value: Mask,
+	mask: Mask,
+	cluster_start: u32,
+	cluster_end: u32,
+	cluster_order: ^Maybe(Cluster_Order),
+) {
+	// Charge one buffer pass per feature, including binary-searched ranges.
+	if mask == 0 || self.max_ops < 0 {
 		return
 	}
 
@@ -678,21 +711,73 @@ buffer_set_masks :: proc(self: ^Buffer, value: Mask, mask: Mask, cluster_start: 
 	self.max_ops -= i32(self.len)
 	if self.max_ops < 0 {
 		self.successful = false
-	}
-
-	if cluster_start == 0 && cluster_end == max(u32) {
-		for &info in buffer_info_slice(self) {
-			info.mask = (info.mask & not_mask) | bits
-		}
-
 		return
 	}
 
-	for &info in buffer_info_slice(self) {
-		if cluster_start <= info.cluster && info.cluster < cluster_end {
-			info.mask = (info.mask & not_mask) | bits
+	if cluster_start >= cluster_end {
+		return
+	}
+
+	infos := buffer_info_slice(self)
+	if !(cluster_start == 0 && cluster_end == max(u32)) {
+		order, known := cluster_order.?
+		if !known {
+			order = cluster_order_detect(infos)
+			cluster_order^ = order
+		}
+		start, end: int
+		switch order {
+		case .Ascending:
+			start = clusters_partition_point(infos, .Ascending, cluster_start)
+			end = clusters_partition_point(infos, .Ascending, cluster_end)
+		case .Descending:
+			start = clusters_partition_point(infos, .Descending, cluster_end)
+			end = clusters_partition_point(infos, .Descending, cluster_start)
+		case .Unsorted:
+			for &info in infos {
+				if cluster_start <= info.cluster && info.cluster < cluster_end {
+					info.mask = (info.mask & not_mask) | bits
+				}
+			}
+			return
+		}
+		infos = infos[start:end]
+	}
+	for &info in infos {
+		info.mask = (info.mask & not_mask) | bits
+	}
+}
+
+@(private = "file")
+cluster_order_detect :: proc(infos: []Glyph_Info) -> Cluster_Order {
+	if len(infos) < 2 {
+		return .Ascending
+	}
+	descending := infos[0].cluster > infos[len(infos) - 1].cluster
+	for i in 1 ..< len(infos) {
+		a, b := infos[i - 1].cluster, infos[i].cluster
+		if a < b if descending else a > b {
+			return .Unsorted
 		}
 	}
+	return .Descending if descending else .Ascending
+}
+
+// The first of `infos` whose cluster is `cluster` or more in ascending order,
+// less than `cluster` in descending order.
+@(private = "file")
+clusters_partition_point :: proc(infos: []Glyph_Info, order: Cluster_Order, cluster: u32) -> int {
+	low, high := 0, len(infos)
+	for low < high {
+		mid := low + (high - low) / 2
+		before := infos[mid].cluster >= cluster if order == .Descending else infos[mid].cluster < cluster
+		if before {
+			low = mid + 1
+		} else {
+			high = mid
+		}
+	}
+	return low
 }
 
 @(private)
@@ -714,6 +799,7 @@ buffer_merge_clusters_impl :: proc(self: ^Buffer, start: int, end: int) {
 	self.max_ops -= i32(end - start)
 	if self.max_ops < 0 {
 		self.successful = false
+		return
 	}
 
 	if !buffer_try_merge_clusters(self, start, end) {
@@ -727,6 +813,7 @@ buffer_try_merge_clusters :: proc(self: ^Buffer, start: int, end: int) -> (ok: b
 	end := end
 	infos := self.info[:]
 	cluster := min_cluster(infos, start, end) or_return
+	charged_start, charged_end := start, end
 
 	// Extend end
 	if cluster != (cluster_at(infos, end - 1) or_return) {
@@ -744,8 +831,9 @@ buffer_try_merge_clusters :: proc(self: ^Buffer, start: int, end: int) -> (ok: b
 
 	// If we hit the start of buffer, continue in out-buffer.
 	start_cluster := cluster_at(infos, start) or_return
+	i := self.out_len
 	if self.idx == start && start_cluster != cluster {
-		for i := self.out_len; i != 0; i -= 1 {
+		for ; i != 0; i -= 1 {
 			info := glyphs_at(buffer_out_info(self), i - 1)
 			if info == nil {
 				return false
@@ -755,6 +843,14 @@ buffer_try_merge_clusters :: proc(self: ^Buffer, start: int, end: int) -> (ok: b
 			}
 			buffer_set_cluster(info, cluster, 0)
 		}
+	}
+
+	// `buffer_merge_clusters_impl` only charged the range the caller named; the
+	// extensions and the out-buffer walk can cover the whole buffer, and a chain
+	// of merges over descending clusters revisits all of it.
+	self.max_ops -= i32(charged_start - start + end - charged_end + self.out_len - i)
+	if self.max_ops < 0 {
+		self.successful = false
 	}
 
 	merged := glyphs_range(infos, start, end) or_return
@@ -798,6 +894,7 @@ buffer_merge_out_grapheme_clusters :: proc(self: ^Buffer, start: int, end: int) 
 	}
 
 	if !cluster_level_is_graphemes(cluster_level_make(self.cluster_level)) {
+		buffer_unsafe_to_break_in_outbuffer(self, start, end)
 		return
 	}
 
@@ -809,6 +906,9 @@ buffer_merge_out_clusters_impl :: proc(self: ^Buffer, start: int, end: int) {
 	self.max_ops -= i32(end - start)
 	if self.max_ops < 0 {
 		self.successful = false
+		// Not every caller stops on failure, and the merge can walk the whole
+		// buffer; once the budget is gone, do no more work.
+		return
 	}
 
 	if !buffer_try_merge_out_clusters(self, start, end) {
@@ -823,19 +923,29 @@ buffer_try_merge_out_clusters :: proc(self: ^Buffer, start: int, end: int) -> (o
 	out := buffer_out_info(self)
 	cluster := min_cluster(out, start, end) or_return
 
+	// The caller only paid for `start..<end`; glyphs the extension below rewrites
+	// are charged here.
+	extended := 0
+
 	// Extend start
-	for start != 0 && (cluster_at(out, start - 1) or_return) == (cluster_at(out, start) or_return) {
-		start -= 1
+	if cluster != (cluster_at(out, start) or_return) {
+		for start != 0 && (cluster_at(out, start - 1) or_return) == (cluster_at(out, start) or_return) {
+			start -= 1
+			extended += 1
+		}
 	}
 
 	// Extend end
-	for end < self.out_len && (cluster_at(out, end - 1) or_return) == (cluster_at(out, end) or_return) {
-		end += 1
+	if cluster != (cluster_at(out, end - 1) or_return) {
+		for end < self.out_len && (cluster_at(out, end - 1) or_return) == (cluster_at(out, end) or_return) {
+			end += 1
+			extended += 1
+		}
 	}
 
-	// If we hit the start of buffer, continue in out-buffer.
-	if end == self.out_len {
-		end_cluster := cluster_at(out, end - 1) or_return
+	// If we hit the end of out-buffer, continue in buffer.
+	end_cluster := cluster_at(out, end - 1) or_return
+	if end == self.out_len && end_cluster != cluster {
 		for i in self.idx ..< self.len {
 			info := glyphs_at(self.info[:], i)
 			if info == nil {
@@ -845,7 +955,13 @@ buffer_try_merge_out_clusters :: proc(self: ^Buffer, start: int, end: int) -> (o
 				break
 			}
 			buffer_set_cluster(info, cluster, 0)
+			extended += 1
 		}
+	}
+
+	self.max_ops -= i32(extended)
+	if self.max_ops < 0 {
+		self.successful = false
 	}
 
 	merged := glyphs_range(out, start, end) or_return
@@ -884,8 +1000,9 @@ buffer_merge_deleted_cluster :: proc(self: ^Buffer) -> (ok: bool) {
 
 	if old_cluster, has_prev := prev_cluster.?; has_prev {
 		// Merge cluster backward.
-		if cluster < old_cluster {
-			for i := self.out_len; i != 0; i -= 1 {
+		if cluster < old_cluster && self.max_ops >= 0 {
+			i := self.out_len
+			for ; i != 0; i -= 1 {
 				info := glyphs_at(buffer_out_info(self), i - 1)
 				if info == nil {
 					return false
@@ -894,6 +1011,10 @@ buffer_merge_deleted_cluster :: proc(self: ^Buffer) -> (ok: bool) {
 					break
 				}
 				buffer_set_cluster(info, cluster, mask)
+			}
+			self.max_ops -= i32(self.out_len - i)
+			if self.max_ops < 0 {
+				self.successful = false
 			}
 		}
 		return true
@@ -934,13 +1055,17 @@ buffer_delete_glyphs_inplace :: proc(self: ^Buffer, $filter: proc(info: ^Glyph_I
 			if j != 0 {
 				// Merge cluster backward.
 				old_cluster := cluster_at(self.info[:], j - 1) or_else cluster
-				if cluster < old_cluster {
+				if cluster < old_cluster && self.max_ops >= 0 {
 					kept, _ := glyphs_range(self.info[:], 0, j)
 					#reverse for &kept_info in kept {
 						if kept_info.cluster != old_cluster {
 							break
 						}
 						buffer_set_cluster(&kept_info, cluster, mask)
+						self.max_ops -= 1
+					}
+					if self.max_ops < 0 {
+						self.successful = false
 					}
 				}
 				continue
@@ -974,6 +1099,24 @@ buffer_delete_glyphs_inplace :: proc(self: ^Buffer, $filter: proc(info: ^Glyph_I
 @(private)
 buffer_unsafe_to_break :: proc(self: ^Buffer, start: Maybe(int), end: Maybe(int)) {
 	buffer_set_glyph_flags(self, {.Unsafe_To_Break, .Unsafe_To_Concat}, start, end, true, nil)
+}
+
+// `start` and `end` are indices of the output.
+@(private)
+buffer_unsafe_to_break_in_outbuffer :: proc(self: ^Buffer, start: int, end: int) {
+	assert(start <= end && end <= self.out_len)
+	if end - start < 2 {
+		return
+	}
+	cluster := buffer_infos_find_min_cluster(self, buffer_out_info(self), start, end, nil)
+	buffer_infos_set_glyph_flags(
+		self,
+		true,
+		start,
+		end,
+		cluster,
+		transmute(Mask)Glyph_Flags{.Unsafe_To_Break, .Unsafe_To_Concat},
+	)
 }
 
 @(private)
@@ -1277,6 +1420,28 @@ buffer_set_cluster :: proc(info: ^Glyph_Info, cluster: u32, mask: Mask) {
 	info.cluster = cluster
 }
 
+// Charges `count` operations to the work limit, failing the buffer once it is
+// spent. Returns false then.
+@(private)
+buffer_charge_ops :: #force_inline proc(self: ^Buffer, count: int) -> bool {
+	self.max_ops = intrinsics.saturating_sub(self.max_ops, i32(min(count, int(max(i32)))))
+	if self.max_ops < 0 {
+		self.successful = false
+		return false
+	}
+	return true
+}
+
+// Charges `count` operations without a branch, marking the buffer unsuccessful
+// once the budget is spent. Unlike `buffer_charge_ops` it has no result to exit
+// early on, so the hot matching loops stay branchless; the loops that repeat
+// walks check `successful` to stop.
+@(private)
+buffer_spend_ops :: #force_inline proc(self: ^Buffer, count: int) {
+	self.max_ops = intrinsics.saturating_sub(self.max_ops, i32(min(count, int(max(i32)))))
+	self.successful &= self.max_ops >= 0
+}
+
 // Called around `shape`.
 @(private)
 buffer_enter :: proc(self: ^Buffer) {
@@ -1287,11 +1452,9 @@ buffer_enter :: proc(self: ^Buffer) {
 		self.max_len = max(max_len, BUFFER_MAX_LEN_MIN)
 	}
 
-	if count, fits := support.try_int_cast(i32, self.len); fits {
-		if ops, overflowed := intrinsics.overflow_mul(count, BUFFER_MAX_OPS_FACTOR); !overflowed {
-			self.max_ops = max(ops, BUFFER_MAX_OPS_MIN)
-		}
-	}
+	// The product can exceed 32 bits; clamp it before narrowing.
+	ops := i64(self.len) * i64(BUFFER_MAX_OPS_FACTOR)
+	self.max_ops = i32(clamp(ops, i64(BUFFER_MAX_OPS_MIN), i64(BUFFER_MAX_OPS_DEFAULT)))
 }
 
 // Called around `shape`.
@@ -1302,7 +1465,7 @@ buffer_leave :: proc(self: ^Buffer) {
 	self.serial = 0
 }
 
-@(private = "file")
+@(private)
 buffer_infos_find_min_cluster :: proc(
 	self: ^Buffer,
 	info: []Glyph_Info,
@@ -1320,7 +1483,7 @@ buffer_infos_find_min_cluster :: proc(
 	if !ok {
 		return cluster
 	}
-	if self.cluster_level == HB_BUFFER_CLUSTER_LEVEL_CHARACTERS {
+	if !cluster_level_is_monotone(cluster_level_make(self.cluster_level)) {
 		for glyph_info in infos {
 			cluster = min(cluster, glyph_info.cluster)
 		}
@@ -1331,7 +1494,7 @@ buffer_infos_find_min_cluster :: proc(
 	return min(cluster, first, last)
 }
 
-@(private = "file")
+@(private)
 buffer_infos_set_glyph_flags :: #force_inline proc(
 	self: ^Buffer,
 	out_info: bool,
@@ -1342,6 +1505,12 @@ buffer_infos_set_glyph_flags :: #force_inline proc(
 ) {
 	if start == end {
 		return
+	}
+
+	// Charged as in HarfBuzz's hb_buffer_t::_infos_set_glyph_flags().
+	self.max_ops -= i32(end - start)
+	if self.max_ops < 0 {
+		self.successful = false
 	}
 
 	cluster_level := self.cluster_level
@@ -1408,7 +1577,8 @@ set_cluster_flags :: #force_inline proc(
 	cluster_first := cluster_at(infos, start) or_return
 	cluster_last := cluster_at(infos, end - 1) or_return
 
-	if cluster_level == HB_BUFFER_CLUSTER_LEVEL_CHARACTERS || (cluster != cluster_first && cluster != cluster_last) {
+	if !cluster_level_is_monotone(cluster_level_make(cluster_level)) ||
+	   (cluster != cluster_first && cluster != cluster_last) {
 		flagged := glyphs_range(infos, start, end) or_return
 		for &info in flagged {
 			if info.cluster != cluster {

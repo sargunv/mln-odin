@@ -26,6 +26,12 @@ morx_chain_default_flags :: proc(self: ^read_fonts.Morx_Chain) -> u32 {
 
 // impl(MorphChain)
 @(private)
+morx_chain_feature_count :: proc(self: ^read_fonts.Morx_Chain) -> int {
+	return len(read_fonts.morx_chain_features(self))
+}
+
+// impl(MorphChain)
+@(private)
 morx_chain_for_each_feature :: proc(
 	self: ^read_fonts.Morx_Chain,
 	f: proc(feature_type: u16, feature_setting: u16, enable_flags: u32, disable_flags: u32, data: ^$D),
@@ -46,6 +52,12 @@ morx_chain_for_each_feature :: proc(
 @(private)
 mort_chain_default_flags :: proc(self: ^read_fonts.Mort_Chain) -> u32 {
 	return read_fonts.mort_chain_default_flags(self)
+}
+
+// impl(MorphChain)
+@(private)
+mort_chain_feature_count :: proc(self: ^read_fonts.Mort_Chain) -> int {
+	return len(read_fonts.mort_chain_features(self))
 }
 
 // impl(MorphChain)
@@ -82,9 +94,13 @@ compile_flags :: proc(aat: ^Aat_Data, builder: ^Aat_Map_Builder, map_: ^Aat_Map)
 		i := 0
 		it := read_fonts.var_len_array_iter(&chains)
 		for chain, err in read_fonts.var_len_array_iter_next(&it) {
+			// Charge every chain the iterator yields, even one too malformed to
+			// parse, so a run of unparseable chains cannot make map compilation
+			// quadratic in the number of ranges without spending any budget.
+			budget_spend(&map_.budget, 1, 1)
 			chain := chain
 			if err == nil {
-				compile_chain(&chain, aat, &map_.chain_flags[i], builder)
+				compile_chain(&chain, aat, &map_.chain_flags[i], builder, &map_.budget)
 			}
 			i += 1
 		}
@@ -100,9 +116,13 @@ compile_flags :: proc(aat: ^Aat_Data, builder: ^Aat_Map_Builder, map_: ^Aat_Map)
 		i := 0
 		it := read_fonts.var_len_array_iter(&chains)
 		for chain, err in read_fonts.var_len_array_iter_next(&it) {
+			// Charge every chain the iterator yields, even one too malformed to
+			// parse, so a run of unparseable chains cannot make map compilation
+			// quadratic in the number of ranges without spending any budget.
+			budget_spend(&map_.budget, 1, 1)
 			chain := chain
 			if err == nil {
-				compile_chain(&chain, aat, &map_.chain_flags[i], builder)
+				compile_chain(&chain, aat, &map_.chain_flags[i], builder, &map_.budget)
 			}
 			i += 1
 		}
@@ -133,16 +153,22 @@ language_matches :: proc(aat: ^Aat_Data, builder: ^Aat_Map_Builder, setting: u16
 	if setting == 0 {
 		return false
 	}
-	requested := builder.language.? or_return
 	ltag := (&aat.tables.ltag.?) or_return
-	it := read_fonts.ltag_tag_indices(ltag)
-	for tag_index, tag in read_fonts.ltag_tag_indices_next(&it) {
-		if tag_index == u32(setting) - 1 {
-			language := language_make(tag, context.temp_allocator) or_return
-			return lang_matches(string(requested), string(language))
-		}
+	// Index the record array directly: `ltag_tag_indices` slices and validates
+	// every preceding string, and this runs once per language-tag feature entry
+	// of every chain.
+	ranges := read_fonts.ltag_tag_ranges(ltag)
+	index := int(setting) - 1
+	if index >= len(ranges) {
+		return false
 	}
-	return false
+	start := int(read_fonts.ft_string_range_offset(ranges[index]))
+	end := start + int(read_fonts.ft_string_range_length(ranges[index]))
+	bytes := read_fonts.ltag_offset_data(ltag).bytes
+	if end > len(bytes) {
+		return false
+	}
+	return language_matches_raw(bytes[start:end], &builder.language.? or_else nil)
 }
 
 // Gives `map_` flags for `count` chains, empty ones for those it adds.
@@ -157,7 +183,18 @@ resize_chain_flags :: proc(map_: ^Aat_Map, count: int) {
 }
 
 @(private = "file")
-compile_chain :: proc(chain: ^$C, aat: ^Aat_Data, chain_flags: ^[dynamic]Range_Flags, builder: ^Aat_Map_Builder) {
+compile_chain :: proc(
+	chain: ^$C,
+	aat: ^Aat_Data,
+	chain_flags: ^[dynamic]Range_Flags,
+	builder: ^Aat_Map_Builder,
+	budget: ^i64,
+) {
+	// Charge this chain's feature records; the caller charges the base
+	// per-chain cost for every chain it visits and stops compiling further
+	// ranges once the map's budget is exhausted.
+	budget_spend(budget, 1, i64(morph_chain_feature_count(chain)))
+
 	Env :: struct {
 		flags:   u32,
 		aat:     ^Aat_Data,
@@ -191,6 +228,18 @@ compile_chain :: proc(chain: ^$C, aat: ^Aat_Data, chain_flags: ^[dynamic]Range_F
 		&env,
 	)
 
+	// Ranges are compiled in order and are contiguous. Extend the last
+	// entry instead of starting a new one when this chain does not tell
+	// the two ranges apart; the map would otherwise hold one entry per
+	// chain per range, a product the font and the caller's features do
+	// not bound. Consumers only read flags per cluster, so this is
+	// output-equivalent.
+	if n := len(chain_flags); n > 0 && chain_flags[n - 1].flags == env.flags {
+		chain_flags[n - 1].cluster_last = u32(builder.range_last)
+		return
+	}
+	// Stored ranges cost memory; charge them more than visited ones.
+	budget_spend(budget, 16, 1)
 	append(
 		chain_flags,
 		Range_Flags {
@@ -264,11 +313,13 @@ apply_table :: proc(
 		c_.subtable_flags = desc.sub_feature_flags
 		c_.first_set = &subtable_cache.glyph_set
 		c_.first_digest = subtable_cache.glyph_digest
+		c_.second_set = &subtable_cache.second_set.? or_else nil
+		c_.second_set_gates = c_.second_set != nil
 		c_.machine_class_cache = &subtable_cache.class_cache
 		c_.start_end_safe_to_break = subtable_cache.start_end_safe_to_break
 		c_.safe_to_break = safe_to_break_accel_subtable(safe_to_break, subtable_cache.safe_to_break) or_return
 
-		if !aat_apply_context_buffer_intersects_machine(c_) {
+		if !aat_apply_context_buffer_intersects_machine(c_) || !aat_apply_context_buffer_intersects_second(c_) {
 			continue
 		}
 
@@ -294,6 +345,10 @@ apply_table :: proc(
 				apply_mort_subtable(&kind, c_)
 			}
 		}
+
+		if !c_.buffer.successful {
+			break
+		}
 	}
 	if c_.buffer_is_reversed {
 		aat_apply_context_reverse_buffer(c_)
@@ -303,6 +358,14 @@ apply_table :: proc(
 }
 
 // ---- State tables ----
+
+// The number of classes that can have entries in the machine at the start of
+// `data`.
+// impl(MorphStateTable)
+@(private)
+extended_state_table_n_classes :: proc(self: ^read_fonts.Extended_State_Table($T), data: []u8) -> int {
+	return extended_class_count(self.n_classes, data)
+}
 
 // impl(MorphStateTable)
 @(private)
@@ -320,13 +383,13 @@ extended_state_table_class :: proc(
 @(private)
 extended_state_table_entry :: proc(
 	self: ^read_fonts.Extended_State_Table($T),
-	state: u16,
+	state: i32,
 	class: u16,
 ) -> (
 	entry: read_fonts.State_Entry(T),
 	err: read_fonts.Read_Error,
 ) {
-	return read_fonts.extended_state_table_entry(self, i32(state), class)
+	return read_fonts.extended_state_table_entry(self, state, class)
 }
 
 // Inserts each glyph whose class is in `classes` into `glyphs`, as
@@ -344,6 +407,20 @@ extended_state_table_collect_glyphs_filtered :: proc(
 
 // impl(MorphStateTable)
 @(private)
+extended_state_table_collect_second_glyphs :: proc(
+	self: ^read_fonts.Extended_State_Table($T),
+	num_glyphs: u32,
+	is_actionable: proc(entry: ^read_fonts.State_Entry(T)) -> bool,
+	allocator := context.allocator,
+) -> (
+	glyphs: read_fonts.U32_Set,
+	ok: bool,
+) {
+	return collect_second_glyphs(self, num_glyphs, is_actionable, allocator)
+}
+
+// impl(MorphStateTable)
+@(private)
 extended_state_table_build_safe_to_break :: proc(
 	self: ^read_fonts.Extended_State_Table($T),
 	accel: ^Safe_To_Break_Accel,
@@ -352,6 +429,12 @@ extended_state_table_build_safe_to_break :: proc(
 	can_advance: proc(entry: ^read_fonts.State_Entry(T)) -> bool,
 ) -> Safe_To_Break_Subtable {
 	return safe_to_break_accel_build_extended(accel, self, data, is_actionable, can_advance)
+}
+
+// impl(MorphStateTable)
+@(private)
+state_table_n_classes :: proc(self: ^read_fonts.State_Table($T), data: []u8) -> int {
+	return self.n_classes
 }
 
 // impl(MorphStateTable)
@@ -375,14 +458,14 @@ state_table_class :: proc(
 @(private)
 state_table_entry :: proc(
 	self: ^read_fonts.State_Table($T),
-	state: u16,
+	state: i32,
 	class: u16,
 ) -> (
 	entry: read_fonts.State_Entry(T),
 	err: read_fonts.Read_Error,
 ) {
 	legacy := u8(class) if class <= u16(max(u8)) else read_fonts.CLASS_OUT_OF_BOUNDS
-	return legacy_state_entry(self, state, legacy)
+	return read_fonts.state_table_entry(self, state, legacy)
 }
 
 // impl(MorphStateTable)
@@ -400,6 +483,22 @@ state_table_collect_glyphs_filtered :: proc(
 			read_fonts.u32_set_insert(glyphs, glyph)
 		}
 	}
+}
+
+// Never `ok`: `collect_second_glyphs` can't follow a legacy machine's negative
+// states.
+// impl(MorphStateTable)
+@(private)
+state_table_collect_second_glyphs :: proc(
+	self: ^read_fonts.State_Table($T),
+	num_glyphs: u32,
+	is_actionable: proc(entry: ^read_fonts.State_Entry(T)) -> bool,
+	allocator := context.allocator,
+) -> (
+	glyphs: read_fonts.U32_Set,
+	ok: bool,
+) {
+	return {}, false
 }
 
 // impl(MorphStateTable)
@@ -427,16 +526,17 @@ get_morph_class :: proc(machine: ^$M, glyph_id: font_types.Glyph_Id, cache: ^Cla
 	return class
 }
 
-// Adds to `glyphs` those that can take the machine out of its start state.
-// `Ctx` is the subtable's driver context type.
-@(private = "file")
-collect_initial_glyphs :: proc($Ctx: typeid, machine: ^$M, glyphs: ^read_fonts.U32_Set, num_glyphs: u32) {
+// Adds to `glyphs` those that can take the machine at the start of `data` out
+// of its start state. `Ctx` is the subtable's driver context type.
+@(private)
+collect_initial_glyphs :: proc($Ctx: typeid, machine: ^$M, data: []u8, glyphs: ^read_fonts.U32_Set, num_glyphs: u32) {
 	classes := read_fonts.u32_set_empty(context.temp_allocator)
 	defer read_fonts.u32_set_destroy(&classes)
 
-	for i in 0 ..< machine.n_classes {
+	// Classes are u16 values, so columns past 0x10000 are unreachable.
+	for i in 0 ..< morph_state_table_n_classes(machine, data) {
 		if entry, err := morph_state_table_entry(machine, START_OF_TEXT, u16(i)); err == nil {
-			if u16(entry.new_state) == START_OF_TEXT &&
+			if entry.new_state == START_OF_TEXT &&
 			   !driver_context_is_action_initiable(Ctx, &entry) &&
 			   !driver_context_is_actionable(Ctx, &entry) {
 				continue
@@ -456,13 +556,13 @@ collect_initial_glyphs :: proc($Ctx: typeid, machine: ^$M, glyphs: ^read_fonts.U
 
 // A bit for each of the first 64 states: set when the end of the text
 // triggers no action in it.
-@(private = "file")
-collect_start_end_safe_to_break :: proc($Ctx: typeid, machine: ^$M) -> u64 {
+@(private)
+morph_collect_start_end_safe_to_break :: proc($Ctx: typeid, machine: ^$M) -> u64 {
 	result := u64(0)
-	for state in 0 ..< u16(64) {
+	for state in 0 ..< i32(64) {
 		entry, err := morph_state_table_entry(machine, state, u16(read_fonts.CLASS_END_OF_TEXT))
 		if err != nil || !driver_context_is_actionable(Ctx, &entry) {
-			result |= 1 << state
+			result |= 1 << uint(state)
 		}
 	}
 	return result
@@ -470,9 +570,39 @@ collect_start_end_safe_to_break :: proc($Ctx: typeid, machine: ^$M) -> u64 {
 
 // ---- The state-machine driver ----
 
+// The index of the range that holds `cluster`, given the range of
+// the previous glyph. The ranges are sorted and contiguous; the first starts
+// at zero and the last ends at `FEATURE_GLOBAL_END`.
+@(private)
+range_for_cluster :: #force_inline proc(range_flags: []Range_Flags, range: int, cluster: u32) -> int {
+	// Monotone clusters stay in the range or move to a neighbour. Clusters
+	// need not be monotone, though (non-monotone cluster levels, or caller
+	// supplied cluster values): search for a far range, don't walk to it.
+	range := range
+	for _ in 0 ..< 4 {
+		if cluster < range_flags[range].cluster_first {
+			range -= 1
+		} else if cluster > range_flags[range].cluster_last {
+			range += 1
+		} else {
+			return range
+		}
+	}
+	low, high := 0, len(range_flags)
+	for low < high {
+		middle := (low + high) / 2
+		if range_flags[middle].cluster_last < cluster {
+			low = middle + 1
+		} else {
+			high = middle
+		}
+	}
+	return low
+}
+
 // Runs `machine` over the buffer; `c_` is the subtable's driver context.
 // Returns false when an index fell outside the buffer.
-@(private = "file")
+@(private)
 drive :: proc(machine: ^$M, c_: ^$Ctx, ac: ^Aat_Apply_Context) -> (ok: bool) {
 	if !driver_context_in_place(Ctx) {
 		buffer_clear_output(ac.buffer)
@@ -484,7 +614,7 @@ drive :: proc(machine: ^$M, c_: ^$Ctx, ac: ^Aat_Apply_Context) -> (ok: bool) {
 	last_range: Maybe(int) = 0 if len(range_flags) > 1 else nil
 	// Condition 3 below, precomputed for the start-of-text state: no
 	// end-of-text action can fire if we stop while in the start state.
-	start_state_safe_to_break_eot := (ac.start_end_safe_to_break & (1 << START_OF_TEXT)) != 0
+	start_state_safe_to_break_eot := (ac.start_end_safe_to_break & (1 << uint(START_OF_TEXT))) != 0
 	ac.buffer.idx = 0
 	drive: for {
 		// `apply_noncontextual` has a copy of this block. Keep them in sync.
@@ -495,17 +625,7 @@ drive :: proc(machine: ^$M, c_: ^$Ctx, ac: ^Aat_Apply_Context) -> (ok: bool) {
 				if cur == nil {
 					return false
 				}
-				cluster := cur.cluster
-				// The map builder's ranges cover every cluster, so `range` stays
-				// in bounds.
-				for cluster < range_flags[range].cluster_first {
-					range -= 1
-				}
-
-				for cluster > range_flags[range].cluster_last {
-					range += 1
-				}
-
+				range = range_for_cluster(range_flags, range, cur.cluster)
 				last^ = range
 			}
 
@@ -535,7 +655,7 @@ drive :: proc(machine: ^$M, c_: ^$Ctx, ac: ^Aat_Apply_Context) -> (ok: bool) {
 			break drive
 		}
 
-		next_state := u16(entry.new_state)
+		next_state := entry.new_state
 
 		// Fast path for when transitioning from start-state to start-state with
 		// no action and advancing. Do so as long as the class remains the same.
@@ -600,6 +720,17 @@ drive :: proc(machine: ^$M, c_: ^$Ctx, ac: ^Aat_Apply_Context) -> (ok: bool) {
 		//
 		//   https://github.com/harfbuzz/harfbuzz/issues/2860
 
+		// Condition 3.
+		end_of_text_safe: bool
+		if state < 0 {
+			end_entry, end_err := morph_state_table_entry(machine, state, u16(read_fonts.CLASS_END_OF_TEXT))
+			end_of_text_safe = end_err != nil || !driver_context_is_actionable(Ctx, &end_entry)
+		} else if state < 64 {
+			end_of_text_safe = ac.start_end_safe_to_break & (u64(1) << uint(state)) != 0
+		} else {
+			end_of_text_safe = safe_to_break_eot_safe_high(&ac.safe_to_break, state)
+		}
+
 		// 1; 2a, 2b, then 2c, 2c', 2c"; 3.
 		is_safe_to_break :=
 			!driver_context_is_actionable(Ctx, &entry) &&
@@ -611,7 +742,7 @@ drive :: proc(machine: ^$M, c_: ^$Ctx, ac: ^Aat_Apply_Context) -> (ok: bool) {
 						next_state,
 						driver_context_can_advance(Ctx, &entry),
 					)) &&
-			((ac.start_end_safe_to_break & (1 << state)) != 0 if state < 64 else safe_to_break_eot_safe_high(&ac.safe_to_break, state))
+			end_of_text_safe
 
 		if !is_safe_to_break && buffer_backtrack_len(ac.buffer) > 0 && ac.buffer.idx < ac.buffer.len {
 			buffer_unsafe_to_break_from_outbuffer(ac.buffer, buffer_backtrack_len(ac.buffer) - 1, ac.buffer.idx + 1)
@@ -625,13 +756,8 @@ drive :: proc(machine: ^$M, c_: ^$Ctx, ac: ^Aat_Apply_Context) -> (ok: bool) {
 			break drive
 		}
 
-		if driver_context_can_advance(Ctx, &entry) {
-			buffer_next_glyph(ac.buffer)
-		} else {
-			if ac.buffer.max_ops <= 0 {
-				buffer_next_glyph(ac.buffer)
-			}
-			ac.buffer.max_ops -= 1
+		if !advance_state_machine(ac.buffer, driver_context_can_advance(Ctx, &entry)) {
+			break drive
 		}
 	}
 
@@ -723,25 +849,11 @@ apply_noncontextual :: proc(lookup: ^read_fonts.Lookup_U16, ac: ^Aat_Apply_Conte
 	for i in 0 ..< count {
 		// `drive` has a copy of this block. Keep them in sync.
 		if last, has_last := &last_range.?; has_last {
-			range := last^
-			if ac.buffer.idx < ac.buffer.len {
-				cur := buffer_cur(ac.buffer, 0)
-				if cur == nil {
-					return false
-				}
-				cluster := cur.cluster
-				// The map builder's ranges cover every cluster, so `range` stays
-				// in bounds.
-				for cluster < range_flags[range].cluster_first {
-					range -= 1
-				}
-
-				for cluster > range_flags[range].cluster_last {
-					range += 1
-				}
-
-				last^ = range
+			if i >= len(ac.buffer.info) {
+				return false
 			}
+			range := range_for_cluster(range_flags, last^, ac.buffer.info[i].cluster)
+			last^ = range
 
 			if range_flags[range].flags & ac.subtable_flags == 0 {
 				continue
@@ -783,6 +895,48 @@ rearrangement_map := [16]u8 {
 	0x32, // 13 ABxCD => CDxBA
 	0x23, // 14 ABxCD => DCxAB
 	0x33, // 15 ABxCD => DCxBA
+}
+
+// Moves the glyphs of the marked run as the verb of `flags` says. Returns false
+// when the run falls outside the buffer.
+@(private = "file")
+rearrangement_ctx_perform_action :: #force_no_inline proc(
+	self: ^Rearrangement_Ctx,
+	flags: u16,
+	ac: ^Aat_Apply_Context,
+) -> (
+	ok: bool,
+) {
+	buffer := ac.buffer
+	m := rearrangement_map[flags & REARRANGEMENT_CTX_VERB]
+	l := int(min(2, m >> 4))
+	r := int(min(2, m & 0x0F))
+	reverse_l := 3 == (m >> 4)
+	reverse_r := 3 == (m & 0x0F)
+
+	if (self.end - self.start >= l + r) && (self.end - self.start <= MAX_CONTEXT_LENGTH) {
+		buffer_merge_clusters(buffer, self.start, min(buffer.idx + 1, buffer.len))
+		buffer_merge_clusters(buffer, self.start, self.end)
+
+		// Swap the first l glyphs with the last r: rotating the run
+		// left by l puts the l glyphs at the end, then rotating the
+		// rest right by r brings the r glyphs to the front.
+		if self.end > len(buffer.info) {
+			return false
+		}
+		run := buffer.info[self.start:self.end]
+		slice.rotate_left(run, l)
+		slice.rotate_right(run[:len(run) - l], r)
+
+		if reverse_l {
+			slice.reverse(run[len(run) - 2:])
+		}
+
+		if reverse_r {
+			slice.reverse(run[:2])
+		}
+	}
+	return true
 }
 
 // impl(DriverContext)
@@ -842,34 +996,7 @@ rearrangement_ctx_transition :: #force_inline proc(
 	}
 
 	if flags & REARRANGEMENT_CTX_VERB != 0 && self.start < self.end {
-		m := rearrangement_map[flags & REARRANGEMENT_CTX_VERB]
-		l := int(min(2, m >> 4))
-		r := int(min(2, m & 0x0F))
-		reverse_l := 3 == (m >> 4)
-		reverse_r := 3 == (m & 0x0F)
-
-		if (self.end - self.start >= l + r) && (self.end - self.start <= MAX_CONTEXT_LENGTH) {
-			buffer_merge_clusters(buffer, self.start, min(buffer.idx + 1, buffer.len))
-			buffer_merge_clusters(buffer, self.start, self.end)
-
-			// Swap the first l glyphs with the last r: rotating the run
-			// left by l puts the l glyphs at the end, then rotating the
-			// rest right by r brings the r glyphs to the front.
-			if self.end > len(buffer.info) {
-				return false
-			}
-			run := buffer.info[self.start:self.end]
-			slice.rotate_left(run, l)
-			slice.rotate_right(run[:len(run) - l], r)
-
-			if reverse_l {
-				slice.reverse(run[len(run) - 2:])
-			}
-
-			if reverse_r {
-				slice.reverse(run[:2])
-			}
-		}
+		return rearrangement_ctx_perform_action(self, flags, ac)
 	}
 
 	return true
@@ -991,6 +1118,52 @@ mort_contextual_subtable_current_replacement :: proc(
 
 // ---- Contextual driver context ----
 
+// Replaces the marked and the current glyph as `entry` says.
+@(private = "file")
+contextual_ctx_perform_action :: #force_no_inline proc(
+	self: ^Contextual_Ctx($T),
+	entry: ^read_fonts.State_Entry($P),
+	ac: ^Aat_Apply_Context,
+) {
+	replacement: font_types.Glyph_Id16
+	replaces := false
+
+	if contextual_actions_mark_action(T, entry.payload) && self.mark < len(ac.buffer.info) {
+		if gid, fits := glyph_info_as_gid16(&ac.buffer.info[self.mark]); fits {
+			replacement, replaces = contextual_actions_mark_replacement(&self.table, entry.payload, gid)
+		}
+	}
+
+	if replaces {
+		end := min(ac.buffer.idx + 1, ac.buffer.len)
+		// buffer_unsafe_to_break visits every glyph from the mark to here
+		// (it gives up past 255), and an entry that doesn't advance can
+		// ask for that walk again on the same glyph. Charge the walk to
+		// the budget like buffer_move_to and buffer_merge_clusters charge
+		// their ranges.
+		walk := end - self.mark
+		if walk >= 0 && walk <= 255 {
+			ac.buffer.max_ops -= i32(walk)
+		}
+		buffer_unsafe_to_break(ac.buffer, self.mark, end)
+		if !aat_apply_context_replace_glyph_inplace(ac, self.mark, u32(replacement)) {
+			buffer_index_failed(ac.buffer)
+		}
+	}
+
+	replaces = false
+	idx := min(ac.buffer.idx, ac.buffer.len - 1)
+	if contextual_actions_current_action(T, entry.payload) && idx >= 0 && idx < len(ac.buffer.info) {
+		if gid, fits := glyph_info_as_gid16(&ac.buffer.info[idx]); fits {
+			replacement, replaces = contextual_actions_current_replacement(&self.table, entry.payload, gid)
+		}
+	}
+
+	if replaces && !aat_apply_context_replace_glyph_inplace(ac, idx, u32(replacement)) {
+		buffer_index_failed(ac.buffer)
+	}
+}
+
 // impl(DriverContext)
 @(private)
 contextual_ctx_in_place :: proc($C: typeid/Contextual_Ctx($T)) -> bool {
@@ -1030,32 +1203,8 @@ contextual_ctx_transition :: #force_inline proc(
 		return true
 	}
 
-	replacement: font_types.Glyph_Id16
-	replaces := false
-
-	if contextual_actions_mark_action(T, entry.payload) && self.mark < len(ac.buffer.info) {
-		if gid, fits := glyph_info_as_gid16(&ac.buffer.info[self.mark]); fits {
-			replacement, replaces = contextual_actions_mark_replacement(&self.table, entry.payload, gid)
-		}
-	}
-
-	if replaces {
-		buffer_unsafe_to_break(ac.buffer, self.mark, min(ac.buffer.idx + 1, ac.buffer.len))
-		if !aat_apply_context_replace_glyph_inplace(ac, self.mark, u32(replacement)) {
-			buffer_index_failed(ac.buffer)
-		}
-	}
-
-	replaces = false
-	idx := min(ac.buffer.idx, ac.buffer.len - 1)
-	if contextual_actions_current_action(T, entry.payload) && idx >= 0 && idx < len(ac.buffer.info) {
-		if gid, fits := glyph_info_as_gid16(&ac.buffer.info[idx]); fits {
-			replacement, replaces = contextual_actions_current_replacement(&self.table, entry.payload, gid)
-		}
-	}
-
-	if replaces && !aat_apply_context_replace_glyph_inplace(ac, idx, u32(replacement)) {
-		buffer_index_failed(ac.buffer)
+	if contextual_ctx_is_actionable(Contextual_Ctx(T), entry) {
+		contextual_ctx_perform_action(self, entry, ac)
 	}
 
 	if entry.flags & CONTEXTUAL_CTX_SET_MARK != 0 {
@@ -1126,9 +1275,10 @@ insertion_ctx_is_actionable :: proc($C: typeid, entry: ^read_fonts.State_Entry($
 	)
 }
 
-// impl(DriverContext)
-@(private)
-insertion_ctx_transition :: #force_inline proc(
+// Inserts the glyphs `entry` asks for at the mark and at the current glyph.
+// Returns false when an index fell outside the font's glyph list.
+@(private = "file")
+insertion_ctx_perform_action :: #force_no_inline proc(
 	self: ^Insertion_Ctx,
 	entry: ^read_fonts.State_Entry($P),
 	ac: ^Aat_Apply_Context,
@@ -1159,7 +1309,7 @@ insertion_ctx_transition :: #force_inline proc(
 
 		// TODO We ignore KashidaLike setting.
 		for i in 0 ..< count {
-			index := int(start + i)
+			index := int(start) + int(i)
 			if index >= len(self.glyphs) {
 				return false
 			}
@@ -1201,7 +1351,7 @@ insertion_ctx_transition :: #force_inline proc(
 
 		// TODO We ignore KashidaLike setting.
 		for i in 0 ..< count {
-			index := int(start + i)
+			index := int(start) + int(i)
 			if index >= len(self.glyphs) {
 				return false
 			}
@@ -1232,6 +1382,25 @@ insertion_ctx_transition :: #force_inline proc(
 		buffer_move_to(ac.buffer, end if flags & INSERTION_CTX_DONT_ADVANCE != 0 else end + int(count))
 	}
 
+	return true
+}
+
+// impl(DriverContext)
+@(private)
+insertion_ctx_transition :: #force_inline proc(
+	self: ^Insertion_Ctx,
+	entry: ^read_fonts.State_Entry($P),
+	ac: ^Aat_Apply_Context,
+) -> (
+	ok: bool,
+) {
+	if insertion_payload_marked_insert_index(entry.payload) != 0xFFFF ||
+	   insertion_payload_current_insert_index(entry.payload) != 0xFFFF {
+		return insertion_ctx_perform_action(self, entry, ac)
+	}
+	if entry.flags & INSERTION_CTX_SET_MARK != 0 {
+		self.mark = u32(ac.buffer.out_len)
+	}
 	return true
 }
 
@@ -1383,55 +1552,17 @@ mort_ligature_subtable_ligature :: proc(
 
 // ---- Ligature driver context ----
 
-// impl(DriverContext)
-@(private)
-ligature_ctx_in_place :: proc($C: typeid/Ligature_Ctx($T)) -> bool {
-	return false
-}
-
-// impl(DriverContext)
-@(private)
-ligature_ctx_can_advance :: proc($C: typeid/Ligature_Ctx($T), entry: ^read_fonts.State_Entry($P)) -> bool {
-	return entry.flags & LIGATURE_CTX_DONT_ADVANCE == 0
-}
-
-// impl(DriverContext)
-@(private)
-ligature_ctx_is_action_initiable :: proc($C: typeid/Ligature_Ctx($T), entry: ^read_fonts.State_Entry($P)) -> bool {
-	return entry.flags & LIGATURE_CTX_SET_COMPONENT != 0
-}
-
-// impl(DriverContext)
-@(private)
-ligature_ctx_is_actionable :: proc($C: typeid/Ligature_Ctx($T), entry: ^read_fonts.State_Entry($P)) -> bool {
-	_, starts := ligature_actions_action_start(T, entry)
-	return starts
-}
-
-// impl(DriverContext)
-@(private)
-ligature_ctx_transition :: #force_inline proc(
+// Runs the ligature actions from `ligature_actions_index` over the pushed
+// components. Returns false when an index fell outside the buffer.
+@(private = "file")
+ligature_ctx_perform_action :: #force_no_inline proc(
 	self: ^Ligature_Ctx($T),
-	entry: ^read_fonts.State_Entry($P),
+	ligature_actions_index: int,
 	ac: ^Aat_Apply_Context,
 ) -> (
 	ok: bool,
 ) {
-	if entry.flags & LIGATURE_CTX_SET_COMPONENT != 0 {
-		// Never mark same index twice, in case DONT_ADVANCE was used...
-		if self.match_length != 0 &&
-		   self.match_positions[(self.match_length - 1) % LIGATURE_MAX_MATCHES] == ac.buffer.out_len {
-			self.match_length -= 1
-		}
-
-		self.match_positions[self.match_length % LIGATURE_MAX_MATCHES] = ac.buffer.out_len
-		self.match_length += 1
-	}
-
-	ligature_actions_index, starts := ligature_actions_action_start(T, entry)
-	if !starts {
-		return true
-	}
+	ligature_actions_index := ligature_actions_index
 	end := ac.buffer.out_len
 
 	if self.match_length == 0 {
@@ -1519,9 +1650,61 @@ ligature_ctx_transition :: #force_inline proc(
 	return true
 }
 
+// impl(DriverContext)
+@(private)
+ligature_ctx_in_place :: proc($C: typeid/Ligature_Ctx($T)) -> bool {
+	return false
+}
+
+// impl(DriverContext)
+@(private)
+ligature_ctx_can_advance :: proc($C: typeid/Ligature_Ctx($T), entry: ^read_fonts.State_Entry($P)) -> bool {
+	return entry.flags & LIGATURE_CTX_DONT_ADVANCE == 0
+}
+
+// impl(DriverContext)
+@(private)
+ligature_ctx_is_action_initiable :: proc($C: typeid/Ligature_Ctx($T), entry: ^read_fonts.State_Entry($P)) -> bool {
+	return entry.flags & LIGATURE_CTX_SET_COMPONENT != 0
+}
+
+// impl(DriverContext)
+@(private)
+ligature_ctx_is_actionable :: proc($C: typeid/Ligature_Ctx($T), entry: ^read_fonts.State_Entry($P)) -> bool {
+	_, starts := ligature_actions_action_start(T, entry)
+	return starts
+}
+
+// impl(DriverContext)
+@(private)
+ligature_ctx_transition :: #force_inline proc(
+	self: ^Ligature_Ctx($T),
+	entry: ^read_fonts.State_Entry($P),
+	ac: ^Aat_Apply_Context,
+) -> (
+	ok: bool,
+) {
+	if entry.flags & LIGATURE_CTX_SET_COMPONENT != 0 {
+		// Never mark same index twice, in case DONT_ADVANCE was used...
+		if self.match_length != 0 &&
+		   self.match_positions[(self.match_length - 1) % LIGATURE_MAX_MATCHES] == ac.buffer.out_len {
+			self.match_length -= 1
+		}
+
+		self.match_positions[self.match_length % LIGATURE_MAX_MATCHES] = ac.buffer.out_len
+		self.match_length += 1
+	}
+
+	if ligature_actions_index, starts := ligature_actions_action_start(T, entry); starts {
+		return ligature_ctx_perform_action(self, ligature_actions_index, ac)
+	}
+	return true
+}
+
 // ---- The subtable cache ----
 
-// `Ctx` is the subtable's driver context type; `data` its bytes.
+// `Ctx` is the subtable's driver context type; `data` its bytes. `second_set`
+// is memory from `allocator`; free it with `u32_set_destroy`.
 @(private = "file")
 accelerate_state_machine :: proc(
 	$Ctx: typeid,
@@ -1530,21 +1713,27 @@ accelerate_state_machine :: proc(
 	num_glyphs: u32,
 	safe_to_break: ^Safe_To_Break_Accel,
 	glyph_set: ^read_fonts.U32_Set,
+	allocator := context.allocator,
 ) -> (
 	start_end_safe_to_break: u64,
 	safe_to_break_subtable: Safe_To_Break_Subtable,
+	second_set: Maybe(read_fonts.U32_Set),
 ) {
 	// The entries' payload type: `M` is one of the two state tables.
 	P :: intrinsics.type_polymorphic_record_parameter_value(M, 0)
-	start_end_safe_to_break = collect_start_end_safe_to_break(Ctx, machine)
+	is_actionable :: proc(entry: ^read_fonts.State_Entry(P)) -> bool {return driver_context_is_actionable(Ctx, entry)}
+	start_end_safe_to_break = morph_collect_start_end_safe_to_break(Ctx, machine)
 	safe_to_break_subtable = morph_state_table_build_safe_to_break(
 		machine,
 		safe_to_break,
 		data,
-		proc(entry: ^read_fonts.State_Entry(P)) -> bool {return driver_context_is_actionable(Ctx, entry)},
+		is_actionable,
 		proc(entry: ^read_fonts.State_Entry(P)) -> bool {return driver_context_can_advance(Ctx, entry)},
 	)
-	collect_initial_glyphs(Ctx, machine, glyph_set, num_glyphs)
+	collect_initial_glyphs(Ctx, machine, data, glyph_set, num_glyphs)
+	if glyphs, ok := morph_state_table_collect_second_glyphs(machine, num_glyphs, is_actionable, allocator); ok {
+		second_set = glyphs
+	}
 	return
 }
 
@@ -1587,46 +1776,51 @@ morph_subtable_cache_make_morx :: proc(
 	start_end_safe_to_break := u64(0)
 	safe_to_break_subtable := safe_to_break_accel_empty_subtable(safe_to_break)
 	glyph_set := read_fonts.u32_set_empty(allocator)
+	second_set: Maybe(read_fonts.U32_Set)
 	parsed: Maybe(Morph_Subtable_Kind)
 	if kind, err := read_fonts.morx_subtable_kind(subtable); err == nil {
 		switch &table in kind {
 		case read_fonts.Extended_State_Table(read_fonts.No_Payload):
-			start_end_safe_to_break, safe_to_break_subtable = accelerate_state_machine(
+			start_end_safe_to_break, safe_to_break_subtable, second_set = accelerate_state_machine(
 				Rearrangement_Ctx,
 				&table,
 				read_fonts.morx_subtable_data(subtable),
 				num_glyphs,
 				safe_to_break,
 				&glyph_set,
+				allocator,
 			)
 		case read_fonts.Morx_Contextual_Subtable:
-			start_end_safe_to_break, safe_to_break_subtable = accelerate_state_machine(
+			start_end_safe_to_break, safe_to_break_subtable, second_set = accelerate_state_machine(
 				Contextual_Ctx(read_fonts.Morx_Contextual_Subtable),
 				&table.state_table,
 				read_fonts.morx_subtable_data(subtable),
 				num_glyphs,
 				safe_to_break,
 				&glyph_set,
+				allocator,
 			)
 		case read_fonts.Morx_Ligature_Subtable:
-			start_end_safe_to_break, safe_to_break_subtable = accelerate_state_machine(
+			start_end_safe_to_break, safe_to_break_subtable, second_set = accelerate_state_machine(
 				Ligature_Ctx(read_fonts.Morx_Ligature_Subtable),
 				&table.state_table,
 				read_fonts.morx_subtable_data(subtable),
 				num_glyphs,
 				safe_to_break,
 				&glyph_set,
+				allocator,
 			)
 		case read_fonts.Lookup_U16:
 			typed_lookup_collect_glyphs(&table, &glyph_set, num_glyphs)
 		case read_fonts.Morx_Insertion_Subtable:
-			start_end_safe_to_break, safe_to_break_subtable = accelerate_state_machine(
+			start_end_safe_to_break, safe_to_break_subtable, second_set = accelerate_state_machine(
 				Insertion_Ctx,
 				&table.state_table,
 				read_fonts.morx_subtable_data(subtable),
 				num_glyphs,
 				safe_to_break,
 				&glyph_set,
+				allocator,
 			)
 		}
 		parsed = Morph_Subtable_Kind(kind)
@@ -1636,6 +1830,7 @@ morph_subtable_cache_make_morx :: proc(
 		safe_to_break = safe_to_break_subtable,
 		glyph_digest = set_digest(&glyph_set),
 		glyph_set = glyph_set,
+		second_set = second_set,
 		class_cache = cache_make(16, 8, 256, u16),
 		kind = parsed,
 	}
@@ -1654,46 +1849,51 @@ morph_subtable_cache_make_mort :: proc(
 	start_end_safe_to_break := u64(0)
 	safe_to_break_subtable := safe_to_break_accel_empty_subtable(safe_to_break)
 	glyph_set := read_fonts.u32_set_empty(allocator)
+	second_set: Maybe(read_fonts.U32_Set)
 	parsed: Maybe(Morph_Subtable_Kind)
 	if kind, err := read_fonts.mort_subtable_kind(subtable); err == nil {
 		switch &table in kind {
 		case read_fonts.State_Table(read_fonts.No_Payload):
-			start_end_safe_to_break, safe_to_break_subtable = accelerate_state_machine(
+			start_end_safe_to_break, safe_to_break_subtable, second_set = accelerate_state_machine(
 				Rearrangement_Ctx,
 				&table,
 				read_fonts.mort_subtable_data(subtable),
 				num_glyphs,
 				safe_to_break,
 				&glyph_set,
+				allocator,
 			)
 		case read_fonts.Mort_Contextual_Subtable:
-			start_end_safe_to_break, safe_to_break_subtable = accelerate_state_machine(
+			start_end_safe_to_break, safe_to_break_subtable, second_set = accelerate_state_machine(
 				Contextual_Ctx(read_fonts.Mort_Contextual_Subtable),
 				&table.state_table,
 				read_fonts.mort_subtable_data(subtable),
 				num_glyphs,
 				safe_to_break,
 				&glyph_set,
+				allocator,
 			)
 		case read_fonts.Mort_Ligature_Subtable:
-			start_end_safe_to_break, safe_to_break_subtable = accelerate_state_machine(
+			start_end_safe_to_break, safe_to_break_subtable, second_set = accelerate_state_machine(
 				Ligature_Ctx(read_fonts.Mort_Ligature_Subtable),
 				&table.state_table,
 				read_fonts.mort_subtable_data(subtable),
 				num_glyphs,
 				safe_to_break,
 				&glyph_set,
+				allocator,
 			)
 		case read_fonts.Lookup_U16:
 			typed_lookup_collect_glyphs(&table, &glyph_set, num_glyphs)
 		case read_fonts.Mort_Insertion_Subtable:
-			start_end_safe_to_break, safe_to_break_subtable = accelerate_state_machine(
+			start_end_safe_to_break, safe_to_break_subtable, second_set = accelerate_state_machine(
 				Insertion_Ctx,
 				&table.state_table,
 				read_fonts.mort_subtable_data(subtable),
 				num_glyphs,
 				safe_to_break,
 				&glyph_set,
+				allocator,
 			)
 		}
 		parsed = Morph_Subtable_Kind(kind)
@@ -1703,7 +1903,21 @@ morph_subtable_cache_make_mort :: proc(
 		safe_to_break = safe_to_break_subtable,
 		glyph_digest = set_digest(&glyph_set),
 		glyph_set = glyph_set,
+		second_set = second_set,
 		class_cache = cache_make(16, 8, 256, u16),
 		kind = parsed,
 	}
+}
+
+// The bytes this entry keeps for the life of the font. Its glyph set
+// and safe-to-break data can be far larger than the subtable.
+@(private)
+morph_subtable_cache_retained_bytes :: proc(self: ^Morph_Subtable_Cache) -> int {
+	bytes := size_of(Morph_Subtable_Cache)
+	bytes += set_heap_bytes(&self.glyph_set)
+	if second_set, ok := &self.second_set.?; ok {
+		bytes += set_heap_bytes(second_set)
+	}
+	bytes += safe_to_break_subtable_accel_bytes(self.safe_to_break)
+	return bytes
 }

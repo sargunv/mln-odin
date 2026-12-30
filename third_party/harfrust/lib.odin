@@ -1,5 +1,5 @@
 // Package harfrust shapes text: it turns Unicode text into positioned glyphs of
-// a font. It has the code of the harfrust crate 0.15.0 (MIT), a version of
+// a font. It has the code of the harfrust crate 0.16.2 (MIT), a version of
 // HarfBuzz (https://harfbuzz.github.io/), without its serialization and tracing.
 //
 // Create a `Shaper_Font` from a read_fonts `Font`, add Unicode text to a

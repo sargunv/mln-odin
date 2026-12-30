@@ -389,18 +389,22 @@ indic_would_substitute_feature_make :: proc(
 	return feature
 }
 
+// Draws on `max_ops`, the buffer's remaining operations. Nothing would
+// substitute once they are spent.
 @(private = "file")
 indic_would_substitute_feature_would_substitute :: proc(
 	self: ^Indic_Would_Substitute_Feature,
 	map_: ^Ot_Map,
 	ot: ^Ot_Data,
 	glyphs: []font_types.Glyph_Id,
+	max_ops: ^i32,
 ) -> bool {
 	for index in self.lookups.start ..< self.lookups.end {
 		lookup_map := ot_map_lookup(map_, .Gsub, index)
 		ctx := Would_Apply_Context {
 			glyphs       = glyphs,
 			zero_context = self.zero_context,
+			max_ops      = max_ops,
 		}
 		lookup := ot_data_lookup(ot, .Gsub, lookup_map.index)
 		if lookup == nil {
@@ -449,7 +453,7 @@ indic_shape_plan_make :: proc(plan: ^Shape_Plan) -> Indic_Shape_Plan {
 	// context.  Testing with Bengali new-spec however shows that it doesn't.
 	// So, the heuristic here is the way it is.  It should *only* be changed,
 	// as we discover more cases of what Windows does.  DON'T TOUCH OTHERWISE.
-	zero_context := is_old_spec && script != SCRIPT_MALAYALAM
+	zero_context := !is_old_spec && script != SCRIPT_MALAYALAM
 
 	mask_array: [len(indic_features)]Mask
 	for feature, i in indic_features {
@@ -570,10 +574,14 @@ initial_reordering :: proc(plan: ^Shape_Plan, font: ^Shaper_Font, buffer: ^Buffe
 		INDIC_CATEGORY_OT_DOTTEDCIRCLE,
 		INDIC_CATEGORY_OT_REPHA,
 		INDIC_POSITION_POS_END,
+		Ra_Halant_Categories{INDIC_CATEGORY_OT_RA, INDIC_CATEGORY_OT_H},
 	) or_return
 
 	for start, end := 0, 0; start < buffer.len; start = end {
 		end = buffer_next_syllable(buffer, start)
+		// locl, ccmp, or inserted dotted-circles may have pushed a piece over
+		// the limit again; final reordering needs to see the same pieces.
+		record_syllable_cut(buffer, start, end)
 		if !initial_reordering_syllable(plan, indic_plan, font, start, end, buffer) {
 			buffer_index_failed(buffer)
 		}
@@ -601,8 +609,20 @@ update_consonant_positions :: proc(
 	for &info in buffer_info_slice(buffer) {
 		if glyph_info_indic_position(&info) == INDIC_POSITION_POS_BASE_C {
 			consonant := glyph_info_as_glyph(&info)
-			glyph_info_set_indic_position(&info, consonant_position_from_ot(plan, indic_plan, ot, consonant, virama))
+			glyph_info_set_indic_position(
+				&info,
+				consonant_position_from_ot(plan, indic_plan, ot, consonant, virama, &buffer.max_ops),
+			)
 		}
+	}
+	check_max_ops(buffer)
+}
+
+// Fails the buffer once `would_substitute` calls have spent its operations.
+@(private = "file")
+check_max_ops :: proc(buffer: ^Buffer) {
+	if buffer.max_ops < 0 {
+		buffer.successful = false
 	}
 }
 
@@ -613,6 +633,7 @@ consonant_position_from_ot :: proc(
 	ot: ^Ot_Data,
 	consonant: font_types.Glyph_Id,
 	virama: font_types.Glyph_Id,
+	max_ops: ^i32,
 ) -> u8 {
 	// For old-spec, the order of glyphs is Consonant,Virama,
 	// whereas for new-spec, it's Virama,Consonant.  However,
@@ -634,20 +655,21 @@ consonant_position_from_ot :: proc(
 		ot: ^Ot_Data,
 		consonant: font_types.Glyph_Id,
 		virama: font_types.Glyph_Id,
+		max_ops: ^i32,
 	) -> bool {
 		return(
-			indic_would_substitute_feature_would_substitute(feature, map_, ot, {virama, consonant}) ||
-			indic_would_substitute_feature_would_substitute(feature, map_, ot, {consonant, virama}) \
+			indic_would_substitute_feature_would_substitute(feature, map_, ot, {virama, consonant}, max_ops) ||
+			indic_would_substitute_feature_would_substitute(feature, map_, ot, {consonant, virama}, max_ops) \
 		)
 	}
 
-	if substitutes(&indic_plan.blwf, &plan.ot_map, ot, consonant, virama) ||
-	   substitutes(&indic_plan.vatu, &plan.ot_map, ot, consonant, virama) {
+	if substitutes(&indic_plan.blwf, &plan.ot_map, ot, consonant, virama, max_ops) ||
+	   substitutes(&indic_plan.vatu, &plan.ot_map, ot, consonant, virama, max_ops) {
 		return INDIC_POSITION_POS_BELOW_C
 	}
 
-	if substitutes(&indic_plan.pstf, &plan.ot_map, ot, consonant, virama) ||
-	   substitutes(&indic_plan.pref, &plan.ot_map, ot, consonant, virama) {
+	if substitutes(&indic_plan.pstf, &plan.ot_map, ot, consonant, virama, max_ops) ||
+	   substitutes(&indic_plan.pref, &plan.ot_map, ot, consonant, virama, max_ops) {
 		return INDIC_POSITION_POS_POST_C
 	}
 
@@ -741,14 +763,24 @@ initial_reordering_consonant_syllable :: proc(
 				glyph_info_as_glyph(&buffer.info[start + 1]),
 				glyph_info_as_glyph(&buffer.info[start + 2]) if indic_plan.config.reph_mode == .Explicit else font_types.GLYPH_ID_NOTDEF,
 			}
-			if indic_would_substitute_feature_would_substitute(&indic_plan.rphf, &plan.ot_map, ot, glyphs[:2]) ||
-			   (indic_plan.config.reph_mode == .Explicit &&
-					   indic_would_substitute_feature_would_substitute(
-						   &indic_plan.rphf,
-						   &plan.ot_map,
-						   ot,
-						   glyphs[:],
-					   )) {
+			forms_reph :=
+				indic_would_substitute_feature_would_substitute(
+					&indic_plan.rphf,
+					&plan.ot_map,
+					ot,
+					glyphs[:2],
+					&buffer.max_ops,
+				) ||
+				(indic_plan.config.reph_mode == .Explicit &&
+						indic_would_substitute_feature_would_substitute(
+							&indic_plan.rphf,
+							&plan.ot_map,
+							ot,
+							glyphs[:],
+							&buffer.max_ops,
+						))
+			check_max_ops(buffer)
+			if forms_reph {
 				limit += 2
 				for limit < end && glyph_info_is_joiner(&buffer.info[limit]) {
 					limit += 1
@@ -1165,13 +1197,20 @@ initial_reordering_consonant_syllable :: proc(
 				glyph_info_as_glyph(&buffer.info[i]),
 				glyph_info_as_glyph(&buffer.info[i + 1]),
 			}
-			if indic_would_substitute_feature_would_substitute(&indic_plan.pref, &plan.ot_map, ot, glyphs[:]) {
+			if indic_would_substitute_feature_would_substitute(
+				&indic_plan.pref,
+				&plan.ot_map,
+				ot,
+				glyphs[:],
+				&buffer.max_ops,
+			) {
 				for &info in buffer.info[i:i + PREF_LEN] {
 					info.mask |= indic_plan.mask_array[INDIC_FEATURE_PREF]
 				}
 				break
 			}
 		}
+		check_max_ops(buffer)
 	}
 
 	// Apply ZWJ/ZWNJ effects
@@ -1292,13 +1331,12 @@ final_reordering_impl :: proc(
 
 					break
 				}
-
-				if base == end {
-					break
-				}
 			}
 		}
-
+	}
+	// The base may be lost to trailing halants; there is nothing
+	// after it to look at then.
+	if base < end {
 		// For Malayalam, skip over unformed below- (but NOT post-) forms.
 		if buffer.script == SCRIPT_MALAYALAM {
 			i := base + 1
@@ -1329,15 +1367,8 @@ final_reordering_impl :: proc(
 			}
 		}
 
-		if start < base {
-			// `base` is `end` when every glyph after the 'pref' candidate is
-			// a halant: this then reads the glyph after the syllable.
-			if base >= len(buffer.info) {
-				return false
-			}
-			if glyph_info_indic_position(&buffer.info[base]) > INDIC_POSITION_POS_BASE_C {
-				base -= 1
-			}
+		if start < base && glyph_info_indic_position(&buffer.info[base]) > INDIC_POSITION_POS_BASE_C {
+			base -= 1
 		}
 	}
 
@@ -1668,14 +1699,19 @@ final_reordering_impl :: proc(
 
 	// Apply 'init' to the Left Matra if it's a word start.
 	if glyph_info_indic_position(&buffer.info[start]) == INDIC_POSITION_POS_PRE_M {
-		if start == 0 ||
-		   !general_category_in_range_inclusive(
-				   glyph_info_general_category(&buffer.info[start - 1]),
-				   GENERAL_CATEGORY_FORMAT,
-				   GENERAL_CATEGORY_NON_SPACING_MARK,
-			   ) {
+		previous_category := GENERAL_CATEGORY_SPACE_SEPARATOR
+		if start != 0 {
+			previous_category = glyph_info_general_category(&buffer.info[start - 1])
+		} else if buffer.context_len[0] != 0 {
+			previous_category = general_category_for(u32(buffer.context_[0][0]))
+		}
+		if !general_category_in_range_inclusive(
+			previous_category,
+			GENERAL_CATEGORY_FORMAT,
+			GENERAL_CATEGORY_NON_SPACING_MARK,
+		) {
 			buffer.info[start].mask |= indic_plan.mask_array[INDIC_FEATURE_INIT]
-		} else {
+		} else if start != 0 {
 			buffer_unsafe_to_break(buffer, start - 1, start + 1)
 		}
 	}

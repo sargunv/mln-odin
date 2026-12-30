@@ -25,6 +25,11 @@ Shaper_Font :: struct {
 	// Guards `symbol_font_page`.
 	symbol_font_page_once: sync.Once,
 	symbol_font_page:      u16,
+	// Guards `legacy_uvs`.
+	legacy_uvs_once:       sync.Once,
+	// The variation sequences of DMAP, then of cmap: what a legacy Arabic
+	// symbol font looks default sequences up in.
+	legacy_uvs:            [2]Maybe(read_fonts.Uvs_Subtable),
 	scale:                 Scale,
 }
 

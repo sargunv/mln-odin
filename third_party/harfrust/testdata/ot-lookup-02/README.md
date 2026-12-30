@@ -1,6 +1,6 @@
 # harfrust GSUB and context subtable goldens
 
-What harfrust 0.15.0's substitution and (chained) context subtables
+What harfrust 0.16.2's substitution and (chained) context subtables
 (`src/ot/lookup/gsub.rs`, `src/ot/lookup/context.rs`) are built into and do to
 synthetic buffers, on a font without layout tables. `../../shape_test.odin`
 runs the same operations through this package and compares every row exactly.

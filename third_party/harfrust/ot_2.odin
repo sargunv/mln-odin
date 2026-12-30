@@ -444,41 +444,88 @@ ot_data_lookup :: proc(self: ^Ot_Data, table_index: Layout_Table_Kind, lookup_in
 	return lookup_cache_get(&self.cache.gpos, lookup_index)
 }
 
-// The anchor's position in font units, moved by the font's variations.
+// The delta of a variation index at the font's location, 0 if it has none.
+// Charges the work to `max_ops`; `ok` is false once that budget is spent.
+//
+// A delta walks every region index of its delta set, evaluating the
+// named region over every axis, and a set may list 65535 indices that
+// all name the same region. Left uncharged, a lookup application that
+// costs one operation could do that walk four times over.
 @(private)
-ot_data_resolve_anchor :: proc(self: ^Ot_Data, anchor: ^read_fonts.Anchor_Table) -> (x: f32, y: f32) {
-	x = f32(read_fonts.anchor_table_x_coordinate(anchor))
-	y = f32(read_fonts.anchor_table_y_coordinate(anchor))
-	vs := self.var_store
-	if vs == nil {
-		return x, y
+ot_data_compute_delta :: proc(
+	self: ^Ot_Data,
+	index: read_fonts.Delta_Set_Index,
+	max_ops: ^i32,
+) -> (
+	delta: f32,
+	ok: bool,
+) {
+	AXIS_STEPS_PER_OP :: 64
+	store := self.var_store
+	if store == nil {
+		return 0, true
+	}
+	regions, axes: int
+	sets := read_fonts.item_variation_store_item_variation_data(store)
+	if data, err, present := read_fonts.array_of_nullable_offsets_get(&sets, int(index.outer)); present && err == nil {
+		regions = len(read_fonts.item_variation_data_region_indexes(&data))
+	}
+	if list, err := read_fonts.item_variation_store_variation_region_list(store); err == nil {
+		axes = int(read_fonts.variation_region_list_axis_count(&list))
+	}
+	// Both counts are 16-bit, so the quotient fits an i32.
+	max_ops^ = intrinsics.saturating_sub(max_ops^, i32(regions * max(axes, 1) / AXIS_STEPS_PER_OP))
+	if max_ops^ < 0 {
+		return 0, false
+	}
+	// Keep the delta fractional; the caller rounds once when scaling.
+	value := read_fonts.item_variation_store_compute_delta(store, index, self.coords) or_else font_types.F48_DOT16_ZERO
+	return f32(font_types.f48_dot16_to_f64(value)), true
+}
+
+// The anchor's position in font units, moved by the font's variations. Charges
+// its deltas to `max_ops`; `ok` is false once that budget is spent.
+@(private)
+ot_data_resolve_anchor :: proc(
+	self: ^Ot_Data,
+	anchor: ^read_fonts.Anchor_Table,
+	max_ops: ^i32,
+) -> (
+	position: [2]f32,
+	ok: bool,
+) {
+	position = {f32(read_fonts.anchor_table_x_coordinate(anchor)), f32(read_fonts.anchor_table_y_coordinate(anchor))}
+	if self.var_store == nil {
+		return position, true
 	}
 	// Keep the delta fractional; the caller rounds once when scaling,
 	// matching HarfBuzz's Anchor::get_anchor.
 	anchor_delta :: proc(
-		vs: ^read_fonts.Item_Variation_Store,
-		coords: []font_types.F2_Dot14,
+		self: ^Ot_Data,
+		max_ops: ^i32,
 		val: read_fonts.Device_Or_Variation_Index,
 		err: read_fonts.Read_Error,
+		present: bool,
+	) -> (
+		delta: f32,
 		ok: bool,
-	) -> f32 {
+	) {
 		varix, is_index := val.(read_fonts.Variation_Index)
-		if !ok || err != nil || !is_index {
-			return 0
+		if !present || err != nil || !is_index {
+			return 0, true
 		}
-		delta, _ := read_fonts.item_variation_store_compute_delta(
-			vs,
+		return ot_data_compute_delta(
+			self,
 			read_fonts.Delta_Set_Index {
 				outer = read_fonts.variation_index_delta_set_outer_index(&varix),
 				inner = read_fonts.variation_index_delta_set_inner_index(&varix),
 			},
-			coords,
+			max_ops,
 		)
-		return f32(font_types.f48_dot16_to_f64(delta))
 	}
-	x += anchor_delta(vs, self.coords, read_fonts.anchor_table_x_device(anchor))
-	y += anchor_delta(vs, self.coords, read_fonts.anchor_table_y_device(anchor))
-	return x, y
+	position.x += anchor_delta(self, max_ops, read_fonts.anchor_table_x_device(anchor)) or_return
+	position.y += anchor_delta(self, max_ops, read_fonts.anchor_table_y_device(anchor)) or_return
+	return position, true
 }
 
 @(private = "file")
@@ -512,6 +559,33 @@ layout_table_feature_list :: proc(self: ^Layout_Table) -> (list: read_fonts.Feat
 layout_table_lookup_variations :: proc(self: ^Layout_Table) -> (variations: read_fonts.Lookup_Variations, ok: bool) {
 	feature_variations := layout_table_feature_variations(self) or_return
 	return read_fonts.feature_variations_lookup_variations(&feature_variations)
+}
+
+// The most lookup indices the lookup variations of a feature can add:
+// the total length of its distinct lookup index lists.
+//
+// Each list is counted once, as when the variations are applied, but
+// lists at different offsets may overlap, so the total is not bounded
+// by the size of the table.
+@(private)
+lookup_variations_len :: proc(self: ^read_fonts.Lookup_Variations, feature_index: u16) -> (total: int) {
+	table, ok := read_fonts.lookup_variations_feature_lookups(self, feature_index)
+	if !ok {
+		return 0
+	}
+	data := read_fonts.feature_lookups_offset_data(&table)
+	offsets := make(map[u32]struct{}, context.temp_allocator)
+	for record in read_fonts.feature_lookups_lookup_condition_records(&table) {
+		offset := u32(read_fonts.lookup_condition_record_lookup_index_list_offset(record))
+		if offset in offsets {
+			continue
+		}
+		offsets[offset] = {}
+		if list, err := read_fonts.lookup_condition_record_lookup_index_list(record, data); err == nil {
+			total += int(read_fonts.lookup_index_list_lookup_index_count(&list))
+		}
+	}
+	return total
 }
 
 @(private = "file")
@@ -710,6 +784,46 @@ layout_table_get_required_language_feature :: proc(
 	}
 	tag = layout_table_feature_tag(self, idx) or_return
 	return idx, tag, true
+}
+
+// The features underneath a script and language, in the order
+// `layout_table_find_language_feature` searches them.
+@(private)
+Language_Features_Iter :: struct {
+	indices: []font_types.Big_Endian(u16), // Borrowed from the font.
+	records: []read_fonts.Feature_Record, // Borrowed from the font.
+	// The number of the next index.
+	next:    int,
+}
+
+@(private)
+layout_table_language_features :: proc(
+	self: ^Layout_Table,
+	script_index: u16,
+	lang_index: Maybe(u16),
+) -> (
+	it: Language_Features_Iter,
+) {
+	if sys, ok := layout_table_langsys(self, script_index, lang_index); ok {
+		it.indices = read_fonts.lang_sys_feature_indices(&sys)
+	}
+	if list, ok := layout_table_feature_list(self); ok {
+		it.records = read_fonts.feature_list_feature_records(&list)
+	}
+	return it
+}
+
+// Skips the indices beyond the feature list, as the search does.
+@(private)
+language_features_next :: proc(it: ^Language_Features_Iter) -> (index: u16, tag: font_types.Tag, ok: bool) {
+	for it.next < len(it.indices) {
+		index = font_types.big_endian_get(it.indices[it.next])
+		it.next += 1
+		if int(index) < len(it.records) {
+			return index, read_fonts.feature_record_feature_tag(it.records[index]), true
+		}
+	}
+	return 0, {}, false
 }
 
 // hb_ot_layout_language_find_feature

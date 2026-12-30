@@ -1,6 +1,6 @@
 # harfrust damaged-font goldens
 
-What harfrust 0.15.0 (default features, with read-fonts 0.46.0, one codegen
+What harfrust 0.16.2 (default features, with read-fonts 0.47.0, one codegen
 unit and no debug assertions, as in mln-rs's release profile) shapes with
 fonts whose tables are damaged, as a font file from outside may be: harfrust
 never panics on one, and the glyphs it still returns are compared exactly.

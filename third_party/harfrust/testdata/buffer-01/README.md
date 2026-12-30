@@ -1,6 +1,6 @@
 # harfrust buffer engine goldens
 
-What harfrust 0.15.0's private buffer engine (`src/buffer.rs`) does to
+What harfrust 0.16.2's private buffer engine (`src/buffer.rs`) does to
 synthetic buffers. `../../shape_test.odin` runs the same operations through
 this package and compares every row exactly. Whole fonts are covered by the
 shaping goldens one directory up.

@@ -163,6 +163,13 @@ set_cur_feature :: #force_inline proc(buffer: ^Buffer, feature: u8) -> (ok: bool
 preprocess_text_hangul :: proc(_: ^Shape_Plan, font: ^Shaper_Font, buffer: ^Buffer) -> (ok: bool) {
 	buffer_allocate_var(buffer, GLYPH_INFO_HANGUL_SHAPING_FEATURE_VAR)
 
+	// Only jamo are given a feature below; everything else must read as
+	// "none", not as whatever an earlier shaping of this buffer (by the
+	// Arabic, Indic or Myanmar shaper, say) left in the shared variable.
+	for &info in buffer_info_slice(buffer) {
+		glyph_info_set_hangul_shaping_feature(&info, 0)
+	}
+
 	// Hangul syllables come in two shapes: LV, and LVT.  Of those:
 	//
 	//   - LV can be precomposed, or decomposed.  Lets call those
@@ -239,6 +246,15 @@ preprocess_text_hangul :: proc(_: ^Shape_Plan, font: ^Shaper_Font, buffer: ^Buff
 					chars := [2]u32{0x25CC, u} if is_zero_width_char(font, c_) else [2]u32{u, 0x25CC}
 
 					buffer_replace_glyphs(buffer, 1, 2, chars[:])
+					if !buffer.successful {
+						break
+					}
+					dotted_circle := buffer.out_len - (2 if chars[0] == 0x25CC else 1)
+					out_info := buffer_out_info(buffer)
+					if dotted_circle < 0 || dotted_circle >= len(out_info) {
+						return false
+					}
+					glyph_info_init_unicode_props(&out_info[dotted_circle], &buffer.scratch_flags)
 				} else {
 					// No dotted circle available in the font; just leave tone mark untouched.
 					buffer_next_glyph(buffer)
@@ -375,6 +391,9 @@ preprocess_text_hangul :: proc(_: ^Shape_Plan, font: ^Shaper_Font, buffer: ^Buff
 				buffer_next_glyph(buffer)
 				continue
 			}
+		} else if u == 0x25CC {
+			// An existing dotted circle is a placeholder base for a tone mark.
+			end = start + 1
 		}
 
 		// Didn't find a recognizable syllable, so we leave end <= start;

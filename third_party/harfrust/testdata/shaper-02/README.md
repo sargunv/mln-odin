@@ -1,6 +1,6 @@
 # harfrust Indic shaper goldens
 
-What harfrust 0.15.0 (default features, read-fonts 0.46.0, as mln-rs's
+What harfrust 0.16.2 (default features, read-fonts 0.47.0, as mln-rs's
 `Cargo.lock` builds them) does in `src/ot/shaper/indic.rs`,
 `indic_table.rs`, `syllabic.rs` and `machine_cursor.rs`.
 `../../shape_test.odin` runs the same rows through this package and compares

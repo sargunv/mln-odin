@@ -23,13 +23,47 @@ language_make :: proc(bytes_: string, allocator := context.allocator) -> (langua
 
 	// Convert uppercase to lowercase and replace '_' with '-'.
 	for &b in buf {
-		if b >= 'A' && b <= 'Z' {
-			b += 'a' - 'A'
-		} else if b == '_' {
-			b = '-'
-		}
+		b = canonical_byte(b)
 	}
 	return Language(string(buf)), true
+}
+
+// Whether a language tag as a font stores it is `specific` or a less specific
+// form of it. An empty tag matches only the text without a language, for which
+// `specific` is nil. Borrows both.
+@(private)
+language_matches_raw :: proc "contextless" (raw: []u8, specific: ^Language) -> bool {
+	if len(raw) == 0 || raw[0] == 0 {
+		return specific == nil
+	}
+	if specific == nil {
+		return false
+	}
+	specific := language_as_bytes(specific^)
+	len_ := 0
+	// Match hb_language_from_string(raw, length) without allocating.
+	for byte_ in raw[:min(len(raw), 63)] {
+		b := canonical_byte(byte_)
+		if !(b >= 'a' && b <= 'z') && !(b >= '0' && b <= '9') && b != '-' {
+			break
+		}
+		if len_ >= len(specific) || specific[len_] != b {
+			return false
+		}
+		len_ += 1
+	}
+	return len(specific) == len_ || specific[len_] == '-'
+}
+
+@(private = "file")
+canonical_byte :: proc "contextless" (b: u8) -> u8 {
+	switch b {
+	case 'A' ..= 'Z':
+		return b + ('a' - 'A')
+	case '_':
+		return '-'
+	}
+	return b
 }
 
 // Returns the language as bytes.

@@ -3551,6 +3551,7 @@ find_syllables_indic :: proc(buffer: ^Buffer) {
 	eof := buffer.len
 	syllable_serial := u8(1)
 	trans := 0
+	memo: Syllable_Lookahead_Memo
 
 	for {
 		if indic_machine_from_state_actions[cs] == 10 {
@@ -3564,6 +3565,9 @@ find_syllables_indic :: proc(buffer: ^Buffer) {
 			keys := cs << 1
 			inds := i32(indic_machine_index_offsets[cs])
 			category := glyph_info_indic_category(&buffer.info[p]) if p < len(buffer.info) else 0
+			if syllable_lookahead_is_doomed(&memo, p, ts, te, int(cs), buffer.len) {
+				category = max(u8)
+			}
 			if category <= 57 && category >= 1 {
 				ic := i32(indic_machine_char_class[category - 1])
 				if ic <= i32(indic_machine_trans_keys[keys + 1]) && ic >= i32(indic_machine_trans_keys[keys]) {

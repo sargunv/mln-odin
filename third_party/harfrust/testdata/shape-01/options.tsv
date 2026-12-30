@@ -14,21 +14,21 @@ script-mismatch	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	ltr:Arab	41 56 41 54 
 script-missing-in-plan	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	ltr:-	41 56 41 54 41 52	sha256:939984b56d3010833743fb9b6ef0955cfe653f3dea2e376ca18d0920075084a7
 script-missing-in-buffer	arial	1536	1536	ltr	-	-	0	0	-	-	-	-	-	-	ltr:Grek	41 56 41 54 41 52	sha256:4514879ee77c16815b0f6b958330cfb15912b253c3f0cde0c1ebf219110a2a31
 script-unknown-is-none	arial	1536	1536	ltr	-	-	0	0	-	-	-	-	-	-	ltr:Zzzz	41 56 41 54 41 52	sha256:f63f6445d5f79a8bac0e86dc8456860a0204fc54fd18886b34468717eaaa7f1e
-mismatch-empty-text	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	rtl:Latn	-	sha256:d69c20909e923a8d94db0f1a2f4838e9c0d00ca408c66a8468dd43247ec9733c
+mismatch-empty-text	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	rtl:Latn	-	sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 rtl-arial-Latn	arial	1536	1536	rtl	Latn	-	0	0	-	-	-	-	-	-	-	41 28 62 29 301 63 20 3c 31 3e	sha256:f4f65819004531571e8a833c72c6a0ec0e690d8f864696b6e3d0040e22254c28
-rtl-arial-Arab	arial	1536	1536	rtl	Arab	-	0	0	-	-	-	-	-	-	-	628 650 28 628 29 20 31 32	sha256:7a466ef906ecff0415d58ce851283705c45e3aa43ab198d0ff58f94b6208469f
+rtl-arial-Arab	arial	1536	1536	rtl	Arab	-	0	0	-	-	-	-	-	-	-	628 650 28 628 29 20 31 32	sha256:719d394afbf807e95c06ab70890c572d17f447c1b41c745178a08ba72e7b3486
 rtl-noto-sans-devanagari.ttf-Deva	noto-sans-devanagari.ttf	1536	1536	rtl	Deva	-	0	0	-	-	-	-	-	-	-	930 94d 915 93f 20 28 915 94d 937 29	789:0:9:544:0:0:0 59:0:8:888:0:0:0 25:0:6:1170:0:0:0 81:0:6:0:0:-339:0 790:0:5:544:0:0:0 3:0:4:399:0:0:0 601:0:2:398:0:0:0 25:0:2:1170:0:0:0 52:0:0:628:0:0:0 81:0:0:0:0:-35:0
 rtl-cjk-vf.otf-Hani	cjk-vf.otf	1536	1536	rtl	Hani	-	0	0	-	-	-	-	-	-	-	4e2d 300c 41 300d 3001	0:0:4:1536:0:0:0 0:0:3:1536:0:0:0 1:0:2:882:0:0:0 0:0:1:1536:0:0:0 2:0:0:1536:0:0:0
-ttb-arial-Latn	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	-	-	41 28 62 29 301 63 20 3c 31 3e	sha256:465d923e52b916810178ba65f898af91e755bf28b36b1024227fe91bc79cf08d
-ttb-arial-Arab	arial	1536	1536	ttb	Arab	-	0	0	-	-	-	-	-	-	-	628 650 28 628 29 20 31 32	sha256:8ab0e9d206b13605ee80a5500ef2b1addabb9814350cca6336e9b8d9daccf823
-ttb-noto-sans-devanagari.ttf-Deva	noto-sans-devanagari.ttf	1536	1536	ttb	Deva	-	0	0	-	-	-	-	-	-	-	930 94d 915 93f 20 28 915 94d 937 29	625:0:0:0:-2003:-199:-1689 25:0:0:0:-2003:-585:-1479 646:0:0:0:-2003:0:-1001 3:0:4:0:-2003:-199:-1001 789:0:5:0:-2003:-272:-1513 179:0:6:0:-2003:-547:-1437 790:0:9:0:-2003:-272:-1513
+ttb-arial-Latn	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	-	-	41 28 62 29 301 63 20 3c 31 3e	sha256:5df24ef99ada083fb7c83d823c17d4eb830bd070bf06000c074d019fc699acbd
+ttb-arial-Arab	arial	1536	1536	ttb	Arab	-	0	0	-	-	-	-	-	-	-	628 650 28 628 29 20 31 32	sha256:a366d2ba834a6630bc10025dfa22a0e5bd0f03ad1b64b96fbaa9cb9873d5e996
+ttb-noto-sans-devanagari.ttf-Deva	noto-sans-devanagari.ttf	1536	1536	ttb	Deva	-	0	0	-	-	-	-	-	-	-	930 94d 915 93f 20 28 915 94d 937 29	625:0:0:0:-2003:-199:-1690 25:0:0:0:-2003:-585:-1479 646:0:0:0:-2003:0:-1001 3:0:4:0:-2003:-199:-1001 789:0:5:0:-2003:-272:-1513 179:0:6:0:-2003:-547:-1437 790:0:9:0:-2003:-272:-1513
 ttb-cjk-vf.otf-Hani	cjk-vf.otf	1536	1536	ttb	Hani	-	0	0	-	-	-	-	-	-	-	4e2d 300c 41 300d 3001	2:0:0:0:-1536:-768:-1352 0:0:1:0:-1536:-768:-1352 1:0:2:0:-1536:-441:-1352 0:0:3:0:-1536:-768:-1352 0:0:4:0:-1536:-768:-1352
-btt-arial-Latn	arial	1536	1536	btt	Latn	-	0	0	-	-	-	-	-	-	-	41 28 62 29 301 63 20 3c 31 3e	sha256:9e2c217aeae312a0f2cf8b2748dc8fa257dca3354085b320c875ad31004459a2
-btt-arial-Arab	arial	1536	1536	btt	Arab	-	0	0	-	-	-	-	-	-	-	628 650 28 628 29 20 31 32	sha256:654737a1adcf1d45524a4c65dc7dd33b1ed2b6653b1764cdbbb06995282fa497
-btt-noto-sans-devanagari.ttf-Deva	noto-sans-devanagari.ttf	1536	1536	btt	Deva	-	0	0	-	-	-	-	-	-	-	930 94d 915 93f 20 28 915 94d 937 29	789:0:9:0:-2003:-272:-1513 59:0:8:0:-2003:-444:-1479 25:0:6:0:-2003:-585:-1479 81:0:6:0:-2003:246:524 790:0:5:0:-2003:-272:-1513 3:0:4:0:-2003:-199:-1001 601:0:2:0:-2003:-199:-1689 25:0:2:0:-2003:-585:-1479 52:0:0:0:-2003:-314:-1470 81:0:0:0:-2003:279:533
+btt-arial-Latn	arial	1536	1536	btt	Latn	-	0	0	-	-	-	-	-	-	-	41 28 62 29 301 63 20 3c 31 3e	sha256:4326221a75807eb61d6de98b3897440976dfd191286d34b7187f0b4adbab76d2
+btt-arial-Arab	arial	1536	1536	btt	Arab	-	0	0	-	-	-	-	-	-	-	628 650 28 628 29 20 31 32	sha256:f728e5b123ab4bd659802e19f71cb54e7df679796514c5831facaf89009ffb8a
+btt-noto-sans-devanagari.ttf-Deva	noto-sans-devanagari.ttf	1536	1536	btt	Deva	-	0	0	-	-	-	-	-	-	-	930 94d 915 93f 20 28 915 94d 937 29	789:0:9:0:-2003:-272:-1513 59:0:8:0:-2003:-444:-1479 25:0:6:0:-2003:-585:-1479 81:0:6:0:-2003:246:524 790:0:5:0:-2003:-272:-1513 3:0:4:0:-2003:-199:-1001 601:0:2:0:-2003:-199:-1690 25:0:2:0:-2003:-585:-1479 52:0:0:0:-2003:-314:-1470 81:0:0:0:-2003:279:533
 btt-cjk-vf.otf-Hani	cjk-vf.otf	1536	1536	btt	Hani	-	0	0	-	-	-	-	-	-	-	4e2d 300c 41 300d 3001	0:0:4:0:-1536:-768:-1352 0:0:3:0:-1536:-768:-1352 1:0:2:0:-1536:-441:-1352 0:0:1:0:-1536:-768:-1352 2:0:0:0:-1536:-768:-1352
 negative-scale	arial	-1536	-700	ltr	Latn	-	0	0	-	-	-	-	-	-	-	41 56 301 323 20 65	sha256:ebb6bb5c27558db8ebcf777871014c4c9093e060e0336e16b63a65eb47631f85
-split-scale-vertical	arial	100	3000	ttb	Latn	-	0	0	-	-	-	-	-	-	-	41 56 41 54 41 52	sha256:e1e8875e3bb77b6794e24ee4c4f9f44af5c50f4a1bccfbaf51d2094f6b75e59d
+split-scale-vertical	arial	100	3000	ttb	Latn	-	0	0	-	-	-	-	-	-	-	41 56 41 54 41 52	sha256:35b02219df578724d68486ae70fa0ed505136b0517fa2c2a7b7bf64bba842eeb
 arabic-digits-rtl-in-ltr	arial	1536	1536	ltr	Arab	-	0	0	-	-	-	-	-	-	-	31 32 33 20 34 35	sha256:e3fdee0f3897e8e4c530c0c863aa540b1334e093f1f71a7a68860714e3e654f0
 arabic-letters-in-ltr	arial	1536	1536	ltr	Arab	-	0	0	-	-	-	-	-	-	-	31 628 32	sha256:1920f66ef940412cbd06f253f71a9c95f641739178b4b2ffde12e92572499ff4
 flags-in-rtl-script-ltr	arial	1536	1536	ltr	Arab	-	0	0	-	-	-	-	-	-	-	1f1e6 1f1e7	sha256:a9eec5e6b285345bd69d1ec404bcbf9dfff5679f9830ebee991731ab8471b3cc
@@ -45,29 +45,29 @@ clusters-3	arial	1536	1536	ltr	Latn	-	40	3	-	-	-	-	-	-	-	65 301 1f1e6 1f1e7 1f1e
 clusters-rtl-3	arial	1536	1536	rtl	Latn	-	0	3	-	-	-	-	-	-	-	65 301 1f1e6 1f1e7 1f1e8 200d 1f469 300 61 62 302	sha256:0ebc04daa9a3f1899072396f16d462c8d07bc755e60fd03dc26b6a5409afc1bc
 clusters-ligature-3	arial	1536	1536	rtl	Arab	-	0	3	-	-	-	-	-	-	-	644 64e 627 20 644 644 647	sha256:cff224a464e44b9ce7cbc72a3bc332baebe7c1f2f292b0cc22e6208b33baaa24
 ignorables-0---ltr	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:d29d47f5225e4de0bb4955a327108c5c5216cd854af9db3fc420980140f18353
-ignorables-0---ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:3f3ad1f9adfae169c427e651289e0cb20cd0edc221352adb740425db754d7bae
+ignorables-0---ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:b8f506fe3aeb97cd6b0a27326169ab4dac71bf6974c7e1a1e5e87f3f3c390476
 ignorables-0-7-ltr	arial	1536	1536	ltr	Latn	-	0	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:c5668e2a7d3b0ff148f65debad119e672a44d39645bca29ca30594eeca2866c1
-ignorables-0-7-ttb	arial	1536	1536	ttb	Latn	-	0	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:0d5ecf6c9df0138016bfb59a25f082b739711e5997238d728640a0a8fbb4ccaa
+ignorables-0-7-ttb	arial	1536	1536	ttb	Latn	-	0	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:bf4ca173227f588fb82435ed8407e1a70848bbb5d3c1f81d2016621febde8e60
 ignorables-0-70000-ltr	arial	1536	1536	ltr	Latn	-	0	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:de4b2be135d875b3bb2396a9cc0713808622980ac4f03c4b033836d36937c226
-ignorables-0-70000-ttb	arial	1536	1536	ttb	Latn	-	0	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:cc3573e9273ecd89ad5baa9ea7471438b8381299a08df7a7c62460a11c339832
+ignorables-0-70000-ttb	arial	1536	1536	ttb	Latn	-	0	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:33f6201107a58dcf390f4f73d2a49e08e47bb96e88f078602c20f35eacb70979
 ignorables-1---ltr	arial	1536	1536	ltr	Latn	-	4	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:27b8299a4770b692ad97e316156c2bf076089e2491f99de90a0e7fc2f894d135
-ignorables-1---ttb	arial	1536	1536	ttb	Latn	-	4	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:545cf108786e644677c2d8696faf2c9077e0c9f2dec74ee3991b5c3f55a4d467
+ignorables-1---ttb	arial	1536	1536	ttb	Latn	-	4	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:48ec7de0a94cb67776a67cb598fe20f5f6619baaeebcc5580140f4328492cc3e
 ignorables-1-7-ltr	arial	1536	1536	ltr	Latn	-	4	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:27b8299a4770b692ad97e316156c2bf076089e2491f99de90a0e7fc2f894d135
-ignorables-1-7-ttb	arial	1536	1536	ttb	Latn	-	4	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:545cf108786e644677c2d8696faf2c9077e0c9f2dec74ee3991b5c3f55a4d467
+ignorables-1-7-ttb	arial	1536	1536	ttb	Latn	-	4	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:48ec7de0a94cb67776a67cb598fe20f5f6619baaeebcc5580140f4328492cc3e
 ignorables-1-70000-ltr	arial	1536	1536	ltr	Latn	-	4	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:27b8299a4770b692ad97e316156c2bf076089e2491f99de90a0e7fc2f894d135
-ignorables-1-70000-ttb	arial	1536	1536	ttb	Latn	-	4	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:545cf108786e644677c2d8696faf2c9077e0c9f2dec74ee3991b5c3f55a4d467
+ignorables-1-70000-ttb	arial	1536	1536	ttb	Latn	-	4	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:48ec7de0a94cb67776a67cb598fe20f5f6619baaeebcc5580140f4328492cc3e
 ignorables-2---ltr	arial	1536	1536	ltr	Latn	-	8	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:c05796c11029b1e31f6b129534c2daced72f3b29fc451b716b50241500ad121b
-ignorables-2---ttb	arial	1536	1536	ttb	Latn	-	8	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:e40bcb9152f40da2cc9cd589d74b817ff5558d09192a581b2f967a0d3e19972a
+ignorables-2---ttb	arial	1536	1536	ttb	Latn	-	8	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:32d6572eadff5891a28a531fbc6d161b88d81fecd4f9d9daa6b8af5d0738134d
 ignorables-2-7-ltr	arial	1536	1536	ltr	Latn	-	8	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:c05796c11029b1e31f6b129534c2daced72f3b29fc451b716b50241500ad121b
-ignorables-2-7-ttb	arial	1536	1536	ttb	Latn	-	8	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:e40bcb9152f40da2cc9cd589d74b817ff5558d09192a581b2f967a0d3e19972a
+ignorables-2-7-ttb	arial	1536	1536	ttb	Latn	-	8	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:32d6572eadff5891a28a531fbc6d161b88d81fecd4f9d9daa6b8af5d0738134d
 ignorables-2-70000-ltr	arial	1536	1536	ltr	Latn	-	8	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:c05796c11029b1e31f6b129534c2daced72f3b29fc451b716b50241500ad121b
-ignorables-2-70000-ttb	arial	1536	1536	ttb	Latn	-	8	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:e40bcb9152f40da2cc9cd589d74b817ff5558d09192a581b2f967a0d3e19972a
+ignorables-2-70000-ttb	arial	1536	1536	ttb	Latn	-	8	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:32d6572eadff5891a28a531fbc6d161b88d81fecd4f9d9daa6b8af5d0738134d
 ignorables-3---ltr	arial	1536	1536	ltr	Latn	-	c	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:27b8299a4770b692ad97e316156c2bf076089e2491f99de90a0e7fc2f894d135
-ignorables-3---ttb	arial	1536	1536	ttb	Latn	-	c	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:545cf108786e644677c2d8696faf2c9077e0c9f2dec74ee3991b5c3f55a4d467
+ignorables-3---ttb	arial	1536	1536	ttb	Latn	-	c	0	-	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:48ec7de0a94cb67776a67cb598fe20f5f6619baaeebcc5580140f4328492cc3e
 ignorables-3-7-ltr	arial	1536	1536	ltr	Latn	-	c	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:27b8299a4770b692ad97e316156c2bf076089e2491f99de90a0e7fc2f894d135
-ignorables-3-7-ttb	arial	1536	1536	ttb	Latn	-	c	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:545cf108786e644677c2d8696faf2c9077e0c9f2dec74ee3991b5c3f55a4d467
+ignorables-3-7-ttb	arial	1536	1536	ttb	Latn	-	c	0	7	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:48ec7de0a94cb67776a67cb598fe20f5f6619baaeebcc5580140f4328492cc3e
 ignorables-3-70000-ltr	arial	1536	1536	ltr	Latn	-	c	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:27b8299a4770b692ad97e316156c2bf076089e2491f99de90a0e7fc2f894d135
-ignorables-3-70000-ttb	arial	1536	1536	ttb	Latn	-	c	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:545cf108786e644677c2d8696faf2c9077e0c9f2dec74ee3991b5c3f55a4d467
+ignorables-3-70000-ttb	arial	1536	1536	ttb	Latn	-	c	0	70000	-	-	-	-	-	-	61 ad 62 200b 63 34f 64 180b 65 2060 66	sha256:48ec7de0a94cb67776a67cb598fe20f5f6619baaeebcc5580140f4328492cc3e
 ignorables-no-space-glyph	cjk-vf.otf	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	-	41 200b 41 ad	1:0:0:865:0:0:0 1:1:2:882:0:0:0
 selectors-arial--	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	-	41 fe00 4e2d e0100 fe0f 62 180b	sha256:433b6f4eb4bbbd8d9980768fba2255b65b251140b110fa1eb1c21a2e69e3de8d
 selectors-sfns--	sfns	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	-	41 fe00 4e2d e0100 fe0f 62 180b	sha256:a1eb799bede9485ec156fe1a537ecc498207d6cae5df7d8d5b263a2caa5ac2c1
@@ -124,15 +124,15 @@ fraction-sfns-rtl-3-3	sfns	1536	1536	rtl	Latn	-	40	0	-	-	-	-	numr:0:0:4294967295
 hoefler-liga-range	hoefler-text	1536	1536	ltr	Latn	-	0	0	-	-	-	-	liga:0:0:2	-	-	66 69 20 66 69 20 66 66	sha256:8185cc1dbdeb802f1be57a2dde87429b7dac90b70f22df320fc681e00613c52d
 vert-feature	cjk-vf.otf	1536	1536	ttb	Hani	-	0	0	-	-	-	-	vert:0:0:4294967295	-	-	300c 4e2d 300d 3001 ff08 ff09	0:0:0:0:-1536:-768:-1352 2:0:1:0:-1536:-768:-1352 0:0:2:0:-1536:-768:-1352 0:0:3:0:-1536:-768:-1352 0:0:4:0:-1536:-768:-1352 0:0:5:0:-1536:-768:-1352
 track-sfns---ltr	sfns	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	-	41 62 301 20 63	sha256:538512ac468885e3289d64dec1c480119574cde3fd4601acf2ae0adc3b27a703
-track-sfns---ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	-	-	41 62 301 20 63	sha256:cb7781609cb7c2c37c488c4211c8e17be5d18279a989e030206cea20f11f7b3d
+track-sfns---ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	-	-	41 62 301 20 63	sha256:88ad831f7cf467305f173ff4d84e77da26de1a0b305a98296ce5a8d65619e871
 track-sfns-0-ltr	sfns	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	0	-	41 62 301 20 63	sha256:538512ac468885e3289d64dec1c480119574cde3fd4601acf2ae0adc3b27a703
-track-sfns-0-ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	0	-	41 62 301 20 63	sha256:cb7781609cb7c2c37c488c4211c8e17be5d18279a989e030206cea20f11f7b3d
+track-sfns-0-ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	0	-	41 62 301 20 63	sha256:88ad831f7cf467305f173ff4d84e77da26de1a0b305a98296ce5a8d65619e871
 track-sfns-6-ltr	sfns	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	6	-	41 62 301 20 63	sha256:38ad51a6fe59d2ade88223c96f98e715fc78dbfcfcfc84fc1c55d8d61be914d5
-track-sfns-6-ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	6	-	41 62 301 20 63	sha256:cb7781609cb7c2c37c488c4211c8e17be5d18279a989e030206cea20f11f7b3d
+track-sfns-6-ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	6	-	41 62 301 20 63	sha256:88ad831f7cf467305f173ff4d84e77da26de1a0b305a98296ce5a8d65619e871
 track-sfns-17.5-ltr	sfns	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	17.5	-	41 62 301 20 63	sha256:9223689128d783d10c88f3eb91d0461daa9fb072f796229713eb1da3bc59d76b
-track-sfns-17.5-ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	17.5	-	41 62 301 20 63	sha256:cb7781609cb7c2c37c488c4211c8e17be5d18279a989e030206cea20f11f7b3d
+track-sfns-17.5-ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	17.5	-	41 62 301 20 63	sha256:88ad831f7cf467305f173ff4d84e77da26de1a0b305a98296ce5a8d65619e871
 track-sfns-400-ltr	sfns	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	400	-	41 62 301 20 63	sha256:538512ac468885e3289d64dec1c480119574cde3fd4601acf2ae0adc3b27a703
-track-sfns-400-ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	400	-	41 62 301 20 63	sha256:cb7781609cb7c2c37c488c4211c8e17be5d18279a989e030206cea20f11f7b3d
+track-sfns-400-ttb	sfns	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	400	-	41 62 301 20 63	sha256:88ad831f7cf467305f173ff4d84e77da26de1a0b305a98296ce5a8d65619e871
 track-geeza-pro---ltr	geeza-pro	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	-	41 62 301 20 63	sha256:f76ee396599b2e1cd9967538fdd96f125d2316cd6673849c498b53fabf66a392
 track-geeza-pro---ttb	geeza-pro	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	-	-	41 62 301 20 63	sha256:1f6841ef05c81a7a8a320ca0809efba908305b9bd391005765a876591178f9d5
 track-geeza-pro-0-ltr	geeza-pro	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	0	-	41 62 301 20 63	sha256:f76ee396599b2e1cd9967538fdd96f125d2316cd6673849c498b53fabf66a392
@@ -144,29 +144,29 @@ track-geeza-pro-17.5-ttb	geeza-pro	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	17.5	-	41 
 track-geeza-pro-400-ltr	geeza-pro	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	400	-	41 62 301 20 63	sha256:f76ee396599b2e1cd9967538fdd96f125d2316cd6673849c498b53fabf66a392
 track-geeza-pro-400-ttb	geeza-pro	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	400	-	41 62 301 20 63	sha256:1f6841ef05c81a7a8a320ca0809efba908305b9bd391005765a876591178f9d5
 track-arial---ltr	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	-	41 62 301 20 63	sha256:e4f85a530e78566407ce0fa965d3ee966cca19015cfa330d39c99e2179aa044f
-track-arial---ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	-	-	41 62 301 20 63	sha256:05b54c1c92cd9438f1ba853fc012ba33fe93709b6306bedaac6fd1a214b886fc
+track-arial---ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	-	-	41 62 301 20 63	sha256:d23429b12c1553f02adc58129398570682a09f79dc90435828891edb6b7d2a6e
 track-arial-0-ltr	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	0	-	41 62 301 20 63	sha256:e4f85a530e78566407ce0fa965d3ee966cca19015cfa330d39c99e2179aa044f
-track-arial-0-ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	0	-	41 62 301 20 63	sha256:05b54c1c92cd9438f1ba853fc012ba33fe93709b6306bedaac6fd1a214b886fc
+track-arial-0-ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	0	-	41 62 301 20 63	sha256:d23429b12c1553f02adc58129398570682a09f79dc90435828891edb6b7d2a6e
 track-arial-6-ltr	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	6	-	41 62 301 20 63	sha256:e4f85a530e78566407ce0fa965d3ee966cca19015cfa330d39c99e2179aa044f
-track-arial-6-ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	6	-	41 62 301 20 63	sha256:05b54c1c92cd9438f1ba853fc012ba33fe93709b6306bedaac6fd1a214b886fc
+track-arial-6-ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	6	-	41 62 301 20 63	sha256:d23429b12c1553f02adc58129398570682a09f79dc90435828891edb6b7d2a6e
 track-arial-17.5-ltr	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	17.5	-	41 62 301 20 63	sha256:e4f85a530e78566407ce0fa965d3ee966cca19015cfa330d39c99e2179aa044f
-track-arial-17.5-ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	17.5	-	41 62 301 20 63	sha256:05b54c1c92cd9438f1ba853fc012ba33fe93709b6306bedaac6fd1a214b886fc
+track-arial-17.5-ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	17.5	-	41 62 301 20 63	sha256:d23429b12c1553f02adc58129398570682a09f79dc90435828891edb6b7d2a6e
 track-arial-400-ltr	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	400	-	41 62 301 20 63	sha256:e4f85a530e78566407ce0fa965d3ee966cca19015cfa330d39c99e2179aa044f
-track-arial-400-ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	400	-	41 62 301 20 63	sha256:05b54c1c92cd9438f1ba853fc012ba33fe93709b6306bedaac6fd1a214b886fc
+track-arial-400-ttb	arial	1536	1536	ttb	Latn	-	0	0	-	-	-	-	-	400	-	41 62 301 20 63	sha256:d23429b12c1553f02adc58129398570682a09f79dc90435828891edb6b7d2a6e
 flags-0-arial-Arab	arial	1536	1536	rtl	Arab	-	0	0	-	-	-	-	-	-	-	633 644 627 645 20 644 644 647 20 628 628 628	sha256:15780ad93256116a74f406a5ae054c695624fe785dcba113d97ee703244399ea
-flags-0-geeza-pro-Arab	geeza-pro	1536	1536	rtl	Arab	-	0	0	-	-	-	-	-	-	-	633 64e 644 627 645 20 644 644 647	sha256:767afb8943d0c4fb450c826650710eb58aedf4ecf56e82eaf0e886fb1a1d4c22
+flags-0-geeza-pro-Arab	geeza-pro	1536	1536	rtl	Arab	-	0	0	-	-	-	-	-	-	-	633 64e 644 627 645 20 644 644 647	sha256:3f0655be144e4d0150cf7ad5bfb112919cb6869f06041e3dbb16358c6d949503
 flags-0-arial-Latn	arial	1536	1536	ltr	Latn	-	0	0	-	-	-	-	-	-	-	57 61 76 65 20 54 6f 20 66 69 20 65 301	sha256:5e25c47c30d248c464de42047a100f8580dad0506c0a6dd294e5d57d10340eb6
 flags-0-noto-sans-devanagari.ttf-Deva	noto-sans-devanagari.ttf	1536	1536	ltr	Deva	-	0	0	-	-	-	-	-	-	-	915 94d 937 924 94d 930 93f 92f 20 930 94d 915 93f	179:0:0:1094:0:0:0 601:1:3:398:0:0:0 269:1:3:848:0:0:0 51:0:7:891:0:0:0 3:0:8:399:0:0:0 625:0:9:398:0:0:0 25:0:9:1170:0:0:0 646:0:9:0:0:0:0
 flags-40-arial-Arab	arial	1536	1536	rtl	Arab	-	40	0	-	-	-	-	-	-	-	633 644 627 645 20 644 644 647 20 628 628 628	sha256:d8f8bba86d66f4456a8e39b6e7b040b18f75b85cb33d86e7263c97d96af9e2de
-flags-40-geeza-pro-Arab	geeza-pro	1536	1536	rtl	Arab	-	40	0	-	-	-	-	-	-	-	633 64e 644 627 645 20 644 644 647	sha256:aa8f71e613aa1c8b6809fbb9e35845175dadb4ffd4175f7be7dc65cee5d81859
+flags-40-geeza-pro-Arab	geeza-pro	1536	1536	rtl	Arab	-	40	0	-	-	-	-	-	-	-	633 64e 644 627 645 20 644 644 647	sha256:4f5f52305192cd5ecc2a66b53decdbbe9d3d5a7c174603ff213cb9daecc20154
 flags-40-arial-Latn	arial	1536	1536	ltr	Latn	-	40	0	-	-	-	-	-	-	-	57 61 76 65 20 54 6f 20 66 69 20 65 301	sha256:966d10ae498fafed7928bfd4df8e3b0f23fb9792593c304cc36174e6543d97bf
 flags-40-noto-sans-devanagari.ttf-Deva	noto-sans-devanagari.ttf	1536	1536	ltr	Deva	-	40	0	-	-	-	-	-	-	-	915 94d 937 924 94d 930 93f 92f 20 930 94d 915 93f	179:2:0:1094:0:0:0 601:3:3:398:0:0:0 269:3:3:848:0:0:0 51:2:7:891:0:0:0 3:2:8:399:0:0:0 625:2:9:398:0:0:0 25:2:9:1170:0:0:0 646:2:9:0:0:0:0
 flags-80-arial-Arab	arial	1536	1536	rtl	Arab	-	80	0	-	-	-	-	-	-	-	633 644 627 645 20 644 644 647 20 628 628 628	sha256:a23b49c6262f966ccb42d0b335361980c226fcf5cda56e0505d40d363dd95ebc
-flags-80-geeza-pro-Arab	geeza-pro	1536	1536	rtl	Arab	-	80	0	-	-	-	-	-	-	-	633 64e 644 627 645 20 644 644 647	sha256:767afb8943d0c4fb450c826650710eb58aedf4ecf56e82eaf0e886fb1a1d4c22
+flags-80-geeza-pro-Arab	geeza-pro	1536	1536	rtl	Arab	-	80	0	-	-	-	-	-	-	-	633 64e 644 627 645 20 644 644 647	sha256:3f0655be144e4d0150cf7ad5bfb112919cb6869f06041e3dbb16358c6d949503
 flags-80-arial-Latn	arial	1536	1536	ltr	Latn	-	80	0	-	-	-	-	-	-	-	57 61 76 65 20 54 6f 20 66 69 20 65 301	sha256:5e25c47c30d248c464de42047a100f8580dad0506c0a6dd294e5d57d10340eb6
 flags-80-noto-sans-devanagari.ttf-Deva	noto-sans-devanagari.ttf	1536	1536	ltr	Deva	-	80	0	-	-	-	-	-	-	-	915 94d 937 924 94d 930 93f 92f 20 930 94d 915 93f	179:0:0:1094:0:0:0 601:1:3:398:0:0:0 269:1:3:848:0:0:0 51:0:7:891:0:0:0 3:0:8:399:0:0:0 625:0:9:398:0:0:0 25:0:9:1170:0:0:0 646:0:9:0:0:0:0
 flags-c0-arial-Arab	arial	1536	1536	rtl	Arab	-	c0	0	-	-	-	-	-	-	-	633 644 627 645 20 644 644 647 20 628 628 628	sha256:4dcdd56c9eca8ead1ebeee6d8d27258400953f8d5b528384d04acda46082455c
-flags-c0-geeza-pro-Arab	geeza-pro	1536	1536	rtl	Arab	-	c0	0	-	-	-	-	-	-	-	633 64e 644 627 645 20 644 644 647	sha256:aa8f71e613aa1c8b6809fbb9e35845175dadb4ffd4175f7be7dc65cee5d81859
+flags-c0-geeza-pro-Arab	geeza-pro	1536	1536	rtl	Arab	-	c0	0	-	-	-	-	-	-	-	633 64e 644 627 645 20 644 644 647	sha256:4f5f52305192cd5ecc2a66b53decdbbe9d3d5a7c174603ff213cb9daecc20154
 flags-c0-arial-Latn	arial	1536	1536	ltr	Latn	-	c0	0	-	-	-	-	-	-	-	57 61 76 65 20 54 6f 20 66 69 20 65 301	sha256:966d10ae498fafed7928bfd4df8e3b0f23fb9792593c304cc36174e6543d97bf
 flags-c0-noto-sans-devanagari.ttf-Deva	noto-sans-devanagari.ttf	1536	1536	ltr	Deva	-	c0	0	-	-	-	-	-	-	-	915 94d 937 924 94d 930 93f 92f 20 930 94d 915 93f	179:2:0:1094:0:0:0 601:3:3:398:0:0:0 269:3:3:848:0:0:0 51:2:7:891:0:0:0 3:2:8:399:0:0:0 625:2:9:398:0:0:0 25:2:9:1170:0:0:0 646:2:9:0:0:0:0
 random-0	arial	1536	-1536	ltr	-	-	46	2	-	-	-	-	mkmk:0:0:4294967295	-	-	fe00 56 2007 2007 35c 31 28 301 ad	sha256:3c5ce7b2dce4e75fe92a415f11060d25f70c9227eed6e8d597eab445893b9ace
@@ -185,22 +185,22 @@ random-12	cjk-vf.otf	1536	1536	rtl	Hani	-	c9	2	3	-	-	-	-	-	rtl:Hani	4e2d 300d 41
 random-13	mac-roman.ttf	-640	90	ltr	Latn	-	8	0	-	1	-	-	mkmk:0:2:4294967295	-	ltr:Latn	e9 67 200b	0:0:0:-384:0:0:0 3:0:1:-394:0:0:0
 random-14	arial	-640	90	rtl	Latn	-	28	2	-	-	-	-	-	12	-	41 54 323 ad 2003 fe00	sha256:dfdeff2074835e5f99134a1be62f9a2c33d572b110abd612754af6090b42a94e
 random-15	unpositioned-marks.ttf	1536	-1536	btt	Latn	-	49	1	3	-	-	-	-	-	btt:Latn	65 200b 200b 65	0:0:1:0:1800:-461:900 0:0:0:0:1800:-461:900
-random-16	arial	1536	90	btt	Arab	-	ca	1	3	-	-	-	-	-	btt:Arab	627 64e 28 20	sha256:ebd38b33b9e81061f42799c8e1622e02660d9e61e062986994be3ff2a78cb43d
-random-17	noto-sans-devanagari.ttf	1536	1536	btt	Deva	-	a3	0	-	-	-	-	-	-	-	93f 915	25:1:1:0:-2003:-585:-1479 67:0:0:0:-2003:-199:-1689 134:0:0:0:-2003:-391:-1479
+random-16	arial	1536	90	btt	Arab	-	ca	1	3	-	-	-	-	-	btt:Arab	627 64e 28 20	sha256:e37581c37115ba7be6763c4c125d3b28da607fb30434f5e64739f7143a707c29
+random-17	noto-sans-devanagari.ttf	1536	1536	btt	Deva	-	a3	0	-	-	-	-	-	-	-	93f 915	25:1:1:0:-2003:-585:-1479 67:0:0:0:-2003:-199:-1690 134:0:0:0:-2003:-391:-1479
 random-18	noto-sans-khmer.ttf	1536	90	ttb	Khmr	-	59	3	-	-	-	-	mkmk:0:2:4294967295	-	ttb:Khmr	179a 200c 17c1 179a 17c1 179a 200c	78:2:0:0:-122:-221:-87 131:0:1:0:-122:-221:-87 131:2:3:0:-122:-221:-87 78:2:3:0:-122:-221:-87 78:2:5:0:-122:-221:-87
 random-19	cjk-vf.otf	1000	-1536	ttb	Hani	-	d8	1	-	1	-	-	liga:0:1:3 mkmk:0:1:4294967295	-	-	4e2d 3000 41 300d 3000	2:0:0:0:1536:-500:1352 0:0:1:0:1536:-500:1352 1:0:2:0:1536:-287:1352 0:0:3:0:1536:-500:1352 0:0:4:0:1536:-500:1352
 random-20	mac-roman.ttf	1536	1536	btt	Latn	-	d6	3	-	1	-	-	frac:1:0:2 mkmk:0:0:0	-	-	2002 2002	0:0:1:0:-2092:-461:-1046 0:0:0:0:-2092:-461:-1046
 random-21	arial	1536	-1536	ttb	Latn	-	ec	3	3	-	-	-	ccmp:0:0:4294967295	12	ttb:Latn	41 54 2044 2044 2007	sha256:269db4a3d443603a141c3f71b7ea8a113420d1ef708fa8f0f3bd10eea24a2dcf
-random-22	unpositioned-marks.ttf	1536	1536	ttb	-	-	90	1	3	-	-	-	mark:0:2:4294967295 kern:0:2:4294967295	-	ttb:-	61 308 65 2009 69 1d8 301	0:0:0:0:-1800:-461:-900 0:1:1:0:0:461:1398 0:0:2:0:-1800:-461:-900 3:0:3:0:-308:-461:-1953 0:0:4:0:-1800:-461:-900 4:0:5:0:-1800:-461:-1453 5:0:5:0:0:0:1217 5:1:6:0:0:0:1679
+random-22	unpositioned-marks.ttf	1536	1536	ttb	-	-	90	1	3	-	-	-	mark:0:2:4294967295 kern:0:2:4294967295	-	ttb:-	61 308 65 2009 69 1d8 301	0:0:0:0:-1800:-461:-900 0:1:1:0:0:0:1398 0:0:2:0:-1800:-461:-900 3:0:3:0:-308:-461:-1953 0:0:4:0:-1800:-461:-900 4:0:5:0:-1800:-461:-1454 5:0:5:0:0:-461:1217 5:1:6:0:0:-461:1680
 random-23	arial	1536	1536	ttb	-	-	11	3	3	-	-	-	abvm:0:3:4294967295	-	-	645 644 20 628	sha256:daee577f7be1c38cff48c7fed272d25684347f9bbcdbd66f82c1b80d35de2ada
 random-24	noto-sans-devanagari.ttf	1536	-1536	rtl	Deva	-	48	2	3	-	-	-	-	-	rtl:Deva	20 902 2008 93c 937 937 200d	59:2:5:888:0:0:0 59:2:4:888:0:0:0 3:2:2:412:0:0:0 134:3:3:783:0:0:0 64:3:3:0:0:43:0 3:2:0:399:0:0:0 134:3:1:783:0:0:0 6:3:1:0:0:-64:0
 random-25	noto-sans-khmer.ttf	1536	1536	rtl	-	-	8	2	-	-	-	-	-	-	rtl:-	20 17c6 17b6 17b6 17c6 1780 17c1 1780 17c6 17c1	49:0:7:977:0:0:0 137:1:8:0:0:0:0 131:1:9:442:0:0:0 49:0:5:977:0:0:0 131:1:6:442:0:0:0 3:0:0:399:0:0:0 137:1:1:0:0:0:0 104:1:2:442:0:0:0 104:1:3:442:0:0:0 137:1:4:0:0:0:0
 random-26	cjk-vf.otf	-640	90	ttb	Hani	-	47	1	-	-	-	-	frac:1:1:3	-	-	41 3000 3001 300d 300c fe00 300c	1:0:0:0:-90:183:-79 0:0:1:0:-90:320:-79 0:0:2:0:-90:320:-79 0:0:3:0:-90:320:-79 0:0:4:0:-90:320:-79 0:3:5:0:-90:320:-79 0:0:6:0:-90:320:-79
 random-27	mac-roman.ttf	1536	90	ttb	Latn	-	2	0	-	-	-	-	frac:1:0:0	12	-	301 200b 301 20	0:0:0:0:-122:-461:-61 0:0:1:0:-122:-461:-61 0:0:3:0:-122:-461:-61
 random-28	arial	1536	-1536	rtl	-	-	8b	2	-	-	-	-	ccmp:0:3:4294967295	-	-	200b	sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-random-29	unpositioned-marks.ttf	1536	1536	ttb	Latn	-	e3	0	3	-	-	-	ccmp:0:2:4294967295	-	-	2009 323 323 69 323	3:0:0:0:-308:-461:-1953 0:0:0:0:0:461:-810 0:0:0:0:0:461:-906 0:0:3:0:-1800:-461:-900 0:0:3:0:0:461:804
+random-29	unpositioned-marks.ttf	1536	1536	ttb	Latn	-	e3	0	3	-	-	-	ccmp:0:2:4294967295	-	-	2009 323 323 69 323	3:0:0:0:-308:-461:-1953 0:0:0:0:0:0:-811 0:0:0:0:0:0:-907 0:0:3:0:-1800:-461:-900 0:0:3:0:0:0:804
 random-30	arial	1536	90	btt	Arab	-	95	2	3	1	-	-	abvm:0:2:5	-	btt:Arab	64e 628 64e 628 645	sha256:e28709ef4a8acd527a2a583b260a009c5fa776c9a4fe9795b08c907bbe9d76d6
-random-31	noto-sans-devanagari.ttf	1536	1536	btt	Deva	-	ed	2	-	1	-	-	frac:1:1:3 liga:0:0:3	-	btt:Deva	93c 94d 94d 930 93f 93c 902	598:3:4:0:-2003:-199:-1689 64:3:5:0:-2003:0:-796 52:2:3:0:-2003:-314:-1470 6:3:6:0:-2003:0:-2187 134:2:0:0:-2003:-391:-1479 674:2:0:0:-2003:362:524 134:3:2:0:-2003:-391:-1479 81:3:2:0:-2003:362:524
+random-31	noto-sans-devanagari.ttf	1536	1536	btt	Deva	-	ed	2	-	1	-	-	frac:1:1:3 liga:0:0:3	-	btt:Deva	93c 94d 94d 930 93f 93c 902	598:3:4:0:-2003:-199:-1690 64:3:5:0:-2003:0:-796 52:2:3:0:-2003:-314:-1470 6:3:6:0:-2003:0:-2187 134:2:0:0:-2003:-391:-1479 674:2:0:0:-2003:362:524 134:3:2:0:-2003:-391:-1479 81:3:2:0:-2003:362:524
 random-32	noto-sans-khmer.ttf	1536	-1536	rtl	Khmr	-	6	0	-	1	-	-	-	-	rtl:Khmr	17d2 17b6 179a 1780 179a	78:0:4:442:0:0:0 49:0:3:977:0:0:0 78:1:2:442:0:0:0 159:0:0:0:0:0:0 384:0:0:975:0:0:0 104:0:0:442:0:0:0
 random-33	cjk-vf.otf	1536	90	ltr	-	-	a	2	3	1	-	-	abvm:0:3:4294967295	12	-	ff08 300d 300d 3001 fe00 3000 300d 3000 300d 3001	0:0:0:1536:0:0:0 0:0:1:1536:0:0:0 0:0:2:1536:0:0:0 0:0:3:1536:0:0:0 1:1:4:0:0:0:0 3:0:5:1536:0:0:0 0:0:6:1536:0:0:0 3:0:7:1536:0:0:0 0:0:8:1536:0:0:0 0:0:9:1536:0:0:0
 random-34	mac-roman.ttf	1000	-1536	ttb	Latn	-	de	3	-	-	-	-	abvm:0:2:4294967295	-	ttb:Latn	301	0:0:0:0:2092:-300:1046
@@ -211,16 +211,16 @@ random-38	noto-sans-devanagari.ttf	-640	-1536	ttb	Deva	-	b0	3	-	-	-	-	mkmk:0:3:7
 random-39	noto-sans-khmer.ttf	1000	90	ltr	Khmr	-	a2	1	-	-	-	-	liga:0:3:4294967295 mark:0:0:4294967295	-	-	17d2 179a 17c6 17d2 1780 1780 20 200c 17c6 17c1	220:0:0:287:0:0:0 384:0:0:635:0:0:0 137:1:2:0:0:0:0 183:1:3:0:0:0:0 49:0:5:636:0:0:0 3:0:6:260:0:0:0 131:0:7:288:0:0:0 384:0:7:635:0:0:0 3:0:7:0:0:0:0 137:0:7:0:0:0:0
 random-40	cjk-vf.otf	1536	1536	ttb	Hani	-	5d	3	3	-	-	-	ccmp:0:1:4294967295 mark:0:2:4294967295	-	-	3000 4e2d	3:0:0:0:-1536:-768:-1326 2:0:1:0:-1536:-768:-1352
 random-41	mac-roman.ttf	1536	1536	ltr	Latn	-	1e	2	-	-	-	-	abvm:0:0:4294967295 abvm:0:2:4294967295	12	-	20 61 2002 2002 200b 20 48	0:0:0:922:0:0:0 2:0:1:862:0:0:0 0:0:2:922:0:0:0 0:0:3:922:0:0:0 0:0:4:922:0:0:0 0:0:5:922:0:0:0 1:0:6:1138:0:0:0
-random-42	arial	-640	1536	btt	-	-	75	3	3	-	-	-	kern:0:2:4294967295	-	-	200b 35c 2044 ad	sha256:2e912fc8f29b0a8409a56db9efa92062cc722097a49adcd689aff24bafbba3b4
-random-43	unpositioned-marks.ttf	-640	90	btt	Latn	-	85	0	-	-	-	-	mkmk:0:2:6 ccmp:0:3:4294967295	-	-	301 61	0:1:1:0:-105:192:-52 5:0:0:0:0:0:54
+random-42	arial	-640	1536	btt	-	-	75	3	3	-	-	-	kern:0:2:4294967295	-	-	200b 35c 2044 ad	sha256:1c7b5af616d31a8ecf453d4650a2dafbe7ec9ecbbb95d372c0501025e28546e8
+random-43	unpositioned-marks.ttf	-640	90	btt	Latn	-	85	0	-	-	-	-	mkmk:0:2:6 ccmp:0:3:4294967295	-	-	301 61	0:1:1:0:-105:192:-52 5:0:0:0:0:192:55
 random-44	arial	-640	1536	rtl	Arab	-	a1	2	-	-	-	-	liga:0:3:5 kern:0:1:4294967295	-	-	200c 661 628	sha256:bd7ebeb5a38184683683b529c8470bf3f079987e163cf24e436060ceeb5e1f14
 random-45	noto-sans-devanagari.ttf	1536	1536	ltr	Deva	-	9a	1	3	-	-	-	ccmp:0:3:4 frac:1:0:1	12	-	93c 200d 93f 2008 915	64:0:0:0:0:0:0 67:1:2:398:0:0:0 3:0:3:412:0:0:0 25:0:4:1170:0:0:0
 random-46	noto-sans-khmer.ttf	-640	1536	rtl	Khmr	-	84	1	3	-	-	-	-	-	rtl:Khmr	17b6 20 179a 1780 179a 17b6 17d2 17b6 200c	382:0:8:0:0:0:0 292:0:4:-394:0:0:0 384:0:4:-406:0:0:0 159:0:4:0:0:0:0 384:0:4:-406:0:0:0 104:0:4:-184:0:0:0 49:0:3:-407:0:0:0 78:0:2:-184:0:0:0 3:0:1:-166:0:0:0 384:0:0:-406:0:0:0 104:0:0:-184:0:0:0
 random-47	cjk-vf.otf	1000	1536	ttb	Hani	-	73	3	-	-	-	-	mark:0:0:4294967295	-	-	300d fe00 3001 4e2d	0:0:0:0:-1536:-500:-1352 0:0:2:0:-1536:-500:-1352 2:0:3:0:-1536:-500:-1352
 random-48	mac-roman.ttf	1536	-1536	btt	Latn	-	dd	2	3	-	-	-	-	-	-	301	0:0:0:0:2092:-461:1046
 random-49	arial	1536	-1536	btt	Latn	-	4b	1	-	-	-	-	-	12	-	ad fe00 2007 2003	sha256:9b16a86374b95491851db1f9de3a26e68dd369a59de3b7baa99a0e73fcae6771
-random-50	unpositioned-marks.ttf	-640	1536	ltr	-	-	60	2	-	1	-	-	-	-	-	300 61 200b 34f 323 61 200b 301 20 61	0:0:0:0:0:384:0 0:0:1:-384:0:0:0 0:3:4:0:0:192:-96 0:0:5:-384:0:0:0 5:3:7:0:0:384:-418 0:0:8:-384:0:0:0 0:0:9:-384:0:0:0
-random-51	arial	1536	1536	ltr	Arab	-	c5	0	-	-	-	-	-	12	ltr:Arab	645 28 627 645 64e 661 31 645 627 627	sha256:1108430234343378b06ac4a126fc7164425022315dc5a3dc2e6cd12e887885c8
+random-50	unpositioned-marks.ttf	-640	1536	ltr	-	-	60	2	-	1	-	-	-	-	-	300 61 200b 34f 323 61 200b 301 20 61	0:0:0:0:0:384:0 0:0:1:-384:0:0:0 0:3:4:0:0:192:-96 0:0:5:-384:0:0:0 5:3:7:0:0:384:-417 0:0:8:-384:0:0:0 0:0:9:-384:0:0:0
+random-51	arial	1536	1536	ltr	Arab	-	c5	0	-	-	-	-	-	12	ltr:Arab	645 28 627 645 64e 661 31 645 627 627	sha256:85caebd9a9d5156df40c589bba33c0aaa70ce645432a9e66c25d780d90e28e4a
 random-52	noto-sans-devanagari.ttf	-640	-1536	btt	Deva	-	10	2	3	-	-	-	ccmp:0:3:4294967295 liga:0:2:4	12	-	902	6:0:0:0:2003:0:2187
 random-53	noto-sans-khmer.ttf	1000	1536	ltr	Khmr	-	7f	3	-	-	-	-	-	-	-	20 179a 17d2 17d2 17c6	3:0:0:260:0:0:0 78:2:1:288:0:0:0 159:2:1:0:0:0:0 159:2:1:0:0:0:0 137:2:1:0:0:149:-45
 random-54	cjk-vf.otf	1000	-1536	ttb	Hani	-	4f	3	-	1	-	-	mark:0:1:4294967295	12	-	300d 3001 fe00	0:0:0:0:1536:-500:1352 0:0:1:0:1536:-500:1352 1:0:1:0:0:0:0
@@ -228,118 +228,118 @@ random-55	mac-roman.ttf	1536	90	rtl	Latn	-	e	0	-	-	-	-	mark:0:1:2 kern:0:3:3	12	
 random-56	arial	1536	1536	btt	Latn	-	37	3	-	-	-	-	-	-	-	28 20 2003 28 2044 65	sha256:2c73953e56ba07788106f3293b59fdf1f8d5cdbc14b1be54d35571eee6e74104
 random-57	unpositioned-marks.ttf	1000	1536	ltr	Latn	-	f9	0	-	-	-	-	-	-	-	323	0:0:0:0:0:-600:0
 random-58	arial	1536	1536	ttb	Arab	-	85	0	3	-	-	-	frac:1:2:4294967295 ccmp:0:2:4	-	ttb:Arab	20 645 627 661 28	sha256:d61f0369052718aaf38b6679e288d4be8949e3fb4cd752e0197e14a799fdab7a
-random-59	noto-sans-devanagari.ttf	-640	90	ttb	Deva	-	d6	3	-	-	-	-	-	12	-	94d 915 930 200d	81:2:0:0:-118:0:-45 25:3:1:0:-118:244:-86 52:2:2:0:-118:131:-86 133:2:2:0:-118:0:-87
+random-59	noto-sans-devanagari.ttf	-640	90	ttb	Deva	-	d6	3	-	-	-	-	-	12	-	94d 915 930 200d	81:2:0:0:-118:0:-45 25:3:1:0:-118:244:-87 52:2:2:0:-118:131:-86 133:2:2:0:-118:0:-87
 random-60	noto-sans-khmer.ttf	1000	90	btt	-	-	4e	2	-	-	-	-	-	-	btt:-	179a 17b6 17c6	78:0:0:0:-122:-144:-87 104:3:1:0:-122:-144:-87 137:3:2:0:0:0:-132
 random-61	cjk-vf.otf	1536	90	ltr	Hani	-	4f	3	-	-	-	-	frac:1:0:4294967295	-	ltr:Hani	fe00 300c 300d 3001	0:0:0:1536:0:0:0 0:0:1:1536:0:0:0 0:0:2:1536:0:0:0 0:0:3:1536:0:0:0
 random-62	mac-roman.ttf	1000	-1536	ltr	-	-	f5	2	-	1	-	-	mark:0:0:4 liga:0:3:5	12	-	2002 48 301 2002 2002 e9 e9 200b 200b 301	0:0:0:600:0:0:0 1:0:1:741:0:0:0 0:3:2:600:0:0:0 0:0:3:600:0:0:0 0:0:4:600:0:0:0 0:0:5:600:0:0:0 0:0:6:600:0:0:0 0:0:7:600:0:0:0 0:0:8:600:0:0:0 0:3:9:600:0:0:0
 random-63	arial	1536	90	rtl	Latn	-	9a	1	-	-	-	-	liga:0:2:4 mkmk:0:1:2	12	-	54 28 56 200b 56 28	sha256:0c6642b70e2ec3f06477d1f50aecaca2f631bf18901e6dc87861a997ac225e4d
-random-64	unpositioned-marks.ttf	1536	1536	ttb	-	-	96	1	-	-	-	-	mark:0:1:4294967295	-	-	69 300 61	0:0:0:0:-1800:-461:-900 0:1:1:0:0:461:1398 0:0:2:0:-1800:-461:-900
+random-64	unpositioned-marks.ttf	1536	1536	ttb	-	-	96	1	-	-	-	-	mark:0:1:4294967295	-	-	69 300 61	0:0:0:0:-1800:-461:-900 0:1:1:0:0:0:1398 0:0:2:0:-1800:-461:-900
 random-65	arial	1000	1536	ltr	Arab	-	eb	2	-	-	-	-	frac:1:1:4294967295	12	ltr:Arab	651 645	sha256:9a24f3a4e99360e083b15ec69e9232cc052dd7f80c73d6d8f2bb2166b9f2cfa9
 random-66	noto-sans-devanagari.ttf	1000	1536	rtl	Deva	-	19	3	3	1	-	-	kern:0:0:0	-	-	930	52:0:0:409:0:0:0
 random-67	noto-sans-khmer.ttf	1536	90	ttb	Khmr	-	bf	2	3	1	-	-	-	12	ttb:Khmr	1780 1780 1780 20 17b6 179a 179a 200c 17d2	49:0:0:0:-122:-488:-87 49:0:1:0:-122:-488:-87 49:0:2:0:-122:-488:-87 3:0:3:0:-122:-199:-61 104:1:4:0:-122:-221:-87 78:0:5:0:-122:-221:-87 78:0:6:0:-122:-221:-87 382:0:7:0:-122:0:-83 159:1:8:0:-122:0:-49
 random-68	cjk-vf.otf	1536	1536	ltr	-	-	9f	2	-	-	-	-	frac:1:0:4294967295 ccmp:0:0:4294967295	12	-	3001 4e2d 3000 4e2d ff08	0:0:0:1536:0:0:0 2:0:1:1536:0:0:0 0:0:2:1536:0:0:0 2:0:3:1536:0:0:0 0:0:4:1536:0:0:0
 random-69	mac-roman.ttf	1536	1536	ltr	Latn	-	e1	0	-	-	-	-	abvm:0:3:5 liga:0:1:4	-	-	2002 301 2002 20 20 61 67 67 67	0:0:0:922:0:0:0 0:0:0:922:0:0:0 0:0:2:922:0:0:0 0:0:3:922:0:0:0 0:0:4:922:0:0:0 2:2:5:862:0:0:0 3:2:6:945:0:0:0 3:0:7:945:0:0:0 3:0:8:945:0:0:0
 random-70	arial	1536	-1536	rtl	Latn	-	f	3	3	-	-	-	-	-	rtl:Latn	2044 2007 20 fe00 6f 54 31	sha256:0bc50f6c048ffd6e2f06afd0deba8fa71c2b505babbd49228649d68cb38fc0dc
-random-71	unpositioned-marks.ttf	-640	1536	ttb	-	-	bb	0	3	1	-	-	liga:0:2:3 liga:0:1:2	-	ttb:-	323 69 34f 301 65 65 2009	0:0:0:0:0:192:900 0:0:1:0:-1800:192:-900 5:0:1:0:0:0:2732 0:0:4:0:-1800:192:-900 0:0:5:0:-1800:192:-900 3:0:6:0:-308:192:-1953
+random-71	unpositioned-marks.ttf	-640	1536	ttb	-	-	bb	0	3	1	-	-	liga:0:2:3 liga:0:1:2	-	ttb:-	323 69 34f 301 65 65 2009	0:0:0:0:0:192:900 0:0:1:0:-1800:192:-900 5:0:1:0:0:192:2733 0:0:4:0:-1800:192:-900 0:0:5:0:-1800:192:-900 3:0:6:0:-308:192:-1953
 random-72	arial	1000	1536	btt	Arab	-	46	2	-	-	-	-	liga:0:0:4	-	btt:Arab	627 628 31 64e 200c 645 640	sha256:0f1e4e6062553da5b91957338b0480d421a624afbbae096256be5528f2bd6143
 random-73	noto-sans-devanagari.ttf	1536	1536	ltr	Deva	-	b3	2	-	-	-	-	-	12	ltr:Deva	937 2008 200d 93c 2008 200d 94d	59:0:0:888:0:0:0 3:0:1:412:0:0:0 3:1:2:0:0:0:0 64:1:3:0:0:0:0 3:0:4:412:0:0:0 3:1:5:0:0:0:0 81:1:6:0:0:0:0
 random-74	noto-sans-khmer.ttf	-640	-1536	ttb	Khmr	-	8d	0	-	-	-	-	ccmp:0:1:4 liga:0:1:1	-	-	17c6 20 17b6 17b6 200c 179a 20 17d2	384:0:0:0:2092:203:1494 137:0:0:0:2092:-191:-469 3:0:1:0:2092:83:1046 384:0:1:0:2092:203:1494 104:0:1:0:2092:92:1497 384:0:1:0:2092:203:1494 104:0:1:0:2092:92:1497 382:0:4:0:2092:0:1426 78:0:5:0:2092:92:1497 3:0:6:0:2092:83:1046 384:0:6:0:2092:203:1494 159:0:6:0:2092:0:841
 random-75	cjk-vf.otf	1536	1536	ttb	Hani	-	3c	2	-	-	-	-	-	-	-	ff08 4e2d	0:0:0:0:-1536:-768:-1352 2:0:1:0:-1536:-768:-1352
 random-76	mac-roman.ttf	1000	1536	ttb	Latn	-	da	3	3	1	-	-	abvm:0:1:1	12	ttb:Latn	301 301 301	0:0:0:0:-2092:-300:-1046 0:0:0:0:-2092:-300:-1046 0:0:0:0:-2092:-300:-1046
 random-77	arial	1000	1536	rtl	Latn	-	1b	1	-	-	-	-	mark:0:1:3 liga:0:1:4	-	rtl:Latn	56 6f ad	sha256:b2ba18a77fcf415c191c910ceeef9c31339f0c5b2d07041b7a3b1cce3e48d311
-random-78	unpositioned-marks.ttf	1536	90	ttb	Latn	-	ad	2	-	-	-	-	-	12	ttb:Latn	75 301 34f 300 61 65 61 2009 1d8	1:0:0:0:-105:-461:-76 5:1:1:0:0:0:66 0:1:2:0:-105:-461:-52 0:1:3:0:0:461:245 0:0:4:0:-105:-461:-52 0:0:5:0:-105:-461:-52 0:0:6:0:-105:-461:-52 0:0:7:0:-105:-461:-52 4:0:8:0:-105:-461:-85 5:0:8:0:0:0:70
+random-78	unpositioned-marks.ttf	1536	90	ttb	Latn	-	ad	2	-	-	-	-	-	12	ttb:Latn	75 301 34f 300 61 65 61 2009 1d8	1:0:0:0:-105:-461:-76 5:1:1:0:0:-461:67 0:1:2:0:-105:-461:-52 0:1:3:0:0:0:247 0:0:4:0:-105:-461:-52 0:0:5:0:-105:-461:-52 0:0:6:0:-105:-461:-52 0:0:7:0:-105:-461:-52 4:0:8:0:-105:-461:-85 5:0:8:0:0:-461:71
 random-79	arial	1536	90	ltr	Arab	-	de	1	-	-	-	-	mark:0:1:4294967295	12	-	661 644 640 20 31 640 28	sha256:343fa329c9495c02dd35ac94768bcef657ed163a8301734834f79b88316dd84f
 random-80	noto-sans-devanagari.ttf	-640	90	btt	-	-	3f	1	-	-	-	-	-	12	btt:-	93c 930	53:0:0:0:-118:131:-86
 random-81	noto-sans-khmer.ttf	1536	1536	ttb	Khmr	-	49	3	-	-	-	-	mark:0:0:4	-	-	200c 179a 200c 1780	78:3:1:0:-2092:-221:-1496 49:2:3:0:-2092:-488:-1496
 random-82	cjk-vf.otf	1536	90	rtl	Hani	-	15	3	3	-	-	-	mkmk:0:1:4 liga:0:3:4294967295	12	-	3000 fe00	0:0:0:1536:0:0:0 0:0:0:1536:0:0:0
 random-83	mac-roman.ttf	1536	1536	rtl	Latn	-	d	1	-	1	-	-	frac:1:2:6	12	rtl:Latn	20 301 20	0:0:2:922:0:0:0 0:0:0:922:0:0:0 0:0:0:922:0:0:0
 random-84	arial	-640	1536	rtl	Latn	-	2c	2	3	1	-	-	mark:0:0:4	12	-	41 41	sha256:5a8dbb1ea740ad12086e91ca56545d746dd007156b7075c7dcff39a6133c24ef
-random-85	unpositioned-marks.ttf	1536	1536	ttb	Latn	-	19	3	-	1	-	-	-	-	-	1d8	4:0:0:0:-1800:-461:-1453 5:0:0:0:0:0:1217
+random-85	unpositioned-marks.ttf	1536	1536	ttb	Latn	-	19	3	-	1	-	-	-	-	-	1d8	4:0:0:0:-1800:-461:-1454 5:0:0:0:0:-461:1217
 random-86	arial	-640	90	rtl	Arab	-	d1	2	3	1	-	-	liga:0:3:7	12	-	645 628 200d 640 640 644 640	sha256:200ed993ab9cfc9953f059c32de93becaa853263f74f7daa8caffc2abab1cad9
-random-87	noto-sans-devanagari.ttf	1000	1536	ttb	Deva	-	23	3	-	-	-	-	abvm:0:2:4294967295 abvm:0:0:2	12	-	93f 200d 25cc 93f 94d 94d 930 25cc 20 93c	67:0:0:0:-2003:-129:-1689 134:0:0:0:-2003:-255:-1479 3:0:0:0:0:0:0 67:1:2:0:-2003:-129:-1689 134:1:2:0:-2003:-255:-1479 81:1:2:0:-2003:235:524 134:1:2:0:-2003:-255:-1479 81:1:2:0:-2003:235:524 52:1:6:0:-2003:-204:-1470 134:0:7:0:-2003:-255:-1479 3:0:8:0:-2003:-130:-1001 134:0:8:0:-2003:-255:-1479 64:0:8:0:-2003:283:524
+random-87	noto-sans-devanagari.ttf	1000	1536	ttb	Deva	-	23	3	-	-	-	-	abvm:0:2:4294967295 abvm:0:0:2	12	-	93f 200d 25cc 93f 94d 94d 930 25cc 20 93c	67:0:0:0:-2003:-129:-1690 134:0:0:0:-2003:-255:-1479 3:0:0:0:0:0:0 67:1:2:0:-2003:-129:-1690 134:1:2:0:-2003:-255:-1479 81:1:2:0:-2003:235:524 134:1:2:0:-2003:-255:-1479 81:1:2:0:-2003:235:524 52:1:6:0:-2003:-204:-1470 134:0:7:0:-2003:-255:-1479 3:0:8:0:-2003:-130:-1001 134:0:8:0:-2003:-255:-1479 64:0:8:0:-2003:283:524
 random-88	noto-sans-khmer.ttf	1536	90	ltr	Khmr	-	93	0	-	-	-	-	frac:1:2:3	12	-	17c1 17c1 17b6 20 17c1	131:0:0:442:0:0:0 131:0:0:442:0:0:0 104:0:0:442:0:0:0 3:0:3:399:0:0:0 131:0:3:442:0:0:0
 random-89	cjk-vf.otf	1536	90	ttb	Hani	-	e0	1	-	-	-	-	frac:1:0:4294967295 frac:1:1:4294967295	12	-	3001 3001 fe00 41 300c	0:0:0:0:-90:-768:-79 0:0:1:0:-90:-768:-79 1:0:3:0:-90:-441:-79 0:0:4:0:-90:-768:-79
 random-90	mac-roman.ttf	1536	1536	btt	Latn	-	58	2	-	1	-	-	-	-	btt:Latn	301 48 2002 20 2002 200b 61	2:0:5:0:-2092:-431:-1457 0:0:4:0:-2092:-461:-1046 0:0:3:0:-2092:-461:-1046 0:0:2:0:-2092:-461:-1046 1:0:1:0:-2092:-569:-1594 0:0:0:0:-2092:-461:-1046
 random-91	arial	1536	1536	rtl	Latn	-	2c	2	-	-	-	-	-	12	-	301 2007 35c 323 200b 65 65	sha256:78af109b74331b17330a1ea46348676a4442f1c4986c22fc3abeced45f5d83de
-random-92	unpositioned-marks.ttf	1536	1536	ttb	Latn	-	e2	1	3	-	-	-	abvm:0:0:4294967295	12	-	323 34f 34f 308 323 69 323	0:0:0:0:0:-461:900 3:3:1:0:0:-461:0 3:3:2:0:0:-461:0 0:3:3:0:0:-461:900 0:3:3:0:0:-461:900 0:0:5:0:-1800:-461:-900 0:3:6:0:0:461:804
+random-92	unpositioned-marks.ttf	1536	1536	ttb	Latn	-	e2	1	3	-	-	-	abvm:0:0:4294967295	12	-	323 34f 34f 308 323 69 323	0:0:0:0:0:-461:900 3:3:1:0:0:-461:0 3:3:2:0:0:-461:0 0:3:3:0:0:-461:900 0:3:3:0:0:-461:900 0:0:5:0:-1800:-461:-900 0:3:6:0:0:0:804
 random-93	arial	-640	1536	rtl	Arab	-	ad	2	-	1	-	-	mark:0:2:4294967295 mark:0:3:4294967295	-	rtl:Arab	645 651 640 28 661 200d 661 661 661	sha256:8be9c99cf7f23115ff5996d41640be0ed66eab4fc9b16dd196c51d2be8b4360f
-random-94	noto-sans-devanagari.ttf	1000	90	ttb	Deva	-	35	1	3	-	-	-	-	12	ttb:Deva	93f 937 937 915 25cc 20 93f 20 25cc 93f	67:0:0:0:-118:-129:-99 59:0:1:0:-118:-289:-86 59:0:2:0:-118:-289:-86 25:0:3:0:-118:-381:-86 134:0:4:0:-118:-255:-87 3:0:5:0:-118:-130:-59 67:1:6:0:-118:-129:-99 3:0:7:0:-118:-130:-59 67:0:8:0:-118:-129:-99 134:0:8:0:-118:-255:-87
+random-94	noto-sans-devanagari.ttf	1000	90	ttb	Deva	-	35	1	3	-	-	-	-	12	ttb:Deva	93f 937 937 915 25cc 20 93f 20 25cc 93f	67:0:0:0:-118:-129:-99 59:0:1:0:-118:-289:-87 59:0:2:0:-118:-289:-87 25:0:3:0:-118:-381:-87 134:0:4:0:-118:-255:-87 3:0:5:0:-118:-130:-59 67:1:6:0:-118:-129:-99 3:0:7:0:-118:-130:-59 67:0:8:0:-118:-129:-99 134:0:8:0:-118:-255:-87
 random-95	noto-sans-khmer.ttf	1536	1536	btt	Khmr	-	a4	1	3	1	-	-	-	-	-	17c1 20 20 17d2 17d2	3:0:2:0:-2092:-199:-1046 384:0:2:0:-2092:-487:-1494 159:0:2:0:-2092:0:-840 384:0:2:0:-2092:-487:-1494 159:0:2:0:-2092:0:-840 3:0:1:0:-2092:-199:-1046 131:0:0:0:-2092:-221:-1496 384:0:0:0:-2092:-487:-1494
 random-96	cjk-vf.otf	1000	1536	ltr	Hani	-	34	2	-	-	-	-	-	-	-	3000 3001 fe00 fe00	0:0:0:1000:0:0:0 0:0:1:1000:0:0:0 0:1:2:1000:0:0:0 0:1:3:1000:0:0:0
 random-97	mac-roman.ttf	1536	1536	ltr	Latn	-	a3	0	3	-	-	-	-	-	-	e9 301 2002 301 301 2002 e9 301 61 200b	0:0:0:922:0:0:0 0:0:0:922:0:0:0 3:0:2:768:0:0:0 0:0:2:922:0:0:0 0:0:2:922:0:0:0 3:0:5:768:0:0:0 0:0:6:922:0:0:0 0:0:6:922:0:0:0 2:0:8:862:0:0:0 3:0:9:0:0:0:0
 random-98	arial	-640	90	ltr	Latn	-	81	2	-	-	-	-	-	12	ltr:Latn	301 56 200b	sha256:392a05028775b38c0444f96c5ebd7d764c0814986eb2a84ba56dc3765f16b756
-random-99	unpositioned-marks.ttf	-640	-1536	btt	-	-	8d	0	3	-	-	-	-	12	btt:-	1d8 69 75 69 65 301 65	0:0:6:0:1800:192:900 0:0:4:0:1800:192:900 5:0:4:0:0:0:-933 0:0:3:0:1800:192:900 1:0:2:0:1800:192:1305 0:0:1:0:1800:192:900 4:0:0:0:1800:192:1454 5:0:0:0:0:0:-1217
+random-99	unpositioned-marks.ttf	-640	-1536	btt	-	-	8d	0	3	-	-	-	-	12	btt:-	1d8 69 75 69 65 301 65	0:0:6:0:1800:192:900 0:0:4:0:1800:192:900 5:0:4:0:0:192:-933 0:0:3:0:1800:192:900 1:0:2:0:1800:192:1305 0:0:1:0:1800:192:900 4:0:0:0:1800:192:1454 5:0:0:0:0:192:-1217
 random-100	arial	1536	1536	btt	Arab	-	f3	0	-	1	-	-	-	12	-	200c 645 644 640 628 28 200c	sha256:b02d14a21c5501f7efff525ec241cd09c9b4c146e72aac7065107bb9a8be4ad2
 random-101	noto-sans-devanagari.ttf	1536	1536	rtl	Deva	-	7b	3	-	-	-	-	mark:0:0:3 mkmk:0:1:1	-	rtl:Deva	915 200d 25cc 93f 2008 20 200d 902 94d	3:2:5:399:0:0:0 6:2:5:0:0:0:0 81:2:5:0:0:0:0 3:0:4:412:0:0:0 67:0:2:398:0:0:0 134:0:2:783:0:0:0 25:2:0:1170:0:0:0
 random-102	noto-sans-khmer.ttf	-640	90	rtl	Khmr	-	72	0	3	-	-	-	abvm:0:2:4294967295	-	-	20 17d2 17b6 17d2 17b6	3:0:0:-166:0:0:0 159:0:0:0:0:0:0 104:0:0:-184:0:0:0 159:0:0:0:0:0:0 104:0:0:-184:0:0:0
 random-103	cjk-vf.otf	-640	1536	rtl	Hani	-	cf	2	-	-	-	-	frac:1:0:4294967295 frac:1:1:4294967295	-	-	ff08 ff08 3001 3000 300d	0:0:4:-640:0:0:0 0:0:3:-640:0:0:0 0:0:2:-640:0:0:0 0:0:1:-640:0:0:0 0:0:0:-640:0:0:0
 random-104	mac-roman.ttf	1536	1536	ttb	Latn	-	9b	2	-	-	-	-	liga:0:2:3	12	ttb:Latn	2002 301 67 67 301 e9	0:0:0:0:-2092:-461:-1046 0:1:1:0:-2092:-461:-1046 3:0:2:0:-2092:-472:-1281 3:0:3:0:-2092:-472:-1281 0:1:4:0:-2092:-461:-1046 0:0:5:0:-2092:-461:-1046
 random-105	arial	-640	90	ltr	Latn	-	b7	0	-	-	-	-	-	12	-	31 2003 2003	sha256:cb857c30e38a95a280554edd8e790747b41fac8cc7acb7f83e2330afeff77c5e
-random-106	unpositioned-marks.ttf	1536	-1536	ttb	Latn	-	3f	1	3	-	-	-	-	-	-	61 323 75 300 300 20 75	0:0:0:0:1800:-461:900 0:1:1:0:0:461:-804 1:0:2:0:1800:-461:1305 0:1:3:0:0:461:-1607 0:1:4:0:0:461:-1751 3:0:5:0:1800:-461:1954 1:0:6:0:1800:-461:1305
+random-106	unpositioned-marks.ttf	1536	-1536	ttb	Latn	-	3f	1	3	-	-	-	-	-	-	61 323 75 300 300 20 75	0:0:0:0:1800:-461:900 0:1:1:0:0:0:-804 1:0:2:0:1800:-461:1305 0:1:3:0:0:0:-1607 0:1:4:0:0:0:-1751 3:0:5:0:1800:-461:1954 1:0:6:0:1800:-461:1305
 random-107	arial	1000	1536	ltr	Arab	-	1a	0	3	-	-	-	-	12	ltr:Arab	651 31 627 644 644 200d 200d 651 640	sha256:8cdd347cbabbddb1d3e2ef662fa97cd0356fa5e161f8577e504282e28aa8cc90
-random-108	noto-sans-devanagari.ttf	1000	90	ttb	Deva	-	23	1	-	1	-	-	frac:1:2:2	-	ttb:Deva	200d 902 915 25cc 2008 2008 902	134:0:0:0:-118:-255:-87 3:0:0:0:0:0:0 6:1:1:0:-118:213:31 25:0:2:0:-118:-381:-86 134:0:3:0:-118:-255:-87 3:0:4:0:-118:-130:-59 3:0:5:0:-118:-130:-59 134:1:6:0:-118:-255:-87 6:1:6:0:-118:213:31
+random-108	noto-sans-devanagari.ttf	1000	90	ttb	Deva	-	23	1	-	1	-	-	frac:1:2:2	-	ttb:Deva	200d 902 915 25cc 2008 2008 902	134:0:0:0:-118:-255:-87 3:0:0:0:0:0:0 6:1:1:0:-118:213:31 25:0:2:0:-118:-381:-87 134:0:3:0:-118:-255:-87 3:0:4:0:-118:-130:-59 3:0:5:0:-118:-130:-59 134:1:6:0:-118:-255:-87 6:1:6:0:-118:213:31
 random-109	noto-sans-khmer.ttf	1536	-1536	ttb	Khmr	-	88	1	-	-	-	-	kern:0:0:4294967295	-	ttb:Khmr	200c 17c6	384:0:0:0:2092:-487:1494 137:1:1:0:2092:458:-2561
 random-110	cjk-vf.otf	1536	1536	ltr	-	-	48	0	-	-	-	-	abvm:0:1:4294967295 ccmp:0:2:4294967295	12	-	300d 3001 300d 41	0:0:0:1536:0:0:0 0:0:1:1536:0:0:0 0:0:2:1536:0:0:0 1:2:3:882:0:0:0
 random-111	mac-roman.ttf	1536	90	btt	Latn	-	5	3	-	-	-	-	kern:0:1:1	12	btt:Latn	e9 61	2:0:1:0:-122:-431:-85 0:0:0:0:-122:-461:-61
 random-112	arial	1536	1536	btt	Latn	-	78	2	3	-	-	-	-	12	btt:Latn	31	sha256:13d09ec6f54f00c2285dbecdb0138a7d1f5a595330548519d381e91719de369e
-random-113	unpositioned-marks.ttf	-640	1536	ttb	Latn	-	2e	2	-	1	-	-	mkmk:0:0:3 frac:1:2:3	-	ttb:Latn	69 65 200b 65 301 20 301 1d8 1d8	0:0:0:0:-1800:192:-900 0:0:1:0:-1800:192:-900 0:1:2:0:-1800:192:-900 0:0:3:0:-1800:192:-900 5:1:4:0:0:0:932 0:0:5:0:-1800:192:-900 5:1:6:0:0:0:932 4:0:7:0:-1800:192:-1453 5:0:7:0:0:0:1217 4:0:8:0:-1800:192:-1453 5:0:8:0:0:0:1217
+random-113	unpositioned-marks.ttf	-640	1536	ttb	Latn	-	2e	2	-	1	-	-	mkmk:0:0:3 frac:1:2:3	-	ttb:Latn	69 65 200b 65 301 20 301 1d8 1d8	0:0:0:0:-1800:192:-900 0:0:1:0:-1800:192:-900 0:1:2:0:-1800:192:-900 0:0:3:0:-1800:192:-900 5:1:4:0:0:192:933 0:0:5:0:-1800:192:-900 5:1:6:0:0:192:933 4:0:7:0:-1800:192:-1454 5:0:7:0:0:192:1217 4:0:8:0:-1800:192:-1454 5:0:8:0:0:192:1217
 random-114	arial	-640	-1536	ttb	Arab	-	d1	2	-	-	-	-	frac:1:2:6	12	-	651 200c 200d 200c 20 661 28 64e 628	sha256:7523af74f69405789f27108e9588ea9bde6bbfc6400891a9980351a111d461ea
-random-115	noto-sans-devanagari.ttf	1000	1536	btt	Deva	-	2c	2	-	-	-	-	abvm:0:1:4294967295 ccmp:0:2:4	12	btt:Deva	902 20 93f 200d 93c 94d 915	25:0:6:0:-2003:-381:-1479 3:0:1:0:-2003:-130:-1001 67:1:2:0:-2003:-129:-1689 134:1:2:0:-2003:-255:-1479 133:1:3:0:-2003:0:-1480 134:1:4:0:-2003:-255:-1479 674:1:4:0:-2003:235:524 6:0:0:0:-2003:213:2527
+random-115	noto-sans-devanagari.ttf	1000	1536	btt	Deva	-	2c	2	-	-	-	-	abvm:0:1:4294967295 ccmp:0:2:4	12	btt:Deva	902 20 93f 200d 93c 94d 915	25:0:6:0:-2003:-381:-1479 3:0:1:0:-2003:-130:-1001 67:1:2:0:-2003:-129:-1690 134:1:2:0:-2003:-255:-1479 133:1:3:0:-2003:0:-1480 134:1:4:0:-2003:-255:-1479 674:1:4:0:-2003:235:524 6:0:0:0:-2003:213:2527
 random-116	noto-sans-khmer.ttf	-640	1536	btt	Khmr	-	88	3	-	-	-	-	abvm:0:3:4 liga:0:3:4294967295	12	btt:Khmr	1780 179a 17b6 200c 200c 17b6 17b6 17d2	384:0:3:0:-2092:203:-1494 104:0:3:0:-2092:92:-1496 384:0:3:0:-2092:203:-1494 104:0:3:0:-2092:92:-1496 384:0:3:0:-2092:203:-1494 159:0:3:0:-2092:0:-840 292:0:1:0:-2092:197:-1496 49:0:0:0:-2092:203:-1496
 random-117	cjk-vf.otf	1000	1536	rtl	Hani	-	dd	0	-	-	-	-	kern:0:2:4294967295 mkmk:0:1:4294967295	12	-	300d 300c 41 4e2d 300c ff08	0:0:5:1000:0:0:0 0:0:4:1000:0:0:0 2:0:3:1000:0:0:0 1:0:2:574:0:0:0 0:0:1:1000:0:0:0 0:0:0:1000:0:0:0
 random-118	mac-roman.ttf	-640	1536	btt	Latn	-	76	2	-	1	-	-	mkmk:0:3:6 abvm:0:1:4294967295	-	-	48 67 301 67 200b	0:0:4:0:-2092:192:-1046 3:0:3:0:-2092:197:-1281 3:0:1:0:-2092:197:-1281 0:3:2:0:-2092:192:-1046 1:0:0:0:-2092:237:-1594
 random-119	arial	-640	-1536	ttb	-	-	d6	1	3	1	-	-	mkmk:0:2:5 abvm:0:2:4294967295	-	-	2007 28	sha256:4c58b06aa4866f1e978e726b8dd5453368c93a68290d5b8a18aeb587c03fbab9
-random-120	unpositioned-marks.ttf	1536	90	btt	Latn	-	95	0	3	-	-	-	frac:1:1:2	-	-	301 20 300 65	0:0:3:0:-105:-461:-52 3:1:1:0:-105:-461:-114 0:1:1:0:0:461:85 5:0:0:0:0:0:70
-random-121	arial	1000	1536	ttb	Arab	-	df	0	-	-	-	-	ccmp:0:3:7	-	-	627 644 64e 20 200c	sha256:30cfdc8e842a39e9d509b421cc18b0f0229147408efdb4fcdde53b9a87abdf9d
+random-120	unpositioned-marks.ttf	1536	90	btt	Latn	-	95	0	3	-	-	-	frac:1:1:2	-	-	301 20 300 65	0:0:3:0:-105:-461:-52 3:1:1:0:-105:-461:-114 0:1:1:0:0:0:85 5:0:0:0:0:-461:71
+random-121	arial	1000	1536	ttb	Arab	-	df	0	-	-	-	-	ccmp:0:3:7	-	-	627 644 64e 20 200c	sha256:bd45e5344c6adcdc45b0279ecc42f07322b6d4a778d3efffa13ecc7cd0ee2068
 random-122	noto-sans-devanagari.ttf	1536	1536	ltr	Deva	-	59	3	-	-	-	-	kern:0:0:4	12	ltr:Deva	930	52:2:0:628:0:0:0
 random-123	noto-sans-khmer.ttf	1536	1536	ttb	Khmr	-	b8	3	-	1	-	-	abvm:0:0:4294967295 abvm:0:3:4	12	ttb:Khmr	1780 20 1780 17c1 1780 1780 17d2 17c1	49:0:0:0:-2092:-488:-1496 3:0:1:0:-2092:-199:-1046 131:0:2:0:-2092:-221:-1496 49:0:2:0:-2092:-488:-1496 49:0:4:0:-2092:-488:-1496 49:0:5:0:-2092:-488:-1496 159:0:5:0:-2092:0:-840 131:0:5:0:-2092:-221:-1496
 random-124	cjk-vf.otf	1000	1536	rtl	-	-	7	3	-	1	-	-	-	-	rtl:-	ff08 300d 4e2d	2:0:2:1000:0:0:0 0:0:1:1000:0:0:0 0:0:0:1000:0:0:0
 random-125	mac-roman.ttf	-640	-1536	ttb	Latn	-	54	0	3	-	-	-	mark:0:2:4294967295	-	ttb:Latn	301 20 2002 20 200b	0:0:0:0:2092:192:1046 3:0:1:0:2092:197:1281 3:0:2:0:768:197:1281 3:0:3:0:2092:197:1281 0:0:4:0:2092:192:1046
 random-126	arial	1000	-1536	ttb	Latn	-	e8	3	-	-	-	-	kern:0:0:4	12	ttb:Latn	ad 301 6f	sha256:6d3703aa904d914494057e00de3b60b0ab58fcfbfb223349c6cfed71bb089dcf
-random-127	unpositioned-marks.ttf	-640	90	ltr	Latn	-	d4	3	-	-	-	-	kern:0:2:4294967295	-	-	1d8 323 200b	4:0:0:-384:0:0:0 0:0:0:0:0:192:-6 5:0:0:0:0:384:16 0:3:2:-384:0:0:0
+random-127	unpositioned-marks.ttf	-640	90	ltr	Latn	-	d4	3	-	-	-	-	kern:0:2:4294967295	-	-	1d8 323 200b	4:0:0:-384:0:0:0 0:0:0:0:0:192:-7 5:0:0:0:0:384:18 0:3:2:-384:0:0:0
 random-128	arial	1000	90	rtl	Arab	-	97	2	-	-	-	-	kern:0:2:5 ccmp:0:2:4294967295	-	-	200c 645 627 200c	sha256:8fe804e1894da85a8b8a76915bff5362707d15f3669c7d641e02e75df1469dd1
 random-129	noto-sans-devanagari.ttf	1536	-1536	ttb	-	-	33	3	-	-	-	-	kern:0:3:7	-	-	20 200d 20 937 93f	3:0:0:0:2003:-199:1002 3:0:0:0:0:0:0 3:0:2:0:2003:-199:1002 59:0:3:0:2003:-444:1480 67:0:3:0:2003:-199:1690
 random-130	noto-sans-khmer.ttf	-640	90	ltr	Khmr	-	f4	1	-	-	-	-	-	-	ltr:Khmr	17c1 20 200c 179a 1780 17d2 17c1 20	131:0:0:-184:0:0:0 3:0:1:-166:0:0:0 382:0:2:0:0:0:0 78:2:3:-184:0:0:0 49:2:4:-407:0:0:0 159:3:5:0:0:0:0 131:3:6:-184:0:0:0 3:0:7:-166:0:0:0
 random-131	cjk-vf.otf	1536	90	btt	Hani	-	cb	0	-	-	-	-	mark:0:3:3	-	-	3000 4e2d	2:0:1:0:-90:-768:-79 0:0:0:0:-90:-768:-79
 random-132	mac-roman.ttf	1000	1536	ttb	Latn	-	d6	1	-	-	-	-	-	-	-	200b 20 301 2002 2002	0:0:0:0:-2092:-300:-1046 0:0:1:0:-2092:-300:-1046 0:3:2:0:-2092:-300:-1046 0:0:3:0:-2092:-300:-1046 0:0:4:0:-2092:-300:-1046
 random-133	arial	1536	1536	ltr	Latn	-	48	0	3	1	-	-	kern:0:1:4294967295 liga:0:3:4294967295	12	ltr:Latn	2044 301 200b 301 56 20	sha256:b4aa8130fa4ba4ffd38657fa515bd774f7362f53fa8458a532201191d09a765a
-random-134	unpositioned-marks.ttf	1536	-1536	ttb	Latn	-	3c	0	3	-	-	-	mark:0:2:4294967295	-	-	69 301 1d8 20 200b 301 300 20 1d8 323	0:0:0:0:1800:-461:900 5:0:0:0:0:0:-933 4:0:2:0:1800:-461:1454 5:0:2:0:0:0:-1217 3:0:3:0:1800:-461:1954 0:1:4:0:1800:-461:900 5:1:4:0:0:0:-2794 0:1:4:0:0:461:-4067 3:0:7:0:1800:-461:1954 4:0:8:0:1800:-461:1454 0:0:8:0:0:461:-235 5:0:8:0:0:0:-1217
+random-134	unpositioned-marks.ttf	1536	-1536	ttb	Latn	-	3c	0	3	-	-	-	mark:0:2:4294967295	-	-	69 301 1d8 20 200b 301 300 20 1d8 323	0:0:0:0:1800:-461:900 5:0:0:0:0:-461:-933 4:0:2:0:1800:-461:1454 5:0:2:0:0:-461:-1217 3:0:3:0:1800:-461:1954 0:1:4:0:1800:-461:900 5:1:4:0:0:-461:-2794 0:1:4:0:0:0:-4067 3:0:7:0:1800:-461:1954 4:0:8:0:1800:-461:1454 0:0:8:0:0:0:-235 5:0:8:0:0:-461:-1217
 random-135	arial	-640	1536	ttb	Arab	-	2c	0	-	1	-	-	ccmp:0:3:5	-	-	28 645 661 200d 628	sha256:f76cdb822bd79a0d23f0e22cf6297184f0cc66486a6a1048a76ffb338272481e
 random-136	noto-sans-devanagari.ttf	1536	1536	rtl	Deva	-	c	0	-	-	-	-	mkmk:0:1:2 ccmp:0:1:2	-	rtl:Deva	902 93c 200d 93f 902 200d 200d 94d 2008	3:0:8:412:0:0:0 134:0:0:783:0:0:0 6:0:0:0:0:-64:0 67:0:0:398:0:0:0 134:0:0:783:0:0:0 64:0:0:0:0:43:0 133:0:0:0:0:0:0 6:0:0:0:0:-64:0 133:0:0:0:0:0:0 134:0:0:783:0:0:0 133:0:0:0:0:0:0 81:0:0:0:0:-30:0
 random-137	noto-sans-khmer.ttf	1000	1536	btt	Khmr	-	0	0	-	-	-	-	-	-	btt:Khmr	17c6 200c 17b6 17b6 17c6 1780 17c6 17c1 17b6	131:0:5:0:-2092:-144:-1496 236:0:5:0:-2092:-462:-1496 137:0:5:0:-2092:151:551 3:1:1:0:0:0:0 384:1:1:0:-2092:-317:-1494 104:1:1:0:-2092:-144:-1496 384:1:1:0:-2092:-317:-1494 104:1:1:0:-2092:-144:-1496 137:1:1:0:-2092:191:642 137:0:0:0:-2092:191:2734
 random-138	cjk-vf.otf	1536	1536	btt	Hani	-	9e	1	-	1	-	-	-	-	-	41 41 300c 3000	0:0:3:0:-1536:-768:-1352 0:0:2:0:-1536:-768:-1352 1:0:1:0:-1536:-441:-1352 1:0:0:0:-1536:-441:-1352
 random-139	mac-roman.ttf	1000	1536	ttb	Latn	-	e9	2	3	-	-	-	kern:0:1:2 mkmk:0:2:5	12	-	e9 e9 2002 67 48 2002 48	0:0:0:0:-2092:-300:-1046 0:0:1:0:-2092:-300:-1046 3:0:2:0:-768:-307:-1281 3:0:3:0:-2092:-307:-1281 1:0:4:0:-2092:-370:-1594 3:0:5:0:-768:-307:-1281 1:0:6:0:-2092:-370:-1594
 random-140	arial	1000	-1536	ltr	Latn	-	ac	1	-	1	-	-	ccmp:0:1:4294967295 frac:1:1:1	-	-	2007 35c 35c 323	sha256:3e5d4e978ec7b28c91fb1dcb0037ad7843471a1347bad4659ec8c5853635d023
-random-141	unpositioned-marks.ttf	1000	1536	ttb	Latn	-	8a	3	3	-	-	-	-	-	-	65 61 61 20 65 301 75	0:0:0:0:-1800:-300:-900 0:0:1:0:-1800:-300:-900 0:0:2:0:-1800:-300:-900 3:0:3:0:-1800:-300:-1953 0:0:4:0:-1800:-300:-900 5:0:4:0:0:0:932 1:0:6:0:-1800:-300:-1304
+random-141	unpositioned-marks.ttf	1000	1536	ttb	Latn	-	8a	3	3	-	-	-	-	-	-	65 61 61 20 65 301 75	0:0:0:0:-1800:-300:-900 0:0:1:0:-1800:-300:-900 0:0:2:0:-1800:-300:-900 3:0:3:0:-1800:-300:-1953 0:0:4:0:-1800:-300:-900 5:0:4:0:0:-300:933 1:0:6:0:-1800:-300:-1304
 random-142	arial	1000	1536	rtl	Arab	-	e	2	-	1	-	-	abvm:0:0:4294967295	-	-	645 644 627	sha256:0ab4166dc267c739784bbf234c044f58876325374207ad9a09f84018de18671d
 random-143	noto-sans-devanagari.ttf	1000	1536	ttb	Deva	-	85	2	-	-	-	-	-	-	ttb:Deva	200d 25cc 200d	133:0:0:0:-2003:0:-1480 134:0:1:0:-2003:-255:-1479 133:1:2:0:-2003:0:-1480
 random-144	noto-sans-khmer.ttf	1000	1536	rtl	-	-	8b	0	-	-	-	-	kern:0:2:2	-	rtl:-	179a 17b6 17c1 1780 17c1	49:0:3:636:0:0:0 131:0:3:288:0:0:0 78:0:0:288:0:0:0 104:0:0:288:0:0:0 131:0:0:288:0:0:0
 random-145	cjk-vf.otf	1536	90	btt	Hani	-	b3	0	3	-	-	-	ccmp:0:2:4294967295 mark:0:2:3	-	btt:Hani	300d ff08 300d	0:0:2:0:-90:-768:-79 0:0:1:0:-90:-768:-79 0:0:0:0:-90:-768:-79
 random-146	mac-roman.ttf	1000	-1536	rtl	Latn	-	56	0	-	1	-	-	-	12	rtl:Latn	48 301 67 2002 301 67	3:0:5:615:0:0:0 0:0:3:600:0:0:0 0:0:3:600:0:0:0 3:0:2:615:0:0:0 1:0:0:741:0:0:0 0:0:0:600:0:0:0
 random-147	arial	-640	1536	rtl	Latn	-	35	3	-	-	-	-	abvm:0:2:4294967295	12	-	2044 ad 56 301 2007 2003 6f 54 65	sha256:8297b45aed7d056f78b5e7a06b22ede3880142625b98ab2a6b0d8fc05f1af34f
-random-148	unpositioned-marks.ttf	1536	-1536	btt	Latn	-	b9	0	-	-	-	-	-	-	btt:Latn	200b 69 61 69 75 61 308 308 323	0:0:5:0:1800:-461:900 0:0:5:0:0:461:-804 0:0:5:0:0:461:-1398 0:0:5:0:0:461:-1647 1:0:4:0:1800:-461:1305 0:0:3:0:1800:-461:900 0:0:2:0:1800:-461:900 0:0:0:0:1800:-461:900
+random-148	unpositioned-marks.ttf	1536	-1536	btt	Latn	-	b9	0	-	-	-	-	-	-	btt:Latn	200b 69 61 69 75 61 308 308 323	0:0:5:0:1800:-461:900 0:0:5:0:0:0:-804 0:0:5:0:0:0:-1398 0:0:5:0:0:0:-1647 1:0:4:0:1800:-461:1305 0:0:3:0:1800:-461:900 0:0:2:0:1800:-461:900 0:0:0:0:1800:-461:900
 random-149	arial	1536	1536	rtl	Arab	-	12	0	-	-	-	-	mkmk:0:3:3	-	-	28 200c 64e 31 28 627 200c 644 640 20	sha256:2030017dd00aeab74a8e008fd9af76aa2c1aa1c0b2d1cb27ec24016b2dc9f410
-random-150	noto-sans-devanagari.ttf	1000	90	btt	Deva	-	8d	0	-	1	-	-	kern:0:0:4294967295	12	btt:Deva	930 93c 915 25cc	134:0:3:0:-118:-255:-87 25:0:2:0:-118:-381:-86 53:0:0:0:-118:-204:-86
+random-150	noto-sans-devanagari.ttf	1000	90	btt	Deva	-	8d	0	-	1	-	-	kern:0:0:4294967295	12	btt:Deva	930 93c 915 25cc	134:0:3:0:-118:-255:-87 25:0:2:0:-118:-381:-87 53:0:0:0:-118:-204:-86
 random-151	noto-sans-khmer.ttf	1000	1536	btt	Khmr	-	f9	0	-	1	-	-	ccmp:0:3:4 mkmk:0:0:3	-	btt:Khmr	17d2 17c1 17c1 179a 200c	78:3:3:0:-2092:-144:-1496 159:2:0:0:-2092:0:-840 131:2:0:0:-2092:-144:-1496 131:2:0:0:-2092:-144:-1496
 random-152	cjk-vf.otf	1536	90	btt	Hani	-	c2	3	-	1	-	-	liga:0:1:4294967295	-	-	41 fe00	1:0:0:0:-90:-441:-79 1:0:0:0:0:0:0
 random-153	mac-roman.ttf	1000	1536	rtl	Latn	-	ca	1	-	1	-	-	abvm:0:1:3 liga:0:2:4294967295	-	rtl:Latn	200b 61 200b 48 200b 301 e9 67	3:0:7:615:0:0:0 0:0:6:600:0:0:0 0:0:4:600:0:0:0 1:0:2:741:0:0:0 2:2:0:561:0:0:0
 random-154	arial	1536	1536	btt	Latn	-	9f	2	-	-	-	-	liga:0:3:4294967295 ccmp:0:1:4294967295	12	-	301 200b 323 31 31 31 65 28 323 200b	sha256:b272b585b1ac42f906f78e940b2fd1995fc8c0e211f2ea550dff785d1a43bb7b
-random-155	unpositioned-marks.ttf	1536	1536	ttb	Latn	-	1e	2	-	-	-	-	-	12	-	20 69 2009 323 34f	0:0:0:0:-1800:-461:-900 0:0:1:0:-1800:-461:-900 0:0:2:0:-1800:-461:-900 0:1:3:0:0:461:804 0:1:4:0:-1800:-461:-900
+random-155	unpositioned-marks.ttf	1536	1536	ttb	Latn	-	1e	2	-	-	-	-	-	12	-	20 69 2009 323 34f	0:0:0:0:-1800:-461:-900 0:0:1:0:-1800:-461:-900 0:0:2:0:-1800:-461:-900 0:1:3:0:0:0:804 0:1:4:0:-1800:-461:-900
 random-156	arial	1536	90	ttb	-	-	b0	1	-	1	-	-	kern:0:2:4294967295	-	-	20 627 200c 64e 28 651 644 200c 651 645	sha256:fd6f60011ba3dd34a74be205e0c5bd4ef9d8a133ce85f236d421a2bb2a281553
-random-157	noto-sans-devanagari.ttf	1536	1536	ttb	-	-	d4	1	-	1	-	-	mark:0:2:4 frac:1:0:4294967295	-	-	93f	67:0:0:0:-2003:-199:-1689
+random-157	noto-sans-devanagari.ttf	1536	1536	ttb	-	-	d4	1	-	1	-	-	mark:0:2:4 frac:1:0:4294967295	-	-	93f	67:0:0:0:-2003:-199:-1690
 random-158	noto-sans-khmer.ttf	1000	-1536	ttb	Khmr	-	ae	1	-	-	-	-	-	-	-	17b6 1780 17d2 17b6	384:0:0:0:2092:-317:1494 104:0:0:0:2092:-144:1497 49:0:1:0:2092:-318:1497 159:1:2:0:2092:0:841 384:1:3:0:2092:-317:1494 104:1:3:0:2092:-144:1497
 random-159	cjk-vf.otf	-640	1536	btt	-	-	3e	0	-	-	-	-	-	-	btt:-	300d 41 3001 3000 3001 41 300d	0:0:6:0:-1536:320:-1352 1:0:5:0:-1536:183:-1352 0:0:4:0:-1536:320:-1352 0:0:3:0:-1536:320:-1352 0:0:2:0:-1536:320:-1352 1:0:1:0:-1536:183:-1352 0:0:0:0:-1536:320:-1352
 random-160	mac-roman.ttf	1536	1536	ttb	Latn	-	c1	2	-	1	-	-	abvm:0:0:4294967295 abvm:0:1:4294967295	12	-	301 48 61	0:0:0:0:-2092:-461:-1046 1:0:1:0:-2092:-569:-1594 2:0:2:0:-2092:-431:-1457
 random-161	arial	-640	90	ttb	Latn	-	95	0	-	1	-	-	-	-	-	2044 ad 2007 323 41	sha256:60a09c5e0607e74bbfafe01bf6e6d455a079b8c57360f8b09320146b05bd2bb7
 random-162	unpositioned-marks.ttf	1000	90	rtl	Latn	-	69	1	-	1	-	-	kern:0:2:6	-	-	200b 200b 200b 34f 2009 75	1:0:5:600:0:0:0 0:0:0:600:0:0:0
 random-163	arial	1536	90	ttb	Arab	-	87	2	3	-	-	-	-	-	-	651 627 661 651 627 20 628	sha256:b35deea73996e7c6fab94218470882e18c445587330cf66c2432474eca0295f8
-random-164	noto-sans-devanagari.ttf	1536	1536	ttb	Deva	-	cd	2	3	-	-	-	ccmp:0:3:4294967295	12	ttb:Deva	902 937 93f 94d 94d 930 937 937 930	134:2:0:0:-2003:-391:-1479 6:2:0:0:-2003:328:524 601:3:2:0:-2003:-199:-1689 59:2:1:0:-2003:-444:-1479 81:3:3:0:-2003:0:-766 134:3:4:0:-2003:-391:-1479 81:3:4:0:-2003:362:524 52:3:5:0:-2003:-314:-1470 59:2:6:0:-2003:-444:-1479 59:2:7:0:-2003:-444:-1479 52:2:8:0:-2003:-314:-1470
+random-164	noto-sans-devanagari.ttf	1536	1536	ttb	Deva	-	cd	2	3	-	-	-	ccmp:0:3:4294967295	12	ttb:Deva	902 937 93f 94d 94d 930 937 937 930	134:2:0:0:-2003:-391:-1479 6:2:0:0:-2003:328:524 601:3:2:0:-2003:-199:-1690 59:2:1:0:-2003:-444:-1479 81:3:3:0:-2003:0:-766 134:3:4:0:-2003:-391:-1479 81:3:4:0:-2003:362:524 52:3:5:0:-2003:-314:-1470 59:2:6:0:-2003:-444:-1479 59:2:7:0:-2003:-444:-1479 52:2:8:0:-2003:-314:-1470
 random-165	noto-sans-khmer.ttf	1000	1536	rtl	Khmr	-	fb	0	-	-	-	-	-	12	rtl:Khmr	200c 17c6 17c1 179a 17d2 17c1 179a 20	3:0:7:260:0:0:0 78:2:6:288:0:0:0 78:3:3:288:0:0:0 159:3:3:0:0:0:0 131:3:3:288:0:0:0 137:2:0:0:0:0:0 131:2:0:288:0:0:0
 random-166	cjk-vf.otf	-640	-1536	rtl	Hani	-	24	2	3	1	-	-	ccmp:0:3:5	-	rtl:Hani	300d fe00 3000 4e2d	2:0:3:-640:0:0:0 3:0:2:-640:0:0:0 0:0:0:-640:0:0:0 1:1:1:0:0:0:0
 random-167	mac-roman.ttf	-640	-1536	rtl	Latn	-	11	3	3	-	-	-	-	-	-	67	3:0:0:-394:0:0:0
 random-168	arial	1536	1536	rtl	-	-	e0	1	-	-	-	-	-	12	-	65 28 2007 28	sha256:55364900a27f36e151501ae8abc630ea85f790794b13c847f71dd5b0154d5cf0
 random-169	unpositioned-marks.ttf	1536	1536	ttb	Latn	-	e7	0	-	1	-	-	ccmp:0:0:4294967295 kern:0:0:0	-	-	323 2009 69 20	0:0:0:0:0:-461:900 0:0:1:0:-1800:-461:-900 0:0:2:0:-1800:-461:-900 0:0:3:0:-1800:-461:-900
-random-170	arial	1000	1536	btt	Arab	-	fa	3	3	1	-	-	-	12	-	200c 640 64e 627 644	sha256:3c49d725c55fa7d3c1168ff88c8b2f4a978822dc7c61e8aea63ce08a38b8f49e
+random-170	arial	1000	1536	btt	Arab	-	fa	3	3	1	-	-	-	12	-	200c 640 64e 627 644	sha256:1ad107d8872a7ec13d4da2c08b99e7bc3510eae5ec7f8f39d50a62a758888305
 random-171	noto-sans-devanagari.ttf	-640	90	rtl	Deva	-	25	3	-	-	-	-	frac:1:2:2	-	rtl:Deva	93c 93f	67:0:0:-166:0:0:0 134:0:0:-326:0:0:0 64:0:0:0:0:-18:0
 random-172	noto-sans-khmer.ttf	-640	-1536	ltr	Khmr	-	87	0	-	-	-	-	mkmk:0:2:3 mark:0:2:5	12	ltr:Khmr	17d2 17c6	384:0:0:-406:0:0:0 159:0:0:0:0:0:0 384:0:0:-406:0:0:0 137:0:0:0:0:12:129
 random-173	cjk-vf.otf	1536	90	ltr	Hani	-	fb	0	-	-	-	-	frac:1:2:5 frac:1:0:4294967295	-	ltr:Hani	3000 300c ff08 3001 41 4e2d 41 fe00 3001	0:0:0:1536:0:0:0 0:0:1:1536:0:0:0 0:0:2:1536:0:0:0 0:0:3:1536:0:0:0 1:2:4:882:0:0:0 2:2:5:1536:0:0:0 1:2:6:882:0:0:0 0:2:8:1536:0:0:0
@@ -352,20 +352,20 @@ random-179	noto-sans-khmer.ttf	1536	1536	btt	Khmr	-	a6	3	-	-	-	-	frac:1:3:429496
 random-180	cjk-vf.otf	1536	90	btt	Hani	-	3	1	-	-	-	-	-	-	btt:Hani	41 300d 300d fe00 41 300c 300d 3001 3000 4e2d	2:0:9:0:-90:-768:-79 0:0:8:0:-90:-768:-79 0:0:7:0:-90:-768:-79 0:0:6:0:-90:-768:-79 0:0:5:0:-90:-768:-79 1:0:4:0:-90:-441:-79 0:0:2:0:-90:-768:-79 0:0:1:0:-90:-768:-79 1:0:0:0:-90:-441:-79
 random-181	mac-roman.ttf	1000	-1536	ltr	Latn	-	b2	3	-	-	-	-	-	-	ltr:Latn	200b e9 48 301	0:1:1:600:0:0:0 1:0:2:741:0:0:0 0:0:2:600:0:0:0
 random-182	arial	1536	1536	rtl	Latn	-	c8	1	-	-	-	-	abvm:0:2:5	-	-	20	sha256:bc752c039c0d22b2e1a08598d4c4a2ca8e45c469099c12d02b809f1dce22fc4d
-random-183	unpositioned-marks.ttf	1536	90	rtl	Latn	-	d	1	-	1	-	-	-	-	-	200b 20 2009 323 20 69 300 75 301 34f	1:0:7:922:0:0:0 5:0:7:0:0:-922:-1 0:0:7:922:0:0:0 0:0:5:922:0:0:0 0:0:5:0:0:-461:6 0:0:4:922:0:0:0 0:0:2:922:0:0:0 0:0:2:0:0:-461:-6 0:1:1:922:0:0:0 0:0:0:922:0:0:0
+random-183	unpositioned-marks.ttf	1536	90	rtl	Latn	-	d	1	-	1	-	-	-	-	-	200b 20 2009 323 20 69 300 75 301 34f	1:0:7:922:0:0:0 5:0:7:0:0:-922:1 0:0:7:922:0:0:0 0:0:5:922:0:0:0 0:0:5:0:0:-461:6 0:0:4:922:0:0:0 0:0:2:922:0:0:0 0:0:2:0:0:-461:-6 0:1:1:922:0:0:0 0:0:0:922:0:0:0
 random-184	arial	1536	1536	btt	Arab	-	1	3	-	-	-	-	-	-	btt:Arab	651	sha256:1750793088af899434dab66a9781d9031840d0c0f048ee02b8f27423e1333151
 random-185	noto-sans-devanagari.ttf	1000	1536	ttb	Deva	-	46	0	3	1	-	-	-	-	-	915 20 25cc 93c 930	25:2:0:0:-2003:-381:-1479 3:2:1:0:-2003:-130:-1001 134:2:2:0:-2003:-255:-1479 64:2:2:0:-2003:283:524 52:2:4:0:-2003:-204:-1470
 random-186	noto-sans-khmer.ttf	1536	1536	rtl	Khmr	-	d9	2	3	1	-	-	-	-	rtl:Khmr	200c 20 200c 17b6 1780 200c 17c1 17c6 17c1	131:3:6:442:0:0:0 137:3:7:0:0:0:0 131:3:8:442:0:0:0 49:2:2:977:0:0:0 104:3:3:442:0:0:0 3:0:0:399:0:0:0
 random-187	cjk-vf.otf	1000	1536	rtl	Hani	-	c6	3	-	1	-	-	-	12	rtl:Hani	4e2d 41 4e2d fe00 fe00 3001 ff08 3000	0:0:7:1000:0:0:0 0:0:6:1000:0:0:0 0:0:5:1000:0:0:0 2:0:2:1000:0:0:0 1:0:2:0:0:0:0 0:0:2:1000:0:0:0 1:2:1:574:0:0:0 2:2:0:1000:0:0:0
 random-188	mac-roman.ttf	-640	90	btt	Latn	-	95	0	-	-	-	-	-	-	-	2002 48 20 20	0:0:3:0:-122:192:-61 0:0:2:0:-122:192:-61 1:0:1:0:-122:237:-93 0:0:0:0:-122:192:-61
 random-189	arial	1536	90	btt	Latn	-	c4	3	-	1	-	-	liga:0:2:4294967295	-	-	41	sha256:ad520f497a1904e300d30bfc5f22919da903510f8f4a5fe2409cc879fa1efc0e
-random-190	unpositioned-marks.ttf	1000	-1536	btt	Latn	-	72	0	-	-	-	-	ccmp:0:0:4294967295	-	-	300 301 34f 200b 34f	0:0:0:0:0:300:-96 5:0:0:0:0:0:369
+random-190	unpositioned-marks.ttf	1000	-1536	btt	Latn	-	72	0	-	-	-	-	ccmp:0:0:4294967295	-	-	300 301 34f 200b 34f	0:0:0:0:0:0:-96 5:0:0:0:0:-300:369
 random-191	arial	1000	90	ttb	Arab	-	33	1	3	-	-	-	mark:0:3:4294967295 liga:0:3:4294967295	-	-	628 644 20 627 645	sha256:7867a0fb38ea4a37c7437cd85dd16c216908ac6ca60489e9ac405651cd27e794
 random-192	noto-sans-devanagari.ttf	-640	1536	rtl	Deva	-	53	3	3	-	-	-	liga:0:1:4294967295 liga:0:0:4294967295	12	rtl:Deva	902 915 25cc 2008 94d 902 902 200d 2008	3:2:8:-172:0:0:0 3:2:3:-172:0:0:0 81:2:3:0:0:0:0 6:2:3:0:0:0:0 6:2:3:0:0:0:0 3:2:3:0:0:0:0 134:2:2:-326:0:0:0 25:3:1:-488:0:0:0 6:2:0:0:0:142:0
 random-193	noto-sans-khmer.ttf	1536	1536	rtl	Khmr	-	d3	2	-	1	-	-	mkmk:0:0:4 kern:0:0:2	12	rtl:Khmr	17d2 20 17c1 17b6 17d2 200c 17c1 17d2	3:0:5:0:0:0:0 131:3:6:442:0:0:0 159:3:7:0:0:0:0 3:0:1:399:0:0:0 131:3:2:442:0:0:0 104:3:3:442:0:0:0 159:3:4:0:0:0:0 159:0:0:0:0:0:0
 random-194	cjk-vf.otf	1536	90	btt	-	-	45	1	3	1	-	-	frac:1:0:4294967295 abvm:0:2:3	12	-	fe00	0:0:0:0:-90:-768:-79
 random-195	mac-roman.ttf	1000	90	ltr	Latn	-	f4	1	-	-	-	-	-	-	ltr:Latn	48	1:0:0:741:0:0:0
 random-196	arial	1000	1536	rtl	Latn	-	c9	2	-	-	-	-	ccmp:0:0:4 mkmk:0:2:4294967295	-	rtl:Latn	fe00 fe00 41 54 28 20 20 200b 54 fe00	sha256:d63c64ae451f80ef71e2cfb6de238b8904f2ec90ece060f2fa5ec7c0cf2979c5
-random-197	unpositioned-marks.ttf	1536	1536	rtl	-	-	e9	0	3	-	-	-	-	12	-	200b 2009 323 2009 20 69 300 301	0:0:5:922:0:0:0 0:0:5:0:0:-461:96 5:0:5:0:0:-922:-370 3:0:4:922:0:0:0 3:0:3:308:0:0:0 3:0:0:308:0:0:0 0:0:0:0:0:153:0
+random-197	unpositioned-marks.ttf	1536	1536	rtl	-	-	e9	0	3	-	-	-	-	12	-	200b 2009 323 2009 20 69 300 301	0:0:5:922:0:0:0 0:0:5:0:0:-461:96 5:0:5:0:0:-922:-369 3:0:4:922:0:0:0 3:0:3:308:0:0:0 3:0:0:308:0:0:0 0:0:0:0:0:153:0
 random-198	arial	1536	90	ltr	Arab	-	3e	0	3	-	-	-	abvm:0:3:4294967295 mkmk:0:2:2	-	ltr:Arab	20 200c 28 200c 200d 645 20	sha256:0e153f5c6bc3e033a6f1ab6ad46e75581068f497300bea693316c49e2930d7c2
 random-199	noto-sans-devanagari.ttf	1536	1536	ltr	Deva	-	3	3	-	-	-	-	ccmp:0:3:4294967295	-	-	94d 93f 25cc 200d 937 93f 902 200d	134:0:0:783:0:0:0 81:0:0:0:0:-30:0 67:0:0:398:0:0:0 134:0:0:783:0:0:0 134:0:2:783:0:0:0 3:0:2:0:0:0:0 613:1:4:398:0:0:0 59:1:4:888:0:0:0 646:1:4:0:0:0:0 3:1:4:0:0:0:0

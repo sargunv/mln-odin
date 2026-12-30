@@ -1,6 +1,6 @@
 # harfrust font query goldens
 
-What harfrust 0.15.0 (default features, read-fonts 0.46.0, as mln-rs's
+What harfrust 0.16.2 (default features, read-fonts 0.47.0, as mln-rs's
 `Cargo.lock` builds them) answers in `src/shaper_font.rs` and `src/ot/mod.rs`:
 the glyphs, metrics and layout data shaping asks a font for. The tests of
 `../../shape_test.odin` named `port__shaper_font__golden_*` and
@@ -49,7 +49,7 @@ The queries of `layout.tsv`:
 
 `fonts/SimpArabicTest.ttf` and `fonts/TradArabicTest.ttf` are
 `harfrust/tests/fonts/in-house/` of github.com/harfbuzz/harfrust at tag
-0.15.0, unchanged; the published crate leaves them out. The unit tests of
+0.16.2, unchanged; the published crate leaves them out. The unit tests of
 `src/shaper_font.rs` read them.
 
 ## Oracle

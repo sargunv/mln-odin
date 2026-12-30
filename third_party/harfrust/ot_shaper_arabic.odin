@@ -603,6 +603,7 @@ apply_stch_passes :: proc(font: ^Shaper_Font, buffer: ^Buffer, rtl: bool) -> (ok
 			w_total := i32(0) // Total to be filled
 			w_fixed := i32(0) // Sum of fixed tiles
 			w_repeating := i32(0) // Sum of repeating tiles
+			n_fixed := i32(0)
 			n_repeating := i32(0)
 
 			end := i
@@ -615,10 +616,20 @@ apply_stch_passes :: proc(font: ^Shaper_Font, buffer: ^Buffer, rtl: bool) -> (ok
 					break
 				}
 				i -= 1
-				width := shaper_font_glyph_h_advance(font, glyph_info_as_glyph(info))
+				pos := item_at(buffer.pos[:], i)
+				if pos == nil {
+					return false
+				}
+				// GPOS attachment propagation has finished, so the position's
+				// `var` can cache the tile advance for the copying pass.
+				if step == .Measure {
+					pos.var = u32(shaper_font_glyph_h_advance(font, glyph_info_as_glyph(info)))
+				}
+				width := i32(pos.var)
 
 				if glyph_info_arabic_shaping_action(info) == ARABIC_ACTION_STRETCHING_FIXED {
 					w_fixed = intrinsics.saturating_add(w_fixed, width)
+					n_fixed += 1
 				} else {
 					w_repeating = intrinsics.saturating_add(w_repeating, width)
 					n_repeating += 1
@@ -650,36 +661,51 @@ apply_stch_passes :: proc(font: ^Shaper_Font, buffer: ^Buffer, rtl: bool) -> (ok
 			n_copies := i32(0)
 
 			w_remaining := intrinsics.saturating_sub(w_total, w_fixed)
-			if w_remaining > w_repeating && w_repeating > 0 {
-				n_copies = w_remaining / w_repeating - 1
+			sign := i64(-1 if scale_x_unrounded(&font.scale, 1) < 0 else 1)
+			remaining := (i64(w_total) - i64(w_fixed)) * sign
+			repeating := i64(w_repeating) * sign
+			if remaining > repeating && repeating > 0 {
+				n_copies = clamp_i64_to_i32(remaining / repeating - 1)
 			}
 
 			// See if we can improve the fit by adding an extra repeat and squeezing them together a bit.
 			extra_repeat_overlap := i32(0)
-			shortfall := i64(w_remaining) - i64(w_repeating) * i64(n_copies + 1)
+			shortfall := remaining - repeating * (i64(n_copies) + 1)
+			if shortfall <= 0 {
+				w_remaining = clamp_i64_to_i32(-shortfall * sign)
+			}
 			if shortfall > 0 && n_repeating > 0 {
-				n_copies += 1
-				excess := i64(n_copies + 1) * i64(w_repeating) - i64(w_remaining)
+				n_copies = intrinsics.saturating_add(n_copies, 1)
+				excess := (i64(n_copies) + 1) * repeating - remaining
 				if excess > 0 {
 					extra_repeat_overlap = clamp_i64_to_i32(excess / (i64(n_copies) * i64(n_repeating)))
 					w_remaining = 0
 				}
 			}
 
+			// Cap the number of copies so a crafted font cannot make the buffer
+			// grow without bound.
+			STCH_MAX_GLYPHS :: 256
+			max_copies := i32(0)
+			if base_glyphs := n_fixed + n_repeating; n_repeating > 0 && base_glyphs < STCH_MAX_GLYPHS {
+				max_copies = (STCH_MAX_GLYPHS - base_glyphs) / n_repeating
+			}
+			n_copies = min(n_copies, max_copies)
+
 			if step == .Measure {
-				// Multiplied as `int`: the product can be past `i32`, and is
-				// then past the buffer's maximum length.
 				extra_glyphs_needed += int(n_copies) * int(n_repeating)
 			} else {
 				buffer_unsafe_to_break(buffer, context_start, end)
 				x_offset := w_remaining / 2
+				if !rtl {
+					x_offset = -x_offset
+				}
 				for k := end; k > start; k -= 1 {
 					info_at := item_at(buffer.info[:], k - 1)
 					if info_at == nil {
 						return false
 					}
 					info := info_at^
-					width := shaper_font_glyph_h_advance(font, glyph_info_as_glyph(&info))
 
 					repeat := i32(1)
 					if glyph_info_arabic_shaping_action(&info) == ARABIC_ACTION_STRETCHING_REPEATING {
@@ -692,6 +718,7 @@ apply_stch_passes :: proc(font: ^Shaper_Font, buffer: ^Buffer, rtl: bool) -> (ok
 						return false
 					}
 					pos := pos_at^
+					width := i32(pos.var)
 					pos.x_advance = 0
 
 					for n in 0 ..< repeat {

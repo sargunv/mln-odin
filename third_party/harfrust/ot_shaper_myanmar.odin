@@ -116,6 +116,7 @@ reorder_myanmar :: proc(_: ^Shape_Plan, font: ^Shaper_Font, buffer: ^Buffer) -> 
 		INDIC_CATEGORY_OT_DOTTEDCIRCLE,
 		nil,
 		nil,
+		nil,
 	) or_return
 
 	for start, end := 0, 0; start < buffer.len; start = end {

@@ -1,6 +1,6 @@
 # harfrust Unicode and normalizer goldens
 
-What harfrust 0.15.0's private Unicode properties (`src/unicode/mod.rs`, over
+What harfrust 0.16.2's private Unicode properties (`src/unicode/mod.rs`, over
 its built-in tables), sorts and bit fields (`src/algs.rs`) and normalizer
 (`src/normalize.rs`) compute. `../../unicode_test.odin` runs the same
 operations through this package and compares every row exactly. Whole shaping

@@ -7,8 +7,9 @@ import read_fonts "mln:third_party/read_fonts"
 
 @(private)
 Driver1 :: struct {
-	stack: [8]int,
-	depth: int,
+	stack:     [8]int, // A ring of the last pushed glyphs' indices.
+	depth:     int,
+	stack_pos: int, // Where the next push goes.
 }
 
 @(private)
@@ -25,6 +26,8 @@ Kerx_Subtable_Cache :: struct {
 	first_set:               read_fonts.U32_Set, // Owned.
 	first_digest:            Set_Digest,
 	second_set:              read_fonts.U32_Set, // Owned.
+	// Whether a buffer without a glyph of `second_set` can skip the subtable.
+	second_set_gates:        bool,
 	class_cache:             ^Class_Cache, // Owned.
 	subtable:                read_fonts.Kerx_Subtable,
 	// The parsed subtable, or `nil` if it is unreadable.

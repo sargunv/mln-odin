@@ -8,6 +8,7 @@ package mln_third_party_harfrust
 // if the subtable did not apply.
 
 import "base:intrinsics"
+import "core:container/small_array"
 import "mln:support"
 import font_types "mln:third_party/font_types"
 import read_fonts "mln:third_party/read_fonts"
@@ -53,8 +54,8 @@ Value_Fields :: struct {
 	worked: bool,
 	// What device offsets are relative to.
 	base:   read_fonts.Font_Data,
-	store:  ^read_fonts.Item_Variation_Store, // Borrowed: valid for the record.
-	coords: []font_types.F2_Dot14, // Borrowed: valid for the record.
+	ot:     ^Ot_Data, // Borrowed: valid for the record.
+	buffer: ^Buffer, // Borrowed: valid for the record. Its operations pay for the deltas.
 }
 
 // The next field, or 0 past the last.
@@ -78,7 +79,8 @@ value_fields_value :: proc(self: ^Value_Fields, applies: bool) -> (value: i32, o
 
 // Reads the next device offset and resolves its delta, if it applies in
 // this direction. Only variation indices contribute; device tables are
-// for hinting, which shaping doesn't do.
+// for hinting, which shaping doesn't do. A delta that the operation
+// budget can no longer pay for fails shaping and is left out.
 @(private = "file")
 value_fields_delta :: proc(self: ^Value_Fields, applies: bool) -> (value: f32, ok: bool) {
 	device := int(u16(value_fields_next(self)))
@@ -102,13 +104,15 @@ value_fields_delta :: proc(self: ^Value_Fields, applies: bool) -> (value: f32, o
 		return 0, false
 	}
 	// Keep the delta fractional so it is rounded once, when scaled.
-	delta :=
-		read_fonts.item_variation_store_compute_delta(
-			self.store,
-			read_fonts.Delta_Set_Index{outer = outer, inner = inner},
-			self.coords,
-		) or_else font_types.F48_DOT16_ZERO
-	value = f32(font_types.f48_dot16_to_f64(delta))
+	value, ok = ot_data_compute_delta(
+		self.ot,
+		read_fonts.Delta_Set_Index{outer = outer, inner = inner},
+		&self.buffer.max_ops,
+	)
+	if !ok {
+		self.buffer.successful = false
+		return 0, false
+	}
 	self.worked ||= value != 0
 	return value, true
 }
@@ -156,11 +160,11 @@ apply_value_fields :: #force_no_inline proc(
 	if format & read_fonts.VALUE_FORMAT_ANY_DEVICE_OR_VARIDX == {} {
 		return fields.worked
 	}
-	fields.store = ctx.layout.ot.var_store
-	if fields.store == nil {
+	if ctx.layout.ot.var_store == nil {
 		return fields.worked
 	}
-	fields.coords = ctx.layout.ot.coords
+	fields.ot = ctx.layout.ot
+	fields.buffer = ctx.buffer
 	if .X_Placement_Device in format {
 		if value, ok := value_fields_delta(&fields, true); ok {
 			pos.x_offset = intrinsics.saturating_add(pos.x_offset, scale_x_f(scale, value))
@@ -1015,10 +1019,19 @@ cursive_pos1_apply :: proc(self: ^Cursive_Pos1, ctx: ^Apply_Context, index: u32)
 		return false
 	}
 
-	exit_anchor_x, exit_anchor_y := ot_data_resolve_anchor(ctx.layout.ot, &exit_prev)
-	entry_anchor_x, entry_anchor_y := ot_data_resolve_anchor(ctx.layout.ot, &entry_this)
-	exit_x, exit_y := apply_context_scale_x(ctx, exit_anchor_x), apply_context_scale_y(ctx, exit_anchor_y)
-	entry_x, entry_y := apply_context_scale_x(ctx, entry_anchor_x), apply_context_scale_y(ctx, entry_anchor_y)
+	exit, exit_ok := ot_data_resolve_anchor(ctx.layout.ot, &exit_prev, &ctx.buffer.max_ops)
+	entry, entry_ok := ot_data_resolve_anchor(ctx.layout.ot, &entry_this, &ctx.buffer.max_ops)
+	if !exit_ok || !entry_ok {
+		ctx.buffer.successful = false
+		return false
+	}
+	exit = {scale_x_unrounded(&ctx.scale, exit.x), scale_y_unrounded(&ctx.scale, exit.y)}
+	entry = {scale_x_unrounded(&ctx.scale, entry.x), scale_y_unrounded(&ctx.scale, entry.y)}
+	// Round the difference, rather than subtracting rounded anchors.
+	x_offset := scale_round(entry.x - exit.x)
+	y_offset := scale_round(entry.y - exit.y)
+	exit_x, exit_y := scale_round(exit.x), scale_round(exit.y)
+	entry_x, entry_y := scale_round(entry.x), scale_round(entry.y)
 
 	direction := ctx.buffer.direction
 	j := ctx.buffer.idx
@@ -1063,8 +1076,6 @@ cursive_pos1_apply :: proc(self: ^Cursive_Pos1, ctx: ^Apply_Context, index: u32)
 	// stays on the baseline; right to left, the common Arabic case, the
 	// later glyph is the parent.
 	child, parent := i, j
-	x_offset := sub(entry_x, exit_x)
-	y_offset := sub(entry_y, exit_y)
 	// The low 16 bits of the props are the lookup flags.
 	if u16(ctx.lookup_props) & LOOKUP_FLAGS_RIGHT_TO_LEFT == 0 {
 		child, parent = parent, child
@@ -1081,8 +1092,9 @@ cursive_pos1_apply :: proc(self: ^Cursive_Pos1, ctx: ^Apply_Context, index: u32)
 	chain := parent - child
 	glyph_position_set_attach_chain(child_pos, i16(chain))
 	// A distance that doesn't fit the chain field leaves the glyph
-	// unattached, as in HarfBuzz.
-	if int(glyph_position_attach_chain(child_pos)) != chain {
+	// unattached, as in HarfBuzz. So does -32768, whose reverse doesn't
+	// fit: the chain is negated below and again when it is reversed.
+	if int(glyph_position_attach_chain(child_pos)) != chain || chain == int(min(i16)) {
 		glyph_position_set_attach_chain(child_pos, 0)
 	}
 	if direction_is_horizontal(direction) {
@@ -1137,33 +1149,49 @@ reverse_cursive_minor_offset :: proc(
 ) -> (
 	ok: bool,
 ) {
-	if i < 0 || i >= len(pos) {
-		return false
+	Link :: struct {
+		i, j:        int,
+		chain:       i16,
+		attach_type: u8,
 	}
-	chain := glyph_position_attach_chain(&pos[i])
-	attach_type := glyph_position_attach_type(&pos[i])
-	if chain == 0 || attach_type & ATTACH_TYPE_CURSIVE == 0 {
-		return true
+	// HarfBuzz recurses along the chain and stops MAX_NESTING_LEVEL links
+	// deep; the links are listed here instead of held on the call stack.
+	links: small_array.Small_Array(MAX_NESTING_LEVEL + 1, Link)
+	i := i
+	for _ in 0 ..= MAX_NESTING_LEVEL {
+		if i < 0 || i >= len(pos) {
+			return false
+		}
+		this := &pos[i]
+		chain := glyph_position_attach_chain(this)
+		attach_type := glyph_position_attach_type(this)
+		if chain == 0 || attach_type & ATTACH_TYPE_CURSIVE == 0 {
+			break
+		}
+		// Clearing each link on the way also ends a looping chain.
+		glyph_position_set_attach_chain(this, 0)
+		j := i + int(chain)
+		// A truncated chain can point outside the buffer, and the chain stops
+		// at the new parent.
+		if j < 0 || j >= len(pos) || j == new_parent {
+			break
+		}
+		small_array.append(&links, Link{i, j, chain, attach_type})
+		i = j
 	}
-	glyph_position_set_attach_chain(&pos[i], 0)
-	j := i + int(chain)
-	// A truncated chain can point outside the buffer, and the chain stops
-	// at the new parent.
-	if j < 0 || j >= len(pos) || j == new_parent {
-		return true
+	// Turn the links around from the far end, so that each glyph is read
+	// before the link that leads to it rewrites it.
+	horizontal := direction_is_horizontal(direction)
+	#reverse for link in small_array.slice(&links) {
+		this, next := &pos[link.i], &pos[link.j]
+		if horizontal {
+			next.y_offset = intrinsics.saturating_sub(0, this.y_offset)
+		} else {
+			next.x_offset = intrinsics.saturating_sub(0, this.x_offset)
+		}
+		glyph_position_set_attach_chain(next, -link.chain)
+		glyph_position_set_attach_type(next, link.attach_type)
 	}
-	reverse_cursive_minor_offset(pos, j, direction, new_parent) or_return
-	// Read this glyph after the recursion, which a looping chain can
-	// rewrite.
-	offset := pos[i].y_offset if direction_is_horizontal(direction) else pos[i].x_offset
-	next := &pos[j]
-	if direction_is_horizontal(direction) {
-		next.y_offset = intrinsics.saturating_sub(0, offset)
-	} else {
-		next.x_offset = intrinsics.saturating_sub(0, offset)
-	}
-	glyph_position_set_attach_chain(next, -chain)
-	glyph_position_set_attach_type(next, attach_type)
 	return true
 }
 
@@ -1177,12 +1205,16 @@ attach_mark :: proc(
 ) -> (
 	ok: bool,
 ) {
-	base_x, base_y := ot_data_resolve_anchor(ctx.layout.ot, base_anchor)
-	mark_x, mark_y := ot_data_resolve_anchor(ctx.layout.ot, mark_anchor)
-	x_offset := apply_context_scale_x(ctx, base_x - mark_x)
-	y_offset := apply_context_scale_y(ctx, base_y - mark_y)
+	base, base_ok := ot_data_resolve_anchor(ctx.layout.ot, base_anchor, &ctx.buffer.max_ops)
+	mark, mark_ok := ot_data_resolve_anchor(ctx.layout.ot, mark_anchor, &ctx.buffer.max_ops)
+	if !base_ok || !mark_ok {
+		ctx.buffer.successful = false
+		return false
+	}
+	x_offset := apply_context_scale_x(ctx, base.x - mark.x)
+	y_offset := apply_context_scale_y(ctx, base.y - mark.y)
 	// Resolve the base first so a bad index leaves the buffer untouched.
-	base_offset := cross_offset(ctx.buffer.pos[:], base_pos, ctx.buffer.direction) or_return
+	base_offset := cross_offset(ctx.buffer, base_pos, false) or_return
 	buffer_unsafe_to_break(ctx.buffer, base_pos, ctx.buffer.idx + 1)
 	horizontal := direction_is_horizontal(ctx.buffer.direction)
 	idx := ctx.buffer.idx
@@ -1215,30 +1247,6 @@ attach_mark :: proc(
 	return true
 }
 
-// The cross-direction offset of the glyph at `index`, summed along its
-// cursive chain.
-@(private = "file")
-cross_offset :: proc(pos: []Glyph_Position, index: int, direction: Direction) -> (offset: i32, ok: bool) {
-	cross :: proc(p: ^Glyph_Position, direction: Direction) -> i32 {
-		return p.y_offset if direction_is_horizontal(direction) else p.x_offset
-	}
-	index := index
-	if index < 0 || index >= len(pos) {
-		return 0, false
-	}
-	this := &pos[index]
-	offset = cross(this, direction)
-	for glyph_position_attach_type(this) & ATTACH_TYPE_CURSIVE != 0 && glyph_position_attach_chain(this) != 0 {
-		// Stop at a parent outside the buffer.
-		parent := index + int(glyph_position_attach_chain(this))
-		if parent < 0 || parent >= len(pos) {
-			break
-		}
-		index, this = parent, &pos[parent]
-		offset = intrinsics.saturating_add(offset, cross(this, direction))
-	}
-	return offset, true
-}
 
 // Whether a mark may attach to the glyph at `idx`; false if there is none.
 @(private = "file")
@@ -1257,8 +1265,9 @@ find_mark_base :: proc(ctx: ^Apply_Context, accept: Accept_Fn, coverage: ^Covera
 	// Search without `skipping_iterator_prev` to avoid O(n^2) behavior.
 	iter := skipping_iterator_make(ctx, false)
 	iter.lookup_props = u32(LOOKUP_FLAGS_IGNORE_MARKS)
-	for j := iter.buffer.idx; j > int(last_base_until); j -= 1 {
-		matched := skipping_iterator_match_at(&iter, j - 1)
+	j := iter.buffer.idx
+	for ; j > int(last_base_until); j -= 1 {
+		matched := skipping_iterator_match_at(&iter, j - 1, 0)
 		// https://github.com/harfbuzz/harfbuzz/issues/4124
 		if matched == .Match &&
 		   !accept(iter.buffer, j - 1) &&
@@ -1266,11 +1275,16 @@ find_mark_base :: proc(ctx: ^Apply_Context, accept: Accept_Fn, coverage: ^Covera
 				   !coverage_covers(coverage, glyph_info_as_glyph(&iter.buffer.info[j - 1]))) {
 			matched = .Skip
 		}
-		if matched == .Match {
-			last_base = i32(j) - 1
+		if matched != .Skip {
+			last_base = i32(j) - 1 if matched == .Match else -1
 			break
 		}
 	}
+	// The memo only amortizes the search while the buffer index moves
+	// forward. A contextual lookup recursing here out of order drops it,
+	// and the search starts over; charge the glyphs searched, as HarfBuzz
+	// does, so that a font cannot repeat that without bound.
+	buffer_charge_ops(ctx.buffer, ctx.buffer.idx - j) or_return
 	ctx.last_base_until = u32(ctx.buffer.idx)
 	ctx.last_base = last_base
 	if last_base == -1 {

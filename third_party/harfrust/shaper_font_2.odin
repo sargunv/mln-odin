@@ -57,7 +57,41 @@ shaper_font_variation_glyph :: proc(
 	glyph: font_types.Glyph_Id,
 	ok: bool,
 ) {
-	return read_fonts.charmap_map_unicode_variant(self.charmap, codepoint, selector)
+	if !read_fonts.charmap_has_unicode_variants(self.charmap) {
+		return {}, false
+	}
+	if page := shaper_font_symbol_font_page(self); page != 0xB200 && page != 0xB300 {
+		return read_fonts.charmap_map_unicode_variant(self.charmap, codepoint, selector)
+	}
+	// A default UVS uses the same legacy Arabic remapping as a nominal
+	// lookup. Keep the raw DMAP and cmap subtables in precedence order so
+	// we can distinguish a default entry from an absent sequence.
+	sync.once_do(&self.legacy_uvs_once, proc(data: rawptr) {
+			self := (^Shaper_Font)(data)
+			tables := read_fonts.font_tables(self.font)
+			if dmap, err := read_fonts.tables_dmap(tables); err == nil {
+				table := read_fonts.dmap_as_cmap(&dmap)
+				if _, subtable, found := read_fonts.cmap_uvs_subtable(&table); found {
+					self.legacy_uvs[0] = subtable
+				}
+			}
+			if table, err := read_fonts.tables_cmap(tables); err == nil {
+				if _, subtable, found := read_fonts.cmap_uvs_subtable(&table); found {
+					self.legacy_uvs[1] = subtable
+				}
+			}
+		}, self)
+	for &entry in self.legacy_uvs {
+		subtable := (&entry.?) or_continue
+		variant := read_fonts.uvs_subtable_map_variant(subtable, codepoint, selector) or_continue
+		switch mapped in variant {
+		case read_fonts.Map_Variant_Use_Default:
+			return shaper_font_nominal_glyph(self, codepoint)
+		case font_types.Glyph_Id:
+			return mapped, mapped != font_types.GLYPH_ID_NOTDEF
+		}
+	}
+	return {}, false
 }
 
 // Returns the scaled horizontal advance from the font's own tables.
@@ -83,6 +117,14 @@ shaper_font_glyph_h_advances :: proc(self: ^Shaper_Font, advances: Advances) {
 // Returns the scaled vertical advance from the font's own tables.
 @(private)
 shaper_font_glyph_v_advance :: proc(self: ^Shaper_Font, glyph: font_types.Glyph_Id) -> i32 {
+	// Without vertical metrics every glyph advances by a horizontal line.
+	vmtx, err := read_fonts.tables_vmtx(read_fonts.font_tables(self.font))
+	if err != nil || len(read_fonts.vmtx_v_metrics(&vmtx)) == 0 {
+		line_metrics := read_fonts.metrics_scaled(read_fonts.font_metrics(self.font), self.scale, &scale_type)
+		if line, ok := read_fonts.scaled_metrics_h_line(&line_metrics); ok {
+			return intrinsics.saturating_sub(line.descender, line.ascender)
+		}
+	}
 	metrics := shaper_font_glyph_metrics(self)
 	advance := scale_clamp_y_advance(&self.scale, read_fonts.scaled_glyph_metrics_v_advance(&metrics, glyph))
 	return intrinsics.saturating_sub(i32(0), advance)

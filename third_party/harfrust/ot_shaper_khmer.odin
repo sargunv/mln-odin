@@ -146,6 +146,7 @@ reorder_khmer :: proc(plan: ^Shape_Plan, font: ^Shaper_Font, buffer: ^Buffer) ->
 		INDIC_CATEGORY_OT_DOTTEDCIRCLE,
 		INDIC_CATEGORY_OT_REPHA,
 		nil,
+		nil,
 	) or_return
 
 	khmer_plan := shape_plan_data(plan, Khmer_Shape_Plan) or_return // the shaper made the data
@@ -207,7 +208,7 @@ reorder_consonant_syllable :: proc(plan: ^Khmer_Shape_Plan, start: int, end: int
 			return false
 		}
 		cat := glyph_info_indic_category(&buffer.info[i])
-		if cat == INDIC_CATEGORY_OT_H && num_coengs <= 2 && i + 1 < end {
+		if cat == INDIC_CATEGORY_OT_H && num_coengs < 2 && i + 1 < end {
 			num_coengs += 1
 
 			if i + 1 >= len(buffer.info) {

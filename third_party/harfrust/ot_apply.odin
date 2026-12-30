@@ -46,6 +46,16 @@ Matcher :: struct {
 @(private)
 Match_Func :: support.Closure(proc(env: rawptr, info: ^Glyph_Info, value: u32) -> bool)
 
+// The values that the glyphs of a sequence are matched with, in order: the
+// big-endian numbers of `width` bytes in `bytes`, or without a `width` the
+// index of each glyph in the sequence.
+@(private)
+Match_Values :: struct {
+	bytes: []u8, // Borrowed from the font.
+	count: int,
+	width: int,
+}
+
 // Walks a buffer, skipping glyphs a lookup ignores. Every pointer borrows
 // from the `Apply_Context` it was made from, for the iterator's life.
 @(private)
@@ -55,7 +65,6 @@ Skipping_Iterator :: struct {
 	matcher:         ^Matcher, // Borrowed.
 	match_positions: ^Match_Positions, // Borrowed.
 	buf_len:         int,
-	glyph_data:      u32,
 	buf_idx:         int,
 	match_func:      Match_Func, // Without `call`, there is none.
 	lookup_props:    u32,
@@ -80,6 +89,8 @@ Rule_Set_Digest :: distinct u64
 Would_Apply_Context :: struct {
 	glyphs:       []font_types.Glyph_Id, // Borrowed.
 	zero_context: bool,
+	// The buffer's remaining operations, which the walks draw on.
+	max_ops:      ^i32, // Borrowed.
 }
 
 // The state of applying one layout table's lookups to a buffer. A stack

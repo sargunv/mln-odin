@@ -26,7 +26,7 @@ SHARED_LOOKUP_COST :: 120
 @(private)
 LOOKUP_CACHE_SLOT_COST :: 16
 @(private)
-CACHED_SUBTABLE_COST :: 216
+CACHED_SUBTABLE_COST :: 224
 @(private)
 MARK_POS1_COST :: 96 // of each of the three mark kinds
 @(private = "file")
@@ -164,7 +164,7 @@ cached_lookup_cache_enter :: proc(self: ^Cached_Lookup, ctx: ^Apply_Context) -> 
 	if !self.uses_class_cache || !buffer_try_allocate_var(ctx.buffer, GLYPH_INFO_SYLLABLE_VAR) {
 		return false
 	}
-	for &info in ctx.buffer.info {
+	for &info in buffer_info_slice(ctx.buffer) {
 		glyph_info_set_syllable(&info, 255)
 	}
 	ctx.new_syllables = 255
@@ -185,7 +185,7 @@ cached_lookup_cache_leave :: proc(self: ^Cached_Lookup, ctx: ^Apply_Context) {
 @(private)
 cached_lookup_would_apply :: proc(self: ^Cached_Lookup, ctx: ^Would_Apply_Context) -> (applies: bool, ok: bool) {
 	glyph := u32(ctx.glyphs[0])
-	if !set_digest_may_have(&self.digest, glyph) {
+	if !set_digest_may_have(&self.digest, glyph) || !would_apply_context_charge(ctx, 1 + len(self.subtables)) {
 		return false, true
 	}
 	for &subtable in self.subtables {
@@ -229,6 +229,9 @@ walk_each :: proc(lookup: ^Cached_Lookup, ctx: ^Apply_Context, use_hot_subtable_
 		if subtable.fns.apply[int(is_cached)](&subtable, ctx, index) {
 			return true
 		}
+		if !ctx.buffer.successful {
+			return false
+		}
 	}
 	return false
 }
@@ -256,25 +259,31 @@ walk_sharing_second_glyph :: proc(lookup: ^Cached_Lookup, ctx: ^Apply_Context, _
 }
 
 // The coverage index of the glyph a match would start at.
-@(private = "file")
+@(private)
 cached_subtable_coverage_index :: #force_inline proc(self: ^Cached_Subtable, glyph: u32) -> (index: u32, ok: bool) {
-	cache := self.coverage_cache
-	if cache == nil {
-		return coverage_get(&self.coverage, font_types.Glyph_Id(glyph))
+	switch cache in self.coverage_cache {
+	case ^Mapping_Cache:
+		cached, hit := cache_get(cache, glyph)
+		if !hit {
+			return cached_subtable_coverage_index_uncached(self, glyph, cache)
+		}
+		if cached == cache_max_value(Mapping_Cache) {
+			return 0, false
+		}
+		return cached, true
+	case ^Binary_Cache:
+		uncovered, hit := cache_get(cache, glyph)
+		if !hit {
+			return 0, cached_subtable_covers_uncached(self, glyph, cache)
+		}
+		return 0, uncovered == 0
 	}
-	cached, hit := cache_get(cache, glyph)
-	if !hit {
-		return cached_subtable_coverage_index_uncached(self, glyph, cache)
-	}
-	if cached == cache_max_value(Mapping_Cache) {
-		return 0, false
-	}
-	return cached, true
+	return coverage_get(&self.coverage, font_types.Glyph_Id(glyph))
 }
 
 // Looks up a glyph the cache doesn't hold, and remembers it. Kept out of line
 // so the walks inline only the cache hit.
-@(private = "file")
+@(private)
 cached_subtable_coverage_index_uncached :: #force_no_inline proc(
 	self: ^Cached_Subtable,
 	glyph: u32,
@@ -289,6 +298,17 @@ cached_subtable_coverage_index_uncached :: #force_no_inline proc(
 		proc(gid: font_types.Glyph_Id, coverage: ^Coverage) -> (u32, bool) {return coverage_get(coverage, gid)},
 		&self.coverage,
 	)
+}
+
+@(private = "file")
+cached_subtable_covers_uncached :: #force_no_inline proc(
+	self: ^Cached_Subtable,
+	glyph: u32,
+	cache: ^Binary_Cache,
+) -> bool {
+	covered := coverage_covers(&self.coverage, font_types.Glyph_Id(glyph))
+	cache_set(cache, glyph, u32(!covered))
+	return covered
 }
 
 // The data of a subtable, or nil if it is of another kind than `T`'s, which the
@@ -973,6 +993,12 @@ values_get :: #force_inline proc(self: ^Values($W), index: int) -> (value: u32, 
 		return 0, false
 	}
 	return be_value(self.values[index]), true
+}
+
+// The values as the matchers take them.
+@(private)
+values_match_values :: #force_inline proc(self: ^Values($W)) -> Match_Values {
+	return {bytes = slice.reinterpret([]u8, self.values), count = len(self.values), width = W}
 }
 
 @(private)

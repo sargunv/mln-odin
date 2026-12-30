@@ -41,8 +41,9 @@ Glyph_Info :: struct {
 	// Unicode codepoint before shaping; glyph ID after shaping.
 	//
 	// Glyph IDs are not confined to `u16`: user-provided glyphs (the
-	// invisible glyph, the not-found variation selector glyph) are provided
-	// as is and can be larger than `u16` or the number of glyphs in the font.
+	// invisible glyph, the not-found glyph, the not-found variation selector
+	// glyph) are provided as is and can be larger than `u16` or the number of
+	// glyphs in the font.
 	glyph_id: u32,
 	// Internal: the glyph's feature mask (and, after shaping, its flags).
 	mask:     Mask,
@@ -135,6 +136,14 @@ HB_BUFFER_CLUSTER_LEVEL_GRAPHEMES :: u32(3)
 @(private)
 HB_BUFFER_CLUSTER_LEVEL_DEFAULT :: HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES
 
+// How the clusters of a buffer's items are ordered.
+@(private)
+Cluster_Order :: enum u8 {
+	Ascending,
+	Descending,
+	Unsorted,
+}
+
 // The type of contents currently held by a `Buffer`.
 //
 // This matches HarfBuzz's `hb_buffer_content_type_t`.
@@ -157,6 +166,10 @@ Buffer :: struct {
 	flags:                        Buffer_Flags,
 	cluster_level:                Cluster_Level_Code,
 	invisible:                    Maybe(font_types.Glyph_Id),
+	// The glyph that stands for characters not found in the font; glyph zero,
+	// also known as `.notdef`, when nil. It is taken as is and does not have to
+	// be present in the font.
+	not_found:                    Maybe(u32),
 	not_found_variation_selector: Maybe(u32),
 
 	// Buffer contents.
@@ -197,20 +210,24 @@ Buffer :: struct {
 }
 
 @(private)
-BUFFER_MAX_LEN_FACTOR :: 256
+BUFFER_MAX_LEN_FACTOR :: 512
 @(private)
 BUFFER_MAX_LEN_MIN :: 65536
 // Shaping more than a billion chars? Let us know!
 @(private)
 BUFFER_MAX_LEN_DEFAULT :: 0x3FFF_FFFF
 
+// Duployan fonts spend up to ~4.3K operations per input character on words and
+// sentences. Allow over ten times that.
 @(private)
-BUFFER_MAX_OPS_FACTOR :: i32(4096)
+BUFFER_MAX_OPS_FACTOR :: i32(65536)
+// Short Duployan inputs spend up to ~37K operations before the linear allowance
+// takes over.
 @(private)
-BUFFER_MAX_OPS_MIN :: i32(65536)
+BUFFER_MAX_OPS_MIN :: i32(524_288)
 // Shaping more than a billion operations? Let us know!
 @(private)
-BUFFER_MAX_OPS_DEFAULT :: i32(0x1FFF_FFFF)
+BUFFER_MAX_OPS_DEFAULT :: i32(0x3FFF_FFFF)
 
 // An empty buffer. Returns memory from `allocator`; free it with
 // `buffer_destroy`.
@@ -265,9 +282,14 @@ buffer_clear :: proc(self: ^Buffer) {
 
 	self.serial = 0
 	self.scratch_flags = {}
+	// What `buffer_enter` lowers and `buffer_leave` restores. None of this is in
+	// use outside of shaping.
+	self.max_len = BUFFER_MAX_LEN_DEFAULT
+	self.max_ops = BUFFER_MAX_OPS_DEFAULT
+	self.allocated_var_bits = 0
 	// How the buffer is configured -- its flags, cluster level, invisible
-	// glyph and variation-selector fallback -- outlives its contents, as
-	// it does in `hb_buffer_clear_contents`.
+	// glyph and not-found fallbacks -- outlives its contents, as it does in
+	// `hb_buffer_clear_contents`.
 }
 
 // Appends a codepoint to the buffer with the given cluster value.

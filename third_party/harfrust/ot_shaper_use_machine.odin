@@ -320,7 +320,7 @@ Use_Machine_Syllable_Type :: enum u8 {
 // which the cursor never gives.
 @(private)
 find_syllables :: proc(buffer: ^Buffer) -> (ok: bool) {
-	infos := buffer.info[:]
+	infos := buffer_glyph_infos(buffer)
 	p0 := machine_cursor_make(infos, included)
 	p := p0
 	ts := p0
@@ -328,6 +328,7 @@ find_syllables :: proc(buffer: ^Buffer) -> (ok: bool) {
 	act := 0
 	eof := machine_cursor_end(p)
 	syllable_serial := u8(1)
+	memo: Syllable_Lookahead_Memo
 
 	// Please manually replace assignments of 0 to p, ts, and te
 	// to use p0 instead
@@ -351,6 +352,9 @@ find_syllables :: proc(buffer: ^Buffer) -> (ok: bool) {
 				return false
 			}
 			category := glyph_info_use_category(&infos[index])
+			if syllable_lookahead_is_doomed(&memo, index, ts.pos, te.pos, int(cs), len(infos)) {
+				category = max(u8)
+			}
 			trans = int(use_machine_index_defaults[cs])
 			if category <= 56 {
 				ic := i32(use_machine_char_class[category])

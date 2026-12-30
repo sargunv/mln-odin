@@ -399,6 +399,9 @@ ligature_subst1_would_apply :: proc(self: ^Ligature_Subst1, ctx: ^Would_Apply_Co
 
 @(private = "file")
 set_would_apply :: proc(set: ^Ligature_Set($W), ctx: ^Would_Apply_Context) -> bool {
+	if !would_apply_context_charge(ctx, ligature_set_len(set)) {
+		return false
+	}
 	it := ligature_set_iter(set)
 	for ligature in ligature_set_iter_next(&it) {
 		ligature := ligature
@@ -433,15 +436,43 @@ ligature_subst1_cache_cost :: proc(self: ^Ligature_Subst1) -> u32 {
 	return 0
 }
 
-// The digest of every ligature's second glyph, or a full digest if a
-// ligature has none. Nested walks share the font's preprocessing allowance.
+// The bytes of a ligature: its glyph, its component count, and the stored
+// components after the first.
 @(private = "file")
-collect_seconds :: proc($W: int, sets: ^Offsets, budget: ^Budget) -> (seconds: Set_Digest, err: Exhausted) {
+ligature_byte_len :: proc(self: ^Ligature($W)) -> int {
+	return W + 2 + values_len(&self.components) * W
+}
+
+// Charges every ligature set, its offsets, and the bytes of each ligature
+// before the digest is made. A singleton ligature can make the digest full, but
+// later sets remain reachable during shaping and must still pay for their
+// entries. The offset counts bound the walk, so a set whose offsets all alias
+// one long ligature is discarded here rather than matched at every covered
+// glyph.
+@(private = "file")
+charge_ligature_sets :: proc($W: int, sets: ^Offsets, budget: ^Budget) -> (err: Exhausted) {
 	budget_work(budget, offsets_len(sets)) or_return
 	for index in 0 ..< offsets_len(sets) {
 		data := offsets_data(sets, index) or_continue
 		set := ligature_set_read(W, data) or_continue
 		budget_work(budget, ligature_set_len(&set)) or_return
+		it := ligature_set_iter(&set)
+		for ligature in ligature_set_iter_next(&it) {
+			ligature := ligature
+			budget_work(budget, ligature_byte_len(&ligature)) or_return
+		}
+	}
+	return .None
+}
+
+// The digest of every ligature's second glyph, or a full digest if a
+// ligature has none. The sets are charged before any early exit.
+@(private = "file")
+collect_seconds :: proc($W: int, sets: ^Offsets, budget: ^Budget) -> (seconds: Set_Digest, err: Exhausted) {
+	charge_ligature_sets(W, sets, budget) or_return
+	for index in 0 ..< offsets_len(sets) {
+		data := offsets_data(sets, index) or_continue
+		set := ligature_set_read(W, data) or_continue
 		it := ligature_set_iter(&set)
 		for ligature in ligature_set_iter_next(&it) {
 			ligature := ligature
@@ -535,6 +566,9 @@ apply_ligature_set :: proc(ctx: ^Apply_Context, set: ^Ligature_Set($W), seconds:
 
 @(private = "file")
 apply_ligature :: proc(ctx: ^Apply_Context, ligature: ^Ligature($W)) -> (ok: bool) {
+	if !ctx.buffer.successful {
+		return false
+	}
 	components := &ligature.components
 	ligature_glyph := font_types.Glyph_Id(ligature.glyph)
 	// A ligature of one glyph is an in-place replacement, not a ligation.
@@ -542,16 +576,15 @@ apply_ligature :: proc(ctx: ^Apply_Context, ligature: ^Ligature($W)) -> (ok: boo
 		apply_context_replace_glyph(ctx, ligature_glyph)
 		return true
 	}
-	matches := Match_Func {
-		env = components,
-		call = proc(env: rawptr, info: ^Glyph_Info, index: u32) -> bool {
-			component := values_get((^Values(W))(env), int(index)) or_return
-			return info.glyph_id == component
-		},
-	}
 	match_end := 0
 	total_component_count := u8(0)
-	matched := match_input(ctx, u16(values_len(components)), matches, &match_end, &total_component_count) or_return
+	matched := match_input(
+		ctx,
+		values_match_values(components),
+		{call = match_glyph},
+		&match_end,
+		&total_component_count,
+	) or_return
 	if !matched {
 		buffer_unsafe_to_concat(ctx.buffer, ctx.buffer.idx, match_end)
 		return false
@@ -660,13 +693,13 @@ reverse_chain_subst1_apply :: proc(self: ^Reverse_Chain_Subst1, ctx: ^Apply_Cont
 	end_index := 0
 	if match_backtrack(
 		   ctx,
-		   u16(coverage_array_len(&self.backtrack)),
+		   coverage_array_match_values(&self.backtrack),
 		   covered_at_func(&self.backtrack),
 		   &start_index,
 	   ) &&
 	   match_lookahead(
 		   ctx,
-		   u16(coverage_array_len(&self.lookahead)),
+		   coverage_array_match_values(&self.lookahead),
 		   covered_at_func(&self.lookahead),
 		   ctx.buffer.idx + 1,
 		   &end_index,

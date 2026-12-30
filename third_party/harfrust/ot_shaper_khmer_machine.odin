@@ -1195,6 +1195,7 @@ find_syllables_khmer :: proc(buffer: ^Buffer) -> (ok: bool) {
 	eof := buffer.len
 	syllable_serial := u8(1)
 	trans := 0
+	memo: Syllable_Lookahead_Memo
 
 	for {
 		for action in khmer_machine_action_list(khmer_machine_from_state_actions[cs]) {
@@ -1215,6 +1216,9 @@ find_syllables_khmer :: proc(buffer: ^Buffer) -> (ok: bool) {
 				return false // every state has single keys, whose search reads the glyph
 			}
 			category := glyph_info_khmer_category(&buffer.info[p])
+			if syllable_lookahead_is_doomed(&memo, p, ts, te, int(cs), buffer.len) {
+				category = max(u8)
+			}
 			if klen > 0 {
 				lower := keys
 				upper := keys + klen - 1

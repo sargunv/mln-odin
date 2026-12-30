@@ -49,6 +49,7 @@ Feature_Map :: struct {
 	// mask for value=1, for quick access
 	one_mask:       Mask,
 	needs_fallback: bool,
+	is_global:      bool,
 	auto_zwnj:      bool,
 	auto_zwj:       bool,
 	random:         bool,
@@ -192,6 +193,34 @@ Stage_Info :: struct {
 	index:      int,
 	pause_func: Pause_Fn, // nil for none
 }
+
+// The lookups of a table, collected stage by stage. Its memory is temporary.
+//
+// Features may share lookups and list one any number of times, so the
+// references of a stage are merged as they are added: a stage holds each
+// lookup of the table at most once, whatever the features list.
+@(private)
+Lookup_Collector :: struct {
+	lookups:     ^[dynamic]Lookup_Map, // Borrowed: where the lookups go.
+	// Where the current stage starts in `lookups`.
+	stage_start: int,
+	// Per lookup index of the table: its entry in `lookups`, and what
+	// merging its references of the current stage so far gives.
+	merged:      []Merged_Lookup,
+}
+
+@(private)
+Merged_Lookup :: struct {
+	position:  int, // -1 for none
+	mask:      Mask,
+	auto_zwnj: bool,
+	auto_zwj:  bool,
+}
+
+// The most lookup indices the lookup variations of a feature may add:
+// one for each value a lookup index can take.
+@(private)
+MAX_LOOKUP_VARIATION_INDICES :: 1 << 16
 
 @(private)
 GLOBAL_BIT_SHIFT :: u32(8 * size_of(u32) - 1)
