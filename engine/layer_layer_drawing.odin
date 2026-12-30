@@ -247,6 +247,11 @@ tile_set_destroy :: proc(self: ^Tile_Set) {
 // which `moves` then says.
 @(private = "file")
 tile_set_set_tiles :: proc(self: ^Tile_Set) -> bool {
+	// The set's ids are sorted, so most frames' tiles need no sort to show that
+	// nothing changed.
+	if slice.equal(self.ids[:], self.incoming[:]) {
+		return false
+	}
 	// The stable sort, which the renderer's other sorts of tile ids
 	// share, allocates nothing for a frame's tens of tiles.
 	slice.sort_by_cmp(self.incoming[:], overscaled_tile_id_cmp)
@@ -303,13 +308,14 @@ tile_set_index_of :: proc(self: ^Tile_Set, tile_id: Overscaled_Tile_ID) -> (inde
 }
 
 // `tile_set_index_of`, looking first at the index after the
-// tile it last found: the engine readies a layer's tile values and the
+// tile it last found, or at the first after the last one: the engine readies a layer's tile values and the
 // layer then makes its draws of them in the same order, the tiles' id
 // order for most layer types.
 @(private = "file")
 tile_set_find :: proc(self: ^Tile_Set, tile_id: Overscaled_Tile_ID) -> (index: int, ok: bool) {
-	if self.next < len(self.ids) && self.ids[self.next] == tile_id {
-		index = self.next
+	next := self.next if self.next < len(self.ids) else 0
+	if next < len(self.ids) && self.ids[next] == tile_id {
+		index = next
 	} else {
 		index = tile_set_index_of(self, tile_id) or_return
 	}

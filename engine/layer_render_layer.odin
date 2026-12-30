@@ -176,6 +176,48 @@ frame_source_tiles_find :: proc(
 	return tiles[:]
 }
 
+// `frame_source_tiles_find` for a layer whose update doesn't want the tiles:
+// adds to `found` what it adds, and returns the passes that what the tiles hold
+// for the layer was laid out for, and the tiles' ids. Returns memory from
+// `allocator`.
+@(private = "file", require_results)
+frame_source_tiles_find_ids :: proc(
+	self: Frame_Source_Tiles,
+	$I: typeid,
+	order: []int,
+	layer_id: string,
+	found: ^[dynamic]Found_Tile,
+	allocator := context.temp_allocator,
+) -> (
+	ids: []Overscaled_Tile_ID,
+	passes: Passes,
+) {
+	start := len(found)
+	active := false
+	ids_ := make([dynamic]Overscaled_Tile_ID, 0, len(order), allocator)
+	for index in order {
+		tile := frame_source_tiles_tile(self, index)
+		if tile == nil {
+			continue
+		}
+		view: Maybe(View_Place)
+		if content, has_content := frame_source_tiles_content(self, index).?; has_content {
+			if data, place, holds := input_find_find(I, content, layer_id); holds {
+				passes |= input_find_passes(I, data)
+				view = place
+			}
+		}
+		active ||= view != nil || tile.fade != nil
+		append(found, Found_Tile{tile = index, view = view})
+		append(&ids_, render_tile_overscaled_tile_id(tile))
+	}
+	if !active {
+		resize(found, start)
+		return nil, {}
+	}
+	return ids_[:], passes
+}
+
 // The found tiles at `found`, a range of them; none for a range past them.
 @(private)
 frame_source_tiles_found :: proc(self: Frame_Source_Tiles, found: support.Range(int)) -> []Found_Tile {
@@ -203,9 +245,11 @@ frame_source_tiles_at :: proc(
 		if render_tile == nil {
 			continue
 		}
-		fade := frame_source_tiles_fade(self, I, render_tile, layer_id)
 		frame_tile := frame_tile_at(I, render_tile, frame_source_tiles_content(self, item.tile), layer_id, item.view)
-		append(&tiles, frame_tile_with_fade(frame_tile, fade))
+		if render_tile.fade != nil {
+			frame_tile = frame_tile_with_fade(frame_tile, frame_source_tiles_fade(self, I, render_tile, layer_id))
+		}
+		append(&tiles, frame_tile)
 	}
 	return tiles[:]
 }
@@ -1079,6 +1123,10 @@ Layer_Type :: struct($L, $S, $I, $T: typeid) {
 	// (`Placement_Type.collect`). One
 	// without a source that picks its tiles picks them here. nil: nothing.
 	update:              proc(layer: ^L, cx: ^Render_Layer_Update_Cx(S), tiles: []Frame_Tile(I)),
+	// Whether a layer of `values`, whose type has a source and an `update`,
+	// needs it in this frame. The engine makes no `Frame_Tile`s for an update
+	// that it doesn't run. nil: true.
+	wants_update:        proc(layer: ^L, values: ^Layer_Values(S)) -> bool,
 	// Whether `tile`, a tile's value the layer made, still draws the tile
 	// in the current frame. The engine retires a value the layer doesn't keep
 	// before the layer makes the frame's draws. nil: true.
@@ -2341,21 +2389,39 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 				}
 				return
 			}
-			start := len(parameters.found)
-			tiles: []Frame_Tile(I)
-			if source, order, ok := layer_update_parameters_tiles(parameters, self.type.TILE_ORDER); ok {
-				layer_id := mln_style.erased_layer_style_base(base.style).id
-				tiles = frame_source_tiles_find(source, I, order, layer_id, parameters.found)
+			updates := self.type.update != nil
+			if updates && self.type.wants_update != nil {
+				updates = self.type.wants_update(&self.layer, &self.values)
 			}
-			base.found = {start, len(parameters.found)}
 			prev_passes := base.passes
 			base.passes = evaluation_passes(base.evaluation)
-			if len(tiles) == 0 {
-				if base.passes != prev_passes {
-					self.draws_dirty = true
+			start := len(parameters.found)
+			tiles: []Frame_Tile(I) // none where the layer doesn't update
+			ids: []Overscaled_Tile_ID
+			if source, order, ok := layer_update_parameters_tiles(parameters, self.type.TILE_ORDER); ok {
+				layer_id := mln_style.erased_layer_style_base(base.style).id
+				if updates {
+					tiles = frame_source_tiles_find(source, I, order, layer_id, parameters.found)
+					ids = make([]Overscaled_Tile_ID, len(tiles), context.temp_allocator)
+					for tile, i in tiles {
+						ids[i] = frame_tile_id(tile)
+						if data, holds := tile.data.?; holds {
+							base.passes |= input_find_passes(I, data)
+						}
+					}
+				} else {
+					passes: Passes
+					ids, passes = frame_source_tiles_find_ids(source, I, order, layer_id, parameters.found)
+					base.passes |= passes
 				}
+			}
+			base.found = {start, len(parameters.found)}
+			if base.passes != prev_passes {
+				self.draws_dirty = true
+			}
+			if len(ids) == 0 {
 				if !tile_map_is_empty(&self.tiles) {
-					if self.type.update != nil {
+					if updates {
 						self.type.update(&self.layer, &cx, nil)
 					}
 					tile_map_clear_tiles(&self.tiles)
@@ -2363,22 +2429,10 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 				}
 				return
 			}
-			for tile in tiles {
-				if data, ok := tile.data.?; ok {
-					base.passes |= input_find_passes(I, data)
-				}
-			}
-			if base.passes != prev_passes {
-				self.draws_dirty = true
-			}
-			if self.type.update != nil {
+			if updates {
 				self.type.update(&self.layer, &cx, tiles)
 			}
-			ids := make([dynamic]Overscaled_Tile_ID, 0, len(tiles), context.temp_allocator)
-			for tile in tiles {
-				append(&ids, frame_tile_id(tile))
-			}
-			if tile_map_set_tiles(&self.tiles, ids[:]) {
+			if tile_map_set_tiles(&self.tiles, ids) {
 				self.draws_dirty = true
 			}
 		},

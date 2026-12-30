@@ -568,6 +568,7 @@ render_line_layer_type := mln_engine.Layer_Type(Render_Line_Layer, mln_style.Lin
 	evaluate = render_line_layer_evaluate,
 	shaders = render_line_layer_shaders,
 	update = render_line_layer_update,
+	wants_update = render_line_layer_wants_update,
 	keeps = render_line_layer_keeps,
 	tile = render_line_layer_tile,
 	prepare = render_line_layer_prepare,
@@ -909,6 +910,22 @@ render_line_layer_prepare :: proc(
 	}
 }
 
+// Whether the layer draws dashes, or has textures of some that it drew.
+@(private = "file", require_results)
+render_line_layer_wants_update :: proc(
+	self: ^Render_Line_Layer,
+	values: ^mln_engine.Layer_Values(mln_style.Line),
+) -> bool {
+	if len(self.dashes.textures) != 0 {
+		return true
+	}
+	if !mln_style.transitioning_value_is_undefined(&values.transitioning.line_pattern) {
+		return false
+	}
+	dasharray := &values.transitioning.line_dasharray
+	return !mln_style.transitioning_value_is_undefined(dasharray) || mln_style.transitioning_value_has_transition(dasharray)
+}
+
 // Adds the dash patterns of the tiles' buckets to the layer's dash
 // textures, then the layer's own, which the encode draws a dashed tile
 // with when its bucket has no per-feature patterns, and drops the
@@ -920,32 +937,27 @@ render_line_layer_update :: proc(
 	cx: ^mln_engine.Render_Layer_Update_Cx(mln_style.Line),
 	tiles: []mln_engine.Frame_Tile(Line_Input),
 ) {
-	dashed_tiles := tiles
+	defer line_atlas_drop_unused(&self.dashes)
 	if !mln_style.transitioning_value_is_undefined(&cx.values.transitioning.line_pattern) {
-		dashed_tiles = {}
+		return
 	}
-	for tile in dashed_tiles {
+	layer_dasharray := mln_style.evaluated_faded(&cx.values.evaluated.paint.line_dasharray)
+	for tile in tiles {
 		bucket := tile.data.? or_continue
-		dasharray := mln_style.evaluated_faded(&bucket.layer.paint.line_dasharray)
-		if len(dasharray.from) == 0 {
+		if !dashes(&bucket.layer.paint) {
 			continue
 		}
 		cap_ := dash_pattern_cap(bucket.bucket)
-		line_atlas_add(&self.dashes, dasharray.from[:], dasharray.to[:], cap_)
-	}
-	// A dashed draw asks for the layer's pattern even where it is empty.
-	layer_dasharray := mln_style.evaluated_faded(&cx.values.evaluated.paint.line_dasharray)
-	for tile in dashed_tiles {
-		bucket := tile.data.? or_continue
-		dashed := dashes(&bucket.layer.paint)
+		dasharray := mln_style.evaluated_faded(&bucket.layer.paint.line_dasharray)
+		if len(dasharray.from) != 0 {
+			line_atlas_add(&self.dashes, dasharray.from[:], dasharray.to[:], cap_)
+		}
+		// A dashed draw asks for the layer's pattern even where it is empty.
 		binders := mln_engine.layer_binders_get(&bucket.bucket.paint_property_binders, cx.values.style.id)
-		per_feature := binders != nil && dash_array_binder_atlas(&binders.line_dasharray) != nil
-		if dashed && !per_feature {
-			cap_ := dash_pattern_cap(bucket.bucket)
+		if binders == nil || dash_array_binder_atlas(&binders.line_dasharray) == nil {
 			line_atlas_add(&self.dashes, layer_dasharray.from[:], layer_dasharray.to[:], cap_)
 		}
 	}
-	line_atlas_drop_unused(&self.dashes)
 }
 
 @(private = "file")
