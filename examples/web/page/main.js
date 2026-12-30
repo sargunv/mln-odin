@@ -287,6 +287,11 @@ function listen() {
     { passive: false },
   );
 
+  // Safari zooms the page by a trackpad's pinch unless these are prevented too.
+  for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
+    canvas.addEventListener(type, (event) => event.preventDefault(), { passive: false });
+  }
+
   const key = (name, held, repeat, at) => withMap((map) => map.map_key(keys[name], held, repeat, at));
   const held = (event) => {
     if (event.key === "Shift" || event.key === "Control") {
