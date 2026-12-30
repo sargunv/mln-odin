@@ -153,6 +153,7 @@ start :: proc(canvas: web.Object, size: mln_style.Size, pixel_ratio: f64, checke
 @(private = "file", require_results)
 registry :: proc() -> ^mln_engine.Registry {
 	builder := mln_engine.registry_builder_make()
+	mln_engine.registry_builder_enable_experimental_style(&builder)
 	builtins_err := mln_builtins.register_builtins(&builder)
 	assert(builtins_err == nil, "the built-ins register into an empty builder")
 	polar_err := mln_engine.registry_builder_add_projection_plugin(
