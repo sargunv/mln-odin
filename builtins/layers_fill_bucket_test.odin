@@ -510,7 +510,11 @@ when mln_engine.FEATURE_BENCH {
 		if !testing.expect(t, line != nil, "a line bucket") {
 			return
 		}
-		for vertex in mln_engine.geometry_list_data(&line.vertices) {
+		mesh, is_map := &line.mesh.(Line_Mesh_Map)
+		if !testing.expect(t, is_map, "a flat line") {
+			return
+		}
+		for vertex in mln_engine.geometry_list_data(&mesh.vertices) {
 			append(&order, int(vertex.a1.x / 2 / 100))
 		}
 		testing.expectf(t, slice.equal(slice.unique(order[:]), []int{1, 3, 2}), "%v", order)
