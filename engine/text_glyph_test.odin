@@ -395,7 +395,7 @@ port__text__glyph__faces_compare_by_every_field :: proc(t: ^testing.T) {
 	change :: proc(face: ^Font_Face, which: int) -> bool {
 		switch which {
 		case 0:
-			face.font = Glyph_Font(1)
+			face.font = Glyph_Font(u16(face.font) + 1)
 		case 1:
 			delete(face.name)
 			face.name = strings.clone("Noto Serif")
