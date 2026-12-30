@@ -1172,8 +1172,8 @@ render_fill_extrusion_layer_shaders :: proc(
 			projection     = cx.projection,
 		}
 		roofs, walls := extrusion_shaders_keys(shaders, &cx.res, uniforms)
-		mln_engine.shaders_cx_add(cx, roofs)
-		mln_engine.shaders_cx_add(cx, walls)
+		shaders_cx_add_with_partial(cx, roofs)
+		shaders_cx_add_with_partial(cx, walls)
 	}
 	// Where the frame's depth composites, as `composite` says.
 	if translucent(cx.values.evaluated) && !has_pattern && !occludes.ground {
@@ -1185,9 +1185,19 @@ render_fill_extrusion_layer_shaders :: proc(
 	if occludes.ground || drapes {
 		projection := mln_gfx.Projection_Variant.Mercator if drapes else cx.projection
 		occluded, resolve := ground_occlusion_keys(&cx.res, uniforms, projection)
-		mln_engine.shaders_cx_add(cx, occluded)
-		mln_engine.shaders_cx_add(cx, resolve)
+		shaders_cx_add_with_partial(cx, occluded)
+		shaders_cx_add_with_partial(cx, resolve)
 	}
+}
+
+// Adds `key`, whose ownership it takes, and its variant for a tile that draws in part, which
+// a view needs once it pans onto tiles that haven't loaded.
+@(private = "file")
+shaders_cx_add_with_partial :: proc(cx: ^mln_engine.Shaders_Cx(mln_style.Fill_Extrusion), key: mln_gfx.Shader_Key) {
+	key := key
+	partial := mln_gfx.shader_key_with_define(mln_gfx.shader_key_clone(&key), PARTIAL_TILE)
+	mln_engine.shaders_cx_add(cx, key)
+	mln_engine.shaders_cx_add(cx, partial)
 }
 
 // The draws of a tile's roofs and walls. Takes ownership of `previous`, which
