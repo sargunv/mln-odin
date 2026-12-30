@@ -1446,6 +1446,8 @@ program_desc_json_to_json :: proc(self: ^Program_Desc_Json, s: ^serde_json.Seria
 	}
 	serde_json.serializer_key(s, "projection")
 	serde_json.serializer_str(s, projection_mode_json_names[self.projection])
+	serde_json.serializer_key(s, "clip_layer_depth")
+	serde_json.serializer_bool(s, self.clip_layer_depth)
 	serde_json.serializer_key(s, "attributes")
 	serde_json.serializer_begin_array(s)
 	for &item in self.attributes {
@@ -1524,6 +1526,7 @@ program_desc_json_from_json :: proc(
 			{"buffers", .Optional},
 			{"paint_params", .Optional},
 			{"projection", .Optional},
+			{"clip_layer_depth", .Optional},
 			{"attributes", .Optional},
 			{"instance_attributes", .Optional},
 			{"textures", .Optional},
@@ -1550,6 +1553,8 @@ program_desc_json_from_json :: proc(
 			result.paint_params, r.err = serde_json.read_maybe(value, shader_stages_json_from_json, allocator)
 		case "projection":
 			result.projection, r.err = serde_json.read_enum(value, &projection_mode_json_names)
+		case "clip_layer_depth":
+			result.clip_layer_depth, r.err = serde_json.read_bool(value)
 		case "attributes":
 			result.attributes, r.err = serde_json.read_list(value, attribute_desc_json_from_json, attribute_desc_json_destroy, allocator)
 		case "instance_attributes":

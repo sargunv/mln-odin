@@ -23,6 +23,7 @@ empty_program :: proc() -> mln_plugin.Program_Desc {
 		buffers = nil,
 		paint_params = nil,
 		projection = .None,
+		clip_layer_depth = false,
 		attributes = nil,
 		instance_attributes = nil,
 		textures = nil,
@@ -193,6 +194,42 @@ plugin__program__tests__identical_programs_and_strings_are_interned :: proc(t: ^
 	testing.expect(t, raw_data(s1) == raw_data(s2))
 }
 
+@(test)
+plugin__program__tests__clip_layer_depth_requires_projection_and_distinguishes_interned_programs :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	invalid := empty_program()
+	invalid.name = "clip_layer_depth_without_projection"
+	invalid.clip_layer_depth = true
+	_, invalid_err := create_program_static(&invalid)
+	testing.expect(t, invalid_err != nil)
+
+	base := empty_program()
+	base.name = "clip_layer_depth_projected"
+	base.projection = .Per_Draw
+	base.wgsl = mln_plugin.Wgsl_Source {
+		vertex   = "fn vs() {}",
+		fragment = "fn fs() {}",
+		prelude  = "",
+	}
+
+	unclipped, unclipped_err := create_program_static(&base)
+	if !testing.expect(t, unclipped_err == nil, "unclipped program") {
+		return
+	}
+	testing.expect(t, !unclipped.clip_layer_depth)
+
+	clipped_desc := base
+	clipped_desc.clip_layer_depth = true
+	clipped, clipped_err := create_program_static(&clipped_desc)
+	if !testing.expect(t, clipped_err == nil, "clipped program") {
+		return
+	}
+	testing.expect(t, clipped.clip_layer_depth)
+	testing.expect(t, unclipped != clipped)
+}
+
 // A descriptor of every kind of item, with an MSL source, which this build
 // keeps. Its slices are Borrowed: valid while `items` is.
 Full_Items :: struct {
@@ -343,6 +380,7 @@ port__plugin__program__a_program_keeps_what_its_descriptor_declares :: proc(t: ^
 		proc(items: ^Full_Items, _: ^mln_plugin.Program_Desc) {items.properties[0] = "opacity"},
 		proc(_: ^Full_Items, desc: ^mln_plugin.Program_Desc) {desc.paint_params = nil},
 		proc(_: ^Full_Items, desc: ^mln_plugin.Program_Desc) {desc.projection = .Own},
+		proc(_: ^Full_Items, desc: ^mln_plugin.Program_Desc) {desc.clip_layer_depth = true},
 		proc(_: ^Full_Items, desc: ^mln_plugin.Program_Desc) {desc.textures = desc.textures[:0]},
 		proc(_: ^Full_Items, desc: ^mln_plugin.Program_Desc) {desc.properties = nil},
 		proc(_: ^Full_Items, desc: ^mln_plugin.Program_Desc) {desc.instance_attributes = nil},

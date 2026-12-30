@@ -758,6 +758,7 @@ Program_Desc_Json :: struct {
 	buffers:             [dynamic]Buffer_Desc_Json `json:",optional"`, // Owned.
 	paint_params:        Maybe(Shader_Stages_Json) `json:",optional"`,
 	projection:          Projection_Mode_Json `json:",optional"`,
+	clip_layer_depth:    bool `json:",optional"`,
 	attributes:          [dynamic]Attribute_Desc_Json `json:",optional"`, // Owned.
 	instance_attributes: [dynamic]Attribute_Desc_Json `json:",optional"`, // Owned.
 	textures:            [dynamic]Texture_Desc_Json `json:",optional"`, // Owned.
@@ -826,6 +827,7 @@ program_desc_json_equal :: proc(a, b: ^Program_Desc_Json) -> bool {
 		dynamic_equal(&a.buffers, &b.buffers, buffer_desc_json_equal) &&
 		a.paint_params == b.paint_params &&
 		a.projection == b.projection &&
+		a.clip_layer_depth == b.clip_layer_depth &&
 		dynamic_equal(&a.attributes, &b.attributes, attribute_desc_json_equal) &&
 		dynamic_equal(&a.instance_attributes, &b.instance_attributes, attribute_desc_json_equal) &&
 		dynamic_equal(&a.textures, &b.textures, texture_desc_json_equal) &&

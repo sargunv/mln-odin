@@ -237,6 +237,11 @@ Program_Desc :: struct {
 	// the fragment stage.
 	paint_params:        Maybe(Shader_Stages),
 	projection:          Projection_Uniforms,
+	// Whether the vertex stage honors `projection.depth_offset` in
+	// `applyLayerDepth` on non-globe projections (positive for a fixed `[0, 1]`
+	// viewport sublayer depth, negative to flatten clip Z to `0.0` under a
+	// per-layer viewport depth range). Requires a `projection` other than `.None`.
+	clip_layer_depth:    bool,
 	attributes:          []Attribute_Desc, // Borrowed: valid until the descriptor is dropped.
 	instance_attributes: []Attribute_Desc, // Borrowed: valid until the descriptor is dropped.
 	textures:            []Texture_Desc, // Borrowed: valid until the descriptor is dropped.

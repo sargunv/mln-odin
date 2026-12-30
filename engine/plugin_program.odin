@@ -841,6 +841,7 @@ program_matches :: proc(p: ^mln_gfx.Program, v: ^Validated_Program) -> bool {
 	if p.name != v.desc.name ||
 	   p.paint_params != v.paint_params ||
 	   p.projection != v.projection ||
+	   p.clip_layer_depth != v.desc.clip_layer_depth ||
 	   len(p.buffers) != len(v.buffers) {
 		return false
 	}
@@ -999,6 +1000,9 @@ program_with_source :: proc(
 ) {
 	if desc.name == "" {
 		return nil, mln_plugin.error_invalid_argument("program.name must not be empty")
+	}
+	if desc.clip_layer_depth && desc.projection == .None {
+		return nil, mln_plugin.error_invalid_argument("program.clip_layer_depth requires a projection")
 	}
 
 	paint_params: Maybe(mln_gfx.Stages)
@@ -1394,6 +1398,7 @@ program_with_source :: proc(
 			buffers = leaked_buffers,
 			paint_params = paint_params,
 			projection = projection,
+			clip_layer_depth = desc.clip_layer_depth,
 			attributes = leaked_attrs,
 			instance_attributes = leaked_inst_attrs,
 			textures = leaked_textures,

@@ -1059,6 +1059,7 @@ program_desc_to_json :: proc(
 	case .Own:
 		result.projection = .Own
 	}
+	result.clip_layer_depth = desc.clip_layer_depth
 	result.attributes = make([dynamic]mln_plugin_abi.Attribute_Desc_Json, 0, len(desc.attributes), allocator)
 	for &item in desc.attributes {
 		append(&result.attributes, attribute_desc_to_json(&item, allocator))

@@ -310,4 +310,14 @@ port__json__program_parts_compare_by_value :: proc(t: ^testing.T) {
 	precision_other := precision
 	precision_other.precision = .Low
 	testing.expect(t, !glsl_es_member_precision_json_equal(&precision, &precision_other))
+
+	program, program_err := decode_json(
+		Program_Desc_Json,
+		transmute([]u8)string(`{"name":"p","projection":"per_draw","clip_layer_depth":true,"properties":[]}`),
+	)
+	defer program_desc_json_destroy(&program)
+	testing.expect(t, program_err == nil && program.clip_layer_depth)
+	program_other := program
+	program_other.clip_layer_depth = false
+	testing.expect(t, !program_desc_json_equal(&program, &program_other))
 }

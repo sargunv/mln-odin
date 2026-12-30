@@ -433,6 +433,7 @@ when FEATURE_PLUGINS {
 			buffers             = buffers,
 			paint_params        = paint_params,
 			projection          = to_projection(desc.projection),
+			clip_layer_depth    = desc.clip_layer_depth,
 			attributes          = attributes,
 			instance_attributes = instance_attributes,
 			textures            = textures,
