@@ -15,7 +15,7 @@ lists them. Where nothing here says otherwise, write what Odin's `core` would.
 3. Run `mise run gen` if you touched a type with a `// derive(...)` comment or
    another input of a generator.
 4. Run `mise run fmt` and `mise run lint`.
-5. Before a merge, run `mise run gate`, which takes more than an hour. It draws
+5. Before a merge, run `mise run gate`, which takes about half an hour. It draws
    with Metal on macOS and with Vulkan on Linux. A change for another system or
    backend needs the tests and the render suite there as well;
    [README.md](README.md#building-and-testing) says how.
