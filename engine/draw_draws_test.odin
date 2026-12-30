@@ -1441,7 +1441,7 @@ port__draw__draws__targets_shadows_and_lends_are_the_frames :: proc(t: ^testing.
 
 	draws_shadow(&draws)
 	draws_clear(&draws)
-	testing.expect(t, len(draws.targets) == 0 && draws.shadow == nil && draws.started)
+	testing.expect(t, len(draws.targets) == 0 && draws.shadow == nil && !draws.started)
 }
 
 // The passes' groups: how many, the tiles they clip to, each once and in order,

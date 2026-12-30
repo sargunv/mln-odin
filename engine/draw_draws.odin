@@ -1576,11 +1576,10 @@ Lent :: struct {
 
 // A layer's draws of a frame, the map's or a drape's, which the engine
 // keeps between frames: its main group, which takes a place in the layers'
-// order and depth from the first frame that the layer has something to
-// draw in, even with no draws; a group of draws into each target of the
-// layer's that the frame draws into (`draws_target`); and where
-// the frame lends the layer the backend's commands (`draws_lend`). Make it
-// with `draws_default`; free it with `draws_destroy`.
+// order and depth while the layer has draws in the frame; a group of draws
+// into each target of the layer's that the frame draws into (`draws_target`);
+// and where the frame lends the layer the backend's commands (`draws_lend`).
+// Make it with `draws_default`; free it with `draws_destroy`.
 Draws :: struct {
 	main:          Group, // Owned.
 	// Draws cast into the frame's depth-only shadow map before the main pass;
@@ -1707,10 +1706,14 @@ draws_begin :: proc(self: ^Draws) {
 	draws_reset(self)
 }
 
-// Drops the frame's draws, and the groups of the draws into targets.
-// The main group keeps its place.
+// Drops the frame's draws, the groups of the draws into targets, and the
+// main group's place in the layers' order and depth.
 @(private)
 draws_clear :: proc(self: ^Draws) {
+	if !self.started && len(self.targets) == 0 && self.shadow == nil {
+		return
+	}
+	self.started = false
 	draws_reset(self)
 	draws_truncate_targets(self, 0)
 	draws_destroy_shadow(self)

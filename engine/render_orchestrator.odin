@@ -1,6 +1,7 @@
 package mln_engine
 
 import "base:runtime"
+import "core:slice"
 import "core:strings"
 import "core:time"
 import mln_gfx "mln:gfx"
@@ -58,91 +59,110 @@ draw_frame_state_destroy :: proc(self: ^Draw_Frame_State) {
 // events, which own memory from `support.process_allocator()`.
 @(private)
 Render_Orchestrator :: struct {
-	registry:                   ^Registry, // Strong.
+	registry:                  ^Registry, // Strong.
 	// What the orchestrator and its stores reported since the renderer
 	// last took them, oldest first.
-	events:                     [dynamic]Renderer_Event, // Owned.
-	zoom_history:               mln_style.Zoom_History,
+	events:                    [dynamic]Renderer_Event, // Owned.
+	zoom_history:              mln_style.Zoom_History,
 	// How long the last update cross-fades for.
-	cross_fade_duration:        time.Duration,
+	cross_fade_duration:       time.Duration,
 	// The still image request the last update was for, or 0.
-	still_image:                Still_Image_Id,
-	view:                       View, // Owned.
+	still_image:               Still_Image_Id,
+	view:                      View, // Owned.
 
 	// The sources' tiles, with the glyph and image stores their layouts
 	// resolve through and the atlas they pack them into.
-	tile_store:                 Tile_Store, // Owned.
+	tile_store:                Tile_Store, // Owned.
 	// The tiles the frame's layers draw, as their updates found them, each
 	// layer's in a range of its own.
-	found_tiles:                [dynamic]Found_Tile, // Owned.
+	found_tiles:               [dynamic]Found_Tile, // Owned.
 
 	// The version of the style the last update drew, or nil before the first
 	// and after `render_orchestrator_clear_data`: no layers, sources or images.
-	style:                      ^mln_style.Shared_Style, // Strong.
+	style:                     ^mln_style.Shared_Style, // Strong.
 	// The style's sources in id order, the order of the per-source pass.
-	sources_by_id:              []mln_style.Source, // Owned: from `allocator`.
-	render_sources:             map[string]Render_Source, // Owned, keys and values.
+	sources_by_id:             []mln_style.Source, // Owned: from `allocator`.
+	// The render source of each of `sources_by_id`, at its index; nil for a
+	// source whose type the registry lacks.
+	render_sources:            [dynamic]Maybe(Render_Source), // Owned.
 	// The render layers, in the style's order: a layer's index is its
 	// place in the drawing order. A layer whose type has no render layer
 	// has none.
-	layers:                     [dynamic]^Render_Layer, // Owned; each an owned box.
+	layers:                    [dynamic]^Render_Layer, // Owned; each an owned box.
 	// Index mapping between `layers` and the style's layer list. Both stay
 	// empty while `layers` is 1-to-1 with the layer list (the normal
 	// case where every style layer has a render layer).
-	render_to_style:            [dynamic]int, // Owned.
-	style_to_render:            [dynamic]Maybe(int), // Owned.
-	render_light:               Render_Light, // Owned.
-	render_sky:                 Maybe(Render_Sky), // Owned.
+	render_to_style:           [dynamic]int, // Owned.
+	style_to_render:           [dynamic]Maybe(int), // Owned.
+	render_light:              Render_Light, // Owned.
+	render_sky:                Maybe(Render_Sky), // Owned.
 
 	// The placements of the layers that place, such as symbols.
-	placements:                 Placements, // Owned.
-	background_layer_as_color:  bool,
+	placements:                Placements, // Owned.
+	background_layer_as_color: bool,
 	// The center's longitude at the last update, which tells a wrap jump.
-	longitude:                  f32,
-	tile_cache_enabled:         bool,
+	longitude:                 f32,
+	tile_cache_enabled:        bool,
 	// Whether a frame of the current style was complete, after which the tiles'
 	// replies have a budget in each frame.
-	initial_load_complete:      bool,
-	filtered_layers_for_source: [dynamic]^Erased_Evaluated_Layer, // Owned; each Strong.
+	initial_load_complete:     bool,
+	// The values of each source's visible layers, by the source's index in
+	// `sources_by_id`.
+	filtered_layers_by_source: [dynamic][dynamic]^Erased_Evaluated_Layer, // Owned; each Strong.
+	// Whether a source's `filtered_layers_by_source` must be made again
+	// before the source updates.
+	source_filtered_dirty:     [dynamic]bool, // Owned.
 	// The indexes in `layers` of each source's layers, by the source's
-	// place in `sources_by_id`, as the last update sorted them out.
-	layers_by_source:           [dynamic][dynamic]int, // Owned.
-	thread_pool:                Task_Group, // Owned.
+	// index in `sources_by_id`, in the style's order.
+	layers_by_source:          [dynamic][dynamic]int, // Owned.
+	// The indexes in `layers` of the layers whose type has no source, in the
+	// style's order.
+	no_source_layers:          [dynamic]int, // Owned.
+	// The index in `sources_by_id` of each layer's source, by the layer's index
+	// in `layers`; nil for a layer without a source, or whose source isn't in
+	// the style.
+	layer_source_index:        [dynamic]Maybe(int), // Owned.
+	// The index of the placement participant of each layer's type, by the
+	// layer's index in `layers`; nil for a type that doesn't place.
+	layer_placement:           [dynamic]Maybe(int), // Owned.
+	// Whether the tables from `filtered_layers_by_source` on must be made again.
+	layer_maps_dirty:          bool,
+	thread_pool:               Task_Group, // Owned.
 	// Deferred drops (`render_orchestrator_destroy_on_workers`), kept in a lane of
 	// their own so still images can drain them without waiting on unrelated tile
 	// or glyph work.
-	drops:                      Task_Group, // Owned.
-	global_state:               ^mln_style.Shared_Global_State_Map, // Strong. May be nil.
-	last_camera:                Maybe(mln_style.Camera_Context),
-	host_expression_epochs:     ^Host_Expression_Epochs, // Strong.
-	globe_depth_pass:           Globe_Depth_Pass, // Owned.
-	sky_pass:                   Sky_Pass, // Owned.
-	shadow_pass:                Shadow_Pass, // Owned.
-	ground_shadow_pass:         Ground_Shadow_Pass, // Owned.
-	terrain:                    Render_Terrain, // Owned.
+	drops:                     Task_Group, // Owned.
+	global_state:              ^mln_style.Shared_Global_State_Map, // Strong. May be nil.
+	last_camera:               Maybe(mln_style.Camera_Context),
+	host_expression_epochs:    ^Host_Expression_Epochs, // Strong.
+	globe_depth_pass:          Globe_Depth_Pass, // Owned.
+	sky_pass:                  Sky_Pass, // Owned.
+	shadow_pass:               Shadow_Pass, // Owned.
+	ground_shadow_pass:        Ground_Shadow_Pass, // Owned.
+	terrain:                   Render_Terrain, // Owned.
 	// The frame's stacks of draped layers, whose surfaces the translucent
 	// pass draws among the layers; none without terrain.
-	stacks:                     Drape_Stacks, // Owned.
+	stacks:                    Drape_Stacks, // Owned.
 	// The registry's routes of the version of the style the last update
 	// drew.
-	routing:                    Routing, // Owned.
+	routing:                   Routing, // Owned.
 	// The registry's feature transform attachments for the current style.
-	transform_plan:             Transform_Planning, // Owned.
+	transform_plan:            Transform_Planning, // Owned.
 	// The shared targets, and the frame's routes and reads of them.
-	shared:                     Shared_Targets, // Owned.
+	shared:                    Shared_Targets, // Owned.
 	// The storage of the last drawn frame's tile projections, which the
 	// next frame's transform takes.
-	tile_projections:           Tile_Projections, // Owned.
+	tile_projections:          Tile_Projections, // Owned.
 	// Frame-wide epochs and previous frame snapshot for retaining unchanged
 	// layer draws across frames.
-	draw_epochs:                Draw_Frame_Epochs,
-	draw_frame_state:           Maybe(Draw_Frame_State), // Owned.
+	draw_epochs:               Draw_Frame_Epochs,
+	draw_frame_state:          Maybe(Draw_Frame_State), // Owned.
 
 	// Last, so that they are destroyed after the fields above: the render
 	// sources' tiles free their data on the thread pool (`destroy_on_workers`).
-	_wait_for_thread_pool:      Task_Group, // Owned.
-	_wait_for_destroys:         Task_Group, // Owned.
-	allocator:                  runtime.Allocator, // Of the containers and their keys.
+	_wait_for_thread_pool:     Task_Group, // Owned.
+	_wait_for_destroys:        Task_Group, // Owned.
+	allocator:                 runtime.Allocator, // Of the containers and their keys.
 }
 
 // Keeps the storage of `frame`'s tile projections, which drew, for the
@@ -229,15 +249,20 @@ render_orchestrator_make :: proc(
 		tile_store = tile_store,
 		placements = placements,
 		found_tiles = make([dynamic]Found_Tile, allocator),
-		render_sources = make(map[string]Render_Source, allocator),
+		render_sources = make([dynamic]Maybe(Render_Source), allocator),
 		layers = make([dynamic]^Render_Layer, allocator),
 		render_to_style = make([dynamic]int, allocator),
 		style_to_render = make([dynamic]Maybe(int), allocator),
 		render_light = render_light_make(light),
 		background_layer_as_color = background_layer_as_color,
 		tile_cache_enabled = true,
-		filtered_layers_for_source = make([dynamic]^Erased_Evaluated_Layer, allocator),
+		filtered_layers_by_source = make([dynamic][dynamic]^Erased_Evaluated_Layer, allocator),
+		source_filtered_dirty = make([dynamic]bool, allocator),
 		layers_by_source = make([dynamic][dynamic]int, allocator),
+		no_source_layers = make([dynamic]int, allocator),
+		layer_source_index = make([dynamic]Maybe(int), allocator),
+		layer_placement = make([dynamic]Maybe(int), allocator),
+		layer_maps_dirty = true,
 		tile_projections = tile_projections_default(allocator),
 		_wait_for_thread_pool = task_group_clone(&thread_pool),
 		_wait_for_destroys = task_group_clone(&drops),
@@ -348,8 +373,9 @@ render_orchestrator_update :: proc(
 	diff := mln_style.style_diff_between(&self.style.style if self.style != nil else nil, style, self.allocator)
 	defer mln_style.style_diff_destroy(&diff)
 	layer_changes, source_diff, image_diff := &diff.layers, &diff.sources, &diff.images
+	previous_sources_by_id: Maybe([]mln_style.Source)
 	if sources_changed {
-		clear_sources_by_id(self)
+		previous_sources_by_id = self.sources_by_id
 		self.sources_by_id = mln_style.sources_by_id(style.sources, self.allocator)
 	}
 	style_changed := self.style != update_parameters.style
@@ -390,12 +416,20 @@ render_orchestrator_update :: proc(
 		transform_planning_destroy(&self.transform_plan)
 		self.transform_plan = transform_plan
 	}
+	if self.layer_maps_dirty ||
+	   sources_changed ||
+	   layer_changes.order_changed ||
+	   !mln_style.layer_changes_is_empty(layer_changes) {
+		render_orchestrator_rebuild_layer_maps(self)
+	}
 	constants_mask_changed := render_orchestrator_evaluate_layers(self, layer_changes, &clock, self.allocator)
 	defer delete(constants_mask_changed, self.allocator)
-	render_orchestrator_apply_source_diff(self, source_diff, update_parameters)
+	render_orchestrator_apply_source_diff(self, previous_sources_by_id, source_diff, update_parameters)
 	image_source_changed := false
-	for id, &source in self.render_sources {
-		changed := render_source_set_image_frame(&source, update_parameters.image_source_frames.image_frames[id])
+	for &slot, i in self.render_sources {
+		source := (&slot.?) or_continue
+		id := mln_style.source_id(&self.sources_by_id[i])
+		changed := render_source_set_image_frame(source, update_parameters.image_source_frames.image_frames[id])
 		image_source_changed ||= changed
 	}
 	if image_source_changed {
@@ -437,7 +471,7 @@ render_orchestrator_update :: proc(
 	// makes of its source as the style has it now.
 	if terrain := style.terrain; terrain != nil {
 		if style_source := mln_style.style_source(style, terrain.source); style_source != nil {
-			if source, found := &self.render_sources[terrain.source]; found {
+			if source := render_orchestrator_render_source(self, terrain.source); source != nil {
 				render_source_update_origin(source, &self.tile_store, style_source, update_parameters)
 			}
 		}
@@ -484,8 +518,7 @@ render_orchestrator_update :: proc(
 		if evaluated := render_layer_base(layer).evaluated_properties;
 		   renders && erased_layer_type_draws_heights(erased_evaluated_layer_entry(evaluated)) {
 			range: Maybe(mln_style.Range(f32))
-			source := mln_style.erased_layer_style_base(erased_evaluated_layer_style(evaluated)).source
-			if tiles := render_orchestrator_source_tiles(self, source); tiles != nil {
+			if tiles := render_orchestrator_layer_source_tiles(self, index); tiles != nil {
 				range = source_tiles_height_range(tiles, evaluated)
 			}
 			render_layer_set_height_range(layer, range, index < last_volume)
@@ -584,17 +617,24 @@ extend_events :: proc(events: ^[dynamic]Renderer_Event, more: [dynamic]Renderer_
 // Frees the sources and leaves none.
 @(private = "file")
 clear_sources_by_id :: proc(self: ^Render_Orchestrator) {
-	support.destroy_all(self.sources_by_id[:], mln_style.source_destroy)
-	delete(self.sources_by_id, self.allocator)
+	sources_by_id_destroy(self.sources_by_id, self.allocator)
 	self.sources_by_id = nil
+}
+
+// `allocator` is the one that `sources` came from.
+@(private)
+sources_by_id_destroy :: proc(sources: []mln_style.Source, allocator: runtime.Allocator) {
+	support.destroy_all(sources, mln_style.source_destroy)
+	delete(sources, allocator)
 }
 
 // Destroys the render sources and leaves none.
 @(private = "file")
 clear_render_sources :: proc(self: ^Render_Orchestrator) {
-	for id, &source in self.render_sources {
-		render_source_destroy(&source)
-		delete(id, self.allocator)
+	for &slot in self.render_sources {
+		if source, ok := &slot.?; ok {
+			render_source_destroy(source)
+		}
 	}
 	clear(&self.render_sources)
 }
@@ -706,6 +746,7 @@ render_orchestrator_leave_layers :: proc(self: ^Render_Orchestrator) {
 	clear(&self.layers)
 	clear(&self.render_to_style)
 	clear(&self.style_to_render)
+	render_orchestrator_drop_layer_maps(self)
 	shared_targets_lose(&self.shared)
 }
 
@@ -714,8 +755,10 @@ render_orchestrator_leave_layers :: proc(self: ^Render_Orchestrator) {
 render_orchestrator_clear_gpu_frames :: proc(self: ^Render_Orchestrator) {
 	dynamic_texture_atlas_clear_frames(&self.tile_store.ctx.atlas)
 	image_store_clear_frames(&self.tile_store.ctx.images)
-	for _, &source in self.render_sources {
-		render_source_clear_gpu_frames(&source)
+	for &slot in self.render_sources {
+		if source, ok := &slot.?; ok {
+			render_source_clear_gpu_frames(source)
+		}
 	}
 }
 
@@ -807,19 +850,77 @@ render_orchestrator_forward_store_events :: proc(self: ^Render_Orchestrator) {
 	}
 }
 
+// The index of source `id` in `self.sources_by_id` and `self.render_sources`.
+@(private, require_results)
+render_orchestrator_source_index_of :: proc(self: ^Render_Orchestrator, id: string) -> (index: int, found: bool) {
+	return slice.binary_search_by(
+		self.sources_by_id,
+		id,
+		proc(style_source: mln_style.Source, id: string) -> slice.Ordering {
+			style_source := style_source
+			return slice.cmp(mln_style.source_id(&style_source), id)
+		},
+	)
+}
+
+// The render source at `index`, nil if there is none. Borrowed: valid until a
+// source is added or removed.
+@(private, require_results)
+render_orchestrator_render_source_at :: proc(self: ^Render_Orchestrator, index: int) -> ^Render_Source {
+	if index >= len(self.render_sources) {
+		return nil
+	}
+	return &self.render_sources[index].? or_else nil
+}
+
+// The render source of source `id`, nil if it has none. Borrowed: valid until a
+// source is added or removed.
+@(private, require_results)
+render_orchestrator_render_source :: proc(self: ^Render_Orchestrator, id: string) -> ^Render_Source {
+	index, found := render_orchestrator_source_index_of(self, id)
+	return render_orchestrator_render_source_at(self, index) if found else nil
+}
+
+// The render source of `self.layers[layer_index]`, and its index; nil for a
+// layer without one. Borrowed: valid until a source is added or removed.
+@(private, require_results)
+render_orchestrator_layer_render_source :: proc(
+	self: ^Render_Orchestrator,
+	layer_index: int,
+) -> (
+	source: ^Render_Source,
+	source_index: int,
+) {
+	if layer_index >= len(self.layer_source_index) {
+		return nil, 0
+	}
+	index, has_source := self.layer_source_index[layer_index].?
+	return render_orchestrator_render_source_at(self, index) if has_source else nil, index
+}
+
+// The tiles of the source of `self.layers[layer_index]`, nil if it has none.
+// Borrowed: valid until a source is added or removed.
+@(private, require_results)
+render_orchestrator_layer_source_tiles :: proc(self: ^Render_Orchestrator, layer_index: int) -> ^Source_Tiles {
+	source, _ := render_orchestrator_layer_render_source(self, layer_index)
+	return tiles_of_render_source(self, source)
+}
+
 // The tiles of source `id`, nil if it has none. Borrowed: valid until a source
 // is added or removed.
 @(private, require_results)
 render_orchestrator_source_tiles :: proc(self: ^Render_Orchestrator, id: string) -> ^Source_Tiles {
-	render_source, found := &self.render_sources[id]
-	if !found {
+	return tiles_of_render_source(self, render_orchestrator_render_source(self, id))
+}
+
+// The tiles of `source`, nil for one without, or for nil.
+@(private = "file", require_results)
+tiles_of_render_source :: proc(self: ^Render_Orchestrator, source: ^Render_Source) -> ^Source_Tiles {
+	if source == nil {
 		return nil
 	}
-	key, has_tiles := render_source_tiles(render_source)
-	if !has_tiles {
-		return nil
-	}
-	return &self.tile_store.sources[key]
+	key, has_tiles := render_source_tiles(source)
+	return &self.tile_store.sources[key] if has_tiles else nil
 }
 
 when ODIN_TEST {
@@ -838,8 +939,10 @@ when ODIN_TEST {
 
 @(private)
 render_orchestrator_dump_debug_logs :: proc(self: ^Render_Orchestrator) {
-	for _, &source in self.render_sources {
-		render_source_dump_debug_logs(&source)
+	for &slot in self.render_sources {
+		if source, ok := &slot.?; ok {
+			render_source_dump_debug_logs(source)
+		}
 	}
 	tile_store_dump_debug_logs(&self.tile_store)
 }
@@ -911,9 +1014,13 @@ render_orchestrator_set_tile_cache_enabled :: proc(self: ^Render_Orchestrator, e
 @(private)
 render_orchestrator_reduce_memory_use :: proc(self: ^Render_Orchestrator) {
 	context.allocator = self.allocator
-	shrink(&self.filtered_layers_for_source)
-	layers_by_source_clear(self)
-	self.layers_by_source = make([dynamic][dynamic]int, self.allocator)
+	render_orchestrator_drop_layer_maps(self)
+	shrink(&self.filtered_layers_by_source)
+	shrink(&self.source_filtered_dirty)
+	shrink(&self.layers_by_source)
+	shrink(&self.no_source_layers)
+	shrink(&self.layer_source_index)
+	shrink(&self.layer_placement)
 	tile_store_reduce_memory_use(&self.tile_store)
 	used := tile_store_images_used(&self.tile_store, self.allocator)
 	defer delete(used)
@@ -922,13 +1029,39 @@ render_orchestrator_reduce_memory_use :: proc(self: ^Render_Orchestrator) {
 	append(&self.events, Renderer_Event_Invalidate{})
 }
 
+// Leaves the tables of the layers' sources and participants empty, which the
+// next update makes again.
 @(private = "file")
-layers_by_source_clear :: proc(self: ^Render_Orchestrator) {
-	for indexes in self.layers_by_source {
-		delete(indexes)
+render_orchestrator_drop_layer_maps :: proc(self: ^Render_Orchestrator) {
+	render_orchestrator_truncate_source_maps(self, 0)
+	clear(&self.source_filtered_dirty)
+	clear(&self.no_source_layers)
+	clear(&self.layer_source_index)
+	clear(&self.layer_placement)
+	self.layer_maps_dirty = true
+}
+
+// Drops `layers_by_source` and `filtered_layers_by_source` past the first
+// `count` sources.
+@(private)
+render_orchestrator_truncate_source_maps :: proc(self: ^Render_Orchestrator, count: int) {
+	for len(self.layers_by_source) > count {
+		delete(pop(&self.layers_by_source))
 	}
-	delete(self.layers_by_source)
-	self.layers_by_source = {}
+	for len(self.filtered_layers_by_source) > count {
+		layers := pop(&self.filtered_layers_by_source)
+		filtered_layers_clear(&layers)
+		delete(layers)
+	}
+}
+
+// Releases the values, and leaves none.
+@(private)
+filtered_layers_clear :: proc(layers: ^[dynamic]^Erased_Evaluated_Layer) {
+	for evaluated in layers {
+		erased_evaluated_layer_release(evaluated)
+	}
+	clear(layers)
 }
 
 // Drops `value` on the renderer's workers instead of this thread.
@@ -953,15 +1086,8 @@ render_orchestrator_wait_for_destroys :: proc(self: ^Render_Orchestrator) {
 // `source_contents_default`; free it with `source_contents_destroy`.
 @(private)
 Source_Contents :: struct {
-	source:   Maybe(string), // Borrowed: valid until the phase ends.
+	source:   Maybe(int),
 	contents: [dynamic]Maybe(Tile_Content), // Owned; the contents are borrowed: valid until the phase ends.
-}
-
-// A source's id and its render source. Borrowed: valid until the phase ends.
-@(private)
-Source_Contents_Of_Source :: struct {
-	id:            string,
-	render_source: ^Render_Source,
 }
 
 // Of no source yet. Returns memory from `allocator`; free it with
@@ -977,64 +1103,46 @@ source_contents_destroy :: proc(self: ^Source_Contents) {
 	self^ = {}
 }
 
-// What the render tiles of `source`, an id and its render source,
-// show, from `sources`; none for no source. Borrowed from `self`: valid until
-// the next call.
+// What the render tiles of `source`, the render source at `index`, show, from
+// `sources`; none for nil. Borrowed from `self`: valid until the next call.
 @(private, require_results)
 source_contents_of :: proc(
 	self: ^Source_Contents,
-	source: Maybe(Source_Contents_Of_Source),
+	source: ^Render_Source,
+	index: int,
 	sources: ^map[Source_Key]Source_Tiles,
 ) -> []Maybe(Tile_Content) {
-	given, ok := source.?
-	if !ok {
+	if source == nil {
 		return nil
 	}
-	if held, of_source := self.source.?; !of_source || held != given.id {
-		self.source = given.id
+	if self.source != index {
+		self.source = index
 		clear(&self.contents)
-		render_source_tile_contents(given.render_source, sources, &self.contents)
+		render_source_tile_contents(source, sources, &self.contents)
 	}
 	return self.contents[:]
 }
 
-// The id of `layer`'s source, if its layer type has one. Borrowed from the
-// layer's style.
+// What `self.layers[layer_index]`, a layer of the frame, draws from its source:
+// the source's render tiles with what `contents` finds they show, among which it
+// draws those of `self.found_tiles` that its update found; nil without a source.
+// Borrowed: valid until the next call with `contents`, and until the found tiles
+// or a source change.
 @(private, require_results)
-layer_source_id :: proc(layer: ^Render_Layer) -> (id: string, ok: bool) {
-	style := render_layer_base(layer).style
-	if mln_style.erased_layer_style_info(style).source == .None {
-		return
-	}
-	return mln_style.erased_layer_style_base(style).source, true
-}
-
-// What `layer`, a layer of the frame, draws from its source among
-// `render_sources`: the source's render tiles with what `contents` finds they
-// show in `tile_store`, among which it draws those of `found` its update found;
-// nil without a source. Borrows all it is given: valid until the next call with
-// `contents`.
-@(private, require_results)
-layer_source :: proc(
-	layer: ^Render_Layer,
-	render_sources: ^map[string]Render_Source,
-	tile_store: ^Tile_Store,
-	found: []Found_Tile,
+render_orchestrator_layer_source :: proc(
+	self: ^Render_Orchestrator,
+	layer_index: int,
 	contents: ^Source_Contents,
 ) -> Maybe(Frame_Source_Tiles) {
-	id, has_source := layer_source_id(layer)
-	if !has_source {
+	source, index := render_orchestrator_layer_render_source(self, layer_index)
+	if source == nil {
 		return nil
 	}
-	source, found_source := &render_sources[id]
-	if !found_source {
-		return nil
-	}
-	sources := &tile_store.sources
+	sources := &self.tile_store.sources
 	return Frame_Source_Tiles {
 		tiles = render_source_render_tiles(source),
-		contents = source_contents_of(contents, Source_Contents_Of_Source{id, source}, sources),
-		found = found,
+		contents = source_contents_of(contents, source, index, sources),
+		found = self.found_tiles[:],
 		occluders = render_source_clip_occluders(source, sources),
 	}
 }
@@ -1140,11 +1248,13 @@ render_orchestrator_destroy :: proc(self: ^Render_Orchestrator) {
 		render_sky_destroy(render_sky)
 	}
 	placements_destroy(&self.placements)
-	for evaluated in self.filtered_layers_for_source {
-		erased_evaluated_layer_release(evaluated)
-	}
-	delete(self.filtered_layers_for_source)
-	layers_by_source_clear(self)
+	render_orchestrator_truncate_source_maps(self, 0)
+	delete(self.filtered_layers_by_source)
+	delete(self.source_filtered_dirty)
+	delete(self.layers_by_source)
+	delete(self.no_source_layers)
+	delete(self.layer_source_index)
+	delete(self.layer_placement)
 	task_group_destroy(&self.thread_pool)
 	task_group_destroy(&self.drops)
 	support.arc_release(self.global_state)

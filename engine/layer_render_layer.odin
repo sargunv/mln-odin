@@ -125,8 +125,9 @@ frame_source_tiles_tile :: proc(self: Frame_Source_Tiles, index: int) -> ^Render
 
 // The tiles at the indexes of `order`, in that order, as the layer `layer_id`
 // of a type that draws from the input `I` sees them, each with what it shows
-// the layer, found by the layer's id. `found` keeps where. Returns memory from
-// `allocator`.
+// the layer, found by the layer's id. `found` keeps where. None, and nothing in
+// `found`, when no tile in `order` holds data or an active fade for the layer.
+// Returns memory from `allocator`.
 @(private = "file")
 frame_source_tiles_find :: proc(
 	self: Frame_Source_Tiles,
@@ -136,13 +137,39 @@ frame_source_tiles_find :: proc(
 	found: ^[dynamic]Found_Tile,
 	allocator := context.temp_allocator,
 ) -> []Frame_Tile(I) {
-	tiles := make([dynamic]Frame_Tile(I), 0, len(order), allocator)
-	for index in order {
+	first_active := -1
+	first_tile: Frame_Tile(I)
+	first_view: Maybe(View_Place)
+	for index, position in order {
 		tile := frame_source_tiles_tile(self, index)
 		if tile == nil {
 			continue
 		}
 		frame_tile, view := frame_tile_find(I, tile, frame_source_tiles_content(self, index), layer_id)
+		if view != nil || tile.fade != nil {
+			first_active, first_tile, first_view = position, frame_tile, view
+			break
+		}
+	}
+	if first_active < 0 {
+		return nil
+	}
+	tiles := make([dynamic]Frame_Tile(I), 0, len(order), allocator)
+	for index, position in order {
+		tile := frame_source_tiles_tile(self, index)
+		if tile == nil {
+			continue
+		}
+		frame_tile: Frame_Tile(I)
+		view: Maybe(View_Place)
+		switch {
+		case position < first_active:
+			frame_tile = frame_tile_empty(I, tile)
+		case position == first_active:
+			frame_tile, view = first_tile, first_view
+		case:
+			frame_tile, view = frame_tile_find(I, tile, frame_source_tiles_content(self, index), layer_id)
+		}
 		append(&tiles, frame_tile_with_fade(frame_tile, frame_source_tiles_fade(self, I, tile, layer_id)))
 		append(found, Found_Tile{tile = index, view = view})
 	}
@@ -2323,6 +2350,19 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			base.found = {start, len(parameters.found)}
 			prev_passes := base.passes
 			base.passes = evaluation_passes(base.evaluation)
+			if len(tiles) == 0 {
+				if base.passes != prev_passes {
+					self.draws_dirty = true
+				}
+				if !tile_map_is_empty(&self.tiles) {
+					if self.type.update != nil {
+						self.type.update(&self.layer, &cx, nil)
+					}
+					tile_map_clear_tiles(&self.tiles)
+					self.draws_dirty = true
+				}
+				return
+			}
 			for tile in tiles {
 				if data, ok := tile.data.?; ok {
 					base.passes |= input_find_passes(I, data)
@@ -2375,12 +2415,13 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			stores: Frame_Stores,
 		) {
 			self := self_of(s)
-			stands := on_terrain_stands(hosted_terrain(self)) && parameters.ground != nil
-			hosted_use_projection_variant(
-				self,
-				mln_gfx.projection_variant_make(view_is_globe(&parameters.transform_params.view), stands),
-			)
+			use_frame_projection :: proc(self: ^Hosted(L, S, I, T), parameters: ^Paint_Parameters) {
+				stands := on_terrain_stands(hosted_terrain(self)) && parameters.ground != nil
+				globe := view_is_globe(&parameters.transform_params.view)
+				hosted_use_projection_variant(self, mln_gfx.projection_variant_make(globe, stands))
+			}
 			if !has_tiles(I) {
+				use_frame_projection(self, parameters)
 				// A layer that picks tiles draws those its update picked.
 				if self.type.PICKS_TILES && tile_map_set_tiles(&self.tiles, self.picked[:]) {
 					self.draws_dirty = true
@@ -2395,6 +2436,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			if frame_tiles, ok := source.?; ok {
 				found := frame_source_tiles_found(frame_tiles, self.base.found)
 				if len(found) != 0 {
+					use_frame_projection(self, parameters)
 					tiles := frame_source_tiles_at(frame_tiles, I, found, render_layer_id(&self.render_layer))
 					hosted_draw(self, gpu, parameters, tiles, frame_tiles.occluders, targets, stores)
 					return
@@ -2686,7 +2728,9 @@ hosted_draws_on_ground :: proc(self: ^Hosted($L, $S, $I, $T)) -> bool {
 
 @(private = "file")
 hosted_remove_all_draws :: proc(self: ^Hosted($L, $S, $I, $T)) {
-	tile_map_clear(&self.tiles)
+	if !tile_map_is_empty(&self.tiles) {
+		tile_map_clear(&self.tiles)
+	}
 	draws_clear(&self.draws)
 	self.draws_dirty = true
 	self.prepared_epochs = nil

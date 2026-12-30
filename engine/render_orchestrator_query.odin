@@ -629,8 +629,8 @@ render_orchestrator_query_feature_extensions :: proc(
 	err: mln_style.Error,
 ) {
 	context.allocator = self.allocator
-	source, found := &self.render_sources[source_id]
-	if !found {
+	source := render_orchestrator_render_source(self, source_id)
+	if source == nil {
 		return {}, nil
 	}
 	style_source := &render_source_base(source).style_source

@@ -303,3 +303,79 @@ render__tests__orchestrator__renderer_teardown_and_context_loss_release_gpu_imag
 	testkit.begin(t)
 	renderer_teardown_and_context_loss_release_gpu_image_frames(t, false)
 }
+
+// The slots that the orchestrator keeps for a source, and for the source of each
+// layer, follow the sources that come and go.
+@(test)
+render__tests__orchestrator__source_and_layer_edits_keep_cached_source_slots_in_sync :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	pool_ := pool_local()
+	defer pool_destroy(&pool_)
+	renderer := test_renderer_make({64, 64}, &pool_)
+	defer test_renderer_destroy(&renderer)
+	transform := transform_make(.Height_Only)
+	defer transform_destroy(&transform)
+	resize_err := transform_resize(&transform, {64, 64})
+	testing.expectf(t, resize_err == nil, "resizes: %v", resize_err)
+
+	of :: proc(style: ^mln_style.Style, transform: ^Transform) -> Update_Parameters {
+		shared := mln_style.shared_style_create(mln_style.style_clone(style))
+		return update_parameters(shared, view_clone(&transform.state.view), .Continuous)
+	}
+	// Draws one frame, and returns how many draws it made.
+	frame_draws :: proc(renderer: ^Test_Renderer, style: ^mln_style.Style, transform: ^Transform) -> int {
+		before := len(renderer.gpu.scissors)
+		update := support.arc_create(of(style, transform), update_parameters_destroy)
+		defer support.arc_release(update)
+		test_renderer_events_destroy(test_renderer_frame(renderer, update))
+		return len(renderer.gpu.scissors) - before
+	}
+
+	// Sources `a` and `c`, in the slots 0 and 1, of which `c` draws.
+	style := style_of(
+		`{
+			"version": 8,
+			"sources": {
+				"a": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}},
+				"c": {"type": "geojson", "data": {"type": "Point", "coordinates": [0, 0]}}
+			},
+			"layers": [
+				{"id": "layer-c", "type": "circle", "source": "c"}
+			]
+		}`,
+	)
+	defer mln_style.style_destroy(&style)
+	draw_whole_map(&renderer, &pool_, of(&style, &transform))
+	testing.expect(t, len(renderer.gpu.scissors) > 0, "layer-c drew from source c")
+
+	// Source `b` moves `c` from slot 1 to slot 2.
+	extra := style_of(
+		`{
+			"version": 8,
+			"sources": {
+				"b": {"type": "geojson", "data": {"type": "Point", "coordinates": [0, 0]}}
+			},
+			"layers": [
+				{"id": "layer-b", "type": "circle", "source": "b"}
+			]
+		}`,
+	)
+	defer mln_style.style_destroy(&extra)
+	source := mln_style.source_clone(mln_style.style_source(&extra, "b"))
+	testing.expect_value(t, mln_style.style_apply(&style, mln_style.Edit_Add_Source(source)), nil)
+	layer := mln_style.layer_clone(mln_style.style_layer(&extra, "layer-b"))
+	testing.expect_value(t, mln_style.style_apply(&style, mln_style.Edit_Add_Layer{layer = layer}), nil)
+	draw_whole_map(&renderer, &pool_, of(&style, &transform))
+	testing.expect(t, frame_draws(&renderer, &style, &transform) >= 2, "both layer-b and layer-c draw")
+
+	// Without source `a`, `b` and `c` are in the slots 0 and 1.
+	remove := mln_style.Edit_Remove_Source(strings.clone("a"))
+	testing.expect_value(t, mln_style.style_apply(&style, remove), nil)
+	renderer_clear_data(&renderer.renderer, &renderer.gpu.gpu)
+	draw_whole_map(&renderer, &pool_, of(&style, &transform))
+	testing.expect(
+		t,
+		frame_draws(&renderer, &style, &transform) >= 2,
+		"both layers still draw after the source went and the data was cleared",
+	)
+}

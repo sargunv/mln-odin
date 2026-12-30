@@ -717,9 +717,21 @@ Geometry_Contents :: struct {
 	// buckets couldn't repaint to (`contents_layer_properties_updated`): it asks
 	// once.
 	relayout_asked:  bool,
+	// What the layers' values of the source's style were last applied to these
+	// contents as, while the tile wasn't held for a fade: a frame with the same
+	// style doesn't go through every layer of the source again.
+	synced_style:    Maybe(Synced_Style),
 	// The allocator of `deps`, `textures`, `bucket_geometry` and of the box a
 	// `Contents` holds.
 	allocator:       runtime.Allocator,
+}
+
+// The style that a tile's contents have the values of.
+@(private)
+Synced_Style :: struct {
+	version: u64, // `Source_Style.version`.
+	// Whether any layer draws the tile.
+	draws:   bool,
 }
 
 // Where a tile's buckets write their values again, when a layer's values change

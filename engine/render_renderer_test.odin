@@ -1333,7 +1333,7 @@ port__render__renderer__a_videos_frames_keep_the_sources_waiting_or_draw_the_dra
 
 	renderer, gpu := &scene.renderer.renderer, &scene.renderer.gpu.gpu
 	orchestrator, context_ := &renderer.orchestrator, &renderer.encoder.context_
-	image, _ := &(&orchestrator.render_sources["video"]).(Render_Image_Source)
+	image, _ := &render_orchestrator_render_source(orchestrator, "video").(Render_Image_Source)
 	testing.expect(t, image.tile != nil && image.base.enabled)
 	slot := frame_slot_create()
 	sink := Frame_Sink {
@@ -1610,7 +1610,9 @@ place :: proc(
 				continue
 			}
 			contents, _ := source_tiles_contents_at(tiles, tile.tile.id, tile.slot).(^Geometry_Contents)
-			key, _ := render_source_tiles(&scene.renderer.renderer.orchestrator.render_sources["shapes"])
+			key, _ := render_source_tiles(
+				render_orchestrator_render_source(&scene.renderer.renderer.orchestrator, "shapes"),
+			)
 			return {
 				bucket_instance_id = record,
 				feature_index = support.arc_clone(contents.result.feature_index),

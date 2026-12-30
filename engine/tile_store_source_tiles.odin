@@ -753,7 +753,7 @@ source_tiles_update_cover :: proc(self: ^Source_Tiles, update: ^Cover_Update, ct
 	self.scratch = {}
 	source_tiles_apply_cover(self, update, &desired, relayout, fade, &scratch, ctx)
 	source_tiles_reconcile_cache_and_stale_tiles(self, update, &desired, &scratch, relayout, ctx)
-	source_tiles_update_rendered_layers_and_masks(self, update, ctx, &scratch)
+	source_tiles_update_rendered_layers_and_masks(self, update, relayout, ctx, &scratch)
 	self.scratch = scratch
 }
 
@@ -1202,6 +1202,7 @@ source_tiles_reconcile_cache_and_stale_tiles :: proc(
 source_tiles_update_rendered_layers_and_masks :: proc(
 	self: ^Source_Tiles,
 	update: ^Cover_Update,
+	relayout_requested: bool,
 	ctx: ^Store_Context,
 	scratch: ^Cover_Scratch,
 ) {
@@ -1211,6 +1212,18 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 		entry.needs_rendering = false
 		slot := mln_style.sorted_map_get(&self.tiles, entry.key) or_continue
 		assert(tile_is_renderable(&slot.tile))
+		// The contents to sync with the source's style, nil where every layer
+		// has to be asked.
+		geometry: ^Geometry_Contents
+		if contents := tile_contents(&slot.tile); contents != nil && self.style != nil && !rendered_is_held(&entry) {
+			geometry, _ = contents.(^Geometry_Contents)
+		}
+		if geometry != nil && !relayout_requested {
+			if synced, ok := geometry.synced_style.?; ok && synced.version == self.style.version {
+				entry.needs_rendering = synced.draws
+				continue
+			}
+		}
 		place := Repaint_Place {
 			tile       = &entry.key,
 			world      = view_world(parameters.view),
@@ -1230,6 +1243,9 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 			if updated.relayout {
 				append(&relayout, entry.key)
 			}
+		}
+		if geometry != nil {
+			geometry.synced_style = Synced_Style{self.style.version, entry.needs_rendering}
 		}
 	}
 	// A tile whose buckets couldn't write a layer's new values lays out with

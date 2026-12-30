@@ -173,8 +173,7 @@ render_orchestrator_content_elevation :: proc(
 		if !evaluation.min_elevation_from_buckets {
 			continue
 		}
-		id := layer_source_id(layer) or_continue
-		if source := render_orchestrator_source_tiles(self, id); source != nil {
+		if source := render_orchestrator_layer_source_tiles(self, int(index)); source != nil {
 			lower_to_buckets(&content.min, source, base.style)
 		}
 	}
@@ -208,20 +207,23 @@ render_orchestrator_update_render_tiles :: proc(
 	frame: ^Render_Frame,
 	changed_buckets: ^Changed_Buckets,
 ) {
-	sorted_by_y := make([dynamic]string, context.temp_allocator)
+	// The indexes in `render_sources`.
+	sorted_by_y := make([dynamic]int, context.temp_allocator)
 	for index in frame.layers {
-		layer := self.layers[index]
-		source, has_source := layer_source_id(layer)
-		if has_source && render_layer_tile_order(layer) == .By_Y && !slice.contains(sorted_by_y[:], source) {
-			append(&sorted_by_y, source)
+		source, source_idx := render_orchestrator_layer_render_source(self, int(index))
+		if source != nil &&
+		   render_layer_tile_order(self.layers[index]) == .By_Y &&
+		   !slice.contains(sorted_by_y[:], source_idx) {
+			append(&sorted_by_y, source_idx)
 		}
 	}
 
-	for _, &render_source in self.render_sources {
-		if !render_source_is_enabled(&render_source) {
+	for &slot in self.render_sources {
+		render_source := (&slot.?) or_continue
+		if !render_source_is_enabled(render_source) {
 			continue
 		}
-		if key, has_tiles := render_source_tiles(&render_source); has_tiles {
+		if key, has_tiles := render_source_tiles(render_source); has_tiles {
 			if tiles, found := &self.tile_store.sources[key]; found {
 				source_tiles_coalesce_feature_state(tiles, changed_buckets)
 			}
@@ -242,15 +244,16 @@ render_orchestrator_update_render_tiles :: proc(
 		self.view = view
 	}
 
-	for name, &render_source in self.render_sources {
-		if render_source_is_enabled(&render_source) {
+	for &slot, source_idx in self.render_sources {
+		render_source := (&slot.?) or_continue
+		if render_source_is_enabled(render_source) {
 			parameters := Render_Tile_Parameters {
 				transform = &frame.transform,
-				sort_by_y = slice.contains(sorted_by_y[:], name),
+				sort_by_y = slice.contains(sorted_by_y[:], source_idx),
 			}
-			render_source_update_render_tiles(&render_source, &self.tile_store, &parameters)
+			render_source_update_render_tiles(render_source, &self.tile_store, &parameters)
 		} else {
-			render_source_release_render_data(&render_source)
+			render_source_release_render_data(render_source)
 		}
 	}
 }
@@ -270,16 +273,9 @@ render_orchestrator_update_layer_tiles :: proc(
 	for index in frame.layers {
 		index := int(index)
 		render_layer := self.layers[index]
-		// The layer's source: its id and its render source, nil for none.
-		given: Maybe(Source_Contents_Of_Source)
-		source: ^Render_Source
-		if id, has_source := layer_source_id(render_layer); has_source {
-			if render_source, found := &self.render_sources[id]; found {
-				source = render_source
-				given = Source_Contents_Of_Source{id, render_source}
-			}
-		}
-		source_contents := source_contents_of(&contents, given, &self.tile_store.sources)
+		// nil for a layer without one.
+		source, source_idx := render_orchestrator_layer_render_source(self, index)
+		source_contents := source_contents_of(&contents, source, source_idx, &self.tile_store.sources)
 		occluders := render_source_clip_occluders(source, &self.tile_store.sources) if source != nil else nil
 		parameters := Layer_Update_Parameters {
 			view              = &frame.transform.view,
@@ -293,6 +289,13 @@ render_orchestrator_update_layer_tiles :: proc(
 			found             = &self.found_tiles,
 		}
 		render_layer_update(render_layer, &parameters)
+		if index >= len(self.layer_placement) {
+			continue
+		}
+		participant := self.layer_placement[index].? or_continue
+		if found, finds := render_layer_found(render_layer).?; finds && found.start == found.end {
+			continue
+		}
 		tiles: Maybe(Frame_Source_Tiles)
 		key: Maybe(Source_Key)
 		if source != nil {
@@ -306,7 +309,7 @@ render_orchestrator_update_layer_tiles :: proc(
 				key = tiles_key
 			}
 		}
-		placements_collect(&self.placements, index, render_layer, tiles, key)
+		placements_collect_for(&self.placements, participant, index, render_layer, tiles, key)
 	}
 }
 
@@ -656,6 +659,52 @@ render_orchestrator_apply_layer_changes :: proc(
 	}
 }
 
+// Makes the tables of the layers' sources and placement participants again.
+@(private)
+render_orchestrator_rebuild_layer_maps :: proc(self: ^Render_Orchestrator) {
+	source_count := len(self.sources_by_id)
+	render_orchestrator_truncate_source_maps(self, source_count)
+	for &indexes in self.layers_by_source {
+		clear(&indexes)
+	}
+	for len(self.layers_by_source) < source_count {
+		append(&self.layers_by_source, make([dynamic]int, self.allocator))
+	}
+	for len(self.filtered_layers_by_source) < source_count {
+		append(&self.filtered_layers_by_source, make([dynamic]^Erased_Evaluated_Layer, self.allocator))
+	}
+	resize(&self.source_filtered_dirty, source_count)
+	slice.fill(self.source_filtered_dirty[:], true)
+
+	clear(&self.no_source_layers)
+	clear(&self.layer_source_index)
+	reserve(&self.layer_source_index, len(self.layers))
+	clear(&self.layer_placement)
+	reserve(&self.layer_placement, len(self.layers))
+
+	for layer, index in self.layers {
+		style := render_layer_base(layer).style
+		source_index: Maybe(int)
+		if mln_style.erased_layer_style_info(style).source == .None {
+			append(&self.no_source_layers, index)
+		} else {
+			source := mln_style.erased_layer_style_base(style).source
+			if at, found := render_orchestrator_source_index_of(self, source); found {
+				append(&self.layers_by_source[at], index)
+				source_index = at
+			}
+		}
+		append(&self.layer_source_index, source_index)
+		placement: Maybe(int)
+		name := mln_style.erased_layer_style_type_name(style)
+		if participant, places := placements_participant_of(&self.placements, name); places {
+			placement = participant
+		}
+		append(&self.layer_placement, placement)
+	}
+	self.layer_maps_dirty = false
+}
+
 // Transitions and evaluates the layers whose values may have changed:
 // the added and changed ones, the ones whose values depend on a zoom or
 // global state that changed, the ones still transitioning or crossfading,
@@ -720,6 +769,11 @@ render_orchestrator_evaluate_layers :: proc(
 			previous_evaluated := erased_evaluated_layer_retain(render_layer_base(layer).evaluated_properties)
 			defer erased_evaluated_layer_release(previous_evaluated)
 			render_layer_evaluate(layer, &clock.evaluation)
+			if render_idx < len(self.layer_source_index) {
+				if source_idx, has_source := self.layer_source_index[render_idx].?; has_source {
+					self.source_filtered_dirty[source_idx] = true
+				}
+			}
 			repaints_rows := mln_style.erased_layer_style_repaints_rows(
 				erased_evaluated_layer_style(previous_evaluated),
 			)
@@ -738,42 +792,75 @@ render_orchestrator_evaluate_layers :: proc(
 	return constants_mask_changed[:]
 }
 
-// Makes and removes the render sources for the sources that changed,
-// and gives every source the update's feature state.
+// Drops the render source of `slot`, if it has one, and its tiles.
+@(private = "file")
+render_orchestrator_remove_render_source :: proc(self: ^Render_Orchestrator, slot: Maybe(Render_Source)) {
+	slot := slot
+	source, ok := &slot.?
+	if !ok {
+		return
+	}
+	key, has_tiles := render_source_tiles(source)
+	render_source_destroy(source)
+	if has_tiles {
+		tile_store_remove_source(&self.tile_store, key)
+	}
+}
+
+// Makes and removes the render sources for the sources that changed, which
+// keeps `self.render_sources` aligned with `self.sources_by_id`, and gives every
+// source the update's feature state. `previous_sources_by_id` are the sources
+// that `self.render_sources` is aligned with where the sources changed; nil
+// where they didn't. Takes ownership of them.
 @(private)
 render_orchestrator_apply_source_diff :: proc(
 	self: ^Render_Orchestrator,
+	previous_sources_by_id: Maybe([]mln_style.Source),
 	source_diff: ^mln_style.Item_Changes(mln_style.Source),
 	update_parameters: ^Update_Parameters,
 ) {
-	for id in mln_style.sorted_map_keys(&source_diff.removed) {
-		if id not_in self.render_sources {
-			continue
+	if old_sources, changed := previous_sources_by_id.?; changed {
+		old := self.render_sources
+		defer delete(old)
+		self.render_sources = make([dynamic]Maybe(Render_Source), 0, len(self.sources_by_id), self.allocator)
+		// Both are in the order of their sources' ids.
+		at := 0
+		for &style_source in self.sources_by_id {
+			id := mln_style.source_id(&style_source)
+			for at < len(old) && mln_style.source_id(&old_sources[at]) < id {
+				render_orchestrator_remove_render_source(self, old[at])
+				at += 1
+			}
+			slot: Maybe(Render_Source)
+			if at < len(old) && mln_style.source_id(&old_sources[at]) == id {
+				if mln_style.sorted_map_contains_key(&source_diff.removed, id) {
+					render_orchestrator_remove_render_source(self, old[at])
+				} else {
+					slot = old[at]
+				}
+				at += 1
+			}
+			if slot == nil && mln_style.sorted_map_contains_key(&source_diff.added, id) {
+				if made, ok := create(self.registry, &style_source, &self.tile_store, self.allocator); ok {
+					slot = made
+				}
+			}
+			append(&self.render_sources, slot)
 		}
-		owned_id, source := delete_key(&self.render_sources, id)
-		delete(owned_id, self.allocator)
-		key, has_tiles := render_source_tiles(&source)
-		render_source_destroy(&source)
-		if has_tiles {
-			tile_store_remove_source(&self.tile_store, key)
+		for slot in old[at:] {
+			render_orchestrator_remove_render_source(self, slot)
 		}
-	}
-
-	added := mln_style.sorted_map_iter(&source_diff.added)
-	for id, style_source in mln_style.sorted_map_iter_next(&added) {
-		if id in self.render_sources {
-			continue
-		}
-		render_source := create(self.registry, style_source, &self.tile_store, self.allocator) or_continue
-		self.render_sources[strings.clone(id, self.allocator)] = render_source
+		sources_by_id_destroy(old_sources, self.allocator)
 	}
 
 	// The update carries the map's whole feature state, so a render
 	// source, whether new, kept or rebuilt after `render_orchestrator_clear_data`,
 	// shows the state of the update it renders. A source whose state the update
 	// didn't change does nothing.
-	for id, &render_source in self.render_sources {
-		key := render_source_tiles(&render_source) or_continue
+	for &slot, i in self.render_sources {
+		render_source := (&slot.?) or_continue
+		key := render_source_tiles(render_source) or_continue
+		id := mln_style.source_id(&self.sources_by_id[i])
 		source := (&self.tile_store.sources[key]) or_continue
 		states, _ := mln_style.sorted_map_get(&update_parameters.feature_states.feature_states_by_source, id)
 		source_feature_state_set_states(&source.info.feature_state, states)
@@ -795,49 +882,12 @@ render_orchestrator_update_sources :: proc(
 	frame: ^Render_Frame,
 	allocator := context.allocator,
 ) -> []bool {
-	if len(self.sources_by_id) != 0 {
-		reserve(
-			&self.filtered_layers_for_source,
-			len(self.filtered_layers_for_source) + mln_style.layer_list_len(layers),
-		)
-	}
-
 	will_render := make([dynamic]bool, len(self.layers), allocator)
 
-	// One pass over the layers sorts out each source's, by its place in
-	// `sources_by_id`, in the style's order, and chooses the layers
-	// without a source. A layer whose source isn't in the style draws
-	// nothing.
-	layers_by_source := self.layers_by_source
-	self.layers_by_source = {}
-	for len(layers_by_source) > len(self.sources_by_id) {
-		delete(pop(&layers_by_source))
-	}
-	for len(layers_by_source) < len(self.sources_by_id) {
-		append(&layers_by_source, make([dynamic]int, self.allocator))
-	}
-	for &indexes in layers_by_source {
-		clear(&indexes)
-	}
-	for layer, index in self.layers {
+	for index in self.no_source_layers {
+		layer := self.layers[index]
 		base := render_layer_base(layer)
 		style := base.style
-		if mln_style.erased_layer_style_info(style).source != .None {
-			source := mln_style.erased_layer_style_base(style).source
-			at, found := slice.binary_search_by(
-				self.sources_by_id,
-				source,
-				proc(style_source: mln_style.Source, id: string) -> slice.Ordering {
-					style_source := style_source
-					return slice.cmp(mln_style.source_id(&style_source), id)
-				},
-			)
-			if found {
-				append(&layers_by_source[at], index)
-			}
-			continue
-		}
-
 		if is_visible_at(layer, self.zoom_history.last_zoom) {
 			// On the globe the background is a sphere mesh, not the
 			// backdrop, over terrain it drapes, and routed it draws
@@ -885,19 +935,19 @@ render_orchestrator_update_sources :: proc(
 	// auxiliary sources before Pass 1 so their zoom ranges are current for
 	// compatibility checks and auxiliary tile reads.
 	if has_transforms {
-		for &style_source in self.sources_by_id {
+		for &style_source, i in self.sources_by_id {
+			source := render_orchestrator_render_source_at(self, i)
 			id := mln_style.source_id(&style_source)
-			if transform_planning_is_aux_source(&self.transform_plan, id) ||
-			   len(transform_planning_aux_sources_for(&self.transform_plan, id)) != 0 {
-				if source, found := &self.render_sources[id]; found {
-					render_source_update_origin(source, &self.tile_store, &style_source, update_parameters)
-				}
+			if source != nil &&
+			   (transform_planning_is_aux_source(&self.transform_plan, id) ||
+					   len(transform_planning_aux_sources_for(&self.transform_plan, id)) != 0) {
+				render_source_update_origin(source, &self.tile_store, &style_source, update_parameters)
 			}
 		}
 	}
 
 	// Pass 1: update all sources that are not external auxiliary sources.
-	for source_layers, source_idx in layers_by_source {
+	for source_layers, source_idx in self.layers_by_source {
 		if has_transforms &&
 		   transform_planning_is_aux_source(
 			   &self.transform_plan,
@@ -965,13 +1015,13 @@ render_orchestrator_update_sources :: proc(
 			}
 		}
 
-		for source_layers, source_idx in layers_by_source {
+		for source_layers, source_idx in self.layers_by_source {
 			source_id := mln_style.source_id(&self.sources_by_id[source_idx])
 			if !transform_planning_is_aux_source(&self.transform_plan, source_id) {
 				continue
 			}
 			reads: []Data_Tile_ID
-			if source, found := &self.render_sources[source_id]; found {
+			if source := render_orchestrator_render_source_at(self, source_idx); source != nil {
 				if key, has_tiles := render_source_tiles(source); has_tiles {
 					reads = aux_reads_by_key[key][:]
 				}
@@ -992,7 +1042,6 @@ render_orchestrator_update_sources :: proc(
 		}
 	}
 
-	self.layers_by_source = layers_by_source
 	clear(&frame.layers)
 	reserve(&frame.layers, len(will_render))
 	for draws, index in will_render {
@@ -1015,6 +1064,10 @@ render_orchestrator_update_one_source :: proc(
 	clock: ^Style_Frame_Clock,
 	will_render: []bool,
 ) {
+	render_source := render_orchestrator_render_source_at(self, source_idx)
+	if render_source == nil {
+		return
+	}
 	tile_parameters := Tile_Parameters {
 		pixel_ratio             = update_parameters.pixel_ratio,
 		view                    = &update_parameters.view,
@@ -1036,9 +1089,11 @@ render_orchestrator_update_one_source :: proc(
 	defer tile_parameters_destroy(&tile_parameters)
 	style_source := mln_style.source_clone(&self.sources_by_id[source_idx])
 	defer mln_style.source_destroy(&style_source)
-	render_source, found := &self.render_sources[mln_style.source_id(&style_source)]
-	if !found {
-		return
+	filtered_layers := &self.filtered_layers_by_source[source_idx]
+	rebuild_filtered := self.source_filtered_dirty[source_idx]
+	if rebuild_filtered {
+		filtered_layers_clear(filtered_layers)
+		reserve(filtered_layers, len(indexes))
 	}
 	source_key, has_key := render_source_tiles(render_source)
 	source_needs_rendering := false
@@ -1103,7 +1158,9 @@ render_orchestrator_update_one_source :: proc(
 			global_state_requires_relayout ||
 			host_requires_relayout
 		if layer_is_visible {
-			append(&self.filtered_layers_for_source, erased_evaluated_layer_retain(base.evaluated_properties))
+			if rebuild_filtered {
+				append(filtered_layers, erased_evaluated_layer_retain(base.evaluated_properties))
+			}
 			if zoom_fits_layer {
 				source_needs_rendering = true
 				will_render[index] = true
@@ -1117,10 +1174,11 @@ render_orchestrator_update_one_source :: proc(
 			}
 		}
 	}
+	self.source_filtered_dirty[source_idx] = false
 	if !transform_planning_is_empty(&self.transform_plan) &&
 	   transform_planning_aux_filter_needs_relayout(
 		   &self.transform_plan,
-		   self.filtered_layers_for_source[:],
+		   filtered_layers[:],
 		   clock.global_state_changed,
 		   names_of(clock.changed_global_state_keys),
 		   clock.host_changed,
@@ -1143,7 +1201,7 @@ render_orchestrator_update_one_source :: proc(
 			source_key,
 			target_max_zoom,
 			self.zoom_history.last_zoom,
-			self.filtered_layers_for_source[:],
+			filtered_layers[:],
 			aux_source,
 			self,
 			self.allocator,
@@ -1160,7 +1218,7 @@ render_orchestrator_update_one_source :: proc(
 			render_source,
 			&self.tile_store,
 			owned_source,
-			self.filtered_layers_for_source[:],
+			filtered_layers[:],
 			&source_transforms,
 			aux_reads,
 			source_needs_rendering,
@@ -1172,7 +1230,7 @@ render_orchestrator_update_one_source :: proc(
 			render_source,
 			&self.tile_store,
 			owned_source,
-			self.filtered_layers_for_source[:],
+			filtered_layers[:],
 			&source_transforms,
 			aux_reads,
 			source_needs_rendering,
@@ -1180,10 +1238,6 @@ render_orchestrator_update_one_source :: proc(
 			&tile_parameters,
 		)
 	}
-	for evaluated in self.filtered_layers_for_source {
-		erased_evaluated_layer_release(evaluated)
-	}
-	clear(&self.filtered_layers_for_source)
 }
 
 // What a layer's tiles are laid out by depends on.
@@ -1199,7 +1253,10 @@ baked_dependencies :: proc(base: ^Render_Layer_Base) -> mln_style.Dependencies {
 // `transform_planning_for_source`; `ok` is false for a source without tiles.
 @(private = "file", require_results)
 aux_source :: proc(id: string, self: ^Render_Orchestrator) -> (key: Source_Key, min_zoom: Maybe(u8), ok: bool) {
-	source := (&self.render_sources[id]) or_return
+	source := render_orchestrator_render_source(self, id)
+	if source == nil {
+		return
+	}
 	key = render_source_tiles(source) or_return
 	if cover, has_cover := render_source_cover(source, &self.tile_store); has_cover {
 		min_zoom = cover.zoom_range.min
@@ -1320,8 +1377,8 @@ render_orchestrator_is_loaded :: proc(self: ^Render_Orchestrator) -> bool {
 		return false
 	}
 
-	for _, &source in self.render_sources {
-		if !render_source_is_loaded(&source, &self.tile_store) {
+	for &slot in self.render_sources {
+		if source, ok := &slot.?; ok && !render_source_is_loaded(source, &self.tile_store) {
 			return false
 		}
 	}

@@ -492,11 +492,12 @@ render_orchestrator_upload_sources :: proc(
 	context.allocator = self.allocator
 	ready := true
 	terrain_dirty := false
-	for id, &source in self.render_sources {
-		if !render_source_is_enabled(&source) {
+	for &slot, i in self.render_sources {
+		source := (&slot.?) or_continue
+		if !render_source_is_enabled(source) {
 			continue
 		}
-		status := render_source_upload(&source, gpu, &self.tile_store, context_, self.allocator)
+		status := render_source_upload(source, gpu, &self.tile_store, context_, self.allocator)
 		defer upload_status_destroy(&status, self.allocator)
 		switch reason in status {
 		case Upload_Status_Pending:
@@ -507,7 +508,7 @@ render_orchestrator_upload_sources :: proc(
 			if still {
 				message := strings.builder_make(context.temp_allocator)
 				strings.write_string(&message, "Source ")
-				support.write_rust_debug_str(&message, id)
+				support.write_rust_debug_str(&message, mln_style.source_id(&self.sources_by_id[i]))
 				strings.write_string(&message, " failed: ")
 				strings.write_string(&message, reason)
 				draw_context_fail(context_, strings.to_string(message))
@@ -675,8 +676,7 @@ render_orchestrator_update_layer_draws :: proc(
 	if shadow_wanted {
 		content, raised := render_orchestrator_content_elevation(self, frame)
 		for index in frame.layers {
-			source_id := layer_source_id(self.layers[index]) or_continue
-			if tiles := render_orchestrator_source_tiles(self, source_id); tiles != nil {
+			if tiles := render_orchestrator_layer_source_tiles(self, int(index)); tiles != nil {
 				content.max = support.max_num(content.max, tiles.max_content_elevation)
 			}
 		}
@@ -707,7 +707,6 @@ render_orchestrator_update_layer_draws :: proc(
 	defer source_contents_destroy(&contents)
 	for index in frame.layers {
 		render_layer := self.layers[index]
-		source := layer_source(render_layer, &self.render_sources, &self.tile_store, self.found_tiles[:], &contents)
 		// Over terrain, a layer that drapes draws nothing onto the frame,
 		// and its tile values draw in the drapes.
 		drapes_layer := frame.terrain && on_terrain_drapes(render_layer_terrain(render_layer))
@@ -716,6 +715,10 @@ render_orchestrator_update_layer_draws :: proc(
 			render_layer_remove_frame_draws(render_layer)
 			surface = true
 			continue
+		}
+		source: Maybe(Frame_Source_Tiles)
+		if found, finds := render_layer_found(render_layer).?; !finds || found.start != found.end {
+			source = render_orchestrator_layer_source(self, int(index), &contents)
 		}
 		scaled_target: Maybe(mln_gfx.Size)
 		if target, routed := route.?; routed {
@@ -836,13 +839,7 @@ render_orchestrator_update_layer_draws :: proc(
 				}
 			}
 			for index in drape_stacks_layers(&self.stacks, stack) {
-				source := layer_source(
-					self.layers[index],
-					&self.render_sources,
-					&self.tile_store,
-					self.found_tiles[:],
-					&drape_contents,
-				)
+				source := render_orchestrator_layer_source(self, int(index), &drape_contents)
 				drapes_key_layer(drapes, stack, self.layers[index], source, lit, blend_light)
 			}
 		}
@@ -857,13 +854,7 @@ render_orchestrator_update_layer_draws :: proc(
 		for stack in 0 ..< drape_stacks_len(&self.stacks) {
 			for index in drape_stacks_layers(&self.stacks, stack) {
 				render_layer := self.layers[index]
-				source := layer_source(
-					render_layer,
-					&self.render_sources,
-					&self.tile_store,
-					self.found_tiles[:],
-					&drape_contents,
-				)
+				source := render_orchestrator_layer_source(self, int(index), &drape_contents)
 				stores := Frame_Stores {
 					images     = &self.tile_store.ctx.images,
 					atlas      = &self.tile_store.ctx.atlas,

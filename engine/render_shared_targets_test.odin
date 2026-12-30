@@ -1572,6 +1572,7 @@ port__render__orchestrator__a_bottom_background_is_the_clear_color_where_nothing
 		)
 		defer support.arc_release(style)
 		apply_layers(&updating, nil, style)
+		render_orchestrator_rebuild_layer_maps(self)
 		evaluation := mln_style.property_evaluation_parameters_make(0.0)
 		defer mln_style.property_evaluation_parameters_destroy(&evaluation)
 		for layer in self.layers {
@@ -1852,13 +1853,19 @@ port__render__orchestrator__a_source_lays_out_again_for_what_its_tiles_are_laid_
 			strings.clone("s"),
 			erased_origin_create(Recording{&relayouts}, &recording_type),
 		)
-		self.render_sources[strings.clone("s")] = Tile_Source {
-			base = Render_Source_Base{style_source = mln_style.source_clone(&self.sources_by_id[0])},
-			key = key,
-			render_tiles = make([dynamic]Render_Tile),
-			order_by_id = make([dynamic]int),
-			order_by_y = make([dynamic]int),
-		}
+		append(
+			&self.render_sources,
+			Render_Source(
+				Tile_Source {
+					base = Render_Source_Base{style_source = mln_style.source_clone(&self.sources_by_id[0])},
+					key = key,
+					render_tiles = make([dynamic]Render_Tile),
+					order_by_id = make([dynamic]int),
+					order_by_y = make([dynamic]int),
+				},
+			),
+		)
+		render_orchestrator_rebuild_layer_maps(self)
 
 		clock := still_clock(nil)
 		defer style_frame_clock_destroy(&clock)
@@ -1884,9 +1891,10 @@ port__render__orchestrator__a_source_lays_out_again_for_what_its_tiles_are_laid_
 		defer delete(will_render, context.allocator)
 		testing.expectf(t, slice.equal(relayouts[:], []bool{c.relayouts}), "%s: %v", c.name, relayouts)
 		testing.expectf(t, slice.equal(will_render, []bool{c.draws}), "%s: %v", c.name, will_render)
-		render_source := &self.render_sources["s"]
+		render_source := render_orchestrator_render_source(self, "s")
 		testing.expectf(t, render_source_is_enabled(render_source) == c.draws, "%s: the source", c.name)
-		testing.expect_value(t, len(self.filtered_layers_for_source), 0)
+		shown := 0 if c.sourceless || c.visibility != SHOWN else 1
+		testing.expectf(t, len(self.filtered_layers_by_source[0]) == shown, "%s: the source's layers", c.name)
 	}
 }
 
@@ -1903,6 +1911,7 @@ port__render__orchestrator__a_jump_across_the_antimeridian_moves_the_wraps_once 
 	testing.expect(t, updating_run(&updating, updating_parameters(&updating, style)))
 	probe := probe_layer(BACKGROUND)
 	append(&self.layers, &probe.render_layer)
+	self.layer_maps_dirty = true
 	for longitude in ([?]f64{100.0, 179.0, -179.0, -170.0, 179.0, 170.0}) {
 		center, _ := mln_style.lat_lng_make(0.0, longitude)
 		transform_jump_to(&updating.transform, &Camera_Options{center = center, zoom = 3.0})
@@ -1924,6 +1933,7 @@ port__render__orchestrator__a_new_still_image_retries_once :: proc(t: ^testing.T
 	testing.expect(t, updating_run(&updating, updating_parameters(&updating, style, .Static)))
 	probe := probe_layer(BACKGROUND)
 	append(&self.layers, &probe.render_layer)
+	self.layer_maps_dirty = true
 	Step :: struct {
 		mode:       Map_Mode,
 		image:      Still_Image_Id,
@@ -1997,6 +2007,7 @@ port__render__orchestrator__a_style_without_routes_takes_its_layers_back :: proc
 	testing.expect(t, routing_is_empty(&self.routing))
 	probe := probe_layer(BACKGROUND)
 	append(&self.layers, &probe.render_layer)
+	self.layer_maps_dirty = true
 	images := self.draw_epochs.images
 	testing.expect(t, updating_run(&updating, updating_parameters(&updating, next)))
 	testing.expect_value(t, self.draw_epochs.images, images + 1)
@@ -2047,6 +2058,7 @@ port__render__orchestrator__a_loaded_map_at_rest_gives_up_unused_images_past_the
 		testing.expect(t, updating_run(&updating, first))
 		probe := probe_layer(BACKGROUND)
 		append(&self.layers, &probe.render_layer)
+		self.layer_maps_dirty = true
 		render_layer_base(&probe.render_layer).evaluation.repaint = c.repaint
 		parameters := updating_parameters(&updating, style)
 		parameters.style_loaded = c.loaded
@@ -2194,7 +2206,7 @@ port__render__orchestrator__a_source_that_no_layer_shows_keeps_cached_tiles_alon
 	style := described(low)
 	defer support.arc_release(style)
 	settle(&updating, style)
-	source := &self.render_sources["s"]
+	source := render_orchestrator_render_source(self, "s")
 	testing.expect(t, len(render_source_render_tiles(source)) != 0, "the frame's tiles")
 	testing.expect(t, len(render_source_tile_order(source, .By_Id)) != 0, "their order")
 
@@ -2223,7 +2235,7 @@ port__render__orchestrator__tiles_are_in_order_by_y_for_the_layers_that_draw_the
 	for order in Tile_Order {
 		probe.order = order
 		testing.expect(t, updating_run(&updating, updating_parameters(&updating, style)))
-		source := &self.render_sources["s"]
+		source := render_orchestrator_render_source(self, "s")
 		count := len(render_source_render_tiles(source))
 		testing.expect(t, count != 0)
 		testing.expect_value(t, len(render_source_tile_order(source, .By_Y)), count if order == .By_Y else 0)
@@ -2480,11 +2492,18 @@ port__render__orchestrator__a_synchronous_sources_answer_shows_in_the_next_updat
 	// The tile asks for its image in the update's cover, and gets it after.
 	loaded, drawn := updating_loads(&updating, updating_parameters(&updating, style))
 	testing.expect(t, drawn && !loaded, "the frame lacks the tile")
-	testing.expect_value(t, len(render_source_render_tiles(&updating.orchestrator.render_sources["s"])), 0)
+	testing.expect_value(
+		t,
+		len(render_source_render_tiles(render_orchestrator_render_source(&updating.orchestrator, "s"))),
+		0,
+	)
 	testing.expect(t, invalidations(&updating) != 0, "which asks for the next one")
 	loaded, _ = updating_loads(&updating, updating_parameters(&updating, style))
 	testing.expect(t, loaded)
-	testing.expect(t, len(render_source_render_tiles(&updating.orchestrator.render_sources["s"])) != 0)
+	testing.expect(
+		t,
+		len(render_source_render_tiles(render_orchestrator_render_source(&updating.orchestrator, "s"))) != 0,
+	)
 	testing.expect_value(t, invalidations(&updating), 0)
 }
 

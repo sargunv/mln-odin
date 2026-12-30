@@ -991,7 +991,8 @@ port__layer__render_layer__a_layer_keeps_the_values_of_its_tiles :: proc(t: ^tes
 	testing.expect(t, tile_map_is_empty(&hosted.tiles))
 	testing.expect_value(t, log_.dropped, log_.made)
 
-	// An update without the source finds no tiles.
+	// An update without the source finds no tiles, and one of a layer that has none
+	// from before does nothing.
 	found := make([dynamic]Found_Tile, 4)
 	defer delete(found)
 	hosted.draws_dirty = false
@@ -999,7 +1000,7 @@ port__layer__render_layer__a_layer_keeps_the_values_of_its_tiles :: proc(t: ^tes
 		found = &found,
 	}
 	render_layer_update(layer, &update)
-	expect_calls(t, &log_, "update 0")
+	expect_calls(t, &log_, "")
 	testing.expect_value(t, render_layer_found(layer), support.Range(int){4, 4})
 	testing.expect(t, !hosted.draws_dirty)
 

@@ -316,6 +316,12 @@ tile_tile_fade_shown :: proc(self: Tile_Tile_Fade($I), duration: time.Duration) 
 	return done if self.fade_in else 1.0 - done
 }
 
+// The tile `tile` holding nothing for the layer, without a fade.
+@(private, require_results)
+frame_tile_empty :: proc($I: typeid, tile: ^Render_Tile) -> Frame_Tile(I) {
+	return {tile = tile, wrap = tile.id.wrap}
+}
+
 // The tile `tile`, which shows `content`, as the layer `layer_id` sees it, and
 // where it found what the tile holds for the layer.
 @(private, require_results)

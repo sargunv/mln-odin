@@ -672,7 +672,9 @@ probes_frame :: proc(self: ^Probes, at: Maybe(time.Tick), fading_tiles := false)
 			render_layer = {vtable = &base_layer_vtable},
 			base = {style = layer_.style},
 		}
-		placements_collect(&self.placements, key, &render_layer_.render_layer, nil, nil)
+		name := mln_style.erased_layer_style_type_name(layer_.style)
+		participant := placements_participant_of(&self.placements, name) or_continue
+		placements_collect_for(&self.placements, participant, key, &render_layer_.render_layer, nil, nil)
 	}
 	strings.builder_reset(&self.calls)
 	buckets: Laid_Buckets

@@ -402,28 +402,21 @@ placements_begin_frame :: proc(self: ^Placements) {
 	}
 }
 
-// Collects `layer`, the frame's layer at `key`, once its update found
-// its tiles in `tiles`, those of its source `source`, if its type
-// places.
+// Collects `layer`, the frame's layer at `key`, into the participant at
+// `participant`, once its update found its tiles in `tiles`, those of its
+// source `source`.
 @(private)
-placements_collect :: proc(
+placements_collect_for :: proc(
 	self: ^Placements,
+	participant: int,
 	key: int,
 	layer: ^Render_Layer,
 	tiles: Maybe(Frame_Source_Tiles),
 	source: Maybe(Source_Key),
 ) {
-	style := render_layer_base(layer).style
-	name := mln_style.erased_layer_style_type_name(style)
-	index, places := placements_find_participant(self, name)
-	if !places {
-		return
-	}
-	if erased_placement_collect(self.participants[index], key, layer, tiles, source) {
-		append(
-			&self.layers,
-			Frame_Layer{participant = index, key = key, style = mln_style.erased_layer_style_retain(style)},
-		)
+	if erased_placement_collect(self.participants[participant], key, layer, tiles, source) {
+		style := mln_style.erased_layer_style_retain(render_layer_base(layer).style)
+		append(&self.layers, Frame_Layer{participant = participant, key = key, style = style})
 	}
 }
 
@@ -634,13 +627,13 @@ placements_get :: proc(self: ^Placements, $P: typeid) -> ^P {
 // otherwise. Borrowed: valid while `self` lives.
 @(private, require_results)
 placements_get_by_layer_type :: proc(self: ^Placements, layer_type: string) -> any {
-	index, places := placements_find_participant(self, layer_type)
+	index, places := placements_participant_of(self, layer_type)
 	return erased_placement_as_any(self.participants[index]) if places else {}
 }
 
 // The index of the participant that places the layers of type `layer_type`.
-@(private = "file", require_results)
-placements_find_participant :: proc(self: ^Placements, layer_type: string) -> (index: int, found: bool) {
+@(private, require_results)
+placements_participant_of :: proc(self: ^Placements, layer_type: string) -> (index: int, found: bool) {
 	for participant_, i in self.participants {
 		if erased_placement_layer_type(participant_) == layer_type {
 			return i, true
