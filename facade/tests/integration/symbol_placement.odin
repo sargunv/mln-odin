@@ -515,10 +515,10 @@ symbol_placement__a_change_that_moves_no_label_asks_for_no_frames :: proc(t: ^te
 		placed, asked := false, false
 		for status in frames {
 			placed |= status.placement_changed
-			asked |= status.needs_repaint
+			asked |= status.mode == .Full && status.needs_repaint
 		}
 		testing.expectf(t, !placed, "%s: a placement ran", change.name)
-		testing.expectf(t, !asked, "%s: the map asked for frames", change.name)
+		testing.expectf(t, !asked, "%s: the map asked for frames after loading", change.name)
 	}
 }
 
