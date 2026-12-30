@@ -1597,10 +1597,11 @@ find_wasm_ld() {
 NO_WASM_LD="no wasm-ld found: put LLVM's on PATH (mise install) or name it in MLN_WASM_LD"
 
 # What every build for a browser passes. The engine's queues need the atomics that
-# core:sync has on Wasm only with that feature; the memory is not a shared one. The
-# stack is below the module's data, so that an overflow traps; 8 MiB is a main thread's
-# on other systems.
-WASM_FLAGS="-target:js_wasm64p32 -target-features:atomics,bulk-memory -define:MLN_ENGINE_SQLITE_CACHE=false"
+# core:sync has on Wasm only with that feature; the memory is not a shared one. Every
+# browser with the JavaScript that the engine's scripts use has 128-bit SIMD. The stack
+# is below the module's data, so that an overflow traps; 8 MiB is a main thread's on other
+# systems.
+WASM_FLAGS="-target:js_wasm64p32 -target-features:atomics,bulk-memory,simd128 -define:MLN_ENGINE_SQLITE_CACHE=false"
 WASM_STACK=8388608
 # What a build for WebGL2 passes too: a module draws with one of the two.
 WEBGL2_DEFINES="MLN_ENGINE_WEBGPU=false MLN_GFX_WGSL=false MLN_ENGINE_GL=true MLN_GFX_GLSL_ES=true"
@@ -1661,7 +1662,10 @@ cmd_wasm() {
 	echo "$BUILT"
 	echo "linked: $(wasm_sizes "$built")"
 	[ $profile = release ] || return 0
-	wasm-opt "$built" -Oz --converge --one-caller-inline-max-function-size=20 --zero-filled-memory \
+	# Merging similar functions makes some that take a SIMD vector and call through a pointer
+	# while they hold it. Safari's compiler for ARM64 loses the upper half of such a vector.
+	wasm-opt "$built" -Oz --converge --one-caller-inline-max-function-size=20 \
+		--skip-pass=merge-similar-functions --zero-filled-memory \
 		--low-memory-unused --reorder-functions-by-name --strip-producers --strip-target-features --strip-debug \
 		-o "$BUILT" || die "wasm: wasm-opt failed"
 	echo "after wasm-opt: $(wasm_sizes "$BUILT")"
