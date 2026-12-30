@@ -374,8 +374,7 @@ Varyings main(VertexInput input) {
 #ifdef HEATMAP_POLYGON
 float mass(float2 uv) {
     float2 coord = (uv * 32.0 + 0.5) / 33.0;
-    float2 packedMass = integral_texture.SampleLevel(integral_sampler, coord, 0.0).rg;
-    return dot(packedMass, float2(256.0, 1.0) / 1028.0);
+    return integral_texture.SampleLevel(integral_sampler, coord, 0.0).r;
 }
 
 float tail(float t, float h, float dt, float dh) {

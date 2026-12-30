@@ -355,8 +355,7 @@ fn main(in: VertexInput) -> VertexOutput {
 #ifdef HEATMAP_POLYGON
 fn mass(uv: vec2<f32>) -> f32 {
     let coord = (uv * 32.0 + 0.5) / 33.0;
-    let packedMass = textureSampleLevel(integral, integral_sampler, coord, 0.0).rg;
-    return dot(packedMass, vec2<f32>(256.0, 1.0) / 1028.0);
+    return textureSampleLevel(integral, integral_sampler, coord, 0.0).r;
 }
 
 fn tail(t: f32, h: f32, dt: f32, dh: f32) -> f32 {

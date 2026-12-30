@@ -616,23 +616,19 @@ shape_template_ranges :: proc(
 	return ranges
 }
 
+@(private)
+INTEGRAL_TABLE_SIDE :: 33
+
 // Owen's T for an endpoint at tangential distance t and perpendicular
 // distance h. Columns sample u = t / (h + t), so the shader needs no atan.
-// Rows cover h in [0, 4] standard deviations. T is in [0, 1/4]. Store it
-// in two channels so linear filtering preserves small differences between
-// the two endpoints of a short edge. An RG sample decodes as
-// (256 R + G) / 1028, since 4 × 65535 / 255 = 1028.
+// Rows cover h in [0, 4] standard deviations. T is in [0, 1/4].
 //
-// The table is 33 texels on a side, which the shaders' lookups assume.
-// Neighboring fragments look up texels rows apart, so a larger table
-// misses in small texture caches. Linear filtering between these texels
-// stays within 0.0032 of T.
-//
-// Returns memory from `allocator`; free it with
-// `mln_style.bitmap_image_destroy`.
+// Stored as half floats (`Texture_Format.R16_Float`) so GPUs filter it in
+// floating point rather than quantizing 8-bit channels independently. The table
+// is 33 texels on a side, which the shaders' lookups assume.
 @(private, require_results)
-integral_table :: proc(allocator := context.allocator) -> mln_style.Premultiplied_Image {
-	SIDE :: 33
+integral_table :: proc() -> (table: [INTEGRAL_TABLE_SIDE * INTEGRAL_TABLE_SIDE]f16) {
+	SIDE :: INTEGRAL_TABLE_SIDE
 	SUBSTEPS :: 8
 	STEP :: f64(1.0) / f64(SIDE - 1)
 	// A part of the integral: its width, and what h² is multiplied by in its
@@ -641,7 +637,6 @@ integral_table :: proc(allocator := context.allocator) -> mln_style.Premultiplie
 		width:    f64,
 		exponent: f64,
 	}
-	image := mln_style.bitmap_image_make(mln_style.Premultiplied, {u32(SIDE), u32(SIDE)}, allocator)
 	angles: [SIDE]f64
 	for &angle, i in angles {
 		u := f64(i) * STEP
@@ -656,18 +651,16 @@ integral_table :: proc(allocator := context.allocator) -> mln_style.Premultiplie
 			subinterval = {width / math.TAU, -0.5 * scale * scale}
 		}
 	}
-	for row in 0 ..< len(image.data) / (4 * SIDE) {
-		pixels := image.data[row * 4 * SIDE:][:4 * SIDE]
+	for row in 0 ..< SIDE {
+		cells := table[row * SIDE:][:SIDE]
 		h := 4.0 * f64(row) * STEP
 		mass := 0.0
-		copy(pixels[:4], []u8{0, 0, 0, 255})
 		for &subintervals, i in intervals {
 			for subinterval in subintervals {
 				mass += math.exp(h * h * subinterval.exponent) * subinterval.width
 			}
-			texel := support.saturating_cast(u16, support.round(mass * 4.0 * 65535.0))
-			copy(pixels[4 * (i + 1):], []u8{u8(texel >> 8), u8(texel), 0, 255})
+			cells[i + 1] = f16(mass)
 		}
 	}
-	return image
+	return table
 }

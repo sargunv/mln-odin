@@ -376,8 +376,7 @@ FragmentStage vertex vertexMain(thread const VertexStage v [[stage_in]] MLN_VERT
 #ifdef HEATMAP_POLYGON
 float mass(float2 uv, texture2d<float> table, sampler s) {
     float2 coord = (uv * 32.0 + 0.5) / 33.0;
-    float2 packedMass = table.sample(s, coord, level(0.0)).rg;
-    return dot(packedMass, float2(256.0, 1.0) / 1028.0);
+    return table.sample(s, coord, level(0.0)).r;
 }
 
 float tail(float t, float h, float dt, float dh, texture2d<float> table, sampler s) {

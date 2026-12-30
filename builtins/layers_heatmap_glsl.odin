@@ -392,8 +392,7 @@ MLN_LOC(0) in highp vec4 v_edge;
 MLN_LOC(1) in highp float v_kind;
 highp float mass(highp vec2 uv) {
     highp vec2 coord = (uv * 32.0 + 0.5) / 33.0;
-    highp vec2 packedMass = textureLod(u_integral, coord, 0.0).rg;
-    return dot(packedMass, vec2(256.0, 1.0) / 1028.0);
+    return textureLod(u_integral, coord, 0.0).r;
 }
 
 highp float tail(highp float t, highp float h, highp float dt, highp float dh) {
@@ -440,6 +439,15 @@ void main() {
 `,
 }
 
+// The half-float polygon integral table needs full sampler precision on GL ES
+// so hardware linear filtering doesn't quantize short-edge tails. Not written
+// after start.
+@(private = "file")
+glsl_heatmap_shape_declarations := mln_gfx.Glsl_Es_Declarations {
+	members        = {{&heatmap_drawable_ubo_block, .Low, {"weight_t", "radius_t"}}},
+	highp_samplers = {"integral"},
+}
+
 // Not written after start.
 @(private)
-glsl_heatmap_shape_es := mln_gfx.glsl_source_es(&glsl_heatmap_shape, &glsl_heatmap_declarations)
+glsl_heatmap_shape_es := mln_gfx.glsl_source_es(&glsl_heatmap_shape, &glsl_heatmap_shape_declarations)

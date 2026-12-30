@@ -712,9 +712,7 @@ expect_painted_shapes :: proc(
 port__layers__heatmap__shape__integral_table_matches_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	table := integral_table()
-	defer mln_style.bitmap_image_destroy(&table)
-	testing.expect_value(t, table.size, {33, 33})
-	testing.expect_value(t, hash_of(table.data[:]), u64(0xafcc0fe4d04c38b0))
+	testing.expect_value(t, hash_of(table[:]), u64(0xd8d938640af1aab9))
 }
 
 @(test)

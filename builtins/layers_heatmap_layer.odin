@@ -3,6 +3,8 @@ package mln_builtins
 import "base:runtime"
 import "core:math"
 import "core:math/linalg"
+import "core:slice"
+import "core:strings"
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
@@ -755,11 +757,17 @@ render_heatmap_layer_meshes :: proc(
 		if shapes.shape != .Line {
 			shader = mln_gfx.shader_key_with_define(shader, POLYGON)
 			if self.integral == nil {
-				self.integral = mln_engine.resources_image_texture(
-					res,
-					mln_style.shared_premultiplied_image_create(integral_table()),
-					linear_clamped(),
-				)
+				texture := mln_engine.resources_texture(res, .R16_Float, linear_clamped())
+				data := integral_table()
+				size := mln_gfx.Size{INTEGRAL_TABLE_SIDE, INTEGRAL_TABLE_SIDE}
+				if err := mln_engine.resources_write_texture(res, &texture, slice.to_bytes(data[:]), size);
+				   err != nil {
+					text := strings.builder_make(context.temp_allocator)
+					strings.write_string(&text, "Uploading heatmap integral table failed: ")
+					mln_gfx.gpu_error_format(&text, err)
+					mln_engine.resources_fail(res, strings.to_string(text))
+				}
+				self.integral = texture
 			}
 			table, _ := &self.integral.?
 			textures[INTEGRAL_SLOT] = mln_engine.store_shared_clone(table)
