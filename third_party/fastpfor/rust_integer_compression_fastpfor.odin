@@ -12,10 +12,18 @@ FAST_PFOR_BLOCK_N :: 256
 OVERHEAD_OF_EACH_EXCEPT :: u32(8)
 
 // Default page size in number of integers.
-@(private = "file")
+@(private)
 DEFAULT_PAGE_SIZE :: u32(65536)
 
 #assert(DEFAULT_PAGE_SIZE % FAST_PFOR_BLOCK_N == 0)
+
+// Values per group in the interleaved layout.
+@(private)
+GROUP :: 128
+
+// Input words per packed bit for one interleaved group.
+@(private)
+GROUP_WORDS_PER_BIT :: u32(GROUP / 32)
 
 // Elements by which `grow_to` lengthens an output vector at a time: few enough (16 KiB of `u32`)
 // to still be in the L1 cache when the kernels overwrite them.
@@ -28,7 +36,7 @@ GROW_STEP :: 4096
 // it in small steps just ahead of the writes is much cheaper than zero-filling it all up front: a whole
 // output does not fit in the cache, so every element would be written to memory twice.
 @(private = "file")
-grow_to :: proc(output: ^[dynamic]u32, len_: int) {
+grow_to :: proc(output: ^[dynamic]$E, len_: int) {
 	if len(output) >= len_ {
 		return
 	}
@@ -167,11 +175,48 @@ fast_pfor_block_decode_headless_blocks :: proc(
 	output: ^[dynamic]u32,
 	output_offset: ^u32,
 ) -> Fast_PFor_Error {
-	mynvalue := greatest_multiple(inlength, FAST_PFOR_BLOCK_N)
+	return decode_headless_blocks(
+		false,
+		FAST_PFOR_BLOCK_N,
+		&codec.exception_buffers,
+		codec.page_size,
+		input,
+		inlength,
+		input_offset,
+		output,
+		output_offset,
+	)
+}
+
+// `inlength` values, page by page, in blocks of `N` values of the layout that
+// `INTERLEAVED` chooses.
+@(private)
+decode_headless_blocks :: proc(
+	$INTERLEAVED: bool,
+	$N: u32,
+	exception_buffers: ^[$BUCKETS][dynamic]$T,
+	page_size: u32,
+	input: []u32,
+	inlength: u32,
+	input_offset: ^u32,
+	output: ^[dynamic]T,
+	output_offset: ^u32,
+) -> Fast_PFor_Error {
+	mynvalue := greatest_multiple(inlength, N)
 	final_out := output_offset^ + mynvalue
 	for output_offset^ != final_out {
-		this_size := min(codec.page_size, final_out - output_offset^)
-		fast_pfor_block_decode_page(codec, input, input_offset, output, output_offset, this_size) or_return
+		this_size := min(page_size, final_out - output_offset^)
+		decode_page(
+			INTERLEAVED,
+			N,
+			exception_buffers,
+			page_size,
+			input,
+			input_offset,
+			output,
+			output_offset,
+			this_size,
+		) or_return
 	}
 	return nil
 }
@@ -348,17 +393,25 @@ fast_pfor_block_best_bit_from_data :: proc(codec: ^Fast_PFor_Block, block: ^[FAS
 // Reads header to locate exception data, loads exceptions by bit width, unpacks
 // regular values per block, patches in exceptions by position.
 //
+// `INTERLEAVED` selects the layout: the interleaved one packs its blocks, and
+// each exception array but its last values, in groups of `GROUP` values.
+//
 // `this_size` is the expected decompressed integer count. `input_offset`
 // advances by the words read, `output_offset` by `this_size`.
-@(private)
-fast_pfor_block_decode_page :: proc(
-	codec: ^Fast_PFor_Block,
+@(private = "file")
+decode_page :: proc(
+	$INTERLEAVED: bool,
+	$N: u32,
+	exception_buffers: ^[$BUCKETS][dynamic]$T,
+	page_size: u32,
 	input: []u32,
 	input_offset: ^u32,
-	output: ^[dynamic]u32,
+	output: ^[dynamic]T,
 	output_offset: ^u32,
 	this_size: u32,
-) -> Fast_PFor_Error {
+) -> Fast_PFor_Error where BUCKETS ==
+	size_of(T) * 8 + 1 {
+	WIDTH :: u8(size_of(T) * 8)
 	if len(input) > int(max(u32)) {
 		return Fast_PFor_Error_Invalid_Input_Length(len(input))
 	}
@@ -391,28 +444,45 @@ fast_pfor_block_decode_page :: proc(
 	length := bytesize / 4 + (1 if bytesize % 4 != 0 else 0) // div_ceil
 	inexcept = checked_add_u32(inexcept, length) or_return
 
-	bitmap := get_val(input, int(inexcept)) or_return
-	inexcept = checked_add_u32(inexcept, FAST_PFOR_INT_BITMAP_WORDS) or_return
+	bitmap := T(get_val(input, int(inexcept)) or_return)
+	when T == u64 {
+		high_pos := checked_add_u32(inexcept, 1) or_return
+		bitmap |= u64(get_val(input, int(high_pos)) or_return) << 32
+	}
+	inexcept = checked_add_u32(inexcept, u32(WIDTH) / 32) or_return
 
-	exception_counts: Data_Pointers
-	for k in u32(2) ..= u32(FAST_PFOR_INT_WIDTH) {
-		if bitmap & (u32(1) << (k - 1)) == 0 {
+	exception_counts: [BUCKETS]int
+	for k in u32(2) ..= u32(WIDTH) {
+		if bitmap & (T(1) << (k - 1)) == 0 {
 			continue
 		}
 		size := get_val(input, int(inexcept)) or_return
 		inexcept = checked_add_u32(inexcept, 1) or_return
 		// Reject adversarial inputs: exceptions can't exceed the page size.
-		if size > codec.page_size {
+		if size > page_size {
 			return Fast_PFor_Error_Not_Enough_Data{}
 		}
 		exception_counts[k] = int(size)
 		// Ensure the buffer is large enough for `size` values, rounded up
 		// to the next group of 32 for the bitunpacking calls.
 		rounded_up := (int(size) + 31) / 32 * 32
-		if len(codec.exception_buffers[k]) < rounded_up {
-			resize(&codec.exception_buffers[k], rounded_up)
+		if len(exception_buffers[k]) < rounded_up {
+			resize(&exception_buffers[k], rounded_up)
 		}
 		j: u32 = 0
+		when INTERLEAVED {
+			// Whole interleaved groups first, then the 32-value groups below handle the rest.
+			for size - j >= GROUP {
+				words := GROUP_WORDS_PER_BIT * k
+				group_end, group_end_overflow := intrinsics.overflow_add(inexcept, words)
+				if group_end_overflow || group_end > n {
+					return Fast_PFor_Error_Not_Enough_Data{}
+				}
+				unpack_group(input, int(inexcept), exception_buffers[k][:], int(j), u8(k))
+				inexcept = group_end
+				j += GROUP
+			}
+		}
 		// Process full groups directly from input
 		for {
 			j32, j32_overflow := intrinsics.overflow_add(j, 32)
@@ -423,7 +493,7 @@ fast_pfor_block_decode_page :: proc(
 			if ie_overflow || ie > n {
 				break
 			}
-			fast_unpack(input, int(inexcept), codec.exception_buffers[k][:], int(j), u8(k))
+			unpack_32(input, int(inexcept), exception_buffers[k][:], int(j), u8(k))
 			inexcept = ie
 			j = j32
 		}
@@ -445,7 +515,7 @@ fast_pfor_block_decode_page :: proc(
 				return Fast_PFor_Error_Not_Enough_Data{}
 			}
 			copy(tail_buf[:copy_len], input[start:start + copy_len])
-			fast_unpack(tail_buf[:], 0, codec.exception_buffers[k][:], int(j), u8(k))
+			unpack_32(tail_buf[:], 0, exception_buffers[k][:], int(j), u8(k))
 			inexcept += k
 			j += 32
 		}
@@ -453,14 +523,14 @@ fast_pfor_block_decode_page :: proc(
 		inexcept -= (overflow * k) / 32
 	}
 
-	codec.data_pointers = {}
+	data_pointers: [BUCKETS]int
 	tmp_output_offset := output_offset^
 	tmp_input_offset := input_offset^
 
-	run_end := this_size / FAST_PFOR_BLOCK_N
+	run_end := this_size / N
 	for _ in 0 ..< run_end {
 		bits := get_val(meta, byte_pos) or_return
-		if bits > FAST_PFOR_INT_WIDTH {
+		if bits > WIDTH {
 			return Fast_PFor_Error_Not_Enough_Data{}
 		}
 		byte_pos += 1
@@ -468,19 +538,24 @@ fast_pfor_block_decode_page :: proc(
 		byte_pos += 1
 
 		block_start := int(tmp_output_offset)
-		grow_to(output, block_start + FAST_PFOR_BLOCK_N)
-		block := output[block_start:block_start + FAST_PFOR_BLOCK_N]
-		group, words_per_group := 32, u32(bits)
-		block_words := int(words_per_group) * (FAST_PFOR_BLOCK_N / group)
+		grow_to(output, block_start + int(N))
+		block := output[block_start:block_start + int(N)]
+		group := int(GROUP) when INTERLEAVED else 32
+		words_per_group := GROUP_WORDS_PER_BIT * u32(bits) when INTERLEAVED else u32(bits)
+		block_words := int(words_per_group) * (int(N) / group)
 		in_start := int(tmp_input_offset)
 		// A block must not run into the metadata size word.
 		in_end, in_end_overflow := intrinsics.overflow_add(in_start, block_words)
 		if in_end_overflow || in_end > int(meta_size_pos) {
 			return Fast_PFor_Error_Not_Enough_Data{}
 		}
-		for k := 0; k < FAST_PFOR_BLOCK_N; k += group {
+		for k := 0; k < int(N); k += group {
 			in_pos := in_start + k / group * int(words_per_group)
-			fast_unpack(input, in_pos, block, k, bits)
+			when INTERLEAVED {
+				unpack_group(input, in_pos, block, k, bits)
+			} else {
+				unpack_32(input, in_pos, block, k, bits)
+			}
 		}
 		tmp_input_offset += u32(block_words) // safe: checked against meta_size_pos above
 
@@ -491,7 +566,7 @@ fast_pfor_block_decode_page :: proc(
 				return Fast_PFor_Error_Not_Enough_Data{}
 			}
 			index := maxbits - bits
-			if maxbits > FAST_PFOR_INT_WIDTH || index == 0 || index > FAST_PFOR_INT_WIDTH {
+			if maxbits > WIDTH || index == 0 || index > WIDTH {
 				return Fast_PFor_Error_Not_Enough_Data{}
 			}
 			count := int(num_exceptions)
@@ -505,27 +580,27 @@ fast_pfor_block_decode_page :: proc(
 					if int(pos) >= len(block) {
 						return Fast_PFor_Error_Not_Enough_Data{}
 					}
-					block[pos] |= u32(1) << bits
+					block[pos] |= T(1) << bits
 				}
 			} else {
-				first := codec.data_pointers[index]
+				first := data_pointers[index]
 				end := first + count
 				// Reject exceptions beyond the array's declared size, even if a previous
 				// call left a longer buffer behind.
 				if end > exception_counts[index] {
 					return Fast_PFor_Error_Not_Enough_Data{}
 				}
-				values := codec.exception_buffers[index][first:end]
+				values := exception_buffers[index][first:end]
 				for pos, i in positions {
 					if int(pos) >= len(block) {
 						return Fast_PFor_Error_Not_Enough_Data{}
 					}
 					block[pos] |= values[i] << bits
 				}
-				codec.data_pointers[index] = end
+				data_pointers[index] = end
 			}
 		}
-		tmp_output_offset += FAST_PFOR_BLOCK_N
+		tmp_output_offset += N
 	}
 	// The packed blocks end at the metadata size word, with no words left between.
 	if tmp_input_offset < meta_size_pos {
@@ -599,11 +674,29 @@ fast_pfor_block_decode_blocks :: proc(
 	consumed: int,
 	err: Fast_PFor_Error,
 ) {
+	return decode_blocks(false, FAST_PFOR_BLOCK_N, &codec.exception_buffers, codec.page_size, input, expected_len, out)
+}
+
+// `fast_pfor_block_decode_blocks` for blocks of `N` values of the layout that
+// `INTERLEAVED` chooses.
+@(private)
+decode_blocks :: proc(
+	$INTERLEAVED: bool,
+	$N: u32,
+	exception_buffers: ^[$BUCKETS][dynamic]$T,
+	page_size: u32,
+	input: []u32,
+	expected_len: Maybe(u32),
+	out: ^[dynamic]T,
+) -> (
+	consumed: int,
+	err: Fast_PFor_Error,
+) {
 	if len(input) == 0 {
 		return 0, Fast_PFor_Error_Not_Enough_Data{}
 	}
 	block_n_values, rest := input[0], input[1:]
-	if block_n_values % FAST_PFOR_BLOCK_N != 0 {
+	if block_n_values % N != 0 {
 		return 0, Fast_PFor_Error_Not_Enough_Data{}
 	}
 	if expected, ok := expected_len.?; ok {
@@ -614,24 +707,33 @@ fast_pfor_block_decode_blocks :: proc(
 	} else if int(block_n_values) > max_decompressed_len(len(input)) {
 		return 0, Fast_PFor_Error_Not_Enough_Data{}
 	}
-	n_blocks := int(block_n_values) / FAST_PFOR_BLOCK_N
+	n_blocks := int(block_n_values) / int(N)
 	if n_blocks == 0 {
 		return 1, nil
 	}
 	// The decoder grows `out` as it writes, so only reserve room.
-	reserve(out, len(out) + n_blocks * FAST_PFOR_BLOCK_N)
+	reserve(out, len(out) + n_blocks * int(N))
 	start := len(out)
-	if start + n_blocks * FAST_PFOR_BLOCK_N > int(max(u32)) {
+	if start + n_blocks * int(N) > int(max(u32)) {
 		return 0, Fast_PFor_Error_Output_Buffer_Too_Small{}
 	}
 	in_off: u32 = 0
 	out_off := u32(start)
 
-	fast_pfor_block_decode_headless_blocks(codec, rest, block_n_values, &in_off, out, &out_off) or_return
+	decode_headless_blocks(
+		INTERLEAVED,
+		N,
+		exception_buffers,
+		page_size,
+		rest,
+		block_n_values,
+		&in_off,
+		out,
+		&out_off,
+	) or_return
 
-	// `fast_pfor_block_decode_headless_blocks` only succeeds once it has filled
-	// every block.
-	assert(len(out) == start + n_blocks * FAST_PFOR_BLOCK_N)
+	// `decode_headless_blocks` only succeeds once it has filled every block.
+	assert(len(out) == start + n_blocks * int(N))
 	// +1 for the header word (block_n_values) that precedes `rest`.
 	return 1 + int(in_off), nil
 }

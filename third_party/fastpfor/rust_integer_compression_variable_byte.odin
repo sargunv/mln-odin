@@ -218,3 +218,24 @@ variable_byte_decode :: proc(input: []u32, out: ^[dynamic]u32, expected_len: May
 	}
 	return nil
 }
+
+// Decompress a slice of `u64` values, of up to ten bytes each, appending them
+// to `out`. A last value whose end is missing is dropped, as padding is.
+@(private)
+variable_byte_decode_wide :: proc(input: []u32, out: ^[dynamic]u64) -> Fast_PFor_Error {
+	value: u64
+	shift: uint
+	for c in slice.reinterpret([]u8, input) {
+		if shift >= 64 {
+			return Fast_PFor_Error_Not_Enough_Data{}
+		}
+		value |= u64(c & 0x7F) << shift
+		if c >= 0x80 {
+			append(out, value)
+			value, shift = 0, 0
+		} else {
+			shift += 7
+		}
+	}
+	return nil
+}

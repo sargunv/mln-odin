@@ -1,9 +1,10 @@
 # fastpfor goldens
 
 What fastpfor 0.10.1, the version mln-rs's `Cargo.lock` pins, encodes and
-decodes with `FastPForSequential32x256`, the only codec mln-rs reaches
-(mlt-core 0.29.0 decodes FastPFOR streams with it in `codecs/fastpfor.rs`, and
-its encoder writes them with it). The crate is built as mlt-core builds it:
+decodes with the codecs that mln-rs reaches through mlt-core 0.29.0
+(`codecs/fastpfor.rs`): `FastPForSequential32x256` for the FastPFOR streams of
+v1 layers, which its encoder writes with it too, and, to decode those of v2
+layers, `FastPForInterleaved32x128` and `FastPForInterleaved64x128`. The crate is built as mlt-core builds it:
 features `rust` and the default `simd`, so on aarch64 its `Auto` kernels run
 the NEON sequential code, which this package's portable kernels must match.
 
@@ -19,16 +20,29 @@ The header of `codec.tsv` defines every row and the input generators
 large inputs are not stored; encodings past 600 words are stored as their
 word count and FNV-1a 64 hash. The crate panics on none of the rows.
 
+`interleaved.tsv` holds what the interleaved codecs decode, for
+`port__fastpfor__interleaved_decodes_match_rust`; its header defines the rows. Each
+payload, with changes of its words and other expected lengths, is decoded to both
+`u32` and `u64`:
+
+- `spec/` are the payloads of whole words of `test/fixtures/fastpfor/0x02` in the
+  [tile spec's repository](https://github.com/maplibre/maplibre-tile-spec) at
+  `9b03308d6`, with a case for each branch of the decoder.
+- `u64/` are what `FastPForInterleaved64x128` encodes of generated values: every
+  bit width 0 to 64, exceptions over several base widths, tails, and two pages.
+
 ## Oracle
 
-Two Rust programs that are not in this tree made the files, built without debug
-assertions or overflow checks, as mln-rs's release builds are:
+Rust programs that are not in this tree made the files, built without debug
+assertions or overflow checks, as mln-rs's release builds are. Two are for `codec.tsv`:
 
 - One decodes the MLT tiles with mlt-core 0.26.0 against a copy of fastpfor
   0.10.1 whose `FastPForCodec::decode` also records the words and expected
   length it is given. Its records are the inputs of the codec's cases.
 - The other runs the unmodified crate and its kernel sources over the corpus
   and writes `codec.tsv`.
+
+A third, with the unmodified crate, writes `interleaved.tsv`.
 
 The files need making again when mln-rs moves to another fastpfor or mlt-core
 version, or mln-rs's MLT tiles change.

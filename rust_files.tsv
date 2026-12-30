@@ -2028,6 +2028,7 @@ third_party/fastpfor/rust_fastpfor_codec.odin	fastpfor 0.10.1 src/rust/fastpfor_
 third_party/fastpfor/rust_fastpfor_codec_test.odin	fastpfor 0.10.1 src/rust/fastpfor_codec.rs	MIT OR Apache-2.0
 third_party/fastpfor/rust_integer_compression_bit_pack32.odin	fastpfor 0.10.1 src/rust/integer_compression/bit_pack32.rs	MIT OR Apache-2.0
 third_party/fastpfor/rust_integer_compression_bit_pack32_test.odin	fastpfor 0.10.1 src/rust/integer_compression/bit_pack32.rs	MIT OR Apache-2.0
+third_party/fastpfor/rust_integer_compression_bit_pack64.odin	fastpfor 0.10.1 src/rust/integer_compression/bit_pack64.rs	MIT OR Apache-2.0
 third_party/fastpfor/rust_integer_compression_bit_unpack32.odin	fastpfor 0.10.1 src/rust/integer_compression/bit_unpack32.rs	MIT OR Apache-2.0
 third_party/fastpfor/rust_integer_compression_fastpfor.odin	fastpfor 0.10.1 src/rust/integer_compression/fastpfor.rs	MIT OR Apache-2.0
 third_party/fastpfor/rust_integer_compression_fastpfor.odin	fastpfor 0.10.1 src/rust/integer_compression/fastpfor32.rs	MIT OR Apache-2.0
@@ -2035,6 +2036,7 @@ third_party/fastpfor/rust_integer_compression_fastpfor_int.odin	fastpfor 0.10.1 
 third_party/fastpfor/rust_integer_compression_fastpfor_test.odin	fastpfor 0.10.1 src/rust/integer_compression/fastpfor32.rs	MIT OR Apache-2.0
 third_party/fastpfor/rust_integer_compression_variable_byte.odin	fastpfor 0.10.1 src/rust/integer_compression/variable_byte.rs	MIT OR Apache-2.0
 third_party/fastpfor/rust_integer_compression_variable_byte_test.odin	fastpfor 0.10.1 src/rust/integer_compression/variable_byte.rs	MIT OR Apache-2.0
+third_party/fastpfor/rust_kernels_lanes.odin	fastpfor 0.10.1 src/rust/kernels/lanes.rs	MIT OR Apache-2.0
 third_party/font_types/bbox.odin	font-types 0.12.7 src/bbox.rs	MIT OR Apache-2.0
 third_party/font_types/fixed.odin	font-types 0.12.7 src/fixed.rs	MIT OR Apache-2.0
 third_party/font_types/fixed_test.odin	font-types 0.12.7 src/fixed.rs	MIT OR Apache-2.0

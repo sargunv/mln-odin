@@ -58,12 +58,60 @@ fast_pfor_codec_decode :: proc(
 	out: ^[dynamic]u32,
 	expected_len: Maybe(u32),
 ) -> Fast_PFor_Error {
+	return decode_any_len(
+		false,
+		FAST_PFOR_BLOCK_N,
+		&codec.block.exception_buffers,
+		codec.block.page_size,
+		input,
+		out,
+		expected_len,
+	)
+}
+
+// Decompresses `input`, appending the values to `out`, which are `u32` or `u64`:
+// blocks of 128 values in the interleaved layout, byte-identical to the C++
+// `SIMDFastPFor<4>` codec for `u32` (C++ has none for `u64`), then the remaining
+// values as variable-byte data. A stream carries no mark of its layout: one that
+// `fast_pfor_codec_encode` made gives wrong values or an error here.
+//
+// `expected_len` is as `fast_pfor_codec_decode` has it. The working memory comes
+// from `allocator`.
+fast_pfor_interleaved_decode :: proc(
+	input: []u32,
+	out: ^[dynamic]$T,
+	expected_len: Maybe(u32),
+	allocator := context.allocator,
+) -> Fast_PFor_Error where T == u32 ||
+	T == u64 {
+	exception_buffers: [size_of(T) * 8 + 1][dynamic]T
+	for &buffer in exception_buffers {
+		buffer = make([dynamic]T, allocator)
+	}
+	defer for buffer in exception_buffers {
+		delete(buffer)
+	}
+	return decode_any_len(true, GROUP, &exception_buffers, DEFAULT_PAGE_SIZE, input, out, expected_len)
+}
+
+// `fast_pfor_codec_decode` for blocks of `N` values of the layout that
+// `INTERLEAVED` chooses.
+@(private = "file")
+decode_any_len :: proc(
+	$INTERLEAVED: bool,
+	$N: u32,
+	exception_buffers: ^[$BUCKETS][dynamic]$T,
+	page_size: u32,
+	input: []u32,
+	out: ^[dynamic]T,
+	expected_len: Maybe(u32),
+) -> Fast_PFor_Error {
 	start_len := len(out)
 	block_expected: Maybe(u32)
 	if expected, ok := expected_len.?; ok {
 		check_expected_count(int(expected), len(input)) or_return
 		reserve(out, len(out) + int(expected))
-		block_expected = greatest_multiple(expected, FAST_PFOR_BLOCK_N)
+		block_expected = greatest_multiple(expected, N)
 	}
 
 	if len(input) == 0 {
@@ -71,8 +119,12 @@ fast_pfor_codec_decode :: proc(
 		return nil
 	}
 
-	consumed := fast_pfor_block_decode_blocks(&codec.block, input, block_expected, out) or_return
-	variable_byte_decode(input[consumed:], out, nil) or_return
+	consumed := decode_blocks(INTERLEAVED, N, exception_buffers, page_size, input, block_expected, out) or_return
+	when T == u32 {
+		variable_byte_decode(input[consumed:], out, nil) or_return
+	} else {
+		variable_byte_decode_wide(input[consumed:], out) or_return
+	}
 
 	if expected, ok := expected_len.?; ok {
 		return check_decoded_count(len(out) - start_len, int(expected))
