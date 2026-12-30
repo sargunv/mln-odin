@@ -144,7 +144,7 @@ Feature_Parts :: struct {
 	// (`mln_style.geometry_tile_feature_whole_polygons`): in the order of
 	// their features, and of the features' polygons.
 	whole_polygons: [dynamic]Whole_Polygon, // Owned.
-	// Heights in feature order, or empty for two-dimensional tiles.
+	// Heights in feature order, all in one mode, or empty for a 2D tile.
 	heights:        [dynamic]mln_style.Heights, // Owned.
 }
 
@@ -549,6 +549,27 @@ tile_layer_edits :: proc(self: ^Tile_Layer) -> ^Transformed_Features {
 	return nil
 }
 
+// The height mode of the layer's features, nil for two-dimensional ones.
+// Replacements inherit the source layer's reference even when the
+// transform replaces every feature or returns only XY coordinates.
+@(private, require_results)
+tile_layer_height_mode :: proc(self: ^Tile_Layer) -> Maybe(mln_style.Height_Mode) {
+	switch &v in self {
+	case Tile_Layer_Mvt, Tile_Layer_Mlt:
+	case Tile_Layer_Features:
+		if len(v.heights) > 0 {
+			return v.heights[0].mode
+		}
+	case ^Cut_Layer:
+		if len(v.features) > 0 && v.features[0].geometry.heights != nil {
+			return v.features[0].geometry.heights.mode
+		}
+	case Tile_Layer_Transformed:
+		return tile_layer_height_mode(v.base)
+	}
+	return nil
+}
+
 // The layer's name; empty for features. Borrowed: valid while the layer lives.
 @(private, require_results)
 tile_layer_name :: proc(self: ^Tile_Layer) -> string {
@@ -669,7 +690,13 @@ tile_layer_feature :: proc(
 		end := partition_point(whole, index, proc(item: Whole_Polygon, index: int) -> slice.Ordering {
 			return .Less if int(item.feature) == index else .Greater
 		})
-		heights := &v.heights[index] if index < len(v.heights) else nil
+		heights: ^mln_style.Heights
+		if len(v.heights) > 0 {
+			if index >= len(v.heights) || v.heights[index].mode != v.heights[0].mode {
+				return {}, tile_error_geometry("inconsistent feature heights in tile layer")
+			}
+			heights = &v.heights[index]
+		}
 		result.variant = Tile_Data_Feature_Features{&v.features[index], whole[:end], heights}
 	case ^Cut_Layer:
 		features := v.features[:]

@@ -283,3 +283,24 @@ per_feature_dashes_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, o
 	per_feature_dashes_destroy(&value)
 	return {}, false
 }
+
+@(private)
+line_heights_write :: proc(self: ^Line_Heights, w: ^mln_wire.Writer) {
+	mln_style.style_enum_write(&self.mode, w)
+	mln_wire.f64_write(&self.units_per_meter, w)
+	mln_engine.geometry_list_write(&self.vertices, w)
+	mln_style.range_write(&self.range, w)
+}
+
+@(private)
+line_heights_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Line_Heights {
+	read: {
+		value.mode = mln_style.style_enum_read(type_of(value.mode), r) or_break read
+		value.units_per_meter = mln_wire.f64_read(type_of(value.units_per_meter), r) or_break read
+		value.vertices = mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
+		value.range = mln_style.range_read(type_of(value.range), r) or_break read
+		return value, true
+	}
+	line_heights_destroy(&value)
+	return {}, false
+}

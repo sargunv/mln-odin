@@ -764,6 +764,23 @@ subdivide_vertex_line :: proc(
 			append(result, p)
 		}
 	}
+
+	segments := len(line) if close_ring else len(line) - 1
+	for i in 0 ..< segments {
+		p0, p1 := line[i], line[(i + 1) % len(line)]
+		grid_crossings(p0, p1, cell_size, &result, proc(result: ^mln_style.Geometry_Coordinates, _: f64, p: [2]f64) {
+			push(result, p)
+		})
+		push(&result, ([2]f64)(p1))
+	}
+	return result
+}
+
+// Visits the interior grid crossings of the segment from `p0` to `p1` in
+// order: calls `push` with `env`, the fraction of the segment before rounding
+// the crossing to tile coordinates, and the crossing. Borrows `env`.
+@(private)
+grid_crossings :: proc(p0, p1: [2]i16, cell_size: f64, env: ^$E, $push: proc(env: ^E, t: f64, at: [2]f64)) {
 	// The distance to the next boundary on an axis, as a fraction of
 	// the segment: infinite on an axis the segment doesn't move along.
 	next_boundary :: proc(cell_size, at, dir: f64) -> f64 {
@@ -776,34 +793,29 @@ subdivide_vertex_line :: proc(
 		return math.INF_F64 if dir == 0.0 else to_boundary / abs(dir)
 	}
 
-	segments := len(line) if close_ring else len(line) - 1
-	for i in 0 ..< segments {
-		v0, v1 := ([2]f64)(line[i]), ([2]f64)(line[(i + 1) % len(line)])
-		dir := v1 - v0
-		if dir == {0.0, 0.0} {
-			continue
-		}
-		at := v0
-		for {
-			boundary := [2]f64{next_boundary(cell_size, at.x, dir.x), next_boundary(cell_size, at.y, dir.y)}
-			to_boundary := linalg.abs(at - boundary)
-			to_end := linalg.abs(at - v1)
-			fraction_x, fraction_y := fraction(to_boundary.x, dir.x), fraction(to_boundary.y, dir.y)
-
-			if (to_end.x <= to_boundary.x || dir.x == 0.0) && (to_end.y <= to_boundary.y || dir.y == 0.0) {
-				break
-			}
-			if (fraction_x < fraction_y && dir.x != 0.0) || dir.y == 0.0 {
-				at = {boundary.x, at.y + dir.y * fraction_x}
-				push(&result, {at.x, support.round(at.y)})
-			} else {
-				at = {at.x + dir.x * fraction_y, boundary.y}
-				push(&result, {support.round(at.x), at.y})
-			}
-		}
-		push(&result, v1)
+	v0, v1 := ([2]f64)(p0), ([2]f64)(p1)
+	dir := v1 - v0
+	if dir == {0.0, 0.0} {
+		return
 	}
-	return result
+	at := v0
+	for {
+		boundary := [2]f64{next_boundary(cell_size, at.x, dir.x), next_boundary(cell_size, at.y, dir.y)}
+		to_boundary := linalg.abs(at - boundary)
+		to_end := linalg.abs(at - v1)
+		fraction_x, fraction_y := fraction(to_boundary.x, dir.x), fraction(to_boundary.y, dir.y)
+
+		if (to_end.x <= to_boundary.x || dir.x == 0.0) && (to_end.y <= to_boundary.y || dir.y == 0.0) {
+			break
+		}
+		if (fraction_x < fraction_y && dir.x != 0.0) || dir.y == 0.0 {
+			at = {boundary.x, at.y + dir.y * fraction_x}
+			push(env, (at.x - v0.x) / dir.x, {at.x, support.round(at.y)})
+		} else {
+			at = {at.x + dir.x * fraction_y, boundary.y}
+			push(env, (at.y - v0.y) / dir.y, {support.round(at.x), at.y})
+		}
+	}
 }
 
 // Reorders every triangle to counter-clockwise winding in tile space.

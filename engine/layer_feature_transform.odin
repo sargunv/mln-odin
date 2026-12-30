@@ -383,14 +383,19 @@ transformed_features_read :: proc(
 // it.
 Transform_Edits :: struct {
 	feature_count: int,
+	height_mode:   Maybe(mln_style.Height_Mode),
 	edits:         [dynamic]Transformed_Features_Edit, // Owned.
 }
 
-// Collects the edits of `feature_count` features. Returns memory from
+// Collects the edits of the features of `layer`. Returns memory from
 // `allocator`; free it with `transform_edits_destroy`.
-@(private = "file", require_results)
-transform_edits_make :: proc(feature_count: int, allocator := context.allocator) -> Transform_Edits {
-	return {feature_count = feature_count, edits = make([dynamic]Transformed_Features_Edit, allocator)}
+@(private, require_results)
+transform_edits_make :: proc(layer: ^Tile_Layer, allocator := context.allocator) -> Transform_Edits {
+	return {
+		feature_count = tile_layer_len(layer),
+		height_mode = tile_layer_height_mode(layer),
+		edits = make([dynamic]Transformed_Features_Edit, allocator),
+	}
 }
 
 transform_edits_destroy :: proc(self: ^Transform_Edits) {
@@ -414,6 +419,8 @@ transform_edits_drop_feature :: proc(self: ^Transform_Edits, index: int) -> mln_
 }
 
 // Replaces the geometry of target feature `index`. Empty `rings` drops it.
+// A replacement in a layer with heights uses the same height mode.
+// Positions supplied without heights have zero height in that mode.
 // Takes ownership of `rings` on every path. The error lives in temp memory.
 transform_edits_replace_geometry :: proc(
 	self: ^Transform_Edits,
@@ -434,6 +441,26 @@ transform_edits_replace_geometry :: proc(
 		mln_style.tile_feature_geometry_collection_destroy(&rings)
 		append(&self.edits, Transformed_Features_Edit{idx, Feature_Edit_Dropped{}})
 	case:
+		mode, raised := self.height_mode.?
+		if rings.heights != nil {
+			if !raised || rings.heights.mode != mode {
+				mln_style.tile_feature_geometry_collection_destroy(&rings)
+				return mln_style.error_invalid_argument("a feature transform cannot change the layer's height mode")
+			}
+		} else if raised {
+			count := 0
+			for ring in rings.rings {
+				count += len(ring)
+			}
+			heights := mln_style.Heights {
+				mode   = mode,
+				meters = make([dynamic]f32, count, self.edits.allocator),
+			}
+			if err := mln_style.tile_feature_geometry_collection_set_heights(&rings, heights); err != nil {
+				mln_style.tile_feature_geometry_collection_destroy(&rings)
+				return err
+			}
+		}
 		append(
 			&self.edits,
 			Transformed_Features_Edit{idx, Feature_Edit_Geometry{feature_type = feature_type, rings = rings}},
@@ -1890,7 +1917,7 @@ run_transform_chain :: proc(
 			allocator    = allocator,
 		}
 		defer transform_context_destroy(&cx)
-		out := transform_edits_make(tile_layer_len(base_layer), allocator)
+		out := transform_edits_make(base_layer, allocator)
 		defer transform_edits_destroy(&out)
 		if transform_err := feature_transformer_transform(attached.transformer, &cx, &out); transform_err != nil {
 			return nil, transform_err

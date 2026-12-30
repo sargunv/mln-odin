@@ -447,8 +447,8 @@ bucket_bytes :: proc(t: ^testing.T, bucket: ^Line_Bucket) -> []u8 {
 }
 
 // `Line_Bucket`'s hand-written write, read, clone and destroy, and its
-// `Dash_Array_Binder`'s, over a bucket of two clipped lines whose dash arrays
-// differ. The bytes cut anywhere don't read back, and leak nothing.
+// `Dash_Array_Binder`'s, over a bucket of two raised and clipped lines whose dash
+// arrays differ. The bytes cut anywhere don't read back, and leak nothing.
 @(test)
 port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -475,6 +475,11 @@ port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^te
 	for dashes, index in ([]bool{true, false}) {
 		feature := short_line()
 		defer test_feature_destroy(&feature)
+		heights_err := mln_style.tile_feature_geometry_collection_set_heights(
+			&feature.geometry,
+			{mode = .Ground, meters = slice.clone_to_dynamic([]f32{5.0, 5.0})},
+		)
+		testing.expect(t, heights_err == nil)
 		insert_double(&feature, "mapbox_clip_start", f64(index) / 2.0)
 		insert_double(&feature, "mapbox_clip_end", f64(index + 1) / 2.0)
 		mln_style.sorted_map_insert(&feature.properties, strings.clone("dashes", feature.properties.allocator), dashes)
@@ -497,6 +502,12 @@ port__layers__line__bucket__a_bucket_reads_back_as_it_was_written :: proc(t: ^te
 	}
 	testing.expect_value(t, bucket.overscaling, 4)
 	testing.expect_value(t, bucket.max_clip_length, 100.0)
+	testing.expect_value(t, line_bucket_type.height_range(&bucket), mln_style.Range(f32){min = 0.0, max = 5.0})
+	testing.expect_value(
+		t,
+		mln_engine.geometry_list_len(&bucket.heights.vertices),
+		mln_engine.geometry_list_len(&bucket.vertices),
+	)
 
 	// The vertices of each feature hold its round pattern, one below the other
 	// under the atlas's solid row.

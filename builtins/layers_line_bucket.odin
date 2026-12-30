@@ -311,13 +311,32 @@ dash_array_binder_attribute :: proc(
 	return .Float4, u32(vertex_offset), true
 }
 
+// A source layer supplies one height mode per tile. Its positions stay
+// on the CPU for ground sampling, in the same order as the layout vertices.
+//
+// Free it with `line_heights_destroy`.
+// derive(Wire)
+@(private)
+Line_Heights :: struct {
+	mode:            mln_style.Height_Mode,
+	units_per_meter: f64,
+	vertices:        mln_engine.Geometry_List(Line_Position), // Owned.
+	range:           mln_style.Range(f32),
+}
+
+@(private)
+line_heights_destroy :: proc(self: ^Line_Heights) {
+	mln_engine.geometry_list_destroy(&self.vertices)
+	self^ = {}
+}
+
 // Free it with `line_bucket_destroy`. `line_bucket_write` and
 // `line_bucket_read` are written by hand: they need the binders' table.
 @(private)
 Line_Bucket :: struct {
 	layout:                  mln_style.Line_Layout_Properties(.Possibly_Evaluated), // Owned, from `allocator`.
 	vertices:                mln_engine.Geometry_List(Line_Layout_Vertex), // Owned.
-	height_range:            Maybe(mln_style.Range(f32)),
+	heights:                 ^Line_Heights, // Owned, from `allocator`; nil for flat lines.
 	// A vertex for each of `vertices` once a line is clipped, and none
 	// before: zeros for the vertices of a line that isn't.
 	progress:                mln_engine.Geometry_List(Line_Progress_Vertex), // Owned.
@@ -341,10 +360,15 @@ Line_Bucket :: struct {
 // free it with `line_bucket_destroy`.
 @(private, require_results)
 line_bucket_clone :: proc(self: ^Line_Bucket, allocator := context.allocator) -> Line_Bucket {
+	heights: ^Line_Heights
+	if self.heights != nil {
+		heights = new_clone(self.heights^, allocator)
+		heights.vertices = mln_engine.geometry_list_clone(&self.heights.vertices, allocator)
+	}
 	return {
 		layout = mln_style.line_layout_properties_clone(&self.layout, allocator),
 		vertices = mln_engine.geometry_list_clone(&self.vertices, allocator),
-		height_range = self.height_range,
+		heights = heights,
 		progress = mln_engine.geometry_list_clone(&self.progress, allocator),
 		clips = slice.clone_to_dynamic(self.clips[:], allocator),
 		max_clip_length = self.max_clip_length,
@@ -367,6 +391,10 @@ line_bucket_destroy :: proc(self: ^Line_Bucket) {
 	allocator := self.allocator if self.allocator.procedure != nil else context.allocator
 	mln_style.line_layout_properties_destroy(&self.layout, allocator)
 	mln_engine.geometry_list_destroy(&self.vertices)
+	if self.heights != nil {
+		line_heights_destroy(self.heights)
+		free(self.heights, allocator)
+	}
 	mln_engine.geometry_list_destroy(&self.progress)
 	delete(self.clips)
 	mln_engine.geometry_list_destroy(&self.triangles)
@@ -380,10 +408,10 @@ line_bucket_destroy :: proc(self: ^Line_Bucket) {
 line_bucket_write :: proc(self: ^Line_Bucket, w: ^mln_wire.Writer) {
 	mln_style.line_layout_properties_write(&self.layout, w)
 	mln_engine.geometry_list_write(&self.vertices, w)
-	height_range, has_heights := self.height_range.?
+	has_heights := self.heights != nil
 	mln_wire.bool_write(&has_heights, w)
 	if has_heights {
-		mln_style.range_write(&height_range, w)
+		line_heights_write(self.heights, w)
 	}
 	mln_engine.geometry_list_write(&self.progress, w)
 	mln_wire.write_varint(w, u64(len(self.clips)))
@@ -412,7 +440,7 @@ line_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Line_Bucket, ok: bool) 
 		value.layout = mln_style.line_layout_properties_read(type_of(value.layout), r) or_break read
 		value.vertices = mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
 		if mln_wire.bool_read(bool, r) or_break read {
-			value.height_range = mln_style.range_read(mln_style.Range(f32), r) or_break read
+			value.heights = new_clone(line_heights_read(Line_Heights, r) or_break read)
 		}
 		value.progress = mln_engine.geometry_list_read(type_of(value.progress), r) or_break read
 		clips_len := mln_wire.reader_length(r) or_break read
@@ -538,10 +566,21 @@ line_bucket_add_geometry :: proc(
 ) {
 	// Without a line layer, a build's `Tessellator` has no `Line_Scratch`.
 	when FEATURE_LAYER_LINE {
+		// The heights of the lines that are left.
+		meters: []f32
 		if lines.heights != nil {
-			range := self.height_range.? or_else {}
-			mln_style.heights_extend_range(lines.heights, &range)
-			self.height_range = range
+			if self.heights == nil {
+				self.heights = new_clone(
+					Line_Heights {
+						mode = lines.heights.mode,
+						units_per_meter = tile_units_per_ground_meter(world, canonical^),
+						vertices = mln_engine.geometry_list_default(Line_Position, self.allocator),
+					},
+					self.allocator,
+				)
+			}
+			mln_style.heights_extend_range(lines.heights, &self.heights.range)
+			meters = lines.heights.meters[:]
 		}
 		closed := mln_style.geometry_tile_feature_feature_type(feature) == .Polygon
 		granularity := mln_style.subdivision_granularity_expression_granularity_for_zoom_level(
@@ -550,6 +589,16 @@ line_bucket_add_geometry :: proc(
 		)
 		feature_options: Maybe(Line_Options)
 		for &whole_line in lines.rings {
+			elevation: Maybe(Line_Elevation)
+			if lines.heights != nil && len(whole_line) <= len(meters) {
+				elevation = Line_Elevation {
+					meters          = meters[:len(whole_line)],
+					units_per_meter = self.heights.units_per_meter,
+					granularity     = granularity,
+					vertices        = mln_engine.geometry_list_values(&self.heights.vertices),
+				}
+				meters = meters[len(whole_line):]
+			}
 			if len(whole_line) < (3 if closed else 2) {
 				warn_invalid_geometry()
 				continue
@@ -561,12 +610,12 @@ line_bucket_add_geometry :: proc(
 			line := whole_line[:]
 			subdivided: mln_style.Geometry_Coordinates
 			defer delete(subdivided)
-			if granularity >= 2 {
+			if elevation == nil && granularity >= 2 {
 				subdivided = subdivide_vertex_line(line, granularity, false)
 				line = subdivided[:]
 			}
 			if clip, ok := options.clip.?; ok {
-				options.clip = line_bucket_add_clip(self, clip, line)
+				options.clip = line_bucket_add_clip(self, clip)
 			}
 			vertices := mln_engine.geometry_list_values(&self.vertices)
 			progress := mln_engine.geometry_list_values(&self.progress)
@@ -577,7 +626,8 @@ line_bucket_add_geometry :: proc(
 				indexes  = mln_engine.geometry_list_values(&self.triangles),
 				segments = &self.segments,
 			}
-			add_line(vertices, progress, &triangles, &tessellator.line, line, &options)
+			length := add_line(vertices, progress, &triangles, &tessellator.line, line, &options, elevation)
+			self.max_clip_length = support.max_num(self.max_clip_length, length)
 			if len(progress) != 0 {
 				grow_progress(progress, len(vertices))
 			}
@@ -596,13 +646,12 @@ grow_progress :: proc(progress: ^[dynamic]Line_Progress_Vertex, len_: int) {
 	resize(progress, len_)
 }
 
-// `clip`, of the clipped line `line`, with the row of the color ramp
+// `clip`, of a clipped line, with the row of the color ramp
 // that covers it: the last row if the line before covered the same
 // part, and a new one otherwise.
 @(private = "file", require_results)
-line_bucket_add_clip :: proc(self: ^Line_Bucket, clip: Line_Clip, line: [][2]i16) -> Line_Clip {
+line_bucket_add_clip :: proc(self: ^Line_Bucket, clip: Line_Clip) -> Line_Clip {
 	clip := clip
-	self.max_clip_length = support.max_num(self.max_clip_length, mesh_line_length(line))
 	range := [2]f64{clip.start, clip.end}
 	if len(self.clips) == 0 || self.clips[len(self.clips) - 1] != range {
 		append(&self.clips, range)
@@ -671,7 +720,9 @@ warn_invalid_geometry :: proc() {
 @(private, rodata)
 line_bucket_type := mln_engine.Bucket_Type(Line_Bucket) {
 	upload = line_bucket_upload,
-	height_range = proc(self: ^Line_Bucket) -> Maybe(mln_style.Range(f32)) {return self.height_range},
+	height_range = proc(self: ^Line_Bucket) -> Maybe(mln_style.Range(f32)) {
+		return self.heights.range if self.heights != nil else nil
+	},
 	clone = proc(self: ^Line_Bucket) -> Line_Bucket {return line_bucket_clone(self)},
 	destroy = line_bucket_destroy,
 	write = line_bucket_write,

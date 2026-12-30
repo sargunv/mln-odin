@@ -10,6 +10,106 @@ import "core:testing"
 import "mln:support/testkit"
 import serde_json "mln:third_party/serde_json"
 
+@(test)
+layers__line__mesh__tests__subdivision_interpolates_z_at_tile_edges_and_keeps_climbs :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	positions: [dynamic]Line_Position
+	defer delete(positions)
+	raised_positions(&positions, {{-10, 20}, {10, 20}, {10, 20}}, {-5.0, 15.0, 60.0}, 2, false)
+	expected := []Line_Position{{{-10, 20}, -5.0}, {{0, 20}, 5.0}, {{10, 20}, 15.0}, {{10, 20}, 60.0}}
+	testing.expectf(t, slice.equal(positions[:], expected), "%v", positions)
+}
+
+@(test)
+layers__line__mesh__tests__a_vertical_run_contributes_to_progress_in_ground_units :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	mesh := mesh_default()
+	defer mesh_destroy(&mesh)
+	options := LINE_OPTIONS_DEFAULT
+	options.clip = Line_Clip {
+		start = 0.1,
+		end   = 0.9,
+		row   = 2,
+	}
+	length := mesh_add_line(&mesh, {{0, 0}, {0, 0}, {6, 0}}, &options, {-1.0, 2.0, 2.0}, 2.0)
+	testing.expect_value(t, length, 12.0)
+	found := false
+	for p, i in mesh.positions {
+		found |= p == {{0, 0}, 2.0} && mesh.progress[i].a1 == {0.5, 2.0}
+	}
+	testing.expectf(t, found, "%v %v", mesh.positions, mesh.progress)
+}
+
+@(test)
+layers__line__mesh__tests__distance_resets_keep_a_climbs_height_and_bound_work_for_extreme_z :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for top in ([]f32{80_000.0, max(f32)}) {
+		mesh := mesh_default()
+		defer mesh_destroy(&mesh)
+		options := LINE_OPTIONS_DEFAULT
+		mesh_add_line(&mesh, {{0, 0}, {0, 0}}, &options, {0.0, top}, 1.0)
+		n := len(mesh.positions)
+		if !testing.expectf(t, n > 0 && n < 1000, "%d", n) {
+			return
+		}
+		testing.expect_value(t, mesh.positions[0].z, 0.0)
+		testing.expect_value(t, mesh.positions[n - 1].z, top)
+		if top == 80_000.0 {
+			between := false
+			for p in mesh.positions {
+				between |= p.z > 0.0 && p.z < top
+			}
+			testing.expect(t, between)
+		}
+	}
+}
+
+// The buffers of a raised line's mesh. Make them with `mesh_default`; free them
+// with `mesh_destroy`.
+Mesh :: struct {
+	vertices:  [dynamic]Line_Layout_Vertex, // Owned.
+	progress:  [dynamic]Line_Progress_Vertex, // Owned.
+	positions: [dynamic]Line_Position, // Owned.
+	indexes:   [dynamic]u16, // Owned.
+	segments:  [dynamic]Segment_Base, // Owned.
+	scratch:   Line_Scratch, // Owned.
+}
+
+mesh_default :: proc() -> Mesh {
+	return {scratch = line_scratch_default()}
+}
+
+mesh_destroy :: proc(self: ^Mesh) {
+	delete(self.vertices)
+	delete(self.progress)
+	delete(self.positions)
+	delete(self.indexes)
+	delete(self.segments)
+	line_scratch_destroy(&self.scratch)
+}
+
+// Adds `line` at the heights `meters`, not subdivided, and returns what
+// `add_line` does.
+mesh_add_line :: proc(
+	self: ^Mesh,
+	line: [][2]i16,
+	options: ^Line_Options,
+	meters: []f32,
+	units_per_meter: f64,
+) -> f64 {
+	triangles := Indexed {
+		indexes  = &self.indexes,
+		segments = &self.segments,
+	}
+	elevation := Line_Elevation {
+		meters          = meters,
+		units_per_meter = units_per_meter,
+		granularity     = 1,
+		vertices        = &self.positions,
+	}
+	return add_line(&self.vertices, &self.progress, &triangles, &self.scratch, line, options, elevation)
+}
+
 // Where the shader moves the vertices of `line` on `side` for an offset
 // of `offset` tile units, in the order the mesh adds them. In temp memory.
 offset_vertices :: proc(line: [][2]i16, offset: f64, side: Vertex_Side) -> [][2]f64 {
@@ -56,28 +156,30 @@ layers__line__mesh__tests__a_clipped_line_too_large_for_a_segment_keeps_its_prog
 	for x := 15_999; x >= -16_000; x -= 1 {
 		append(&line, [2]i16{i16(x), 1000})
 	}
-	vertices: [dynamic]Line_Layout_Vertex
-	defer delete(vertices)
-	progress: [dynamic]Line_Progress_Vertex
-	defer delete(progress)
-	indexes: [dynamic]u16
-	defer delete(indexes)
-	segments: [dynamic]Segment_Base
-	defer delete(segments)
-	triangles := Indexed {
-		indexes  = &indexes,
-		segments = &segments,
+	meters: [dynamic]f32
+	defer delete(meters)
+	for p in line {
+		append(&meters, f32(p.x) + f32(p.y))
 	}
+	mesh := mesh_default()
+	defer mesh_destroy(&mesh)
 	options := LINE_OPTIONS_DEFAULT
 	options.clip = Line_Clip {
 		start = 0.25,
 		end   = 0.5,
 		row   = 5,
 	}
-	scratch := line_scratch_default()
-	defer line_scratch_destroy(&scratch)
-	add_line(&vertices, &progress, &triangles, &scratch, line[:], &options)
-	testing.expect(t, len(segments) > 1)
+	mesh_add_line(&mesh, line[:], &options, meters[:], 1.0)
+	testing.expect(t, len(mesh.segments) > 1)
+	if !testing.expect_value(t, len(mesh.positions), len(mesh.vertices)) {
+		return
+	}
+	for vertex, i in mesh.vertices {
+		xy := [2]i16{vertex.a1[0] >> 1, vertex.a1[1] >> 1}
+		if !testing.expect_value(t, mesh.positions[i], Line_Position{xy, f32(xy.x) + f32(xy.y)}) {
+			return
+		}
+	}
 
 	// How far along the line a point of it is.
 	distance :: proc(x, y: f64) -> f64 {
@@ -89,12 +191,12 @@ layers__line__mesh__tests__a_clipped_line_too_large_for_a_segment_keeps_its_prog
 		}
 		return 31_999.0 + y
 	}
-	if !testing.expect_value(t, len(progress), len(vertices)) {
+	if !testing.expect_value(t, len(mesh.progress), len(mesh.vertices)) {
 		return
 	}
-	for vertex, i in vertices {
+	for vertex, i in mesh.vertices {
 		x, y := f64(vertex.a1[0] >> 1), f64(vertex.a1[1] >> 1)
-		along, row := progress[i].a1[0], progress[i].a1[1]
+		along, row := mesh.progress[i].a1[0], mesh.progress[i].a1[1]
 		if !testing.expectf(t, abs(f64(along) - distance(x, y) / 64_998.0) < 1e-6, "%v %v %v", x, y, along) {
 			return
 		}

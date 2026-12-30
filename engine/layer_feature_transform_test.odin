@@ -40,6 +40,89 @@ dummy_transform_transform :: proc(
 }
 
 @(test)
+layer__feature_transform__tests__xy_replacements_inherit_the_layer_height_mode_in_any_order :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	line := []mln_style.Geometry_Coordinate{{10, 20}, {30, 40}}
+	for mode in ([]mln_style.Height_Mode{.Absolute, .Ground}) {
+		features: [dynamic]Geo_Json_Feature
+		heights: [dynamic]mln_style.Heights
+		for _ in 0 ..< 2 {
+			feature := geo_json_feature_default()
+			feature.geometry = geo_types.Geometry(i16)(geo_types.line_string_from_iter([][2]i16{{1, 2}, {3, 4}}))
+			append(&features, feature)
+			append(&heights, mln_style.Heights{mode = mode, meters = slice.clone_to_dynamic([]f32{2, 3})})
+		}
+		data := Tile_Tile_Data(
+			support.arc_create(
+				Feature_Parts{features = shared_geo_json_features_create(features), heights = heights},
+				feature_parts_destroy,
+			),
+		)
+		defer tile_tile_data_destroy(&data)
+		for replaced in ([][]int{{0}, {1}, {0, 1}}) {
+			layer, found, layer_err := tile_tile_data_layer(&data, "")
+			if !testing.expect(t, found && layer_err == nil) {
+				return
+			}
+			edits := transform_edits_make(&layer)
+			for i in replaced {
+				geometry := mln_style.tile_feature_geometry_collection_make()
+				append(&geometry.rings, slice.clone_to_dynamic(line))
+				testing.expect(t, transform_edits_replace_geometry(&edits, i, .Line_String, geometry) == nil)
+			}
+			edited := tile_layer_with_edits(
+				layer,
+				support.arc_create(transformed_features_from_edits(edits.edits), transformed_features_destroy),
+			)
+			defer tile_layer_destroy(&edited)
+			for i in 0 ..< 2 {
+				feature, feature_err := tile_layer_feature(&edited, i)
+				defer tile_data_feature_destroy(&feature)
+				testing.expect(t, feature_err == nil)
+				geometry, geometry_err := tile_data_feature_geometry(&feature)
+				if !testing.expect(t, geometry_err == nil && geometry.heights != nil) {
+					return
+				}
+				testing.expect_value(t, geometry.heights.mode, mode)
+				if slice.contains(replaced, i) {
+					testing.expect(t, slice.equal(geometry.rings[0][:], line))
+					testing.expect(t, slice.equal(geometry.heights.meters[:], []f32{0, 0}))
+				} else {
+					testing.expect(t, slice.equal(geometry.heights.meters[:], []f32{2, 3}))
+				}
+			}
+		}
+	}
+}
+
+// Heights that a transform gives must be of the layer's mode, and a layer
+// without heights takes none.
+@(test)
+port__layer__feature_transform__a_replacement_with_another_height_mode_is_refused :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for mode in ([]Maybe(mln_style.Height_Mode){nil, .Absolute}) {
+		edits := Transform_Edits {
+			feature_count = 1,
+			height_mode   = mode,
+			edits         = make([dynamic]Transformed_Features_Edit),
+		}
+		defer transform_edits_destroy(&edits)
+		geometry := mln_style.tile_feature_geometry_collection_make()
+		append(&geometry.rings, slice.clone_to_dynamic([]mln_style.Geometry_Coordinate{{0, 0}, {1, 1}}))
+		heights_err := mln_style.tile_feature_geometry_collection_set_heights(
+			&geometry,
+			{mode = .Ground, meters = slice.clone_to_dynamic([]f32{1, 2})},
+		)
+		testing.expect(t, heights_err == nil)
+		err := transform_edits_replace_geometry(&edits, 0, .Line_String, geometry)
+		if testing.expect(t, err != nil) {
+			testing.expect_value(t, err.message, "a feature transform cannot change the layer's height mode")
+		}
+		testing.expect_value(t, len(edits.edits), 0)
+	}
+}
+
+@(test)
 layer__feature_transform__tests__transformed_features_and_source_transforms_round_trip_over_wire :: proc(
 	t: ^testing.T,
 ) {
