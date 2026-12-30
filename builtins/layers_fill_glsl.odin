@@ -527,14 +527,6 @@ MLN_LOC(3) out highp vec3 v_globe_normal;
 #endif
 ` + OUTLINE_CORNER + ROUND_CORNER + `
 void main() {
-#if !defined(HAS_UNIFORM_u_outline_color)
-    v_color = unpack_mix_color(a_outline_color, MLN_ELEM(drawableVector).outline_color_t);
-#endif
-
-#if !defined(HAS_UNIFORM_u_opacity)
-    v_opacity = unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t);
-#endif
-
     highp vec2 start;
 #if defined(HAS_UNIFORM_u_outline_pos_arc)
     start = vec2(a_outline_pos);
@@ -547,6 +539,19 @@ void main() {
 #else
     end = round_corner(vec2(a_outline_end), vec4(a_outline_end_arc), MLN_ELEM(drawableVector).corner_distance);
 #endif
+    if (start == end) {
+        gl_Position = vec4(0.0);
+        return;
+    }
+
+#if !defined(HAS_UNIFORM_u_outline_color)
+    v_color = unpack_mix_color(a_outline_color, MLN_ELEM(drawableVector).outline_color_t);
+#endif
+
+#if !defined(HAS_UNIFORM_u_opacity)
+    v_opacity = unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t);
+#endif
+
     highp vec2 pos;
     highp float t;
     gl_Position = outline_corner(projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t);
@@ -572,7 +577,8 @@ glsl_fill_outline_instanced_es := mln_gfx.glsl_source_es(&glsl_fill_outline_inst
 
 @(private, rodata)
 glsl_fill_outline_pattern_instanced := mln_gfx.Glsl_Source {
-	vertex   = PATTERN_POS + "\n" + PATTERN_VARYINGS_OUT + "MLN_LOC(6) out vec2 v_pos;\n" + OUTLINE_CORNER + ROUND_CORNER + "\nvoid main() {" + PATTERN_VERTEX_SETUP + `
+	vertex   = PATTERN_POS + "\n" + PATTERN_VARYINGS_OUT + "MLN_LOC(6) out vec2 v_pos;\n" + OUTLINE_CORNER + ROUND_CORNER + `
+void main() {
     highp vec2 start;
 #if defined(HAS_UNIFORM_u_outline_pos_arc)
     start = vec2(a_outline_pos);
@@ -585,6 +591,11 @@ glsl_fill_outline_pattern_instanced := mln_gfx.Glsl_Source {
 #else
     end = round_corner(vec2(a_outline_end), vec4(a_outline_end_arc), MLN_ELEM(drawableVector).corner_distance);
 #endif
+    if (start == end) {
+        gl_Position = vec4(0.0);
+        return;
+    }
+` + PATTERN_VERTEX_SETUP + `
     highp vec2 pos;
     highp float t;
     gl_Position = outline_corner(projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t);
@@ -639,10 +650,16 @@ vec2 tile_position(const uint word) {
 }
 ` + OUTLINE_CORNER + `
 void main() {
-    const FillOutlineDrawableUBO drawable = MLN_ELEM(drawableVector);
-
     // Four vertices a segment, in the order of the instanced quad's corners. The draw's
 ` + "    // first segment is its instance index (`RenderStaticData::pulled_quads_segments`).\n" + `    const uint segment = uint(gl_InstanceIndex) + uint(gl_VertexIndex) / 4u;
+    const uint start_word = outlineVertices.words[segment];
+    const uint end_word = outlineEnds.words[segment];
+    if (start_word == end_word) {
+        gl_Position = vec4(0.0);
+        return;
+    }
+
+    const FillOutlineDrawableUBO drawable = MLN_ELEM(drawableVector);
     const uint quad_corner = uint(gl_VertexIndex) % 4u;
 
     // The segment's paint values are its start's.
@@ -663,8 +680,8 @@ void main() {
 
     // The fill's vertices and the ends of the outline segments that start at
     // them, a word each: x and y in its halves.
-    const vec2 start = tile_position(outlineVertices.words[segment]);
-    const vec2 end = tile_position(outlineEnds.words[segment]);
+    const vec2 start = tile_position(start_word);
+    const vec2 end = tile_position(end_word);
     const vec2 corner = vec2(float(quad_corner >> 1u), float(quad_corner & 1u));
     vec2 pos;
     float t;
