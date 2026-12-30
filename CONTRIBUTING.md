@@ -1,6 +1,6 @@
 # Working on the tree
 
-The conventions of the code. [README.md](README.md) says what the packages are,
+The conventions of the code. [REFERENCE.md](REFERENCE.md) says what the packages are,
 how to build and test them, and how the tree is compared with
 [mln-rs](https://github.com/maplibre/mln-rs), the Rust renderer that it is a
 port of; "Rust" below means that code. The linter checks many of the rules
@@ -18,7 +18,7 @@ lists them. Where nothing here says otherwise, write what Odin's `core` would.
 5. Before a merge, run `mise run gate`, which takes about half an hour. It draws
    with Metal on macOS and with Vulkan on Linux. A change for another system or
    backend needs the tests and the render suite there as well;
-   [README.md](README.md#building-and-testing) says how.
+   [REFERENCE.md](REFERENCE.md#building-and-testing) says how.
 
 Don't edit the files under `upstream/`: they are copies of mln-rs's, and
 [`upstream/README.md`](upstream/README.md) says how to refresh them.
