@@ -537,13 +537,14 @@ tests__glsl_test__descriptor_slots_resolve_to_the_packed_ids :: proc(t: ^testing
 }
 
 // No program has more attributes and textures than a shader can have. Only
-// the fill extrusion walls, the ground occlusion around them, the instanced
-// fill outlines, and the curved globe point grids have instance attributes.
+// circles, the fill extrusion walls, the ground occlusion around them, the
+// instanced fill outlines, and the instanced heatmap programs have instance
+// attributes.
 @(test)
 tests__glsl_test__the_programs_fit_a_shader :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	INSTANCED := [?]string {
-		"CircleGridShader",
+		"CircleShader",
 		"HeatmapGridShader",
 		"HeatmapShapeShader",
 		"FillExtrusionGroundOcclusionShader",

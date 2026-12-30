@@ -5,20 +5,18 @@ import "core:math/linalg"
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 
-// The instanced 3 by 3 grid drawn for large map-aligned circles and heatmap
-// kernels on the globe.
+// The template that points are instances of, a quad and a 3 by 3 grid, and
+// what draws with it.
 //
-// Point buckets (`add_point_quads`) always store four vertices per point so
-// Mercator, viewport-aligned circles, zoomed-in globe tiles, and small
-// map-aligned points keep the single-quad fast path with no extra bucket
-// memory. When a tile's map-aligned points on the globe are large enough that
-// a single flat quad sags visibly under the sphere, the layer lazily creates a
-// second mesh that instances a shared 3 by 3 grid over the same layout, paint,
-// and terrain-height buffers at four times their stride, reading vertex 0 of
-// each point's quad once per point.
+// Circles instance `Point_Grid_Template` for every point (selecting its
+// 6-index unit quad on flat projections and small globe circles, or its
+// 54-index 3 by 3 grid when a map-aligned circle curves over the globe).
+// Heatmap point buckets store four vertices per point (`add_point_quads`)
+// and use `Point_Draw` to lazily instance the 3 by 3 grid at `4 * stride`
+// when a globe kernel sags under the sphere.
 
-// The per-vertex grid coordinate in `[-1, 1]` read by the instanced point-grid
-// programs (`CIRCLE_GRID` and `HEATMAP_GRID`).
+// The per-vertex template coordinate in `[-1, 1]` read by instanced point
+// programs (`programs_circle` and `programs_heatmap_grid`).
 @(private)
 EXTRUDE :: mln_gfx.Attribute {
 	name     = "extrude",
@@ -32,10 +30,17 @@ GRID_CELLS :: u16(3)
 // Vertices along each axis of the grid.
 @(private = "file")
 GRID_SIDE :: int(GRID_CELLS) + 1
-// Vertices in the grid template (`4 * 4`).
+// Vertices in the template (`4 * 4`, whose four corners form the unit quad).
 @(private)
 GRID_VERTICES :: GRID_SIDE * GRID_SIDE
-// Triangle indices in the grid template (`3 * 3 * 2 * 3`).
+// Triangle indices in the unit quad (`2 * 3`), stored at the start of the
+// template index buffer.
+@(private)
+QUAD_INDEXES :: u32(6)
+// Offset of the 3 by 3 grid indices in the template index buffer.
+@(private = "file")
+GRID_FIRST_INDEX :: QUAD_INDEXES
+// Triangle indices in the 3 by 3 grid (`3 * 3 * 2 * 3`).
 @(private)
 GRID_INDEXES :: u32(GRID_CELLS) * u32(GRID_CELLS) * 6
 
@@ -62,7 +67,7 @@ needs_globe_grid :: proc(projection_transition, globe_extrude_scale, max_radius_
 	)
 }
 
-// A vertex of the shared 3 by 3 point-grid template.
+// A vertex of the shared point-quad / 3 by 3 grid template.
 @(private)
 Point_Grid_Vertex :: struct {
 	extrude: [2]f32,
@@ -76,8 +81,8 @@ point_grid_vertex_attributes := [?]mln_engine.Vertex_Attribute {
 	{name = "extrude", format = .Float2, offset = u32(offset_of(Point_Grid_Vertex, extrude))},
 }
 
-// The shared 16-vertex, 54-index 3 by 3 grid template instanced once per
-// point, built lazily on a layer's first subdivided globe draw. Free it with
+// Shared 16-vertex template holding both a 6-index unit quad (over the four
+// corners) and a 54-index 3 by 3 grid, instanced once per point. Free it with
 // `point_grid_template_destroy`.
 @(private)
 Point_Grid_Template :: struct {
@@ -109,17 +114,37 @@ point_grid_template_vertex_binding :: proc(self: ^Point_Grid_Template) -> mln_en
 	return mln_engine.vertex_binding_of(Point_Grid_Vertex, &self.vertices, point_grid_vertex_attributes[:])
 }
 
-// The template's triangle index buffer: another handle of it. Free it with
-// `mln_engine.store_shared_destroy`.
+// The template's triangle index buffer (unit quad followed by 3 by 3 grid):
+// another handle of it. Free it with `mln_engine.store_shared_destroy`.
 @(private, require_results)
 point_grid_template_indexes :: proc(self: ^Point_Grid_Template) -> mln_engine.Index_Buffer {
 	return mln_engine.store_shared_clone(&self.indexes)
 }
 
-// The instanced draw range for `point_count` points.
+// The instanced unit-quad draw range for `point_count` points starting at
+// `first_instance`.
+@(private, require_results)
+point_grid_template_quad_range :: proc(first_instance, point_count: u32) -> mln_engine.Draw_Range {
+	return {index_count = QUAD_INDEXES, first_instance = first_instance, instance_count = point_count}
+}
+
+// The instanced 3 by 3 grid draw range for `point_count` points starting
+// at `first_instance`.
+@(private, require_results)
+point_grid_template_grid_range :: proc(first_instance, point_count: u32) -> mln_engine.Draw_Range {
+	return {
+		first_index = GRID_FIRST_INDEX,
+		index_count = GRID_INDEXES,
+		first_instance = first_instance,
+		instance_count = point_count,
+	}
+}
+
+// The instanced 3 by 3 grid draw range for `point_count` points from
+// instance 0.
 @(private, require_results)
 point_grid_template_range :: proc(point_count: int) -> mln_engine.Draw_Range {
-	return {index_count = GRID_INDEXES, instance_count = u32(point_count)}
+	return point_grid_template_grid_range(0, u32(point_count))
 }
 
 // Returns memory from `allocator`; free it with `delete`.
@@ -139,7 +164,12 @@ grid_vertices :: proc(allocator := context.allocator) -> []Point_Grid_Vertex {
 @(private, require_results)
 grid_indexes :: proc(allocator := context.allocator) -> []u16 {
 	side := GRID_CELLS + 1
-	indexes := make([dynamic]u16, 0, int(GRID_INDEXES), allocator)
+	indexes := make([dynamic]u16, 0, int(QUAD_INDEXES + GRID_INDEXES), allocator)
+	// Unit quad over the four outer corners of the 4 by 4 vertex grid.
+	top_right := GRID_CELLS
+	bottom_left := GRID_CELLS * side
+	bottom_right := bottom_left + GRID_CELLS
+	append(&indexes, 0, top_right, bottom_right, 0, bottom_left, bottom_right)
 	for y in 0 ..< GRID_CELLS {
 		for x in 0 ..< GRID_CELLS {
 			lower := y * side + x
@@ -150,41 +180,14 @@ grid_indexes :: proc(allocator := context.allocator) -> []u16 {
 	return indexes[:]
 }
 
-// WebGL limits `vertexAttribPointer` strides to 255 bytes; instanced bindings
-// whose `4 * stride` would exceed that use a compact per-point buffer instead.
-@(private = "file")
-MAX_INSTANCED_STRIDE :: 255
-
-// Whether stepping a quad buffer by four vertices per instance would exceed
-// `MAX_INSTANCED_STRIDE`.
-@(private, require_results)
-needs_compact_quad_paint :: proc(stride: int) -> bool {
-	return stride * 4 > MAX_INSTANCED_STRIDE
-}
-
-// Copies vertex 0 of every four-vertex quad from `data` (where each vertex is
-// `stride` bytes) into a tightly packed per-point buffer. Returns memory from
-// `allocator`; free it with `delete`.
-@(private, require_results)
-compact_quad_bytes :: proc(data: []u8, stride: int, allocator := context.allocator) -> [dynamic]u8 {
-	if stride == 0 {
-		return make([dynamic]u8, allocator)
-	}
-	quad_bytes := stride * 4
-	out := make([dynamic]u8, 0, len(data) / 4, allocator)
-	for at := 0; at + quad_bytes <= len(data); at += quad_bytes {
-		append(&out, ..data[at:at + stride])
-	}
-	return out
-}
-
 // Steps `binding` by four vertices per instance, reading vertex 0 of each
 // point's quad (`add_point_quads`) once per point. Takes ownership of
 // `binding`, which the result replaces.
 @(private, require_results)
 per_quad :: proc(binding: mln_engine.Vertex_Binding) -> mln_engine.Vertex_Binding {
 	binding := binding
-	assert(!needs_compact_quad_paint(int(binding.stride)))
+	// WebGL limits `vertexAttribPointer` strides to 255 bytes.
+	assert(int(binding.stride) * 4 <= 255)
 	binding.stride *= 4
 	return binding
 }
@@ -216,19 +219,12 @@ point_draw_destroy :: proc(self: ^Point_Draw) {
 }
 
 // Updates paint attributes on the quad mesh and, if built, on the
-// instanced grid mesh using `grid_paint`, which gets `data` and is called at
-// most once; this frees the binding that it returns.
+// instanced grid mesh.
 @(private)
-point_draw_set_paint :: proc(
-	self: ^Point_Draw,
-	res: ^mln_engine.Resources,
-	quad_paint: ^mln_engine.Vertex_Binding,
-	grid_paint: proc(res: ^mln_engine.Resources, data: $D) -> mln_engine.Vertex_Binding,
-	data: D,
-) {
-	mln_engine.objects_mesh_set_paint(&self.quad, res, quad_paint)
+point_draw_set_paint :: proc(self: ^Point_Draw, res: ^mln_engine.Resources, paint: ^mln_engine.Vertex_Binding) {
+	mln_engine.objects_mesh_set_paint(&self.quad, res, paint)
 	if grid, ok := &self.grid.?; ok {
-		binding := grid_paint(res, data)
+		binding := per_quad(mln_engine.vertex_binding_clone(paint))
 		defer mln_engine.vertex_binding_destroy(&binding)
 		mln_engine.objects_mesh_set_paint(grid, res, &binding)
 	}

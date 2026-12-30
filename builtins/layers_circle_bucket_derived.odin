@@ -207,3 +207,18 @@ circle_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: b
 	circle_binders_destroy(&value)
 	return {}, false
 }
+
+@(private)
+circle_segment_write :: proc(self: ^Circle_Segment, w: ^mln_wire.Writer) {
+	mln_wire.u32_write(&self.first_instance, w)
+	mln_wire.u32_write(&self.instance_count, w)
+	mln_wire.f32_write(&self.sort_key, w)
+}
+
+@(private)
+circle_segment_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Circle_Segment {
+	value.first_instance = mln_wire.u32_read(type_of(value.first_instance), r) or_return
+	value.instance_count = mln_wire.u32_read(type_of(value.instance_count), r) or_return
+	value.sort_key = mln_wire.f32_read(type_of(value.sort_key), r) or_return
+	return value, true
+}

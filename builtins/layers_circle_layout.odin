@@ -1,9 +1,9 @@
 package mln_builtins
 
 import "base:runtime"
-
 import mln_engine "mln:engine"
 import mln_style "mln:style"
+import "mln:support"
 
 // The layout keeps the indices (and sort keys) of the features its filter
 // accepted and gets the features again from the source layer when it
@@ -128,7 +128,7 @@ circle_layout_build :: proc(
 	return built, true, nil
 }
 
-// Adds the quads and the paint values of `circle_feature`, a feature of
+// Adds the points and the paint values of `circle_feature`, a feature of
 // `source_layer`, to `bucket`. The error lives in temp memory.
 @(private = "file")
 circle_layout_build_feature :: proc(
@@ -167,22 +167,32 @@ circle_layout_build_feature :: proc(
 		return x >= 0 && x < mln_style.EXTENT && y >= 0 && y < mln_style.EXTENT
 	}
 	mode := cx.parameters.mode
-	points := make([dynamic][2]i16)
-	defer delete(points)
+	vertices := mln_engine.geometry_list_values(&bucket.vertices)
+	first := len(vertices)
 	for ring in geometry.rings {
 		for p in ring {
 			if mode == .Tile || in_tile(p) {
-				append(&points, p)
+				append(vertices, Circle_Layout_Vertex{pos = p})
 			}
 		}
 	}
-	add_point_quads(
-		mln_engine.geometry_list_values(&bucket.vertices),
-		&bucket.segments,
-		circle_feature.sort_key,
-		points[:],
-		proc(a1: [2]i16) -> Circle_Layout_Vertex {return {a1 = a1}},
-	)
+	if added := len(vertices) - first; added > 0 {
+		sort_key := circle_feature.sort_key
+		last: ^Circle_Segment
+		if count := len(bucket.segments); count != 0 {
+			last = &bucket.segments[count - 1]
+		}
+		if last != nil &&
+		   int(last.first_instance) + int(last.instance_count) == first &&
+		   support.total_cmp(last.sort_key, sort_key) == .Equal {
+			last.instance_count += u32(added)
+		} else {
+			append(
+				&bucket.segments,
+				Circle_Segment{first_instance = u32(first), instance_count = u32(added), sort_key = sort_key},
+			)
+		}
+	}
 	mln_engine.build_cx_populate(
 		cx,
 		&bucket.paint_property_binders,

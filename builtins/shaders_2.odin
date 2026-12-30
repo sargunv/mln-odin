@@ -43,7 +43,6 @@ programs :: proc "contextless" () -> []^mln_gfx.Program {
 		}
 		when FEATURE_LAYER_CIRCLE {
 			program_list_push(&program_list, &programs_circle)
-			program_list_push(&program_list, &programs_circle_grid)
 		}
 		when FEATURE_LAYER_FILL {
 			program_list_push(&program_list, &programs_fill)
@@ -115,7 +114,6 @@ standing_programs :: proc "contextless" () -> []^mln_gfx.Program {
 	sync.once_do(&standing_program_list.once, proc "contextless" () {
 		when FEATURE_LAYER_CIRCLE {
 			program_list_push(&standing_program_list, &programs_circle)
-			program_list_push(&standing_program_list, &programs_circle_grid)
 		}
 		when FEATURE_LAYER_HEATMAP {
 			program_list_push(&standing_program_list, &programs_heatmap)

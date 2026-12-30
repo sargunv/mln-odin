@@ -4,8 +4,7 @@ package mln_builtins
 
 import "base:runtime"
 import "core:math"
-// feature: bench
-@(require) import "core:slice"
+import "core:slice"
 import "core:strings"
 import "core:testing"
 import mln_engine "mln:engine"
@@ -14,7 +13,6 @@ import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
 import geo_types "mln:third_party/geo_types"
-import serde_json "mln:third_party/serde_json"
 import mln_wire "mln:wire"
 
 // The helpers are outside the `when` below, where Odin rejects a file's
@@ -127,12 +125,11 @@ when mln_engine.FEATURE_BENCH {
 		if bucket == nil {
 			testing.fail_now(t, "a circle bucket")
 		}
-		// Each point's quad stores its x twice over, four vertices in a row.
 		order_ := make([dynamic]int, context.temp_allocator)
 		for v in mln_engine.geometry_list_data(&bucket.vertices) {
-			append(&order_, int(v.a1[0] / 2 / 100 - 1))
+			append(&order_, int(v.pos[0] / 100 - 1))
 		}
-		return slice.unique(order_[:])
+		return order_[:]
 	}
 
 	// The order a circle layer with `circle-sort-key` set to `sort_key`, the text
@@ -275,25 +272,81 @@ when mln_engine.FEATURE_BENCH {
 			testing.fail_now(t, "a circle bucket")
 		}
 		centers := make([dynamic][2]i16, context.temp_allocator)
-		for v, i in mln_engine.geometry_list_data(&bucket.vertices) {
-			if i % 4 == 0 {
-				append(&centers, mln_engine.point_center(v.a1))
-			}
+		for v in mln_engine.geometry_list_data(&bucket.vertices) {
+			append(&centers, v.pos)
 		}
 		testing.expectf(t, slice.equal(centers[:], [][2]i16{{0, 0}, {8191, 7}, {7, 8191}}), "%v", centers)
 	}
+
+	// The segments that the circles of three points, ranked 2, 0 and 1, draw in,
+	// with `circle-sort-key` set to `sort_key`, the text of a JSON value. In temp
+	// memory.
+	segments_of :: proc(t: ^testing.T, sort_key: string) -> []Circle_Segment {
+		style_json := strings.concatenate(
+			{
+				`{
+            "version": 8,
+            "sources": {"source": {"type": "vector", "tiles": ["tiles"]}},
+            "layers": [{"id": "circle", "type": "circle", "source": "source",
+                        "layout": {"circle-sort-key": `,
+				sort_key,
+				`}}]
+        }`,
+			},
+			context.temp_allocator,
+		)
+		registry_ := registry()
+		defer support.arc_release(registry_)
+		style, err := mln_style.style_from_json(registry_.style, style_json)
+		expect_ok(t, err, "the style")
+		defer mln_style.style_destroy(&style)
+		data := ranked_points()
+		defer mln_engine.tile_tile_data_destroy(&data)
+		layout, layout_err := mln_engine.tile_layout_make(
+			registry_,
+			&style,
+			"source",
+			every_layer,
+			0,
+			0,
+			0,
+			&data,
+			load_nothing,
+			t,
+		)
+		expect_ok(t, layout_err, "a layout")
+		defer mln_engine.tile_layout_destroy(&layout)
+		laid_out, run_err := mln_engine.tile_layout_run(&layout, mln_engine.tile_tile_data_clone(&data))
+		expect_ok(t, run_err, "the layout's buckets")
+		defer mln_engine.laid_out_destroy(&laid_out)
+		bucket := mln_engine.laid_out_bucket(&laid_out, Circle_Bucket, "circle")
+		if bucket == nil {
+			testing.fail_now(t, "a circle bucket")
+		}
+		return slice.clone(bucket.segments[:], context.temp_allocator)
+	}
+
+	// Features of one key share a segment of instances, and a feature of another
+	// starts the next where it ends.
+	@(test)
+	port__layers__circle__layout__a_segment_holds_the_circles_of_one_key :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		one := segments_of(t, `5`)
+		testing.expectf(t, slice.equal(one, []Circle_Segment{{0, 3, 5}}), "%v", one)
+		each := segments_of(t, `["number", ["get", "rank"]]`)
+		testing.expectf(t, slice.equal(each, []Circle_Segment{{0, 1, 0}, {1, 1, 1}, {2, 1, 2}}), "%v", each)
+		two := segments_of(t, `["min", ["get", "rank"], 1]`)
+		testing.expectf(t, slice.equal(two, []Circle_Segment{{0, 1, 0}, {1, 2, 1}}), "%v", two)
+	}
 }
 
-// The slot that the layer binds is the programs'.
+// The slot that the layer binds is the program's.
 @(test)
 port__layers__circle__const_asserts :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	slot, ok := mln_gfx.program_texture_slot(&programs_circle, "ground_depth")
 	testing.expect(t, ok, "the program has no ground_depth")
 	testing.expect_value(t, CIRCLE_GROUND_DEPTH_SLOT, slot)
-	grid_slot, grid_ok := mln_gfx.program_texture_slot(&programs_circle_grid, "ground_depth")
-	testing.expect(t, grid_ok, "the grid program has no ground_depth")
-	testing.expect_value(t, CIRCLE_GROUND_DEPTH_SLOT, grid_slot)
 }
 
 // The bucket's write, read, clone and destroy are written by hand: what crosses
@@ -321,8 +374,8 @@ port__layers__circle__bucket__crosses_the_wire_and_clones :: proc(t: ^testing.T)
 	vertices := mln_engine.geometry_list_values(&bucket.vertices)
 	append(vertices, Circle_Layout_Vertex{{2, 4}}, Circle_Layout_Vertex{{3, 4}}, Circle_Layout_Vertex{{-2, 9}})
 	append(&bucket.centers, [2]i16{1, 2})
-	append(&bucket.segments, Segment_Base{vertex_length = 4, index_length = 6, instance_count = 1, sort_key = 2.5})
-	append(&bucket.segments, Segment_Base{vertex_offset = 4, vertex_length = 8, instance_count = 1, sort_key = -1.0})
+	append(&bucket.segments, Circle_Segment{instance_count = 1, sort_key = 2.5})
+	append(&bucket.segments, Circle_Segment{first_instance = 1, instance_count = 2, sort_key = -1.0})
 	append(
 		&bucket.paint_property_binders.layers,
 		mln_engine.Layer_Binders_Layer(Circle_Binders) {
@@ -330,9 +383,6 @@ port__layers__circle__bucket__crosses_the_wire_and_clones :: proc(t: ^testing.T)
 			{interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()},
 		},
 	)
-	compact := make([dynamic]u8)
-	append(&compact, 1, 2, 3)
-	bucket.compact_paint[strings.clone("circle")] = compact
 
 	clone := circle_bucket_type.clone(&bucket)
 	defer circle_bucket_type.destroy(&clone)
@@ -340,8 +390,6 @@ port__layers__circle__bucket__crosses_the_wire_and_clones :: proc(t: ^testing.T)
 	testing.expect_value(t, clone.vertices.key, bucket.vertices.key)
 	testing.expect_value(t, len(clone.centers), 1)
 	testing.expect_value(t, clone.centers[0], bucket.centers[0])
-	testing.expect_value(t, len(clone.compact_paint["circle"]), 3)
-	testing.expect(t, raw_data(clone.compact_paint["circle"]) != raw_data(bucket.compact_paint["circle"]))
 
 	w := mln_wire.writer_make()
 	circle_bucket_type.write(&bucket, &w)
@@ -356,7 +404,6 @@ port__layers__circle__bucket__crosses_the_wire_and_clones :: proc(t: ^testing.T)
 	testing.expect(t, ok)
 	expect_wired(t, &read, &bucket)
 	testing.expect_value(t, len(read.centers), 0)
-	testing.expect_value(t, len(read.compact_paint), 0)
 
 	for end in 0 ..< len(bytes_) {
 		truncated := mln_wire.Reader {
@@ -407,55 +454,17 @@ port__layers__circle__bucket__a_query_reaches_the_largest_circle_and_its_transla
 	testing.expect_value(t, circle_bucket_query_radius(&bucket, &layer), 42.0)
 }
 
-// An upload keeps the center of each quad, and the paint of each quad's first
-// vertex where the vertices are too large to step over a quad at a time, but for
-// a layer whose paint reads feature state, whose vertices stay. A second upload
-// moves nothing and keeps them.
+// An upload keeps the center of each point. A second upload moves nothing and
+// keeps them.
 @(test)
-port__layers__circle__bucket__an_upload_keeps_centers_and_compact_paint :: proc(t: ^testing.T) {
+port__layers__circle__bucket__an_upload_keeps_centers :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	bucket := circle_bucket_default()
 	defer circle_bucket_destroy(&bucket)
-	points := [][2]i16{{10, -20}, {8191, 0}}
+	points := [?][2]i16{{10, -20}, {8191, 0}, {7, 9}}
 	for p in points {
-		x, y := p.x * 2, p.y * 2
-		append(
-			mln_engine.geometry_list_values(&bucket.vertices),
-			Circle_Layout_Vertex{{x, y}},
-			Circle_Layout_Vertex{{x | 1, y}},
-			Circle_Layout_Vertex{{x, y | 1}},
-			Circle_Layout_Vertex{{x | 1, y | 1}},
-		)
+		append(mln_engine.geometry_list_values(&bucket.vertices), Circle_Layout_Vertex{p})
 	}
-	Layer :: struct {
-		id:     string,
-		stride: int,
-		state:  bool,
-		kept:   bool,
-	}
-	layers := [?]Layer{{"small", 60, false, false}, {"large", 64, false, true}, {"state", 64, true, false}}
-	for layer in layers {
-		paint := mln_style.Circle_Paint_Properties(.Possibly_Evaluated) {
-			circle_radius = mln_style.Evaluated(f32)(f32(1.0)),
-		}
-		defer mln_style.circle_paint_properties_destroy(&paint)
-		if layer.state {
-			paint.circle_radius = radius_by_feature_state(t)
-		}
-		binders := circle_binders_type.new(&paint, 10.0)
-		buffer := &binders.interleaved_vertex_buffer
-		buffer.stride = layer.stride
-		buffer.vertex_count = 4 * len(points)
-		data := mln_engine.geometry_list_values(&buffer.shared_vertex_vector)
-		for i in 0 ..< buffer.vertex_count * layer.stride {
-			append(data, u8(i / layer.stride))
-		}
-		append(
-			&bucket.paint_property_binders.layers,
-			mln_engine.Layer_Binders_Layer(Circle_Binders){strings.clone(layer.id), binders},
-		)
-	}
-
 	with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources, bucket: ^Circle_Bucket) {
 			geometry := mln_engine.bucket_geometry_default()
 			defer mln_engine.bucket_geometry_destroy(&geometry)
@@ -465,41 +474,7 @@ port__layers__circle__bucket__an_upload_keeps_centers_and_compact_paint :: proc(
 			}
 		}, &bucket)
 	testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.vertices))
-	if testing.expect_value(t, len(bucket.centers), len(points)) {
-		testing.expect_value(t, bucket.centers[0], [2]i16{10, -20})
-		testing.expect_value(t, bucket.centers[1], [2]i16{8191, 0})
-	}
-	for layer in layers {
-		bytes, kept := bucket.compact_paint[layer.id]
-		testing.expectf(t, kept == layer.kept, "%s: %v", layer.id, kept)
-		if !kept {
-			continue
-		}
-		testing.expect_value(t, len(bytes), len(points) * layer.stride)
-		for b, i in bytes {
-			testing.expect_value(t, b, u8(i / layer.stride * 4))
-		}
-	}
-}
-
-// The radius of a circle whose feature state "r" gives it.
-radius_by_feature_state :: proc(t: ^testing.T) -> mln_style.Evaluated(f32) {
-	json, json_err := serde_json.from_str(`["number", ["feature-state", "r"], 1]`)
-	defer serde_json.value_destroy(&json)
-	testing.expect(t, json_err == nil)
-	functions := mln_style.functions_with_builtins()
-	defer support.arc_release(functions)
-	ctx := mln_style.parsing_context_make(functions)
-	defer mln_style.parsing_context_destroy(&ctx)
-	convertible := mln_style.convertible_from_t(&json)
-	expr, ok := mln_style.parsing_context_parse_expression(&ctx, &convertible, nil)
-	if !ok {
-		testing.fail_now(t, mln_style.parsing_context_combined_errors(&ctx, context.temp_allocator))
-	}
-	return mln_style.Evaluated_Per_Feature(f32) {
-		expression = mln_style.property_expression_make(f32, expr),
-		default = 5.0,
-	}
+	testing.expectf(t, slice.equal(bucket.centers[:], points[:]), "%v", bucket.centers)
 }
 
 // The tests of layers_circle_layer.odin.

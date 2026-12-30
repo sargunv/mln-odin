@@ -6,7 +6,7 @@ import mln_gfx "mln:gfx"
 import mln_plugin "mln:plugin_sdk"
 
 @(private = "file")
-CIRCLE_VERTEX_START ::
+CIRCLE_VERTEX ::
 	mln_plugin.TERRAIN_WGSL_GROUND_VISIBILITY +
 	`
 struct VertexOutput {
@@ -51,14 +51,9 @@ fn main(in: VertexInput) -> VertexOutput {
     let scale_with_map = props.scale_with_map != 0;
     let pitch_with_map = props.pitch_with_map != 0;
 
-    let pos_f = vec2<f32>(f32(in.pos.x), f32(in.pos.y));
-`
-
-// What follows the vertex stage's `extrude`.
-@(private = "file")
-CIRCLE_VERTEX_END :: `
+    let circle_center = vec2<f32>(f32(in.pos.x), f32(in.pos.y));
+    let extrude = in.extrude;
     let scaled_extrude = extrude * drawable.extrude_scale;
-    let circle_center = floor(pos_f * 0.5);
 
 #ifdef HAS_UNIFORM_u_radius
     let radius = props.radius;
@@ -96,19 +91,24 @@ CIRCLE_VERTEX_END :: `
     // Over terrain, the circle stands on the ground under its center.
 #ifdef TERRAIN
     let ele = in.ground_height;
-    let view_height = paintParams.world_size.y / paintParams.pixel_ratio;
-#ifdef PROJECTION_GLOBE
-    out.visibility = ground_visibility(projectTileWithElevation(circle_center, ele, projection), view_height);
-#else
-    out.visibility = ground_visibility(projection.matrix * vec4<f32>(circle_center, ele, 1.0), view_height);
-#endif
 #else
     let ele = 0.0;
+#endif
+#ifdef PROJECTION_GLOBE
+    let center_vector = projectToSphere(circle_center + projection.translate, vec2<f32>(0.0, 0.0), projection);
+#endif
+#ifdef TERRAIN
+    let view_height = paintParams.world_size.y / paintParams.pixel_ratio;
+#ifdef PROJECTION_GLOBE
+    let projected_center = interpolateProjection(circle_center, center_vector, ele, projection);
+#else
+    let projected_center = projection.matrix * vec4<f32>(circle_center, ele, 1.0);
+#endif
+    out.visibility = ground_visibility(projected_center, view_height);
 #endif
     var position: vec4<f32>;
     if (pitch_with_map) {
 #ifdef PROJECTION_GLOBE
-        let center_vector = projectToSphere(circle_center + projection.translate, vec2<f32>(0.0, 0.0), projection);
         var angle_scale = drawable.globe_extrude_scale;
 #endif
         var corner_position = circle_center;
@@ -118,14 +118,18 @@ CIRCLE_VERTEX_END :: `
             angle_scale *= radius_with_stroke;
 #endif
         } else {
+#ifndef TERRAIN
 #ifdef PROJECTION_GLOBE
             let projected_center = interpolateProjection(circle_center, center_vector, ele, projection);
-            angle_scale *= radius_with_stroke * (projected_center.w / paintParams.camera_to_center_distance);
 #else
             let projected_center = projection.matrix * vec4<f32>(circle_center, ele, 1.0);
 #endif
-            corner_position += scaled_extrude * radius_with_stroke *
-                               (projected_center.w / paintParams.camera_to_center_distance);
+#endif
+            let scale_factor = projected_center.w / paintParams.camera_to_center_distance;
+#ifdef PROJECTION_GLOBE
+            angle_scale *= radius_with_stroke * scale_factor;
+#endif
+            corner_position += scaled_extrude * radius_with_stroke * scale_factor;
         }
 #ifdef PROJECTION_GLOBE
         let corner_vector = globeRotateVector(center_vector, extrude * angle_scale, projection);
@@ -135,15 +139,21 @@ CIRCLE_VERTEX_END :: `
         position = projection.matrix * vec4<f32>(corner_position, ele, 1.0);
 #endif
     } else {
+#ifdef TERRAIN
+        position = projected_center;
+#else
 #ifdef PROJECTION_GLOBE
-        position = projectTileWithElevation(circle_center, ele, projection);
-        out.globe_normal = globeSurfaceNormal(circle_center, vec2<f32>(0.0, 0.0), projection);
+        position = interpolateProjection(circle_center, center_vector, ele, projection);
+#else
+        position = projection.matrix * vec4<f32>(circle_center, ele, 1.0);
+#endif
+#endif
+#ifdef PROJECTION_GLOBE
+        out.globe_normal = projection.anchor.xyz + center_vector;
         if (position.z / position.w > 1.0) {
             position.x = 10000.0;
             position.y = 10000.0;
         }
-#else
-        position = projection.matrix * vec4<f32>(circle_center, ele, 1.0);
 #endif
         var factor = position.w;
         if (scale_with_map) {
@@ -269,12 +279,6 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 
 @(private, rodata)
 wgsl_circle := mln_gfx.Wgsl_Source {
-	vertex   = CIRCLE_VERTEX_START + "    let extrude = glMod2v(pos_f, vec2<f32>(2.0, 2.0)) * 2.0 - vec2<f32>(1.0, 1.0);" + CIRCLE_VERTEX_END,
-	fragment = CIRCLE_FRAGMENT,
-}
-
-@(private, rodata)
-wgsl_circle_grid := mln_gfx.Wgsl_Source {
-	vertex   = CIRCLE_VERTEX_START + "    let extrude = in.extrude;" + CIRCLE_VERTEX_END,
+	vertex   = CIRCLE_VERTEX,
 	fragment = CIRCLE_FRAGMENT,
 }

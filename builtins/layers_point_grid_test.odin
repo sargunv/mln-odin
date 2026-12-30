@@ -24,9 +24,18 @@ layers__point_grid__tests__grid_template_covers_unit_square_with_valid_indices :
 	indexes := grid_indexes()
 	defer delete(indexes, context.allocator)
 	testing.expect_value(t, len(vertices), GRID_VERTICES)
-	testing.expect_value(t, len(indexes), int(GRID_INDEXES))
+	testing.expect_value(t, len(indexes), int(QUAD_INDEXES + GRID_INDEXES))
 	testing.expect_value(t, vertices[0].extrude, [2]f32{-1.0, -1.0})
 	testing.expect_value(t, vertices[GRID_VERTICES - 1].extrude, [2]f32{1.0, 1.0})
+	quad_corners: [QUAD_INDEXES][2]f32
+	for i, at in indexes[:QUAD_INDEXES] {
+		quad_corners[at] = vertices[i].extrude
+	}
+	testing.expect_value(
+		t,
+		quad_corners,
+		[QUAD_INDEXES][2]f32{{-1.0, -1.0}, {1.0, -1.0}, {1.0, 1.0}, {-1.0, -1.0}, {-1.0, 1.0}, {1.0, 1.0}},
+	)
 	for i in indexes {
 		testing.expect(t, int(i) < len(vertices))
 	}
@@ -51,32 +60,8 @@ layers__point_grid__tests__needs_globe_grid_matches_sag_threshold :: proc(t: ^te
 	testing.expect(t, needs_globe_grid(1.0, z1, f32(60.0) * f32(1.28), 2.0 * MAX_QUAD_SAG_PX))
 }
 
-@(test)
-layers__point_grid__tests__compact_quad_bytes_keeps_vertex_zero_of_each_quad_when_stride_exceeds_webgl_limit :: proc(
-	t: ^testing.T,
-) {
-	testkit.begin(t)
-	testing.expect(t, !needs_compact_quad_paint(60))
-	testing.expect(t, needs_compact_quad_paint(64))
-	testing.expect(t, needs_compact_quad_paint(72))
-	// Two 4-vertex quads with 4-byte vertices.
-	data := [8][4]u8 {
-		{1, 2, 3, 4},
-		{1, 2, 3, 4},
-		{1, 2, 3, 4},
-		{1, 2, 3, 4},
-		{5, 6, 7, 8},
-		{5, 6, 7, 8},
-		{5, 6, 7, 8},
-		{5, 6, 7, 8},
-	}
-	compact := compact_quad_bytes(slice.reinterpret([]u8, data[:]), 4)
-	defer delete(compact)
-	testing.expectf(t, slice.equal(compact[:], []u8{1, 2, 3, 4, 5, 6, 7, 8}), "%v", compact[:])
-}
-
 // The template's vertices go by rows, x first, and each cell is two triangles
-// that share its diagonal.
+// that share its diagonal, after the two of the quad over them all.
 @(test)
 port__layers__point_grid__grid_template_goes_by_rows :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -88,17 +73,30 @@ port__layers__point_grid__grid_template_goes_by_rows :: proc(t: ^testing.T) {
 	testing.expect_value(t, vertices[11].extrude, [2]f32{1.0, THIRD})
 	indexes := grid_indexes()
 	defer delete(indexes, context.allocator)
-	testing.expectf(t, slice.equal(indexes[:6], []u16{0, 1, 5, 0, 4, 5}), "%v", indexes[:6])
-	testing.expectf(t, slice.equal(indexes[18:24], []u16{4, 5, 9, 4, 8, 9}), "%v", indexes[18:24])
-	testing.expectf(t, slice.equal(indexes[48:], []u16{10, 11, 15, 10, 14, 15}), "%v", indexes[48:])
+	testing.expectf(t, slice.equal(indexes[:6], []u16{0, 3, 15, 0, 12, 15}), "%v", indexes[:6])
+	testing.expectf(t, slice.equal(indexes[6:12], []u16{0, 1, 5, 0, 4, 5}), "%v", indexes[6:12])
+	testing.expectf(t, slice.equal(indexes[24:30], []u16{4, 5, 9, 4, 8, 9}), "%v", indexes[24:30])
+	testing.expectf(t, slice.equal(indexes[54:], []u16{10, 11, 15, 10, 14, 15}), "%v", indexes[54:])
 
-	range := point_grid_template_range(5)
-	testing.expect_value(t, range.index_count, GRID_INDEXES)
-	testing.expect_value(t, range.instance_count, 5)
+	testing.expect_value(
+		t,
+		point_grid_template_quad_range(3, 5),
+		mln_engine.Draw_Range{index_count = 6, first_instance = 3, instance_count = 5},
+	)
+	testing.expect_value(
+		t,
+		point_grid_template_grid_range(3, 5),
+		mln_engine.Draw_Range{first_index = 6, index_count = 54, first_instance = 3, instance_count = 5},
+	)
+	testing.expect_value(
+		t,
+		point_grid_template_range(5),
+		mln_engine.Draw_Range{first_index = 6, index_count = 54, instance_count = 5},
+	)
 }
 
 // A draw keeps to its quad until a frame asks for the grid, which it builds
-// once and then gives its own paint; a grid that can't be built leaves the quad.
+// once; a grid that can't be built leaves the quad.
 @(test)
 port__layers__point_grid__a_point_draw_builds_its_grid_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -127,10 +125,6 @@ port__layers__point_grid__a_point_draw_builds_its_grid_once :: proc(t: ^testing.
 			}
 			return point_mesh(build.res)
 		}
-		grid_paint :: proc(res: ^mln_engine.Resources, paints: ^int) -> mln_engine.Vertex_Binding {
-			paints^ += 1
-			return {}
-		}
 
 		draw := Point_Draw {
 			quad = point_mesh(res),
@@ -140,15 +134,10 @@ port__layers__point_grid__a_point_draw_builds_its_grid_once :: proc(t: ^testing.
 			res   = res,
 			fails = true,
 		}
-		paints := 0
-		paint: mln_engine.Vertex_Binding
-		defer mln_engine.vertex_binding_destroy(&paint)
 		testing.expect(t, point_draw_mesh(&draw, false, build_grid, &build) == &draw.quad)
 		testing.expect_value(t, build.calls, 0)
 		testing.expect(t, point_draw_mesh(&draw, true, build_grid, &build) == &draw.quad)
 		testing.expect_value(t, build.calls, 1)
-		point_draw_set_paint(&draw, res, &paint, grid_paint, &paints)
-		testing.expect_value(t, paints, 0)
 
 		build.fails = false
 		grid := point_draw_mesh(&draw, true, build_grid, &build)
@@ -156,8 +145,6 @@ port__layers__point_grid__a_point_draw_builds_its_grid_once :: proc(t: ^testing.
 		testing.expect(t, point_draw_mesh(&draw, true, build_grid, &build) == grid)
 		testing.expect_value(t, build.calls, 2)
 		testing.expect(t, point_draw_mesh(&draw, false, build_grid, &build) == &draw.quad)
-		point_draw_set_paint(&draw, res, &paint, grid_paint, &paints)
-		testing.expect_value(t, paints, 1)
 	})
 }
 
@@ -249,7 +236,7 @@ when mln_engine.FEATURE_BENCH {
 					return mln_engine.resources_mesh(
 						res,
 						{
-							shader = mln_engine.resources_shader_key(res, &programs_circle_grid, {}, .Globe),
+							shader = mln_engine.resources_shader_key(res, &programs_heatmap_grid, {}, .Globe),
 							color_mode = mln_gfx.COLOR_MODE_ALPHA_BLENDED,
 							cull_face_mode = mln_gfx.CULL_FACE_MODE_DISABLED,
 							mode = mln_gfx.DRAW_MODE_TRIANGLES,
@@ -358,6 +345,15 @@ when mln_engine.FEATURE_BENCH {
 				second, _ := &draw.heights_buffer.?
 				expect_heights(t, quad, NAME, second, 4)
 				expect_heights(t, points, NAME, second, 16)
+
+				// The paint of the quads' vertices is the grid's by quad.
+				values := mln_engine.resources_vertices(res, []f32{1, 1, 1, 1})
+				defer mln_engine.vertex_buffer_destroy(&values)
+				paint := mln_engine.height_binding(&values, NAME)
+				defer mln_engine.vertex_binding_destroy(&paint)
+				point_draw_set_paint(&draw, res, &paint)
+				expect_heights(t, quad, NAME, &values, 4)
+				expect_heights(t, points, NAME, &values, 16)
 
 				// Without points there is no ground to read.
 				empty := Point_Draw {

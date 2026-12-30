@@ -54,14 +54,15 @@ shaders__declarations__tests__a_stage_takes_what_it_reads :: proc(t: ^testing.T)
 shaders__declarations__tests__a_variant_reads_a_property_per_vertex_where_it_has_no_uniform :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	input := mln_mtl.testing_vertex_input(&mln_builtins.programs_circle, context.temp_allocator)
-	testing.expectf(t, strings.contains(input, "    short2 pos [[attribute(0)]];\n"), "%s", input)
+	testing.expectf(t, strings.contains(input, "    float2 extrude [[attribute(0)]];\n"), "%s", input)
+	testing.expectf(t, strings.contains(input, "    short2 pos [[attribute(1)]];\n"), "%s", input)
 	testing.expect(
 		t,
-		strings.contains(input, "#if !defined(HAS_UNIFORM_u_color)\n    float4 color [[attribute(1)]];\n#endif\n"),
+		strings.contains(input, "#if !defined(HAS_UNIFORM_u_color)\n    float4 color [[attribute(2)]];\n#endif\n"),
 	)
 	testing.expect(
 		t,
-		strings.contains(input, "#if defined(TERRAIN)\n    float ground_height [[attribute(8)]];\n#endif\n"),
+		strings.contains(input, "#if defined(TERRAIN)\n    float ground_height [[attribute(9)]];\n#endif\n"),
 	)
 }
 

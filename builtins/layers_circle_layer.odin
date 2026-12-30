@@ -53,49 +53,31 @@ viewport_geometry :: proc(
 	return geometry
 }
 
-// Builds the per-instance paint binding for `programs_circle_grid`: reuses the
-// quad paint buffer at `4 * stride` when within WebGL's 255-byte stride limit,
-// or uploads a compact per-point buffer at `stride` when `4 * stride > 255`.
-//
-// Takes ownership of `paint`, which the result replaces; free the result with
-// `mln_engine.vertex_binding_destroy`.
-@(private = "file", require_results)
-grid_paint_binding :: proc(
-	res: ^mln_engine.Resources,
-	bucket: ^Circle_Bucket,
-	layer_id: string,
-	binders: ^Circle_Binders,
-	paint: mln_engine.Vertex_Binding,
-) -> mln_engine.Vertex_Binding {
-	stride := int(paint.stride)
-	if !needs_compact_quad_paint(stride) {
-		return per_quad(paint)
-	}
-	buffer: mln_engine.Vertex_Buffer
-	if circle_binders_depends_on_feature_state(binders) {
-		compact := compact_quad_bytes(
-			mln_engine.geometry_list_data(&binders.interleaved_vertex_buffer.shared_vertex_vector),
-			stride,
-		)
-		defer delete(compact)
-		buffer = mln_engine.resources_vertices(res, compact[:])
-	} else if bytes, kept := bucket.compact_paint[layer_id]; kept {
-		buffer = mln_engine.resources_vertices(res, bytes[:])
-	} else {
-		return per_quad(paint)
-	}
-	defer mln_engine.vertex_buffer_destroy(&buffer)
-	return mln_engine.vertex_binding_with_buffer(paint, &buffer)
+// A tile's circle mesh and its cached terrain heights. Free it with
+// `circle_tile_destroy`.
+@(private)
+Circle_Tile :: struct {
+	mesh:    mln_engine.Objects_Mesh, // Owned.
+	heights: mln_engine.Ground_Heights, // Owned.
+}
+
+@(private = "file")
+circle_tile_destroy :: proc(self: ^Circle_Tile) {
+	mln_engine.objects_mesh_destroy(&self.mesh)
+	mln_engine.ground_heights_destroy(&self.heights)
+	self^ = {}
 }
 
 // A tile's draw that `render_circle_layer_prepare` pushes as draws of runs
 // of its segments. Free it with `tile_draw_destroy`.
 @(private = "file")
 Tile_Draw :: struct {
-	mesh:       mln_engine.Objects_Mesh, // Owned.
-	tile_id:    mln_engine.Overscaled_Tile_ID,
-	projection: mln_gfx.Projection_UBO,
-	block:      Circle_Drawable_UBO,
+	mesh:         mln_engine.Objects_Mesh, // Owned.
+	tile_id:      mln_engine.Overscaled_Tile_ID,
+	projection:   mln_gfx.Projection_UBO,
+	block:        Circle_Drawable_UBO,
+	// The range of the mesh that draws its first segment.
+	range_offset: int,
 }
 
 @(private = "file")
@@ -117,9 +99,9 @@ Sorted_Segment :: struct {
 // `render_circle_layer_destroy`.
 @(private)
 Render_Circle_Layer :: struct {
-	// Shared 3 by 3 grid template instanced for large map-aligned circles on
-	// the globe, created on first use.
-	grid:     Maybe(Point_Grid_Template), // Owned.
+	// Shared unit-quad / 3 by 3 grid template instanced for every circle,
+	// created on first use.
+	template: Maybe(Point_Grid_Template), // Owned.
 	// The frame's tiles' draws and their segments, kept from frame to
 	// frame for their memory.
 	tiles:    [dynamic]Tile_Draw, // Owned.
@@ -128,8 +110,8 @@ Render_Circle_Layer :: struct {
 
 @(private = "file")
 render_circle_layer_destroy :: proc(self: ^Render_Circle_Layer) {
-	if grid, ok := &self.grid.?; ok {
-		point_grid_template_destroy(grid)
+	if template, ok := &self.template.?; ok {
+		point_grid_template_destroy(template)
 	}
 	support.destroy_list(&self.tiles, tile_draw_destroy)
 	delete(self.segments)
@@ -206,7 +188,7 @@ Input :: mln_engine.Features(Circle_Layout, mln_style.Circle, Circle_Bucket)
 
 // The table of `Render_Circle_Layer`. Not written after start.
 @(private)
-render_circle_layer_type := mln_engine.Layer_Type(Render_Circle_Layer, mln_style.Circle, Input, Point_Draw) {
+render_circle_layer_type := mln_engine.Layer_Type(Render_Circle_Layer, mln_style.Circle, Input, Circle_Tile) {
 	style = &mln_style.circle_style_layer_type,
 	layout = &circle_layout_type,
 	TERRAIN = mln_engine.Render_Layer_Ground_Depth.Occlusion,
@@ -224,7 +206,7 @@ render_circle_layer_type := mln_engine.Layer_Type(Render_Circle_Layer, mln_style
 	},
 	hit = render_circle_layer_hit,
 	destroy = render_circle_layer_destroy,
-	destroy_tile = point_draw_destroy,
+	destroy_tile = circle_tile_destroy,
 }
 
 @(private = "file")
@@ -271,11 +253,11 @@ render_circle_layer_tile :: proc(
 	cx: ^mln_engine.Tile_Cx(mln_style.Circle),
 	tile: mln_engine.Frame_Tile(Input),
 	data: mln_engine.Layer_Bucket(mln_style.Circle, Circle_Bucket),
-	previous: Maybe(Point_Draw),
-) -> Maybe(Point_Draw) {
+	previous: Maybe(Circle_Tile),
+) -> Maybe(Circle_Tile) {
 	previous := previous
 	defer if draw, ok := &previous.?; ok {
-		point_draw_destroy(draw)
+		circle_tile_destroy(draw)
 	}
 	render_data, drawn := mln_engine.frame_tile_data_for_pass(tile, RENDER_PASS)
 	if !drawn {
@@ -299,23 +281,35 @@ render_circle_layer_tile :: proc(
 	}
 	defer mln_engine.vertex_buffer_destroy(&vertices)
 	res := &cx.res
-	indexes := mln_engine.resources_quad_indexes(res)
+	if self.template == nil {
+		self.template = point_grid_template_make(res)
+	}
+	template, _ := &self.template.?
 	paint := circle_binders_bind_paint(binders, res, geometry, &cx.values.evaluated.paint)
 	defer mln_engine.paint_attributes_destroy(&paint)
-	vertex_count := 0 if len(bucket.segments) == 0 else mln_engine.geometry_list_len(&bucket.vertices)
 	shader := mln_engine.resources_shader_key(res, &programs_circle, paint.uniforms, cx.base.projection_variant)
-	bindings := make([dynamic]mln_engine.Vertex_Binding, 0, 2)
+	vertex_bindings := make([dynamic]mln_engine.Vertex_Binding, 0, 1)
+	append(&vertex_bindings, point_grid_template_vertex_binding(template))
+	instances := make([dynamic]mln_engine.Vertex_Binding, 0, 2)
 	append(
-		&bindings,
+		&instances,
 		mln_engine.vertex_binding_of(Circle_Layout_Vertex, &vertices, circle_layout_vertex_attributes[:]),
 	)
 	if binding, ok := paint.vertices.?; ok {
-		append(&bindings, binding)
+		append(&instances, binding)
 		paint.vertices = nil
 	}
-	ranges := make([dynamic]mln_engine.Draw_Range, 0, len(bucket.segments))
-	for &segment in bucket.segments {
-		append(&ranges, segment_base_range(&segment))
+	// The quads of each segment, then, on the globe, the grids of each, which
+	// a frame draws in place of the quads where the circles curve.
+	is_globe := mln_gfx.projection_variant_is_globe(cx.base.projection_variant)
+	ranges := make([dynamic]mln_engine.Draw_Range, 0, len(bucket.segments) * (2 if is_globe else 1))
+	for segment in bucket.segments {
+		append(&ranges, point_grid_template_quad_range(segment.first_instance, segment.instance_count))
+	}
+	if is_globe {
+		for segment in bucket.segments {
+			append(&ranges, point_grid_template_grid_range(segment.first_instance, segment.instance_count))
+		}
 	}
 	mesh := mln_engine.resources_mesh(
 		res,
@@ -324,13 +318,14 @@ render_circle_layer_tile :: proc(
 			color_mode = mln_gfx.COLOR_MODE_ALPHA_BLENDED,
 			cull_face_mode = mln_gfx.CULL_FACE_MODE_DISABLED,
 			mode = mln_gfx.DRAW_MODE_TRIANGLES,
-			vertices = bindings,
-			vertex_count = vertex_count,
-			indexes = indexes,
+			vertices = vertex_bindings,
+			vertex_count = GRID_VERTICES,
+			instances = instances,
+			indexes = point_grid_template_indexes(template),
 			ranges = ranges,
 		},
 	)
-	return Point_Draw{quad = mesh}
+	return Circle_Tile{mesh = mesh}
 }
 
 // Pushes the frame's draws of the layer: the segments of all its tiles'
@@ -341,7 +336,7 @@ render_circle_layer_tile :: proc(
 @(private = "file")
 render_circle_layer_prepare :: proc(
 	self: ^Render_Circle_Layer,
-	cx: ^mln_engine.Render_Layer_Prepare_Cx(mln_style.Circle, Point_Draw),
+	cx: ^mln_engine.Render_Layer_Prepare_Cx(mln_style.Circle, Circle_Tile),
 	render_tiles: []mln_engine.Frame_Tile(Input),
 	out: ^mln_engine.Draws,
 ) {
@@ -349,6 +344,7 @@ render_circle_layer_prepare :: proc(
 	layer := cx.values.evaluated
 	evaluated := &layer.paint
 	pitch_with_map := mln_style.evaluated_uniform(&evaluated.circle_pitch_alignment) == .Map
+	is_globe := mln_gfx.projection_variant_is_globe(cx.base.projection_variant)
 	// Over terrain, the circles stand on the frame's ground and hide
 	// behind it.
 	ground := cx.frame.ground
@@ -368,18 +364,25 @@ render_circle_layer_prepare :: proc(
 			attributes := circle_binders_bind_paint(binders, res, geometry, evaluated)
 			defer mln_engine.paint_attributes_destroy(&attributes)
 			if paint, ok := &attributes.vertices.?; ok {
-				env := Grid_Paint_Env{bucket, layer_id, binders, paint}
-				point_draw_set_paint(draw, res, paint, grid_paint_binding_call, &env)
+				mln_engine.objects_mesh_set_paint(&draw.mesh, res, paint)
 			}
 		}
-		point_draw_stand(
-			draw,
-			res,
-			ground,
-			mln_engine.overscaled_tile_id_to_unwrapped(tile_id),
-			"ground_height",
-			bucket.centers[:],
-		)
+		if ground != nil {
+			unwrapped := mln_engine.overscaled_tile_id_to_unwrapped(tile_id)
+			buffer, written := mln_engine.ground_heights_stand(
+				&draw.heights,
+				res,
+				ground,
+				unwrapped,
+				bucket.centers[:],
+			)
+			if written {
+				defer mln_engine.vertex_buffer_destroy(&buffer)
+				binding := mln_engine.height_binding(&buffer, "ground_height")
+				defer mln_engine.vertex_binding_destroy(&binding)
+				mln_engine.objects_mesh_set_paint(&draw.mesh, res, &binding)
+			}
+		}
 		draw_ubo, projection := render_circle_layer_uniforms(layer, tile_id, binders, cx.frame)
 		max_radius :=
 			binders.circle_radius.statistics.max.? or_else mln_style.evaluated_constant_or(
@@ -392,6 +395,7 @@ render_circle_layer_prepare :: proc(
 				mln_style.CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_STROKE_WIDTH,
 			)
 		use_grid :=
+			is_globe &&
 			pitch_with_map &&
 			len(bucket.segments) != 0 &&
 			needs_globe_grid(
@@ -400,19 +404,8 @@ render_circle_layer_prepare :: proc(
 				max_radius + max_stroke,
 				MAX_QUAD_SAG_PX,
 			)
-		build_env := Build_Grid_Env {
-			res                = res,
-			bucket             = bucket,
-			geometry           = geometry,
-			layer_id           = layer_id,
-			binders            = binders,
-			evaluated          = evaluated,
-			grid_template      = &self.grid,
-			projection_variant = cx.base.projection_variant,
-		}
-		mesh := point_draw_mesh(draw, use_grid, build_grid, &build_env)
 		mln_engine.objects_mesh_set_texture(
-			mesh,
+			&draw.mesh,
 			res,
 			GROUND_DEPTH_SLOT,
 			mln_engine.frame_ground_depth(ground) if ground != nil else nil,
@@ -424,10 +417,11 @@ render_circle_layer_prepare :: proc(
 		append(
 			tiles,
 			Tile_Draw {
-				mesh = mln_engine.objects_mesh_clone(mesh),
+				mesh = mln_engine.objects_mesh_clone(&draw.mesh),
 				tile_id = tile_id,
 				projection = projection,
 				block = draw_ubo,
+				range_offset = len(bucket.segments) if use_grid else 0,
 			},
 		)
 	}
@@ -446,8 +440,8 @@ render_circle_layer_prepare :: proc(
 		rest = rest[run:]
 		tile := &tiles[first.tile]
 		ranges := support.Range(int) {
-			start = first.segment,
-			end   = first.segment + run,
+			start = tile.range_offset + first.segment,
+			end   = tile.range_offset + first.segment + run,
 		}
 		mln_engine.group_push_ranges_at(
 			&out.main,
@@ -465,89 +459,6 @@ render_circle_layer_prepare :: proc(
 	support.destroy_all(tiles[:], tile_draw_destroy)
 	clear(tiles)
 	clear(segments)
-}
-
-// What `grid_paint_binding_call` captures, borrowed for the call.
-@(private = "file")
-Grid_Paint_Env :: struct {
-	bucket:   ^Circle_Bucket,
-	layer_id: string,
-	binders:  ^Circle_Binders,
-	paint:    ^mln_engine.Vertex_Binding,
-}
-
-// `grid_paint_binding` for a copy of the paint in `env`.
-@(private = "file")
-grid_paint_binding_call :: proc(res: ^mln_engine.Resources, env: ^Grid_Paint_Env) -> mln_engine.Vertex_Binding {
-	return grid_paint_binding(res, env.bucket, env.layer_id, env.binders, mln_engine.vertex_binding_clone(env.paint))
-}
-
-// What `build_grid` captures, borrowed for the call.
-@(private = "file")
-Build_Grid_Env :: struct {
-	res:                ^mln_engine.Resources,
-	bucket:             ^Circle_Bucket,
-	geometry:           ^mln_engine.Bucket_Geometry,
-	layer_id:           string,
-	binders:            ^Circle_Binders,
-	evaluated:          ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated),
-	grid_template:      ^Maybe(Point_Grid_Template),
-	projection_variant: mln_gfx.Projection_Variant,
-}
-
-// The mesh of a tile's circles as instances of the grid, whose heights
-// `heights_buffer` holds, nil without terrain.
-@(private = "file")
-build_grid :: proc(heights_buffer: ^mln_engine.Vertex_Buffer, env: ^Build_Grid_Env) -> Maybe(mln_engine.Objects_Mesh) {
-	res, bucket := env.res, env.bucket
-	vertices, has_vertices := mln_engine.bucket_vertices(env.geometry, &bucket.vertices)
-	if !has_vertices {
-		return nil
-	}
-	defer mln_engine.vertex_buffer_destroy(&vertices)
-	paint := circle_binders_bind_paint(env.binders, res, env.geometry, env.evaluated)
-	defer mln_engine.paint_attributes_destroy(&paint)
-	if env.grid_template^ == nil {
-		env.grid_template^ = point_grid_template_make(res)
-	}
-	template, _ := &env.grid_template.?
-	instances := make([dynamic]mln_engine.Vertex_Binding, 0, 3)
-	append(
-		&instances,
-		per_quad(mln_engine.vertex_binding_of(Circle_Layout_Vertex, &vertices, circle_layout_vertex_attributes[:])),
-	)
-	if binding, ok := paint.vertices.?; ok {
-		paint.vertices = nil
-		append(&instances, grid_paint_binding(res, bucket, env.layer_id, env.binders, binding))
-	}
-	if heights_buffer != nil {
-		append(&instances, per_quad(mln_engine.height_binding(heights_buffer, "ground_height")))
-	}
-	shader := mln_engine.resources_shader_key(res, &programs_circle_grid, paint.uniforms, env.projection_variant)
-	vertex_bindings := make([dynamic]mln_engine.Vertex_Binding, 0, 1)
-	append(&vertex_bindings, point_grid_template_vertex_binding(template))
-	// A range of each segment, of its quads' instances, as
-	// the quads' mesh has, so that the frame draws them apart.
-	ranges := make([dynamic]mln_engine.Draw_Range, 0, len(bucket.segments))
-	for segment in bucket.segments {
-		range := point_grid_template_range(segment.vertex_length / 4)
-		range.first_instance = u32(segment.vertex_offset / 4)
-		append(&ranges, range)
-	}
-	return mln_engine.resources_mesh(
-		res,
-		{
-			shader = shader,
-			color_mode = mln_gfx.COLOR_MODE_ALPHA_BLENDED,
-			cull_face_mode = mln_gfx.CULL_FACE_MODE_DISABLED,
-			mode = mln_gfx.DRAW_MODE_TRIANGLES,
-			vertices = vertex_bindings,
-			vertex_count = GRID_VERTICES,
-			instances = instances,
-			indexes = point_grid_template_indexes(template),
-			ranges = ranges,
-		},
-	)
 }
 
 @(private = "file")

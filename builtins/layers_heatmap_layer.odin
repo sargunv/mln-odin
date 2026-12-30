@@ -1151,15 +1151,7 @@ render_heatmap_layer_draw_tiles :: proc(
 			attributes := heatmap_binders_bind_paint(binders, res, geometry, evaluated)
 			defer mln_engine.paint_attributes_destroy(&attributes)
 			if paint, ok := &attributes.vertices.?; ok {
-				point_draw_set_paint(
-					draw,
-					res,
-					paint,
-					proc(_: ^mln_engine.Resources, paint: ^mln_engine.Vertex_Binding) -> mln_engine.Vertex_Binding {
-						return per_quad(mln_engine.vertex_binding_clone(paint))
-					},
-					paint,
-				)
+				point_draw_set_paint(draw, res, paint)
 			}
 		}
 		// Over terrain, the kernels stand on the frame's ground. They

@@ -429,7 +429,6 @@ port__shaders__the_lists_have_rusts_programs_in_its_order :: proc(t: ^testing.T)
 		{FEATURE_LAYER_BACKGROUND, "BackgroundShader"},
 		{FEATURE_LAYER_BACKGROUND, "BackgroundPatternShader"},
 		{FEATURE_LAYER_CIRCLE, "CircleShader"},
-		{FEATURE_LAYER_CIRCLE, "CircleGridShader"},
 		{FEATURE_LAYER_FILL, "FillShader"},
 		{FEATURE_LAYER_FILL, "FillOutlineShader"},
 		{FEATURE_LAYER_FILL, "FillPatternShader"},
@@ -467,7 +466,6 @@ port__shaders__the_lists_have_rusts_programs_in_its_order :: proc(t: ^testing.T)
 		standing_programs(),
 		{
 			{FEATURE_LAYER_CIRCLE, "CircleShader"},
-			{FEATURE_LAYER_CIRCLE, "CircleGridShader"},
 			{FEATURE_LAYER_HEATMAP, "HeatmapShader"},
 			{FEATURE_LAYER_HEATMAP, "HeatmapGridShader"},
 			{FEATURE_LAYER_HEATMAP, "HeatmapShapeShader"},

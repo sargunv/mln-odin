@@ -42,32 +42,12 @@ circle_properties := [?]mln_gfx.Property {
 	"stroke_opacity",
 }
 
-// Not written after start.
+// Draws each circle by instancing a shared template (a unit quad on flat
+// projections and small globe circles, or a 3 by 3 grid when a map-aligned
+// circle curves over the globe), reading each point's position, paint
+// attributes, and terrain height once per point. Not written after start.
 programs_circle := mln_gfx.Program {
-	name             = "CircleShader",
-	buffers          = circle_buffers[:],
-	paint_params     = mln_gfx.Stages.Both,
-	projection       = .Per_Draw,
-	clip_layer_depth = true,
-	attributes       = circle_attributes[:],
-	textures         = circle_textures[:],
-	properties       = circle_properties[:],
-	sources          = mln_gfx.sources_make(
-		wgsl = &wgsl_circle,
-		msl = &msl_circle,
-		hlsl = &hlsl_circle,
-		glsl = &glsl_circle,
-		glsl_es = &glsl_circle_es,
-		spirv = #load("spirv/CircleShader.br") when mln_gfx.FEATURE_SPIRV else nil,
-	),
-}
-
-// Draws each circle as an instanced 3 by 3 grid whose per-vertex `extrude`
-// coordinates curve over the globe, reading each point's position and paint
-// attributes per instance from the bucket's quad buffers. Not written after
-// start.
-programs_circle_grid := mln_gfx.Program {
-	name                = "CircleGridShader",
+	name                = "CircleShader",
 	buffers             = circle_buffers[:],
 	paint_params        = mln_gfx.Stages.Both,
 	projection          = .Per_Draw,
@@ -77,11 +57,11 @@ programs_circle_grid := mln_gfx.Program {
 	textures            = circle_textures[:],
 	properties          = circle_properties[:],
 	sources             = mln_gfx.sources_make(
-		wgsl = &wgsl_circle_grid,
-		msl = &msl_circle_grid,
-		hlsl = &hlsl_circle_grid,
-		glsl = &glsl_circle_grid,
-		glsl_es = &glsl_circle_grid_es,
-		spirv = #load("spirv/CircleGridShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		wgsl = &wgsl_circle,
+		msl = &msl_circle,
+		hlsl = &hlsl_circle,
+		glsl = &glsl_circle,
+		glsl_es = &glsl_circle_es,
+		spirv = #load("spirv/CircleShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

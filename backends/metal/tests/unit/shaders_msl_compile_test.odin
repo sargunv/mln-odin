@@ -656,18 +656,18 @@ port__shaders__msl_compile_test__failures_are_reported :: proc(t: ^testing.T) {
 	testing.expectf(t, strings.contains(err.? or_else "", "defines"), "the compiler's error: %s", err.? or_else "")
 
 	// The recorded values are of a build with every layer type.
-	when mln_builtins.FEATURE_LAYER_BACKGROUND && mln_builtins.FEATURE_LAYER_CIRCLE {
-		// The circles' shaders as those of the background, which has no color
+	when mln_builtins.FEATURE_LAYER_BACKGROUND && mln_builtins.FEATURE_LAYER_FILL {
+		// The fills' shaders as those of the background, which has no color
 		// attribute.
-		background, circle := &mln_builtins.programs_background, &mln_builtins.programs_circle
-		text, composed := full_source(t, circle, circle.sources.msl)
+		background, fill := &mln_builtins.programs_background, &mln_builtins.programs_fill
+		text, composed := full_source(t, fill, fill.sources.msl)
 		if !composed do return
 		descriptor := vertex_descriptor(background, declared)
 		defer descriptor->release()
 		failures := make([dynamic]string, context.temp_allocator)
-		variant := Variant{"no uniforms", defines(circle, .Mercator, {})}
+		variant := Variant{"no uniforms", defines(fill, .Mercator, {})}
 		layouts := [2]Layout{{"first", descriptor}, {"second", descriptor}}
-		if !pipelines_build(t, device_, background, circle.sources.msl, text, variant, layouts, &failures) do return
+		if !pipelines_build(t, device_, background, fill.sources.msl, text, variant, layouts, &failures) do return
 		joined := strings.join(failures[:], "\n", context.temp_allocator)
 		testing.expectf(
 			t,
