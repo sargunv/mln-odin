@@ -34,7 +34,7 @@ expect_scenarios_work :: proc(t: ^testing.T, table: []Scenario, expected: proc(n
 port__scenarios__micro__draw__the_scenarios_do_rusts_work :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	if !testkit.require_ignored(t, "needs a GPU and the installed fixtures (mise run bench:fixtures)") do return
-	testing.expect_value(t, len(draw_scenarios), 27)
+	testing.expect_value(t, len(draw_scenarios), 28)
 	expect_scenarios_work(t, draw_scenarios[:], proc(name: string) -> (string, u64) {return "frame", 30})
 }
 
