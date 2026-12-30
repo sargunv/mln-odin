@@ -4,12 +4,12 @@ An experimental port of [MapLibre](https://maplibre.org) to the
 [Odin](https://odin-lang.org) language, made for fun. It is
 [mln-rs](https://github.com/maplibre/mln-rs), MapLibre's map renderer in Rust,
 at commit
-[`179d8efe1`](https://github.com/maplibre/mln-rs/commit/179d8efe13251b27e5dc6a2ddc615056070b1410).
+[`79a30771c`](https://github.com/maplibre/mln-rs/commit/79a30771c740e5fb99fbc477f9f482293e55d75d).
 It isn't maintained, though the owner may update it from time to time, and it
 isn't an official MapLibre project.
 
 **[Try it in your browser](https://sargunv.github.io/mln-odin/)**: a map with a
-choice of styles, drawn by this code as a WebAssembly module, 3 MB compressed. It
+choice of styles, drawn by this code as a WebAssembly module, 3.4 MB compressed. It
 draws with WebGPU, or with WebGL2 in a browser without it, and Chrome on a Mac is
 where it has been tested.
 
@@ -28,38 +28,39 @@ suites, and each test that both run ends as it does in Rust, the failures includ
 
 | Suite                      | Outcomes equal to Rust's                               |
 | -------------------------- | ------------------------------------------------------ |
-| Unit and integration tests | 3,851; with the port's own, more than 10,900 pass      |
-| Render and query tests     | 2,335: 2,210 pass, and 125 are on mln-rs's ignore list |
-| Expression tests           | 658: 561 pass, and 97 are failures that mln-rs expects |
-| C ABI tests                | 504: 503 pass, and one fails with both libraries       |
+| Unit and integration tests | 4,125; with the port's own, more than 11,600 pass      |
+| Render and query tests     | 2,506: 2,396 pass, and 110 are on mln-rs's ignore list |
+| Expression tests           | 659: 561 pass, and 98 are failures that mln-rs expects |
+| C ABI tests                | 505: 504 pass, and one fails with both libraries       |
 
 These are the runs of the same render suite and C ABI suite by system and backend.
 A render test that isn't counted here is on the ignore list that mln-rs has for the
 system:
 
-| System          | Backend            | Ran on                     | Render suite              | C ABI suite           |
-| --------------- | ------------------ | -------------------------- | ------------------------- | --------------------- |
-| macOS, arm64    | **Metal**          | Apple's GPU                | 2,210 pass, none fails    | 503 pass, 1 fails (a) |
-|                 | Vulkan (b)         | Apple's GPU, MoltenVK      | 2,213 pass, none fails    | 510 pass, none fails  |
-| Linux, x86-64   | **Vulkan**         | Mesa's lavapipe            | 2,214 pass, none fails    | 528 pass, none fails  |
-|                 |                    | Intel GPU                  | 2,214 pass, none fails    | not run               |
-|                 |                    | AMD GPU                    | 2,212 pass, 2 fail (a)    | not run               |
-|                 | OpenGL ES          | Mesa's llvmpipe, Intel GPU | 2,214 pass, none fails    | 511 pass, none fails  |
-|                 |                    | AMD GPU                    | 2,209 pass, 5 fail (c)    | 511 pass, none fails  |
-| Windows, x86-64 | **Vulkan**         | AMD GPU                    | 2,212 pass, 2 fail (d)    | 509 pass, 10 fail (e) |
-|                 | Direct3D 12        | WARP, AMD GPU              | 2,212 pass, 1 fails (a)   | has no such cases     |
-| iOS, arm64      | **Metal**          | the simulator              | 2,209 pass, none fails    | not run               |
-| Android, arm64  | **Vulkan**         | the emulator               | 2,214 pass, none fails    | 470 pass, 14 fail (f) |
-|                 | OpenGL ES          | the emulator               | 2,143 pass, 42 fail (a)   | 459 pass, 20 fail (f) |
-| Browsers        | **WebGPU**, WebGL2 | Chrome on macOS            | 17 views, as on Metal (g) | has none              |
+| System          | Backend            | Ran on                | Render suite              | C ABI suite           |
+| --------------- | ------------------ | --------------------- | ------------------------- | --------------------- |
+| macOS, arm64    | **Metal**          | Apple's GPU           | 2,396 pass, none fails    | 504 pass, 1 fails (a) |
+|                 | Vulkan (b)         | Apple's GPU, MoltenVK | 2,399 pass, none fails    | 511 pass, none fails  |
+| Linux, x86-64   | **Vulkan**         | Mesa's lavapipe       | 2,400 pass, none fails    | 529 pass, none fails  |
+|                 |                    | Intel GPU             | 2,399 pass, 1 fails (a)   | 529 pass (c)          |
+|                 |                    | AMD GPU               | 2,397 pass, 3 fail (a)    | 529 pass (c)          |
+|                 | OpenGL ES          | Mesa's llvmpipe       | 2,400 pass, none fails    | 512 pass, none fails  |
+|                 |                    | Intel GPU             | 2,399 pass, 1 fails (a)   | 512 pass, none fails  |
+|                 |                    | AMD GPU               | 2,393 pass, 7 fail (a)    | 512 pass, none fails  |
+| Windows, x86-64 | **Vulkan**         | AMD GPU               | 2,397 pass, 3 fail (d)    | 510 pass, 10 fail (e) |
+|                 | Direct3D 12        | WARP                  | 2,398 pass, 1 fails (a)   | has no such cases     |
+|                 |                    | AMD GPU               | 2,397 pass, 2 fail (a)    |                       |
+| iOS, arm64      | **Metal**          | the simulator         | 2,395 pass, none fails    | not run               |
+| Android, arm64  | **Vulkan**         | the emulator          | 2,400 pass, none fails    | 486 pass, 14 fail (f) |
+|                 | OpenGL ES          | the emulator          | 2,321 pass, 50 fail (a)   | 460 pass, 20 fail (f) |
+| Browsers        | **WebGPU**, WebGL2 | Chrome on macOS       | 19 views, as on Metal (g) | has none              |
 
 The backend in bold is the system's default.
 
 - (a) The same tests fail with mln-rs there.
 - (b) In builds that turn it on ([Scope](#scope)).
-- (c) They go past their allowance by some pixels of an edge or of a raster's far
-  texels, as they do with mln-rs there when each runs alone.
-- (d) The two tests that fail on an AMD GPU with Linux.
+- (c) The cases that draw to a surface ask for Mesa's lavapipe, and use it here too.
+- (d) The three tests that fail on an AMD GPU with Linux.
 - (e) Nine present to a window and ran without a desktop; in a desktop's session
   eight of them pass, and the ninth reads another red from the screen than it drew.
   The tenth needs a Vulkan driver that exports Direct3D 12's fences.
@@ -110,14 +111,13 @@ These parts of mln-rs are missing:
   showcases of the example apps.
 - `tools/binary-size` and `tools/device-farm`.
 
-Known problems, whose causes haven't been found: on Android's emulator and, rarely,
-on Windows a test of work that a closed map leaves on another thread reports leaked
-memory, and once on Windows it crashed; and on a loaded Mac a test of a paused video
-can hang.
+Known problems, whose causes haven't been found: on a loaded Mac a test of a paused
+video can hang, and on Android's emulator one of the render tests of
+`plugins/debug_overlays` failed once in 54 runs.
 
 Measured with mln-rs's benchmarks on a Mac, the port runs 1.2 times the
 instructions of the Rust code and makes 0.6 times its allocations, as geometric
-means of 127 scenarios.
+means of 128 scenarios.
 
 ## Build and run
 
@@ -412,7 +412,7 @@ process's first devices, buffers and images at once. The first tests of
 `backends/vulkan` then hang, and pass when the runner runs them again on their own.
 
 The emulator's OpenGL ES draws the edges of fill extrusions a pixel off in most of the
-42 render tests that fail there, as they do with mln-rs:
+50 render tests that fail there, as they do with mln-rs:
 `--compare tools/parity/testdata/rust/render-android-opengl.json` passes when every
 test ends as mln-rs's did.
 
