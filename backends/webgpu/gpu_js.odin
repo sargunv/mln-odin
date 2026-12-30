@@ -11,13 +11,13 @@ import "mln:support"
 import web "mln:sys/web"
 
 // The sizes of the pages that small buffers share, those up to a quarter of one.
-// The bigger ones of uniforms and storage keep a frame's writes side by side, so
-// that they merge.
+// Those of uniforms and storage keep a frame's writes side by side, so that they
+// merge, and those of geometry hold most tiles' vertices and indices.
 @(private, rodata)
 page_sizes := [Page_Kind]int {
 	.Uniform  = 64 << 10,
 	.Storage  = 128 << 10,
-	.Geometry = 16 << 10,
+	.Geometry = 256 << 10,
 }
 
 // The alignment of a small uniform buffer in its page.
