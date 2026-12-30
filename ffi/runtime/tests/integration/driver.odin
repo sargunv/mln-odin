@@ -1637,21 +1637,23 @@ driver__a_caller_driven_session_renders_the_tiles_that_its_workers_parse :: proc
 	wait(command(&map_, mln_runtime.map_set_style_json, style))
 	driven := attach(&map_, CALLER_OPTIONS)
 	defer driven_destroy(&driven)
-	// The first frame finds the tile still parsing, and a frame after it
-	// has parsed draws the circle.
-	token: u64
-	for center_pixel_after(&driven, &map_, &token) != {0, 0, 255, 255} {}
+	// Once the tile has loaded, a wrong pixel won't trigger another map update.
+	mode := mln_engine.Demand_Mode.Force
+	frame: mln_engine.Frame_Result
+	defer mln_engine.frame_result_destroy(&frame)
+	for {
+		demand_frame(&map_, mode, 1)
+		frame = driven_take_one(&driven, &map_)
+		fmt.assertf(frame.disposition == .Rendered, "%v", frame)
+		if frame.mode == .Full && !frame.needs_repaint {
+			break
+		}
+		mln_engine.frame_result_destroy(&frame)
+		mode = .Wait_For_Update
+	}
+	pixel := driven_center_pixel(&driven, &map_)
+	testing.expectf(t, pixel == {0, 0, 255, 255}, "%v: %v", pixel, frame)
 	driven_release(&driven, &map_)
-}
-
-// Renders a frame, forced the first time and then one that waits for the
-// map's next update, and reads its center pixel.
-center_pixel_after :: proc(driven: ^Driven, map_: ^mln_runtime.Map, token: ^u64, loc := #caller_location) -> [4]u8 {
-	token^ += 1
-	mode := mln_engine.Demand_Mode.Force if token^ == 1 else .Wait_For_Update
-	demand_frame(map_, mode, token^, loc)
-	frame_result_discard(driven_take_one(driven, map_, loc))
-	return driven_center_pixel(driven, map_, loc)
 }
 
 // A still image that fails while the next one waits behind it ends its own
