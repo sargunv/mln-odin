@@ -19,7 +19,7 @@ program SkyShader msl=17656:84695def88f8d440 fast_math=true vertex=vertexMain fr
   variant Mercator defines= table=b5:5:11;b5:160|b5:5:10;b5:160
   variant Globe defines=PROJECTION_GLOBE table=b5:5:11;b5:160|b5:5:10;b5:160
   variant Globe defines=PROJECTION_GLOBE table=b5:5:11;b5:160|b5:5:10;b5:160
-program AtmosphereShader msl=19809:9041161b3b2376ee fast_math=true vertex=vertexMain fragment=fragmentMain first=6 properties=
+program AtmosphereShader msl=19954:6bd8f75de0ace28f fast_math=true vertex=vertexMain fragment=fragmentMain first=6 properties=
   layout declared 0:16:0:6:4:1
   layout single 0:16:0:6:4:1
   variant Mercator defines= table=b5:5:11;b5:96|b5:5:10;b5:96

@@ -137,6 +137,13 @@ COLOR_MODE_ALPHA_BLENDED :: Color_Mode {
 	mask = MASK_ALL,
 }
 
+// Screen adds each source channel in proportion to how far the
+// destination channel is from white. Alpha combines as source over.
+COLOR_MODE_SCREEN :: Color_Mode {
+	blend_function = Blend_Function_Add{src_factor = .One, dst_factor = .One_Minus_Src_Color},
+	mask = MASK_ALL,
+}
+
 // Premultiplied destination over source, including the alpha channel.
 COLOR_MODE_DESTINATION_OVER :: Color_Mode {
 	blend_function = Blend_Function_Add{src_factor = .One_Minus_Dst_Alpha, dst_factor = .One},

@@ -8,8 +8,8 @@ program SkyShader draw-offsets=false
   Mercator [] 12176:b530a1fde3c4721b 3596:b7b8010d9a82b565
   Globe [PROJECTION_GLOBE] 12202:830d0ae097559f24 3622:e542fd2e31a32166
 program AtmosphereShader draw-offsets=false
-  Mercator [] 11996:9d8c923804e241c9 5356:3d1fe65ba643af85
-  Globe [PROJECTION_GLOBE] 12022:633d9aa297e7ac36 5382:9b7487e81c98ee42
+  Mercator [] 11996:9d8c923804e241c9 5501:3a667607a3aea906
+  Globe [PROJECTION_GLOBE] 12022:633d9aa297e7ac36 5527:d0e295b4dca32cf7
 program LayerCompositeShader draw-offsets=false
   Mercator [] 11521:30b684106d3c96ab 5242:3229ed9dfa616246
   Globe [PROJECTION_GLOBE] 11547:e23d13e6b3e4733a 5268:53b0d0d95dfe7231

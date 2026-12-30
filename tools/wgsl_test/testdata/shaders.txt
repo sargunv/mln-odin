@@ -14,8 +14,8 @@ program SkyShader
   Mercator [] 5394:976346ed9bc89b2c 6896:8abc51c7ccdf889d index=- buffers=5:both:uniform textures=
   Globe [PROJECTION_GLOBE] 12772:26863ae154e3ec60 14274:6cf0cbe241401d29 index=- buffers=5:both:uniform textures=
 program AtmosphereShader
-  Mercator [] 5272:af02ff3c4f3e076e 8769:c64dfd0040dbe4a7 index=- buffers=5:both:uniform textures=
-  Globe [PROJECTION_GLOBE] 12650:3825e061b1b1d24a 16147:f35fcea2e0ee20ab index=- buffers=5:both:uniform textures=
+  Mercator [] 5272:af02ff3c4f3e076e 8912:31bb1fc963a6d261 index=- buffers=5:both:uniform textures=
+  Globe [PROJECTION_GLOBE] 12650:3825e061b1b1d24a 16290:a054968834499ea5 index=- buffers=5:both:uniform textures=
 program LayerCompositeShader
   Mercator [] 4878:a34c83bb837f03fd 8870:481d98069b1a31f9 index=- buffers=5:fragment:uniform textures=1:fragment:unfilterable-float,3:fragment:unfilterable-float
   Globe [PROJECTION_GLOBE] 12256:5f96c42bffd7cca9 16248:078c535ac80fdaa5 index=- buffers=5:fragment:uniform textures=1:fragment:unfilterable-float,3:fragment:unfilterable-float

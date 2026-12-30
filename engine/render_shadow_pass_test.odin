@@ -633,7 +633,7 @@ port__render__shadow__ground__draws_have_their_state :: proc(t: ^testing.T) {
 					{
 						program = &programs_atmosphere,
 						projection = .Globe,
-						color_mode = mln_gfx.COLOR_MODE_ALPHA_BLENDED,
+						color_mode = mln_gfx.COLOR_MODE_SCREEN,
 						cull_face = mln_gfx.CULL_FACE_MODE_DISABLED,
 						depth = Depth_Volume{mask = .Read_Only},
 						clip = false,

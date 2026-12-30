@@ -56,7 +56,7 @@ member camera_position Vec4 64
 member sun_position Vec4 80
 properties 0
 defines []
-msl vertexMain fragmentMain true 4894 3272b7f63965b067
+msl vertexMain fragmentMain true 5039 db1af5839194668c
 program LayerCompositeShader
 reads None None false
 attribute pos Short2 All

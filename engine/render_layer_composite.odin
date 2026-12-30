@@ -185,11 +185,11 @@ composite_shader_blend :: proc(self: Composite) -> Layer_Composite_Blend_Mode {
 composite_blend_function :: proc(self: Composite) -> mln_gfx.Blend_Function {
 	#partial switch self.blend {
 	case .Normal:
-		return mln_gfx.Blend_Function_Add{src_factor = .One, dst_factor = .One_Minus_Src_Alpha}
+		return mln_gfx.COLOR_MODE_ALPHA_BLENDED.blend_function
 	case .Screen:
-		return mln_gfx.Blend_Function_Add{src_factor = .One, dst_factor = .One_Minus_Src_Color}
+		return mln_gfx.COLOR_MODE_SCREEN.blend_function
 	case .Plus_Lighter:
-		return mln_gfx.Blend_Function_Add{src_factor = .One, dst_factor = .One}
+		return mln_gfx.COLOR_MODE_ADDITIVE.blend_function
 	}
 	return mln_gfx.Blend_Function_Replace{}
 }

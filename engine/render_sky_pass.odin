@@ -8,36 +8,28 @@ import mln_style "mln:style"
 import "mln:support"
 import glam "mln:third_party/glam"
 
-// A draw of `shader`, which reads the view's corners as the vertex attribute
-// `vertex_attribute`, in the translucent pass at `depth`.
+// A fullscreen quad in the translucent pass at `depth`.
 //
-// Takes ownership of `shader`; `vertex_attribute` is static. Returns memory
-// from `allocator`; free it with `single_draw_destroy`.
+// Takes ownership of `shader`. Returns memory from `allocator`; free it with
+// `single_draw_destroy`.
 @(private = "file")
 fullscreen_draw :: proc(
 	context_: ^Draw_Context,
 	shader: mln_gfx.Shader_Key,
-	vertex_attribute: string,
+	color_mode: mln_gfx.Color_Mode,
 	depth: Depth,
 	allocator := context.allocator,
 ) -> Single_Draw {
 	corners := [4][2]i16{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}
 	vertices := slice.clone_to_dynamic(slice.reinterpret([]u8, corners[:]), allocator)
 	geometry := Draw_Geometry {
-		vertices     = raw_vertices(vertex_attribute, vertices, len(corners), .Short2, allocator),
+		vertices     = raw_vertices("pos", vertices, len(corners), .Short2, allocator),
 		vertex_count = len(corners),
 		mode         = mln_gfx.DRAW_MODE_TRIANGLES,
 		indexes      = indexes_make(render_static_data_quad_triangle_indices(allocator)),
 		ranges       = slice.clone_to_dynamic([]Draw_Range{draw_range_indexes(6)}, allocator),
 	}
-	mesh := objects_mesh_make(
-		context_,
-		shader,
-		mln_gfx.COLOR_MODE_ALPHA_BLENDED,
-		mln_gfx.CULL_FACE_MODE_DISABLED,
-		geometry,
-		{},
-	)
+	mesh := objects_mesh_make(context_, shader, color_mode, mln_gfx.CULL_FACE_MODE_DISABLED, geometry, {})
 	draw := DRAW_DEFAULT
 	draw.depth = depth
 	return single_draw_make(mesh, draw, allocator)
@@ -150,7 +142,7 @@ sky_pass_update :: proc(
 			sub_layer = .L0,
 			mask      = .Read_Write,
 		}
-		self.sky = fullscreen_draw(context_, shader, "pos", depth, allocator)
+		self.sky = fullscreen_draw(context_, shader, mln_gfx.COLOR_MODE_ALPHA_BLENDED, depth, allocator)
 	}
 	sky, _ := &self.sky.?
 	horizon_distance := view_sky_horizon(state) * f64(pixel_ratio)
@@ -194,7 +186,15 @@ sky_pass_update :: proc(
 
 	if self.atmosphere == nil {
 		shader := draw_context_shader_key(context_, &programs_atmosphere, {}, .Globe)
-		self.atmosphere = fullscreen_draw(context_, shader, "pos", Depth_Volume{mask = .Read_Only}, allocator)
+		// Scattered light can be brighter than the fraction of light absorbed.
+		// Screen preserves highlights instead of clipping them to white.
+		self.atmosphere = fullscreen_draw(
+			context_,
+			shader,
+			mln_gfx.COLOR_MODE_SCREEN,
+			Depth_Volume{mask = .Read_Only},
+			allocator,
+		)
 	}
 	atmosphere, _ := &self.atmosphere.?
 
