@@ -146,44 +146,44 @@ program FillOutlinePatternShader
   Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_arc,HAS_UNIFORM_u_color,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_pattern_from,HAS_UNIFORM_u_pattern_pixel_ratio,HAS_UNIFORM_u_pattern_to,PROJECTION_GLOBE] 15711:1b2db15f0df9e6aa 17271:cd5351c41f3f7336 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
     immediate 15666:c2865b44be771ada 17226:4fb0a9a6a06084c6
 program FillOutlineInstancedShader
-  Mercator [CLIP_LAYER_DEPTH] 9127:30bba970c7def69c 7802:b2073cac565c427e index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
-    immediate 9082:2e741764d5bb9a4b 7757:0c153a4f4101448f
-  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc] 8625:f5a5246f4c32ddc7 7750:397afb02140e3ccc index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
-    immediate 8580:bb57985fedd41c40 7705:38ade0c3679707a9
-  Mercator [CLIP_LAYER_DEPTH,TILE_CLIP] 10187:ad3551c26d282d8c 8287:76282a9e849c8b6b index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
-    immediate 10142:1aa6aa21f25bb733 8242:c3c666272f8a3144
-  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,TILE_CLIP] 9685:af8ba937f37e9397 8235:4111a5e11c811b8f index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
-    immediate 9640:30ab14819824ad80 8190:4dc21b9c3873ba84
-  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 16472:7247bc04d56f4095 15028:7d5a1ed08e724fb5 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
-    immediate 16427:a90810e6ba1619ea 14983:875c88fdcfa8986a
-  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,PROJECTION_GLOBE] 15970:c2e08aaeee34e6c2 14976:e326d8bf9ed07fbb index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
-    immediate 15925:4a7bbfd8dc7e8295 14931:fe1715aa757cb5fc
+  Mercator [CLIP_LAYER_DEPTH] 9182:d02702148572bd66 7802:b2073cac565c427e index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
+    immediate 9137:9e0dc2dcc7bf78af 7757:0c153a4f4101448f
+  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc] 8680:59608f51c210e94d 7750:397afb02140e3ccc index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
+    immediate 8635:ea0a800cfc6ef6a8 7705:38ade0c3679707a9
+  Mercator [CLIP_LAYER_DEPTH,TILE_CLIP] 10242:e2f4db3bdb9d4560 8287:76282a9e849c8b6b index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
+    immediate 10197:dd70f95769a0c8fd 8242:c3c666272f8a3144
+  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,TILE_CLIP] 9740:a801243e12300de7 8235:4111a5e11c811b8f index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
+    immediate 9695:423925fd83ce0916 8190:4dc21b9c3873ba84
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 16527:a6745c605c46c099 15028:7d5a1ed08e724fb5 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
+    immediate 16482:3a916d9e218e40dc 14983:875c88fdcfa8986a
+  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,PROJECTION_GLOBE] 16025:0dc2e09710017172 14976:e326d8bf9ed07fbb index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=
+    immediate 15980:a8a5147fde76aa83 14931:fe1715aa757cb5fc
 program FillOutlinePulledShader
-  Mercator [CLIP_LAYER_DEPTH] 9913:16dadc3e43299a5b 8005:4915774a8d90b8c0 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage,9:vertex:storage textures=
-    immediate 9868:fed015bd9dcf11d6 7960:712a1de2185cd965
-  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color] 9245:c108052fc12e8dab 7886:8b7292d4d3bb6cb4 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage textures=
-    immediate 9200:bcbc62e565312bd0 7841:5138de5d4fee9205
-  Mercator [CLIP_LAYER_DEPTH,TILE_CLIP] 10973:85703426dadbc287 8490:84fbc3e6b2686abd index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage,9:vertex:storage textures=
-    immediate 10928:3f0bc80ba1b7a35a 8445:b6485e5db203096a
-  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,TILE_CLIP] 10305:0e6ce52b8ab55bcf 8371:42a34e92afdaa687 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage textures=
-    immediate 10260:6ad5953919d256ac 8326:92bd15fc4eca0f30
-  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 17258:301d273db294f100 15231:5dffcadb562091bf index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage,9:vertex:storage textures=
-    immediate 17213:cf8e079acdbfd379 15186:8ffabed63bbb2318
-  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,PROJECTION_GLOBE] 16590:ffc6ff738585190a 15112:2bb0236f3aa3b4b3 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage textures=
-    immediate 16545:5be49c21aa44aed9 15067:84e7cd8f95d87690
+  Mercator [CLIP_LAYER_DEPTH] 10035:3e984cfcb7f812c1 8005:4915774a8d90b8c0 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage,9:vertex:storage textures=
+    immediate 9990:cea542adaca9ee00 7960:712a1de2185cd965
+  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color] 9367:5d6489c9f119cef5 7886:8b7292d4d3bb6cb4 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage textures=
+    immediate 9322:11c7ade2c13a6f06 7841:5138de5d4fee9205
+  Mercator [CLIP_LAYER_DEPTH,TILE_CLIP] 11095:dbad18583beb9b1d 8490:84fbc3e6b2686abd index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage,9:vertex:storage textures=
+    immediate 11050:2ca901a85101711c 8445:b6485e5db203096a
+  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,TILE_CLIP] 10427:bee7ed6128512fe1 8371:42a34e92afdaa687 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage textures=
+    immediate 10382:f89700d0bcac79b2 8326:92bd15fc4eca0f30
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 17380:82455f820a5c007a 15231:5dffcadb562091bf index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage,9:vertex:storage textures=
+    immediate 17335:5d25667049b0033f 15186:8ffabed63bbb2318
+  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_color,PROJECTION_GLOBE] 16712:849f29e23c3d9240 15112:2bb0236f3aa3b4b3 index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform,7:vertex:storage,8:vertex:storage textures=
+    immediate 16667:eed6a14cd967f623 15067:84e7cd8f95d87690
 program FillOutlinePatternInstancedShader
-  Mercator [CLIP_LAYER_DEPTH] 11414:e5054b55b0e10c35 10211:e5dc64247e13f384 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 11369:425d354af80ec3a5 10166:5c9a9476ff8532d4
-  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_color,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,HAS_UNIFORM_u_pattern_from,HAS_UNIFORM_u_pattern_pixel_ratio,HAS_UNIFORM_u_pattern_to] 10609:6367e52bb33278bb 10045:b75ec2cb4e219831 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 10564:905cae8f4f69eb2b 10000:30668d053b245ec1
-  Mercator [CLIP_LAYER_DEPTH,TILE_CLIP] 12474:e0cec53fd21b0a34 10696:38adddca3b54fcde index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 12429:3543a3cc2af178a4 10651:02fc9399fb17ab2e
-  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_color,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,HAS_UNIFORM_u_pattern_from,HAS_UNIFORM_u_pattern_pixel_ratio,HAS_UNIFORM_u_pattern_to,TILE_CLIP] 11669:417d037ed62a4f62 10530:2b8dd812c6cc1161 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 11624:eec6794ae6329952 10485:0fbadded8e956271
-  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 18700:ca753afc279230c2 17437:dadfedefbe844485 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 18655:61a67bbf1862fc52 17392:85b60176fcde5815
-  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_color,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,HAS_UNIFORM_u_pattern_from,HAS_UNIFORM_u_pattern_pixel_ratio,HAS_UNIFORM_u_pattern_to,PROJECTION_GLOBE] 17895:0d2dafb0c2b75cea 17271:cd5351c41f3f7336 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 17850:e629871d6fa62ffa 17226:4fb0a9a6a06084c6
+  Mercator [CLIP_LAYER_DEPTH] 11469:b63e1403b8fc58e1 10211:e5dc64247e13f384 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 11424:8258653771d50b91 10166:5c9a9476ff8532d4
+  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_color,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,HAS_UNIFORM_u_pattern_from,HAS_UNIFORM_u_pattern_pixel_ratio,HAS_UNIFORM_u_pattern_to] 10664:04cad53136ce2f73 10045:b75ec2cb4e219831 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 10619:b746c20f7c9eb863 10000:30668d053b245ec1
+  Mercator [CLIP_LAYER_DEPTH,TILE_CLIP] 12529:4d726dedc8696970 10696:38adddca3b54fcde index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 12484:893d6220dd616fa0 10651:02fc9399fb17ab2e
+  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_color,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,HAS_UNIFORM_u_pattern_from,HAS_UNIFORM_u_pattern_pixel_ratio,HAS_UNIFORM_u_pattern_to,TILE_CLIP] 11724:4e49b4c1b0a7551a 10530:2b8dd812c6cc1161 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 11679:e86e4147bc1a2d8a 10485:0fbadded8e956271
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 18755:6c6f3284e7113864 17437:dadfedefbe844485 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 18710:59e292903bdbeb74 17392:85b60176fcde5815
+  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_color,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_outline_end_arc,HAS_UNIFORM_u_outline_pos_arc,HAS_UNIFORM_u_pattern_from,HAS_UNIFORM_u_pattern_pixel_ratio,HAS_UNIFORM_u_pattern_to,PROJECTION_GLOBE] 17950:456bed972ad54fa8 17271:cd5351c41f3f7336 index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 17905:e80232cca73c5ff8 17226:4fb0a9a6a06084c6
 program LineShader
   Mercator [CLIP_LAYER_DEPTH] 8558:9f67327846cd5b5c 8170:1df02a4c8a137fef index=1 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=
     immediate 8513:8640d5440bc9ff77 8125:ef0232d6ec486f84
@@ -655,56 +655,56 @@ program ColorReliefShader
   Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 13835:7655c05498a4939c 16988:b92877add457c384 index=2 buffers=0:fragment:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:non-filtering,3:fragment:unfilterable-float,4:fragment:filtering,5:fragment:float
     immediate 13790:87a974010f5a0fd6 16943:6aece3db8b5e0536
 program SymbolIconShader
-  Mercator [CLIP_LAYER_DEPTH] 12817:65ff955da7816a77 8469:bf6e1a4e983fbf27 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 12772:72fbeba057a6db81 8424:3fda439a0852c09d
-  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity] 12666:3eca1bfdeaa94554 8544:ac4f6d10823a44ec index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 12621:ae52ffedb47ed386 8499:61eedf0727ded602
-  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 20481:4f940082c406db59 15715:5d9e8c327ea0b904 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 20436:1bd8a89419940777 15670:29c209d34c2cc09e
-  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE] 20330:7f57274748e82774 15790:cfd8d74051454f93 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 20285:f9e40d9fd61eb02a 15745:cfbfba2591ee8a4d
-  Terrain [CLIP_LAYER_DEPTH,TERRAIN] 14359:73c7f9f9d8e5a181 8526:c9cbc6607b5b7fc3 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
-    immediate 14314:19e96490e212ce3b 8481:6cc55a73fb1c01ed
-  Terrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,TERRAIN] 14208:82f2cc8c3bf57098 8601:4704c821313c0f50 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
-    immediate 14163:9e10fa2758d85e12 8556:e525b9ff861da032
-  GlobeTerrain [CLIP_LAYER_DEPTH,PROJECTION_GLOBE,TERRAIN] 22023:32f026f3abd61cb1 15772:0ce3ac64027b6d38 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
-    immediate 21978:87d8f7b4334d5ef7 15727:84d35431627b6f96
-  GlobeTerrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE,TERRAIN] 21872:2ea7aa0fe56ab9a2 15847:5e822557abc712bf index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
-    immediate 21827:0e32ff29a3d6fee8 15802:26cd1ec3309f0d35
+  Mercator [CLIP_LAYER_DEPTH] 13025:65859f27293d141d 8469:bf6e1a4e983fbf27 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 12980:b9aad2fe7dcbc073 8424:3fda439a0852c09d
+  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity] 12874:dd6d05b11c465f1a 8544:ac4f6d10823a44ec index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 12829:1a4189e3dfdaabf0 8499:61eedf0727ded602
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 20689:b87f67bed03317e9 15715:5d9e8c327ea0b904 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 20644:ef1fb8cfc37d24eb 15670:29c209d34c2cc09e
+  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE] 20538:e03b6cf1ada652f8 15790:cfd8d74051454f93 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 20493:37b21af7d87e29c2 15745:cfbfba2591ee8a4d
+  Terrain [CLIP_LAYER_DEPTH,TERRAIN] 14679:865dacddc3462acf 8526:c9cbc6607b5b7fc3 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
+    immediate 14634:ca29baa438793bb5 8481:6cc55a73fb1c01ed
+  Terrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,TERRAIN] 14528:16b462b52f33b7f2 8601:4704c821313c0f50 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
+    immediate 14483:e0d1c64f8d28f2f8 8556:e525b9ff861da032
+  GlobeTerrain [CLIP_LAYER_DEPTH,PROJECTION_GLOBE,TERRAIN] 22343:63e0d81be0c05d67 15772:0ce3ac64027b6d38 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
+    immediate 22298:b1bf5c4f759e19d9 15727:84d35431627b6f96
+  GlobeTerrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE,TERRAIN] 22192:1a1041e33a177e98 15847:5e822557abc712bf index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
+    immediate 22147:719f5452eab839b2 15802:26cd1ec3309f0d35
 program SymbolSDFShader
-  Mercator [CLIP_LAYER_DEPTH] 14158:0d4fca072618d2a3 9718:c1da5d141c57239b index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 14113:f6ad6626d542a16d 9673:d02ecdf7776d2759
-  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity] 13666:fbfcae66d85a4b4b 9849:35acdd094214dfab index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 13621:92b154f529ac83bd 9804:cf050ea9a7acb709
-  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 21822:5b42b8ed26720f6d 16964:0b403bd96e1dc578 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 21777:a6782b89a3bc5943 16919:0b63444d5c1a7e92
-  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE] 21330:fea378dfb2a5e027 17095:3cf017b1b3bc330e index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 21285:502b2daca84554dd 17050:9ced735fe9a9e8c0
-  Terrain [CLIP_LAYER_DEPTH,TERRAIN] 15700:f14192922fea9cc7 9775:27576673a3cc3167 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
-    immediate 15655:0dda57e4b0a74bf9 9730:80f897ffaa5d6a69
-  Terrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,TERRAIN] 15208:39fda6c46b81b4e1 9906:8d3fb1e119e9e817 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
-    immediate 15163:112db274855f456b 9861:623ef7cb34d06c39
-  GlobeTerrain [CLIP_LAYER_DEPTH,PROJECTION_GLOBE,TERRAIN] 23364:c808a50b295fc8ab 17021:4a6cc2657f0de3cc index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
-    immediate 23319:55170fc2ee0deec1 16976:de9e13d32a251d9a
-  GlobeTerrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE,TERRAIN] 22872:7608ea85e84b434b 17152:e6c715c2db5e01d2 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
-    immediate 22827:b3596bfed93eb289 17107:4822cf29a4645e78
+  Mercator [CLIP_LAYER_DEPTH] 14366:d9592bed68d86281 9718:c1da5d141c57239b index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 14321:620ff5389d23d08f 9673:d02ecdf7776d2759
+  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity] 13874:d62139a518c7bfad 9849:35acdd094214dfab index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 13829:84ef87b946a26d33 9804:cf050ea9a7acb709
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 22030:7a37df26ea9565b1 16964:0b403bd96e1dc578 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 21985:07174cbf48bd12ab 16919:0b63444d5c1a7e92
+  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE] 21538:f918e7f63b1cd717 17095:3cf017b1b3bc330e index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 21493:b87b472fb01310d1 17050:9ced735fe9a9e8c0
+  Terrain [CLIP_LAYER_DEPTH,TERRAIN] 16020:363dd766c8f9c23d 9775:27576673a3cc3167 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
+    immediate 15975:004ec5bfb64691b3 9730:80f897ffaa5d6a69
+  Terrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,TERRAIN] 15528:929a8d6456ffded3 9906:8d3fb1e119e9e817 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
+    immediate 15483:6328ed0c68cdc621 9861:623ef7cb34d06c39
+  GlobeTerrain [CLIP_LAYER_DEPTH,PROJECTION_GLOBE,TERRAIN] 23684:39b8d0b31c93d459 17021:4a6cc2657f0de3cc index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
+    immediate 23639:2b3c60a660c8aef3 16976:de9e13d32a251d9a
+  GlobeTerrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE,TERRAIN] 23192:4575024b6e6e445d 17152:e6c715c2db5e01d2 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,5:vertex:unfilterable-float
+    immediate 23147:650ef583a712aba7 17107:4822cf29a4645e78
 program SymbolTextAndIconShader
-  Mercator [CLIP_LAYER_DEPTH] 14717:e1e33c64794a967f 10166:c1bfaff3043d5654 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
-    immediate 14672:8990caad064250bb 10121:29a7c0cbb3f841a8
-  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity] 14225:92f1a98ffc5d1006 10297:db6a582cc06146c0 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
-    immediate 14180:e79af15febbb4b32 10252:2d339c1a9b04b554
-  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 22381:0500d8bd2944a82b 17417:2e49548e18714625 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
-    immediate 22336:6a74e8c1d94e872f 17372:2a04d3e4f07f6359
-  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE] 21889:6cf513062c9ce18a 17548:d83c18bc92c3d6b7 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
-    immediate 21844:cd5e425a9ac9f5ee 17503:743579a0ce29356b
-  Terrain [CLIP_LAYER_DEPTH,TERRAIN] 16259:be32660366463517 10223:70707420186c6252 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 16214:a739055c44ce5f73 10178:1f4f670ea23a6d96
-  Terrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,TERRAIN] 15767:895be5b66a9a8e26 10354:6116e4851e5c5d66 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 15722:eb9b46a80e400de2 10309:8c9f62b0095c862a
-  GlobeTerrain [CLIP_LAYER_DEPTH,PROJECTION_GLOBE,TERRAIN] 23923:c4eb2fb01e783735 17474:15f86baae8451737 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 23878:01a9b13ab96d50b9 17429:c997b268deb4e34b
-  GlobeTerrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE,TERRAIN] 23431:1601c2d1a0a3f42c 17605:9817cef2dc365189 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 23386:d7caac9b03cae590 17560:bd4a80321165a4ad
+  Mercator [CLIP_LAYER_DEPTH] 14925:77582e61e10e7b69 10166:c1bfaff3043d5654 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
+    immediate 14880:31c40248741c9cc5 10121:29a7c0cbb3f841a8
+  Mercator [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity] 14433:0d955c93d7daba1c 10297:db6a582cc06146c0 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
+    immediate 14388:0a24c2661ca56798 10252:2d339c1a9b04b554
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 22589:a52369d0aef11767 17417:2e49548e18714625 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
+    immediate 22544:b694ffb0c2110e2b 17372:2a04d3e4f07f6359
+  Globe [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE] 22097:22046340aa3e787e 17548:d83c18bc92c3d6b7 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
+    immediate 22052:b4a6971d6dc87af2 17503:743579a0ce29356b
+  Terrain [CLIP_LAYER_DEPTH,TERRAIN] 16579:2b38ad492b68eafd 10223:70707420186c6252 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 16534:b94fb9bad42335b9 10178:1f4f670ea23a6d96
+  Terrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,TERRAIN] 16087:ab09f9a3feccfed8 10354:6116e4851e5c5d66 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 16042:ae6be4c7fe914ca4 10309:8c9f62b0095c862a
+  GlobeTerrain [CLIP_LAYER_DEPTH,PROJECTION_GLOBE,TERRAIN] 24243:55abb9427519621f 17474:15f86baae8451737 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 24198:b7d985317cb70da3 17429:c997b268deb4e34b
+  GlobeTerrain [CLIP_LAYER_DEPTH,HAS_UNIFORM_u_fill_color,HAS_UNIFORM_u_halo_blur,HAS_UNIFORM_u_halo_color,HAS_UNIFORM_u_halo_width,HAS_UNIFORM_u_opacity,PROJECTION_GLOBE,TERRAIN] 23751:ab83b941247d1aae 17605:9817cef2dc365189 index=2 buffers=0:both:uniform,4:vertex:storage,5:both:storage,6:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 23706:e81cb9db80d33ba2 17560:bd4a80321165a4ad
 program VertexTexelShader
   Mercator [] 4850:bbe5b9f8e076eed1 4559:ad78e4c1072adbcf index=- buffers= textures=1:vertex:unfilterable-float
   Globe [PROJECTION_GLOBE] 12228:c8ac69d39aa5eae5 11937:f7389e2a674a84ab index=- buffers= textures=1:vertex:unfilterable-float
