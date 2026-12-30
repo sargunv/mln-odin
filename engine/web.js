@@ -38,6 +38,8 @@ export function engineImports(module, options) {
       console_write: (level, text, size) => levels[level].call(console, module.text(text, size)),
       panic_set(text, size) {
         module.panicked = true;
+        closeChannel();
+        timers.forEach(clearTimeout);
         globalThis.mlnPanic = module.text(text, size);
       },
       pump_channel_open() {

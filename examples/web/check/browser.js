@@ -116,7 +116,7 @@ class Tab {
   errors = [];
   // Resolves with the first of the errors.
   failed = new Promise((resolve) => (this.#fail = resolve));
-  // How often the page's workers fetched each URL, also from the cache.
+  // How often the page and its workers fetched each URL, also from the cache.
   fetches = new Map();
 
   constructor(connection, target, session, verbose) {
@@ -152,9 +152,10 @@ class Tab {
     this.#connection.listeners.set(sessionId, (method, params) => this.#hear(name, method, params));
     const heard = [
       send("Runtime.enable"),
+      send("Network.enable"),
       send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }),
     ];
-    if (name !== "page") heard.push(send("Network.enable"), send("Runtime.runIfWaitingForDebugger"));
+    if (name !== "page") heard.push(send("Runtime.runIfWaitingForDebugger"));
     await Promise.all(heard);
   }
 

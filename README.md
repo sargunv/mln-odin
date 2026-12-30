@@ -94,7 +94,7 @@ they load as the program runs:
   copy from hardware buffers that it fills. HTTP is `HttpURLConnection`'s, fonts are
   found with Android's font matcher, its ICU sorts and formats, and the library's
   log goes to logcat. Nothing has run on a phone ([Android](#android)).
-- **Browsers.** A Web Worker draws the map while others lay out its tiles
+- **Browsers.** The page's thread draws the map while Web Workers lay out its tiles
   ([Browsers](#browsers)).
 
 These parts of mln-rs are missing:
@@ -493,7 +493,8 @@ Its URL takes `style=<a key of styles.json, or a style's URL>`, `backend=webgpu`
 `webgl2`, `debug` to show how long the frames take, `workers=<n>` for another number of
 tile workers, and the camera, `#zoom/latitude/longitude[/bearing/pitch]`. It draws with
 WebGL2 where the browser has no WebGPU, or loses its device twice within a minute. The
-module runs in a Web Worker, which starts the tile workers.
+module runs on the page's own thread, where its frames keep the display's pace and follow
+the input at once, and starts the tile workers.
 `.github/workflows/pages.yml` deploys the page to
 [GitHub Pages](https://sargunv.github.io/mln-odin/).
 

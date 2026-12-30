@@ -6,8 +6,6 @@ import { interact } from "./interactions.js";
 
 // How long the page may take to answer, in milliseconds.
 const PATIENCE = 60_000;
-// The labels' fade-in, and then some.
-const FADE = 1500;
 
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -46,17 +44,14 @@ const PIXELS = `(async () => {
   return { width, height, base64: btoa(text) };
 })()`;
 
-// The camera, once the map is loaded and still.
+// The camera, once the map has loaded and draws no more.
 async function settle(tab) {
   await within(tab.evaluate(STARTED), "not started");
-  return within(tab.evaluate("mln.idle()"), "not loaded and still");
+  return within(tab.evaluate("mln.idle()"), "not idle");
 }
 
-// The frame, once the labels have faded in.
-async function read(tab) {
-  await sleep(FADE);
-  return within(tab.evaluate(PIXELS), "no frame");
-}
+// The frame, drawn for this.
+const read = (tab) => within(tab.evaluate(PIXELS), "no frame");
 
 // The name of the page's WebGPU adapter, or undefined.
 export const webgpuAdapter = (context) =>
@@ -173,33 +168,34 @@ export async function checkNoWebgpu(context, view) {
 // and then to load again and draw with WebGL2, if it did.
 export async function checkLostDevice(context, view) {
   const tab = await open(context, view);
-  // The map finds its device lost at the next frame that it draws.
+  // The map finds its device lost at a frame that it draws once the browser has told the
+  // page, so it draws until the page loads again.
   const crash = async () => {
+    let gone = false;
+    const loaded = tab.load().finally(() => (gone = true));
     await context.browser.crashGpuProcess();
-    // The page may be gone before it answers.
-    tab.evaluate("mln.pixels()").catch(() => {});
+    const drawing = async () => {
+      while (!gone) await tab.evaluate("mln.pixels().then(() => {})").catch(() => sleep(100));
+    };
+    await within(Promise.race([loaded, drawing()]), "the page didn't load again").finally(() => (gone = true));
   };
   try {
     // The page loads again at the camera in its hash, which rounds the view's, so the
     // frame to match is the one drawn from the hash.
     await settle(tab);
     await read(tab);
-    let loaded = tab.load();
+    const loaded = tab.load();
     await tab.send("Page.reload");
     await within(loaded, "not reloaded");
     await settle(tab);
     const before = await read(tab);
 
-    loaded = tab.load();
     await crash();
-    await within(loaded, "the page didn't load again");
     await settle(tab);
     const after = await read(tab);
     if (after.base64 !== before.base64) return "the frame differs from the one before";
 
-    loaded = tab.load();
     await crash();
-    await within(loaded, "after a second loss, the page didn't load again");
     await settle(tab);
     await read(tab);
     const drawing = await tab.evaluate("backend");

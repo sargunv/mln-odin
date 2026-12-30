@@ -11,14 +11,16 @@ import mln_style "mln:style"
 import "mln:support"
 import web "mln:sys/web"
 
-// The map of the module, one for its lifetime, and what page/map-worker.js calls.
+// The map of the module, one for its lifetime, and what the page's scripts call.
 //
 // Work of the map's that no frame waits for, finished requests and the tiles'
-// layout, runs in the slices of the engine's pump. The script asks for animation
-// frames only while the map has something to do in them: `map_next_frame` says when
-// that is, and `frame_wanted` when work arrives in between.
+// layout, runs in the slices of the engine's pump. So does what the map makes of it, a
+// step of the pump here, so that each step of a load starts the next one at once rather
+// than in an animation frame. The script asks for animation frames only while the map has
+// something to do in them: `map_next_frame` says when that is, and `frame_wanted` when
+// that step changed it.
 //
-// Times are in milliseconds on the clock of the worker's `performance.now()`,
+// Times are in milliseconds on the clock of the page's `performance.now()`,
 // positions in CSS pixels from the canvas's top left corner, and a text that the
 // script gives is a `cstring` of `Module.putText`, which the module frees.
 
@@ -36,9 +38,9 @@ foreign import mln_example_web "mln_example_web"
 foreign mln_example_web {
 	// `map_start` ended: with why the browser can't draw the map, or no text.
 	started :: proc(error: [^]u8, size: i32) ---
-	// The map wants an animation frame that `map_next_frame` didn't foresee. It
-	// comes from within the module, so the script must not call it now.
-	frame_wanted :: proc() ---
+	// The map wants its next animation frame at `at`, as `map_next_frame` gives it, or
+	// waits. It comes from within the module, so the script must not call it now.
+	frame_wanted :: proc(at: f64) ---
 	// The camera of the frame that was drawn, when it moved.
 	camera_moved :: proc(latitude, longitude, zoom, bearing, pitch: f64) ---
 	// The box that a drag zooms to, when it changed; no `shown` once it is gone.
@@ -51,7 +53,7 @@ foreign mln_example_web {
 	style_failed :: proc(text: [^]u8, size: i32) ---
 }
 
-// What came of an animation frame, as page/map-worker.js numbers it.
+// What came of an animation frame, as page/map-runtime.js numbers it.
 @(private = "file")
 Frame_Outcome :: enum i32 {
 	Unchanged,
@@ -68,12 +70,13 @@ Web_Map :: struct {
 	gestures:      mln_engine.Gesture_Recognizer(mln_engine.Map), // Owned.
 	// The terrain that the style gets once it loads.
 	terrain:       Maybe(mln_example_common.Terrain), // Owned.
-	style_loaded:  bool, // A style loaded since the last frame.
+	style_loaded:  bool, // A style loaded, and hasn't got its terrain yet.
 	style_changed: bool, // The style's sources may have other attributions.
 	force:         bool, // The next frame draws even when nothing changed.
 	pointers:      [dynamic]u32, // Owned. Those that went down and didn't lift.
 	camera:        [5]f64, // What `camera_moved` last had.
 	box:           Maybe([2]mln_engine.Screen_Coordinate), // As `box_changed` last had it.
+	step_time:     time.Duration, // What the pump's step took since `map_take_work`.
 }
 
 // Only the module's one thread reads and writes it. Nil before `map_start` and
@@ -101,7 +104,7 @@ map_start :: proc "c" (canvas: web.Object, width, height: u32, pixel_ratio: f64,
 }
 
 // Leaves what it made of the map when it fails, as the page then lets the whole
-// module go. The error lives in temp memory.
+// module go, or tries another canvas once. The error lives in temp memory.
 @(private = "file")
 start :: proc(canvas: web.Object, size: mln_style.Size, pixel_ratio: f64, checked: bool) -> (err: mln_style.Error) {
 	surface := mln_engine.device_surface_web_canvas(canvas) or_return
@@ -129,12 +132,14 @@ start :: proc(canvas: web.Object, size: mln_style.Size, pixel_ratio: f64, checke
 		}
 	}
 	log_failure(mln_engine.map_set_camera_settings(map_, &settings))
-	mln_engine.map_set_waker(map_, support.arc_closure_from_proc(proc(env: rawptr) {frame_wanted()}))
+	mln_engine.map_set_waker(map_, support.arc_closure_from_proc(proc(env: rawptr) {mln_engine.pump_wake()}))
 	mln_engine.map_set_target_async(map_, mln_engine.Map_Target_Surface{size = size, surface = surface}, {
 		call = proc(env: rawptr, err: mln_style.Error) {
 			message := err.message if err != nil else ""
 			if err == nil {
 				web_map = (^Web_Map)(env)
+				step := mln_engine.pump_add({call = pump_step, env = env})
+				mln_engine.pump_step_detach(&step)
 			}
 			started(raw_data(message), i32(len(message)))
 		},
@@ -254,6 +259,29 @@ map_resize :: proc "c" (width, height: u32, pixel_ratio: f64) {
 	)
 }
 
+// Takes the map's news in each slice of the engine's pump, without drawing.
+@(private = "file")
+pump_step :: proc(env: rawptr, deadline: time.Tick) -> bool {
+	self := (^Web_Map)(env)
+	began := mln_style.clock_now(nil)
+	take_news(self)
+	frame_wanted(next_frame(self))
+	self.step_time += time.tick_diff(began, mln_style.clock_now(nil))
+	return true
+}
+
+// Takes the map's events, and gives a style that has loaded its terrain.
+@(private = "file")
+take_news :: proc(self: ^Web_Map) {
+	take_events(self)
+	if self.style_loaded {
+		self.style_loaded = false
+		if terrain, ok := &self.terrain.?; ok {
+			log_failure(mln_example_common.add_terrain(&self.gestures.camera, terrain))
+		}
+	}
+}
+
 // One animation frame at `now`: moves the camera along what the gestures started,
 // takes the map's news, and draws if there is something new to draw.
 @(export, private = "file")
@@ -265,13 +293,7 @@ map_frame :: proc "c" (now: f64) -> Frame_Outcome {
 	take_events(self)
 	mln_engine.gesture_recognizer_tick(&self.gestures, now)
 	drop_gesture_events(self)
-	take_events(self)
-	if self.style_loaded {
-		self.style_loaded = false
-		if terrain, ok := &self.terrain.?; ok {
-			log_failure(mln_example_common.add_terrain(map_, terrain))
-		}
-	}
+	take_news(self)
 	if !self.force && !mln_engine.map_has_pending_update(map_) {
 		return .Unchanged
 	}
@@ -306,7 +328,11 @@ map_frame :: proc "c" (now: f64) -> Frame_Outcome {
 @(export, private = "file")
 map_next_frame :: proc "c" () -> f64 {
 	context = support.thread_context(support.process_allocator())
-	self := web_map
+	return next_frame(web_map)
+}
+
+@(private = "file")
+next_frame :: proc(self: ^Web_Map) -> f64 {
 	map_ := &self.gestures.camera
 	if self.style_loaded || self.force || mln_engine.map_has_pending_update(map_) {
 		return 0
@@ -325,6 +351,16 @@ map_next_frame :: proc "c" () -> f64 {
 		}
 	}
 	return next
+}
+
+// How long the module worked for the map outside the page's calls since the last call of
+// this, in milliseconds: on tiles that no tile worker lays out, and in `pump_step`.
+@(export, private = "file")
+map_take_work :: proc "c" () -> f64 {
+	context = support.thread_context(support.process_allocator())
+	taken := mln_engine.pump_take_pool_time() + web_map.step_time
+	web_map.step_time = 0
+	return time.duration_milliseconds(taken)
 }
 
 // What examples/web/check asks for, which page/questions.js answers.
@@ -406,7 +442,7 @@ tell_camera :: proc(self: ^Web_Map) {
 
 // Input
 
-// The kinds of a pointer, as page/map-worker.js numbers a DOM event's
+// The kinds of a pointer, as page/main.js numbers a DOM event's
 // `pointerType`.
 @(private = "file")
 Dom_Pointer_Kind :: enum i32 {
@@ -415,7 +451,7 @@ Dom_Pointer_Kind :: enum i32 {
 	Pen,
 }
 
-// The keys that move the map, as page/map-worker.js numbers them.
+// The keys that move the map, as page/main.js numbers them.
 @(private = "file")
 Dom_Key :: enum i32 {
 	Escape,

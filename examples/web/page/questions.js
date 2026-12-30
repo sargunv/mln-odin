@@ -1,61 +1,53 @@
-// What examples/web/check asks of the map, answered between the map worker's animation
-// frames, which go on while a question waits:
+// What examples/web/check asks of the map, answered between its animation frames:
 //
-// - "idle": the camera, once all that the view shows is loaded and drawn and the
-//   camera hasn't moved for some frames;
-// - "nextFrame": nothing, after the next animation frame;
-// - "pixels": the next frame, which draws for it, as `{ width, height, data }` with
+// - "idle", once all that the view shows is loaded and drawn and the map wants no more
+//   frames, as for its movement, the labels' fades, or terrain that it drapes over several
+//   frames;
+// - "nextFrame", after the next animation frame;
+// - "pixels", with the next frame, which draws for it, as `{ width, height, data }` with
 //   rows of RGBA from the top;
-// - "panic": never, as the module panics.
-
-// How many animation frames the camera stands still before the map is idle: past the
-// start of any movement that the last input began.
-const IDLE_FRAMES = 10;
-
+// - "panic", never, as the module panics.
 export class Questions {
   #canvas;
-  #post;
   #waiting = [];
-  #camera = null;
-  #stillFrames = 0;
+  #stopped; // The error, once the map stopped.
 
-  // `canvas` is the map's, and `post` takes `{ id, value }`, an answer, with what of it
-  // is moved to the page rather than copied.
-  constructor(canvas, post) {
+  // `canvas` is what the map draws on.
+  constructor(canvas) {
     this.#canvas = canvas;
-    this.#post = post;
   }
 
-  get pending() {
-    return this.#waiting.length > 0;
+  // Resolves to the answer, and rejects when the map stops before that.
+  ask(question) {
+    return new Promise((resolve, reject) => {
+      if (this.#stopped) throw this.#stopped;
+      this.#waiting.push({ question, resolve, reject });
+    });
   }
 
-  // `map` has the exports of main_js.odin.
-  ask(map, { id, question }) {
-    if (question === "panic") map.map_panic();
-    if (question === "pixels") map.map_redraw();
-    this.#waiting.push({ id, question });
+  stop(error) {
+    this.#stopped = error;
+    for (const { reject } of this.#waiting.splice(0)) reject(error);
   }
 
-  cameraMoved(camera) {
-    this.#camera = camera;
-    this.#stillFrames = 0;
+  // Whether a question waits for an animation frame that the map may not want. The map's
+  // own frames go on until it is idle.
+  get wantFrame() {
+    return this.#waiting.some(({ question }) => question !== "idle");
   }
 
-  // Answers what the animation frame that just ran allows. The canvas holds what it
-  // drew only until the browser gets to run again.
-  answer(map, drew) {
-    this.#stillFrames += 1;
-    this.#waiting = this.#waiting.filter(({ id, question }) => {
+  // Answers what the animation frame that just ran allows, given main_js.odin's exports and
+  // whether it drew. The canvas holds what it drew only until the browser gets to run again.
+  answerFrame(map, drew) {
+    this.#waiting = this.#waiting.filter(({ question, resolve }) => {
       if (question === "idle") {
-        if (this.#stillFrames < IDLE_FRAMES || !map.map_is_loaded()) return true;
-        this.#post({ id, value: this.#camera }, []);
+        if (map.map_next_frame() >= 0 || !map.map_is_loaded()) return true;
+        resolve();
       } else if (question === "pixels") {
         if (!drew) return true;
-        const value = this.#pixels();
-        this.#post({ id, value }, [value.data.buffer]);
+        resolve(this.#pixels());
       } else {
-        this.#post({ id }, []);
+        resolve();
       }
       return false;
     });

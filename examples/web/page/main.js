@@ -1,5 +1,5 @@
-// The page: starts the map's Web Worker on the canvas and forwards the canvas's input
-// to it, and has the style picker, the buttons and the camera in the URL.
+// The page: starts the map on the canvas (map-runtime.js) and gives it the canvas's input,
+// and has the style picker, the buttons and the camera in the URL.
 //
 // The URL's parameters: `style`, a key of styles.json or the URL of a style; `backend`,
 // what the map draws with, `webgpu`, the default where the browser has it, or `webgl2`;
@@ -10,6 +10,8 @@
 // `backend` and `download`, the module's response, are index.html's.
 
 import { cameraFromHash, hashFromCamera } from "./camera-hash.js";
+import { FrameTimes } from "./frame-times.js";
+import { ask, setStyle, startMap, stopMap, withMap } from "./map-runtime.js";
 import { wheelDelta } from "./wheel.js";
 
 const element = (id) => document.getElementById(id);
@@ -20,64 +22,27 @@ const parameters = new URLSearchParams(location.search);
 // Amsterdam, for a style without a place of its own.
 const START = [52.37, 4.89, 13, 0, 0];
 
-let worker;
-
 function showMessage(text) {
   element("message").textContent = text;
   element("message").hidden = false;
 }
 
 function giveUp(text) {
-  worker?.terminate();
-  worker = undefined;
-  stop(text);
+  stopMap(text);
   element("buttons").hidden = true;
   picker.disabled = true;
   showMessage(text);
-}
-
-// The questions to the map
-
-const unanswered = new Map(); // What settles each question's promise, by its number.
-let asked = 0;
-let stopped; // Why the map stopped, once it did.
-
-function ask(question) {
-  return new Promise((resolve, reject) => {
-    if (stopped) throw stopped;
-    asked += 1;
-    unanswered.set(asked, { resolve, reject });
-    send({ type: "question", id: asked, question });
-  });
-}
-
-// What examples/web/check drives the page with. Each question's promise rejects when the
-// map stops before its answer (questions.js).
-const hooks = {
-  idle: () => ask("idle"),
-  nextFrame: () => ask("nextFrame"),
-  pixels: () => ask("pixels"),
-  panic: () => ask("panic"),
-};
-
-function stop(text) {
-  stopped = new Error(text);
-  for (const { reject } of unanswered.values()) reject(stopped);
-  unanswered.clear();
 }
 
 const NO_BACKEND =
   "This map draws with WebGPU or WebGL2, and this browser has neither or has turned them off. " +
   "Recent versions of Chrome, Edge, Safari and Firefox have one of them on most devices.";
 
-if (canvas.transferControlToOffscreen) {
-  run().catch((error) => giveUp(`The map couldn't start: ${error.message}`));
-} else {
-  giveUp(NO_BACKEND);
-}
+run().catch((error) => giveUp(`The map couldn't start: ${error.message}`));
 
 // Loads the page again, to draw with WebGL2.
 function fallBack() {
+  flushHash();
   const url = new URL(location.href);
   url.searchParams.set("backend", "webgl2");
   location.replace(url);
@@ -92,25 +57,30 @@ async function run() {
   const compiled = await compiling;
 
   const camera = cameraFromHash(location.hash) ?? cameraOf(style) ?? START;
-  worker = new Worker("map-worker.js", { type: "module" });
-  worker.onmessage = ({ data }) => received[data.type](data);
-  worker.onerror = (event) => giveUp(`The map stopped: ${event.message}`);
-  const offscreen = canvas.transferControlToOffscreen();
-  const size = mapSize();
   const measure = parameters.has("debug");
   const checked = parameters.has("check");
   const tileWorkers = parameters.has("workers") ? Number(parameters.get("workers")) : undefined;
-  worker.postMessage(
-    { type: "start", backend, compiled, canvas: offscreen, ...size, style, camera, measure, checked, tileWorkers },
-    [offscreen],
-  );
   listen();
   element("buttons").hidden = false;
   picker.disabled = false;
-  if (checked) globalThis.mln = hooks;
+  if (measure) frameTimes.probe();
+  const options = { backend, compiled, canvas, ...mapSize(), style, camera, measure, checked, tileWorkers };
+  if ((await startMap(options, mapEvents)) && checked) globalThis.mln = hooks;
 }
 
-const send = (message) => worker?.postMessage(message);
+// What examples/web/check drives the page with. Each question's promise rejects when the
+// map stops before its answer (questions.js).
+const hooks = {
+  // Resolves to the camera.
+  async idle() {
+    await ask("idle");
+    flushHash();
+    return latestCamera;
+  },
+  nextFrame: () => ask("nextFrame"),
+  pixels: () => ask("pixels"),
+  panic: () => ask("panic"),
+};
 
 // The map's size in CSS pixels. The canvas gets the whole number of device pixels
 // that the map draws, so that the browser never scales it.
@@ -152,28 +122,34 @@ function fillPicker(catalog, wanted) {
     history.replaceState(null, "", url);
     showTheme(next);
     element("message").hidden = true;
-    send({ type: "style", style: next });
+    setStyle(next);
     const place = cameraOf(next);
-    if (place) send({ type: "jump", camera: [...place.slice(0, 3), ...latestCamera.slice(3)] });
+    if (place) jumpTo([...place.slice(0, 3), ...latestCamera.slice(3)]);
   });
   showTheme(chosen);
   return chosen;
 }
 
+const jumpTo = (camera) => withMap((map) => map.map_jump_to(...camera));
 const cameraOf = ({ camera }) => camera && [camera.center[1], camera.center[0], camera.zoom, 0, 0];
 
 function showTheme({ dark }) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
 }
 
-// What the worker tells
+// What the map tells
 
-const received = {
-  camera({ camera }) {
-    element("north").firstElementChild.style.rotate = `${-camera[3]}deg`;
+let shownBearing = 0;
+
+const mapEvents = {
+  camera(camera) {
+    if (camera[3] !== shownBearing) {
+      shownBearing = camera[3];
+      element("north").firstElementChild.style.rotate = `${-shownBearing}deg`;
+    }
     writeHash(camera);
   },
-  box({ box }) {
+  box(box) {
     element("box").hidden = !box;
     if (!box) return;
     const [x0, y0, x1, y1] = box;
@@ -184,25 +160,21 @@ const received = {
       height: `${Math.abs(y1 - y0)}px`,
     });
   },
-  attributions({ lines }) {
-    showAttributions(lines);
-  },
+  attributions: showAttributions,
   loaded() {
     document.documentElement.dataset.map = "loaded";
   },
-  styleFailed({ text }) {
+  styleFailed(text) {
     showMessage(`The style didn't load: ${text}`);
   },
-  frame: showFrame,
-  answer({ id, value }) {
-    unanswered.get(id).resolve(value);
-    unanswered.delete(id);
-  },
-  failed({ reason, text }) {
+  frame: (interval, took) => frameTimes.add(interval, took),
+  failed(reason, text) {
     console.error(`The map failed: ${text}`);
     // A second loss counts as no working WebGPU.
-    if (reason === "lost" && firstLossInMinutes()) location.reload();
-    else if (reason !== "error" && backend === "webgpu") fallBack();
+    if (reason === "lost" && firstLossInMinutes()) {
+      flushHash();
+      location.reload();
+    } else if (reason !== "error" && backend === "webgpu") fallBack();
     else if (reason === "unsupported") giveUp(`${NO_BACKEND} (${text})`);
     else giveUp(`The map stopped: ${text}`);
   },
@@ -241,26 +213,11 @@ function showAttributions(lines) {
   footer.hidden = shown.size === 0;
 }
 
-const intervals = [];
-const times = [];
-
-// The median and the worst of the last frames that were drawn one after the other.
-function showFrame({ interval, took }) {
-  if (interval === null) return;
-  for (const [list, value] of [
-    [intervals, interval],
-    [times, took],
-  ]) {
-    list.push(value);
-    if (list.length > 120) list.shift();
-  }
-  const text = (list) => {
-    const sorted = list.toSorted((a, b) => a - b);
-    return `${sorted[sorted.length >> 1].toFixed(1)} ms, at most ${sorted.at(-1).toFixed(1)}`;
-  };
-  element("frames").textContent = `A frame every ${text(intervals)}; drawing one takes ${text(times)}`;
+const drawing = { webgpu: "WebGPU", webgl2: "WebGL2" }[backend];
+const frameTimes = new FrameTimes((text) => {
+  element("frames").textContent = `${drawing}. ${text}`;
   element("frames").hidden = false;
-}
+});
 
 // The URL's hash
 
@@ -271,101 +228,97 @@ let latestCamera = START;
 // Browsers allow few changes of the URL in a second, so it follows the camera late.
 function writeHash(camera) {
   latestCamera = camera;
-  hashTimer ??= setTimeout(() => {
-    hashTimer = undefined;
-    writtenHash = hashFromCamera(latestCamera);
-    history.replaceState(null, "", writtenHash);
-  }, 300);
+  hashTimer ??= setTimeout(flushHash, 300);
 }
+
+// Writes the camera that waits for that, before the page goes away.
+function flushHash() {
+  if (hashTimer === undefined) return;
+  clearTimeout(hashTimer);
+  hashTimer = undefined;
+  writtenHash = hashFromCamera(latestCamera);
+  history.replaceState(null, "", writtenHash);
+}
+
+addEventListener("pagehide", flushHash);
 
 addEventListener("hashchange", () => {
   const camera = cameraFromHash(location.hash);
-  if (camera && location.hash !== writtenHash) send({ type: "jump", camera });
+  if (camera && location.hash !== writtenHash) jumpTo(camera);
 });
 
-// Input
+// Input, whose numbers are main_js.odin's for what the DOM names.
+
+const pointerKinds = { mouse: 0, touch: 1, pen: 2 };
+const keys = { Escape: 0, "+": 1, "=": 1, "-": 2, _: 2, ArrowLeft: 3, ArrowRight: 4, ArrowUp: 5, ArrowDown: 6 };
 
 function listen() {
-  const time = (event) => performance.timeOrigin + event.timeStamp;
-  // main_js.odin's `Dom_Modifiers`.
   const modifiers = (event) => (event.shiftKey ? 1 : 0) | (event.ctrlKey ? 2 : 0);
-  // The canvas starts at the page's corner.
-  const pointer = (event, type) =>
-    send({ type, id: event.pointerId, x: event.clientX, y: event.clientY, time: time(event) });
 
+  // The canvas starts at the page's corner.
   canvas.addEventListener("pointerdown", (event) => {
     canvas.focus({ preventScroll: true });
-    if (event.button !== 0 && event.button !== 2) return;
-    canvas.setPointerCapture(event.pointerId);
-    send({
-      type: "down",
-      id: event.pointerId,
-      kind: event.pointerType,
-      button: event.button,
-      x: event.clientX,
-      y: event.clientY,
-      modifiers: modifiers(event),
-      time: time(event),
-    });
+    const { pointerId, pointerType, button, clientX, clientY, timeStamp } = event;
+    if (button !== 0 && button !== 2) return;
+    canvas.setPointerCapture(pointerId);
+    const kind = pointerKinds[pointerType] ?? 0;
+    withMap((map) => map.map_pointer_down(pointerId, kind, button, clientX, clientY, modifiers(event), timeStamp));
   });
-  canvas.addEventListener("pointermove", (event) => {
-    if (event.buttons !== 0) pointer(event, "move");
+  // A mouse that hovers moves nothing.
+  canvas.addEventListener("pointermove", ({ buttons, pointerId, clientX, clientY, timeStamp }) => {
+    if (buttons !== 0) withMap((map) => map.map_pointer_move(pointerId, clientX, clientY, timeStamp));
   });
-  canvas.addEventListener("pointerup", (event) => pointer(event, "up"));
-  canvas.addEventListener("pointercancel", (event) => pointer(event, "cancel"));
+  canvas.addEventListener("pointerup", ({ pointerId, clientX, clientY, timeStamp }) =>
+    withMap((map) => map.map_pointer_up(pointerId, clientX, clientY, timeStamp)),
+  );
+  canvas.addEventListener("pointercancel", ({ pointerId, timeStamp }) =>
+    withMap((map) => map.map_pointer_cancel(pointerId, timeStamp)),
+  );
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   canvas.addEventListener(
     "wheel",
     (event) => {
       event.preventDefault();
-      const delta = wheelDelta(event);
-      if (delta.amount === 0) return;
-      send({
-        type: "wheel",
-        x: event.clientX,
-        y: event.clientY,
-        ...delta,
-        modifiers: modifiers(event),
-        time: time(event),
-      });
+      const { notches, amount } = wheelDelta(event);
+      if (amount === 0) return;
+      const { clientX, clientY, timeStamp } = event;
+      withMap((map) => map.map_wheel(clientX, clientY, notches, amount, modifiers(event), timeStamp));
     },
     { passive: false },
   );
 
+  const key = (name, held, repeat, at) => withMap((map) => map.map_key(keys[name], held, repeat, at));
   const held = (event) => {
     if (event.key === "Shift" || event.key === "Control") {
-      send({ type: "modifiers", modifiers: modifiers(event), time: time(event) });
+      withMap((map) => map.map_modifiers(modifiers(event), event.timeStamp));
     }
   };
-  const moving = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "_"];
   canvas.addEventListener("keydown", (event) => {
     held(event);
     // Those with Ctrl or Cmd are the browser's, such as its own zoom.
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (!moving.includes(event.key) && event.key !== "Escape") return;
+    if (event.ctrlKey || event.metaKey || event.altKey || !Object.hasOwn(keys, event.key)) return;
     event.preventDefault();
-    key(event.key, modifiers(event), event.repeat);
+    key(event.key, modifiers(event), event.repeat, event.timeStamp);
   });
   canvas.addEventListener("keyup", held);
-  canvas.addEventListener("blur", (event) => send({ type: "blur", time: time(event) }));
+  canvas.addEventListener("blur", ({ timeStamp }) => withMap((map) => map.map_blur(timeStamp)));
 
-  const key = (name, modifiers = 0, repeat = false) =>
-    send({ type: "key", key: name, modifiers, repeat, time: performance.timeOrigin + performance.now() });
-  element("zoom-in").addEventListener("click", () => key("+"));
-  element("zoom-out").addEventListener("click", () => key("-"));
-  element("north").addEventListener("click", () => send({ type: "north" }));
+  element("zoom-in").addEventListener("click", ({ timeStamp }) => key("+", 0, false, timeStamp));
+  element("zoom-out").addEventListener("click", ({ timeStamp }) => key("-", 0, false, timeStamp));
+  element("north").addEventListener("click", () => withMap((map) => map.map_reset_north()));
 
-  // A browser may have stopped some of a page's Web Workers while it was hidden.
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") send({ type: "visible" });
-  });
-  addEventListener("resize", () => send({ type: "resize", ...mapSize() }));
+  const resize = () => {
+    const { width, height, ratio } = mapSize();
+    withMap((map) => map.map_resize(width, height, ratio));
+  };
+  addEventListener("resize", resize);
   // Moving the window to another display changes the ratio, and doesn't always resize.
   const watchRatio = () =>
     matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener(
       "change",
       () => {
-        send({ type: "resize", ...mapSize() });
+        resize();
+        frameTimes.probe();
         watchRatio();
       },
       { once: true },
