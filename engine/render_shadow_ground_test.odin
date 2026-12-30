@@ -27,7 +27,9 @@ ground_layer_of :: proc(self: ^Render_Layer) -> ^Ground_Layer {
 @(private = "file", rodata)
 ground_layer_vtable := Render_Layer_VTable {
 	base = proc(self: ^Render_Layer) -> ^Render_Layer_Base {return &ground_layer_of(self).base},
-	geometry = proc(self: ^Render_Layer) -> Scene_Geometry {return .Volume if ground_layer_of(self).volume else .Planar},
+	geometry = proc(
+		self: ^Render_Layer,
+	) -> Scene_Geometry {return .Volume if ground_layer_of(self).volume else .Planar},
 	is_routed = proc(self: ^Render_Layer) -> bool {return ground_layer_of(self).routed},
 	main_group = proc(self: ^Render_Layer) -> ^Group {return &ground_layer_of(self).main},
 }

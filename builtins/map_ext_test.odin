@@ -169,6 +169,25 @@ map_ext__tests__parse_geojson_parses_valid_and_rejects_invalid :: proc(t: ^testi
 }
 
 @(test)
+map_ext__tests__geojson_source_options_preserve_the_height_reference :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	registry_ := registry()
+	defer support.arc_release(registry_)
+	for height_mode in ([]Maybe(mln_style.Height_Mode){nil, .Absolute}) {
+		options := geo_json_source_options_default()
+		defer geo_json_source_options_destroy(&options)
+		options.height_mode = height_mode
+		core, err := geo_json_source_options_to_core(&options, mln_engine.registry_functions(registry_))
+		defer mln_style.geo_json_options_destroy(&core)
+		testing.expect(t, err == nil)
+		testing.expect_value(t, core.height_mode, height_mode)
+		back := geo_json_source_options_from_core(&core)
+		defer geo_json_source_options_destroy(&back)
+		testing.expect(t, geo_json_source_options_equal(&back, &options))
+	}
+}
+
+@(test)
 map_ext__tests__add_and_update_geojson_source_on_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	test, made := test_map(t)

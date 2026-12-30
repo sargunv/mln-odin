@@ -607,7 +607,8 @@ raised_index :: proc(t: ^testing.T, data: string, tile: Tile_Options, loc := #ca
 	}
 	source_options := mln_style.geo_json_options_default()
 	defer mln_style.geo_json_options_destroy(&source_options)
-	source, err := mln_style.source_features_make(parsed, &source_options, .Absolute)
+	source_options.height_mode = .Absolute
+	source, err := mln_style.source_features_make(parsed, &source_options)
 	if !testing.expectf(t, err == nil, "%v", err, loc = loc) {
 		testing.fail_now(t, loc = loc)
 	}

@@ -115,7 +115,7 @@ sources__geojson__tests__inline_data_that_isnt_geojson_fails_only_the_source :: 
 	testing.expect(t, clustered_line.err == nil)
 }
 
-// The features of `text`, whose heights `mode` measures.
+// The features of `text` with `options` and the height mode `mode`.
 source_features_of :: proc(
 	t: ^testing.T,
 	text: string,
@@ -124,7 +124,8 @@ source_features_of :: proc(
 ) -> Source_Features {
 	data, data_err := geojson.geo_json_from_json_str(text)
 	testing.expectf(t, data_err == nil, "%v", data_err)
-	features, err := source_features_make(data, options, mode)
+	options.height_mode = mode
+	features, err := source_features_make(data, options)
 	testing.expectf(t, err == nil, "%v", err)
 	return features
 }

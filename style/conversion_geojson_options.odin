@@ -52,6 +52,18 @@ convert_geojson_options :: proc(
 	if b, has_line_metrics := (option_bool(value, "lineMetrics", error) or_return).?; has_line_metrics {
 		converted.line_metrics = b
 	}
+	if height_mode, has_height_mode := convertible_object_member(value, "heightMode"); has_height_mode {
+		name, _ := convertible_to_string(&height_mode, context.temp_allocator)
+		switch name {
+		case "none":
+			converted.height_mode = nil
+		case "absolute":
+			converted.height_mode = .Absolute
+		case:
+			convertible_error_set(error, "GeoJSON source heightMode must be none or absolute")
+			return {}, false
+		}
+	}
 	if b, has_generate_id := (option_bool(value, "generateId", error) or_return).?; has_generate_id {
 		converted.generate_id = b
 	}

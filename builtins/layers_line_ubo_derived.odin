@@ -5,6 +5,7 @@ import "base:intrinsics"
 import mln_gfx "mln:gfx"
 
 // Each member is where every shading language reads it, and there is no padding.
+#assert(offset_of(Line_Drawable_UBO, tile_part) % 16 == 0, "LineDrawableUBO::tile_part is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Drawable_UBO, ratio) % 4 == 0, "LineDrawableUBO::ratio is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Drawable_UBO, color_t) % 4 == 0, "LineDrawableUBO::color_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Drawable_UBO, blur_t) % 4 == 0, "LineDrawableUBO::blur_t is at an offset that the shading languages don't align it to")
@@ -22,6 +23,7 @@ line_drawable_ubo_block := mln_gfx.Block {
 	name    = "LineDrawableUBO",
 	size    = size_of(Line_Drawable_UBO),
 	members = {
+		{name = "tile_part", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Drawable_UBO, tile_part))},
 		{name = "ratio", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, ratio))},
 		{name = "color_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, color_t))},
 		{name = "blur_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Drawable_UBO, blur_t))},
@@ -34,6 +36,7 @@ line_drawable_ubo_block := mln_gfx.Block {
 }
 
 // Each member is where every shading language reads it, and there is no padding.
+#assert(offset_of(Line_Pattern_Drawable_UBO, tile_part) % 16 == 0, "LinePatternDrawableUBO::tile_part is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, ratio) % 4 == 0, "LinePatternDrawableUBO::ratio is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, blur_t) % 4 == 0, "LinePatternDrawableUBO::blur_t is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Pattern_Drawable_UBO, opacity_t) % 4 == 0, "LinePatternDrawableUBO::opacity_t is at an offset that the shading languages don't align it to")
@@ -55,6 +58,7 @@ line_pattern_drawable_ubo_block := mln_gfx.Block {
 	name    = "LinePatternDrawableUBO",
 	size    = size_of(Line_Pattern_Drawable_UBO),
 	members = {
+		{name = "tile_part", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, tile_part))},
 		{name = "ratio", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, ratio))},
 		{name = "blur_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, blur_t))},
 		{name = "opacity_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Pattern_Drawable_UBO, opacity_t))},
@@ -96,6 +100,7 @@ line_pattern_tile_props_ubo_block := mln_gfx.Block {
 }
 
 // Each member is where every shading language reads it, and there is no padding.
+#assert(offset_of(Line_SDF_Drawable_UBO, tile_part) % 16 == 0, "LineSDFDrawableUBO::tile_part is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, patternscale_a) % 8 == 0, "LineSDFDrawableUBO::patternscale_a is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, patternscale_b) % 8 == 0, "LineSDFDrawableUBO::patternscale_b is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_SDF_Drawable_UBO, tex_y_a) % 4 == 0, "LineSDFDrawableUBO::tex_y_a is at an offset that the shading languages don't align it to")
@@ -119,6 +124,7 @@ line_sdf_drawable_ubo_block := mln_gfx.Block {
 	name    = "LineSDFDrawableUBO",
 	size    = size_of(Line_SDF_Drawable_UBO),
 	members = {
+		{name = "tile_part", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_SDF_Drawable_UBO, tile_part))},
 		{name = "patternscale_a", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Line_SDF_Drawable_UBO, patternscale_a))},
 		{name = "patternscale_b", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Line_SDF_Drawable_UBO, patternscale_b))},
 		{name = "tex_y_a", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_SDF_Drawable_UBO, tex_y_a))},
@@ -166,7 +172,7 @@ line_sdf_tile_props_ubo_block := mln_gfx.Block {
 #assert(offset_of(Line_Evaluated_Props_UBO, width) % 4 == 0, "LineEvaluatedPropsUBO::width is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Evaluated_Props_UBO, floorwidth) % 4 == 0, "LineEvaluatedPropsUBO::floorwidth is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Evaluated_Props_UBO, lighting_mix) % 4 == 0, "LineEvaluatedPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
-#assert(offset_of(Line_Evaluated_Props_UBO, pad1) % 4 == 0, "LineEvaluatedPropsUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Evaluated_Props_UBO, raised_opacity) % 4 == 0, "LineEvaluatedPropsUBO::raised_opacity is at an offset that the shading languages don't align it to")
 #assert(size_of(Line_Evaluated_Props_UBO) % 16 == 0, "LineEvaluatedPropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Line_Evaluated_Props_UBO), "LineEvaluatedPropsUBO has padding: name the gap's members `pad*`")
 
@@ -184,6 +190,6 @@ line_evaluated_props_ubo_block := mln_gfx.Block {
 		{name = "width", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Evaluated_Props_UBO, width))},
 		{name = "floorwidth", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Evaluated_Props_UBO, floorwidth))},
 		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Evaluated_Props_UBO, lighting_mix))},
-		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Evaluated_Props_UBO, pad1))},
+		{name = "raised_opacity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Evaluated_Props_UBO, raised_opacity))},
 	},
 }

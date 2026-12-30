@@ -860,10 +860,9 @@ render_heatmap_layer_visible_desired_scale :: proc(
 	min_point_line: Maybe(f32)
 	min_polygon: Maybe(f32)
 	for tile in render_tiles {
-		tile_id := mln_engine.frame_tile_id(tile)
 		render_data := mln_engine.frame_tile_data_for_pass(tile, RENDER_PASS) or_continue
-		if mln_engine.tile_mask_is_empty(&tile.tile.mask) ||
-		   (!render_data.contents.bucket_geometry.sparse && has_ancestor(cx.tiles, tile_id, min_zoom)) {
+		mask := density_mask(tile, render_data.contents.bucket_geometry.sparse, min_zoom, cx.tiles)
+		if mln_engine.tile_mask_is_empty(mask) {
 			continue
 		}
 		pl, poly := heatmap_bucket_min_radius_by_kind(render_data.bucket, layer_id, uniform_radius if uniform else nil)
@@ -915,6 +914,27 @@ least_zoom :: proc(
 		least = min(least, mln_engine.frame_tile_id(tile).canonical.z)
 	}
 	return least
+}
+
+@(private = "file")
+whole_mask := mln_engine.Tile_Mask(mln_engine.Tile_Mask_Whole{}) // Not written after start.
+@(private = "file")
+empty_mask := mln_engine.Tile_Mask(mln_engine.Tile_Mask_Empty{}) // Not written after start.
+
+// The parts of `tile` to draw. While siblings load, the whole parent draws once.
+// Sparse parents can persist, so their uncovered parts draw alongside the loaded
+// children. Borrowed: static, or the tile's.
+@(private = "file", require_results)
+density_mask :: proc(
+	tile: mln_engine.Frame_Tile(mln_engine.Features(Heatmap_Layout, mln_style.Heatmap, Heatmap_Bucket)),
+	sparse: bool,
+	min_zoom: u8,
+	loaded: ^mln_engine.Tile_Map(Heatmap_Tile),
+) -> ^mln_engine.Tile_Mask {
+	if sparse {
+		return &tile.tile.mask
+	}
+	return &empty_mask if has_ancestor(loaded, mln_engine.frame_tile_id(tile), min_zoom) else &whole_mask
 }
 
 // Whether the layer keeps a value of an ancestor of `tile_id`, from the zoom
@@ -1066,11 +1086,8 @@ render_heatmap_layer_draw_tiles :: proc(
 
 		render_data := mln_engine.frame_tile_data_for_pass(tile, RENDER_PASS) or_continue
 		render_geometry := &render_data.contents.bucket_geometry
-		mask := &tile.tile.mask
-		// While siblings load, draw their parent once. A sparse
-		// ancestor draws only its uncovered parts, so its descendants
-		// supply their own heat.
-		if mln_engine.tile_mask_is_empty(mask) || (!render_geometry.sparse && has_ancestor(tiles, tile_id, min_zoom)) {
+		mask := density_mask(tile, render_geometry.sparse, min_zoom, tiles)
+		if mln_engine.tile_mask_is_empty(mask) {
 			continue
 		}
 		changes, cached := mln_engine.tile_map_take_changes(tiles, tile_id) or_continue

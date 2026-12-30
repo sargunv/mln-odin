@@ -125,6 +125,34 @@ layers__line__bucket__tests__a_line_bucket_skips_lines_too_short_to_draw :: proc
 }
 
 @(test)
+layers__line__bucket__tests__static_heights_move_to_the_tiles_shared_geometry :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	bucket := line_bucket({})
+	defer line_bucket_destroy(&bucket)
+	line := collection({{{10, 20}, {30, 40}}})
+	defer mln_style.tile_feature_geometry_collection_destroy(&line)
+	heights_err := mln_style.tile_feature_geometry_collection_set_heights(
+		&line,
+		{mode = .Absolute, meters = slice.clone_to_dynamic([]f32{10.0, 20.0})},
+	)
+	testing.expect(t, heights_err == nil)
+	feature := test_feature_make(.Line_String, &line)
+	defer test_feature_destroy(&feature)
+	add_feature(&bucket, &feature)
+	with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources, bucket: ^Line_Bucket) {
+			geometry := mln_engine.bucket_geometry_default()
+			defer mln_engine.bucket_geometry_destroy(&geometry)
+			up := mln_engine.upload_geometry(&geometry, res)
+			line_bucket_upload(bucket, &up)
+			positions := &bucket.heights.vertices
+			testing.expect(t, mln_engine.geometry_list_is_moved(positions))
+			heights, derived := mln_engine.derived_vertices(&geometry, positions)
+			defer mln_engine.vertex_buffer_destroy(&heights)
+			testing.expect(t, derived)
+		}, &bucket)
+}
+
+@(test)
 layers__line__bucket__tests__line_draws_build_from_the_counts_of_freed_indexes :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	Captures :: struct {

@@ -1226,9 +1226,9 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 				}
 			}
 		}
-		// A sparse fallback can outlive loading. Layers that spread
-		// features across tile edges need its uncovered geometry.
-		if !self.info.sparse {
+		// Elevated geometry cannot use a ground-plane stencil. Like
+		// sparse fallbacks, it needs the uncovered parts in tile space.
+		if !self.info.sparse && len(self.info.height_ranges) == 0 {
 			return
 		}
 	}

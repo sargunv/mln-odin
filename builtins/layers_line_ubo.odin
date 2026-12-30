@@ -10,6 +10,8 @@ import "base:intrinsics"
 // The line shader's per-drawable uniform block.
 // derive(UniformBlock)
 Line_Drawable_UBO :: struct #align (16) {
+	// Origin and XY scale mapping the visible part to a full tile.
+	tile_part:   [4]f32,
 	ratio:       f32,
 
 	// Interpolations
@@ -29,6 +31,8 @@ Line_Drawable_UBO :: struct #align (16) {
 // The line pattern shader's per-drawable uniform block.
 // derive(UniformBlock)
 Line_Pattern_Drawable_UBO :: struct #align (16) {
+	// Origin and XY scale mapping the visible part to a full tile.
+	tile_part:      [4]f32,
 	ratio:          f32,
 
 	// Interpolations
@@ -62,6 +66,8 @@ Line_Pattern_Tile_Props_UBO :: struct #align (16) {
 // The line SDF shader's per-drawable uniform block.
 // derive(UniformBlock)
 Line_SDF_Drawable_UBO :: struct #align (16) {
+	// Origin and XY scale mapping the visible part to a full tile.
+	tile_part:      [4]f32,
 	patternscale_a: [2]f32,
 	patternscale_b: [2]f32,
 	tex_y_a:        f32,
@@ -95,25 +101,25 @@ Line_SDF_Tile_Props_UBO :: struct #align (16) {
 // Evaluated properties that do not depend on the tile.
 // derive(UniformBlock)
 Line_Evaluated_Props_UBO :: struct #align (16) {
-	color:        [4]f32,
-	blur:         f32,
-	opacity:      f32,
-	gapwidth:     f32,
-	offset:       f32,
-	width:        f32,
-	floorwidth:   f32,
-	lighting_mix: f32,
-	pad1:         f32,
+	color:          [4]f32,
+	blur:           f32,
+	opacity:        f32,
+	gapwidth:       f32,
+	offset:         f32,
+	width:          f32,
+	floorwidth:     f32,
+	lighting_mix:   f32,
+	raised_opacity: f32,
 }
 
 // Any line per-drawable uniform block, as large as the largest,
-// `Line_SDF_Drawable_UBO`'s 64 bytes: the element of the buffer that the draws
+// `Line_SDF_Drawable_UBO`'s 80 bytes: the element of the buffer that the draws
 // of a layer's programs write.
 Line_Drawable_Union_UBO :: struct #align (16) {
-	bytes: [64]u8,
+	bytes: [80]u8,
 }
 #assert(!intrinsics.type_struct_has_implicit_padding(Line_Drawable_Union_UBO))
-#assert(size_of(Line_Drawable_Union_UBO) == 4 * 16)
+#assert(size_of(Line_Drawable_Union_UBO) == 5 * 16)
 
 // Any line per-tile uniform block, as large as the largest,
 // `Line_Pattern_Tile_Props_UBO`'s 64 bytes: the element of the buffer that the

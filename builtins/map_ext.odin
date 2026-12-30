@@ -69,6 +69,9 @@ Geo_Json_Source_Options :: struct {
 	buffer:             u16,
 	// Whether line features carry their length, for `line-progress`.
 	line_metrics:       bool,
+	// How line layers interpret Z coordinates in meters. The default, nil,
+	// ignores Z. In a height mode a missing Z counts as zero.
+	height_mode:        Maybe(mln_style.Height_Mode),
 	// Whether points gather into clusters.
 	cluster:            bool,
 	// How far apart points cluster, in pixels, at most 4095.
@@ -124,6 +127,7 @@ geo_json_source_options_equal :: proc(a, b: ^Geo_Json_Source_Options) -> bool {
 		a.tolerance == b.tolerance &&
 		a.buffer == b.buffer &&
 		a.line_metrics == b.line_metrics &&
+		a.height_mode == b.height_mode &&
 		a.cluster == b.cluster &&
 		a.cluster_radius == b.cluster_radius &&
 		a.cluster_max_zoom == b.cluster_max_zoom &&
@@ -160,6 +164,7 @@ geo_json_source_options_from_core :: proc(
 		tolerance = options.tolerance,
 		buffer = options.buffer,
 		line_metrics = options.line_metrics,
+		height_mode = options.height_mode,
 		cluster = options.cluster,
 		cluster_radius = options.cluster_radius,
 		cluster_max_zoom = options.cluster_max_zoom,
@@ -219,6 +224,7 @@ geo_json_source_options_to_core :: proc(
 	options.tolerance = self.tolerance
 	options.buffer = self.buffer
 	options.line_metrics = self.line_metrics
+	options.height_mode = self.height_mode
 	options.cluster = self.cluster
 	options.cluster_radius = self.cluster_radius
 	options.cluster_max_zoom = self.cluster_max_zoom

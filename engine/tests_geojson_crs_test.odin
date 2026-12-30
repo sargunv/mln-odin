@@ -397,7 +397,8 @@ tests__geojson_crs_test__losing_a_ring_endpoint_recloses_the_heights_without_shi
 	testing.expect(t, data_err == nil)
 	options := mln_style.geo_json_options_default()
 	defer mln_style.geo_json_options_destroy(&options)
-	features, err := mln_style.source_features_make(data, &options, .Absolute)
+	options.height_mode = .Absolute
+	features, err := mln_style.source_features_make(data, &options)
 	testing.expect(t, err == nil)
 	projected := mln_style.source_features_into_world(features, &half_world)
 	defer mln_style.source_features_destroy(&projected)

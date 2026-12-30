@@ -93,6 +93,9 @@ port__layers__line__programs__const_asserts :: proc(t: ^testing.T) {
 	line_gradient, has_line_gradient := mln_gfx.program_define(&programs_line, "LINE_GRADIENT")
 	testing.expect(t, has_line_gradient, "the program has no LINE_GRADIENT")
 	testing.expect_value(t, LINE_GRADIENT, line_gradient)
+	line_height, has_line_height := mln_gfx.program_define(&programs_line, "LINE_HEIGHT")
+	testing.expect(t, has_line_height, "the program has no LINE_HEIGHT")
+	testing.expect_value(t, LINE_HEIGHT, line_height)
 }
 
 // The buffers that the programs' initializers make through the generic procs and
@@ -113,7 +116,14 @@ port__layers__line__programs__buffers :: proc(t: ^testing.T) {
 			testing.expect_value(t, buffer.name, names[i], loc)
 			testing.expect_value(t, mln_gfx.program_buffer_block(&buffer), blocks[i], loc)
 			stride := mln_gfx.program_buffer_stride(&buffer)
-			testing.expect(t, stride == (nil if i == len(names) - 1 else Maybe(int)(64)), names[i], loc = loc)
+			expected: Maybe(int)
+			switch names[i] {
+			case "drawableVector":
+				expected = 80
+			case "tilePropsVector":
+				expected = 64
+			}
+			testing.expect(t, stride == expected, names[i], loc = loc)
 		}
 	}
 	props := &line_evaluated_props_ubo_block

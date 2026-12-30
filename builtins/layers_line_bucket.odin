@@ -731,6 +731,16 @@ line_bucket_type := mln_engine.Bucket_Type(Line_Bucket) {
 
 @(private)
 line_bucket_upload :: proc(self: ^Line_Bucket, up: ^mln_engine.Upload) {
+	if self.heights != nil && mln_engine.upload_caps(up) != nil {
+		mln_engine.upload_derive(up, &self.heights.vertices, proc(vertices: []Line_Position) -> [dynamic]f32 {
+			meters := make([dynamic]f32, len(vertices))
+			for vertex, i in vertices {
+				meters[i] = vertex.z
+			}
+			return meters
+		})
+		mln_engine.geometry_list_discard(&self.heights.vertices)
+	}
 	mln_engine.upload_list(up, &self.vertices)
 	if len(self.clips) != 0 {
 		mln_engine.upload_list(up, &self.progress)

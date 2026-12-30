@@ -191,7 +191,7 @@ CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: 
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
   load 0 false
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url None inline None again false zooms (0, 18) synchronous false
 # 40
   s updated false
@@ -202,7 +202,7 @@ CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: 
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":true}
   load 0 false
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url None inline None again false zooms (0, 18) synchronous true
 # 42
   s updated false
@@ -211,7 +211,7 @@ CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: 
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":true}
   load 0 true
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url None inline None again false zooms (0, 18) synchronous true
 # 44
   s updated true
@@ -220,7 +220,7 @@ CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: 
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","data":"new.geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":true}
   load 1 true
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url Some("new.geojson") inline None again true zooms (0, 18) synchronous true
 # 45
   s updated true
@@ -229,7 +229,7 @@ CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: 
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","data":"newer.geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":true}
   load 2 true
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url Some("newer.geojson") inline None again true zooms (0, 18) synchronous true
 # 46
   same false load 2
@@ -253,7 +253,7 @@ CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: 
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","data":"u.geojson","minzoom":1,"maxzoom":12,"buffer":64,"tolerance":0.10000000149011612,"lineMetrics":true,"cluster":true,"clusterRadius":60,"clusterMaxZoom":9,"clusterMinPoints":4,"clusterProperties":{"any":[["any",["boolean",["accumulated"]],["boolean",["get","any"]]],["has","x"]],"total":[["+",["number",["accumulated"]],["number",["get","total"]]],["get","weight"]]},"generateId":true,"promoteId":"pid","filter":["==",["get","kind"],"a"],"synchronousUpdate":true,"attribution":"G \"q\"","volatile":true}
   load 0 false
-  options GeoJSONOptions { minzoom: 1, maxzoom: 12, tile_size: 512, buffer: 64, tolerance: 0.10000000149011612, line_metrics: true, cluster: true, cluster_radius: 60, cluster_max_zoom: 9, cluster_min_points: 4, cluster_properties: ["any", "total"], generate_id: true, promote_id: Some("pid"), filter: Some(Array([String("=="), Array([String("get"), String("kind")]), String("a")])), synchronous_update: true, attribution: Some("G \"q\"") }
+  options GeoJSONOptions { minzoom: 1, maxzoom: 12, tile_size: 512, buffer: 64, tolerance: 0.10000000149011612, line_metrics: true, height_mode: None, cluster: true, cluster_radius: 60, cluster_max_zoom: 9, cluster_min_points: 4, cluster_properties: ["any", "total"], generate_id: true, promote_id: Some("pid"), filter: Some(Array([String("=="), Array([String("get"), String("kind")]), String("a")])), synchronous_update: true, attribution: Some("G \"q\"") }
   url Some("u.geojson") inline None again true zooms (1, 12) synchronous true
 # 49
   s updated true
@@ -262,14 +262,14 @@ CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: 
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","data":"u.geojson","minzoom":1,"maxzoom":12,"buffer":64,"tolerance":0.10000000149011612,"lineMetrics":true,"cluster":true,"clusterRadius":60,"clusterMaxZoom":9,"clusterMinPoints":4,"clusterProperties":{"any":[["any",["boolean",["accumulated"]],["boolean",["get","any"]]],["has","x"]],"total":[["+",["number",["accumulated"]],["number",["get","total"]]],["get","weight"]]},"generateId":true,"promoteId":"pid","filter":["==",["get","kind"],"a"],"synchronousUpdate":false,"attribution":"G \"q\"","volatile":true}
   load 0 false
-  options GeoJSONOptions { minzoom: 1, maxzoom: 12, tile_size: 512, buffer: 64, tolerance: 0.10000000149011612, line_metrics: true, cluster: true, cluster_radius: 60, cluster_max_zoom: 9, cluster_min_points: 4, cluster_properties: ["any", "total"], generate_id: true, promote_id: Some("pid"), filter: Some(Array([String("=="), Array([String("get"), String("kind")]), String("a")])), synchronous_update: true, attribution: Some("G \"q\"") }
+  options GeoJSONOptions { minzoom: 1, maxzoom: 12, tile_size: 512, buffer: 64, tolerance: 0.10000000149011612, line_metrics: true, height_mode: None, cluster: true, cluster_radius: 60, cluster_max_zoom: 9, cluster_min_points: 4, cluster_properties: ["any", "total"], generate_id: true, promote_id: Some("pid"), filter: Some(Array([String("=="), Array([String("get"), String("kind")]), String("a")])), synchronous_update: true, attribution: Some("G \"q\"") }
   url Some("u.geojson") inline None again true zooms (1, 12) synchronous false
 # 50
   Source { id: "g3", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"filter":["==","kind","a"],"synchronousUpdate":false}
   load 0 false
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: Some(Array([String("=="), String("kind"), String("a")])), synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: Some(Array([String("=="), String("kind"), String("a")])), synchronous_update: false, attribution: None }
   url None inline Some("ok") again true zooms (0, 18) synchronous false
 # 51
   s updated true
@@ -278,14 +278,14 @@ CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: 
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","data":"new.geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"filter":["==","kind","a"],"synchronousUpdate":false}
   load 1 false
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: Some(Array([String("=="), String("kind"), String("a")])), synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: Some(Array([String("=="), String("kind"), String("a")])), synchronous_update: false, attribution: None }
   url Some("new.geojson") inline None again true zooms (0, 18) synchronous false
 # 52
   Source { id: "g4", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
   load 0 false
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url None inline Some("unknown variant `Nope`, expected one of `Feature`, `FeatureCollection`, `Point`, `LineString`, `Polygon`, `MultiPoint`, `MultiLineString`, `MultiPolygon`, `GeometryCollection`") again true zooms (0, 18) synchronous false
 # 53
   err GeoJSON data must be a URL or an object
@@ -294,28 +294,28 @@ CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: 
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
   load 0 false
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url None inline None again false zooms (0, 18) synchronous false
 # 55
   Source { id: "g5", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
   load 0 false
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url None inline None again false zooms (0, 18) synchronous false
 # 56
   Source { id: "g5", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
   load 0 false
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url None inline None again false zooms (0, 18) synchronous false
 # 57
   Source { id: "g5", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
   info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
   json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
   load 0 false
-  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, height_mode: None, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
   url None inline None again false zooms (0, 18) synchronous false
 # 58
   Source { id: "i1", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }

@@ -89,9 +89,9 @@ source__convert__tests__a_source_serializes_to_json_that_makes_the_same_source :
             }`,
 		},
 		{
-			`{"type": "geojson", "data": {"type": "Point", "coordinates": [1.0, 2.0]}, "synchronousUpdate": true}`,
+			`{"type": "geojson", "data": {"type": "Point", "coordinates": [1.0, 2.0]}, "heightMode": "absolute", "synchronousUpdate": true}`,
 			`{
-                "type": "geojson", "minzoom": 0, "maxzoom": 18, "buffer": 128, "tolerance": 0.375, "lineMetrics": false, "cluster": false,
+                "type": "geojson", "minzoom": 0, "maxzoom": 18, "buffer": 128, "tolerance": 0.375, "lineMetrics": false, "heightMode": "absolute", "cluster": false,
                 "clusterRadius": 50, "clusterMaxZoom": 17, "clusterMinPoints": 2, "generateId": false,
                 "synchronousUpdate": true
             }`,

@@ -6,13 +6,21 @@ import mln_gfx "mln:gfx"
 @(private = "file")
 LINE_GRADIENT_DEFINE :: "LINE_GRADIENT"
 
+// The define of the line programs' variants that draw lines at their height.
+@(private = "file")
+LINE_HEIGHT_DEFINE :: "LINE_HEIGHT"
+
 // The defines of the line programs that support `line-gradient`.
 @(private = "file", rodata)
-line_gradient_defines := [?]string{"TILE_CLIP", LINE_GRADIENT_DEFINE}
+line_gradient_defines := [?]string{"TILE_CLIP", LINE_GRADIENT_DEFINE, LINE_HEIGHT_DEFINE}
+
+// The defines of the line pattern program.
+@(private = "file", rodata)
+line_pattern_defines := [?]string{"TILE_CLIP", LINE_HEIGHT_DEFINE}
 
 // The define of the line programs' variants that clip to their tile.
 //
-// `port__layers__line__programs__const_asserts` checks it, and the one below,
+// `port__layers__line__programs__const_asserts` checks it, and the two below,
 // against the programs.
 @(private)
 LINE_PROGRAMS_TILE_CLIP :: mln_gfx.Define("TILE_CLIP")
@@ -20,6 +28,11 @@ LINE_PROGRAMS_TILE_CLIP :: mln_gfx.Define("TILE_CLIP")
 // The define of the line programs' variants that color along a gradient.
 @(private)
 LINE_GRADIENT :: mln_gfx.Define(LINE_GRADIENT_DEFINE)
+
+// The define of the line programs' variants that draw lines at their height, and
+// clip them to their tile.
+@(private)
+LINE_HEIGHT :: mln_gfx.Define(LINE_HEIGHT_DEFINE)
 
 // The tile's color ramp texture, read under `LINE_GRADIENT`.
 @(private = "file")
@@ -79,6 +92,14 @@ LINE_PROGRESS :: mln_gfx.Attribute {
 	name     = "progress",
 	format   = .Float2,
 	variants = LINE_GRADIENT_DEFINE,
+}
+
+// A raised vertex's height in meters.
+@(private = "file")
+LINE_HEIGHTS :: mln_gfx.Attribute {
+	name     = "height",
+	format   = .Float,
+	variants = LINE_HEIGHT_DEFINE,
 }
 
 @(private = "file")
@@ -170,6 +191,7 @@ programs_line := mln_gfx.Program {
 		LINE_GAP_WIDTH,
 		LINE_OFFSET,
 		LINE_WIDTH,
+		LINE_HEIGHTS,
 	},
 	textures         = []mln_gfx.Program_Texture{LINE_COLOR_RAMP},
 	properties       = []mln_gfx.Property{"color", "blur", "opacity", "gapwidth", "offset", "width"},
@@ -206,6 +228,7 @@ programs_line_pattern := mln_gfx.Program {
 		LINE_WIDTH,
 		LINE_PATTERN_FROM,
 		LINE_PATTERN_TO,
+		LINE_HEIGHTS,
 	},
 	textures         = []mln_gfx.Program_Texture{IMAGE},
 	properties       = []mln_gfx.Property {
@@ -217,7 +240,7 @@ programs_line_pattern := mln_gfx.Program {
 		"pattern_from",
 		"pattern_to",
 	},
-	defines          = tile_clip_defines[:],
+	defines          = line_pattern_defines[:],
 	sources          = mln_gfx.sources_make(
 		wgsl = &wgsl_line_pattern,
 		msl = &msl_line_pattern,
@@ -252,6 +275,7 @@ programs_line_sdf := mln_gfx.Program {
 		LINE_WIDTH,
 		LINE_FLOOR_WIDTH,
 		LINE_DASHARRAY,
+		LINE_HEIGHTS,
 	},
 	textures         = []mln_gfx.Program_Texture{IMAGE, LINE_COLOR_RAMP},
 	properties       = []mln_gfx.Property {

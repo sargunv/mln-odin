@@ -719,7 +719,7 @@ create_geojson_data_in :: proc(
 	err: mln_style.Error,
 ) {
 	_, collection := geojson_.(geojson.Feature_Collection)
-	features, features_err := mln_style.source_features_make(geojson_, options, nil, allocator)
+	features, features_err := mln_style.source_features_make(geojson_, options, allocator)
 	if features_err != nil {
 		text := strings.builder_make(context.temp_allocator)
 		geojson.error_format(&text, features_err)

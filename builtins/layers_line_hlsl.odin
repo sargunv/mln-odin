@@ -4,6 +4,22 @@ package mln_builtins
 
 import mln_gfx "mln:gfx"
 
+// Clips a raised line to its tile, and applies the layer's opacity to it.
+@(private = "file")
+FINISH_RAISED_LINE :: `
+#ifdef LINE_HEIGHT
+    // Stencil masks lie on the ground. Test the ribbon in tile space
+    // instead, shifting both edges by 0.01 pixel to break ties at seams.
+    float2 tile_at = input.tile_at + fwidth(input.tile_at) * 0.01;
+    if (any(tile_at < 0.0) || any(tile_at >= 8192.0)) {
+        discard;
+    }
+    drawn *= props.raised_opacity;
+#endif
+    return drawn;
+}
+`
+
 // Projects a point of a line, moved off the line by its width.
 @(private = "file")
 PROJECT_LINE :: `
@@ -44,15 +60,31 @@ void project_line(VertexInput input, inout Varyings output, float gapwidth, floa
     float ratio = drawableVector[ubo_index].ratio;
 #ifdef PROJECTION_GLOBE
     float adjustedThickness = projectLineThickness(pos.y);
-    float4 projected_no_extrude = projectTile(pos + offset2 / ratio * adjustedThickness);
     float2 extrudedPos = pos + (offset2 + dist) / ratio * adjustedThickness;
+#ifdef LINE_HEIGHT
+    float4 projected_no_extrude = projectTileFor3D(pos + offset2 / ratio * adjustedThickness, input.a_height);
+    output.position = projectTileFor3D(extrudedPos, input.a_height);
+#else
+    float4 projected_no_extrude = projectTile(pos + offset2 / ratio * adjustedThickness);
     output.position = projectTile(extrudedPos);
+#endif
     output.tile_x = antimeridianClipX(extrudedPos);
     output.globe_normal = globeSurfaceNormal(extrudedPos, float2(0.0, 0.0));
     float4 projected_extrude = output.position - projected_no_extrude;
 #else
     float4 projected_extrude = mul(MLN_PROJECTION.matrix, float4(dist / ratio, 0.0, 0.0));
+#ifdef LINE_HEIGHT
+    float2 extrudedPos = pos + (offset2 + dist) / ratio;
+    output.position = mul(MLN_PROJECTION.matrix, float4(pos + offset2 / ratio, input.a_height, 1.0)) + projected_extrude;
+#else
     output.position = applyLayerDepth(mul(MLN_PROJECTION.matrix, float4(pos + offset2 / ratio, 0.0, 1.0)) + projected_extrude);
+#endif
+#endif
+#ifdef LINE_HEIGHT
+    output.tile_at = (extrudedPos - drawableVector[ubo_index].tile_part.xy) * drawableVector[ubo_index].tile_part.zw;
+#ifdef PROJECTION_GLOBE
+    output.position.z = min(output.position.z, output.position.w * 0.999999);
+#endif
 #endif
 
     // calculate how much the perspective view squishes or stretches the extrude
@@ -86,6 +118,9 @@ struct Varyings {
 #ifdef PROJECTION_GLOBE
     float tile_x : TEXCOORD6;
     float3 globe_normal : TEXCOORD7;
+#endif
+#ifdef LINE_HEIGHT
+    float2 tile_at : TEXCOORD8;
 #endif
 };
 `,
@@ -175,9 +210,9 @@ float4 main(Varyings input) : SV_Target {
 #else
     float ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
-}
+    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
 `,
+		FINISH_RAISED_LINE,
 	},
 }
 
@@ -208,6 +243,9 @@ struct Varyings {
 #ifdef PROJECTION_GLOBE
     float tile_x : TEXCOORD9;
     float3 globe_normal : TEXCOORD10;
+#endif
+#ifdef LINE_HEIGHT
+    float2 tile_at : TEXCOORD11;
 #endif
 };
 `,
@@ -358,9 +396,9 @@ float4 main(Varyings input) : SV_Target {
 #else
     float ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
-}
+    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
 `,
+		FINISH_RAISED_LINE,
 	},
 }
 
@@ -394,6 +432,9 @@ struct Varyings {
 #endif
 #if !defined(HAS_UNIFORM_u_dasharray)
     nointerpolation float dash_width : TEXCOORD10;
+#endif
+#ifdef LINE_HEIGHT
+    float2 tile_at : TEXCOORD12;
 #endif
 };
 `,
@@ -536,8 +577,8 @@ float4 main(Varyings input) : SV_Target {
 #else
     float ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
-}
+    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
 `,
+		FINISH_RAISED_LINE,
 	},
 }

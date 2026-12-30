@@ -27,6 +27,25 @@ convert :: proc(json_: string) -> (options: Geo_JSON_Options, err: Maybe(string)
 }
 
 @(test)
+conversion__geojson_options__tests__height_mode_defaults_to_ignoring_z :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Case :: struct {
+		json_: string,
+		mode:  Maybe(Height_Mode),
+	}
+	for c in ([]Case{{`{}`, nil}, {`{"heightMode":"none"}`, nil}, {`{"heightMode":"absolute"}`, .Absolute}}) {
+		converted, err := convert(c.json_)
+		defer geo_json_options_destroy(&converted)
+		testing.expectf(t, err == nil, "%s: %v", c.json_, err)
+		testing.expect_value(t, converted.height_mode, c.mode)
+	}
+	for json_ in ([]string{`{"heightMode":"sea"}`, `{"heightMode":true}`}) {
+		_, err := convert(json_)
+		testing.expect(t, err != nil, json_)
+	}
+}
+
+@(test)
 conversion__geojson_options__tests__options_read_the_members_they_have :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	converted, err := convert(

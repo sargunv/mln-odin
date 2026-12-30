@@ -98,7 +98,7 @@ Line_Blocks_Sdf :: struct {
 }
 
 // Pushes `draw` of `mesh` of the tile `tile`, with the blocks and
-// `projection`, into `group`.
+// `projection`, into `group`, for each part of `mask`.
 @(private = "file")
 line_blocks_push :: proc(
 	self: Line_Blocks,
@@ -107,18 +107,34 @@ line_blocks_push :: proc(
 	tile: mln_engine.Overscaled_Tile_ID,
 	projection: ^mln_gfx.Projection_UBO,
 	draw: mln_engine.Draw,
+	mask: ^mln_engine.Tile_Mask,
 ) {
-	switch blocks in self {
-	case Line_Drawable_UBO:
-		mln_engine.group_push_at(group, mesh, tile, projection, draw, {&line_drawable_ubo_block}, blocks)
-	case Line_Blocks_Pattern:
-		layouts := []^mln_gfx.Block{&line_pattern_drawable_ubo_block, &line_pattern_tile_props_ubo_block}
-		mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, blocks)
-	case Line_Blocks_Sdf:
-		layouts := []^mln_gfx.Block{&line_sdf_drawable_ubo_block, &line_sdf_tile_props_ubo_block}
-		mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, blocks)
+	blocks := self
+	// A fallback can share its extent with several loaded children. The mesh
+	// stays, and each draw clips to one disjoint uncovered part.
+	for part in mln_engine.tile_mask_parts(mask) {
+		scale := f32(u64(1) << part.z)
+		size := f32(mln_style.EXTENT) / scale
+		tile_part := [4]f32{f32(part.x) * size, f32(part.y) * size, scale, scale}
+		switch &b in blocks {
+		case Line_Drawable_UBO:
+			b.tile_part = tile_part
+			mln_engine.group_push_at(group, mesh, tile, projection, draw, {&line_drawable_ubo_block}, b)
+		case Line_Blocks_Pattern:
+			b.drawable.tile_part = tile_part
+			layouts := []^mln_gfx.Block{&line_pattern_drawable_ubo_block, &line_pattern_tile_props_ubo_block}
+			mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, b)
+		case Line_Blocks_Sdf:
+			b.drawable.tile_part = tile_part
+			layouts := []^mln_gfx.Block{&line_sdf_drawable_ubo_block, &line_sdf_tile_props_ubo_block}
+			mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts, b)
+		}
 	}
 }
+
+// The mask of a tile that draws whole. Not written after start.
+@(private = "file")
+whole_mask := mln_engine.Tile_Mask(mln_engine.Tile_Mask_Whole{})
 
 // Where a dash draw samples its patterns. Where the dash array differs by
 // feature, the shaders divide the scales' x and the gamma by each pattern's
@@ -346,6 +362,7 @@ render_line_layer_type := mln_engine.Layer_Type(Render_Line_Layer, mln_style.Lin
 	style = &mln_style.line_style_layer_type,
 	layout = &line_pattern_layout_type,
 	TERRAIN = mln_engine.On_Terrain_Drapes{},
+	DRAWS_HEIGHTS = true,
 	RETAIN_DRAWS = true,
 	crossfades = render_line_layer_crossfades,
 	new = render_line_layer_make,
@@ -439,9 +456,10 @@ render_line_layer_shaders :: proc(self: ^Render_Line_Layer, cx: ^mln_engine.Shad
 	gradient := &transitioning.line_gradient.value
 	has_gradient := !mln_style.color_ramp_property_value_is_undefined(gradient)
 	line_type, program := line_program(has_dasharray, has_pattern, has_gradient)
-	key := line_key(&cx.res, program, line_type, line_binders_uniforms(paint), cx.projection)
+	raised := cx.base.raised
+	key := line_key(&cx.res, program, line_type, line_binders_uniforms(paint), cx.projection, raised)
 	mln_engine.shaders_cx_add(cx, key)
-	if !shader_tile_clip(&cx.res.context_.caps, cx.projection) {
+	if !raised && !shader_tile_clip(&cx.res.context_.caps, cx.projection) {
 		mln_engine.shaders_cx_add_clip_masks(cx)
 	}
 	if composite_of_paint(paint) != nil {
@@ -499,10 +517,22 @@ render_line_layer_prepare :: proc(
 	}
 
 	line_atlas_upload(&self.dashes, &cx.res)
-	mln_engine.group_composite(&out.main, composite_of_paint(&cx.values.evaluated.paint))
+	paint := &cx.values.evaluated.paint
+	raised := cx.base.raised
+	opacity := mln_style.evaluated_uniform(&paint.line_layer_opacity)
+	blend := mln_style.evaluated_uniform(&paint.line_layer_blend)
+	// On targets that can't share depth with a composite, a normal
+	// blend can still test depth by applying opacity per fragment.
+	direct := raised && !cx.frame.composites_with_frame_depth && blend == .Normal
+	composite := composite_of_paint(paint) if !direct else nil
+	if c, ok := &composite.?; ok {
+		c.frame_depth = raised && cx.frame.composites_with_frame_depth
+	}
+	mln_engine.group_composite(&out.main, composite)
 
 	passes := render_passes(cx.values)
 	tile_clip :=
+		!raised &&
 		cx.res.context_.caps.shader_tile_clip &&
 		!mln_engine.layer_frame_is_drape(cx.frame) &&
 		!mln_engine.view_is_globe(cx.frame.view) &&
@@ -554,6 +584,7 @@ render_line_layer_prepare :: proc(
 			cx.values.evaluated,
 			&uniform_tile,
 			cached,
+			raised,
 			cx.frame,
 			res,
 		)
@@ -562,15 +593,21 @@ render_line_layer_prepare :: proc(
 			draw := mln_engine.DRAW_DEFAULT
 			draw.order = mln_engine.objects_mesh_seq(&cached.mesh)
 			draw.opaque = .Opaque in cached.passes
-			draw.clip = !tile_clip
+			draw.clip = !raised && !tile_clip
+			if raised {
+				draw.depth = mln_engine.Depth_Volume {
+					mask = .Read_Only,
+				}
+			}
 			if atlases, ok := &cached.atlases.?; ok {
 				atlas_binding_bind(atlases, &cached.mesh, res, cx.frame)
 			}
-			line_blocks_push(blocks, &out.main, &cached.mesh, tile_id, &projection, draw)
+			mask := &tile.tile.mask if raised else &whole_mask
+			line_blocks_push(blocks, &out.main, &cached.mesh, tile_id, &projection, draw, mask)
 		}
 	}
 
-	props := render_line_layer_props(cx.values.evaluated, cx.frame)
+	props := render_line_layer_props(cx.values.evaluated, raised, opacity if direct else 1.0, cx.frame)
 	mln_engine.group_block(&out.main, &line_evaluated_props_ubo_block, &props)
 }
 
@@ -684,7 +721,7 @@ line_program :: proc(
 }
 
 // The key of the lines' shader of `program` and `line_type`, which reads
-// `uniforms`, in `projection`. Free it with `mln_gfx.shader_key_destroy`, or
+// `uniforms`, in `projection`, at the lines' heights if `raised`. Free it with `mln_gfx.shader_key_destroy`, or
 // hand it on.
 @(private = "file", require_results)
 line_key :: proc(
@@ -693,12 +730,17 @@ line_key :: proc(
 	line_type: Line_Type,
 	uniforms: mln_engine.Uniforms,
 	projection: mln_gfx.Projection_Variant,
+	raised: bool,
 ) -> mln_gfx.Shader_Key {
-	key := mln_engine.resources_shader_key(res, program, uniforms, projection)
+	// Vertex heights already include any ground displacement.
+	variant := mln_gfx.projection_variant_make(mln_gfx.projection_variant_is_globe(projection), false)
+	key := mln_engine.resources_shader_key(res, program, uniforms, variant)
 	if line_type == .Gradient || line_type == .Gradient_Sdf {
 		key = mln_gfx.shader_key_with_define(key, LINE_GRADIENT)
 	}
-	if shader_tile_clip(&res.context_.caps, projection) {
+	if raised {
+		key = mln_gfx.shader_key_with_define(key, LINE_HEIGHT)
+	} else if shader_tile_clip(&res.context_.caps, variant) {
 		key = mln_gfx.shader_key_with_define(key, LINE_PROGRAMS_TILE_CLIP)
 	}
 	return key
@@ -773,7 +815,7 @@ render_line_layer_build_tile :: proc(
 		desc.textures[LINE_RAMP_SLOT] = render_line_layer_color_ramp_texture(self, res, cx.values, bucket) or_return
 	case .Simple:
 	}
-	desc.shader = line_key(res, program, line_type, paint.uniforms, cx.base.projection_variant)
+	desc.shader = line_key(res, program, line_type, paint.uniforms, cx.base.projection_variant, cx.base.raised)
 	if binding, held := &atlases.?; held {
 		// A pattern binds the atlas's texture and no other.
 		desc.textures = atlas_binding_textures(binding, &desc.shader)
@@ -787,9 +829,21 @@ render_line_layer_build_tile :: proc(
 	if gradient {
 		progress = mln_engine.bucket_vertices(geometry, &bucket.progress) or_return
 	}
+	heights: mln_engine.Vertex_Buffer
+	defer mln_engine.vertex_buffer_destroy(&heights)
+	if cx.base.raised {
+		if bucket.heights != nil {
+			heights = mln_engine.derived_vertices(geometry, &bucket.heights.vertices) or_return
+		} else {
+			// Older tiles can remain visible while the source switches to
+			// raised geometry. Draw their 2D positions at zero.
+			zeros := make([]f32, mln_engine.geometry_list_len(&bucket.vertices), context.temp_allocator)
+			heights = mln_engine.resources_vertices(res, zeros)
+		}
+	}
 	vertices := mln_engine.bucket_vertices(geometry, &bucket.vertices) or_return
 	defer mln_engine.vertex_buffer_destroy(&vertices)
-	desc.vertices = make([dynamic]mln_engine.Vertex_Binding, 0, 3)
+	desc.vertices = make([dynamic]mln_engine.Vertex_Binding, 0, 4)
 	append(
 		&desc.vertices,
 		mln_engine.vertex_binding_of(Line_Layout_Vertex, &vertices, line_layout_vertex_attributes[:]),
@@ -799,6 +853,9 @@ render_line_layer_build_tile :: proc(
 			&desc.vertices,
 			mln_engine.vertex_binding_of(Line_Progress_Vertex, &progress, line_progress_vertex_attributes[:]),
 		)
+	}
+	if cx.base.raised {
+		append(&desc.vertices, mln_engine.height_binding(&heights, "height"))
 	}
 	if binding, held := paint.vertices.?; held {
 		append(&desc.vertices, binding)
@@ -881,6 +938,7 @@ render_line_layer_uniforms :: proc(
 	layer: ^mln_engine.Evaluated_Layer(mln_style.Line),
 	tile: ^Line_Uniform_Tile,
 	cached: ^Line_Tile,
+	raised: bool,
 	frame: ^mln_engine.Layer_Frame,
 	res: ^mln_engine.Resources,
 ) -> (
@@ -901,7 +959,12 @@ render_line_layer_uniforms :: proc(
 	transform := mln_engine.TILE_TRANSFORM_NONE
 	transform.translate = mln_style.evaluated_uniform(&evaluated.line_translate)
 	transform.anchor = mln_style.evaluated_uniform(&evaluated.line_translate_anchor)
-	projection = mln_engine.tile_projection_ubo(tile_id, frame, transform)
+	if raised && !frame.terrain {
+		transform.matrix_ = .Near_Clipped
+	}
+	// A zero-height line stays on the visible side of the globe.
+	setback := -1.0 / f64(1 << 20) if raised else 0.0
+	projection = mln_engine.tile_projection_ubo_with_depth(tile_id, frame, transform, raised, setback)
 	ratio := pixel_scale / pixels_to_tile_units(tile_id, 1.0, zoom)
 	ramp_height := f32(len(tile_bucket.bucket.clips))
 
@@ -1032,6 +1095,8 @@ render_line_layer_uniforms :: proc(
 @(private = "file", require_results)
 render_line_layer_props :: proc(
 	layer: ^mln_engine.Evaluated_Layer(mln_style.Line),
+	raised: bool,
+	raised_opacity: f32,
 	frame: ^mln_engine.Layer_Frame,
 ) -> Line_Evaluated_Props_UBO {
 	evaluated := &layer.paint
@@ -1042,6 +1107,12 @@ render_line_layer_props :: proc(
 	offset := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_OFFSET
 	width := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_WIDTH
 	floorwidth := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_FLOOR_WIDTH
+	lighting_mix := mln_style.evaluated_uniform(&evaluated.line_lighting_mix)
+	if raised {
+		lighting_mix = mln_style.light_properties_resolved_ground_lighting_mix(frame.light, lighting_mix)
+	} else {
+		lighting_mix = layer_lighting_mix(frame, lighting_mix)
+	}
 	return {
 		color = mln_style.color_to_premultiplied(mln_style.evaluated_constant_or(&evaluated.line_color, color)),
 		blur = mln_style.evaluated_constant_or(&evaluated.line_blur, blur),
@@ -1050,6 +1121,7 @@ render_line_layer_props :: proc(
 		offset = mln_style.evaluated_constant_or(&evaluated.line_offset, offset),
 		width = mln_style.evaluated_constant_or(&evaluated.line_width, width),
 		floorwidth = mln_style.evaluated_constant_or(&evaluated.line_floor_width, floorwidth),
-		lighting_mix = layer_lighting_mix(frame, mln_style.evaluated_uniform(&evaluated.line_lighting_mix)),
+		lighting_mix = lighting_mix,
+		raised_opacity = raised_opacity,
 	}
 }

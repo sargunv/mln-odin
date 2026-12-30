@@ -21,9 +21,14 @@ PROJECT_LINE :: `
 #ifdef PROJECTION_GLOBE
     let projection = projectionVector[globalIndex.value];
     let adjustedThickness = projectLineThickness(pos.y, projection);
-    let projected_no_extrude = projectTile(pos + offset2 / ratio * adjustedThickness, projection);
     let extrudedPos = pos + (offset2 + dist) / ratio * adjustedThickness;
+#ifdef LINE_HEIGHT
+    let projected_no_extrude = projectTileFor3D(pos + offset2 / ratio * adjustedThickness, in.height, projection);
+    let position_globe = projectTileFor3D(extrudedPos, in.height, projection);
+#else
+    let projected_no_extrude = projectTile(pos + offset2 / ratio * adjustedThickness, projection);
     let position_globe = projectTile(extrudedPos, projection);
+#endif
     out.v_tile_x = antimeridianClipX(extrudedPos, projection);
     out.v_globe_normal = globeSurfaceNormal(extrudedPos, vec2<f32>(0.0, 0.0), projection);
     let projected_extrude = position_globe - projected_no_extrude;
@@ -32,17 +37,50 @@ PROJECT_LINE :: `
     let projection = projectionVector[globalIndex.value];
     let projected_extrude = projection.matrix * vec4<f32>(dist / ratio, 0.0, 0.0);
     let projected_offset = projection.matrix * vec4<f32>(offset2 / ratio, 0.0, 0.0);
+#ifdef LINE_HEIGHT
+    let extrudedPos = pos + (offset2 + dist) / ratio;
+    let position = projection.matrix * vec4<f32>(pos, in.height, 1.0) + projected_offset + projected_extrude;
+#else
     let position = applyLayerDepth(projection.matrix * vec4<f32>(pos, 0.0, 1.0) + projected_offset + projected_extrude, projection);
+#endif
 #ifdef TILE_CLIP
     let d = (offset2 + dist) / ratio + projection.translate;
     out.v_tile_clip = vec4<f32>(pos.x + d.x, (8192.0 - pos.x) - d.x, pos.y + d.y, (8192.0 - pos.y) - d.y);
 #endif
 #endif
 
+#ifdef LINE_HEIGHT
+    out.v_tile_at = (extrudedPos - drawable.tile_part.xy) * drawable.tile_part.zw;
+#ifdef PROJECTION_GLOBE
+    // A high orbit may be visible beyond the horizon's far plane.
+    let clip_position = vec4<f32>(position.xy, min(position.z, position.w * 0.999999), position.w);
+#else
+    let clip_position = position;
+#endif
+#else
+    let clip_position = position;
+#endif
+
     // Calculate gamma scale
     let extrude_length_without_perspective = length(dist);
     let extrude_length_with_perspective = length(projected_extrude.xy / position.w * paintParams.units_to_pixels);
     let gamma_scale = extrude_length_without_perspective / max(extrude_length_with_perspective, 1e-6);
+`
+
+// Clips a raised line to its tile, and applies the layer's opacity to it.
+@(private = "file")
+FINISH_RAISED_LINE :: `
+#ifdef LINE_HEIGHT
+    // Stencil masks lie on the ground. Test the ribbon in tile space
+    // instead, shifting both edges by 0.01 pixel to break ties at seams.
+    let tile_at = in.v_tile_at + fwidth(in.v_tile_at) * 0.01;
+    if (any(tile_at < vec2<f32>(0.0)) || any(tile_at >= vec2<f32>(8192.0))) {
+        discard;
+    }
+    return drawn * props.raised_opacity;
+#else
+    return drawn;
+#endif
 `
 
 @(private = "file")
@@ -90,6 +128,9 @@ struct VertexOutput {
 #ifdef TILE_CLIP
     @location(9) v_tile_clip: vec4<f32>,
 #endif
+#endif
+#ifdef LINE_HEIGHT
+    @location(11) v_tile_at: vec2<f32>,
 #endif
 };
 
@@ -144,7 +185,7 @@ fn main(in: VertexInput) -> VertexOutput {
     let inset = gapwidth + select(0.0, antialiasing, gapwidth > 0.0);
     let outset = gapwidth + halfwidth * select(1.0, 2.0, gapwidth > 0.0) + select(0.0, antialiasing, halfwidth != 0.0);
 ` + PROJECT_LINE + `
-    out.position = position;
+    out.position = clip_position;
     out.v_width2 = vec2<f32>(outset, inset);
     out.v_normal = v_normal;
     out.v_gamma_scale = gamma_scale;
@@ -182,6 +223,9 @@ struct FragmentInput {
 #ifdef TILE_CLIP
     @location(9) v_tile_clip: vec4<f32>,
 #endif
+#endif
+#ifdef LINE_HEIGHT
+    @location(11) v_tile_at: vec2<f32>,
 #endif
 };
 
@@ -277,9 +321,8 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #else
     let ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog_at(mln_light(pattern_color * (alpha * opacity), ndotl, props.lighting_mix), in.position.w, in.position.xy);
-}
-`,
+    let drawn = mln_fog_at(mln_light(pattern_color * (alpha * opacity), ndotl, props.lighting_mix), in.position.w, in.position.xy);
+` + FINISH_RAISED_LINE + "}\n",
 }
 
 @(private, rodata)
@@ -318,6 +361,9 @@ struct VertexOutput {
 #endif
 #ifndef HAS_UNIFORM_u_dasharray
     @location(10) @interpolate(flat) v_dash_width: f32,
+#endif
+#ifdef LINE_HEIGHT
+    @location(12) v_tile_at: vec2<f32>,
 #endif
 };
 
@@ -407,7 +453,7 @@ fn main(in: VertexInput) -> VertexOutput {
         v_normal.y * patternscale_b.y + tex_y_b
     );
 
-    out.position = position;
+    out.position = clip_position;
     out.v_width2 = vec2<f32>(outset, inset);
     out.v_normal = v_normal;
     out.v_gamma_scale = gamma_scale;
@@ -451,6 +497,9 @@ struct FragmentInput {
 #endif
 #ifndef HAS_UNIFORM_u_dasharray
     @location(10) @interpolate(flat) v_dash_width: f32,
+#endif
+#ifdef LINE_HEIGHT
+    @location(12) v_tile_at: vec2<f32>,
 #endif
 };
 
@@ -520,9 +569,8 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #else
     let ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog_at(mln_light(color * (alpha * opacity * sdf_alpha), ndotl, props.lighting_mix), in.position.w, in.position.xy);
-}
-`,
+    let drawn = mln_fog_at(mln_light(color * (alpha * opacity * sdf_alpha), ndotl, props.lighting_mix), in.position.w, in.position.xy);
+` + FINISH_RAISED_LINE + "}\n",
 }
 
 @(private, rodata)
@@ -553,6 +601,9 @@ struct VertexOutput {
 #ifdef TILE_CLIP
     @location(6) v_tile_clip: vec4<f32>,
 #endif
+#endif
+#ifdef LINE_HEIGHT
+    @location(8) v_tile_at: vec2<f32>,
 #endif
 };
 
@@ -607,7 +658,7 @@ fn main(in: VertexInput) -> VertexOutput {
                  select(0.0, antialiasing, halfwidth != 0.0);
 
     // Scale the extrusion vector down to a normal and then up by the line width` + PROJECT_LINE + `
-    out.position = position;
+    out.position = clip_position;
     out.v_width2 = vec2<f32>(outset, inset);
     out.v_normal = v_normal;
     out.v_gamma_scale = gamma_scale;
@@ -641,6 +692,9 @@ struct FragmentInput {
 #ifdef TILE_CLIP
     @location(6) v_tile_clip: vec4<f32>,
 #endif
+#endif
+#ifdef LINE_HEIGHT
+    @location(8) v_tile_at: vec2<f32>,
 #endif
 };
 
@@ -687,7 +741,6 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #else
     let ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog_at(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), in.position.w, in.position.xy);
-}
-`,
+    let drawn = mln_fog_at(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), in.position.w, in.position.xy);
+` + FINISH_RAISED_LINE + "}\n",
 }

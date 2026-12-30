@@ -55,6 +55,9 @@ Geo_JSON_Options :: struct {
 	buffer:             u16,
 	tolerance:          f64,
 	line_metrics:       bool,
+	// How line layers interpret Z coordinates in meters. With nil (the
+	// default), all positions draw in 2D. A missing Z counts as zero.
+	height_mode:        Maybe(Height_Mode),
 
 	// Clustering options
 	cluster:            bool,
@@ -161,10 +164,15 @@ geo_json_options_debug_format :: proc(b: ^strings.Builder, self: ^Geo_JSON_Optio
 		self.buffer,
 	)
 	support.write_rust_debug_f64(b, self.tolerance)
+	fmt.sbprintf(b, ", line_metrics: %v, height_mode: ", self.line_metrics)
+	if mode, ok := self.height_mode.?; ok {
+		fmt.sbprintf(b, "Some(%v)", mode)
+	} else {
+		strings.write_string(b, "None")
+	}
 	fmt.sbprintf(
 		b,
-		", line_metrics: %v, cluster: %v, cluster_radius: %d, cluster_max_zoom: %d, cluster_min_points: %d",
-		self.line_metrics,
+		", cluster: %v, cluster_radius: %d, cluster_max_zoom: %d, cluster_min_points: %d",
 		self.cluster,
 		self.cluster_radius,
 		self.cluster_max_zoom,
@@ -204,8 +212,8 @@ Source_Features :: struct {
 }
 
 // The features of `data`, filtered in lng/lat before `options` generates or
-// promotes ids. With a `mode` they keep their heights; those that are missing or
-// that an `f32` can't hold count as zero meters.
+// promotes ids. With a height mode they keep their heights; those that are
+// missing or that an `f32` can't hold count as zero meters.
 //
 // Takes ownership of `data`, whose memory came from `allocator`. Returns memory
 // from `allocator`; free it with `source_features_destroy`. The error lives in
@@ -213,7 +221,6 @@ Source_Features :: struct {
 source_features_make :: proc(
 	data: geojson.Geo_Json,
 	options: ^Geo_JSON_Options,
-	mode: Maybe(Height_Mode),
 	allocator := context.allocator,
 ) -> (
 	self: Source_Features,
@@ -235,7 +242,7 @@ source_features_make :: proc(
 		source_features_destroy(&self)
 	}
 	self.features = make([dynamic]Feature(f64, Property_Map), 0, len(input), allocator)
-	height_mode, raised := mode.?
+	height_mode, raised := options.height_mode.?
 	if raised {
 		self.heights = make([dynamic]Heights, 0, len(input), allocator)
 	}
@@ -448,6 +455,9 @@ geo_json_source_type_serialize :: proc(source: ^Geo_Json_Source_Options, out: ^J
 	json_object_put(out, "buffer", u64(options.buffer))
 	json_object_put(out, "tolerance", serde_json.value_from_f64(options.tolerance))
 	json_object_put(out, "lineMetrics", options.line_metrics)
+	if mode, ok := options.height_mode.?; ok {
+		json_object_put(out, "heightMode", serde_json.value_from_str(style_enum_name(mode), allocator))
+	}
 	json_object_put(out, "cluster", options.cluster)
 	json_object_put(out, "clusterRadius", u64(options.cluster_radius))
 	json_object_put(out, "clusterMaxZoom", u64(options.cluster_max_zoom))

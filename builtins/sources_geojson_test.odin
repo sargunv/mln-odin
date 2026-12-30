@@ -783,10 +783,8 @@ sources__geojson__source_bounds_include_signed_heights_before_the_first_tile_is_
 	}
 	for c in ([]Case{{nil, nil}, {.Ground, raised}, {.Absolute, raised}}) {
 		line := parse(t, `{"type":"LineString","coordinates":[[0,0,-32],[1,0,90],[2,0]]}`)
-		features, features_err := mln_style.source_features_make(line, &options, c.mode)
-		if !testing.expectf(t, features_err == nil, "%v", features_err) do return
-		world := mln_style.mercator
-		data, err := create_geojson_index_data(features, false, &options, &world)
+		options.height_mode = c.mode
+		data, err := create_geojson_data(line, &options)
 		defer geo_json_data_release(data)
 		if !testing.expectf(t, err == nil, "%v", err) do return
 		testing.expect_value(t, geo_json_data_height_range(data), c.bounds)
