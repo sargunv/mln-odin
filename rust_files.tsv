@@ -61,6 +61,8 @@ backends/d3d12/tests/unit/shaders_hlsl_test.odin	crates/backends/d3d12/src/shade
 backends/gl/bench.odin	crates/backends/gl/src/bench.rs	
 backends/gl/borrowed_target.odin	crates/backends/gl/src/borrowed_target.rs	
 backends/gl/canvas_target_js.odin	crates/backends/gl/src/canvas_target.rs	
+backends/gl/commands.odin	crates/backends/gl/src/web_cmd.rs	
+backends/gl/commands_test.odin	crates/backends/gl/src/web_cmd.rs	
 backends/gl/config.odin	crates/backends/gl/Cargo.toml	
 backends/gl/constants.odin	crates/backends/gl/src/state.rs	
 backends/gl/custom_layer.odin	crates/backends/gl/src/custom_layer.rs	
@@ -80,6 +82,7 @@ backends/gl/frame_image.odin	crates/backends/gl/src/frame_image.rs
 backends/gl/frame_image_test.odin	crates/backends/gl/src/frame_image.rs	
 backends/gl/functions.odin	crates/backends/gl/src/types.rs	
 backends/gl/functions_js.odin	crates/backends/gl/src/types.rs	
+backends/gl/functions_js.odin	crates/backends/gl/src/web_gl.rs	
 backends/gl/gl_image.odin	crates/backends/gl/src/lib.rs	
 backends/gl/gl_image_js.odin	crates/backends/gl/src/lib.rs	
 backends/gl/gpu.odin	crates/backends/gl/src/gpu.rs	

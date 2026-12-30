@@ -154,6 +154,7 @@ web_context_create :: proc(
 		web.object_destroy(&webgl2)
 		return {}, nil, mln_gfx.error_failed("the WebGL2 context is lost")
 	}
+	commands_open()
 	self := new(Web_Context, allocator)
 	self^ = {
 		platform_context = {vtable = &host_web_context_vtable if kind == .Host else &web_context_vtable},
@@ -200,10 +201,12 @@ web_context_is_lost :: proc(platform_: ^Platform_Context) -> bool {
 	return bool(context_is_lost(container_of(platform_, Web_Context, "platform_context").context_))
 }
 
-// The `WebGL2RenderingContext`. Borrowed: valid while the context lives.
+// The `WebGL2RenderingContext`, after the calls so far. Borrowed: valid while the context
+// lives.
 @(private)
 @(require_results)
 web_context_webgl2 :: proc(platform_: ^Platform_Context) -> web.Object {
+	run_commands()
 	return container_of(platform_, Web_Context, "platform_context").webgl2
 }
 
@@ -214,7 +217,9 @@ web_context_make_current :: proc(platform_: ^Platform_Context) {
 }
 
 @(private = "file")
-web_context_done_current :: proc(platform_: ^Platform_Context) {}
+web_context_done_current :: proc(platform_: ^Platform_Context) {
+	run_commands()
+}
 
 @(private = "file")
 web_context_take_state_lost :: proc(platform_: ^Platform_Context) -> bool {

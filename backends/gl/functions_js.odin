@@ -5,7 +5,8 @@ package mln_backends_gl// lint: os-token (WebGL2 is a browser's)
 //
 // WebGL names an object by a JavaScript value, so webgl2.js gives each one a number, as
 // OpenGL ES has them, and the `Gl` of a browser has its functions with the arguments that
-// they have elsewhere. The backend is the same for both.
+// they have elsewhere. The backend is the same for both. Those that a frame calls most are
+// queued (commands.odin), and webgl2.js runs them before any other function here.
 
 // An address or a size in a buffer goes over as an `i32`, as JavaScript would get an `int` as
 // a `BigInt`. A `GLsync` is a number too.
@@ -14,33 +15,22 @@ foreign import mln_webgl2 "mln_webgl2"
 
 @(private = "file", default_calling_convention = "c")
 foreign mln_webgl2 {
-	glActiveTexture :: proc(unit: u32) ---
+	// Where `Commands` has its numbers, its words and its bytes.
+	commands_of :: proc(counts, words: [^]u32, bytes: [^]u8) ---
+	// Runs the calls queued there, and sets the numbers to 0.
+	commands_run :: proc() ---
+
 	glAttachShader :: proc(program, shader: u32) ---
-	glBindBuffer :: proc(target, buffer: u32) ---
-	glBindBufferRange :: proc(target, index, buffer: u32, offset, size: i32) ---
-	glBindFramebuffer :: proc(target, framebuffer: u32) ---
 	glBindRenderbuffer :: proc(target, renderbuffer: u32) ---
-	glBindSampler :: proc(unit, sampler: u32) ---
-	glBindTexture :: proc(target, texture: u32) ---
-	glBindVertexArray :: proc(vertex_array: u32) ---
 	glBeginQuery :: proc(target, query: u32) ---
-	glBlitFramebuffer :: proc(from_x0, from_y0, from_x1, from_y1, to_x0, to_y0, to_x1, to_y1: i32, mask, filter: u32) ---
-	glBlendColor :: proc(r, g, b, a: f32) ---
-	glBlendEquation :: proc(mode: u32) ---
-	glBlendFunc :: proc(source, destination: u32) ---
 	glBufferData :: proc(target: u32, size: i32, data: rawptr, usage: u32) ---
 	glBufferSubData :: proc(target: u32, offset, size: i32, data: rawptr) ---
 	glCheckFramebufferStatus :: proc(target: u32) -> u32 ---
-	glClear :: proc(mask: u32) ---
-	glClearColor :: proc(r, g, b, a: f32) ---
-	glClearStencil :: proc(value: i32) ---
 	glClientWaitSync :: proc(sync_: Gl_Sync, flags: u32, nanoseconds: f64) -> u32 ---
-	glColorMask :: proc(r, g, b, a: bool) ---
 	glCompileShader :: proc(shader: u32) ---
 	glCopyTexSubImage2D :: proc(target: u32, level, to_x, to_y, x, y, width, height: i32) ---
 	glCreateProgram :: proc() -> u32 ---
 	glCreateShader :: proc(stage: u32) -> u32 ---
-	glCullFace :: proc(side: u32) ---
 	glDeleteBuffers :: proc(count: i32, buffers: [^]u32) ---
 	glDeleteFramebuffers :: proc(count: i32, framebuffers: [^]u32) ---
 	glDeleteProgram :: proc(program: u32) ---
@@ -51,21 +41,13 @@ foreign mln_webgl2 {
 	glDeleteSync :: proc(sync_: Gl_Sync) ---
 	glDeleteTextures :: proc(count: i32, textures: [^]u32) ---
 	glDeleteVertexArrays :: proc(count: i32, vertex_arrays: [^]u32) ---
-	glDepthFunc :: proc(function: u32) ---
-	glDepthMask :: proc(write: bool) ---
-	glDisable :: proc(capability: u32) ---
 	glDrawBuffers :: proc(count: i32, buffers: [^]u32) ---
-	glDrawElements :: proc(mode: u32, count: i32, type: u32, offset: rawptr) ---
-	glDrawElementsInstanced :: proc(mode: u32, count: i32, type: u32, offset: rawptr, instances: i32) ---
-	glEnable :: proc(capability: u32) ---
-	glEnableVertexAttribArray :: proc(location: u32) ---
 	glEndQuery :: proc(target: u32) ---
 	glFenceSync :: proc(condition, flags: u32) -> Gl_Sync ---
 	glFinish :: proc() ---
 	glFlush :: proc() ---
 	glFramebufferRenderbuffer :: proc(target, attachment, renderbuffer_target, renderbuffer: u32) ---
 	glFramebufferTexture2D :: proc(target, attachment, texture_target, texture: u32, level: i32) ---
-	glFrontFace :: proc(winding: u32) ---
 	glGenBuffers :: proc(count: i32, buffers: [^]u32) ---
 	glGenFramebuffers :: proc(count: i32, framebuffers: [^]u32) ---
 	glGenQueries :: proc(count: i32, queries: [^]u32) ---
@@ -90,7 +72,6 @@ foreign mln_webgl2 {
 	glGetUniformLocation :: proc(program: u32, name: cstring) -> i32 ---
 	glIsFramebuffer :: proc(framebuffer: u32) -> bool ---
 	glIsTexture :: proc(texture: u32) -> bool ---
-	glLineWidth :: proc(width: f32) ---
 	glLinkProgram :: proc(program: u32) ---
 	glPixelStorei :: proc(parameter: u32, value: i32) ---
 	glReadBuffer :: proc(source: u32) ---
@@ -99,47 +80,55 @@ foreign mln_webgl2 {
 	glRenderbufferStorageMultisample :: proc(target: u32, samples: i32, format: u32, width, height: i32) ---
 	glSamplerParameterf :: proc(sampler, parameter: u32, value: f32) ---
 	glSamplerParameteri :: proc(sampler, parameter: u32, value: i32) ---
-	glScissor :: proc(x, y, width, height: i32) ---
 	glShaderSource :: proc(shader: u32, count: i32, texts: [^]cstring, lengths: [^]i32) ---
-	glStencilFunc :: proc(function: u32, reference: i32, mask: u32) ---
-	glStencilMask :: proc(mask: u32) ---
-	glStencilOp :: proc(fail, depth_fail, pass: u32) ---
 	glTexImage2D :: proc(target: u32, level, internal_format, width, height, border: i32, format, type: u32, pixels: rawptr) ---
 	glTexParameteri :: proc(target, parameter: u32, value: i32) ---
 	glTexSubImage2D :: proc(target: u32, level, x, y, width, height: i32, format, type: u32, pixels: rawptr) ---
-	glUniform1f :: proc(location: i32, value: f32) ---
-	glUniform1i :: proc(location, value: i32) ---
-	glUniform1ui :: proc(location: i32, value: u32) ---
-	glUniform2f :: proc(location: i32, x, y: f32) ---
-	glUniform3f :: proc(location: i32, x, y, z: f32) ---
 	glUniform4fv :: proc(location, count: i32, values: [^]f32) ---
 	glUniform4uiv :: proc(location, count: i32, values: [^]u32) ---
 	glUniformBlockBinding :: proc(program, index, binding: u32) ---
 	glUniformMatrix4fv :: proc(location, count: i32, transpose: bool, values: [^]f32) ---
-	glUseProgram :: proc(program: u32) ---
-	glVertexAttribDivisor :: proc(location, divisor: u32) ---
-	glVertexAttribPointer :: proc(location: u32, components: i32, type: u32, normalized: bool, stride: i32, offset: uintptr) ---
-	glViewport :: proc(x, y, width, height: i32) ---
 	glWaitSync :: proc(sync_: Gl_Sync, flags: u32, nanoseconds: f64) ---
-	glClearDepthf :: proc(depth: f32) ---
-	glDepthRangef :: proc(near, far: f32) ---
-	glInvalidateFramebuffer :: proc(target: u32, count: i32, attachments: [^]u32) ---
 	glGetInternalformativ :: proc(target, format, parameter: u32, size: i32, values: [^]i32) ---
 }
 
 @(private = "file")
-bind_buffer_range :: proc "c" (target, index, buffer: u32, offset, size: int) {
-	glBindBufferRange(target, index, buffer, i32(offset), i32(size))
-}
-
-@(private = "file")
 buffer_data :: proc "c" (target: u32, size: int, data: rawptr, usage: u32) {
-	glBufferData(target, i32(size), data, usage)
+	if data == nil || size == 0 {
+		queue_buffer_data_size(target, size, usage)
+	} else {
+		glBufferData(target, i32(size), data, usage)
+	}
 }
 
 @(private = "file")
 buffer_sub_data :: proc "c" (target: u32, offset, size: int, data: rawptr) {
-	glBufferSubData(target, i32(offset), i32(size), data)
+	if !queue_buffer_sub_data(target, offset, (cast([^]u8)data)[:size]) {
+		glBufferSubData(target, i32(offset), i32(size), data)
+	}
+}
+
+@(private = "file")
+uniform_4fv :: proc "c" (location, count: i32, values: [^]f32) {
+	if !queue_uniform_vectors(.Uniform_4fv, location, count, cast([^]u32)values) {
+		glUniform4fv(location, count, values)
+	}
+}
+
+@(private = "file")
+uniform_4uiv :: proc "c" (location, count: i32, values: [^]u32) {
+	if !queue_uniform_vectors(.Uniform_4uiv, location, count, values) {
+		glUniform4uiv(location, count, values)
+	}
+}
+
+@(private = "file")
+uniform_matrix_4fv :: proc "c" (location, count: i32, transpose: bool, values: [^]f32) {
+	if count == 1 && !transpose {
+		queue_uniform_matrix(location, values)
+	} else {
+		glUniformMatrix4fv(location, count, transpose, values)
+	}
 }
 
 @(private = "file")
@@ -153,37 +142,51 @@ wait_sync :: proc "c" (sync_: Gl_Sync, flags: u32, nanoseconds: u64) {
 	glWaitSync(sync_, flags, -1)
 }
 
+// What webgl2.js runs.
+@(private = "file")
+queued: Commands
+
+// Has webgl2.js run the calls that the `Gl` of a browser queues.
+@(private)
+commands_open :: proc "contextless" () {
+	if commands == nil {
+		queued.run = commands_run
+		commands = &queued
+		commands_of(&queued.active_texture, raw_data(queued.words[:]), raw_data(queued.bytes[:]))
+	}
+}
+
 // WebGL2's functions, those of OpenGL ES 3.0. The other optional ones are nil.
 @(private, rodata)
 webgl2_functions := Gl {
 	functions = {
-		ActiveTexture = glActiveTexture,
+		ActiveTexture = queue_active_texture,
 		AttachShader = glAttachShader,
-		BindBuffer = glBindBuffer,
-		BindBufferRange = bind_buffer_range,
-		BindFramebuffer = glBindFramebuffer,
+		BindBuffer = queue_bind_buffer,
+		BindBufferRange = queue_bind_buffer_range,
+		BindFramebuffer = queue_bind_framebuffer,
 		BindRenderbuffer = glBindRenderbuffer,
-		BindSampler = glBindSampler,
-		BindTexture = glBindTexture,
-		BindVertexArray = glBindVertexArray,
+		BindSampler = queue_bind_sampler,
+		BindTexture = queue_bind_texture,
+		BindVertexArray = queue_bind_vertex_array,
 		BeginQuery = glBeginQuery,
-		BlitFramebuffer = glBlitFramebuffer,
-		BlendColor = glBlendColor,
-		BlendEquation = glBlendEquation,
-		BlendFunc = glBlendFunc,
+		BlitFramebuffer = queue_blit_framebuffer,
+		BlendColor = queue_blend_color,
+		BlendEquation = queue_blend_equation,
+		BlendFunc = queue_blend_func,
 		BufferData = buffer_data,
 		BufferSubData = buffer_sub_data,
 		CheckFramebufferStatus = glCheckFramebufferStatus,
-		Clear = glClear,
-		ClearColor = glClearColor,
-		ClearStencil = glClearStencil,
+		Clear = queue_clear,
+		ClearColor = queue_clear_color,
+		ClearStencil = queue_clear_stencil,
 		ClientWaitSync = client_wait_sync,
-		ColorMask = glColorMask,
+		ColorMask = queue_color_mask,
 		CompileShader = glCompileShader,
 		CopyTexSubImage2D = glCopyTexSubImage2D,
 		CreateProgram = glCreateProgram,
 		CreateShader = glCreateShader,
-		CullFace = glCullFace,
+		CullFace = queue_cull_face,
 		DeleteBuffers = glDeleteBuffers,
 		DeleteFramebuffers = glDeleteFramebuffers,
 		DeleteProgram = glDeleteProgram,
@@ -194,21 +197,21 @@ webgl2_functions := Gl {
 		DeleteSync = glDeleteSync,
 		DeleteTextures = glDeleteTextures,
 		DeleteVertexArrays = glDeleteVertexArrays,
-		DepthFunc = glDepthFunc,
-		DepthMask = glDepthMask,
-		Disable = glDisable,
+		DepthFunc = queue_depth_func,
+		DepthMask = queue_depth_mask,
+		Disable = queue_disable,
 		DrawBuffers = glDrawBuffers,
-		DrawElements = glDrawElements,
-		DrawElementsInstanced = glDrawElementsInstanced,
-		Enable = glEnable,
-		EnableVertexAttribArray = glEnableVertexAttribArray,
+		DrawElements = queue_draw_elements,
+		DrawElementsInstanced = queue_draw_elements_instanced,
+		Enable = queue_enable,
+		EnableVertexAttribArray = queue_enable_vertex_attrib_array,
 		EndQuery = glEndQuery,
 		FenceSync = glFenceSync,
 		Finish = glFinish,
 		Flush = glFlush,
 		FramebufferRenderbuffer = glFramebufferRenderbuffer,
 		FramebufferTexture2D = glFramebufferTexture2D,
-		FrontFace = glFrontFace,
+		FrontFace = queue_front_face,
 		GenBuffers = glGenBuffers,
 		GenFramebuffers = glGenFramebuffers,
 		GenQueries = glGenQueries,
@@ -233,7 +236,7 @@ webgl2_functions := Gl {
 		GetUniformLocation = glGetUniformLocation,
 		IsFramebuffer = glIsFramebuffer,
 		IsTexture = glIsTexture,
-		LineWidth = glLineWidth,
+		LineWidth = queue_line_width,
 		LinkProgram = glLinkProgram,
 		PixelStorei = glPixelStorei,
 		ReadBuffer = glReadBuffer,
@@ -242,33 +245,33 @@ webgl2_functions := Gl {
 		RenderbufferStorageMultisample = glRenderbufferStorageMultisample,
 		SamplerParameterf = glSamplerParameterf,
 		SamplerParameteri = glSamplerParameteri,
-		Scissor = glScissor,
+		Scissor = queue_scissor,
 		ShaderSource = glShaderSource,
-		StencilFunc = glStencilFunc,
-		StencilMask = glStencilMask,
-		StencilOp = glStencilOp,
+		StencilFunc = queue_stencil_func,
+		StencilMask = queue_stencil_mask,
+		StencilOp = queue_stencil_op,
 		TexImage2D = glTexImage2D,
 		TexParameteri = glTexParameteri,
 		TexSubImage2D = glTexSubImage2D,
-		Uniform1f = glUniform1f,
-		Uniform1i = glUniform1i,
-		Uniform1ui = glUniform1ui,
-		Uniform2f = glUniform2f,
-		Uniform3f = glUniform3f,
-		Uniform4fv = glUniform4fv,
-		Uniform4uiv = glUniform4uiv,
+		Uniform1f = queue_uniform_1f,
+		Uniform1i = queue_uniform_1i,
+		Uniform1ui = queue_uniform_1ui,
+		Uniform2f = queue_uniform_2f,
+		Uniform3f = queue_uniform_3f,
+		Uniform4fv = uniform_4fv,
+		Uniform4uiv = uniform_4uiv,
 		UniformBlockBinding = glUniformBlockBinding,
-		UniformMatrix4fv = glUniformMatrix4fv,
-		UseProgram = glUseProgram,
-		VertexAttribDivisor = glVertexAttribDivisor,
-		VertexAttribPointer = glVertexAttribPointer,
-		Viewport = glViewport,
+		UniformMatrix4fv = uniform_matrix_4fv,
+		UseProgram = queue_use_program,
+		VertexAttribDivisor = queue_vertex_attrib_divisor,
+		VertexAttribPointer = queue_vertex_attrib_pointer,
+		Viewport = queue_viewport,
 		WaitSync = wait_sync,
 	},
 	optional = {
-		ClearDepthf = glClearDepthf,
-		DepthRangef = glDepthRangef,
-		InvalidateFramebuffer = glInvalidateFramebuffer,
+		ClearDepthf = queue_clear_depth,
+		DepthRangef = queue_depth_range,
+		InvalidateFramebuffer = queue_invalidate_framebuffer,
 		GetInternalformativ = glGetInternalformativ,
 	},
 	version = {major = 3, embedded = true},

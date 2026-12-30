@@ -9,7 +9,8 @@ import web "mln:sys/web"
 // prerender. Draw into framebuffers of your own; the map binds its own again before it
 // draws.
 Custom_Layer_Encoder :: struct {
-	// The functions of the current context, for the numbers of its objects. Borrowed: valid
+	// The functions of the current context, for the numbers of its objects. Those that return
+	// nothing may only be queued: call `Flush` before you draw with `webgl2`. Borrowed: valid
 	// until the call returns.
 	gl:     ^Gl,
 	// The `WebGL2RenderingContext` that they call. Borrowed: valid until the call returns.

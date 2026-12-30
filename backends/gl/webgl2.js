@@ -6,7 +6,10 @@
 // numbers as OpenGL ES gives them, a context's own (`Context`), and a uniform's location is
 // such a number too. The other functions name a JavaScript value by its
 // `mln_sys_web.Object`. An array is a pointer, and nothing here keeps a view of the module's
-// memory past its call.
+// memory past its call, but for that of the calls that commands.odin queues.
+//
+// Those are the GL functions that aren't here. They run before any function that is, so
+// everything happens in the order that the module called it in.
 
 const VENDOR = 0x1f00;
 const RENDERER = 0x1f01;
@@ -134,6 +137,202 @@ export function webgl2Imports(module) {
   let gl;
   let names;
 
+  // The calls that commands.odin queues: a `Commands`' numbers, its words, the same as
+  // floats, and its bytes. A view is empty once the module's memory has grown.
+  const queued = { at: 0, counts: new Uint32Array(0) };
+  const findQueued = () => {
+    const { at, wordsAt, bytesAt } = queued;
+    const { buffer } = module.memory;
+    queued.counts = new Uint32Array(buffer, at, 3);
+    queued.words = new Uint32Array(buffer, wordsAt, (bytesAt - wordsAt) / 4);
+    queued.reals = new Float32Array(buffer, wordsAt, (bytesAt - wordsAt) / 4);
+    queued.bytes = new Uint8Array(buffer, bytesAt);
+  };
+
+  // Runs the calls queued, and empties the queue.
+  const runQueued = () => {
+    if (queued.at === 0) return;
+    if (queued.counts.length === 0) findQueued();
+    const { counts, words, reals } = queued;
+    const end = counts[1];
+    if (end === 0) return;
+    counts.fill(0);
+    let i = 0;
+    while (i < end) {
+      switch (words[i++]) {
+        // The numbers of `Command`.
+        case 0: // Use_Program
+          gl.useProgram(names[words[i++]]);
+          break;
+        case 1: // Bind_Vertex_Array
+          gl.bindVertexArray(names[words[i++]]);
+          break;
+        case 2: // Bind_Buffer
+          gl.bindBuffer(words[i++], names[words[i++]]);
+          break;
+        case 3: // Bind_Buffer_Range
+          gl.bindBufferRange(words[i++], words[i++], names[words[i++]], words[i++], words[i++]);
+          break;
+        case 4: // Uniform_1i
+          gl.uniform1i(names[words[i++]], words[i++] | 0);
+          break;
+        case 5: // Active_Texture
+          gl.activeTexture(words[i++]);
+          break;
+        case 6: // Bind_Texture
+          gl.bindTexture(words[i++], names[words[i++]]);
+          break;
+        case 7: // Bind_Texture_2d
+          gl.activeTexture(words[i++]);
+          gl.bindTexture(TEXTURE_2D, names[words[i++]]);
+          break;
+        case 8: // Bind_Sampler
+          gl.bindSampler(words[i++], names[words[i++]]);
+          break;
+        case 9: // Draw_Elements
+          gl.drawElements(words[i++], words[i++], words[i++], words[i++]);
+          break;
+        case 10: // Draw_Elements_Instanced
+          gl.drawElementsInstanced(words[i++], words[i++], words[i++], words[i++], words[i++]);
+          break;
+        case 11: // Enable
+          gl.enable(words[i++]);
+          break;
+        case 12: // Disable
+          gl.disable(words[i++]);
+          break;
+        case 13: // Depth_Func
+          gl.depthFunc(words[i++]);
+          break;
+        case 14: // Depth_Mask
+          gl.depthMask(words[i++] !== 0);
+          break;
+        case 15: // Depth_Range
+          gl.depthRange(reals[i++], reals[i++]);
+          break;
+        case 16: // Stencil_Func
+          gl.stencilFunc(words[i++], words[i++] | 0, words[i++]);
+          break;
+        case 17: // Stencil_Op
+          gl.stencilOp(words[i++], words[i++], words[i++]);
+          break;
+        case 18: // Stencil_Mask
+          gl.stencilMask(words[i++]);
+          break;
+        case 19: // Blend_Color
+          gl.blendColor(reals[i++], reals[i++], reals[i++], reals[i++]);
+          break;
+        case 20: // Blend_Equation
+          gl.blendEquation(words[i++]);
+          break;
+        case 21: // Blend_Func
+          gl.blendFunc(words[i++], words[i++]);
+          break;
+        case 22: { // Color_Mask
+          const mask = words[i++];
+          gl.colorMask((mask & 1) !== 0, (mask & 2) !== 0, (mask & 4) !== 0, (mask & 8) !== 0);
+          break;
+        }
+        case 23: // Cull_Face
+          gl.cullFace(words[i++]);
+          break;
+        case 24: // Front_Face
+          gl.frontFace(words[i++]);
+          break;
+        case 25: // Line_Width
+          gl.lineWidth(reals[i++]);
+          break;
+        case 26: // Viewport
+          gl.viewport(words[i++] | 0, words[i++] | 0, words[i++] | 0, words[i++] | 0);
+          break;
+        case 27: // Scissor
+          gl.scissor(words[i++] | 0, words[i++] | 0, words[i++] | 0, words[i++] | 0);
+          break;
+        case 28: // Bind_Framebuffer
+          gl.bindFramebuffer(words[i++], names[words[i++]]);
+          break;
+        case 29: // Clear_Color
+          gl.clearColor(reals[i++], reals[i++], reals[i++], reals[i++]);
+          break;
+        case 30: // Clear_Depth
+          gl.clearDepth(reals[i++]);
+          break;
+        case 31: // Clear_Stencil
+          gl.clearStencil(words[i++] | 0);
+          break;
+        case 32: // Clear
+          gl.clear(words[i++]);
+          break;
+        case 33: // Buffer_Data_Size
+          gl.bufferData(words[i++], words[i++], words[i++]);
+          break;
+        case 34: // Buffer_Sub_Data
+          gl.bufferSubData(words[i++], words[i++], queued.bytes, words[i++], words[i++]);
+          break;
+        case 35: { // Invalidate_Framebuffer
+          const target = words[i++];
+          const count = words[i++];
+          gl.invalidateFramebuffer(target, [...words.subarray(i, i + count)]);
+          i += count;
+          break;
+        }
+        case 36: // Blit_Framebuffer
+          gl.blitFramebuffer(
+            words[i++] | 0,
+            words[i++] | 0,
+            words[i++] | 0,
+            words[i++] | 0,
+            words[i++] | 0,
+            words[i++] | 0,
+            words[i++] | 0,
+            words[i++] | 0,
+            words[i++],
+            words[i++],
+          );
+          break;
+        case 37: // Enable_Vertex_Attrib_Array
+          gl.enableVertexAttribArray(words[i++]);
+          break;
+        case 38: // Vertex_Attrib_Pointer
+          gl.vertexAttribPointer(words[i++], words[i++], words[i++], words[i++] !== 0, words[i++], words[i++]);
+          break;
+        case 39: // Vertex_Attrib_Divisor
+          gl.vertexAttribDivisor(words[i++], words[i++]);
+          break;
+        case 40: // Uniform_1ui
+          gl.uniform1ui(names[words[i++]], words[i++]);
+          break;
+        case 41: // Uniform_1f
+          gl.uniform1f(names[words[i++]], reals[i++]);
+          break;
+        case 42: // Uniform_2f
+          gl.uniform2f(names[words[i++]], reals[i++], reals[i++]);
+          break;
+        case 43: // Uniform_3f
+          gl.uniform3f(names[words[i++]], reals[i++], reals[i++], reals[i++]);
+          break;
+        case 44: { // Uniform_4fv
+          const location = names[words[i++]];
+          const count = words[i++];
+          gl.uniform4fv(location, reals, i, count);
+          i += count;
+          break;
+        }
+        case 45: { // Uniform_4uiv
+          const location = names[words[i++]];
+          const count = words[i++];
+          gl.uniform4uiv(location, words, i, count);
+          i += count;
+          break;
+        }
+        case 46: // Uniform_Matrix_4fv
+          gl.uniformMatrix4fv(names[words[i++]], false, reals, i, 16);
+          i += 16;
+          break;
+      }
+    }
+  };
+
   // The text that the last call gave, as UTF-8, until `text_take` copies it. Such a call
   // gives its size, 0 for none.
   let said = new Uint8Array(0);
@@ -196,44 +395,21 @@ export function webgl2Imports(module) {
   };
 
   const functions = {
-    glActiveTexture: (unit) => gl.activeTexture(unit),
     glAttachShader: (program, shader) => gl.attachShader(names[program], names[shader]),
-    glBindBuffer: (target, buffer) => gl.bindBuffer(target, names[buffer]),
-    glBindBufferRange: (target, index, buffer, offset, size) =>
-      gl.bindBufferRange(target, index, names[buffer], offset, size),
-    glBindFramebuffer: (target, framebuffer) => gl.bindFramebuffer(target, names[framebuffer]),
     glBindRenderbuffer: (target, renderbuffer) => gl.bindRenderbuffer(target, names[renderbuffer]),
-    glBindSampler: (unit, sampler) => gl.bindSampler(unit, names[sampler]),
-    glBindTexture: (target, texture) => gl.bindTexture(target, names[texture]),
-    glBindVertexArray: (vertexArray) => gl.bindVertexArray(names[vertexArray]),
     glBeginQuery: (target, query) => gl.beginQuery(target, names[query]),
-    glBlitFramebuffer: (fromX0, fromY0, fromX1, fromY1, toX0, toY0, toX1, toY1, mask, filter) =>
-      gl.blitFramebuffer(fromX0, fromY0, fromX1, fromY1, toX0, toY0, toX1, toY1, mask, filter),
-    glBlendColor: (r, g, b, a) => gl.blendColor(r, g, b, a),
-    glBlendEquation: (mode) => gl.blendEquation(mode),
-    glBlendFunc: (source, destination) => gl.blendFunc(source, destination),
-    glBufferData(target, size, data, usage) {
-      if (data && size > 0) gl.bufferData(target, module.memory, usage, data >>> 0, size);
-      else gl.bufferData(target, size, usage);
-    },
-    glBufferSubData(target, offset, size, data) {
-      // WebGL takes a size of 0 for the rest of the array.
-      if (size > 0) gl.bufferSubData(target, offset, module.memory, data >>> 0, size);
-    },
+    // WebGL takes a size of 0 for the rest of the array, but there is none here.
+    glBufferData: (target, size, data, usage) => gl.bufferData(target, module.memory, usage, data >>> 0, size),
+    glBufferSubData: (target, offset, size, data) =>
+      gl.bufferSubData(target, offset, module.memory, data >>> 0, size),
     glCheckFramebufferStatus: (target) => gl.checkFramebufferStatus(target),
-    glClear: (mask) => gl.clear(mask),
-    glClearColor: (r, g, b, a) => gl.clearColor(r, g, b, a),
-    glClearDepthf: (depth) => gl.clearDepth(depth),
-    glClearStencil: (value) => gl.clearStencil(value),
     glClientWaitSync: (sync, flags, nanoseconds) =>
       gl.clientWaitSync(names[sync], flags, Math.min(nanoseconds, gl.getParameter(gl.MAX_CLIENT_WAIT_TIMEOUT_WEBGL))),
-    glColorMask: (r, g, b, a) => gl.colorMask(r, g, b, a),
     glCompileShader: (shader) => gl.compileShader(names[shader]),
     glCopyTexSubImage2D: (target, level, toX, toY, x, y, width, height) =>
       gl.copyTexSubImage2D(target, level, toX, toY, x, y, width, height),
     glCreateProgram: () => current.name(gl.createProgram()),
     glCreateShader: (stage) => current.name(gl.createShader(stage)),
-    glCullFace: (side) => gl.cullFace(side),
     glDeleteBuffers: (count, buffers) => destroy(count, buffers, (buffer) => gl.deleteBuffer(buffer)),
     glDeleteFramebuffers: (count, framebuffers) =>
       destroy(count, framebuffers, (framebuffer) => gl.deleteFramebuffer(framebuffer)),
@@ -264,16 +440,7 @@ export function webgl2Imports(module) {
       }),
     glDeleteVertexArrays: (count, vertexArrays) =>
       destroy(count, vertexArrays, (vertexArray) => gl.deleteVertexArray(vertexArray)),
-    glDepthFunc: (compare) => gl.depthFunc(compare),
-    glDepthMask: (write) => gl.depthMask(write),
-    glDepthRangef: (near, far) => gl.depthRange(near, far),
-    glDisable: (capability) => gl.disable(capability),
     glDrawBuffers: (count, buffers) => gl.drawBuffers([...module.words(buffers, count)]),
-    glDrawElements: (mode, count, type, offset) => gl.drawElements(mode, count, type, offset),
-    glDrawElementsInstanced: (mode, count, type, offset, instances) =>
-      gl.drawElementsInstanced(mode, count, type, offset, instances),
-    glEnable: (capability) => gl.enable(capability),
-    glEnableVertexAttribArray: (location) => gl.enableVertexAttribArray(location),
     glEndQuery: (target) => gl.endQuery(target),
     glFenceSync: (condition, flags) => current.name(gl.fenceSync(condition, flags)),
     glFinish: () => gl.finish(),
@@ -282,7 +449,6 @@ export function webgl2Imports(module) {
       gl.framebufferRenderbuffer(target, attachment, renderbufferTarget, names[renderbuffer]),
     glFramebufferTexture2D: (target, attachment, textureTarget, texture, level) =>
       gl.framebufferTexture2D(target, attachment, textureTarget, names[texture], level),
-    glFrontFace: (winding) => gl.frontFace(winding),
     glGenBuffers: (count, buffers) => generate(count, buffers, () => gl.createBuffer()),
     glGenFramebuffers: (count, framebuffers) => generate(count, framebuffers, () => gl.createFramebuffer()),
     glGenQueries: (count, queries) => generate(count, queries, () => gl.createQuery()),
@@ -367,11 +533,8 @@ export function webgl2Imports(module) {
       current.locations.get(program).push(number);
       return number;
     },
-    glInvalidateFramebuffer: (target, count, attachments) =>
-      gl.invalidateFramebuffer(target, [...module.words(attachments, count)]),
     glIsFramebuffer: (framebuffer) => gl.isFramebuffer(names[framebuffer]),
     glIsTexture: (texture) => gl.isTexture(names[texture]),
-    glLineWidth: (width) => gl.lineWidth(width),
     glLinkProgram: (program) => gl.linkProgram(names[program]),
     glPixelStorei(parameter, value) {
       if (parameter === UNPACK_ALIGNMENT) current.unpackAlignment = value;
@@ -391,16 +554,12 @@ export function webgl2Imports(module) {
       gl.renderbufferStorageMultisample(target, samples, format, width, height),
     glSamplerParameterf: (sampler, parameter, value) => gl.samplerParameterf(names[sampler], parameter, value),
     glSamplerParameteri: (sampler, parameter, value) => gl.samplerParameteri(names[sampler], parameter, value),
-    glScissor: (x, y, width, height) => gl.scissor(x, y, width, height),
     glShaderSource(shader, count, texts, lengths) {
       const parts = [...module.words(texts, count)];
       const sizes = lengths ? [...integers(lengths, count)] : [];
       const source = parts.map((part, i) => (sizes[i] >= 0 ? module.text(part, sizes[i]) : text(part))).join("");
       gl.shaderSource(names[shader], source);
     },
-    glStencilFunc: (compare, reference, mask) => gl.stencilFunc(compare, reference, mask),
-    glStencilMask: (mask) => gl.stencilMask(mask),
-    glStencilOp: (fail, depthFail, pass) => gl.stencilOp(fail, depthFail, pass),
     glTexImage2D(target, level, internalFormat, width, height, border, format, type, pixels) {
       if (!pixels) {
         gl.texImage2D(target, level, internalFormat, width, height, border, format, type, null);
@@ -414,21 +573,11 @@ export function webgl2Imports(module) {
       const { data, at } = texels(pixels, width, height, format, type);
       gl.texSubImage2D(target, level, x, y, width, height, format, type, data, at);
     },
-    glUniform1f: (location, value) => gl.uniform1f(names[location], value),
-    glUniform1i: (location, value) => gl.uniform1i(names[location], value),
-    glUniform1ui: (location, value) => gl.uniform1ui(names[location], value),
-    glUniform2f: (location, x, y) => gl.uniform2f(names[location], x, y),
-    glUniform3f: (location, x, y, z) => gl.uniform3f(names[location], x, y, z),
     glUniform4fv: (location, count, values) => gl.uniform4fv(names[location], floats(values, count * 4)),
     glUniform4uiv: (location, count, values) => gl.uniform4uiv(names[location], module.words(values, count * 4)),
     glUniformBlockBinding: (program, index, binding) => gl.uniformBlockBinding(names[program], index, binding),
     glUniformMatrix4fv: (location, count, transpose, values) =>
       gl.uniformMatrix4fv(names[location], transpose, floats(values, count * 16)),
-    glUseProgram: (program) => gl.useProgram(names[program]),
-    glVertexAttribDivisor: (location, divisor) => gl.vertexAttribDivisor(location, divisor),
-    glVertexAttribPointer: (location, components, type, normalized, stride, offset) =>
-      gl.vertexAttribPointer(location, components, type, normalized, stride, offset),
-    glViewport: (x, y, width, height) => gl.viewport(x, y, width, height),
     glWaitSync: (sync, flags, nanoseconds) => gl.waitSync(names[sync], flags, nanoseconds),
   };
 
@@ -582,5 +731,15 @@ export function webgl2Imports(module) {
       gl.texSubImage2D(TEXTURE_2D, 0, x, y, format, type, objects[bitmap]),
   };
 
-  return { mln_webgl2: { ...functions, ...contexts } };
+  // What is queued was called before any other function.
+  const imports = {};
+  for (const [name, call] of Object.entries({ ...functions, ...contexts })) {
+    imports[name] = (...values) => {
+      runQueued();
+      return call(...values);
+    };
+  }
+  imports.commands_of = (at, wordsAt, bytesAt) => Object.assign(queued, { at, wordsAt, bytesAt });
+  imports.commands_run = runQueued;
+  return { mln_webgl2: imports };
 }
