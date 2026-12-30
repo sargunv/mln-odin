@@ -383,6 +383,111 @@ port__target_scale__a_cap_below_the_pixel_ratio_changes_the_render :: proc(t: ^t
 	testing.expect(t, diff > 0.0)
 }
 
+// Two targets whose fills draw at different opacities, each recolored onto the
+// map. Returns memory from `allocator`, as `blur_style` does.
+opacities_style :: proc(max_scale: Maybe(string), allocator := context.allocator) -> string {
+	a := target_entry("a", max_scale)
+	b := target_entry("b", max_scale)
+	return fmt.aprintf(
+		`{{
+  "version": 8,
+  "center": [0.0, 0.0],
+  "zoom": 3,
+  "org.maplibre.mlnrs:targets": [ %s, %s ],
+  "sources": {{
+    "left": {{
+      "type": "geojson",
+      "data": {{
+        "type": "Feature",
+        "properties": {{}},
+        "geometry": {{ "type": "Polygon", "coordinates": [[[-18,-10],[-2,-10],[-2,10],[-18,10],[-18,-10]]] }}
+      }}
+    }},
+    "right": {{
+      "type": "geojson",
+      "data": {{
+        "type": "Feature",
+        "properties": {{}},
+        "geometry": {{ "type": "Polygon", "coordinates": [[[2,-10],[18,-10],[18,10],[2,10],[2,-10]]] }}
+      }}
+    }}
+  }},
+  "layers": [
+    {{ "id": "bg", "type": "background", "paint": {{ "background-color": "#000000" }} }},
+    {{
+      "id": "left",
+      "type": "fill",
+      "source": "left",
+      "org.maplibre.mlnrs:destination-target": "a",
+      "paint": {{ "fill-color": "#ffffff", "fill-layer-opacity": 0.25 }}
+    }},
+    {{
+      "id": "right",
+      "type": "fill",
+      "source": "right",
+      "org.maplibre.mlnrs:destination-target": "b",
+      "paint": {{ "fill-color": "#ffffff", "fill-layer-opacity": 0.75 }}
+    }},
+    {{
+      "id": "show-a",
+      "type": "org.maplibre.mlnrs.plugin.image-process",
+      "org.maplibre.mlnrs.plugin:source-target": "a",
+      "org.maplibre.mlnrs.plugin:operations": [{{ "type": "color", "color": "#ff8000" }}]
+    }},
+    {{
+      "id": "show-b",
+      "type": "org.maplibre.mlnrs.plugin.image-process",
+      "org.maplibre.mlnrs.plugin:source-target": "b",
+      "org.maplibre.mlnrs.plugin:operations": [{{ "type": "color", "color": "#ff8000" }}]
+    }}
+  ]
+}}`,
+		a,
+		b,
+		allocator = allocator,
+	)
+}
+
+@(test)
+scaled_shared_targets_preserve_distinct_layer_opacities_in_same_frame :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The maps render on this thread, whose engine caches own memory.
+	defer support.run_thread_destructors()
+	red_at :: proc(image: ^mln_style.Premultiplied_Image, x, y: u32) -> u8 {
+		i := int(y * image.size.width + x) * 4
+		return image.data[i] if i < len(image.data) else 0
+	}
+	logical := mln_style.Size{160, 96}
+	uncapped_style := opacities_style(nil)
+	defer delete(uncapped_style)
+	uncapped, uncapped_ok := render_still(t, uncapped_style, logical, 2.0)
+	defer mln_style.bitmap_image_destroy(&uncapped)
+	if !uncapped_ok do return
+	half_style := opacities_style("0.5")
+	defer delete(half_style)
+	half, half_ok := render_still(t, half_style, logical, 2.0)
+	defer mln_style.bitmap_image_destroy(&half)
+	if !half_ok do return
+	diff, diff_ok := mean_abs_diff(t, &uncapped, &half)
+	if !diff_ok do return
+	left_r, right_r := red_at(&half, 80, 96), red_at(&half, 240, 96)
+	testing.expectf(
+		t,
+		diff < 2.0,
+		"same-size scaled targets with distinct opacities drifted from uncapped (mean abs diff %.3f, left_r=%d, right_r=%d)",
+		diff,
+		left_r,
+		right_r,
+	)
+	testing.expectf(
+		t,
+		int(right_r) > int(left_r) + 80,
+		"expected target b (opacity 0.75) to stay brighter than target a (opacity 0.25), got left_r=%d, right_r=%d",
+		left_r,
+		right_r,
+	)
+}
+
 // What the tests measure of the images they compare.
 @(test)
 port__target_scale__measures_the_difference_and_the_lit_pixels :: proc(t: ^testing.T) {

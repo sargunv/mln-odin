@@ -258,6 +258,69 @@ render__shared_targets__tests__mixed_scale_targets_cache_depth_stencils_per_size
 }
 
 @(test)
+render__shared_targets__tests__scaled_target_layer_composites_match_target_size_and_stay_isolated_per_target :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	gpu := fake_gpu_default()
+	defer fake_gpu_destroy(&gpu)
+	draw_context := draw_context_make(mln_gfx.gpu_caps(&gpu.gpu)^)
+	defer draw_context_destroy(&draw_context)
+	shared_targets := shared_targets_default()
+	defer shared_targets_destroy(&shared_targets)
+	routing := Routing {
+		targets = slice.clone_to_dynamic(
+			[]Routing_Target {
+				{support.shared_string_create("half_a"), .Unsigned_Byte, 0.5},
+				{support.shared_string_create("half_b"), .Unsigned_Byte, 0.5},
+				{support.shared_string_create("logical"), .Unsigned_Byte, 1.0},
+			},
+		),
+	}
+	defer routing_destroy(&routing)
+	res := Resources {
+		gpu      = &gpu.gpu,
+		context_ = &draw_context,
+	}
+	shared_targets_begin_frame(&shared_targets, &res, &routing, {600, 300}, 3.0)
+	for opacity, i in ([?]f32{0.25, 0.75, 0.5}) {
+		group := simple_identity_make()
+		composite, composites := composite_of(opacity, .Normal).?
+		testing.expect(t, composites)
+		pass, err := shared_targets_pass(&shared_targets, &gpu.gpu, &draw_context, i)
+		testing.expectf(t, err == nil, "%v", err)
+		layer_composite := shared_targets_layer_composite(&shared_targets, i)
+		layer_composite_update(
+			layer_composite,
+			&gpu.gpu,
+			&draw_context,
+			{size = pass.size, sample_count = 1},
+			{{group, composite}},
+		)
+		composite_pass, ok := layer_composite_pass(layer_composite, group, &pass)
+		testing.expect(t, ok)
+		testing.expect_value(t, composite_pass.size, pass.size)
+	}
+	// Targets of one size composite with uniforms of their own.
+	a, has_a := shared_targets.targets[0].layer_composite.?
+	b, has_b := shared_targets.targets[1].layer_composite.?
+	testing.expect(t, has_a && has_b && raw_data(a.bytes) != raw_data(b.bytes))
+
+	// A target keeps its composite until its size is the frame's.
+	smaller := Routing {
+		targets = slice.clone_to_dynamic(
+			[]Routing_Target{{support.shared_string_create("logical"), .Unsigned_Byte, 1.0}},
+		),
+	}
+	defer routing_destroy(&smaller)
+	shared_targets_begin_frame(&shared_targets, &res, &smaller, {600, 300}, 3.0)
+	testing.expect_value(t, len(shared_targets.targets), 1)
+	testing.expect(t, shared_targets.targets[0].layer_composite != nil)
+	shared_targets_begin_frame(&shared_targets, &res, &smaller, {200, 100}, 1.0)
+	testing.expect(t, shared_targets.targets[0].layer_composite == nil)
+}
+
+@(test)
 port__render__shared_targets__caps_round_and_fall_back_to_the_device :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	odd := mln_gfx.Size{5, 3}

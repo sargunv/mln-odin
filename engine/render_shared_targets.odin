@@ -347,18 +347,31 @@ Frame_Layer :: struct {
 // Free it with `shared_target_entry_destroy`.
 @(private)
 Shared_Target_Entry :: struct {
-	name:      ^support.Shared_String, // Strong.
-	kind:      mln_gfx.Texture_Channel_Data_Type,
-	max_scale: Maybe(f32),
-	size:      mln_gfx.Size,
-	target:    Target, // Owned.
+	name:            ^support.Shared_String, // Strong.
+	kind:            mln_gfx.Texture_Channel_Data_Type,
+	max_scale:       Maybe(f32),
+	size:            mln_gfx.Size,
+	target:          Target, // Owned.
+	// What composites the target's draws where its size differs from the
+	// frame's. Targets of one size have one each, whose uniforms a frame
+	// writes once.
+	layer_composite: Maybe(Layer_Composite), // Owned.
 }
 
 @(private)
 shared_target_entry_destroy :: proc(self: ^Shared_Target_Entry) {
 	support.arc_release(self.name)
 	target_destroy(&self.target)
+	shared_target_entry_drop_composite(self)
 	self^ = {}
+}
+
+@(private = "file")
+shared_target_entry_drop_composite :: proc(self: ^Shared_Target_Entry) {
+	if layer_composite, ok := &self.layer_composite.?; ok {
+		layer_composite_destroy(layer_composite)
+		self.layer_composite = nil
+	}
 }
 
 // The renderer's shared targets, and the routes and reads of the frame's
@@ -465,10 +478,12 @@ shared_targets_begin_frame :: proc(
 		for declared in routing.targets {
 			target_size := resolve_target_size(size, pixel_ratio, declared.cap)
 			target: Target
+			layer_composite: Maybe(Layer_Composite)
 			found := false
 			for entry, index in kept {
 				if entry.name.text == declared.name.text && entry.kind == declared.channel_type {
 					target = entry.target
+					layer_composite = entry.layer_composite
 					support.arc_release(entry.name)
 					unordered_remove(&kept, index)
 					found = true
@@ -486,6 +501,7 @@ shared_targets_begin_frame :: proc(
 					max_scale = declared.cap,
 					size = target_size,
 					target = target,
+					layer_composite = layer_composite,
 				},
 			)
 		}
@@ -495,6 +511,9 @@ shared_targets_begin_frame :: proc(
 		target_size := resolve_target_size(size, pixel_ratio, entry.max_scale)
 		entry.size = target_size
 		target_set_size(&entry.target, res, target_size)
+		if target_size == size {
+			shared_target_entry_drop_composite(&entry)
+		}
 	}
 	retained := 0
 	for i in 0 ..< len(self.depth_stencils) {
@@ -526,6 +545,18 @@ shared_targets_lose :: proc(self: ^Shared_Targets) {
 		gpu_texture_destroy(&made.texture)
 	}
 	clear(&self.depth_stencils)
+}
+
+// The shared target at `target`'s own layer composite. Borrowed: valid until
+// the next frame begins.
+@(private, require_results)
+shared_targets_layer_composite :: proc(self: ^Shared_Targets, target: int) -> ^Layer_Composite {
+	entry := &self.targets[target]
+	if entry.layer_composite == nil {
+		entry.layer_composite = layer_composite_default(self.allocator)
+	}
+	layer_composite, _ := &entry.layer_composite.? // made above
+	return layer_composite
 }
 
 // The resolved pixel dimensions of the shared target at `target`.

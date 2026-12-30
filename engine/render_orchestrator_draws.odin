@@ -378,7 +378,8 @@ render_orchestrator_before_passes :: proc(
 // Draws the pass of the shared target at `target`: the draws of the
 // layers routed into it, as the frame draws its layers, in the opaque
 // pass and then the translucent one, with a depth and stencil of the
-// targets' own.
+// targets' own. A target of another size than the frame's composites its
+// draws with a layer composite of its size.
 @(private = "file")
 render_orchestrator_render_shared_target :: proc(
 	self: ^Render_Orchestrator,
@@ -402,6 +403,27 @@ render_orchestrator_render_shared_target :: proc(
 	)
 	state.depth_test_cutoff = cutoffs.depth_test
 	state.opaque_pass_cutoff = cutoffs.opaque_pass
+	frame_composite := parameters.layer_composite
+	defer parameters.layer_composite = frame_composite
+	if target_size != parameters.renderable_size {
+		composited := make([dynamic]Draw_Groups_Composited, context.temp_allocator)
+		writers := shared_targets_writers(&self.shared, target)
+		for index in shared_targets_writers_next(&writers) {
+			for &group in render_layer_draw_groups(self.layers[index]) {
+				if id, composite, ok := group_composited(&group); ok {
+					append(&composited, Draw_Groups_Composited{id, composite})
+				}
+			}
+		}
+		if len(composited) > 0 {
+			parameters.layer_composite = shared_targets_layer_composite(&self.shared, target)
+			frame := Composite_Frame {
+				size         = target_size,
+				sample_count = 1,
+			}
+			layer_composite_update(parameters.layer_composite, gpu, parameters.context_, frame, composited[:])
+		}
+	}
 	stencil_clear := parameters.context_.caps.stencil_clear
 	account := Group_Accounting {
 		state           = &state,
