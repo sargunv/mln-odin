@@ -291,16 +291,20 @@ shape_of :: proc(words: ^Words, glyphs: ^mln_engine.Glyph_Positions) -> (shape: 
 	}
 	shaped := mln_engine.shaped_text_default()
 	glyph_count := next_int(words)
-	for _ in 0 ..< glyph_count {
+	for i in 0 ..< glyph_count {
 		id := mln_engine.Glyph_ID {
 			code = u16(next_int(words)),
 			font = face,
 		}
-		append(&shaped.glyphs, id)
 		x_offset, y_offset := next_f32(words), next_f32(words)
+		adjust := mln_engine.Glyph_Adjust {
+			x_offset = x_offset,
+			y_offset = y_offset,
+			advance  = next_f32(words),
+		}
 		append(
-			&shaped.adjusts,
-			mln_engine.Glyph_Adjust{x_offset = x_offset, y_offset = y_offset, advance = next_f32(words)},
+			&shaped.glyphs,
+			mln_engine.Shaped_Glyph{id = id, cluster = u16(i * len(shape.text) / glyph_count), adjust = adjust},
 		)
 		position: Maybe(mln_engine.Glyph_Position)
 		if next_word(words) == "+" {

@@ -197,8 +197,10 @@ pure_ltr_lines :: proc(text: []rune, line_breaks: ^mln_style.Sorted_Set(int)) ->
 // A run of text in one direction, in logical order. Free it with
 // `bi_di_run_destroy`.
 Bi_Di_Run :: struct {
-	text: [dynamic]rune, // Owned.
-	rtl:  bool,
+	text:  [dynamic]rune, // Owned.
+	// The index of the run's first character in the text it is from.
+	start: int,
+	rtl:   bool,
 }
 
 // Frees the text, with its own allocator.
@@ -524,7 +526,7 @@ visual_runs :: proc(text: []rune, allocator := context.allocator) -> []Bi_Di_Run
 		it := paragraph_ends(text)
 		for end in paragraph_ends_next(&it) {
 			if start < end {
-				append(&runs, Bi_Di_Run{text = slice.clone_to_dynamic(text[start:end], allocator)})
+				append(&runs, Bi_Di_Run{text = slice.clone_to_dynamic(text[start:end], allocator), start = start})
 			}
 			start = end
 		}
@@ -548,6 +550,7 @@ visual_runs :: proc(text: []rune, allocator := context.allocator) -> []Bi_Di_Run
 				&runs,
 				Bi_Di_Run {
 					text = slice.clone_to_dynamic(text[range.start:range.end], allocator),
+					start = range.start,
 					rtl = run.right_to_left,
 				},
 			)

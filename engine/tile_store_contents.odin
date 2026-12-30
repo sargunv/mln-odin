@@ -623,8 +623,8 @@ answer_trimmed :: proc(
 					dynamic_rune_clone(&text, allocator),
 					support.arc_clone(result^),
 				)
-				for id in result^.glyphs {
-					keep_glyph(&kept.glyphs, &resolved.glyphs, stack, id, texts.values[i], allocator)
+				for glyph in result^.glyphs {
+					keep_glyph(&kept.glyphs, &resolved.glyphs, stack, glyph.id, texts.values[i], allocator)
 				}
 			}
 		}

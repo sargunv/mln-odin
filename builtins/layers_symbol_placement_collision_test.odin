@@ -112,19 +112,20 @@ layers__symbol__placement__collision__tests__behind_camera_and_past_horizon_symb
 		part.translation = c.translation
 
 		symbol := Placed_Symbol {
-			anchor_point   = anchor,
-			segment        = 0,
-			lower_size     = 16.0,
-			upper_size     = 16.0,
-			line_offset    = {0.0, 0.0},
-			writing_modes  = .Horizontal,
-			line           = {},
-			tile_distances = {},
-			glyph_offsets  = {},
-			glyph_span     = {0.0, 0.0},
-			start_index    = 0,
-			angle          = 0.0,
-			height_offset  = 0.0,
+			anchor_point      = anchor,
+			segment           = 0,
+			lower_size        = 16.0,
+			upper_size        = 16.0,
+			line_offset       = {0.0, 0.0},
+			writing_modes     = .Horizontal,
+			line              = {},
+			tile_distances    = {},
+			glyph_offsets     = {},
+			glyph_span        = {0.0, 0.0},
+			glyph_center_span = {0.0, 0.0},
+			start_index       = 0,
+			angle             = 0.0,
+			height_offset     = 0.0,
 		}
 		run := Label_Run {
 			symbol          = &symbol,
@@ -192,6 +193,10 @@ make_line_symbol :: proc(
 		tile_distances = pool_range_extend(&pools.tile_distances, distances[:]),
 		glyph_offsets = pool_range_extend(&pools.glyph_offsets, glyph_offsets),
 		glyph_span = {
+			glyph_offsets[0] if len(glyph_offsets) > 0 else 0.0,
+			glyph_offsets[len(glyph_offsets) - 1] if len(glyph_offsets) > 0 else 0.0,
+		},
+		glyph_center_span = {
 			glyph_offsets[0] if len(glyph_offsets) > 0 else 0.0,
 			glyph_offsets[len(glyph_offsets) - 1] if len(glyph_offsets) > 0 else 0.0,
 		},

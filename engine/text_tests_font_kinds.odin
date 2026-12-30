@@ -32,11 +32,11 @@ when FEATURE_FONT_FACE_SHAPER {
 		defer shaped_text_destroy(&shaped)
 		shaper_shape(shaper, text_, .Left_To_Right, nil, &shaped)
 		count := 0
-		for id in shaped.glyphs {
-			if id.code == 0 {
+		for placed in shaped.glyphs {
+			if placed.id.code == 0 {
 				continue
 			}
-			glyph := shaper_rasterize_glyph(shaper, id)
+			glyph := shaper_rasterize_glyph(shaper, placed.id)
 			defer glyph_destroy(&glyph)
 			if slice.any_of_proc(glyph_bitmap_data(&glyph.bitmap), proc(a: u8) -> bool {return a > 0}) {
 				count += 1

@@ -904,6 +904,7 @@
       "third_party/unicode_bidi",
       "third_party/unicode_linebreak",
       "third_party/unicode_properties",
+      "third_party/unicode_segmentation",
       "third_party/vello_common",
       "third_party/wuff",
       "wire"

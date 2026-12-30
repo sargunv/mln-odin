@@ -314,7 +314,8 @@ shapes_satisfied :: proc(self: ^Glyph_Dependencies, resolved: ^Resolved) -> bool
 					return false
 				}
 				result := mln_style.sorted_map_get(shaped, text) or_return
-				for id in result^.glyphs {
+				for glyph in result^.glyphs {
+					id := glyph.id
 					// A font face's glyph 0 is never drawn.
 					if id.code == 0 && id.font != Glyph_Font_Font_PBF {
 						continue

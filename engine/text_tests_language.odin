@@ -55,10 +55,10 @@ when FEATURE_FONT_FACE_SHAPER {
 			}
 			testing.expectf(
 				t,
-				(shaped.glyphs[0] == default) == case_.is_default,
+				(shaped.glyphs[0].id == default) == case_.is_default,
 				"%v: %v, default %v",
 				case_.language,
-				shaped.glyphs[0],
+				shaped.glyphs[0].id,
 				default,
 			)
 		}

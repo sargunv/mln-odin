@@ -252,6 +252,7 @@ hash_shaping :: proc(hash_: ^Hash, shaping: ^Shaping, images: ^Image_Positions) 
 			hash_word(hash_, glyph.metrics.advance)
 			hash_word(hash_, u32(glyph.metrics.texture_scale == 2.0))
 			hash_word(hash_, u32(glyph.section_index))
+			hash_word(hash_, glyph.group)
 		}
 	}
 	hash_bounds(hash_, shaping.bounds)
@@ -276,6 +277,7 @@ text_case :: proc(case_: int) -> u64 {
 	}
 	hash_word(&hash_, u32(len(runs)))
 	for run in runs {
+		hash_word(&hash_, u32(run.start))
 		hash_word(&hash_, u32(run.rtl))
 		hash_text(&hash_, run.text[:])
 	}
@@ -295,9 +297,11 @@ random_section_options :: proc(rng: ^Rng, font: Glyph_Font) -> Section_Options {
 	return options
 }
 
-// The caller frees the label.
+// The caller frees the label. Some of its shaped sections have the characters
+// that they were shaped from.
 random_label :: proc(rng: ^Rng) -> Tagged_String {
 	label := tagged_string_default()
+	logical := make([dynamic]rune)
 	sections := 1 if below(rng, 5) < 2 else 1 + below(rng, 5)
 	for _ in 0 ..< sections {
 		kind := below(rng, 9)
@@ -309,24 +313,51 @@ random_label :: proc(rng: ^Rng) -> Tagged_String {
 			tagged_string_add_text_section(&label, text[:], options)
 		case 5, 6:
 			options := random_section_options(rng, FACE)
-			len_ := below(rng, 6)
-			shaped := support.arc_create(
-				Shaped_Text{glyphs = make([dynamic]Glyph_ID), adjusts = make([dynamic]Glyph_Adjust)},
-				shaped_text_destroy,
-			)
-			defer support.arc_release(shaped)
-			for _ in 0 ..< len_ {
-				append(&shaped.glyphs, Glyph_ID{code = u16(100 + below(rng, 50)), font = FACE})
+			range := support.Range(int){len(logical), len(logical)}
+			if below(rng, 3) != 0 {
+				text := random_text(rng, 4)
+				append(&logical, ..text[:])
+				delete(text)
+				range.end = len(logical)
 			}
-			adjusts := len_ / 2 if below(rng, 8) == 0 else len_
-			for _ in 0 ..< adjusts {
+			characters := range.end - range.start
+			len_ := below(rng, 6) if characters == 0 else below(rng, 2 * characters + 1)
+			shaped := support.arc_create(Shaped_Text{glyphs = make([dynamic]Shaped_Glyph)}, shaped_text_destroy)
+			defer support.arc_release(shaped)
+			right_to_left := below(rng, 2) == 1
+			for i in 0 ..< len_ {
+				// Clusters in the order of the text or against it, some of
+				// them of several glyphs or characters, or out of order.
+				cluster := i
+				if characters != 0 {
+					cluster = i * characters / len_
+					if right_to_left {
+						cluster = characters - 1 - cluster
+					}
+					if below(rng, 8) == 0 {
+						cluster = below(rng, characters + 1)
+					}
+				}
+				id := Glyph_ID {
+					code = u16(100 + below(rng, 50)),
+					font = FACE,
+				}
+				flags: Glyph_Flags
+				if below(rng, 4) == 0 {
+					flags = {.Unsafe_To_Break}
+				}
 				x, y := pick(rng, offsets[:]), pick(rng, offsets[:])
-				append(&shaped.adjusts, Glyph_Adjust{x_offset = x, y_offset = y, advance = pick(rng, advances[:])})
+				adjust := Glyph_Adjust {
+					x_offset = x,
+					y_offset = y,
+					advance  = pick(rng, advances[:]),
+				}
+				append(&shaped.glyphs, Shaped_Glyph{id = id, cluster = u16(cluster), flags = flags, adjust = adjust})
 			}
 			if kind == 5 {
-				tagged_string_add_shaped_section(&label, shaped, below(rng, 2) == 1, options)
+				tagged_string_add_shaped_section(&label, shaped, right_to_left, range, options)
 			} else {
-				tagged_string_add_upright_section(&label, shaped, options)
+				tagged_string_add_upright_section(&label, shaped, range, options)
 			}
 		case:
 			id := pick(rng, image_ids[:])
@@ -336,8 +367,13 @@ random_label :: proc(rng: ^Rng) -> Tagged_String {
 	if below(rng, 4) == 0 {
 		tagged_string_verticalize_punctuation(&label)
 	}
-	if below(rng, 4) == 0 {
-		tagged_string_set_unshaped_text(&label, random_text(rng, 3))
+	if len(logical) != 0 {
+		tagged_string_set_unshaped_text(&label, logical)
+	} else {
+		delete(logical)
+		if below(rng, 4) == 0 {
+			tagged_string_set_unshaped_text(&label, random_text(rng, 3))
+		}
 	}
 	return label
 }
@@ -380,7 +416,9 @@ random_glyph_positions :: proc(label: ^Tagged_String) -> Glyph_Positions {
 		}
 		glyphs := make([dynamic]Glyph_ID, context.temp_allocator)
 		if shaped, ok := &section.(Section_Shaped); ok {
-			append(&glyphs, ..shaped.shaped.glyphs[:])
+			for glyph in shaped.shaped.glyphs {
+				append(&glyphs, glyph.id)
+			}
 		} else {
 			c_ := label.styled_text.text[:][i]
 			if glyph, in_bmp := glyph_id_from_char(c_); in_bmp {

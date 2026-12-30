@@ -36,7 +36,7 @@ Opportunity :: struct {
 }
 
 // Whether a line must break after `c_`: UAX #14's classes BK, CR, LF and NL.
-@(private = "file", require_results)
+@(private, require_results)
 is_mandatory_break :: proc(c_: rune) -> bool {
 	switch c_ {
 	case '\n', '\u000B', '\u000C', '\r', '\u0085', '\u2028', '\u2029':
@@ -65,8 +65,15 @@ line_text :: proc(text: ^Tagged_String, allocator := context.allocator) -> strin
 // The cursor of `opportunities`.
 @(private)
 Opportunities_Iter :: struct {
-	text:        ^Tagged_String, // Borrowed: valid while the cursor is used.
 	line:        string, // Borrowed: valid while the cursor is used.
+	// How many characters `line` has.
+	len:         int,
+	// The section of each character, and the sections they are indices of.
+	styles:      []Section_Index, // Borrowed: valid while the cursor is used.
+	sections:    []Section, // Borrowed: valid while the cursor is used.
+	// Whether a line may start at each character where it doesn't have to; nil
+	// where it may at all.
+	can_break:   []bool, // Borrowed: valid while the cursor is used.
 	// UAX #14's breaks of `line`, and the next one, whose `ok` is false once
 	// there is none.
 	uax14:       unicode_linebreak.Linebreaks_Iter,
@@ -86,17 +93,26 @@ Opportunities_Iter_Peeked :: struct {
 	ok:          bool,
 }
 
-// The places in `text`, whose `line_text` is `line`, where a line may
-// start, in order, other than its start and end: where UAX #14 allows a
-// break, after an image, and before an opening parenthesis that follows a
-// word, as in "Freiburg(Breisgau)". Loop with
-// `for opportunity in opportunities_next(&it)`.
+// The places in `line`, whose characters are in the sections `styles` of
+// `sections`, where a line may start, in order, other than its start and end:
+// where UAX #14 allows a break, after an image, and before an opening
+// parenthesis that follows a word, as in "Freiburg(Breisgau)". Of those where
+// a line doesn't have to start, only the ones that `can_break` holds true for,
+// or all with nil. Loop with `for opportunity in opportunities_next(&it)`.
 @(private, require_results)
-opportunities :: proc(text: ^Tagged_String, line: string) -> Opportunities_Iter {
+opportunities :: proc(
+	line: string,
+	styles: []Section_Index,
+	sections: []Section,
+	can_break: []bool = nil,
+) -> Opportunities_Iter {
 	it := Opportunities_Iter {
-		text  = text,
-		line  = line,
-		uax14 = unicode_linebreak.linebreaks(line),
+		line      = line,
+		len       = len(styles),
+		styles    = styles,
+		sections  = sections,
+		can_break = can_break,
+		uax14     = unicode_linebreak.linebreaks(line),
 	}
 	it.peeked.offset, it.peeked.opportunity, it.peeked.ok = unicode_linebreak.linebreaks_next(&it.uax14)
 	return it
@@ -104,7 +120,6 @@ opportunities :: proc(text: ^Tagged_String, line: string) -> Opportunities_Iter 
 
 @(private)
 opportunities_next :: proc(it: ^Opportunities_Iter) -> (opportunity: Opportunity, ok: bool) {
-	len_ := tagged_string_len(it.text)
 	for it.byte_offset < len(it.line) {
 		c_, width := utf8.decode_rune_in_string(it.line[it.byte_offset:])
 		index, byte_offset := it.index, it.byte_offset
@@ -120,12 +135,12 @@ opportunities_next :: proc(it: ^Opportunities_Iter) -> (opportunity: Opportunity
 			it.peeked.offset, it.peeked.opportunity, it.peeked.ok = unicode_linebreak.linebreaks_next(&it.uax14)
 			breaks = true
 			mandatory = uax14_break.opportunity == .Mandatory
-		} else if _, after_image := tagged_string_section_of(it.text, index - 1).(Section_Image); after_image {
+		} else if _, after_image := it.sections[it.styles[index - 1]].(Section_Image); after_image {
 			breaks = true
 		} else {
-			breaks = c_ == '(' && index + 1 < len_ && support.is_alphanumeric(before)
+			breaks = c_ == '(' && index + 1 < it.len && support.is_alphanumeric(before)
 		}
-		if breaks {
+		if breaks && (mandatory || it.can_break == nil || it.can_break[index]) {
 			return {index = index, mandatory = mandatory}, true
 		}
 	}
@@ -214,14 +229,54 @@ determine_line_breaks :: proc(
 	if tagged_string_is_empty(text) {
 		return mln_style.sorted_set_make(int, nil, allocator = allocator)
 	}
-
-	chars := text.styled_text.text[:]
-	advances := make([dynamic]f32, 0, len(chars))
+	advances := make([dynamic]f32, 0, tagged_string_len(text))
 	defer delete(advances)
-	total_width := f32(0.0)
 	advances_it := glyph_advances(text, spacing, glyphs, image_positions, layout_text_size)
 	for advance in glyph_advances_next(&advances_it) {
 		append(&advances, advance)
+	}
+	// Read only once the text is known to need it.
+	make_line :: proc(text: rawptr) -> string {
+		return line_text((^Tagged_String)(text))
+	}
+	return determine_breaks(
+		text.styled_text.text[:],
+		advances[:],
+		text.styled_text.styles[:],
+		text.sections[:],
+		nil,
+		make_line,
+		text,
+		max_width,
+		allocator,
+	)
+}
+
+// Breaks `chars`, in logical order and in the sections `styles` of `sections`,
+// each of which moves the pen by its one of `advances`, into lines up to
+// `max_width`, as `determine_line_breaks` does. A line that doesn't have to
+// start at a character starts there only if `can_break` holds true for it, or
+// anywhere with nil. `make_line(data)` makes the characters as line breaking
+// reads them, in `context.allocator`, which `determine_breaks` frees.
+//
+// Returns memory from `allocator`; free it with `mln_style.sorted_set_destroy`.
+@(private, require_results)
+determine_breaks :: proc(
+	chars: []rune,
+	advances: []f32,
+	styles: []Section_Index,
+	sections: []Section,
+	can_break: []bool,
+	make_line: proc(data: rawptr) -> string,
+	data: rawptr,
+	max_width: f32,
+	allocator := context.allocator,
+) -> mln_style.Sorted_Set(int) {
+	if len(chars) == 0 {
+		return mln_style.sorted_set_make(int, nil, allocator = allocator)
+	}
+	total_width := f32(0.0)
+	for advance in advances {
 		total_width += advance
 	}
 	// The count stays a float: a `max_width` of 0 makes it infinite, and the
@@ -244,7 +299,7 @@ determine_line_breaks :: proc(
 	}
 	measure := Measure {
 		chars    = chars,
-		advances = advances[:],
+		advances = advances,
 	}
 	measure_to :: proc(measure: ^Measure, end: int) -> f32 {
 		for i in measure.measured ..< end {
@@ -260,9 +315,9 @@ determine_line_breaks :: proc(
 	defer delete(breaks)
 	// Where the line after the last mandatory break starts.
 	paragraph_x := f32(0.0)
-	line := line_text(text)
+	line := make_line(data)
 	defer delete(line)
-	it := opportunities(text, line)
+	it := opportunities(line, styles, sections, can_break)
 	for opportunity in opportunities_next(&it) {
 		x := measure_to(&measure, opportunity.index)
 		// A break after only whitespace leaves an empty line, which a target

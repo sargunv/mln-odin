@@ -1,7 +1,9 @@
 package mln_engine
 
+import "base:intrinsics"
 @(require) import "base:runtime" // feature: font-face-shaper
 import "core:slice"
+@(require) import "core:strings" // feature: font-face-shaper
 @(require) import "core:sync" // feature: font-face-shaper
 
 @(require) import mln_style "mln:style" // feature: font-face-shaper
@@ -10,6 +12,8 @@ import "mln:support"
 @(require) import harfrust "mln:third_party/harfrust" // feature: font-face-shaper
 @(require) import read_fonts "mln:third_party/read_fonts" // feature: font-face-shaper
 @(require) import unicode_properties "mln:third_party/unicode_properties" // feature: font-face-shaper
+@(require) import unicode_segmentation "mln:third_party/unicode_segmentation" // feature: font-face-shaper
+import mln_wire "mln:wire"
 
 // Text shapes with HarfRust on the face's font, with its own character map
 // and advances, at 24 px in 26.6 fixed point, in the language it's given
@@ -55,31 +59,71 @@ shape_direction_from_code :: proc(code: u8) -> (direction: Shape_Direction, ok: 
 	return Shape_Direction(code), true
 }
 
-// Shaped text: its glyphs in visual order, and where each goes.
+// How a shaped glyph interacts with line breaks, as HarfRust tells.
+Glyph_Flags :: distinct bit_set[Glyph_Flag;u8]
+
+Glyph_Flag :: enum u8 {
+	// Breaking before this glyph's cluster may change shaping on either side.
+	Unsafe_To_Break,
+}
+
+// The flags whose bits are `bits_`, but for bits that are no flags.
+@(require_results)
+glyph_flags_from_bits :: proc(bits_: u8) -> Glyph_Flags {
+	return transmute(Glyph_Flags)bits_ & {.Unsafe_To_Break}
+}
+
+// impl(Wire)
+@(private)
+glyph_flags_write :: proc(self: ^Glyph_Flags, w: ^mln_wire.Writer) {
+	mln_wire.u8_write((^u8)(self), w)
+}
+
+// impl(Wire)
+@(private)
+glyph_flags_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Flags {
+	bits_ := mln_wire.u8_read(u8, r) or_return
+	return glyph_flags_from_bits(bits_), true
+}
+
+// One shaped glyph: where it goes, which cluster of characters it came from,
+// and HarfRust's flags.
+// derive(Wire)
+Shaped_Glyph :: struct {
+	id:      Glyph_ID,
+	// The index of the first character, in logical order, of the shaped text
+	// that produced this glyph's cluster, at most the largest `u16`.
+	cluster: u16,
+	flags:   Glyph_Flags,
+	adjust:  Glyph_Adjust,
+}
+
+#assert(size_of(Shaped_Glyph) == 20)
+
+// Shaped text: its glyphs in visual order, where each goes, and each glyph's
+// logical cluster and shaping flags.
 //
-// Make one with `shaped_text_default`, or from the two lists; free it with
+// Make one with `shaped_text_default`, or from a list; free it with
 // `shaped_text_destroy`. Shared, it is a strong `^Shaped_Text`, made by
 // `support.arc_create(shaped, shaped_text_destroy, allocator)`; held by value,
 // its `arc` is zero. Crosses threads.
 // derive(Wire)
 Shaped_Text :: struct {
 	using arc: support.Arc `wire:"skip"`,
-	glyphs:    [dynamic]Glyph_ID, // Owned.
-	adjusts:   [dynamic]Glyph_Adjust, // Owned.
+	glyphs:    [dynamic]Shaped_Glyph, // Owned.
 }
 
-// No glyphs, in lists that grow in `allocator`. Free it with
+// No glyphs, in a list that grows in `allocator`. Free it with
 // `shaped_text_destroy`.
 @(require_results)
 shaped_text_default :: proc(allocator := context.allocator) -> Shaped_Text {
-	return {glyphs = make([dynamic]Glyph_ID, allocator), adjusts = make([dynamic]Glyph_Adjust, allocator)}
+	return {glyphs = make([dynamic]Shaped_Glyph, allocator)}
 }
 
-// Frees both lists, with their own allocators. Leaves the zero value but for
+// Frees the list, with its own allocator. Leaves the zero value but for
 // `arc`.
 shaped_text_destroy :: proc(self: ^Shaped_Text) {
 	delete(self.glyphs)
-	delete(self.adjusts)
 	arc := self.arc
 	self^ = {}
 	self.arc = arc
@@ -88,26 +132,62 @@ shaped_text_destroy :: proc(self: ^Shaped_Text) {
 // Whether both have the same glyphs in the same places.
 @(require_results)
 shaped_text_equal :: proc(a, b: ^Shaped_Text) -> bool {
-	return slice.equal(a.glyphs[:], b.glyphs[:]) && slice.equal(a.adjusts[:], b.adjusts[:])
+	return slice.equal(a.glyphs[:], b.glyphs[:])
+}
+
+// Whether any shaped glyph is `.notdef` (glyph index 0).
+@(require_results)
+shaped_text_has_missing_glyph :: proc(self: ^Shaped_Text) -> bool {
+	for &glyph in self.glyphs {
+		if glyph.id.code == 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// Moves the cluster of every glyph from the glyph `first` on by `offset`
+// characters, up to the largest `u16`.
+shaped_text_offset_clusters :: proc(self: ^Shaped_Text, offset: int, first := 0) {
+	if offset == 0 {
+		return
+	}
+	offset := u16(min(offset, int(max(u16))))
+	for &glyph in self.glyphs[first:] {
+		glyph.cluster = intrinsics.saturating_add(glyph.cluster, offset)
+	}
 }
 
 when FEATURE_FONT_FACE_SHAPER {
 	@(private = "file", thread_local)
-	thread_buffer: ^harfrust.Buffer // Owned; nil until the thread's first use.
+	thread_buffer: ^Shape_Buffer // Owned; nil until the thread's first use.
 
-	// Reusable HarfRust buffer so shaping avoids per-run allocations.
+	// What shaping writes to on its way.
+	@(private = "file")
+	Shape_Buffer :: struct {
+		buffer: harfrust.Buffer, // Owned.
+		// A part of a run as UTF-8, which is split into grapheme clusters.
+		text:   strings.Builder, // Owned.
+	}
+
+	// Reusable HarfRust buffer and text so shaping avoids per-run allocations.
 	//
 	// The calling thread's buffer. It lives on `support.process_allocator()`;
 	// the first use on a thread makes it and registers its destructor
 	// (`support.thread_destructor_register`). The variable is a pointer, as the
 	// address of a thread-local buffer is looked up again at each use of it.
 	@(private = "file")
-	shape_buffer :: proc() -> ^harfrust.Buffer {
+	shape_buffer :: proc() -> ^Shape_Buffer {
 		if thread_buffer == nil {
-			thread_buffer = new_clone(harfrust.buffer_make(support.process_allocator()), support.process_allocator())
+			allocator := support.process_allocator()
+			thread_buffer = new_clone(
+				Shape_Buffer{buffer = harfrust.buffer_make(allocator), text = strings.builder_make(allocator)},
+				allocator,
+			)
 			support.thread_destructor_register({
 				run = proc(data: rawptr) {
-					harfrust.buffer_destroy(thread_buffer)
+					harfrust.buffer_destroy(&thread_buffer.buffer)
+					strings.builder_destroy(&thread_buffer.text)
 					free(thread_buffer, support.process_allocator())
 					thread_buffer = nil
 				},
@@ -359,8 +439,50 @@ when FEATURE_FONT_FACE_SHAPER {
 		return support.arc_clone(plan)
 	}
 
+	// Whether `c_` has `Grapheme_Cluster_Break=Other`, `InCB=None`, and
+	// `Extended_Pictographic=No`, so that a run made solely of such characters has
+	// one UAX #29 grapheme cluster per character.
+	@(private, require_results)
+	is_standalone_grapheme :: proc(c_: rune) -> bool {
+		switch c_ {
+		case '\r':
+			return false
+		case 0 ..= '\u007F', '\u3041' ..= '\u3096', '\u30A0' ..= '\u30FF', '\u4E00' ..= '\u9FFF':
+			return true
+		}
+		return false
+	}
+
+	// Adds `text`, the characters of a run from its character `start` on, to
+	// `self.buffer`. Each UAX #29 extended grapheme cluster takes the index of its
+	// first character in the run, so that combining marks, Indic conjuncts (GB9c)
+	// and ZWJ sequences stay together through shaping.
+	@(private = "file")
+	shape_buffer_push :: proc(self: ^Shape_Buffer, text: []rune, start: int) {
+		// Text of characters that each are a cluster needs no UAX #29.
+		if slice.all_of_proc(text, is_standalone_grapheme) {
+			for c_, offset in text {
+				harfrust.buffer_push(&self.buffer, u32(c_), u32(start + offset))
+			}
+			return
+		}
+		strings.builder_reset(&self.text)
+		for c_ in text {
+			strings.write_rune(&self.text, c_)
+		}
+		it := unicode_segmentation.graphemes(strings.to_string(self.text))
+		index := start
+		for grapheme in unicode_segmentation.graphemes_next(&it) {
+			cluster := index
+			for c_ in grapheme {
+				harfrust.buffer_push(&self.buffer, u32(c_), u32(cluster))
+				index += 1
+			}
+		}
+	}
+
 	// Appends the glyphs of `text`, one run of one direction in logical
-	// order, and where each goes. Glyphs come back in visual order, so a
+	// order, where each goes and which characters it is from. Glyphs come back in visual order, so a
 	// right-to-left run's glyphs come back reversed.
 	//
 	// `language`, a BCP 47 tag such as "sr" or "zh-Hant", picks the forms
@@ -433,7 +555,8 @@ when FEATURE_FONT_FACE_SHAPER {
 		}
 		shaper_font := harfrust.shaper_font_with_scale(harfrust.shaper_font_make(font), SDF_FONT_SIZE * 64)
 
-		buffer := shape_buffer()
+		scratch := shape_buffer()
+		buffer := &scratch.buffer
 		for text_part in text_parts {
 			harfrust.buffer_clear(buffer)
 			harfrust.buffer_set_direction(buffer, to_direction(direction))
@@ -443,11 +566,7 @@ when FEATURE_FONT_FACE_SHAPER {
 			} else {
 				harfrust.buffer_set_language(buffer, nil)
 			}
-			// Each character is a cluster of its own, with no pre- or
-			// post-context.
-			for c_, cluster in text[text_part.range.start:text_part.range.end] {
-				harfrust.buffer_push(buffer, u32(c_), u32(cluster))
-			}
+			shape_buffer_push(scratch, text[text_part.range.start:text_part.range.end], text_part.range.start)
 
 			plan := shaper_plan(self, font, text_part.script, direction, language_ref)
 			defer support.arc_release(plan)
@@ -459,32 +578,33 @@ when FEATURE_FONT_FACE_SHAPER {
 
 			glyph_info := harfrust.buffer_glyph_infos(buffer)
 			glyph_pos := harfrust.buffer_glyph_positions(buffer)
-			// `reserve` alone would grow the lists by just this run, for every
+			// `reserve` alone would grow the list by just this run, for every
 			// run; many runs are of a character or two.
 			if needed := len(shaped.glyphs) + len(glyph_info); needed > cap(shaped.glyphs) {
 				reserve(&shaped.glyphs, max(needed, 2 * cap(shaped.glyphs), 4))
 			}
-			if needed := len(shaped.adjusts) + len(glyph_info); needed > cap(shaped.adjusts) {
-				reserve(&shaped.adjusts, max(needed, 2 * cap(shaped.adjusts), 4))
-			}
 			for i in 0 ..< min(len(glyph_info), len(glyph_pos)) {
-				pos := glyph_pos[i]
-				append(&shaped.glyphs, Glyph_ID{code = u16(glyph_info[i].glyph_id), font = self.font})
+				info, pos := &glyph_info[i], glyph_pos[i]
+				glyph := Shaped_Glyph {
+					id = {code = u16(info.glyph_id), font = self.font},
+					cluster = u16(min(info.cluster, u32(max(u16)))),
+				}
+				if .Unsafe_To_Break in harfrust.glyph_info_flags(info) {
+					glyph.flags = {.Unsafe_To_Break}
+				}
 				if direction == .Top_To_Bottom {
 					// HarfRust's offsets lead from the glyph's vertical
 					// origin, which the layout doesn't use, and its
 					// vertical advances point up.
-					append(&shaped.adjusts, Glyph_Adjust{advance = f32(-pos.y_advance) / 64.0})
+					glyph.adjust.advance = f32(-pos.y_advance) / 64.0
 				} else {
-					append(
-						&shaped.adjusts,
-						Glyph_Adjust {
-							x_offset = f32(pos.x_offset) / 64.0,
-							y_offset = f32(-pos.y_offset) / 64.0,
-							advance = f32(pos.x_advance) / 64.0,
-						},
-					)
+					glyph.adjust = {
+						x_offset = f32(pos.x_offset) / 64.0,
+						y_offset = f32(-pos.y_offset) / 64.0,
+						advance  = f32(pos.x_advance) / 64.0,
+					}
 				}
+				append(&shaped.glyphs, glyph)
 			}
 		}
 	}

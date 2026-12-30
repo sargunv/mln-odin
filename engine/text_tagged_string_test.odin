@@ -99,12 +99,9 @@ port__text__tagged_string__font_stack_hash_equals_rusts :: proc(t: ^testing.T) {
 @(test)
 port__text__tagged_string__a_clone_owns_all_but_its_shapings :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	shaped := support.arc_create(
-		Shaped_Text{glyphs = make([dynamic]Glyph_ID), adjusts = make([dynamic]Glyph_Adjust)},
-		shaped_text_destroy,
-	)
+	shaped := support.arc_create(Shaped_Text{glyphs = make([dynamic]Shaped_Glyph)}, shaped_text_destroy)
 	defer support.arc_release(shaped)
-	append(&shaped.glyphs, Glyph_ID{code = 5, font = Glyph_Font(7)})
+	append(&shaped.glyphs, Shaped_Glyph{id = {code = 5, font = Glyph_Font(7)}})
 	string_ := tagged_string_default()
 	stack := make(Font_Stack)
 	append(&stack, strings.clone("Open Sans"))
@@ -114,7 +111,7 @@ port__text__tagged_string__a_clone_owns_all_but_its_shapings :: proc(t: ^testing
 	testing.expect_value(t, options.font_stack_hash, hash_("Open Sans"))
 	tagged_string_add_text_section(&string_, {'a', 'b'}, options)
 	shaped_options := section_options_make(1.0, make(Font_Stack), Glyph_Font(7), nil)
-	tagged_string_add_shaped_section(&string_, shaped, true, shaped_options)
+	tagged_string_add_shaped_section(&string_, shaped, true, {0, 2}, shaped_options)
 	tagged_string_add_image_section(&string_, "icon", .Center)
 	first := make([dynamic]rune)
 	append(&first, 'x')
@@ -140,6 +137,8 @@ port__text__tagged_string__a_clone_owns_all_but_its_shapings :: proc(t: ^testing
 	)
 	section, ok := &clone.sections[1].(Section_Shaped)
 	testing.expect(t, ok && section.shaped == shaped && section.direction == .Right_To_Left)
+	testing.expect_value(t, section.glyph_range, support.Range(u32){0, 1})
+	testing.expect_value(t, section.logical_range, support.Range(u32){0, 2})
 	image, image_ok := &clone.sections[2].(Section_Image)
 	testing.expect(t, image_ok && image.id == "icon" && image.vertical_align == .Center)
 	testing.expect_value(t, section_scale(&clone.sections[2]), 1.0)

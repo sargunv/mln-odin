@@ -374,7 +374,9 @@ glyph_sdf :: proc(bench: ^Bench, tile: Label_Tile, repeats: u64) {
 				shaped := mln_engine.shaped_text_default()
 				defer mln_engine.shaped_text_destroy(&shaped)
 				mln_engine.shaper_shape(env.shaper, japanese, .Left_To_Right, nil, &shaped)
-				mln_style.sorted_set_extend(&env.glyphs, shaped.glyphs[:])
+				for glyph in shaped.glyphs {
+					mln_style.sorted_set_insert(&env.glyphs, glyph.id)
+				}
 			}
 		}
 		for _ in 0 ..< repeats {

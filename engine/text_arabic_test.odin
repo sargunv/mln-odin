@@ -104,3 +104,24 @@ port__text__arabic__what_stands_between_two_letters_joins_or_parts_them :: proc(
 		testing.expectf(t, slice.equal(shaped, case_.shaped[:]), "U+%04X: %v", u32(case_.middle), shaped)
 	}
 }
+
+@(test)
+text__arabic__tests__visual_and_logical_joining_identify_connected_arabic_runs :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Logical "الوطني": ا (isolated) | لـ + ـو (joined) | طـ + ـنـ + ـي (joined)
+	testing.expect(t, !joins_logical_pair('ا', 'ل'))
+	testing.expect(t, joins_logical_pair('ل', 'و'))
+	testing.expect(t, !joins_logical_pair('و', 'ط'))
+	testing.expect(t, joins_logical_pair('ط', 'ن'))
+	testing.expect(t, joins_logical_pair('ن', 'ي'))
+
+	visual := slice.clone(shape_arabic({'ا', 'ل', 'و', 'ط', 'ن', 'ي'}), context.temp_allocator)
+	slice.reverse(visual)
+	// Visual order: [ي(final), ن(medial), ط(initial), و(final), ل(initial), ا(isolated)]
+	joins := [?]bool{true, true, false, true, false}
+	if testing.expect_value(t, len(visual), len(joins) + 1) {
+		for joined, i in joins {
+			testing.expect_value(t, joins_visual_pair(visual[i], visual[i + 1]), joined)
+		}
+	}
+}

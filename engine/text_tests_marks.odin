@@ -29,11 +29,11 @@ when FEATURE_FONT_FACE_SHAPER {
 		shaper_shape(shaper, text_, .Left_To_Right, nil, &shaped)
 		border := f32(GLYPH_BORDER_SIZE)
 		rows := make([dynamic][2]f32, 0, len(shaped.glyphs), context.temp_allocator)
-		for id, i in shaped.glyphs {
-			glyph := shaper_rasterize_glyph(shaper, id)
+		for placed in shaped.glyphs {
+			glyph := shaper_rasterize_glyph(shaper, placed.id)
 			defer glyph_destroy(&glyph)
 			// The bitmap has a border on each side, and y offsets grow down.
-			top := glyph.metrics.top - border - shaped.adjusts[i].y_offset
+			top := glyph.metrics.top - border - placed.adjust.y_offset
 			append(&rows, [2]f32{top - (f32(glyph.metrics.height) - 2.0 * border), top})
 		}
 		return rows[:]

@@ -33,22 +33,18 @@ when FEATURE_FONT_FACE_SHAPER {
 
 	// What `shape` returns. Free it with `shape_result_destroy`.
 	Shape_Result :: struct {
-		ids:     [dynamic]Glyph_ID, // Owned.
-		adjusts: [dynamic]Glyph_Adjust, // Owned.
-		glyphs:  [dynamic]Glyph, // Owned.
+		shaped: [dynamic]Shaped_Glyph, // Owned.
+		glyphs: [dynamic]Glyph, // Owned.
 	}
 
 	shape_result_destroy :: proc(self: ^Shape_Result) {
-		delete(self.ids)
-		delete(self.adjusts)
+		delete(self.shaped)
 		support.destroy_list(&self.glyphs, glyph_destroy)
 		self^ = {}
 	}
 
 	shape_result_equal :: proc(a, b: ^Shape_Result) -> bool {
-		if !slice.equal(a.ids[:], b.ids[:]) ||
-		   !slice.equal(a.adjusts[:], b.adjusts[:]) ||
-		   len(a.glyphs) != len(b.glyphs) {
+		if !slice.equal(a.shaped[:], b.shaped[:]) || len(a.glyphs) != len(b.glyphs) {
 			return false
 		}
 		for &glyph, i in a.glyphs {
@@ -68,10 +64,10 @@ when FEATURE_FONT_FACE_SHAPER {
 		defer shaped_text_destroy(&shaped)
 		shaper_shape(shaper, text, .Left_To_Right, nil, &shaped)
 		glyphs := make([dynamic]Glyph, 0, len(shaped.glyphs))
-		for id in shaped.glyphs {
-			append(&glyphs, shaper_rasterize_glyph(shaper, id))
+		for placed in shaped.glyphs {
+			append(&glyphs, shaper_rasterize_glyph(shaper, placed.id))
 		}
-		return {slice.clone_to_dynamic(shaped.glyphs[:]), slice.clone_to_dynamic(shaped.adjusts[:]), glyphs}
+		return {slice.clone_to_dynamic(shaped.glyphs[:]), glyphs}
 	}
 
 	@(test)
@@ -81,7 +77,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		ttf := shape(t, TTF)
 		defer shape_result_destroy(&ttf)
 		// Shaping reorders and substitutes: not one glyph per code point.
-		testing.expect(t, len(ttf.ids) != utf8.rune_count_in_string(KHMER))
+		testing.expect(t, len(ttf.shaped) != utf8.rune_count_in_string(KHMER))
 		inked := false
 		for &glyph in ttf.glyphs {
 			inked ||= glyph_bitmap_size(&glyph.bitmap).width > 0

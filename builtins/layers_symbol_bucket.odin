@@ -378,28 +378,33 @@ symbol_size_binder_evaluate_for_zoom :: proc(self: ^Symbol_Size_Binder, current_
 // derive(Wire)
 @(private)
 Placed_Symbol :: struct {
-	anchor_point:   [2]f32,
-	segment:        int,
-	lower_size:     f32,
-	upper_size:     f32,
-	line_offset:    [2]f32,
-	writing_modes:  Writing_Mode,
+	anchor_point:      [2]f32,
+	segment:           int,
+	lower_size:        f32,
+	upper_size:        f32,
+	line_offset:       [2]f32,
+	writing_modes:     Writing_Mode,
 	// The line the symbol is placed along, in its buffer's `pools.lines`.
-	line:           Pool_Range,
+	line:              Pool_Range,
 	// The distance along `line` from the anchor to each vertex, in its
 	// buffer's `pools.tile_distances`. Empty for icons.
-	tile_distances: Pool_Range,
+	tile_distances:    Pool_Range,
 	// The x offset of each glyph, or of the icon, in its buffer's
 	// `pools.glyph_offsets`. There are four vertices for each.
-	glyph_offsets:  Pool_Range,
+	glyph_offsets:     Pool_Range,
 	// Along-line extent `[left, right]` of the run's glyph quads relative to
 	// its anchor, in `ONE_EM` units.
-	glyph_span:     [2]f32,
+	glyph_span:        [2]f32,
+	// Along-line extent `[first, last]` of the run's ungrouped glyph centers
+	// relative to its anchor, in `ONE_EM` units. Matches the ends of
+	// `glyph_offsets` for ungrouped runs, and preserves collision reach beyond
+	// shared group anchors for grouped runs.
+	glyph_center_span: [2]f32,
 	// The index of the run's first vertex.
-	start_index:    int,
-	angle:          f32,
+	start_index:       int,
+	angle:             f32,
 	// The symbol's `symbol-height-offset`, in meters above the ground.
-	height_offset:  f32,
+	height_offset:     f32,
 }
 
 // The quads of a bucket's text, icons or SDF icons.

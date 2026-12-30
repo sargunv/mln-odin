@@ -1432,7 +1432,7 @@ port__tile_store__contents__trimmed_cuts_each_kind :: proc(t: ^testing.T) {
 	}
 	insert_text :: proc(stack: ^Shape_Results_Stack, char: rune, glyph: u16) {
 		shaped := shaped_text_default()
-		append(&shaped.glyphs, Glyph_ID{code = glyph})
+		append(&shaped.glyphs, Shaped_Glyph{id = {code = glyph}})
 		texts, _ := mln_style.sorted_map_get(stack, FACE)
 		_, _ = mln_style.sorted_map_insert(texts, text_of(char), support.arc_create(shaped, shaped_text_destroy))
 	}

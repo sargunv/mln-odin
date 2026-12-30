@@ -30,7 +30,7 @@ indices :: proc(t: ^testing.T, text: string, expected: []int, loc := #caller_loc
 	defer delete(line)
 	found := make([dynamic]int)
 	defer delete(found)
-	it := opportunities(&string_, line)
+	it := opportunities(line, string_.styled_text.styles[:], string_.sections[:])
 	for opportunity in opportunities_next(&it) {
 		append(&found, opportunity.index)
 	}
@@ -43,7 +43,7 @@ expect_opportunities :: proc(t: ^testing.T, text: ^Tagged_String, expected: []Op
 	defer delete(line)
 	found := make([dynamic]Opportunity)
 	defer delete(found)
-	it := opportunities(text, line)
+	it := opportunities(line, text.styled_text.styles[:], text.sections[:])
 	for opportunity in opportunities_next(&it) {
 		append(&found, opportunity)
 	}
@@ -172,8 +172,8 @@ port__text__line_breaks__lines_of_widths_below_zero_break :: proc(t: ^testing.T)
 	testing.expectf(t, slice.equal(found, []int{1, 2, 3, 4}), "%v", found)
 }
 
-// What moves the pen: a shaped glyph's advance past 0.01 at its section's scale
-// and the spacing, nothing for a smaller one, and an image's width at the text's
+// What moves the pen: a shaped glyph's advance at its section's scale, with the
+// spacing where its cluster advances past 0.01, and an image's width at the text's
 // size, multiplied by an em before the division (`f32`s differ in the last bit
 // otherwise).
 @(test)
@@ -183,23 +183,24 @@ port__text__line_breaks__glyphs_without_an_advance_take_no_spacing :: proc(t: ^t
 	defer image_positions_destroy(&images)
 	glyphs := glyph_positions_default()
 	defer glyph_positions_destroy(&glyphs)
-	shaped := support.arc_create(
-		Shaped_Text{glyphs = make([dynamic]Glyph_ID), adjusts = make([dynamic]Glyph_Adjust)},
-		shaped_text_destroy,
-	)
+	shaped := support.arc_create(Shaped_Text{glyphs = make([dynamic]Shaped_Glyph)}, shaped_text_destroy)
 	defer support.arc_release(shaped)
 	face := Glyph_Font(7)
-	for advance in ([?]f32{8.0, 0.01, 0.005, 0.25}) {
-		append(&shaped.glyphs, Glyph_ID{code = 100, font = face})
-		append(&shaped.adjusts, Glyph_Adjust{x_offset = 0.0, y_offset = 0.0, advance = advance})
+	for advance, i in ([?]f32{8.0, 0.01, 0.005, 0.25}) {
+		glyph := Shaped_Glyph {
+			id = {code = 100, font = face},
+			cluster = u16(i),
+			adjust = {advance = advance},
+		}
+		append(&shaped.glyphs, glyph)
 	}
 	string_ := tagged_string_default()
 	defer tagged_string_destroy(&string_)
 	options := section_options_make(0.5, make(Font_Stack), face, nil)
-	tagged_string_add_shaped_section(&string_, shaped, false, options)
+	tagged_string_add_shaped_section(&string_, shaped, false, {}, options)
 	tagged_string_add_image_section(&string_, "a", .Bottom)
 
-	expected := [?]f32{5.0, 0.0, 0.0, 1.125, 7.857142925262451}
+	expected := [?]f32{5.0, 0.005, 0.0025, 1.125, 7.857142925262451}
 	it := glyph_advances(&string_, 1.0, &glyphs, &images, 10.5)
 	i := 0
 	for advance in glyph_advances_next(&it) {

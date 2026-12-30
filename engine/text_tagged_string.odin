@@ -129,13 +129,18 @@ Section :: union #no_nil {
 }
 
 // Glyphs that a font face shaped, in visual order. The section's text
-// holds U+FFFC OBJECT REPLACEMENT CHARACTER for each. Bidi reorders a
+// holds U+FFFC OBJECT REPLACEMENT CHARACTER for each of `glyph_range`. Bidi reorders a
 // section shaped right to left as one block, and the glyphs of one
 // shaped top to bottom stand upright in a vertical line.
 Section_Shaped :: struct {
-	options:   Section_Options, // Owned.
-	shaped:    ^Shaped_Text, // Strong.
-	direction: Shape_Direction,
+	options:       Section_Options, // Owned.
+	shaped:        ^Shaped_Text, // Strong.
+	direction:     Shape_Direction,
+	// The part of `shaped.glyphs` that the section covers.
+	glyph_range:   support.Range(u32),
+	// The part of `tagged_string_logical_text` that `shaped` is from, which the
+	// glyphs' clusters count from the start of. Empty without logical text.
+	logical_range: support.Range(u32),
 }
 
 // An inline image.
@@ -156,6 +161,8 @@ section_clone :: proc(self: ^Section, allocator := context.allocator) -> Section
 			options = section_options_clone(&section.options, allocator),
 			shaped = support.arc_clone(section.shaped),
 			direction = section.direction,
+			glyph_range = section.glyph_range,
+			logical_range = section.logical_range,
 		}
 	case Section_Image:
 		return Section_Image{id = strings.clone(section.id, allocator), vertical_align = section.vertical_align}
@@ -329,22 +336,30 @@ tagged_string_add_text_section :: proc(self: ^Tagged_String, text: []rune, optio
 }
 
 // Appends a section of glyphs that a font face shaped, in visual order,
-// from text that runs right to left if `rtl`. Borrows `shaped` and takes a
-// reference of its own; takes ownership of `options`.
+// from `logical_range` of `tagged_string_logical_text` (an empty range without
+// logical text), which runs right to left if `rtl`. Borrows `shaped` and takes
+// a reference of its own; takes ownership of `options`.
 tagged_string_add_shaped_section :: proc(
 	self: ^Tagged_String,
 	shaped: ^Shaped_Text,
 	rtl: bool,
+	logical_range: support.Range(int),
 	options: Section_Options,
 ) {
-	tagged_string_push_shaped_section(self, shaped, shape_direction_horizontal(rtl), options)
+	tagged_string_push_shaped_section(self, shaped, shape_direction_horizontal(rtl), logical_range, options)
 }
 
-// Appends a section of glyphs that a font face shaped top to bottom,
-// which stand upright in a vertical line. Borrows `shaped` and takes a
-// reference of its own; takes ownership of `options`.
-tagged_string_add_upright_section :: proc(self: ^Tagged_String, shaped: ^Shaped_Text, options: Section_Options) {
-	tagged_string_push_shaped_section(self, shaped, .Top_To_Bottom, options)
+// Appends a section of glyphs that a font face shaped top to bottom from
+// `logical_range` of `tagged_string_logical_text`, which stand upright in a
+// vertical line. Borrows `shaped` and takes a reference of its own; takes
+// ownership of `options`.
+tagged_string_add_upright_section :: proc(
+	self: ^Tagged_String,
+	shaped: ^Shaped_Text,
+	logical_range: support.Range(int),
+	options: Section_Options,
+) {
+	tagged_string_push_shaped_section(self, shaped, .Top_To_Bottom, logical_range, options)
 }
 
 // Borrows `shaped` and takes a reference of its own; takes ownership of
@@ -354,6 +369,7 @@ tagged_string_push_shaped_section :: proc(
 	self: ^Tagged_String,
 	shaped: ^Shaped_Text,
 	direction: Shape_Direction,
+	logical_range: support.Range(int),
 	options: Section_Options,
 ) {
 	for _ in shaped.glyphs {
@@ -361,7 +377,13 @@ tagged_string_push_shaped_section :: proc(
 	}
 	tagged_string_push_section(
 		self,
-		Section_Shaped{options = options, shaped = support.arc_clone(shaped), direction = direction},
+		Section_Shaped {
+			options = options,
+			shaped = support.arc_clone(shaped),
+			direction = direction,
+			glyph_range = {0, u32(min(len(shaped.glyphs), int(max(u32))))},
+			logical_range = {u32(min(logical_range.start, int(max(u32)))), u32(min(logical_range.end, int(max(u32))))},
+		},
 	)
 }
 

@@ -19,8 +19,9 @@ with keys in the orders below and no whitespace.
   with the outer one first, and `canonical` a tile, `[z,x,y]`.
 - A mesh is `{"vertices":[[x,y],...],"triangles":[[a,b,c],...],"lines":[[a,b],...]}`.
 - A quad is `{"tl","tr","bl","br":[x,y],"tex":[x,y,w,h],"pixel_offset_tl",
-  "pixel_offset_br","glyph_offset":[x,y],"is_sdf":b,"section_index":n,
-  "min_font_scale":[x,y]}`, all `f32`.
+  "pixel_offset_br","glyph_offset":[x,y],"glyph_center_x":f,"is_sdf":b,
+  "section_index":n,"min_font_scale":[x,y]}`, all `f32`; an icon's has no
+  `glyph_center_x`.
 - An image is `{"padded_rect":[x,y,w,h],"pixel_ratio":f,"sdf":b,"stretch_x",
   "stretch_y":[[a,b],...],"content":[left,top,right,bottom]|null,
   "text_fit_width","text_fit_height":"StretchOrShrink"|"StretchOnly"|

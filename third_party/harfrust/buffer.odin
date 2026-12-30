@@ -123,6 +123,12 @@ Glyph_Flags :: distinct bit_set[Glyph_Flag;u32]
 // All the currently defined flags.
 GLYPH_FLAGS_ALL :: Glyph_Flags{.Unsafe_To_Break, .Unsafe_To_Concat, .Safe_To_Insert_Tatweel}
 
+// The flags of a shaped glyph.
+@(require_results)
+glyph_info_flags :: proc(self: ^Glyph_Info) -> Glyph_Flags {
+	return transmute(Glyph_Flags)self.mask & GLYPH_FLAGS_ALL
+}
+
 @(private)
 Cluster_Level_Code :: u32
 @(private)

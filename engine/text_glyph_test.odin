@@ -251,8 +251,15 @@ port__text__glyph__shape_results_cross_the_wire :: proc(t: ^testing.T) {
 	results := shape_results_default()
 	defer mln_style.sorted_map_destroy(&results)
 	shaped := shaped_text_default()
-	append(&shaped.glyphs, Glyph_ID{code = 7, font = Glyph_Font(3)})
-	append(&shaped.adjusts, Glyph_Adjust{x_offset = 1, y_offset = 2, advance = 3})
+	append(
+		&shaped.glyphs,
+		Shaped_Glyph {
+			id = {code = 7, font = Glyph_Font(3)},
+			cluster = 1,
+			flags = {.Unsafe_To_Break},
+			adjust = {x_offset = 1, y_offset = 2, advance = 3},
+		},
+	)
 	texts := shape_results_texts_default()
 	mln_style.sorted_map_insert(&texts, runes("ab"), support.arc_create(shaped, shaped_text_destroy))
 	stack := shape_results_stack_default()

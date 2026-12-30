@@ -49,10 +49,12 @@ when FEATURE_FONT_FACE_SHAPER {
 		shaper_shape(shaper, {'中', 'A'}, .Left_To_Right, nil, &shaped)
 		testing.expect_value(t, len(shaped.glyphs), 2)
 		glyphs := make([dynamic]Glyph, 0, len(shaped.glyphs))
-		for id in shaped.glyphs {
-			append(&glyphs, shaper_rasterize_glyph(shaper, id))
+		adjusts := make([dynamic]Glyph_Adjust, 0, len(shaped.glyphs))
+		for placed in shaped.glyphs {
+			append(&adjusts, placed.adjust)
+			append(&glyphs, shaper_rasterize_glyph(shaper, placed.id))
 		}
-		return {slice.clone_to_dynamic(shaped.adjusts[:]), glyphs}
+		return {adjusts, glyphs}
 	}
 
 	// The glyph's coverage: the sum of its alpha values.

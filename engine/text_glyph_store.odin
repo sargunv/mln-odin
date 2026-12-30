@@ -442,38 +442,50 @@ shaped_texts_destroy :: proc(self: ^Shaped_Texts) {
 	self^ = {}
 }
 
-// The texts shaped since `shaping_revision` was `revision`. Non-system font
-// faces are keyed by `Glyph_Font` and orientation so identical labels across
-// different font stacks share one shaping; `GLYPH_FONT_SYSTEM` is keyed by
-// `Font_Stack` because device font choices are per stack, and shapes only
-// horizontally.
+// The texts shaped since `shaping_revision` was `revision`. Stacks of one face
+// share entries by `Glyph_Font` and orientation; stacks with fallback faces and
+// `GLYPH_FONT_SYSTEM` are keyed by `Font_Stack` because fallback and device font
+// choices depend on the stack.
 //
 // Make one with `shape_cache_default` and free it with `shape_cache_destroy`.
 @(private = "file")
 Shape_Cache :: struct {
-	revision: u64,
-	texts:    int,
-	faces:    mln_style.Sorted_Map(Shape_Requests_Key, Shaped_Texts), // Owned.
-	system:   mln_style.Sorted_Map(Font_Stack, Shaped_Texts), // Owned.
+	revision:  u64,
+	texts:     int,
+	faces:     Shape_Cache_Faces, // Owned.
+	per_stack: mln_style.Sorted_Map(Font_Stack, Shape_Cache_Faces), // Owned.
+}
+
+@(private = "file")
+Shape_Cache_Faces :: mln_style.Sorted_Map(Shape_Requests_Key, Shaped_Texts)
+
+@(private = "file")
+shape_cache_faces_destroy :: proc(self: ^Shape_Cache_Faces) {
+	mln_style.sorted_map_destroy(self)
+}
+
+@(private = "file", require_results)
+shape_cache_faces_default :: proc(allocator := context.allocator) -> Shape_Cache_Faces {
+	return mln_style.sorted_map_make(
+		Shape_Requests_Key,
+		Shaped_Texts,
+		nil,
+		shaped_texts_destroy,
+		shape_requests_key_cmp,
+		allocator,
+	)
 }
 
 // Returns memory from `allocator`; free it with `shape_cache_destroy`.
 @(private = "file", require_results)
 shape_cache_default :: proc(allocator := context.allocator) -> Shape_Cache {
 	return {
-		faces = mln_style.sorted_map_make(
-			Shape_Requests_Key,
-			Shaped_Texts,
-			nil,
-			shaped_texts_destroy,
-			shape_requests_key_cmp,
-			allocator,
-		),
-		system = mln_style.sorted_map_make(
+		faces = shape_cache_faces_default(allocator),
+		per_stack = mln_style.sorted_map_make(
 			Font_Stack,
-			Shaped_Texts,
+			Shape_Cache_Faces,
 			font_stack_destroy,
-			shaped_texts_destroy,
+			shape_cache_faces_destroy,
 			font_stack_cmp,
 			allocator,
 		),
@@ -484,7 +496,7 @@ shape_cache_default :: proc(allocator := context.allocator) -> Shape_Cache {
 @(private = "file")
 shape_cache_destroy :: proc(self: ^Shape_Cache) {
 	mln_style.sorted_map_destroy(&self.faces)
-	mln_style.sorted_map_destroy(&self.system)
+	mln_style.sorted_map_destroy(&self.per_stack)
 	self^ = {}
 }
 
@@ -494,28 +506,29 @@ shape_cache_clear :: proc(self: ^Shape_Cache, revision: u64) {
 	self.revision = revision
 	self.texts = 0
 	mln_style.sorted_map_clear(&self.faces)
-	mln_style.sorted_map_clear(&self.system)
+	mln_style.sorted_map_clear(&self.per_stack)
 }
 
-// The shaping of `text`, or nil where the cache lacks it. Borrowed: valid until
-// the cache changes.
+// The shaping of `text`, or nil where the cache lacks it; `per_stack` if it is
+// the font stack's own rather than its face's. Borrowed: valid until the cache
+// changes.
 @(private = "file", require_results)
 shape_cache_get :: proc(
 	self: ^Shape_Cache,
 	font_stack: ^Font_Stack,
 	key: Shape_Requests_Key,
+	per_stack: bool,
 	text: []rune,
 ) -> ^Shaped_Text {
-	table: ^Shaped_Texts
-	if key.font == GLYPH_FONT_SYSTEM {
-		table, _ = mln_style.sorted_map_get(&self.system, font_stack^)
-	} else {
-		table, _ = mln_style.sorted_map_get(&self.faces, key)
+	faces := &self.faces
+	if per_stack || key.font == GLYPH_FONT_SYSTEM {
+		faces, _ = mln_style.sorted_map_get(&self.per_stack, font_stack^)
+		if faces == nil {
+			return nil
+		}
 	}
-	if table == nil {
-		return nil
-	}
-	return table[text_key(text)]
+	table, found := mln_style.sorted_map_get(faces, key)
+	return table[text_key(text)] if found else nil
 }
 
 // Keeps `shaped`, the shaping of `text`, emptying the cache first if it
@@ -526,27 +539,25 @@ shape_cache_insert :: proc(
 	self: ^Shape_Cache,
 	font_stack: ^Font_Stack,
 	key: Shape_Requests_Key,
+	per_stack: bool,
 	text: []rune,
 	shaped: ^Shaped_Text,
 ) {
 	if self.texts >= SHAPE_CACHE_TEXTS {
 		shape_cache_clear(self, self.revision)
 	}
-	table: ^Shaped_Texts
-	if key.font == GLYPH_FONT_SYSTEM {
+	faces := &self.faces
+	if per_stack || key.font == GLYPH_FONT_SYSTEM {
 		found: bool
-		if table, found = mln_style.sorted_map_get(&self.system, font_stack^); !found {
-			table = mln_style.entry_or_insert(
-				mln_style.sorted_map_entry(&self.system, font_stack_clone(font_stack, self.system.allocator)),
-				make(Shaped_Texts, self.system.allocator),
+		if faces, found = mln_style.sorted_map_get(&self.per_stack, font_stack^); !found {
+			allocator := self.per_stack.allocator
+			faces = mln_style.entry_or_insert(
+				mln_style.sorted_map_entry(&self.per_stack, font_stack_clone(font_stack, allocator)),
+				shape_cache_faces_default(allocator),
 			)
 		}
-	} else {
-		table = mln_style.entry_or_insert(
-			mln_style.sorted_map_entry(&self.faces, key),
-			make(Shaped_Texts, self.faces.allocator),
-		)
 	}
+	table := mln_style.entry_or_insert(mln_style.sorted_map_entry(faces, key), make(Shaped_Texts, faces.allocator))
 	characters := text_key(text)
 	if previous, found := &table[characters]; found {
 		support.arc_release(previous^)
@@ -1231,6 +1242,7 @@ glyph_store_resolve_inner :: proc(
 	defer if !ok {
 		mln_style.sorted_set_destroy(&failed)
 	}
+	shaping: Shape_Results
 	for {
 		waits := false
 		needed := make([dynamic]Needed_Range, context.temp_allocator)
@@ -1340,7 +1352,21 @@ glyph_store_resolve_inner :: proc(
 				// and needs to fall back to its PBF range.
 				continue
 			}
-			break
+			pass := Shape_Pass {
+				since  = since,
+				failed = &failed,
+				needed = make([dynamic]Needed_Range, context.temp_allocator),
+			}
+			results, shaped := glyph_store_shape_requests(self, &dependencies.shapes, &pass, allocator)
+			if shaped {
+				shaping = results
+				break
+			}
+			if len(pass.needed) == 0 {
+				return {}, false
+			}
+			waits = pass.waits
+			to_request = pass.needed
 		}
 
 		// A font file that a face holds loads at once, and the glyphs
@@ -1401,7 +1427,7 @@ glyph_store_resolve_inner :: proc(
 			}
 		}
 	}
-	shaping := glyph_store_shape(self, &dependencies.shapes, &glyphs, &colors, allocator)
+	glyph_store_rasterize_shaped_glyphs(self, &shaping, &dependencies.shapes, &glyphs, &colors)
 	color_glyphs := glyph_store_resolve_colors(self, colors[:], allocator)
 	return {glyphs = glyphs, color_glyphs = color_glyphs, shaping = shaping, failed = failed}, true
 }
@@ -1830,59 +1856,56 @@ glyph_store_resolve_colors :: proc(
 	return colors
 }
 
-// Shapes each font-face text with its font, and the device's fonts'
-// text with theirs, and adds the monochrome glyphs to `glyphs` and the color
-// ones to `colors`. Returns memory from `allocator`; free it with
-// `mln_style.sorted_map_destroy`.
+// What one pass over the texts to shape finds that it lacks.
+@(private = "file")
+Shape_Pass :: struct {
+	// The failure at which the wait began.
+	since:  u64,
+	// The ranges that failed during the wait.
+	failed: ^Glyph_Ranges, // Borrowed: valid during the resolve.
+	// The font files to load before shaping can finish, in temp memory.
+	needed: [dynamic]Needed_Range,
+	// Whether a font file is loading or a device font is being chosen.
+	waits:  bool,
+}
+
+// Shapes each requested text with its font face, or with the device's fonts.
+// `ok` is false where a primary face lacks a glyph and the fallback faces that
+// may have it must load first, or a device font must be chosen: `pass` then has
+// what is missing, each range once in the order of `needed_range_cmp`.
+//
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
 @(private = "file", require_results)
-glyph_store_shape :: proc(
+glyph_store_shape_requests :: proc(
 	self: ^Glyph_Store,
 	requests: ^Shape_Requests,
-	glyphs: ^Glyph_Map,
-	colors: ^[dynamic]Color_Request,
+	pass: ^Shape_Pass,
 	allocator := context.allocator,
-) -> Shape_Results {
+) -> (
+	results: Shape_Results,
+	ok: bool,
+) {
 	Resolved_Text :: struct {
 		text:   ^[dynamic]rune, // Borrowed: `requests` has it.
-		scales: u8,
 		shaped: ^Shaped_Text, // Strong.
-	}
-	Missed_Text :: struct {
-		text:   ^[dynamic]rune, // Borrowed: `requests` has it.
-		scales: u8,
-	}
-	// The glyphs that a font stack's texts shaped to, each with the scales of
-	// the texts.
-	Requested_Glyphs :: struct {
-		stack: Font_Stack_Hash,
-		ids:   [dynamic]Glyph_ID, // In temp memory: the keys of `masks`, in the order they were met.
-		masks: map[Glyph_ID]u8, // In temp memory.
 	}
 	if self.shape_cache.revision != self.shaping_revision {
 		shape_cache_clear(&self.shape_cache, self.shaping_revision)
 	}
-	results := shape_results_default(allocator)
-	requested := make([dynamic]Requested_Glyphs, 0, len(requests.keys), context.temp_allocator)
+	results = shape_results_default(allocator)
+	defer if !ok {
+		mln_style.sorted_map_destroy(&results)
+	}
 
 	for &font_stack, i in requests.keys {
-		append(
-			&requested,
-			Requested_Glyphs {
-				font_stack_hash(&font_stack),
-				make([dynamic]Glyph_ID, context.temp_allocator),
-				make(map[Glyph_ID]u8, context.temp_allocator),
-			},
-		)
-		stack_glyphs := &requested[len(requested) - 1]
 		font_types := &requests.values[i]
 		for key, j in font_types.keys {
 			font, orientation := key.font, key.orientation
 			strs := font_types.values[j].keys[:]
-			scales := font_types.values[j].values[:]
 			resolved_texts := make([dynamic]Resolved_Text, 0, len(strs), context.temp_allocator)
 			if font == GLYPH_FONT_SYSTEM {
-				for &str, k in strs {
-					shaped := support.arc_clone(shape_cache_get(&self.shape_cache, &font_stack, key, str[:]))
+				for &str in strs {
+					shaped := support.arc_clone(shape_cache_get(&self.shape_cache, &font_stack, key, true, str[:]))
 					if shaped == nil {
 						text := shaped_text_default(self.allocator)
 						switch orientation {
@@ -1892,29 +1915,42 @@ glyph_store_shape :: proc(
 									self,
 									&font_stack,
 									run.text[:],
+									run.start,
 									shape_direction_horizontal(run.rtl),
 									&text,
 								)
 							}
 						case .Upright:
-							glyph_store_shape_with_system_fonts(self, &font_stack, str[:], .Top_To_Bottom, &text)
+							glyph_store_shape_with_system_fonts(self, &font_stack, str[:], 0, .Top_To_Bottom, &text)
 						}
 						shaped = support.arc_create(text, shaped_text_destroy, self.allocator)
-						shape_cache_insert(&self.shape_cache, &font_stack, key, str[:], support.arc_clone(shaped))
+						shape_cache_insert(
+							&self.shape_cache,
+							&font_stack,
+							key,
+							true,
+							str[:],
+							support.arc_clone(shaped),
+						)
 					}
-					append(&resolved_texts, Resolved_Text{&str, scales[k], shaped})
+					append(&resolved_texts, Resolved_Text{&str, shaped})
 				}
 			} else if shaper := glyph_store_shaper(self, font); shaper != nil {
 				defer font_face_shaper_release(shaper)
+				fallbacks := glyph_store_fallback_faces(self, &font_stack, font)
+				has_fallbacks := len(fallbacks) != 0
 				// Snapshot cache hits before inserting new entries so a
 				// mid-batch cache clear at `SHAPE_CACHE_TEXTS` never drops
 				// results from this batch.
-				missed_texts := make([dynamic]Missed_Text, context.temp_allocator)
+				missed_texts := make([dynamic]^[dynamic]rune, context.temp_allocator)
 				all_runs := make([dynamic]Font_Face_Shaper_Shape_Batch_Run, context.temp_allocator)
+				// Where each run starts in its text.
+				starts := make([dynamic]int, context.temp_allocator)
 				run_counts := make([dynamic]int, context.temp_allocator)
-				for &str, k in strs {
-					if shaped := shape_cache_get(&self.shape_cache, &font_stack, key, str[:]); shaped != nil {
-						append(&resolved_texts, Resolved_Text{&str, scales[k], support.arc_clone(shaped)})
+				for &str in strs {
+					if shaped := shape_cache_get(&self.shape_cache, &font_stack, key, has_fallbacks, str[:]);
+					   shaped != nil {
+						append(&resolved_texts, Resolved_Text{&str, support.arc_clone(shaped)})
 						continue
 					}
 					switch orientation {
@@ -1926,31 +1962,63 @@ glyph_store_shape :: proc(
 								&all_runs,
 								Font_Face_Shaper_Shape_Batch_Run{run.text[:], shape_direction_horizontal(run.rtl)},
 							)
+							append(&starts, run.start)
 						}
 					// Upright text runs down the line as written.
 					case .Upright:
 						append(&run_counts, 1)
 						append(&all_runs, Font_Face_Shaper_Shape_Batch_Run{str[:], .Top_To_Bottom})
+						append(&starts, 0)
 					}
-					append(&missed_texts, Missed_Text{&str, scales[k]})
+					append(&missed_texts, &str)
 				}
 				if len(missed_texts) > 0 {
 					batch_out := font_face_shaper_shape_batch(shaper, all_runs[:], self.language, self.allocator)
 					next := 0
-					for missed, k in missed_texts {
-						str := missed.text
+					for str, k in missed_texts {
 						combined := shaped_text_default(self.allocator)
+						complete, cacheable := true, true
 						for _ in 0 ..< run_counts[k] {
-							if next < len(batch_out) {
-								part := &batch_out[next]
-								next += 1
+							if next >= len(batch_out) {
+								break
+							}
+							part, run, start := &batch_out[next], &all_runs[next], starts[next]
+							next += 1
+							if has_fallbacks && shaped_text_has_missing_glyph(part) {
+								resolved, kept := glyph_store_resolve_run_fallbacks(
+									self,
+									&font_stack,
+									font,
+									fallbacks,
+									run,
+									start,
+									part,
+									pass,
+									&combined,
+								)
+								complete &&= resolved
+								cacheable &&= kept
+							} else {
+								shaped_text_offset_clusters(part, start)
 								append(&combined.glyphs, ..part.glyphs[:])
-								append(&combined.adjusts, ..part.adjusts[:])
 							}
 						}
+						if !complete {
+							shaped_text_destroy(&combined)
+							continue
+						}
 						shaped := support.arc_create(combined, shaped_text_destroy, self.allocator)
-						shape_cache_insert(&self.shape_cache, &font_stack, key, str[:], support.arc_clone(shaped))
-						append(&resolved_texts, Resolved_Text{str, missed.scales, shaped})
+						if cacheable {
+							shape_cache_insert(
+								&self.shape_cache,
+								&font_stack,
+								key,
+								has_fallbacks,
+								str[:],
+								support.arc_clone(shaped),
+							)
+						}
+						append(&resolved_texts, Resolved_Text{str, shaped})
 					}
 					support.destroy_all(batch_out[:], shaped_text_destroy)
 					delete(batch_out, self.allocator)
@@ -1958,19 +2026,23 @@ glyph_store_shape :: proc(
 			} else {
 				empty := support.arc_create(shaped_text_default(self.allocator), shaped_text_destroy, self.allocator)
 				defer support.arc_release(empty)
-				for &str, k in strs {
-					shaped := support.arc_clone(shape_cache_get(&self.shape_cache, &font_stack, key, str[:]))
+				for &str in strs {
+					shaped := support.arc_clone(shape_cache_get(&self.shape_cache, &font_stack, key, false, str[:]))
 					if shaped == nil {
-						shape_cache_insert(&self.shape_cache, &font_stack, key, str[:], support.arc_clone(empty))
+						shape_cache_insert(
+							&self.shape_cache,
+							&font_stack,
+							key,
+							false,
+							str[:],
+							support.arc_clone(empty),
+						)
 						shaped = support.arc_clone(empty)
 					}
-					append(&resolved_texts, Resolved_Text{&str, scales[k], shaped})
+					append(&resolved_texts, Resolved_Text{&str, shaped})
 				}
 			}
 
-			if len(resolved_texts) == 0 {
-				continue
-			}
 			types, held := mln_style.sorted_map_get(&results, font_stack)
 			if !held {
 				types = mln_style.entry_or_insert(
@@ -1983,19 +2055,76 @@ glyph_store_shape :: proc(
 				shape_results_texts_default(allocator),
 			)
 			for resolved_text in resolved_texts {
-				str, shaped := resolved_text.text, resolved_text.shaped
-				for glyph_id in shaped.glyphs {
-					if mask, met := &stack_glyphs.masks[glyph_id]; met {
-						mask^ |= resolved_text.scales
-					} else {
-						stack_glyphs.masks[glyph_id] = resolved_text.scales
-						append(&stack_glyphs.ids, glyph_id)
-					}
-				}
-
-				if old, replaced := mln_style.sorted_map_insert(texts, dynamic_rune_clone(str, allocator), shaped);
-				   replaced {
+				if old, replaced := mln_style.sorted_map_insert(
+					texts,
+					dynamic_rune_clone(resolved_text.text, allocator),
+					resolved_text.shaped,
+				); replaced {
 					support.arc_release(old)
+				}
+			}
+		}
+	}
+
+	if len(pass.needed) != 0 || pass.waits {
+		mln_style.sort_by(pass.needed[:], needed_range_cmp)
+		kept := 0
+		for i in 0 ..< len(pass.needed) {
+			if kept == 0 || needed_range_cmp(&pass.needed[kept - 1], &pass.needed[i]) != .Equal {
+				pass.needed[kept] = pass.needed[i]
+				kept += 1
+			}
+		}
+		resize(&pass.needed, kept)
+		return results, false
+	}
+	return results, true
+}
+
+// Adds the glyphs that `shaping`, the shaping of `requests`, draws: the
+// monochrome ones to `glyphs` and the color ones to `colors`. Rasterizes those
+// that no text drew before.
+@(private = "file")
+glyph_store_rasterize_shaped_glyphs :: proc(
+	self: ^Glyph_Store,
+	shaping: ^Shape_Results,
+	requests: ^Shape_Requests,
+	glyphs: ^Glyph_Map,
+	colors: ^[dynamic]Color_Request,
+) {
+	// The glyphs that a font stack's texts shaped to, each with the scales of
+	// the texts.
+	Requested_Glyphs :: struct {
+		stack: Font_Stack_Hash,
+		ids:   [dynamic]Glyph_ID, // In temp memory: the keys of `masks`, in the order they were met.
+		masks: map[Glyph_ID]u8, // In temp memory.
+	}
+	requested := make([dynamic]Requested_Glyphs, 0, len(requests.keys), context.temp_allocator)
+	for &font_stack, i in requests.keys {
+		append(
+			&requested,
+			Requested_Glyphs {
+				font_stack_hash(&font_stack),
+				make([dynamic]Glyph_ID, context.temp_allocator),
+				make(map[Glyph_ID]u8, context.temp_allocator),
+			},
+		)
+		stack_glyphs := &requested[len(requested) - 1]
+		stack_results := mln_style.sorted_map_get(shaping, font_stack) or_continue
+		font_types := &requests.values[i]
+		for key, j in font_types.keys {
+			shaped_texts := mln_style.sorted_map_get(stack_results, key) or_continue
+			strs := &font_types.values[j]
+			for str, k in strs.keys {
+				shaped := mln_style.sorted_map_get(shaped_texts, str) or_continue
+				scales := strs.values[k]
+				for glyph in shaped^.glyphs {
+					if mask, met := &stack_glyphs.masks[glyph.id]; met {
+						mask^ |= scales
+					} else {
+						stack_glyphs.masks[glyph.id] = scales
+						append(&stack_glyphs.ids, glyph.id)
+					}
 				}
 			}
 		}
@@ -2066,49 +2195,221 @@ glyph_store_shape :: proc(
 			}
 		}
 	}
-	return results
 }
 
-// Shapes `text` with the device's fonts in `direction`, a piece at a
-// time: each piece the clusters that one face was chosen for. A cluster
-// that no face draws, or whose face doesn't load, is left out.
+// A part of a text, and the font that shapes it.
+@(private = "file")
+Piece :: struct {
+	font:  Glyph_Font,
+	range: support.Range(int),
+}
+
+// Adds `range` of `font` to `pieces`: to the last piece when it has the same
+// font and ends where `range` starts.
+@(private = "file")
+push_piece :: proc(pieces: ^[dynamic]Piece, font: Glyph_Font, range: support.Range(int)) {
+	if len(pieces) != 0 {
+		last := &pieces[len(pieces) - 1]
+		if last.font == font && last.range.end == range.start {
+			last.range.end = range.end
+			return
+		}
+	}
+	append(pieces, Piece{font, range})
+}
+
+// Shapes `text`, which starts at the character `cluster_offset` of its label,
+// with the device's fonts in `direction`, a piece at a time: each piece the
+// clusters that one face was chosen for. A cluster that no face draws, or whose
+// face doesn't load, is left out.
 @(private = "file")
 glyph_store_shape_with_system_fonts :: proc(
 	self: ^Glyph_Store,
 	font_stack: ^Font_Stack,
 	text: []rune,
+	cluster_offset: int,
 	direction: Shape_Direction,
 	shaped: ^Shaped_Text,
 ) {
-	Piece :: struct {
-		font: Glyph_Font,
-		text: [dynamic]rune, // In temp memory.
-	}
 	entry, held := mln_style.sorted_map_get(&self.entries, font_stack^)
 	if !held {
 		return
 	}
 	pieces := make([dynamic]Piece, context.temp_allocator)
+	offset := 0
 	it := clusters(text)
 	for cluster in clusters_next(&it) {
+		start := offset
+		offset += len(cluster)
 		chosen := entry.device[text_key(cluster)].(Device_Font_Chosen) or_continue
 		font := chosen.font.? or_continue
-		if len(pieces) == 0 || pieces[len(pieces) - 1].font != font {
-			append(&pieces, Piece{font, make([dynamic]rune, context.temp_allocator)})
-		}
-		append(&pieces[len(pieces) - 1].text, ..cluster)
+		push_piece(&pieces, font, {start, offset})
 	}
+	glyph_store_shape_pieces(self, text, cluster_offset, direction, pieces[:], shaped)
+}
+
+// Appends to `shaped` the glyphs of `pieces` of `text`, which are in logical
+// order, each shaped by its font in `direction`. `text` starts at the character
+// `cluster_offset` of its label. Changes the order of `pieces`.
+@(private = "file")
+glyph_store_shape_pieces :: proc(
+	self: ^Glyph_Store,
+	text: []rune,
+	cluster_offset: int,
+	direction: Shape_Direction,
+	pieces: []Piece,
+	shaped: ^Shaped_Text,
+) {
 	// A right-to-left run's later pieces lie to the left of its earlier
 	// ones.
 	if direction == .Right_To_Left {
-		slice.reverse(pieces[:])
+		slice.reverse(pieces)
 	}
 	for piece in pieces {
 		if shaper := glyph_store_shaper(self, piece.font); shaper != nil {
-			font_face_shaper_shape(shaper, piece.text[:], direction, self.language, shaped)
+			before := len(shaped.glyphs)
+			font_face_shaper_shape(shaper, text[piece.range.start:piece.range.end], direction, self.language, shaped)
+			shaped_text_offset_clusters(shaped, cluster_offset + piece.range.start, before)
 			font_face_shaper_release(shaper)
 		}
 	}
+}
+
+// The font faces of `font_stack` after `primary`, in the order of the stack and
+// then of the faces without a name, in temp memory.
+@(private = "file", require_results)
+glyph_store_fallback_faces :: proc(self: ^Glyph_Store, font_stack: ^Font_Stack, primary: Glyph_Font) -> []Glyph_Font {
+	if self.font_faces == nil || len(self.font_faces.font_faces) <= 1 {
+		return nil
+	}
+	fallbacks := make([dynamic]Glyph_Font, context.temp_allocator)
+	add :: proc(fallbacks: ^[dynamic]Glyph_Font, seen: ^bool, font, primary: Glyph_Font) {
+		if font == primary {
+			seen^ = true
+		} else if seen^ && !slice.contains(fallbacks[:], font) {
+			append(fallbacks, font)
+		}
+	}
+	seen := false
+	faces := self.font_faces.font_faces[:]
+	for name in font_stack {
+		for &face in faces {
+			if name != "" && face.name == name {
+				add(&fallbacks, &seen, face.font, primary)
+			}
+		}
+	}
+	for &face in faces {
+		if face.name == "" {
+			add(&fallbacks, &seen, face.font, primary)
+		}
+	}
+	return fallbacks[:]
+}
+
+// Whether the `unicode-range` that `font`'s face declares covers every base and
+// mark in `cluster`.
+@(private = "file", require_results)
+glyph_store_face_covers_cluster :: proc(self: ^Glyph_Store, font: Glyph_Font, cluster: []rune) -> bool {
+	if font == GLYPH_FONT_SYSTEM {
+		return true
+	}
+	face := glyph_store_face(self, font)
+	if face == nil {
+		return false
+	}
+	for c_ in cluster {
+		if !mln_style.is_variation_selector(c_) && !mln_style.ranges_cover(face.ranges[:], c_) {
+			return false
+		}
+	}
+	return true
+}
+
+// Shapes `run`, which `primary` shaped to `primary_shaped` with glyphs missing
+// and which starts at the character `cluster_offset` of its label, again: each
+// cluster that `primary` lacks a glyph of by the first of `fallbacks` that has
+// all of it, or by `primary` where none does. Appends the glyphs to `shaped`.
+//
+// `resolved` is false when a fallback face must load or a device font be chosen
+// first, which `pass` then holds, and nothing is appended. `cacheable` is false
+// when a face failed to load during the wait, which a later wait tries again.
+@(private = "file", require_results)
+glyph_store_resolve_run_fallbacks :: proc(
+	self: ^Glyph_Store,
+	font_stack: ^Font_Stack,
+	primary: Glyph_Font,
+	fallbacks: []Glyph_Font,
+	run: ^Font_Face_Shaper_Shape_Batch_Run,
+	cluster_offset: int,
+	primary_shaped: ^Shaped_Text,
+	pass: ^Shape_Pass,
+	shaped: ^Shaped_Text,
+) -> (
+	resolved: bool,
+	cacheable: bool,
+) {
+	resolved, cacheable = true, true
+	pieces := make([dynamic]Piece, context.temp_allocator)
+	for slice_ in cluster_slices(run.text, primary_shaped) {
+		chosen := primary
+		cluster := run.text[slice_.range.start:slice_.range.end]
+		candidates: for fallback in fallbacks[:len(fallbacks) if slice_.missing else 0] {
+			candidate := fallback
+			if fallback == GLYPH_FONT_SYSTEM {
+				switch device_font in glyph_store_device_font(self, font_stack, cluster) {
+				case Device_Font_Asked:
+					pass.waits = true
+					resolved = false
+					break candidates
+				case Device_Font_Chosen:
+					candidate = device_font.font.? or_continue candidates
+				}
+			} else if !glyph_store_face_covers_cluster(self, fallback, cluster) {
+				continue
+			}
+
+			if shaper := glyph_store_shaper(self, candidate); shaper != nil {
+				defer font_face_shaper_release(shaper)
+				trial := shaped_text_default(self.allocator)
+				defer shaped_text_destroy(&trial)
+				font_face_shaper_shape(shaper, cluster, run.direction, self.language, &trial)
+				if len(trial.glyphs) != 0 && !shaped_text_has_missing_glyph(&trial) {
+					chosen = candidate
+					break
+				}
+				continue
+			}
+
+			range := glyph_range({code = 0, font = candidate})
+			if state := glyph_store_range_state(self, font_stack, range); state != nil {
+				switch found in state {
+				case Range_State_Loaded:
+					continue
+				case Range_State_Failed:
+					if found.at > pass.since {
+						extend_ranges(pass.failed, font_stack, {range})
+						cacheable = false
+						continue
+					}
+				case Range_State_Loading:
+					pass.waits = true
+					resolved = false
+					break candidates
+				}
+			}
+			append(&pass.needed, Needed_Range{font_stack, range})
+			resolved = false
+			break
+		}
+		if resolved {
+			push_piece(&pieces, chosen, slice_.range)
+		}
+	}
+	if resolved {
+		glyph_store_shape_pieces(self, run.text, cluster_offset, run.direction, pieces[:], shaped)
+	}
+	return resolved, cacheable
 }
 
 // `cluster`'s device font for `font_stack`: `Device_Font_Chosen{nil}` without a
@@ -2773,6 +3074,48 @@ find_face :: proc(faces: []Font_Face, font: Glyph_Font) -> ^Font_Face {
 		}
 	}
 	return nil
+}
+
+// A cluster of a shaped text, and whether a glyph of it is `.notdef`.
+@(private = "file")
+Cluster_Slice :: struct {
+	range:   support.Range(int),
+	missing: bool,
+}
+
+// The clusters of `text` by those of its glyphs `shaped`, in order. A cluster
+// that starts with a combining mark or a variation selector is one with the
+// cluster before it, so that a base and its marks always fall back together. In
+// temp memory.
+@(private = "file", require_results)
+cluster_slices :: proc(text: []rune, shaped: ^Shaped_Text) -> []Cluster_Slice {
+	if len(text) == 0 {
+		return nil
+	}
+	// Whether a cluster starts at each character, and lacks a glyph.
+	Start :: struct {
+		starts:  bool,
+		missing: bool,
+	}
+	starts := make([]Start, len(text), context.temp_allocator)
+	starts[0].starts = true
+	for glyph in shaped.glyphs {
+		start := &starts[min(int(glyph.cluster), len(text) - 1)]
+		start.starts = true
+		start.missing ||= glyph.id.code == 0
+	}
+	slices := make([dynamic]Cluster_Slice, 0, len(text), context.temp_allocator)
+	for start, i in starts {
+		extends := mln_style.extends_previous(text[i]) || mln_style.is_variation_selector(text[i])
+		if start.starts && (i == 0 || !extends) {
+			append(&slices, Cluster_Slice{range = {i, i + 1}, missing = start.missing})
+		} else {
+			last := &slices[len(slices) - 1]
+			last.range.end = i + 1
+			last.missing ||= start.missing
+		}
+	}
+	return slices[:]
 }
 
 // `text`'s clusters, which one font draws: each character with the marks

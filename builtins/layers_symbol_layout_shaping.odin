@@ -616,10 +616,11 @@ with_shaping :: proc(
 				&shaped_string,
 				shaped,
 				mln_engine.starts_right_to_left(sub_string),
+				range,
 				options,
 			)
 		case .Upright:
-			mln_engine.tagged_string_add_upright_section(&shaped_string, shaped, options)
+			mln_engine.tagged_string_add_upright_section(&shaped_string, shaped, range, options)
 		}
 	}
 	mln_engine.tagged_string_set_unshaped_text(

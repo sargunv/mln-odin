@@ -91,12 +91,10 @@ when FEATURE_SYSTEM_FONTS {
 			defer shaped_text_destroy(&shaped)
 			shaper_shape(shaper, text, .Left_To_Right, nil, &shaped)
 			glyphs := make([dynamic]u16, context.temp_allocator)
-			for id in shaped.glyphs {
-				append(&glyphs, id.code)
-			}
 			moved := false
-			for adjust in shaped.adjusts {
-				moved ||= adjust.x_offset != 0.0 || adjust.y_offset != 0.0
+			for glyph in shaped.glyphs {
+				append(&glyphs, glyph.id.code)
+				moved ||= glyph.adjust.x_offset != 0.0 || glyph.adjust.y_offset != 0.0
 			}
 			fmt.printfln(
 				"%s (%s): %s %v -> %v%s",

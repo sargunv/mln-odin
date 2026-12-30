@@ -1,5 +1,6 @@
 package mln_builtins
 
+import "core:math"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
@@ -21,6 +22,10 @@ Symbol_Quad :: struct {
 	pixel_offset_br: [2]f32,
 	// The glyph's offset along a line it follows.
 	glyph_offset:    [2]f32,
+	// The glyph's ungrouped along-line center offset. Matches
+	// `glyph_offset.x` but for grouped line glyphs, where `glyph_offset.x`
+	// is the shared group center.
+	glyph_center_x:  f32,
 	is_sdf:          bool,
 	// The glyph's ordered color planes (`mln_engine.Glyph_Paint`), or 0 for a
 	// single image.
@@ -287,7 +292,11 @@ glyph_quads :: proc(
 	quads := make(Symbol_Quads, 0, count, allocator)
 
 	for &line in shaped_text.lines {
-		for &glyph in line.glyphs {
+		group_center_x: Maybe(f32)
+		for &glyph, i in line.glyphs {
+			if along_line && (i == 0 || glyph.group != line.glyphs[i - 1].group) {
+				group_center_x = group_center(line.glyphs[i:])
+			}
 			rect := glyph.rect
 			paint := glyph.metrics.paint
 			if u32(paint) > 2 {
@@ -333,11 +342,22 @@ glyph_quads :: proc(
 				}
 			}
 
-			glyph_offset := [2]f32{glyph.x + half_advance, glyph.y} if along_line else [2]f32{}
+			center_x := glyph.x + half_advance
+			pivot_x := center_x
+			local_x := -half_advance
+			glyph_center_x := f32(0.0)
+			if along_line {
+				if !rotate_vertical_glyph {
+					pivot_x = group_center_x.? or_else center_x
+					local_x = glyph.x - pivot_x
+				}
+				glyph_center_x = center_x if glyph.metrics.advance > 0 else pivot_x
+			}
+			glyph_offset := [2]f32{pivot_x, glyph.y} if along_line else [2]f32{}
 
 			label_offset := [2]f32{}
 			if !along_line {
-				label_offset = {glyph.x + half_advance + text_offset[0], glyph.y + text_offset[1] - line_offset}
+				label_offset = {center_x + text_offset[0], glyph.y + text_offset[1] - line_offset}
 			}
 			// A vertical glyph is rotated first and moved to its offset after.
 			built_in_offset, verticalized_label_offset := label_offset, [2]f32{}
@@ -348,7 +368,7 @@ glyph_quads :: proc(
 			// The rect buffer is in 1x logical units; only rect.w/h carry the
 			// texture scale of each axis. Fractional left/top metrics keep
 			// scaled glyphs centered.
-			x1 := (glyph.metrics.left - rect_buffer.x) * glyph.scale - half_advance + built_in_offset.x
+			x1 := (glyph.metrics.left - rect_buffer.x) * glyph.scale + local_x + built_in_offset.x
 			y1 := (-glyph.metrics.top - rect_buffer.y) * glyph.scale + built_in_offset.y
 			x2 := x1 + f32(rect.w) / scale.x * glyph.scale / pixel_ratio
 			y2 := y1 + f32(rect.h) / scale.y * glyph.scale / pixel_ratio
@@ -400,6 +420,7 @@ glyph_quads :: proc(
 					br = corners[3],
 					tex = rect,
 					glyph_offset = glyph_offset,
+					glyph_center_x = glyph_center_x,
 					is_sdf = is_sdf,
 					color_planes = u32(paint),
 					section_index = glyph.section_index,
@@ -409,4 +430,29 @@ glyph_quads :: proc(
 	}
 
 	return quads
+}
+
+// The center along the line of the group that starts `glyphs`, which its
+// glyphs, such as combining marks with their base or a run of joined Arabic,
+// share so that they stand and turn as one; nil for a group of one glyph.
+@(private = "file", require_results)
+group_center :: proc(glyphs: []mln_engine.Positioned_Glyph) -> Maybe(f32) {
+	first := &glyphs[0]
+	if len(glyphs) == 1 || glyphs[1].group != first.group {
+		return nil
+	}
+	min_x, max_x := math.INF_F32, math.NEG_INF_F32
+	for &glyph in glyphs {
+		if glyph.group != first.group {
+			break
+		}
+		if glyph.metrics.advance > 0 {
+			min_x = support.min_num(min_x, glyph.x)
+			max_x = support.max_num(max_x, glyph.x + f32(glyph.metrics.advance) * glyph.scale)
+		}
+	}
+	if min_x <= max_x {
+		return support.midpoint(min_x, max_x)
+	}
+	return first.x + f32(first.metrics.advance) * first.scale / 2.0
 }

@@ -17,6 +17,44 @@ Glyph_Type_Span :: struct {
 	fallback: bool,
 }
 
+// A face that may draw a font stack's text, and the code points it declares.
+@(private = "file")
+Candidate_Face :: struct {
+	font:     mln_engine.Glyph_Font,
+	fallback: bool,
+	ranges:   [dynamic]mln_style.Font_Face_Range, // Owned.
+}
+
+@(private = "file")
+candidate_face_destroy :: proc(self: ^Candidate_Face) {
+	delete(self.ranges)
+	self^ = {}
+}
+
+@(private = "file", require_results)
+candidate_face_covers :: proc(self: ^Candidate_Face, c_: rune) -> bool {
+	return self.font == mln_engine.GLYPH_FONT_SYSTEM || mln_style.ranges_cover(self.ranges[:], c_)
+}
+
+@(private = "file", require_results)
+candidate_face_covers_cluster :: proc(self: ^Candidate_Face, cluster: []rune, glyph_pbfs: bool) -> bool {
+	if self.fallback && glyph_pbfs {
+		supported := true
+		for c_ in cluster {
+			supported &&= mln_style.char_in_supported_script(c_)
+		}
+		if supported {
+			return false
+		}
+	}
+	for c_ in cluster {
+		if !mln_style.is_variation_selector(c_) && !candidate_face_covers(self, c_) {
+			return false
+		}
+	}
+	return true
+}
+
 // Which font draws each character of one font stack's text, as the style
 // spec resolves fonts. The faces that name one of the stack's fonts win, in
 // the stack's order; then glyph PBFs, if the style has them. The fallback
@@ -28,7 +66,9 @@ Glyph_Type_Span :: struct {
 // own, such as spaces and CJK (`mln_style.breaks_or_stands_upright`). Else the
 // rest takes its glyphs one at a time, from PBFs or local fonts
 // (engine's text_glyph_store.odin). Marks and joiners stay with the font of the
-// character before them.
+// character before them when that font covers them; otherwise
+// `glyph_type_table_assign` tries a fallback face that covers the whole
+// cluster.
 //
 // The spans are sorted and disjoint, so a lookup is a binary search.
 //
@@ -36,6 +76,8 @@ Glyph_Type_Span :: struct {
 @(private)
 Glyph_Type_Table :: struct {
 	spans:      [dynamic]Glyph_Type_Span, // Owned.
+	// The faces of the stack in its order, for a cluster's fallback.
+	candidates: [dynamic]Candidate_Face, // Owned.
 	// Whether the style has glyph PBFs.
 	glyph_pbfs: bool,
 	// What draws the characters that no face does.
@@ -45,6 +87,8 @@ Glyph_Type_Table :: struct {
 @(private)
 glyph_type_table_destroy :: proc(self: ^Glyph_Type_Table) {
 	delete(self.spans)
+	support.destroy_all(self.candidates[:], candidate_face_destroy)
+	delete(self.candidates)
 	self^ = {}
 }
 
@@ -116,7 +160,18 @@ glyph_type_table_make :: proc(
 		}
 	}
 	rest := mln_engine.GLYPH_FONT_SYSTEM if system && !glyph_pbfs else mln_engine.Glyph_Font_Font_PBF
-	return {spans = spans, glyph_pbfs = glyph_pbfs, rest = rest}
+	copies := make([dynamic]Candidate_Face, 0, len(candidates), allocator)
+	for face in candidates {
+		append(
+			&copies,
+			Candidate_Face {
+				font = face.font,
+				fallback = face.name == "",
+				ranges = slice.clone_to_dynamic(face.ranges[:], allocator),
+			},
+		)
+	}
+	return {spans = spans, candidates = copies, glyph_pbfs = glyph_pbfs, rest = rest}
 }
 
 // The first span that ends at `code_point` or after it, which contains it if
@@ -185,6 +240,33 @@ glyph_type_table_assign :: proc(
 		previous = font
 		types[i] = font
 	}
+	// When a cluster's base resolved to a font face whose declared
+	// `unicode-range` lacks one of its combining marks, try a fallback face
+	// that covers the whole cluster.
+	if len(self.candidates) > 1 {
+		start := 0
+		for start < len(chars) {
+			end := start + 1
+			for end < len(chars) &&
+			    chars[end] >= '\u0300' &&
+			    (mln_style.extends_previous(chars[end]) || mln_style.is_variation_selector(chars[end])) {
+				end += 1
+			}
+			base_font := types[start]
+			if end - start > 1 && base_font != FONT_PBF && base_font != mln_engine.GLYPH_FONT_SYSTEM {
+				cluster := chars[start:end]
+				for c_ in cluster[1:] {
+					if mln_style.is_mark(c_) && !glyph_type_table_covers(self, base_font, c_) {
+						if fallback, found := glyph_type_table_fallback_for_cluster(self, cluster); found {
+							slice.fill(types[start:end], fallback)
+						}
+						break
+					}
+				}
+			}
+			start = end
+		}
+	}
 	for i in 1 ..< len(chars) {
 		target := types[i]
 		if target != FONT_PBF &&
@@ -221,16 +303,37 @@ glyph_type_table_assign :: proc(
 }
 
 // Whether `font` covers `c`: always true for `mln_engine.GLYPH_FONT_SYSTEM`
-// (which chooses a device font per cluster), else whether a span of `font`
-// contains `c`.
+// (which chooses a device font per cluster), else whether any candidate of
+// `font` contains `c`.
 @(private = "file", require_results)
 glyph_type_table_covers :: proc(self: ^Glyph_Type_Table, font: mln_engine.Glyph_Font, c_: rune) -> bool {
 	if font == mln_engine.GLYPH_FONT_SYSTEM {
 		return true
 	}
-	code_point := u32(c_)
-	span := glyph_type_table_span_at(self, code_point)
-	return span != nil && span.range.start <= code_point && span.font == font
+	for &face in self.candidates {
+		if face.font == font && candidate_face_covers(&face, c_) {
+			return true
+		}
+	}
+	return false
+}
+
+// The first face in the stack's order whose declared `unicode-range` covers
+// every base and combining mark in `cluster`.
+@(private = "file", require_results)
+glyph_type_table_fallback_for_cluster :: proc(
+	self: ^Glyph_Type_Table,
+	cluster: []rune,
+) -> (
+	font: mln_engine.Glyph_Font,
+	ok: bool,
+) {
+	for &face in self.candidates {
+		if candidate_face_covers_cluster(&face, cluster, self.glyph_pbfs) {
+			return face.font, true
+		}
+	}
+	return {}, false
 }
 
 // Whether `c` is a non-CJK word letter, digit, or joiner that belongs to a

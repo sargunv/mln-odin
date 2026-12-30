@@ -802,6 +802,21 @@ label_placer_first_and_last_glyph :: proc(self: ^Label_Placer, flip: bool) -> (f
 	return first, last, !self.occluded
 }
 
+// The label placed at its outer ungrouped glyph centers `span`, the first and
+// the last, along its line; `ok` is false where either doesn't fit, or the line
+// is behind the globe's horizon. The same as
+// `label_placer_first_and_last_glyph` for ungrouped runs; for grouped ones,
+// such as joined Arabic, it reaches past the shared group anchors.
+@(private)
+label_placer_collision_span :: proc(self: ^Label_Placer, span: [2]f32) -> (first, last: Placed_Glyph, ok: bool) {
+	if len(self.label.glyph_offsets) == 0 {
+		return {}, {}, false
+	}
+	first = label_placer_glyph_at(self, span[0], false) or_return
+	last = label_placer_glyph_at(self, span[1], false) or_return
+	return first, last, !self.occluded
+}
+
 // Places the label's end glyphs in one direction; with `keep_upright` and
 // `!flip`, rejects a label that reads upside down or should switch to its
 // vertical glyphs.
@@ -835,9 +850,13 @@ label_placer_place_ends :: proc(
 			return {}, .Not_Enough_Room
 		}
 		if check_upright {
-			first_clip := label_plane_projector_to_clip_space(self.label_plane, first.point, first.height)
-			last_clip := label_plane_projector_to_clip_space(self.label_plane, last.point, last.height)
-			label_placer_check_upright(self, first_clip, last_clip) or_return
+			if abs(offsets[0] - offsets[len(offsets) - 1]) < 1e-4 {
+				label_placer_check_segment_upright(self) or_return
+			} else {
+				first_clip := label_plane_projector_to_clip_space(self.label_plane, first.point, first.height)
+				last_clip := label_plane_projector_to_clip_space(self.label_plane, last.point, last.height)
+				label_placer_check_upright(self, first_clip, last_clip) or_return
+			}
 		}
 		return Line_Placement_Span{first = first, last = last, flip = flip}, .None
 	}
@@ -924,8 +943,8 @@ label_placer_place_glyphs :: proc(
 		.None
 }
 
-// Checks a one-glyph label's orientation against its segment's
-// direction on screen.
+// Checks the orientation of a label whose glyphs all stand at one place
+// against its segment's direction on screen.
 @(private = "file", require_results)
 label_placer_check_segment_upright :: proc(self: ^Label_Placer) -> Unplaced {
 	to_clip :: proc(label_plane: ^Label_Plane_Projector, p: [2]f32) -> [2]f32 {

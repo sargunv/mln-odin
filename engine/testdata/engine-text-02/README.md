@@ -7,8 +7,8 @@ it line by line:
 - `maps <code point> <glyph>`: `shaper_glyph_of`.
 - `glyph <code> <width> <height> <left> <top> <advance> <bitmap size> <bitmap hash>`: `shaper_rasterize_glyph`.
   A color glyph's line goes on with the bits of its texture scale across and down and its paint, in hex.
-- `text <direction> <language or -> <code points>`, then `shape <code>:<x offset>:<y offset>:<advance> ..`:
-  `shaper_shape`.
+- `text <direction> <language or -> <code points>`, then
+  `shape <code>:<cluster>:<flags>:<x offset>:<y offset>:<advance> ..`: `shaper_shape`.
 
 `color.txt` holds what it makes of the color glyphs of 20 fonts, at the scales 1 and 4:
 

@@ -113,6 +113,66 @@ joining_joins_prev :: proc(self: Joining) -> bool {
 	return ok && joins.prev
 }
 
+// Whether `c_` is transparent to Arabic joining (combining marks and format
+// characters).
+@(private, require_results)
+is_joining_transparent :: proc(c_: rune) -> bool {
+	_, transparent := joining_of(c_).(Joining_Transparent)
+	return transparent
+}
+
+// Whether `prev` and `next` (in logical order) cursively join each other.
+@(private, require_results)
+joins_logical_pair :: proc(prev, next: rune) -> bool {
+	return joining_joins_next(joining_of(prev)) && joining_joins_prev(joining_of(next))
+}
+
+// Whether two visually adjacent Arabic presentation-form characters, `left`
+// before `right` in left-to-right visual order, are connected by a cursive
+// stroke.
+//
+// Because Arabic runs right to left, `left` follows `right` in logical order:
+// `left` connects rightward when it is a final or medial form, and `right`
+// connects leftward when it is an initial or medial form.
+@(private, require_results)
+joins_visual_pair :: proc(left, right: rune) -> bool {
+	return joins_visual_side(left, true) && joins_visual_side(right, false)
+}
+
+// Whether `c_` connects on its right side if `right_side`, else on its left.
+@(private = "file", require_results)
+joins_visual_side :: proc(c_: rune, right_side: bool) -> bool {
+	unit: u16
+	switch c_ {
+	case '\u0640':
+		return true
+	case '\uFB50' ..= '\uFDFF', '\uFE70' ..= '\uFEFF':
+		unit = u16(c_)
+	case:
+		return false
+	}
+	// The final or the initial form.
+	form := 1 if right_side else 2
+	for &entry in letter_forms_table {
+		if unit == entry.forms[3] || unit == entry.forms[form] {
+			return true
+		}
+	}
+	if right_side {
+		for &entry in lam_alef_forms_table {
+			if unit == entry.forms[1] {
+				return true
+			}
+		}
+	}
+	for &entry in mark_forms_table {
+		if unit == entry.forms[1] {
+			return true
+		}
+	}
+	return false
+}
+
 // Shapes text in logical order for glyph PBFs.
 //
 // Each joining letter takes its isolated, final, initial or medial

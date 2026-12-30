@@ -41,7 +41,12 @@ when FEATURE_FONT_FACE_SHAPER {
 		digits := shape(shaper, "12")
 		defer shaped_text_destroy(&digits)
 		one, two := nominal(t, shaper, '1'), nominal(t, shaper, '2')
-		testing.expectf(t, slice.equal(digits.glyphs[:], []Glyph_ID{one, two}), "%v", digits.glyphs)
+		testing.expectf(
+			t,
+			len(digits.glyphs) == 2 && digits.glyphs[0].id == one && digits.glyphs[1].id == two,
+			"%v",
+			digits.glyphs,
+		)
 
 		// Around it, they take the font's smaller numerator and denominator.
 		fraction := shape(shaper, "1\u20442")
@@ -50,11 +55,11 @@ when FEATURE_FONT_FACE_SHAPER {
 			return
 		}
 		numerator, denominator := fraction.glyphs[0], fraction.glyphs[2]
-		testing.expect(t, numerator != nominal(t, shaper, '1'))
-		testing.expect(t, denominator != nominal(t, shaper, '2'))
+		testing.expect(t, numerator.id != nominal(t, shaper, '1'))
+		testing.expect(t, denominator.id != nominal(t, shaper, '2'))
 		digit := shape(shaper, "1")
 		defer shaped_text_destroy(&digit)
-		digit_advance := digit.adjusts[0].advance
-		testing.expect(t, fraction.adjusts[0].advance < digit_advance && fraction.adjusts[2].advance < digit_advance)
+		digit_advance := digit.glyphs[0].adjust.advance
+		testing.expect(t, numerator.adjust.advance < digit_advance && denominator.adjust.advance < digit_advance)
 	}
 }

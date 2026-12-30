@@ -574,6 +574,10 @@ Positioned_Glyph :: struct {
 	metrics:       Glyph_Layout,
 	// The index of the glyph's section in its `Tagged_String`.
 	section_index: int,
+	// Placement group along a curved line: glyphs on the same line that share a
+	// `group` share one curve anchor and rotation angle, so that combining marks
+	// stay attached to their bases and joined cursive letters stay connected.
+	group:         u32,
 }
 
 // Returns memory from `allocator`; free it with `positioned_glyph_destroy`.
@@ -603,7 +607,8 @@ positioned_glyph_equal :: proc(a, b: ^Positioned_Glyph) -> bool {
 		a.scale == b.scale &&
 		a.rect == b.rect &&
 		a_metrics == b_metrics &&
-		a.section_index == b.section_index \
+		a.section_index == b.section_index &&
+		a.group == b.group \
 	)
 }
 

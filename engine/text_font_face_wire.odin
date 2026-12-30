@@ -9,23 +9,31 @@ import "mln:support"
 // to the map's instance: fixed-length runs of floats in JavaScript typed
 // arrays, one run per glyph.
 
-// A shaped glyph: `[code, x_offset, y_offset, advance]` as `f32`.
+// A shaped glyph: `[code, x_offset, y_offset, advance, (cluster << 8) | flags]`
+// as `f32`. The packed cluster and flags use at most 24 bits, which `f32`
+// represents without loss.
 Wire_Glyph :: struct {
-	code:   u16,
-	adjust: Glyph_Adjust,
+	code:    u16,
+	cluster: u16,
+	flags:   Glyph_Flags,
+	adjust:  Glyph_Adjust,
 }
 
-WIRE_GLYPH_LEN :: 4
+WIRE_GLYPH_LEN :: 5
 
 @(require_results)
 wire_glyph_encode :: proc(self: Wire_Glyph) -> [WIRE_GLYPH_LEN]f32 {
-	return {f32(self.code), self.adjust.x_offset, self.adjust.y_offset, self.adjust.advance}
+	meta := u32(self.cluster) << 8 | u32(transmute(u8)self.flags)
+	return {f32(self.code), self.adjust.x_offset, self.adjust.y_offset, self.adjust.advance, f32(meta)}
 }
 
 @(require_results)
 wire_glyph_decode :: proc(record: [WIRE_GLYPH_LEN]f32) -> Wire_Glyph {
+	meta := support.saturating_cast(u32, record[4])
 	return {
 		code = support.saturating_cast(u16, record[0]),
+		cluster = u16(meta >> 8),
+		flags = glyph_flags_from_bits(u8(meta)),
 		adjust = {x_offset = record[1], y_offset = record[2], advance = record[3]},
 	}
 }

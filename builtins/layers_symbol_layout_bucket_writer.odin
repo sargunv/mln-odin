@@ -300,6 +300,7 @@ add_run :: proc(buffer: ^Buffer, run: ^Run_Info, quads: []Symbol_Quad, text: ^Te
 	glyph_offsets := pool_range_at_end(buffer.pools.glyph_offsets[:])
 	start_index: Maybe(int)
 	min_x, max_x := math.INF_F32, math.NEG_INF_F32
+	min_center, max_center := math.INF_F32, math.NEG_INF_F32
 	for &quad in quads {
 		if text != nil {
 			text_writer_enter_section(text, quad.section_index, mln_engine.geometry_list_len(&buffer.attribute_data))
@@ -313,11 +314,16 @@ add_run :: proc(buffer: ^Buffer, run: ^Run_Info, quads: []Symbol_Quad, text: ^Te
 		right := support.max_num(support.max_num(support.max_num(quad.tl.x, quad.tr.x), quad.bl.x), quad.br.x)
 		min_x = support.min_num(min_x, x + left)
 		max_x = support.max_num(max_x, x + right)
+		min_center = support.min_num(min_center, quad.glyph_center_x)
+		max_center = support.max_num(max_center, quad.glyph_center_x)
 		pool_range_push(&glyph_offsets, &buffer.pools.glyph_offsets, x)
 	}
-	glyph_span: [2]f32
+	glyph_span, glyph_center_span: [2]f32
 	if min_x <= max_x {
 		glyph_span = {min_x, max_x}
+	}
+	if min_center <= max_center {
+		glyph_center_span = {min_center, max_center}
 	}
 	append(
 		&buffer.placed_symbols,
@@ -332,6 +338,7 @@ add_run :: proc(buffer: ^Buffer, run: ^Run_Info, quads: []Symbol_Quad, text: ^Te
 			tile_distances = run.tile_distances,
 			glyph_offsets = glyph_offsets,
 			glyph_span = glyph_span,
+			glyph_center_span = glyph_center_span,
 			start_index = start_index.? or_else 0,
 			angle = run.angle,
 			height_offset = run.height_offset,

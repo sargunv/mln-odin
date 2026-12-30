@@ -10,6 +10,7 @@ package mln_engine
 @(require) import "core:slice" // feature: font-face-shaper
 @(require) import "core:strings" // feature: font-face-shaper
 @(require) import "core:testing" // feature: font-face-shaper
+@(require) import "core:unicode/utf8" // feature: font-face-shaper
 
 @(require) import mln_style "mln:style" // feature: font-face-shaper
 @(require) import "mln:support" // feature: font-face-shaper
@@ -17,6 +18,7 @@ package mln_engine
 @(require) import font_types "mln:third_party/font_types" // feature: system-fonts
 @(require) import read_fonts "mln:third_party/read_fonts" // feature: font-face-shaper
 @(require) import skrifa "mln:third_party/skrifa" // feature: system-fonts
+@(require) import unicode_segmentation "mln:third_party/unicode_segmentation" // feature: font-face-shaper
 
 when FEATURE_FONT_FACE_SHAPER {
 	@(test)
@@ -31,6 +33,28 @@ when FEATURE_FONT_FACE_SHAPER {
 		testing.expect_value(t, unicode_script('\uAC00'), [4]u8{'H', 'a', 'n', 'g'})
 		testing.expect_value(t, unicode_script('\U00020000'), [4]u8{'H', 'a', 'n', 'i'}) // CJK Extension B
 		testing.expect_value(t, unicode_script('\U0001F600'), [4]u8{'Z', 'y', 'y', 'y'})
+	}
+
+	@(test)
+	text__shaper__tests__standalone_grapheme_fast_path_matches_uax29 :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		clusters_in :: proc(pair: [2]rune) -> int {
+			text := utf8.runes_to_string({pair[0], pair[1]}, context.temp_allocator)
+			it := unicode_segmentation.graphemes(text)
+			count := 0
+			for _ in unicode_segmentation.graphemes_next(&it) {
+				count += 1
+			}
+			return count
+		}
+		for c_ in rune(0) ..= '\u9FFF' {
+			if !is_standalone_grapheme(c_) {
+				continue
+			}
+			testing.expectf(t, clusters_in({'a', c_}) == 2, "U+%04X merged with preceding char", u32(c_))
+			testing.expectf(t, clusters_in({c_, '\n'}) == 2, "U+%04X merged with following LF", u32(c_))
+			free_all(context.temp_allocator)
+		}
 	}
 
 	// The rest of a corpus line `glyph <code> ..`, as the shaper rasterizes the
@@ -70,7 +94,8 @@ when FEATURE_FONT_FACE_SHAPER {
 	}
 
 	// The rest of the corpus line `shape ..` of the line `text <text>`: each
-	// glyph's code and placement, its floats as bits. In temp memory.
+	// glyph's code, cluster, flags and placement, its floats as bits. In temp
+	// memory.
 	shape_line :: proc(shaper: ^Shaper, text: string) -> string {
 		fields := strings.split(text, " ", context.temp_allocator)
 		direction, _ := support.parse_int(u8, fields[0])
@@ -87,18 +112,19 @@ when FEATURE_FONT_FACE_SHAPER {
 		}
 		shaper_shape(shaper, chars[:], shape_direction_from_code(direction) or_else .Left_To_Right, language, &shaped)
 		b := strings.builder_make(context.temp_allocator)
-		for id, i in shaped.glyphs {
-			adjust := shaped.adjusts[i]
+		for glyph, i in shaped.glyphs {
 			if i > 0 {
 				strings.write_byte(&b, ' ')
 			}
 			fmt.sbprintf(
 				&b,
-				"%d:%x:%x:%x",
-				id.code,
-				transmute(u32)adjust.x_offset,
-				transmute(u32)adjust.y_offset,
-				transmute(u32)adjust.advance,
+				"%d:%d:%d:%x:%x:%x",
+				glyph.id.code,
+				glyph.cluster,
+				transmute(u8)glyph.flags,
+				transmute(u32)glyph.adjust.x_offset,
+				transmute(u32)glyph.adjust.y_offset,
+				transmute(u32)glyph.adjust.advance,
 			)
 		}
 		return strings.to_string(b)
@@ -462,9 +488,9 @@ when FEATURE_FONT_FACE_SHAPER {
 		font_face_shaper_shape(shaper, {'б'}, .Left_To_Right, nil, &appended)
 		font_face_shaper_shape(shaper, {}, .Left_To_Right, nil, &appended)
 		font_face_shaper_shape(shaper, {'б', 'б'}, .Right_To_Left, "sr", &appended)
-		if testing.expect_value(t, len(appended.glyphs), 3) && testing.expect_value(t, len(appended.adjusts), 3) {
-			testing.expect_value(t, appended.glyphs[0], default)
-			testing.expect(t, appended.glyphs[1] != default && appended.glyphs[2] == appended.glyphs[1])
+		if testing.expect_value(t, len(appended.glyphs), 3) {
+			testing.expect_value(t, appended.glyphs[0].id, default)
+			testing.expect(t, appended.glyphs[1].id != default && appended.glyphs[2].id == appended.glyphs[1].id)
 		}
 
 		runs := []Font_Face_Shaper_Shape_Batch_Run {
@@ -483,12 +509,13 @@ when FEATURE_FONT_FACE_SHAPER {
 			}
 			for &shaped, i in batch {
 				testing.expect_value(t, len(shaped.glyphs), len(runs[i].text))
-				for id in shaped.glyphs {
-					testing.expect_value(t, id == default, language == nil)
+				for glyph in shaped.glyphs {
+					testing.expect_value(t, glyph.id == default, language == nil)
 				}
 			}
 			// Down the line, and nowhere beside it.
-			for adjust in batch[2].adjusts {
+			for glyph in batch[2].glyphs {
+				adjust := glyph.adjust
 				testing.expectf(t, adjust.advance > 0 && adjust.x_offset == 0 && adjust.y_offset == 0, "%v", adjust)
 			}
 		}

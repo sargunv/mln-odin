@@ -315,7 +315,7 @@ place_line_feature :: proc(
 		scratch     = line_placer,
 	}
 	label := line_placer_begin(&placer, projection_line_label_make(symbol, run.pools), font_size)
-	first, last, fits := label_placer_first_and_last_glyph(&label, false)
+	first, last, fits := label_placer_collision_span(&label, symbol.glyph_center_span)
 
 	tile_to_viewport := anchor.perspective_ratio * part.pixel_ratio
 	// Translates line geometry to tile units, so it takes the scale but

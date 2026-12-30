@@ -30,6 +30,7 @@ glyph :: proc(size: u16, metrics: mln_engine.Glyph_Layout) -> mln_engine.Positio
 		rect = rect,
 		metrics = metrics,
 		section_index = 0,
+		group = 0,
 	}
 }
 
@@ -126,7 +127,7 @@ replay_corpus :: proc(
 	t: ^testing.T,
 	function: string,
 	cases: int,
-	replay: proc(input: serde_json.Value) -> Symbol_Quads,
+	replay: proc(input: serde_json.Value, line: int) -> Symbol_Quads,
 ) {
 	path := testkit.package_file(strings.concatenate({"testdata/replay/", function, ".jsonl"}, context.temp_allocator))
 	text, read_err := os.read_entire_file(path, context.allocator)
@@ -145,7 +146,7 @@ replay_corpus :: proc(
 			testing.expectf(t, false, "line %d is not JSON", line_number)
 			return
 		}
-		found := replay(replay_member(doc.root, "in"))
+		found := replay(replay_member(doc.root, "in"), line_number - 1)
 		expected := replay_array(replay_member(doc.root, "out"))
 		same := len(found) == len(expected)
 		for i := 0; same && i < len(found); i += 1 {
@@ -185,6 +186,7 @@ same_quad :: proc(a, b: Symbol_Quad) -> bool {
 		same_vec2(a.pixel_offset_tl, b.pixel_offset_tl) &&
 		same_vec2(a.pixel_offset_br, b.pixel_offset_br) &&
 		same_vec2(a.glyph_offset, b.glyph_offset) &&
+		same_vec2({a.glyph_center_x, 0.0}, {b.glyph_center_x, 0.0}) &&
 		a.is_sdf == b.is_sdf &&
 		a.section_index == b.section_index &&
 		same_vec2(a.min_font_scale, b.min_font_scale) \
@@ -270,6 +272,7 @@ replay_quad :: proc(v: serde_json.Value) -> Symbol_Quad {
 		pixel_offset_tl = replay_f32s(2, replay_member(v, "pixel_offset_tl")),
 		pixel_offset_br = replay_f32s(2, replay_member(v, "pixel_offset_br")),
 		glyph_offset = replay_f32s(2, replay_member(v, "glyph_offset")),
+		glyph_center_x = replay_f32(replay_member(v, "glyph_center_x")),
 		is_sdf = replay_bool(replay_member(v, "is_sdf")),
 		section_index = int(replay_int(replay_member(v, "section_index"))),
 		min_font_scale = replay_f32s(2, replay_member(v, "min_font_scale")),
@@ -309,7 +312,7 @@ replay_image :: proc(v: serde_json.Value) -> mln_engine.Image_Position {
 @(test)
 port__layers__symbol__quads__replay_symbol_icon_quads :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	replay_corpus(t, "symbol_icon_quads", 511, proc(input: serde_json.Value) -> Symbol_Quads {
+	replay_corpus(t, "symbol_icon_quads", 511, proc(input: serde_json.Value, _: int) -> Symbol_Quads {
 		icon := replay_member(input, "icon")
 		bounds := replay_f32s(4, replay_member(icon, "bounds"))
 		padding := replay_f32s(4, replay_member(icon, "collision_padding"))
@@ -331,7 +334,8 @@ port__layers__symbol__quads__replay_symbol_icon_quads :: proc(t: ^testing.T) {
 @(test)
 port__layers__symbol__quads__replay_symbol_glyph_quads :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	replay_corpus(t, "symbol_glyph_quads", 1000, proc(input: serde_json.Value) -> Symbol_Quads {
+	replay_corpus(t, "symbol_glyph_quads", 1000, proc(input: serde_json.Value, line_index: int) -> Symbol_Quads {
+		group_size := 1 + line_index % 3
 		shaping := replay_member(input, "shaping")
 		shaped_text := mln_engine.shaping_default(context.temp_allocator)
 		shaped_text.verticalizable = replay_bool(replay_member(shaping, "verticalizable"))
@@ -365,6 +369,7 @@ port__layers__symbol__quads__replay_symbol_glyph_quads :: proc(t: ^testing.T) {
 							texture_scale = 2.0 if replay_bool(replay_member(metrics, "is_double_resolution")) else 1.0,
 						},
 						section_index = int(replay_int(replay_member(glyph, "section_index"))),
+						group = u32(len(glyphs) / group_size),
 					},
 				)
 			}
@@ -397,4 +402,45 @@ port__layers__symbol__quads__replay_symbol_glyph_quads :: proc(t: ^testing.T) {
 			context.temp_allocator,
 		)
 	})
+}
+
+@(test)
+layers__symbol__quads__tests__grouped_line_quads_share_curve_anchor_but_preserve_ungrouped_centers :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	base_metrics := mln_engine.Glyph_Layout {
+		left          = 0.0,
+		top           = -8.0,
+		advance       = 20,
+		texture_scale = 1.0,
+	}
+	mark_metrics := base_metrics
+	mark_metrics.advance = 0
+	first := glyph(24, base_metrics)
+	first.x = -30.0
+	mark := glyph(16, mark_metrics)
+	mark.x = -25.0
+	second := glyph(24, base_metrics)
+	second.x = -10.0
+	third := glyph(24, base_metrics)
+	third.x = 10.0
+	// All four glyphs share group 0, which spans -30 to 30 around the center 0.
+	line_ := mln_engine.Positioned_Line {
+		glyphs      = slice.clone_to_dynamic([]mln_engine.Positioned_Glyph{first, mark, second, third}),
+		line_offset = 0.0,
+	}
+	shaped := mln_engine.Shaping {
+		lines = slice.clone_to_dynamic([]mln_engine.Positioned_Line{line_}),
+	}
+	defer mln_engine.shaping_destroy(&shaped)
+	icons: mln_engine.Image_Positions
+	quads := glyph_quads(&shaped, {0.0, 0.0}, 0.0, .Map, .Line, &icons, false)
+	defer delete(quads)
+	testing.expect_value(t, len(quads), 4)
+	centers := [4]f32{-20.0, 0.0, 0.0, 20.0}
+	for center, i in centers {
+		testing.expect_value(t, quads[i].glyph_offset.x, 0.0)
+		testing.expect_value(t, quads[i].glyph_center_x, center)
+	}
 }

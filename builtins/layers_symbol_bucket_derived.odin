@@ -517,6 +517,9 @@ placed_symbol_write :: proc(self: ^Placed_Symbol, w: ^mln_wire.Writer) {
 	for &item0 in self.glyph_span {
 		mln_wire.f32_write(&item0, w)
 	}
+	for &item0 in self.glyph_center_span {
+		mln_wire.f32_write(&item0, w)
+	}
 	mln_wire.int_write(&self.start_index, w)
 	mln_wire.f32_write(&self.angle, w)
 	mln_wire.f32_write(&self.height_offset, w)
@@ -538,6 +541,9 @@ placed_symbol_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 	value.tile_distances = pool_range_read(type_of(value.tile_distances), r) or_return
 	value.glyph_offsets = pool_range_read(type_of(value.glyph_offsets), r) or_return
 	for &item0 in value.glyph_span {
+		item0 = mln_wire.f32_read(type_of(item0), r) or_return
+	}
+	for &item0 in value.glyph_center_span {
 		item0 = mln_wire.f32_read(type_of(item0), r) or_return
 	}
 	value.start_index = mln_wire.int_read(type_of(value.start_index), r) or_return

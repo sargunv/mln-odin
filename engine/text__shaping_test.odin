@@ -74,7 +74,9 @@ stub_glyphs :: proc(string_: ^Tagged_String) -> Glyph_Positions {
 			continue
 		case Section_Shaped:
 			options = &section.options
-			append(&glyphs, ..section.shaped.glyphs[:])
+			for glyph in section.shaped.glyphs {
+				append(&glyphs, glyph.id)
+			}
 		case Section_Options:
 			options = &section
 			c_ := string_.styled_text.text[:][i]
@@ -397,15 +399,17 @@ label_with_shaped_section :: proc(before: string, rtl: bool, after: string, adju
 	if before != "" {
 		add_text(&text, before, pbf_section(1.0))
 	}
-	glyphs := slice.clone_to_dynamic(
-		[]Glyph_ID{{code = u16('X'), font = shaped_type}, {code = u16('Y'), font = shaped_type}},
-	)
-	shaped := support.arc_create(
-		Shaped_Text{glyphs = glyphs, adjusts = slice.clone_to_dynamic(adjusts)},
-		shaped_text_destroy,
-	)
+	shaped := support.arc_create(Shaped_Text{glyphs = make([dynamic]Shaped_Glyph)}, shaped_text_destroy)
 	defer support.arc_release(shaped)
-	tagged_string_add_shaped_section(&text, shaped, rtl, section_options_make(1.0, font_stack(), shaped_type, nil))
+	for c_, i in ([2]rune{'X', 'Y'}) {
+		adjust := adjusts[i] if i < len(adjusts) else Glyph_Adjust{advance = 12.0}
+		id := Glyph_ID {
+			code = u16(c_),
+			font = shaped_type,
+		}
+		append(&shaped.glyphs, Shaped_Glyph{id = id, cluster = u16(i), adjust = adjust})
+	}
+	tagged_string_add_shaped_section(&text, shaped, rtl, {}, section_options_make(1.0, font_stack(), shaped_type, nil))
 	if after != "" {
 		add_text(&text, after, pbf_section(1.0))
 	}
@@ -471,6 +475,56 @@ text__shaping_test__shaped_glyphs_take_up_their_advances_on_a_line :: proc(t: ^t
 	shaping := shape(&text, options(.Horizontal, false, 150.0), &image_positions)
 	defer shaping_destroy(&shaping)
 	testing.expect_value(t, len(shaping.lines), 2)
+}
+
+@(test)
+text__shaping_test__wrapped_shaped_section_preserves_original_section_index_and_crlf_breaks_once :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	shaped_type := face_type("shaping-test-split", "font-stack", {{0, 0xffff}})
+	logical := u("A\r\nB C")
+	shaped := support.arc_create(Shaped_Text{glyphs = make([dynamic]Shaped_Glyph)}, shaped_text_destroy)
+	defer support.arc_release(shaped)
+	for c_, i in logical {
+		id := Glyph_ID {
+			code = u16(c_),
+			font = shaped_type,
+		}
+		advance := f32(0.0) if c_ == '\r' || c_ == '\n' else 20.0
+		append(&shaped.glyphs, Shaped_Glyph{id = id, cluster = u16(i), adjust = {advance = advance}})
+	}
+
+	text := tagged_string_default()
+	defer tagged_string_destroy(&text)
+	// Prefix section 0 so the shaped section is at index 1.
+	add_text(&text, "", pbf_section(1.0))
+	tagged_string_add_shaped_section(
+		&text,
+		shaped,
+		false,
+		{0, len(logical)},
+		section_options_make(1.0, font_stack(), shaped_type, nil),
+	)
+	tagged_string_set_unshaped_text(&text, logical)
+
+	image_positions: Image_Positions
+	shaping := shape(&text, options(.Horizontal, false, 25.0), &image_positions)
+	defer shaping_destroy(&shaping)
+	// CRLF breaks once ("A" then "B" then "C") with no extra blank line.
+	expected := [3]rune{'A', 'B', 'C'}
+	if !testing.expect_value(t, len(shaping.lines), len(expected)) {
+		return
+	}
+	for line, i in shaping.lines {
+		if !testing.expect_value(t, len(line.glyphs), 1) {
+			continue
+		}
+		// Every glyph of the split lines keeps its original section index.
+		testing.expect_value(t, line.glyphs[0].section_index, 1)
+		id, ok := line.glyphs[0].content.(Glyph_ID)
+		testing.expect(t, ok && rune(id.code) == expected[i])
+	}
 }
 
 @(test)

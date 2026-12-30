@@ -16,14 +16,25 @@ glyph_adjust_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: boo
 	return value, true
 }
 
+shaped_glyph_write :: proc(self: ^Shaped_Glyph, w: ^mln_wire.Writer) {
+	glyph_id_write(&self.id, w)
+	mln_wire.u16_write(&self.cluster, w)
+	glyph_flags_write(&self.flags, w)
+	glyph_adjust_write(&self.adjust, w)
+}
+
+shaped_glyph_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Shaped_Glyph {
+	value.id = glyph_id_read(type_of(value.id), r) or_return
+	value.cluster = mln_wire.u16_read(type_of(value.cluster), r) or_return
+	value.flags = glyph_flags_read(type_of(value.flags), r) or_return
+	value.adjust = glyph_adjust_read(type_of(value.adjust), r) or_return
+	return value, true
+}
+
 shaped_text_write :: proc(self: ^Shaped_Text, w: ^mln_wire.Writer) {
 	mln_wire.write_varint(w, u64(len(self.glyphs)))
 	for &item0 in self.glyphs {
-		glyph_id_write(&item0, w)
-	}
-	mln_wire.write_varint(w, u64(len(self.adjusts)))
-	for &item0 in self.adjusts {
-		glyph_adjust_write(&item0, w)
+		shaped_glyph_write(&item0, w)
 	}
 }
 
@@ -33,12 +44,7 @@ shaped_text_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool
 		len0 := mln_wire.reader_length(r) or_break read
 		value.glyphs = make(type_of(value.glyphs), len0)
 		for &item0 in value.glyphs {
-			item0 = glyph_id_read(type_of(item0), r) or_break read
-		}
-		len1 := mln_wire.reader_length(r) or_break read
-		value.adjusts = make(type_of(value.adjusts), len1)
-		for &item0 in value.adjusts {
-			item0 = glyph_adjust_read(type_of(item0), r) or_break read
+			item0 = shaped_glyph_read(type_of(item0), r) or_break read
 		}
 		return value, true
 	}

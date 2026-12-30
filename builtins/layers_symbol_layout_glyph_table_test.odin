@@ -327,3 +327,22 @@ layers__symbol__layout__glyph_table__tests__combining_marks_promote_their_pbf_wo
 	defer glyph_type_table_destroy(&fallback_table)
 	expect_all(t, assign(&fallback_table, "Cafe\u0301"), fallback)
 }
+
+@(test)
+layers__symbol__layout__glyph_table__tests__combining_mark_outside_primary_unicode_range_falls_back_with_its_base :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	primary, fallback := mln_engine.Glyph_Font(1), mln_engine.Glyph_Font(2)
+	faces := faces_of(
+		face("Limited", 1, {{0x0048, 0x0049}}), // 'H' and 'I' only
+		face("Full", 2, {{0x0000, 0xFFFF}}),
+	)
+	defer destroy_faces(&faces)
+	table := glyph_type_table_make({"Limited", "Full"}, &faces, false)
+	defer glyph_type_table_destroy(&table)
+	// 'H' stays on Limited, while 'I' and its combining acute move together to Full.
+	found := glyph_type_table_assign(&table, {'H', 'I', '\u0301', 'H'}, false)
+	expected := [4]mln_engine.Glyph_Font{primary, fallback, fallback, primary}
+	testing.expectf(t, slice.equal(found, expected[:]), "%v", found)
+}

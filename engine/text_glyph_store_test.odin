@@ -686,10 +686,19 @@ shaped_text :: proc(
 	return found^
 }
 
-// The glyphs `text` was shaped as with fonts of `font` in `answer`. Borrowed:
-// valid while `answer` is.
+// The glyphs `text` was shaped as with fonts of `font` in `answer`, in temp
+// memory.
 shaped :: proc(answer: ^Resolved_Glyphs, font: Glyph_Font, text: []rune) -> []Glyph_ID {
-	return shaped_text(answer, "Test Stack", font, .Horizontal, text).glyphs[:]
+	return ids_of(shaped_text(answer, "Test Stack", font, .Horizontal, text))
+}
+
+// The glyphs of `shaped`, in temp memory.
+ids_of :: proc(shaped: ^Shaped_Text) -> []Glyph_ID {
+	ids := make([dynamic]Glyph_ID, context.temp_allocator)
+	for glyph in shaped.glyphs {
+		append(&ids, glyph.id)
+	}
+	return ids[:]
 }
 
 // The range of the fixtures' 0–255 glyph PBFs.
@@ -1749,25 +1758,28 @@ letter_shaper_shape :: proc(
 	shaped: ^Shaped_Text,
 ) {
 	self := container_of(shaper, Letter_Shaper, "font_face_shaper")
-	glyphs := make([dynamic]Glyph_ID, context.temp_allocator)
-	for c_ in text {
+	// Upright glyphs advance an em down the line.
+	adjust := Glyph_Adjust {
+		advance = 24.0 if direction == .Top_To_Bottom else 10.0,
+	}
+	before := len(shaped.glyphs)
+	for c_, i in text {
 		// In a language, a letter takes another form: the glyph 0x10
 		// past its own.
 		form := u16(0x10) if language != nil else 0
-		append(&glyphs, Glyph_ID{code = u16(c_) + form, font = self.font})
+		id := Glyph_ID {
+			code = u16(c_) + form,
+			font = self.font,
+		}
+		append(&shaped.glyphs, Shaped_Glyph{id = id, cluster = u16(i), adjust = adjust})
 		if self.splits {
-			append(&glyphs, Glyph_ID{code = 1, font = self.font})
+			id.code = 1
+			append(&shaped.glyphs, Shaped_Glyph{id = id, cluster = u16(i), adjust = adjust})
 		}
 	}
 	if direction == .Right_To_Left {
-		slice.reverse(glyphs[:])
+		slice.reverse(shaped.glyphs[before:])
 	}
-	// Upright glyphs advance an em down the line.
-	advance := f32(24.0) if direction == .Top_To_Bottom else 10.0
-	for _ in glyphs {
-		append(&shaped.adjusts, Glyph_Adjust{x_offset = 0.0, y_offset = 0.0, advance = advance})
-	}
-	append(&shaped.glyphs, ..glyphs[:])
 }
 
 letter_shaper_glyph_of :: proc(shaper: ^Font_Face_Shaper, c_: rune) -> (glyph: Glyph_ID, ok: bool) {
@@ -2363,12 +2375,12 @@ text__glyph_store__tests__upright_and_horizontal_shapings_of_a_text_stay_apart :
 		advances: []f32,
 		loc := #caller_location,
 	) {
-		adjusts := shaped_text(answer, "Test Stack", font_face(), orientation, face_text[:]).adjusts[:]
-		if !testing.expect_value(t, len(adjusts), len(advances), loc) {
+		glyphs := shaped_text(answer, "Test Stack", font_face(), orientation, face_text[:]).glyphs[:]
+		if !testing.expect_value(t, len(glyphs), len(advances), loc) {
 			return
 		}
-		for adjust, i in adjusts {
-			testing.expect_value(t, adjust.advance, advances[i], loc)
+		for glyph, i in glyphs {
+			testing.expect_value(t, glyph.adjust.advance, advances[i], loc)
 		}
 	}
 	expect_advances(t, &answer, .Horizontal, {10.0, 10.0})
@@ -2888,7 +2900,7 @@ port__text__glyph_store__what_drops_a_loading_range_cancels_its_request :: proc(
 // counts that its caches keep, and the hash of each group of scripts is the one
 // that the oracle printed.
 
-SCRIPT_GROUPS :: [4]u64{0x0cf1f10946fe738f, 0x94a791501647f9c3, 0x39479ffd012bf99c, 0xed4d4879be33415e}
+SCRIPT_GROUPS :: [4]u64{0x75f17ef393d3f3c8, 0xe786c11c27a98be3, 0xbe979b9fb56e8e53, 0xd0bc5e6f3c3696fb}
 
 SCRIPTS_PER_GROUP :: 400
 
@@ -3093,21 +3105,35 @@ script_shaper_vtable := Font_Face_Shaper_VTable {
 		mix_chars(self.log, text)
 		mix(self.log, u64(direction))
 		form := mix_language(self.log, language)
-		glyphs := make([dynamic]Glyph_ID, context.temp_allocator)
-		for c_ in text {
-			append(&glyphs, Glyph_ID{code = u16(u32(c_) % 9 + form), font = self.font})
+		if self.kind == 'g' {
+			// It has the character that the others lack.
+			form += 1
+		}
+		before := len(shaped.glyphs)
+		cluster := 0
+		for c_, i in text {
+			// A mark is one cluster with its base, but for a font that
+			// splits letters.
+			if self.kind == 's' || (c_ != '\u0301' && c_ != '\u20E3') {
+				cluster = i
+			}
+			id := Glyph_ID {
+				code = u16(u32(c_) % 9 + form),
+				font = self.font,
+			}
+			append(&shaped.glyphs, Shaped_Glyph{id = id, cluster = u16(cluster)})
 			if self.kind == 's' {
-				append(&glyphs, Glyph_ID{code = 1, font = self.font})
+				id.code = 1
+				append(&shaped.glyphs, Shaped_Glyph{id = id, cluster = u16(cluster)})
 			}
 		}
 		if direction == .Right_To_Left {
-			slice.reverse(glyphs[:])
+			slice.reverse(shaped.glyphs[before:])
 		}
 		advance := f32(24.0) if direction == .Top_To_Bottom else 10.0
-		for glyph_id, i in glyphs {
-			append(&shaped.adjusts, Glyph_Adjust{x_offset = f32(i), y_offset = f32(glyph_id.code), advance = advance})
+		for &glyph, i in shaped.glyphs[before:] {
+			glyph.adjust = {f32(i), f32(glyph.id.code), advance}
 		}
-		append(&shaped.glyphs, ..glyphs[:])
 	},
 	glyph_of = proc(shaper: ^Font_Face_Shaper, c_: rune) -> (glyph: Glyph_ID, ok: bool) {
 		self := container_of(shaper, Script_Shaper, "font_face_shaper")
@@ -3526,9 +3552,10 @@ mix_resolved :: proc(log_: ^Script_Log, resolved: ^Resolved_Glyphs) {
 			for text, shaped in mln_style.sorted_map_iter_next(&it) {
 				mix_chars(log_, text[:])
 				mix(log_, u64(len(shaped^.glyphs)))
-				for glyph_id, j in shaped^.glyphs {
-					adjust := shaped^.adjusts[j]
-					mix_id(log_, glyph_id)
+				for glyph in shaped^.glyphs {
+					adjust := glyph.adjust
+					mix_id(log_, glyph.id)
+					mix(log_, u64(glyph.cluster))
 					mix(log_, u64(transmute(u32)adjust.x_offset) | u64(transmute(u32)adjust.y_offset) << 32)
 					mix(log_, u64(transmute(u32)adjust.advance))
 				}
@@ -3968,9 +3995,12 @@ color_shaper_shape :: proc(
 	shaped_: ^Shaped_Text,
 ) {
 	self := container_of(shaper, Color_Shaper, "font_face_shaper")
-	for c_ in text {
-		append(&shaped_.glyphs, Glyph_ID{code = u16(c_), font = self.font})
-		append(&shaped_.adjusts, Glyph_Adjust{advance = 24.0})
+	for c_, i in text {
+		id := Glyph_ID {
+			code = u16(c_),
+			font = self.font,
+		}
+		append(&shaped_.glyphs, Shaped_Glyph{id = id, cluster = u16(i), adjust = {advance = 24.0}})
 	}
 }
 
@@ -4216,4 +4246,112 @@ text__glyph_store__tests__legacy_shaper_returning_color_bitmap_from_rasterize_pa
 	testing.expect(t, found && glyph_paint_is_color(position.metrics.paint))
 	testing.expect(t, position.rect.w > 0 && position.rect.h > 0)
 	testing.expect_value(t, len(image_page.lease.texture_handles), 1)
+}
+
+// Loads fonts of which only `primary` lacks the combining acute accent.
+Mark_Engine :: struct {
+	using arc:        support.Arc,
+	font_face_engine: Font_Face_Engine,
+	primary:          Glyph_Font,
+}
+
+@(rodata)
+mark_engine_vtable := Font_Face_Engine_VTable {
+	prepare = letter_engine_prepare,
+	load = proc(
+		engine: ^Font_Face_Engine,
+		font: Glyph_Font,
+		data_: Font_Data,
+		_: u16,
+		_: bool,
+		allocator: runtime.Allocator,
+	) -> ^Font_Face_Shaper {
+		data_ := data_
+		font_data_destroy(&data_)
+		has_marks := font != container_of(engine, Mark_Engine, "font_face_engine").primary
+		self := support.arc_create(Mark_Shaper{font = font, has_marks = has_marks}, allocator)
+		self.font_face_shaper = {&self.arc, &mark_shaper_vtable}
+		return &self.font_face_shaper
+	},
+}
+
+Mark_Shaper :: struct {
+	using arc:        support.Arc,
+	font_face_shaper: Font_Face_Shaper,
+	font:             Glyph_Font,
+	has_marks:        bool,
+}
+
+@(rodata)
+mark_shaper_vtable := Font_Face_Shaper_VTable {
+	shape = proc(shaper: ^Font_Face_Shaper, text: []rune, _: Shape_Direction, _: Maybe(string), shaped: ^Shaped_Text) {
+		self := container_of(shaper, Mark_Shaper, "font_face_shaper")
+		cluster := 0
+		for c_, i in text {
+			is_mark := c_ == '\u0301'
+			if !is_mark {
+				cluster = i
+			}
+			glyph := Shaped_Glyph {
+				id = {code = 0 if is_mark && !self.has_marks else u16(c_), font = self.font},
+				cluster = u16(cluster),
+				adjust = {advance = 0.0 if is_mark else 12.0},
+			}
+			append(&shaped.glyphs, glyph)
+		}
+	},
+	glyph_of = proc(shaper: ^Font_Face_Shaper, c_: rune) -> (glyph: Glyph_ID, ok: bool) {
+		self := container_of(shaper, Mark_Shaper, "font_face_shaper")
+		return {code = u16(c_), font = self.font}, self.has_marks || c_ != '\u0301'
+	},
+	rasterize = letter_shaper_rasterize,
+}
+
+@(test)
+text__glyph_store__tests__missing_mark_in_primary_face_falls_back_whole_cluster_per_font_stack :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	face_at :: proc(name, url: string) -> Font_Face {
+		return font_face_make(name, url, slice.clone_to_dynamic([]mln_style.Font_Face_Range{{0, 0x10_FFFF}}))
+	}
+	faces := make([dynamic]Font_Face)
+	append(
+		&faces,
+		face_at("Limited", "local://limited.ttf"),
+		face_at("FallbackA", "local://fallback-a.ttf"),
+		face_at("FallbackB", "local://fallback-b.ttf"),
+	)
+	primary := faces[0].font
+	fallbacks := [2]Glyph_Font{faces[1].font, faces[2].font}
+
+	engine := support.arc_create(Mark_Engine{primary = primary})
+	engine.font_face_engine = {&engine.arc, &mark_engine_vtable}
+	fixture := fixture_with_all({}, .Synchronous, new_glyph_cache(), &engine.font_face_engine)
+	defer fixture_destroy(&fixture)
+	glyph_store_set_font_faces(fixture_glyphs(&fixture), shared_font_faces_create(faces))
+	glyph_store_set_url(fixture_glyphs(&fixture), "")
+	fixture_respond(&fixture, answers_with(bytes_of("font")))
+
+	text := [3]rune{'H', 'I', '\u0301'}
+	// The second stack shares `Limited` and has another fallback: its text comes
+	// from that one, not from the first stack's cached shaping.
+	for name, i in ([2]string{"FallbackA", "FallbackB"}) {
+		stack :: proc(fallback: string, allocator := context.allocator) -> Font_Stack {
+			names := make(Font_Stack, allocator)
+			append(&names, strings.clone("Limited", allocator), strings.clone(fallback, allocator))
+			return names
+		}
+		wanted := glyph_dependencies_default()
+		add_glyphs(&wanted, stack(name), Glyph_ID{code = 0, font = primary})
+		add_texts(&wanted, stack(name), primary, .Horizontal, one_text(text[:]))
+		answer := fixture_answered(&fixture, wanted)
+		defer resolved_glyphs_destroy(&answer)
+		types, _ := mln_style.sorted_map_index(&answer.shaping, stack(name, context.temp_allocator))
+		texts, _ := mln_style.sorted_map_index(types, Shape_Requests_Key{primary, .Horizontal})
+		shaping, _ := mln_style.sorted_map_index(texts, slice.clone_to_dynamic(text[:], context.temp_allocator))
+		// 'H' stays on `Limited`, while 'I' and its mark both come from the
+		// fallback.
+		expected := [3]Glyph_ID{{u16('H'), primary}, {u16('I'), fallbacks[i]}, {0x0301, fallbacks[i]}}
+		found := ids_of(shaping^)
+		testing.expectf(t, slice.equal(found, expected[:]), "%s: %v != %v", name, found, expected)
+	}
 }

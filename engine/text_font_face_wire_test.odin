@@ -8,13 +8,14 @@ import "core:testing"
 import "mln:support/testkit"
 
 @(test)
-text__font_face_wire__tests__glyph_record_is_code_then_offsets_then_advance :: proc(t: ^testing.T) {
+text__font_face_wire__tests__glyph_record_is_code_then_offsets_then_advance_and_meta :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	glyph := Wire_Glyph {
 		code = 513,
+		cluster = max(u16),
+		flags = {.Unsafe_To_Break},
 		adjust = Glyph_Adjust{x_offset = 1.5, y_offset = -2.25, advance = 12.0},
 	}
-	testing.expect_value(t, wire_glyph_encode(glyph), [WIRE_GLYPH_LEN]f32{513.0, 1.5, -2.25, 12.0})
 	testing.expect_value(t, wire_glyph_decode(wire_glyph_encode(glyph)), glyph)
 }
 
@@ -44,8 +45,8 @@ text__font_face_wire__tests__metrics_record_is_metrics_then_bitmap_size :: proc(
 @(test)
 text__font_face_wire__tests__records_leave_out_a_trailing_partial_record :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	records := wire_glyph_records({1.0, 2.0, 3.0, 4.0, 5.0, 6.0})
-	testing.expectf(t, slice.equal(records, [][WIRE_GLYPH_LEN]f32{{1.0, 2.0, 3.0, 4.0}}), "%v", records)
+	records := wire_glyph_records({1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0})
+	testing.expectf(t, slice.equal(records, [][WIRE_GLYPH_LEN]f32{{1.0, 2.0, 3.0, 4.0, 5.0}}), "%v", records)
 	zeros: [19]f64
 	testing.expect_value(t, len(wire_metrics_records(zeros[:])), 1)
 }

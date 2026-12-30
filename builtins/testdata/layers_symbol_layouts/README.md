@@ -12,7 +12,8 @@ A `shape` line, before a case's buckets, is a text that the layout asks a font f
 made up: the face's number (1000 and up in the style's order, 65535 for the device's fonts, whose glyphs are of face
 2000), 1 where it stands upright or 0, the number of names in the font stack and those, the text, the number of glyphs,
 and each one's code, offsets and advance, then `-` for a glyph that no font has, or `+` and its place in the atlas (x, y,
-w, h) and its metrics (width, height, left, top, advance, and 1 at double resolution). The faces at `local://fallback`
+w, h) and its metrics (width, height, left, top, advance, and 1 at double resolution). Glyph `i` of
+`n` comes from the character `i * characters / n` of the text. The faces at `local://fallback`
 and `local://system` stand for an app's fallback face and the device's fonts.
 
 The styles draw text and icons at points, in polygons and along lines: labels in Latin, Arabic, Devanagari, Chinese and

@@ -53,22 +53,26 @@ line_label :: proc(
 		append(&tile_distances, linalg.distance(([2]f32)(p), anchor))
 	}
 	symbol = Placed_Symbol {
-		anchor_point   = anchor,
-		segment        = 0,
-		lower_size     = 24.0,
-		upper_size     = 24.0,
-		line_offset    = {0.0, 0.0},
-		writing_modes  = .Horizontal,
-		line           = pool_range_extend(&pools.lines, line),
-		tile_distances = pool_range_extend(&pools.tile_distances, tile_distances[:]),
-		glyph_offsets  = pool_range_extend(&pools.glyph_offsets, glyph_offsets),
-		glyph_span     = {
+		anchor_point      = anchor,
+		segment           = 0,
+		lower_size        = 24.0,
+		upper_size        = 24.0,
+		line_offset       = {0.0, 0.0},
+		writing_modes     = .Horizontal,
+		line              = pool_range_extend(&pools.lines, line),
+		tile_distances    = pool_range_extend(&pools.tile_distances, tile_distances[:]),
+		glyph_offsets     = pool_range_extend(&pools.glyph_offsets, glyph_offsets),
+		glyph_span        = {
 			glyph_offsets[0] if len(glyph_offsets) > 0 else 0.0,
 			glyph_offsets[len(glyph_offsets) - 1] if len(glyph_offsets) > 0 else 0.0,
 		},
-		start_index    = 0,
-		angle          = 0.0,
-		height_offset  = 0.0,
+		glyph_center_span = {
+			glyph_offsets[0] if len(glyph_offsets) > 0 else 0.0,
+			glyph_offsets[len(glyph_offsets) - 1] if len(glyph_offsets) > 0 else 0.0,
+		},
+		start_index       = 0,
+		angle             = 0.0,
+		height_offset     = 0.0,
 	}
 	return symbol, pools
 }
