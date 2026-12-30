@@ -342,16 +342,14 @@ tile_paint_cache_paint_for :: proc(
 
 // Per-layer render-thread instance for `Gltf_Plugin`.
 Gltf_Instance :: struct {
-	programs:      Gltf_Programs, // Owned.
-	white_texture: ^mln_plugin.Texture, // Strong.
-	model_cache:   map[mln_plugin.Resource_Id]Cached_Model, // Owned.
-	allocator:     runtime.Allocator, // Of the cache and what its models hold.
+	programs:    Gltf_Programs, // Owned.
+	model_cache: map[mln_plugin.Resource_Id]Cached_Model, // Owned.
+	allocator:   runtime.Allocator, // Of the cache and what its models hold.
 }
 
-// Destroys the programs, the white texture and the cached models.
+// Destroys the programs and the cached models.
 gltf_instance_destroy :: proc(instance: ^Gltf_Instance) {
 	gltf_programs_destroy(&instance.programs)
-	mln_plugin.texture_destroy(instance.white_texture)
 	model_cache_drop(&instance.model_cache, dead_only = false)
 	delete(instance.model_cache)
 	instance^ = {}
@@ -386,28 +384,6 @@ shadow_map_of :: proc(shadow: ^mln_plugin.Frame_Shadow) -> ^mln_plugin.Texture {
 	}
 	texture, err := mln_plugin.frame_shadow_map(shadow)
 	return texture if err == nil else nil
-}
-
-// The 1×1 white texture of untextured draws, created on first use: a new
-// strong reference, to free with `mln_plugin.texture_destroy`.
-@(private = "file")
-gltf_instance_ensure_white_texture :: proc(
-	instance: ^Gltf_Instance,
-	res: ^mln_plugin.Resources,
-) -> (
-	texture: ^mln_plugin.Texture,
-	err: mln_plugin.Error,
-) {
-	if instance.white_texture != nil {
-		return mln_plugin.texture_clone(instance.white_texture), nil
-	}
-	tex := mln_plugin.resources_create_texture(res, .Rgba8_Unorm, mln_plugin.SAMPLER_STATE_DEFAULT) or_return
-	defer if err != nil {
-		mln_plugin.texture_destroy(tex)
-	}
-	mln_plugin.resources_write_texture(res, tex, {255, 255, 255, 255}, 1, 1) or_return
-	instance.white_texture = mln_plugin.texture_clone(tex)
-	return tex, nil
 }
 
 // The cached model of `loaded`, uploaded first if the cache has none.
@@ -531,8 +507,6 @@ gltf_instance_build_tile_draws :: proc(
 	defer mln_plugin.vertex_buffer_destroy(tile_anchors)
 	paint_cache := tile_paint_cache_make(tile, res, evaluated)
 	defer tile_paint_cache_destroy(&paint_cache)
-	white := gltf_instance_ensure_white_texture(instance, res) or_return
-	defer mln_plugin.texture_destroy(white)
 
 	vertex_attrs := [?]mln_plugin.Vertex_Attribute {
 		{"pos_u", .Float4, u32(offset_of(Model_Vertex, pos_u))},
@@ -587,12 +561,13 @@ gltf_instance_build_tile_draws :: proc(
 					winding = .Ccw,
 				}
 			}
-			tex := white
+			base_tex: ^mln_plugin.Texture // Borrowed from the model; nil without one.
 			if decoded_primitive_has_texture(&prim) &&
 			   int(prim.image_index) < len(model.textures) &&
 			   model.textures[prim.image_index] != nil {
-				tex = model.textures[prim.image_index]
+				base_tex = model.textures[prim.image_index]
 			}
+			has_tex := base_tex != nil
 			range := [?]mln_plugin.Draw_Range {
 				{
 					first_index = prim.first_index,
@@ -608,17 +583,26 @@ gltf_instance_build_tile_draws :: proc(
 				color_mode = .Alpha_Blended
 			}
 
-			shadow_defines := [?]string{mln_plugin.SHADOWS_DEFINE}
-			// The shadow map only while there is one.
-			color_textures := [2]mln_plugin.Mesh_Desc_Texture {
-				{slot = instance.programs.base_color_slot, texture = tex},
-				{slot = instance.programs.shadow_map_slot, texture = shadow_map},
+			color_defines: [dynamic; 3]string
+			color_textures: [dynamic; 2]mln_plugin.Mesh_Desc_Texture
+			if shadow_map != nil {
+				append(&color_defines, mln_plugin.SHADOWS_DEFINE)
+			}
+			if is_mask {
+				append(&color_defines, ALPHA_MASK_DEFINE)
+			}
+			if has_tex {
+				append(&color_defines, HAS_TEXTURE_DEFINE)
+				append(&color_textures, mln_plugin.Mesh_Desc_Texture{instance.programs.base_color_slot, base_tex})
+			}
+			if shadow_map != nil {
+				append(&color_textures, mln_plugin.Mesh_Desc_Texture{instance.programs.shadow_map_slot, shadow_map})
 			}
 
 			desc := mln_plugin.Mesh_Desc {
 				program            = instance.programs.program,
 				projection_variant = variant,
-				extra_defines      = shadow_defines[:] if shadow_map != nil else nil,
+				extra_defines      = color_defines[:],
 				paint_attributes   = paint,
 				color_mode         = color_mode,
 				cull_face_mode     = cull_face_mode,
@@ -628,7 +612,7 @@ gltf_instance_build_tile_draws :: proc(
 				instance_bindings  = instance_bindings[:],
 				indexes            = model.indices,
 				ranges             = range[:],
-				textures           = color_textures[:] if shadow_map != nil else color_textures[:1],
+				textures           = color_textures[:],
 			}
 			draw := Tile_Draw {
 				primitive = prim,
@@ -638,7 +622,7 @@ gltf_instance_build_tile_draws :: proc(
 			defer if err != nil {
 				mln_plugin.mesh_destroy(draw.mesh)
 			}
-			if decoded_primitive_has_texture(&prim) {
+			if has_tex {
 				_ = mln_plugin.mesh_set_sampler(
 					draw.mesh,
 					res,
@@ -651,19 +635,26 @@ gltf_instance_build_tile_draws :: proc(
 				mln_plugin.ground_heights_destroy(draw.ground_heights)
 			}
 
-			depth_only_defines := [?]string{DEPTH_ONLY_DEFINE}
-			depth_textures := [?]mln_plugin.Mesh_Desc_Texture {
-				{slot = instance.programs.base_color_slot, texture = tex if is_mask else white},
+			depth_defines: [dynamic; 2]string
+			depth_textures: [dynamic; 1]mln_plugin.Mesh_Desc_Texture
+			if is_mask {
+				append(&depth_defines, ALPHA_MASK_DEFINE)
+			} else {
+				append(&depth_defines, DEPTH_ONLY_DEFINE)
+			}
+			if is_mask && has_tex {
+				append(&depth_defines, HAS_TEXTURE_DEFINE)
+				append(&depth_textures, mln_plugin.Mesh_Desc_Texture{instance.programs.base_color_slot, base_tex})
 			}
 			depth_desc := desc
-			depth_desc.extra_defines = nil if is_mask else depth_only_defines[:]
+			depth_desc.extra_defines = depth_defines[:]
 			depth_desc.paint_attributes = depth_paint
 			depth_desc.color_mode = .Disabled
 			depth_desc.textures = depth_textures[:]
 			// The slot of the depth meshes' sampler, for `prim`'s own; nil keeps
 			// the texture's.
 			depth_sampler_slot: Maybe(mln_plugin.Texture_Slot)
-			if is_mask && decoded_primitive_has_texture(&prim) {
+			if is_mask && has_tex {
 				depth_sampler_slot = instance.programs.base_color_slot
 			}
 			make_depth_mesh :: proc(

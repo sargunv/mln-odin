@@ -7,6 +7,13 @@ import mln_plugin "mln:plugin_sdk"
 // so they skip color/lighting work and preserve early-Z.
 @(private)
 DEPTH_ONLY_DEFINE :: "DEPTH_ONLY"
+// Define passed to `GltfShader` for `ALPHA_MODE_MASK` primitives so non-masked
+// primitives avoid `discard` and keep early-Z / HSR.
+@(private)
+ALPHA_MASK_DEFINE :: "ALPHA_MASK"
+// Define passed to `GltfShader` when a primitive binds a base-color texture.
+@(private)
+HAS_TEXTURE_DEFINE :: "HAS_TEXTURE"
 
 // Per-draw storage block (`drawableVector`, read by both vertex and fragment stages).
 @(private)
@@ -220,7 +227,7 @@ create_programs :: proc(host: ^mln_plugin.Host) -> (programs: Gltf_Programs, err
 	}
 
 	textures := [?]mln_plugin.Texture_Desc {
-		{name = "base_color", read = .Filtered, stages = .Fragment, variants = mln_plugin.Variants_All{}},
+		{name = "base_color", read = .Filtered, stages = .Fragment, variants = HAS_TEXTURE_DEFINE},
 		{name = "shadow_map", read = .Depth_Compare, stages = .Fragment, variants = mln_plugin.SHADOWS_DEFINE},
 	}
 

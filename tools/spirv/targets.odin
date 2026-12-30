@@ -37,7 +37,17 @@ Plugin_Pack :: struct {
 no_defines := [?][]string{{}}
 
 @(private = "file", rodata)
-gltf_defines := [?][]string{{}, {"SHADOWS"}, {"DEPTH_ONLY"}}
+gltf_defines := [?][]string {
+	{},
+	{"SHADOWS"},
+	{"ALPHA_MASK"},
+	{"HAS_TEXTURE"},
+	{"SHADOWS", "ALPHA_MASK"},
+	{"SHADOWS", "HAS_TEXTURE"},
+	{"ALPHA_MASK", "HAS_TEXTURE"},
+	{"SHADOWS", "ALPHA_MASK", "HAS_TEXTURE"},
+	{"DEPTH_ONLY"},
+}
 
 // The packs of the plugins' programs. The debug overlays' two programs have one.
 @(private)
