@@ -150,51 +150,78 @@ when FEATURE_LAYER_RASTER {
 
 	// An opaque raster layer draws in the opaque pass only straight onto the
 	// frame, a transparent one doesn't draw, and a drape of any holds at every
-	// zoom. A layer that blends as a whole compiles the composite's shader too.
+	// zoom. A layer that blends as a whole compiles the composite's shader too,
+	// one whose tiles fade the fading variant, and one that adjusts its colors
+	// the adjusting ones.
 	@(test)
 	port__layers__raster__layer__how_it_draws_follows_the_opacity_and_the_blend :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources) {
-			raster := &render_raster_layer_type
-			Case :: struct {
-				opacity: f32,
-				blend:   mln_style.Layer_Blend_Type,
-				draws:   bool,
-				opaque:  bool,
-				shaders: int,
-			}
-			cases := [?]Case {
-				{1.0, .Normal, true, true, 1},
-				{0.99, .Normal, true, false, 1},
-				{0.0, .Normal, false, false, 1},
-				{1.0, .Multiply, true, false, 2},
-			}
-			for c in cases {
-				evaluated: mln_engine.Evaluated_Layer(mln_style.Raster)
-				evaluated.paint.raster_opacity = c.opacity
-				evaluated.paint.raster_layer_blend = c.blend
-				evaluation := raster.evaluate(nil, {evaluated = &evaluated})
-				testing.expect_value(t, evaluation.draws, c.draws)
-				testing.expect_value(t, evaluation.opaque, c.opaque)
-				testing.expect_value(t, evaluation.drapes_by_zoom, false)
+		with_resources(
+			t,
+			proc(t: ^testing.T, res: ^mln_engine.Resources) {
+				raster := &render_raster_layer_type
+				Case :: struct {
+					opacity: f32,
+					blend:   mln_style.Layer_Blend_Type,
+					fade:    f32,
+					hue:     f32,
+					draws:   bool,
+					opaque:  bool,
+					// The defines of the raster shader's variants, and then whether the
+					// composite's comes.
+					shaders: [][]mln_gfx.Define,
+					blends:  bool,
+				}
+				plain, adjusted := []mln_gfx.Define{}, []mln_gfx.Define{RASTER_COLOR_ADJUST}
+				faded, both := []mln_gfx.Define{RASTER_FADE}, []mln_gfx.Define{RASTER_FADE, RASTER_COLOR_ADJUST}
+				cases := [?]Case {
+					{1.0, .Normal, 0, 0, true, true, {plain}, false},
+					{0.99, .Normal, 0, 0, true, false, {plain}, false},
+					{0.0, .Normal, 0, 0, false, false, {plain}, false},
+					{1.0, .Multiply, 0, 0, true, false, {plain}, true},
+					{1.0, .Normal, 300, 0, true, true, {faded, plain}, false},
+					{1.0, .Normal, 0, 90, true, true, {adjusted}, false},
+					{1.0, .Multiply, 300, 90, true, false, {both, adjusted}, true},
+				}
+				for c in cases {
+					evaluated: mln_engine.Evaluated_Layer(mln_style.Raster)
+					evaluated.paint.raster_opacity = c.opacity
+					evaluated.paint.raster_layer_blend = c.blend
+					evaluated.paint.raster_fade_duration = c.fade
+					evaluated.paint.raster_hue_rotate = c.hue
+					evaluated.paint.raster_brightness_max = f32(1.0)
+					evaluation := raster.evaluate(nil, {evaluated = &evaluated})
+					testing.expect_value(t, evaluation.draws, c.draws)
+					testing.expect_value(t, evaluation.opaque, c.opaque)
+					testing.expect_value(t, evaluation.drapes_by_zoom, false)
 
-				values := mln_engine.Layer_Values(mln_style.Raster) {
-					evaluated = &evaluated,
+					values := mln_engine.Layer_Values(mln_style.Raster) {
+						evaluated = &evaluated,
+					}
+					keys: [dynamic]mln_gfx.Shader_Key
+					defer {
+						support.destroy_list(&keys, mln_gfx.shader_key_destroy)
+					}
+					cx := mln_engine.Shaders_Cx(mln_style.Raster) {
+						values     = &values,
+						res        = res^,
+						projection = .Mercator,
+						keys       = &keys,
+					}
+					raster.shaders(nil, &cx)
+					if !testing.expect_value(t, len(keys), len(c.shaders) + int(c.blends)) do continue
+					for defines, i in c.shaders {
+						expected := mln_engine.resources_shader_key(res, &programs_raster, {}, .Mercator)
+						defer mln_gfx.shader_key_destroy(&expected)
+						for define in defines {
+							mln_gfx.shader_key_set_define(&expected, define, true)
+						}
+						testing.expect(t, keys[i].program == expected.program)
+						testing.expectf(t, keys[i].defines == expected.defines, "%v: %v", c, keys[i].defines)
+					}
 				}
-				keys: [dynamic]mln_gfx.Shader_Key
-				defer {
-					support.destroy_list(&keys, mln_gfx.shader_key_destroy)
-				}
-				cx := mln_engine.Shaders_Cx(mln_style.Raster) {
-					values     = &values,
-					res        = res^,
-					projection = .Mercator,
-					keys       = &keys,
-				}
-				raster.shaders(nil, &cx)
-				testing.expect_value(t, len(keys), c.shaders)
-			}
-		})
+			},
+		)
 	}
 
 	// A 512 px square Mercator view of the null island at zoom 1. Free it with
@@ -252,6 +279,7 @@ when FEATURE_LAYER_RASTER {
 				evaluated: mln_engine.Evaluated_Layer(mln_style.Raster)
 				evaluated.paint.raster_opacity = f32(1.0)
 				evaluated.paint.raster_fade_duration = f32(100.0)
+				evaluated.paint.raster_brightness_max = f32(1.0)
 				values := mln_engine.Layer_Values(mln_style.Raster) {
 					evaluated = &evaluated,
 				}
@@ -312,6 +340,10 @@ when FEATURE_LAYER_RASTER {
 					{&opaque, nil, nil, true, false},
 				}
 				for c, i in cases {
+					// A change of the paint alone keeps the tile's draws, whose variant
+					// follows it.
+					adjusts := i % 3 == 1
+					evaluated.paint.raster_contrast = f32(0.5) if adjusts else f32(0.0)
 					data := mln_engine.Raster_Tile(c.image)
 					tile.data = data
 					tile.fade = nil
@@ -388,6 +420,22 @@ when FEATURE_LAYER_RASTER {
 					} else {
 						testing.expect_value(t, drawn.mesh.id, value.mesh.id)
 					}
+					// The draw's variant reads the parent's image only where it shows.
+					entry := drawn.mesh.key.holder.key
+					meshes := res.context_.meshes.chunks[:]
+					objects := meshes[entry.slot / len(meshes[0].slots)].slots[entry.slot % len(meshes[0].slots)].value
+					variant := mln_engine.resources_shader_key(res, &programs_raster, {}, .Mercator)
+					defer mln_gfx.shader_key_destroy(&variant)
+					mln_gfx.shader_key_set_define(&variant, RASTER_FADE, c.faded)
+					mln_gfx.shader_key_set_define(&variant, RASTER_COLOR_ADJUST, adjusts)
+					testing.expectf(
+						t,
+						objects.shader.defines == variant.defines,
+						"case %d: %v",
+						i,
+						objects.shader.defines,
+					)
+					testing.expectf(t, (objects.textures[1] != nil) == c.faded, "case %d", i)
 					// The parents' textures are the frame's.
 					testing.expectf(t, len(layer.parent_textures) == int(c.parent != nil), "case %d", i)
 					if c.parent != nil {

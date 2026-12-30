@@ -225,6 +225,20 @@ when FEATURE_LAYER_RASTER {
 		)
 	}
 
+	// Whether any color adjustment property of `values` differs from
+	// identity.
+	@(private = "file", require_results)
+	render_raster_layer_color_adjusted :: proc(values: ^mln_engine.Evaluated_Layer(mln_style.Raster)) -> bool {
+		paint := &values.paint
+		return(
+			mln_style.evaluated_uniform(&paint.raster_hue_rotate) != 0.0 ||
+			mln_style.evaluated_uniform(&paint.raster_saturation) != 0.0 ||
+			mln_style.evaluated_uniform(&paint.raster_contrast) != 0.0 ||
+			mln_style.evaluated_uniform(&paint.raster_brightness_min) != 0.0 ||
+			mln_style.evaluated_uniform(&paint.raster_brightness_max) != 1.0 \
+		)
+	}
+
 	// The sampler of the layer's tile textures for the evaluated
 	// properties of `values`, of textures with mips if `mipmapped`. A
 	// linear one reads their mips, anisotropically, so that a tile seen at a
@@ -427,8 +441,8 @@ when FEATURE_LAYER_RASTER {
 
 	// The mesh of a raster draw of `geometry` with `shader`, which binds
 	// `texture` as its first image and `parent`, the image it fades with, as
-	// its second. It blends until a frame's draw of it says otherwise
-	// (`raster_draw`).
+	// its second, or no second where `parent` is nil. It blends until a frame's
+	// draw of it says otherwise (`raster_draw`).
 	//
 	// Borrows its arguments: the mesh has handles and copies of its own. Free it
 	// with `mln_engine.objects_mesh_destroy`.
@@ -442,7 +456,9 @@ when FEATURE_LAYER_RASTER {
 	) -> mln_engine.Objects_Mesh {
 		textures: mln_engine.Textures
 		textures[IMAGE0_SLOT] = mln_engine.store_shared_clone(texture)
-		textures[IMAGE1_SLOT] = mln_engine.store_shared_clone(parent)
+		if parent != nil {
+			textures[IMAGE1_SLOT] = mln_engine.store_shared_clone(parent)
+		}
 		// The mesh owns the clone's handle of the indexes and its ranges.
 		drawn := tile_geometry_clone(geometry)
 		defer mln_engine.vertex_buffer_destroy(&drawn.vertices)
@@ -514,6 +530,13 @@ when FEATURE_LAYER_RASTER {
 	@(private = "file")
 	render_raster_layer_shaders :: proc(self: ^Render_Raster_Layer, cx: ^mln_engine.Shaders_Cx(mln_style.Raster)) {
 		key := mln_engine.resources_shader_key(&cx.res, &programs_raster, {}, cx.projection)
+		if render_raster_layer_color_adjusted(cx.values.evaluated) {
+			key = mln_gfx.shader_key_with_define(key, RASTER_COLOR_ADJUST)
+		}
+		if render_raster_layer_tile_fade(cx.values.evaluated) != 0 {
+			faded := mln_gfx.shader_key_with_define(mln_gfx.shader_key_clone(&key), RASTER_FADE)
+			mln_engine.shaders_cx_add(cx, faded)
+		}
 		mln_engine.shaders_cx_add(cx, key)
 		if render_raster_layer_composite(cx.values.evaluated) != nil {
 			mln_engine.shaders_cx_add_composite(cx)
@@ -539,6 +562,9 @@ when FEATURE_LAYER_RASTER {
 		sampler := render_raster_layer_sampler_state(cx.values, mipmapped)
 		res := &cx.res
 		raster_shader := mln_engine.resources_shader_key(res, &programs_raster, {}, cx.base.projection_variant)
+		if render_raster_layer_color_adjusted(cx.values.evaluated) {
+			raster_shader = mln_gfx.shader_key_with_define(raster_shader, RASTER_COLOR_ADJUST)
+		}
 		tile_id := mln_engine.frame_tile_draw_id(tile)
 		draw_geometry: Tile_Geometry
 		if image, ok := data.(^mln_engine.Image_Tile); ok {
@@ -570,9 +596,8 @@ when FEATURE_LAYER_RASTER {
 			mln_gfx.shader_key_destroy(&raster_shader)
 			return nil
 		}
-		mesh := new_mesh(res, &raster_shader, &draw_geometry, &texture.texture, &texture.texture)
+		mesh := new_mesh(res, &raster_shader, &draw_geometry, &texture.texture, nil)
 		mln_engine.objects_mesh_set_sampler(&mesh, res, IMAGE0_SLOT, sampler)
-		mln_engine.objects_mesh_set_sampler(&mesh, res, IMAGE1_SLOT, sampler)
 		return Image_Draw {
 			mesh = mesh,
 			image = mln_engine.raster_tile_id(data),
@@ -595,6 +620,7 @@ when FEATURE_LAYER_RASTER {
 		masked_tile_geometry_prepare(&self.geometry, cx.base.projection_variant)
 		duration := render_raster_layer_tile_fade(cx.values.evaluated)
 		draws_opaque := render_raster_layer_draws_opaque(cx.values.evaluated)
+		color_adjusted := render_raster_layer_color_adjusted(cx.values.evaluated)
 		parent_images := make([dynamic]mln_engine.Image_Id, context.temp_allocator)
 		for tile in render_tiles {
 			tile_fade, fades := tile.fade.?
@@ -618,7 +644,7 @@ when FEATURE_LAYER_RASTER {
 			res := &cx.res
 			sampler := render_raster_layer_sampler_state(cx.values, kept.mipmapped)
 			mln_engine.objects_mesh_set_sampler(&kept.mesh, res, IMAGE0_SLOT, sampler)
-			mln_engine.objects_mesh_set_sampler(&kept.mesh, res, IMAGE1_SLOT, sampler)
+			mln_engine.objects_mesh_set_shader_define(&kept.mesh, res, RASTER_COLOR_ADJUST, color_adjusted)
 			fade := FADE_NONE
 			if fades {
 				shown := mln_engine.tile_tile_fade_shown(tile_fade, duration)
@@ -633,12 +659,15 @@ when FEATURE_LAYER_RASTER {
 					image_draw_clear_faded(kept)
 				}
 				if kept.faded == nil {
+					faded_shader := mln_gfx.shader_key_with_define(mln_gfx.shader_key_clone(&kept.shader), RASTER_FADE)
+					defer mln_gfx.shader_key_destroy(&faded_shader)
+					mln_gfx.shader_key_set_define(&faded_shader, RASTER_COLOR_ADJUST, color_adjusted)
 					kept.faded = Image_Draw_Faded {
 						parent = parent_image,
 						opaque = parent_texture.opaque,
 						mesh   = new_mesh(
 							res,
-							&kept.shader,
+							&faded_shader,
 							&kept.geometry,
 							&kept.texture.texture,
 							&parent_texture.texture,
@@ -647,6 +676,7 @@ when FEATURE_LAYER_RASTER {
 				}
 				faded, _ := &kept.faded.?
 				mesh = &faded.mesh
+				mln_engine.objects_mesh_set_shader_define(mesh, res, RASTER_COLOR_ADJUST, color_adjusted)
 				mln_engine.objects_mesh_set_sampler(mesh, res, IMAGE0_SLOT, sampler)
 				mln_engine.objects_mesh_set_sampler(mesh, res, IMAGE1_SLOT, sampler)
 				opaque = opaque && faded.opaque

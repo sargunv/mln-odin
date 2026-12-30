@@ -327,7 +327,8 @@ port__shaders__const_asserts :: proc(t: ^testing.T) {
 }
 
 when FEATURE_LAYER_RASTER {
-	// The raster layer's slots are those of its program's textures.
+	// The raster layer's slots are those of its program's textures, and its
+	// defines the program's.
 	@(test)
 	port__layers__raster__layer__const_asserts :: proc(t: ^testing.T) {
 		testkit.begin(t)
@@ -337,6 +338,12 @@ when FEATURE_LAYER_RASTER {
 		image1_slot, image1_ok := mln_gfx.program_texture_slot(&programs_raster, "image1")
 		testing.expect(t, image1_ok)
 		testing.expect_value(t, RASTER_LAYER_IMAGE1_SLOT, image1_slot)
+		fade, fade_ok := mln_gfx.program_define(&programs_raster, "RASTER_FADE")
+		testing.expect(t, fade_ok)
+		testing.expect_value(t, RASTER_FADE, fade)
+		adjust, adjust_ok := mln_gfx.program_define(&programs_raster, "RASTER_COLOR_ADJUST")
+		testing.expect(t, adjust_ok)
+		testing.expect_value(t, RASTER_COLOR_ADJUST, adjust)
 	}
 }
 

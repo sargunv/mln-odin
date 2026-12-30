@@ -215,10 +215,18 @@ program LineSDFShader
   Globe [CLIP_LAYER_DEPTH,LINE_GRADIENT,PROJECTION_GLOBE] 18284:3d4dbf0c7bd1e08a 16897:6a49d5aaee3c7e2b index=2 buffers=0:both:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
     immediate 18239:5c49f6a4f1f7526e 16852:317f39d4ff8345af
 program RasterShader
-  Mercator [CLIP_LAYER_DEPTH] 7852:b956ae6b4211eed3 8938:01e7252db331c67f index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
-    immediate 7807:31e47ea16d596aa1 8893:dcee689a29960fe5
-  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 15138:701f7d73bb2801ef 16164:6a8a8305cb896145 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
-    immediate 15093:b63b55ff60c88509 16119:07d617ba95d7c287
+  Mercator [CLIP_LAYER_DEPTH] 7620:c68b3b64902686b0 7871:f027ca6982d15dad index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 7575:4513ba4d6a767040 7826:fa694196d56cc39d
+  Mercator [CLIP_LAYER_DEPTH,RASTER_COLOR_ADJUST] 7620:c68b3b64902686b0 8674:baf444a3999d5e77 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 7575:4513ba4d6a767040 8629:f0013696e8106ee7
+  Mercator [CLIP_LAYER_DEPTH,RASTER_FADE] 7852:b956ae6b4211eed3 8193:ed0450b7bef4116d index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
+    immediate 7807:31e47ea16d596aa1 8148:aadc980c8ebd5193
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 14906:ca66b30efbe41a2e 15097:bfb8114fbaabf29b index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 14861:8205ec5e72eb9f4e 15052:5f2689483dbfabbb
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE,RASTER_COLOR_ADJUST] 14906:ca66b30efbe41a2e 15900:0cf19f27bd53db1d index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 14861:8205ec5e72eb9f4e 15855:e24d225f53434a7d
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE,RASTER_FADE] 15138:701f7d73bb2801ef 15419:9d691b6eb11d121f index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float
+    immediate 15093:b63b55ff60c88509 15374:caa22f75ce6131d9
 program FillExtrusionShader
   Mercator [] 10772:d76142b09c5bb5c7 9015:9383be57b15ce861 index=1 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,6:both:uniform textures=
     immediate 10727:889aaf2dd5e628bc 8970:15963d98f281ec10
