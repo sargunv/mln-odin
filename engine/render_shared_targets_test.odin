@@ -555,6 +555,7 @@ probe_layer_vtable := Render_Layer_VTable {
 	base = proc(self: ^Render_Layer) -> ^Render_Layer_Base {return render_layer_base(probe_of(self).inner)},
 	renders_source = proc(self: ^Render_Layer) -> bool {return true},
 	tile_order = proc(self: ^Render_Layer) -> Tile_Order {return probe_of(self).order},
+	geometry = proc(self: ^Render_Layer) -> Scene_Geometry {return .Planar},
 	transition = proc(self: ^Render_Layer, parameters: ^mln_style.Transition_Parameters) {
 		change, ok := parameters.global_state_change.?
 		append(&probe_of(self).transitions, Probe_Transition{ok, ok && change.state_only})

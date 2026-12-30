@@ -1265,6 +1265,34 @@ Mesh_Desc :: struct {
 	textures:       Textures, // Owned.
 }
 
+// A description of another mesh of the same buffers and textures, whose lists
+// come from `allocator`. Free it with `mesh_desc_destroy`.
+@(require_results)
+mesh_desc_clone :: proc(self: ^Mesh_Desc, allocator := context.allocator) -> Mesh_Desc {
+	bindings :: proc(list: []Vertex_Binding, allocator: runtime.Allocator) -> [dynamic]Vertex_Binding {
+		clones := make([dynamic]Vertex_Binding, 0, len(list), allocator)
+		for &binding in list {
+			append(&clones, vertex_binding_clone(&binding, allocator))
+		}
+		return clones
+	}
+	clone := self^
+	clone.shader = mln_gfx.shader_key_clone(&self.shader)
+	clone.vertices = bindings(self.vertices[:], allocator)
+	if instances, ok := self.instances.?; ok {
+		clone.instances = bindings(instances[:], allocator)
+	}
+	clone.indexes = store_shared_clone(&self.indexes)
+	clone.ranges = make([dynamic]Draw_Range, len(self.ranges), allocator)
+	copy(clone.ranges[:], self.ranges[:])
+	for &slot, i in self.textures {
+		if texture, ok := &slot.?; ok {
+			clone.textures[i] = store_shared_clone(texture)
+		}
+	}
+	return clone
+}
+
 mesh_desc_destroy :: proc(self: ^Mesh_Desc) {
 	mln_gfx.shader_key_destroy(&self.shader)
 	support.destroy_list(&self.vertices, vertex_binding_destroy)

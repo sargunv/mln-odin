@@ -313,14 +313,14 @@ when FEATURE_LAYER_BACKGROUND {
 	}
 
 	// Keeps a tile's draw built for the passes and pattern the layer draws
-	// with `values`.
+	// in this frame.
 	@(private = "file")
 	render_background_layer_keeps :: proc(
 		self: ^Render_Background_Layer,
-		values: ^mln_engine.Layer_Values(mln_style.Background),
+		cx: ^mln_engine.Tile_Cx(mln_style.Background),
 		tile: ^Background_Tile,
 	) -> bool {
-		render_passes, has_pattern := render_background_layer_built_for(values)
+		render_passes, has_pattern := render_background_layer_built_for(cx.values)
 		return tile.built_for == Background_Tile_Built_For{render_passes, has_pattern}
 	}
 

@@ -2,6 +2,7 @@
 #+private file
 package mln_builtins
 
+import "base:intrinsics"
 import "core:math"
 import "core:slice"
 import "core:testing"
@@ -251,6 +252,12 @@ port__layers__line__layer__a_tile_keeps_its_draw_with_its_passes_and_ramp :: pro
 	values := mln_engine.Layer_Values(mln_style.Line) {
 		evaluated = &evaluated,
 	}
+	// The engine's `Render_Layer_Base`, whose name it keeps to itself.
+	base: intrinsics.type_elem_type(intrinsics.type_field_type(mln_engine.Tile_Cx(mln_style.Line), "base"))
+	cx := mln_engine.Tile_Cx(mln_style.Line) {
+		base   = &base,
+		values = &values,
+	}
 	layer := type.new(&values, context.allocator)
 	defer type.destroy(&layer)
 	layer.color_ramp_version = 2
@@ -258,15 +265,20 @@ port__layers__line__layer__a_tile_keeps_its_draw_with_its_passes_and_ramp :: pro
 	tile := Line_Tile {
 		passes = translucent,
 	}
-	testing.expect(t, !type.keeps(&layer, &values, &tile), "a layer in no pass")
+	testing.expect(t, !type.keeps(&layer, &cx, &tile), "a layer in no pass")
 	evaluated.render_passes = translucent
-	testing.expect(t, type.keeps(&layer, &values, &tile), "the same pass")
+	testing.expect(t, type.keeps(&layer, &cx, &tile), "the same pass")
 	evaluated.render_passes = mln_engine.PASSES_ALL
-	testing.expect(t, type.keeps(&layer, &values, &tile), "the opaque pass too")
+	testing.expect(t, type.keeps(&layer, &cx, &tile), "the opaque pass too")
 	tile.color_ramp_version = 2
-	testing.expect(t, type.keeps(&layer, &values, &tile), "the same ramp")
+	testing.expect(t, type.keeps(&layer, &cx, &tile), "the same ramp")
 	tile.color_ramp_version = 1
-	testing.expect(t, !type.keeps(&layer, &values, &tile), "a ramp before")
+	testing.expect(t, !type.keeps(&layer, &cx, &tile), "a ramp before")
+	tile.color_ramp_version = nil
+	base.writes_late_depth = true
+	testing.expect(t, type.keeps(&layer, &cx, &tile), "a translucent layer writes no depth")
+	evaluated.paint.line_layer_opacity = 1.0
+	testing.expect(t, !type.keeps(&layer, &cx, &tile), "a later volume needs its depth")
 }
 
 // A query hits a line, in the middle of the tile and of an upright view, as far

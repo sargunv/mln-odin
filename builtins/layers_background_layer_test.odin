@@ -125,23 +125,26 @@ when FEATURE_LAYER_BACKGROUND {
 		values := mln_engine.Layer_Values(mln_style.Background) {
 			evaluated = &evaluated,
 		}
+		cx := mln_engine.Tile_Cx(mln_style.Background) {
+			values = &values,
+		}
 		layer: Render_Background_Layer
 		tile := Background_Tile {
 			built_for = {mln_engine.PASSES_ALL, false},
 		}
-		testing.expect(t, type.keeps(&layer, &values, &tile))
+		testing.expect(t, type.keeps(&layer, &cx, &tile))
 		testing.expect(t, !type.crossfades(&values))
 		evaluated.render_passes = {.Translucent}
-		testing.expect(t, !type.keeps(&layer, &values, &tile))
+		testing.expect(t, !type.keeps(&layer, &cx, &tile))
 		evaluated.render_passes = mln_engine.PASSES_ALL
 		values.transitioning.background_pattern = {
 			value = mln_style.Property_Value(mln_style.Expression_Image)(
 			mln_style.Expression_Image{image_id = "dots"},
 			),
 		}
-		testing.expect(t, !type.keeps(&layer, &values, &tile))
+		testing.expect(t, !type.keeps(&layer, &cx, &tile))
 		testing.expect(t, type.crossfades(&values))
 		tile.built_for = {mln_engine.PASSES_ALL, true}
-		testing.expect(t, type.keeps(&layer, &values, &tile))
+		testing.expect(t, type.keeps(&layer, &cx, &tile))
 	}
 }

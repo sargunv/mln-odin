@@ -10,13 +10,12 @@ import glam "mln:third_party/glam"
 // is not active; terrain samples the shadow map directly in
 // `programs_terrain` under `SHADOWS`).
 
-// Half of the globe depth pass's `DEPTH_SETBACK` (`8` steps of a 24-bit depth
-// buffer): sits strictly behind zero-height roofs (`0` setback) so roofs win
+// Half the globe depth setback (`8` steps of a 24-bit depth buffer): sits strictly behind zero-height roofs (`0` setback) so roofs win
 // the depth test without double darkening, and strictly in front of
 // `Globe_Depth_Pass` (`16` steps) so the ground shadow passes depth against the
 // globe depth pass.
 @(private = "file")
-GROUND_DEPTH_SETBACK :: f64(0.5) / f64(1 << 20)
+GROUND_DEPTH_SETBACK :: 0.5 * SCENE_DEPTH_SETBACK
 
 // What a globe tile's ground mesh depends on: zoom and pole adjacency.
 @(private = "file")

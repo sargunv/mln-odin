@@ -49,6 +49,8 @@ Line_Type :: enum {
 Line_Tile :: struct {
 	// The lines' mesh.
 	mesh:               mln_engine.Objects_Mesh, // Owned.
+	// Shares the stroke buffers, with color writes disabled.
+	depth:              Maybe(mln_engine.Objects_Mesh), // Owned.
 	// Only ground-relative lines over terrain need a dynamic height buffer.
 	ground:             Maybe(mln_engine.Ground_Heights), // Owned.
 	// Gives the mesh of a pattern the texture of the tile's icon atlas
@@ -68,6 +70,9 @@ Line_Tile :: struct {
 @(private = "file")
 line_tile_destroy :: proc(self: ^Line_Tile) {
 	mln_engine.objects_mesh_destroy(&self.mesh)
+	if depth, ok := &self.depth.?; ok {
+		mln_engine.objects_mesh_destroy(depth)
+	}
 	if ground, ok := &self.ground.?; ok {
 		mln_engine.ground_heights_destroy(ground)
 	}
@@ -77,7 +82,26 @@ line_tile_destroy :: proc(self: ^Line_Tile) {
 	self^ = {}
 }
 
-// Has the mesh of the tile `tile` read `heights` over `ground`, where `cache`,
+// The tile's meshes: the lines', then the one that writes their depth, nil
+// where it has none. Borrowed: valid while the tile lives.
+@(private = "file", require_results)
+line_tile_meshes :: proc(self: ^Line_Tile) -> [2]^mln_engine.Objects_Mesh {
+	depth, _ := &self.depth.?
+	return {&self.mesh, depth}
+}
+
+// Whether the layer of `cx` writes the depth of its lines for a later volume.
+@(private = "file", require_results)
+writes_depth :: proc(cx: ^mln_engine.Tile_Cx(mln_style.Line)) -> bool {
+	paint := &cx.values.evaluated.paint
+	return(
+		cx.base.writes_late_depth &&
+		mln_style.evaluated_uniform(&paint.line_layer_opacity) >= 1.0 &&
+		mln_style.evaluated_uniform(&paint.line_layer_blend) == .Normal \
+	)
+}
+
+// Has the meshes of the tile `tile` read `heights` over `ground`, where `cache`,
 // the tile's, doesn't have them.
 @(private = "file")
 line_tile_stand :: proc(
@@ -105,7 +129,11 @@ line_tile_stand :: proc(
 	defer mln_engine.vertex_buffer_destroy(&buffer)
 	binding := mln_engine.height_binding(&buffer, "height")
 	defer mln_engine.vertex_binding_destroy(&binding)
-	mln_engine.objects_mesh_bind_vertices(&self.mesh, res, &binding)
+	for mesh in line_tile_meshes(self) {
+		if mesh != nil {
+			mln_engine.objects_mesh_bind_vertices(mesh, res, &binding)
+		}
+	}
 }
 
 // The blocks of a draw, of the program of its line type.
@@ -471,10 +499,10 @@ render_line_layer_evaluate :: proc(
 @(private = "file")
 render_line_layer_keeps :: proc(
 	self: ^Render_Line_Layer,
-	values: ^mln_engine.Layer_Values(mln_style.Line),
+	cx: ^mln_engine.Tile_Cx(mln_style.Line),
 	tile: ^Line_Tile,
 ) -> bool {
-	if tile.passes != render_passes(values) {
+	if tile.passes != render_passes(cx.values) || (tile.depth != nil) != writes_depth(cx) {
 		return false
 	}
 	version, ok := tile.color_ramp_version.?
@@ -557,6 +585,7 @@ render_line_layer_prepare :: proc(
 	raised := cx.base.raised
 	opacity := mln_style.evaluated_uniform(&paint.line_layer_opacity)
 	blend := mln_style.evaluated_uniform(&paint.line_layer_blend)
+	writes_depth := false
 	// On targets that can't share depth with a composite, a normal
 	// blend can still test depth by applying opacity per fragment.
 	direct := raised && !cx.frame.composites_with_frame_depth && blend == .Normal
@@ -600,34 +629,53 @@ render_line_layer_prepare :: proc(
 		}
 		mln_engine.objects_mesh_set_shader_define(&cached.mesh, res, LINE_PROGRAMS_TILE_CLIP, tile_clip)
 		refresh := Refresh{binders, &render_data.contents.bucket_geometry, evaluated}
-		mln_engine.refresh_paint_attributes(
-			&cached.mesh,
-			res,
-			changes,
-			proc(res: ^mln_engine.Resources, refresh: ^Refresh) -> (vertices: mln_engine.Vertex_Binding, ok: bool) {
-				paint := line_binders_bind_paint(refresh.binders, res, refresh.geometry, refresh.evaluated)
-				vertices, ok = paint.vertices.?
-				paint.vertices = nil
-				mln_engine.paint_attributes_destroy(&paint)
-				return
-			},
-			&refresh,
-		)
+		for mesh in line_tile_meshes(cached) {
+			if mesh == nil {
+				continue
+			}
+			mln_engine.refresh_paint_attributes(
+				mesh,
+				res,
+				changes,
+				proc(
+					res: ^mln_engine.Resources,
+					refresh: ^Refresh,
+				) -> (
+					vertices: mln_engine.Vertex_Binding,
+					ok: bool,
+				) {
+					paint := line_binders_bind_paint(refresh.binders, res, refresh.geometry, refresh.evaluated)
+					vertices, ok = paint.vertices.?
+					paint.vertices = nil
+					mln_engine.paint_attributes_destroy(&paint)
+					return
+				},
+				&refresh,
+			)
+		}
 		uniform_tile := Line_Uniform_Tile {
 			tile_id = mln_engine.overscaled_tile_id_to_unwrapped(tile_id),
 			bucket  = render_data,
 			binders = binders,
 		}
-		blocks, projection, drawable := render_line_layer_uniforms(
-			self,
-			cx.values.evaluated,
-			&uniform_tile,
-			cached,
-			raised,
-			cx.frame,
-			res,
-		)
+		blocks, drawable := render_line_layer_uniforms(self, cx.values.evaluated, &uniform_tile, cached, cx.frame, res)
 		if drawable {
+			transform := mln_engine.TILE_TRANSFORM_NONE
+			transform.translate = mln_style.evaluated_uniform(&paint.line_translate)
+			transform.anchor = mln_style.evaluated_uniform(&paint.line_translate_anchor)
+			if raised && !cx.frame.terrain {
+				transform.matrix_ = .Near_Clipped
+			}
+			// Keep zero-height lines above the globe and a stroke
+			// above the depth of a casing drawn before a volume.
+			bias := -mln_engine.SCENE_DEPTH_SETBACK if raised else 0.0
+			projection := mln_engine.tile_projection_ubo_with_depth(
+				uniform_tile.tile_id,
+				cx.frame,
+				transform,
+				raised,
+				bias,
+			)
 			// The draws draw in the order their meshes were made.
 			draw := mln_engine.DRAW_DEFAULT
 			draw.order = mln_engine.objects_mesh_seq(&cached.mesh)
@@ -639,15 +687,38 @@ render_line_layer_prepare :: proc(
 				}
 			}
 			if atlases, ok := &cached.atlases.?; ok {
-				atlas_binding_bind(atlases, &cached.mesh, res, cx.frame)
+				for mesh in line_tile_meshes(cached) {
+					if mesh != nil {
+						atlas_binding_bind(atlases, mesh, res, cx.frame)
+					}
+				}
 			}
 			mask := &tile.tile.mask if raised else &whole_mask
 			line_blocks_push(blocks, &out.main, &cached.mesh, tile_id, &projection, draw, mask)
+			if mesh, writes := &cached.depth.?; writes {
+				writes_depth = true
+				draw.depth = mln_engine.Depth_Volume {
+					mask = .Read_Write,
+				}
+				depth_projection := mln_engine.tile_projection_ubo_with_depth(
+					uniform_tile.tile_id,
+					cx.frame,
+					transform,
+					true,
+					0.0,
+				)
+				late_depth := mln_engine.draws_late_depth(out)
+				line_blocks_push(blocks, late_depth, mesh, tile_id, &depth_projection, draw, mask)
+			}
 		}
 	}
 
 	props := render_line_layer_props(cx.values.evaluated, raised, opacity if direct else 1.0, cx.frame)
 	mln_engine.group_block(&out.main, &line_evaluated_props_ubo_block, &props)
+	if writes_depth {
+		props.depth_only = 1
+		mln_engine.group_block(mln_engine.draws_late_depth(out), &line_evaluated_props_ubo_block, &props)
+	}
 }
 
 // Adds the dash patterns of the tiles' buckets to the layer's dash
@@ -923,10 +994,17 @@ render_line_layer_build_tile :: proc(
 	for &segment in bucket.segments {
 		append(&desc.ranges, segment_base_range(&segment))
 	}
+	depth: Maybe(mln_engine.Objects_Mesh)
+	if writes_depth(cx) {
+		depth_desc := mln_engine.mesh_desc_clone(&desc)
+		depth_desc.color_mode = {} // Writes no color.
+		depth = mln_engine.resources_mesh(res, depth_desc)
+	}
 	mesh := mln_engine.resources_mesh(res, desc)
 	desc = {}
 	line_tile = {
 		mesh               = mesh,
+		depth              = depth,
 		ground             = ground,
 		atlases            = atlases,
 		line_type          = line_type,
@@ -980,8 +1058,7 @@ render_line_layer_color_ramp_texture :: proc(
 	return mln_engine.resources_image_texture(res, mln_style.shared_premultiplied_image_create(image), sampler), true
 }
 
-// The blocks and the projection of `cached`, the draw of `tile`, with the
-// layer's values `layer`: the interpolation of the layer's values, and where
+// The blocks of `cached`, the draw of `tile`, with the layer's values `layer`: the interpolation of the layer's values, and where
 // its patterns are, in textures of `res`. A dashed draw of a constant dash
 // array takes the layer's texture of it here; `ok` is false where it has none
 // yet, and doesn't draw.
@@ -991,12 +1068,10 @@ render_line_layer_uniforms :: proc(
 	layer: ^mln_engine.Evaluated_Layer(mln_style.Line),
 	tile: ^Line_Uniform_Tile,
 	cached: ^Line_Tile,
-	raised: bool,
 	frame: ^mln_engine.Layer_Frame,
 	res: ^mln_engine.Resources,
 ) -> (
 	blocks: Line_Blocks,
-	projection: mln_gfx.Projection_UBO,
 	ok: bool,
 ) {
 	pixels_to_tile_units :: mln_engine.unwrapped_tile_id_pixels_to_tile_units
@@ -1009,15 +1084,6 @@ render_line_layer_uniforms :: proc(
 	int_zoom := mln_engine.view_integer_zoom(state)
 	pixel_scale := f32(frame.transform_params.pixel_scale)
 
-	transform := mln_engine.TILE_TRANSFORM_NONE
-	transform.translate = mln_style.evaluated_uniform(&evaluated.line_translate)
-	transform.anchor = mln_style.evaluated_uniform(&evaluated.line_translate_anchor)
-	if raised && !frame.terrain {
-		transform.matrix_ = .Near_Clipped
-	}
-	// A zero-height line stays on the visible side of the globe.
-	setback := -1.0 / f64(1 << 20) if raised else 0.0
-	projection = mln_engine.tile_projection_ubo_with_depth(tile_id, frame, transform, raised, setback)
 	ratio := pixel_scale / pixels_to_tile_units(tile_id, 1.0, zoom)
 	ramp_height := f32(len(tile_bucket.bucket.clips))
 
@@ -1102,7 +1168,11 @@ render_line_layer_uniforms :: proc(
 			if texture == nil {
 				return
 			}
-			mln_engine.objects_mesh_set_texture(&cached.mesh, res, IMAGE_SLOT, texture)
+			for mesh in line_tile_meshes(cached) {
+				if mesh != nil {
+					mln_engine.objects_mesh_set_texture(mesh, res, IMAGE_SLOT, texture)
+				}
+			}
 
 			pos_a := &dash_pattern.from
 			pos_b := &dash_pattern.to
@@ -1141,7 +1211,7 @@ render_line_layer_uniforms :: proc(
 		}
 		blocks = Line_Blocks_Sdf{drawable, tile_props}
 	}
-	return blocks, projection, true
+	return blocks, true
 }
 
 // The block of the layer's values that its draws share.

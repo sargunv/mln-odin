@@ -741,7 +741,7 @@ render_hillshade_layer_prepare :: proc(
 @(private = "file")
 render_hillshade_layer_keeps :: proc(
 	self: ^Render_Hillshade_Layer,
-	values: ^mln_engine.Layer_Values(mln_style.Hillshade),
+	cx: ^mln_engine.Tile_Cx(mln_style.Hillshade),
 	tile: ^Hillshade_Tile,
 ) -> bool {
 	return mln_style.world_mapping_equal(tile.world, self.world)

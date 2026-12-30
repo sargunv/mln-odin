@@ -472,6 +472,13 @@ render_orchestrator_update :: proc(
 	}
 
 	paint_resources_settled := true
+	last_volume := -1
+	#reverse for layer, index in self.layers {
+		if will_render[index] && render_layer_geometry(layer) == .Volume && !render_layer_is_routed(layer) {
+			last_volume = index
+			break
+		}
+	}
 	for layer, index in self.layers {
 		renders := will_render[index]
 		if evaluated := render_layer_base(layer).evaluated_properties;
@@ -481,7 +488,7 @@ render_orchestrator_update :: proc(
 			if tiles := render_orchestrator_source_tiles(self, source); tiles != nil {
 				range = source_tiles_height_range(tiles, evaluated)
 			}
-			render_layer_set_height_range(layer, range)
+			render_layer_set_height_range(layer, range, index < last_volume)
 		}
 		if render_layer_is_renderable(layer) != renders {
 			render_layer_set_renderable(layer, renders)

@@ -14,6 +14,12 @@ import glam "mln:third_party/glam"
 // (`globe_extrude_scale`), and the clip depth of 3D layers on OpenGL
 // (`zero_to_one_clip_z`).
 
+// Separation for coincident surfaces in the scene's 0..1 depth range.
+// Sixteen steps of a 24-bit buffer cover small differences in projection
+// and rasterization between meshes. Within this distance draw order can
+// decide visibility. Positive setbacks move depth away from the camera.
+SCENE_DEPTH_SETBACK :: f64(1.0) / f64(1 << 20)
+
 // Which of the frame's projection matrices projects a tile's geometry.
 Tile_Matrix :: enum u8 {
 	// The frame's standard projection matrix.

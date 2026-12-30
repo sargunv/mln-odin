@@ -109,21 +109,6 @@ when ODIN_TEST {
 @(private = "file")
 RENDER_PASS :: mln_engine.Pass.Translucent
 
-// How far behind its surfaces a draw into depth only writes their depth, in
-// the clip space depth that runs from 0 to 1: 16 steps of a 24-bit depth
-// buffer.
-//
-// Every tile whose buffer reaches a wall draws it, each with its own matrix,
-// which rounds the wall's depth its own way in the last bits, and places a
-// pattern on it its own way. Were the depth pass exact, a draw in color would
-// pass the depth test only where its own tile's copy rounded nearest, and a
-// patterned wall would mix the tiles' patterns in bands that depend on the
-// GPU. Set back, every copy passes, and the first to draw a pixel, which the
-// layer's stencil then keeps, draws all of it. Surfaces closer than this
-// draw in the order of their draws rather than of their depth.
-@(private = "file")
-DEPTH_PASS_SETBACK :: f64(1.0) / f64(1 << 20)
-
 // The order of the draws that darken the frame by the ground's occlusion,
 // among the layer's: after its extrusions, whose depth hides them.
 @(private = "file")
@@ -1093,10 +1078,10 @@ render_fill_extrusion_layer_make :: proc(
 @(private = "file")
 render_fill_extrusion_layer_keeps :: proc(
 	self: ^Render_Fill_Extrusion_Layer,
-	values: ^mln_engine.Layer_Values(mln_style.Fill_Extrusion),
+	cx: ^mln_engine.Tile_Cx(mln_style.Fill_Extrusion),
 	tile: ^Extrusion_Tile,
 ) -> bool {
-	return tile.occludes == occludes_of(values.evaluated, tile.stands)
+	return tile.occludes == occludes_of(cx.values.evaluated, tile.stands)
 }
 
 // The layer may draw in the opaque pass where it is opaque
@@ -1355,7 +1340,10 @@ render_fill_extrusion_layer_prepare :: proc(
 					depth = mln_engine.Depth_Volume{mask = .Read_Write},
 					clip = draw_.clip,
 				}
-				setback := DEPTH_PASS_SETBACK if draw_.priority == 0 else 0.0
+				// Tiles sharing a wall round its depth differently. Set back
+				// the depth pass so the first copy draws the entire pattern
+				// and stencil keeps later copies from mixing into it in bands.
+				setback := mln_engine.SCENE_DEPTH_SETBACK if draw_.priority == 0 else 0.0
 				projection := extrusion_tile_uniforms_projection(&uniforms, setback, cx.frame)
 				if atlases, ok := &draw_.atlases.?; ok {
 					atlas_binding_bind(atlases, &draw_.mesh, res, cx.frame)
@@ -1454,7 +1442,7 @@ render_fill_extrusion_layer_prepare :: proc(
 		// The quads lie in the ground's plane, as the roof of an
 		// extrusion without a height does: nearer by the setback, they
 		// draw over it as over the ground. A drape has that plane alone.
-		setback := 0.0 if in_drape else -DEPTH_PASS_SETBACK
+		setback := 0.0 if in_drape else -mln_engine.SCENE_DEPTH_SETBACK
 		projection = extrusion_tile_uniforms_projection(&uniforms, setback, cx.frame)
 		onto_frame := mln_engine.Draw {
 			order = (GROUND_OCCLUSION_PRIORITY << 56) + mln_engine.objects_mesh_seq(&tile_ground.resolve),

@@ -110,6 +110,10 @@ Line_Evaluated_Props_UBO :: struct #align (16) {
 	floorwidth:     f32,
 	lighting_mix:   f32,
 	raised_opacity: f32,
+	depth_only:     u32,
+	pad1:           f32,
+	pad2:           f32,
+	pad3:           f32,
 }
 
 // Any line per-drawable uniform block, as large as the largest,

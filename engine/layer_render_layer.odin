@@ -419,6 +419,8 @@ Render_Layer_Base :: struct {
 	route:                Maybe(int),
 	// Whether this layer draws its source layer's vertex heights this frame.
 	raised:               bool,
+	// Whether a volume later in the style needs this raised layer's depth.
+	writes_late_depth:    bool,
 	// Where the tiles the layer's update found are among the frame's
 	// (`Layer_Update_Parameters.found`).
 	found:                support.Range(int),
@@ -1041,10 +1043,9 @@ Layer_Type :: struct($L, $S, $I, $T: typeid) {
 	// without a source that picks its tiles picks them here. nil: nothing.
 	update:              proc(layer: ^L, cx: ^Render_Layer_Update_Cx(S), tiles: []Frame_Tile(I)),
 	// Whether `tile`, a tile's value the layer made, still draws the tile
-	// with the layer's `values` of the frame. The engine retires a value
-	// the layer doesn't keep before the layer makes the frame's draws. nil:
-	// true.
-	keeps:               proc(layer: ^L, values: ^Layer_Values(S), tile: ^T) -> bool,
+	// in the current frame. The engine retires a value the layer doesn't keep
+	// before the layer makes the frame's draws. nil: true.
+	keeps:               proc(layer: ^L, cx: ^Tile_Cx(S), tile: ^T) -> bool,
 	// The value of `tile`, which holds `data` for the layer, for a tile
 	// the engine keeps no value of: nil where the tile shows nothing to
 	// draw. The engine keeps it until the tile shows the layer something
@@ -1311,19 +1312,25 @@ hosted_ready_tiles :: proc(
 	context.allocator = self.allocator // the tiles' `destroy_t`'s
 	// The value of a tile that the layer doesn't keep, which the engine
 	// retires.
-	drops :: proc(self: ^Hosted(L, S, I, T), value: ^Maybe(T)) -> bool {
+	drops :: proc(self: ^Hosted(L, S, I, T), cx: ^Tile_Cx(S), value: ^Maybe(T)) -> bool {
 		// The compiler's `&value.(T)` is `ok` for a nil `Maybe` of a pointer too.
 		if value^ == nil || self.type.keeps == nil {
 			return false
 		}
 		held, _ := &value.(T)
-		return !self.type.keeps(&self.layer, &self.values, held)
+		return !self.type.keeps(&self.layer, cx, held)
+	}
+	cx := Tile_Cx(S) {
+		base = &self.base,
+		values = &self.values,
+		res = {gpu = gpu, context_ = context_},
+		frame = frame,
 	}
 	if !has_tiles(I) {
 		it := tile_map_entries(&self.tiles)
 		for _, listed in tile_map_entries_next(&it) {
 			entry := listed
-			if drops(self, entry.value) {
+			if drops(self, &cx, entry.value) {
 				tile_entry_retire(&entry)
 				changed = true
 			}
@@ -1342,7 +1349,7 @@ hosted_ready_tiles :: proc(
 		if tile_entry_has_changes(&entry) {
 			changed = true
 		}
-		if drops(self, entry.value) {
+		if drops(self, &cx, entry.value) {
 			tile_entry_retire(&entry)
 			changed = true
 		}
@@ -1352,12 +1359,6 @@ hosted_ready_tiles :: proc(
 			tile_entry_take_changes(&entry)
 			previous := tile_entry_take_previous(&entry)
 			if self.type.tile != nil {
-				cx := Tile_Cx(S) {
-					base = &self.base,
-					values = &self.values,
-					res = {gpu = gpu, context_ = context_},
-					frame = frame,
-				}
 				entry.value^ = self.type.tile(&self.layer, &cx, tile, data, previous)
 			} else if previous != nil && self.type.destroy_tile != nil {
 				held, _ := &previous.(T)
@@ -1636,7 +1637,7 @@ Render_Layer_VTable :: struct {
 		stores: Frame_Stores,
 	),
 	// nil: the layer draws no vertex heights.
-	set_height_range:         proc(self: ^Render_Layer, range: Maybe(mln_style.Range(f32))),
+	set_height_range:         proc(self: ^Render_Layer, range: Maybe(mln_style.Range(f32)), under_volume: bool),
 	terrain:                  proc(self: ^Render_Layer) -> On_Terrain,
 	// nil: false.
 	draws_on_ground:          proc(self: ^Render_Layer) -> bool,
@@ -1855,11 +1856,11 @@ render_layer_update_draws :: proc(
 }
 
 // Updates the bounds of vertex heights a layer draws, before the frame sets the
-// far plane.
+// far plane, and whether another volume follows it.
 @(private)
-render_layer_set_height_range :: proc(self: ^Render_Layer, range: Maybe(mln_style.Range(f32))) {
+render_layer_set_height_range :: proc(self: ^Render_Layer, range: Maybe(mln_style.Range(f32)), under_volume: bool) {
 	if self.vtable.set_height_range != nil {
-		self.vtable.set_height_range(self, range)
+		self.vtable.set_height_range(self, range, under_volume)
 	}
 }
 
@@ -2387,9 +2388,14 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			}
 			hosted_remove_all_draws(self)
 		},
-		set_height_range = proc(s: ^Render_Layer, range: Maybe(mln_style.Range(f32))) {
+		set_height_range = proc(s: ^Render_Layer, range: Maybe(mln_style.Range(f32)), under_volume: bool) {
 			self := self_of(s)
 			heights, raised := range.?
+			writes_late_depth := raised && under_volume
+			if self.base.writes_late_depth != writes_late_depth {
+				self.base.writes_late_depth = writes_late_depth
+				self.draws_dirty = true
+			}
 			if self.base.raised != raised {
 				hosted_retire_draws(self)
 				self.shaders_added = nil

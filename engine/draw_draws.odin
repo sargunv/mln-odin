@@ -670,6 +670,9 @@ Group :: struct {
 	// Applied to the layer's own color before blending when the ground
 	// below it needs a different shadow multiplier; nil where it doesn't.
 	ground_shadow:       ^Group, // Owned.
+	// Writes depth after the raised layers have drawn their colors; nil for
+	// a layer that writes none.
+	late_depth:          ^Group, // Owned.
 	// The tiles whose masks the stencil buffer holds when the draws draw:
 	// none where no draw clips.
 	stencil_tiles:       [dynamic]Unwrapped_Tile_ID, // Owned.
@@ -715,6 +718,7 @@ group_default :: proc(allocator := context.allocator) -> Group {
 group_destroy :: proc(self: ^Group) {
 	group_clear_draws(self)
 	group_drop_ground_shadow(self)
+	group_drop_late_depth(self)
 	delete(self.draws)
 	draw_buffers_destroy(&self.buffers)
 	delete(self.projections)
@@ -745,6 +749,16 @@ group_drop_ground_shadow :: proc(self: ^Group) {
 		group_destroy(self.ground_shadow)
 		free(self.ground_shadow, self.allocator)
 		self.ground_shadow = nil
+	}
+}
+
+// Drops the group's draws into depth, if any.
+@(private)
+group_drop_late_depth :: proc(self: ^Group) {
+	if self.late_depth != nil {
+		group_destroy(self.late_depth)
+		free(self.late_depth, self.allocator)
+		self.late_depth = nil
 	}
 }
 
@@ -1001,6 +1015,9 @@ group_composite :: proc(self: ^Group, composite: Maybe(Composite)) {
 group_clear :: proc(self: ^Group) {
 	self.composite = nil
 	group_drop_ground_shadow(self)
+	if self.late_depth != nil {
+		group_clear(self.late_depth)
+	}
 	group_clear_draws(self)
 	clear(&self.projections)
 	self.projections_dirty = false
@@ -1056,6 +1073,12 @@ group_finish :: proc(
 	paint_params: ^mln_gfx.Global_Paint_Params_UBO,
 	tiles: []Unwrapped_Tile_ID,
 ) {
+	if self.late_depth != nil {
+		group_finish(self.late_depth, gpu, context_, paint_params, nil)
+		if !group_draws(self.late_depth) {
+			group_drop_late_depth(self)
+		}
+	}
 	support.sort_unstable_by(self.order[:], proc(a, b: Group_Order) -> bool {
 		return a.order < b.order || a.order == b.order && a.pending_index < b.pending_index
 	})
@@ -1154,8 +1177,10 @@ group_needs_frame_alpha :: proc(self: ^Group, context_: ^Draw_Context) -> bool {
 // `clip_depth` haven't changed since the previous upload.
 @(private)
 group_upload :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context, clip_depth: Maybe(Clip_Layer_Depth)) {
-	if self.ground_shadow != nil {
-		group_upload(self.ground_shadow, gpu, context_, nil)
+	for group in ([2]^Group{self.ground_shadow, self.late_depth}) {
+		if group != nil {
+			group_upload(group, gpu, context_, nil)
+		}
 	}
 	if len(self.projections) != 0 && (self.projections_dirty || self.uploaded_clip_depth != clip_depth) {
 		changed := self.projections_dirty
@@ -1238,6 +1263,9 @@ group_prepare_pipelines :: proc(
 ) -> mln_gfx.Target_Formats {
 	if len(self.draws) == 0 {
 		return targets
+	}
+	if self.late_depth != nil {
+		_ = group_prepare_pipelines(self.late_depth, gpu, context_, layer_composite, targets, false, jobs)
 	}
 	group_targets := targets
 	if _, _, composites := group_composited(self); composites && layer_composite_composites(layer_composite, self.id) {
@@ -1596,6 +1624,16 @@ draws_destroy :: proc(self: ^Draws) {
 	draws_truncate_targets(self, 0)
 	delete(self.targets)
 	self^ = {}
+}
+
+// Depth-only draws for a raised layer. They run just before the next volume
+// that tests their depth, with no clipping masks or composite. Borrowed: valid
+// until the draws are written.
+draws_late_depth :: proc(self: ^Draws) -> ^Group {
+	if self.main.late_depth == nil {
+		self.main.late_depth = new_clone(group_default(self.main.allocator), self.main.allocator)
+	}
+	return self.main.late_depth
 }
 
 // The group of the frame's shadow-caster draws into the shared depth-only

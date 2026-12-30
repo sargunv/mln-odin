@@ -233,22 +233,38 @@ render_orchestrator_render_draw_groups :: proc(
 	context.allocator = self.allocator
 	switch order {
 	case .Bottom_Up:
-		if parameters.pass_state.pass == .Translucent && !drape_stacks_is_empty(&self.stacks) {
+		if parameters.pass_state.pass == .Translucent {
 			stack := 0
+			shadow := drape_stacks_is_empty(&self.stacks) && ground_shadow_pass_is_active(&self.ground_shadow_pass)
+			// The layers' groups, borrowed: valid until the pass ends.
+			pending := make([dynamic]^Group, 0, 4, context.temp_allocator)
 			for layer, index in self.layers {
 				if stack < drape_stacks_len(&self.stacks) && int(drape_stacks_start(&self.stacks, stack)) == index {
 					render_terrain_render(&self.terrain, stack, gpu, parameters)
 					stack += 1
 				}
-				render_layer_render(layer, gpu, parameters, order, false)
-			}
-		} else if parameters.pass_state.pass == .Translucent &&
-		   ground_shadow_pass_is_active(&self.ground_shadow_pass) {
-			for layer, index in self.layers {
-				if index == self.ground_shadow_pass.before_layer {
+				if shadow && index == self.ground_shadow_pass.before_layer {
 					ground_shadow_pass_render(&self.ground_shadow_pass, gpu, parameters)
 				}
+
+				// A casing and the stroke over it must test the same
+				// depth. Commit their depths together when a later
+				// volume needs to know which fragments they hide.
+				if len(pending) != 0 &&
+				   render_layer_geometry(layer) == .Volume &&
+				   render_layer_is_renderable(layer) &&
+				   !render_layer_is_routed(layer) {
+					for depth in pending {
+						group_render(depth, gpu, parameters)
+					}
+					clear(&pending)
+				}
 				render_layer_render(layer, gpu, parameters, order, false)
+				if render_layer_base(layer).writes_late_depth && render_layer_is_renderable(layer) {
+					if depth := render_layer_main_group(layer).late_depth; depth != nil {
+						append(&pending, depth)
+					}
+				}
 			}
 		} else {
 			for layer in self.layers {

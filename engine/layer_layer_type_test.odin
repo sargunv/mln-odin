@@ -669,7 +669,7 @@ probe_type :: proc($S, $I: typeid, style: ^mln_style.Style_Layer_Type_Type(S)) -
 				render_layer_update_cx_pick_tiles(cx, layer.log.picks)
 			}
 		},
-		keeps = proc(layer: ^Probe, values: ^Layer_Values(S), tile: ^Probe_Tile) -> bool {
+		keeps = proc(layer: ^Probe, cx: ^Tile_Cx(S), tile: ^Probe_Tile) -> bool {
 			return tile.serial >= layer.log.keep_from
 		},
 		tile = proc(

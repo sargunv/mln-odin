@@ -14,7 +14,7 @@ import glam "mln:third_party/glam"
 // projections are entries of one storage buffer of the pass's.
 //
 // The planet draws a little farther from the camera than its surface
-// (`ground_setback`, `DEPTH_SETBACK`). A layer's geometry on the
+// (`ground_setback`, `SCENE_DEPTH_SETBACK`). A layer's geometry on the
 // ground, such as an extrusion's roof at height 0, bends onto the sphere
 // through a coarser mesh than the planet's, whose chords sag deeper below the
 // surface, or through a mesh as fine but split along other diagonals. Drawn
@@ -134,7 +134,7 @@ globe_depth_pass_update :: proc(
 			mesh, _ = mln_style.sorted_map_get(&self.meshes, key)
 		}
 		mesh.last_drawn = frame
-		projection := globe_ground_projection(state, nil, tile_id, DEPTH_SETBACK)
+		projection := globe_ground_projection(state, nil, tile_id, SCENE_DEPTH_SETBACK)
 		// The draws draw in the order their meshes were made, and those of
 		// one mesh in the cover's order.
 		frame_draw := DRAW_DEFAULT
@@ -288,15 +288,6 @@ evict_meshes :: proc(meshes: ^mln_style.Sorted_Map(Depth_Pass_Mesh_Key, Evict_Me
 		)
 	}
 }
-
-// How much farther the planet's depth draws, in the clip space depth that
-// runs from 0 to 1: 16 steps of a 24-bit depth buffer, which keep its
-// rounding from mixing the planet's depth with that of geometry on the
-// ground, which `ground_setback` leaves within rounding of it where it
-// is small, as at high zooms, and where the globe hands over to the flat
-// map, where both lie on one plane.
-@(private = "file")
-DEPTH_SETBACK :: f64(1.0) / f64(1 << 20)
 
 // How far, in meters, the planet's depth draws behind its surface along the
 // lines of sight, or below it on the flat map, for a tile at `zoom`: as far

@@ -4,7 +4,7 @@ package mln_builtins
 
 import mln_gfx "mln:gfx"
 
-// Clips a raised line to its tile, and applies the layer's opacity to it.
+// Depth needs paint and coverage only. Shade surviving color fragments.
 @(private = "file")
 FINISH_RAISED_LINE :: `
 #ifdef LINE_HEIGHT
@@ -14,6 +14,22 @@ FINISH_RAISED_LINE :: `
     if (any(tile_at < 0.0) || any(tile_at >= 8192.0)) {
         discard;
     }
+    // Depth is binary. Keep opaque paint inside the half-coverage
+    // contour, including dash edges.
+    if (props.depth_only != 0u) {
+        if (opacity < 1.0 || color.a < 1.0 || alpha < 0.5) {
+            discard;
+        }
+        return float4(0.0, 0.0, 0.0, 0.0);
+    }
+#endif
+#ifdef PROJECTION_GLOBE
+    float ndotl = mln_globe_ndotl(input.globe_normal);
+#else
+    float ndotl = paintParams.light_ambient.w;
+#endif
+    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
+#ifdef LINE_HEIGHT
     drawn *= props.raised_opacity;
 #endif
     return drawn;
@@ -205,12 +221,6 @@ float4 main(Varyings input) : SV_Target {
     float blur2 = (blur + 1.0 / paintParams.pixel_ratio) * input.gamma_scale;
     float alpha = clamp(min(dist - (input.width2.y - blur2), input.width2.x - dist) / blur2, 0.0, 1.0);
 
-#ifdef PROJECTION_GLOBE
-    float ndotl = mln_globe_ndotl(input.globe_normal);
-#else
-    float ndotl = paintParams.light_ambient.w;
-#endif
-    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
 `,
 		FINISH_RAISED_LINE,
 	},
@@ -391,12 +401,6 @@ float4 main(Varyings input) : SV_Target {
 
     float4 color = lerp(color_a, color_b, fade);
 
-#ifdef PROJECTION_GLOBE
-    float ndotl = mln_globe_ndotl(input.globe_normal);
-#else
-    float ndotl = paintParams.light_ambient.w;
-#endif
-    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
 `,
 		FINISH_RAISED_LINE,
 	},
@@ -572,12 +576,6 @@ float4 main(Varyings input) : SV_Target {
     float alpha = clamp(min(dist - (input.width2.y - blur2), input.width2.x - dist) / blur2, 0.0, 1.0) *
                   smoothstep(0.5 - sdfgamma / floorwidth, 0.5 + sdfgamma / floorwidth, sdfdist);
 
-#ifdef PROJECTION_GLOBE
-    float ndotl = mln_globe_ndotl(input.globe_normal);
-#else
-    float ndotl = paintParams.light_ambient.w;
-#endif
-    float4 drawn = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
 `,
 		FINISH_RAISED_LINE,
 	},

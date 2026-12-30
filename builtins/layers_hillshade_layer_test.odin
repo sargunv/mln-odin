@@ -507,7 +507,7 @@ port__layers__hillshade__layer__a_tile_keeps_the_target_of_its_dems_slopes :: pr
 			testing.expect_value(t, made.dem.blocks.tile_props.dimension, [2]f32{8.0, 8.0})
 			testing.expect_value(t, made.dem.blocks.tile_props.zoom, 3.0)
 			testing.expect_value(t, made.dem.blocks.tile_props.log2_world_width, log2_world_width(&layer.world))
-			testing.expect(t, hillshade.keeps(&layer, &values, made))
+			testing.expect(t, hillshade.keeps(&layer, &cx, made))
 			// The shader that prepares the slopes reads exact heights.
 			nearest := 0
 			for chunk in res.context_.textures.chunks {
@@ -538,7 +538,7 @@ port__layers__hillshade__layer__a_tile_keeps_the_target_of_its_dems_slopes :: pr
 					dem.id = 8
 				case .World:
 					layer.world = mln_style.world_mapping_clone(&planar)
-					testing.expect(t, !hillshade.keeps(&layer, &values, made))
+					testing.expect(t, !hillshade.keeps(&layer, &cx, made))
 				}
 				previous := held
 				held = nil
@@ -548,7 +548,7 @@ port__layers__hillshade__layer__a_tile_keeps_the_target_of_its_dems_slopes :: pr
 				testing.expectf(t, (made.dem.slopes.target.key.holder.id == before) == (change == .None), "%v", change)
 				testing.expect_value(t, made.dem.generation, dem.generation)
 				testing.expect_value(t, made.dem.log2_world_width, log2_world_width(&layer.world))
-				testing.expect(t, hillshade.keeps(&layer, &values, made))
+				testing.expect(t, hillshade.keeps(&layer, &cx, made))
 			}
 
 			// A frame draws the slopes into the target until it holds them, and
