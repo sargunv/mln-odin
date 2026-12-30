@@ -13,6 +13,8 @@ layer_name :: proc(self: ^Layer) -> (name: string, ok: bool) {
 	switch &l in self {
 	case Layer01:
 		return l.name, true
+	case Layer02:
+		return l.layer.name, true
 	case Unknown:
 		return "", false
 	}
@@ -49,6 +51,11 @@ layer_from_bytes :: proc(
 	value: []u8
 	rest, value = take(rest, size) or_return
 
+	when FEATURE_UNSTABLE_V2 {
+		if tag == 2 {
+			return rest, layer02_from_bytes(value, parser_, allocator) or_return, nil
+		}
+	}
 	switch tag {
 	case 1:
 		layer = layer01_from_bytes(value, parser_, allocator) or_return
@@ -79,6 +86,8 @@ layer_decode_all :: proc(
 	switch v in self {
 	case Layer01:
 		return layer01_decode_all(v, dec, allocator) or_return, nil
+	case Layer02:
+		return Parsed_Layer02{layer01_decode_all(v.layer, dec, allocator) or_return}, nil
 	case Unknown:
 		return v, nil
 	}

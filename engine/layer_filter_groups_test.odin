@@ -515,7 +515,7 @@ port__layer__filter_groups__selects_among_more_than_64_groups :: proc(t: ^testin
 when FEATURE_MLT {
 	// A road network as one MLT layer "roads", a column per key and type:
 	// few distinct values over many features, keys some features lack, a
-	// key unique to each feature, and every geometry type. Returns memory from
+	// key unique to each feature, and every v1 geometry type. Returns memory from
 	// `context.allocator`.
 	roads_mlt :: proc() -> (tile: [dynamic]u8, err: mlt_core.Mlt_Error) {
 		classes := [4]string{"motorway", "primary", "minor", "path"}
@@ -561,6 +561,8 @@ when FEATURE_MLT {
 				mlt_core.feature_writer_line(&feature, line[:]) or_return
 			case .Polygon, .Multi_Polygon:
 				mlt_core.feature_writer_exterior_ring(&feature, ring[:]) or_return
+			case .Mesh:
+				unreachable()
 			}
 			mlt_core.feature_writer_id(&feature, u64(i))
 			if i % 17 != 0 {

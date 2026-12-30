@@ -53,12 +53,9 @@ decode_presence :: proc(
 	defer if err != nil {
 		delete(values)
 	}
-	bits: Bit_Slice
-	switch p in presence {
-	case Raw_Presence_All_Present:
+	bits, sparse := (raw_presence_decode_bits(presence, dec, allocator) or_return).?
+	if !sparse {
 		return {values = values}, nil
-	case Raw_Stream:
-		bits = raw_stream_decode_bitvec(p, dec, allocator) or_return
 	}
 	set_count := bit_slice_count_ones(&bits, bits.len)
 	if set_count != len(values) {

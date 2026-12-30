@@ -342,6 +342,120 @@ levels_check_reached :: proc(self: Levels, types: []Geometry_Type) -> Mlt_Error 
 	return nil
 }
 
+// The offset levels a layer has, outermost first. Borrowed: valid while its `Levels` are.
+@(private = "file")
+present_levels :: proc(self: Levels) -> (levels: [dynamic; 3][]u32) {
+	for level in ([3]Maybe([dynamic]u32){self.geometries, self.parts, self.rings}) {
+		if offsets, ok := level.?; ok {
+			append(&levels, offsets[:])
+		}
+	}
+	return levels
+}
+
+// The value of `level` at `idx`.
+@(private = "file")
+level_at :: #force_inline proc(level: []u32, idx: int) -> (u32, Mlt_Error) {
+	if idx < 0 || idx >= len(level) {
+		return 0, Mlt_Error_Geometry_Index_Out_Of_Bounds(idx)
+	}
+	return level[idx], nil
+}
+
+// The rings and line parts of a layer, in vertex order, which predicted vertices are guessed over.
+// Points belong to no run.
+//
+// Returns memory from `allocator`; free with `delete`.
+@(private)
+vertex_runs :: proc(
+	types: []Geometry_Type,
+	levels: Levels,
+	dec: ^Decoder,
+	allocator := context.allocator,
+) -> (
+	runs: [dynamic]Vertex_Run,
+	err: Mlt_Error,
+) {
+	present := present_levels(levels)
+	if len(present) == 0 {
+		return make([dynamic]Vertex_Run, allocator), nil
+	}
+	deepest, above := present[len(present) - 1], present[:len(present) - 1]
+	run_count := max(len(deepest) - 1, 0)
+	runs = decoder_alloc(Vertex_Run, dec, run_count, allocator) or_return
+	defer if err != nil {
+		delete(runs)
+		runs = nil
+	}
+	for geometry_type, index in types {
+		kind: Vertex_Run_Kind
+		switch {
+		case geometry_type_is_linestring(geometry_type):
+			kind = .Line
+		case geometry_type_is_polygon(geometry_type):
+			kind = .Ring
+		case:
+			continue
+		}
+		first, end := index, index + 1
+		for level in above {
+			next_first := level_at(level, first) or_return
+			next_end := level_at(level, end) or_return
+			first, end = int(next_first), int(next_end)
+		}
+		for run in first ..< end {
+			start := level_at(deepest, run) or_return
+			length, overflow := intrinsics.overflow_sub(level_at(deepest, run + 1) or_return, start)
+			maybe_or_overflow(length, !overflow) or_return
+			if len(runs) == run_count {
+				return runs, Mlt_Error_Geometry_Index_Out_Of_Bounds(run)
+			}
+			append(&runs, Vertex_Run{start = start, len = length, kind = kind})
+		}
+	}
+	return runs, nil
+}
+
+// The first vertex of every feature that is neither a line nor a polygon, in order, where a
+// run-aligned predicted payload pads. A layer without offset levels holds one vertex per feature.
+//
+// Returns memory from `allocator`; free with `delete`.
+@(private)
+point_features :: proc(
+	types: []Geometry_Type,
+	levels: Levels,
+	dec: ^Decoder,
+	allocator := context.allocator,
+) -> (
+	starts: [dynamic]u32,
+	err: Mlt_Error,
+) {
+	is_point :: proc(type: Geometry_Type) -> bool {
+		return !geometry_type_is_linestring(type) && !geometry_type_is_polygon(type)
+	}
+	count := 0
+	for type in types {
+		count += int(is_point(type))
+	}
+	starts = decoder_alloc(u32, dec, count, allocator) or_return
+	defer if err != nil {
+		delete(starts)
+		starts = nil
+	}
+	present := present_levels(levels)
+	for type, index in types {
+		if !is_point(type) {
+			continue
+		}
+		first := try_from_int(u32(index), index <= int(max(u32))) or_return
+		for level in present {
+			first = level_at(level, int(first)) or_return
+		}
+		append(&starts, first)
+	}
+	return starts, nil
+}
+
 // Rebuild the dense offset levels from the length streams a section stores.
 //
 // Takes ownership of `lengths`, which it frees on failure. Returns memory from

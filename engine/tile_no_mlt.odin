@@ -87,6 +87,11 @@ when !FEATURE_MLT {
 		return 0
 	}
 
+	@(private, require_results)
+	mlt_layer_height_mode :: proc(self: ^Mlt_Layer) -> Maybe(mln_style.Height_Mode) {
+		return nil
+	}
+
 	@(private)
 	mlt_layer_feature :: proc(self: ^Mlt_Layer, index: int) -> (feature: Mlt_Feature, err: Tile_Error) {
 		return {}, nil

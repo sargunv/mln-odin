@@ -59,19 +59,29 @@ logical_combination_try_from_u8 :: proc(value: u8) -> (combination: Logical_Comb
 Rle_Layout :: enum u8 {
 	// Tag `0x01`: all run lengths first, then all values.
 	Split,
+	// Tag `0x02`: `(run_length, value)` pairs.
+	Interleaved,
 }
 
-// Metadata for RLE decoding.
+// Metadata for RLE decoding. `num_rle_values` is the expanded element count.
 //
-// Tag `0x01`: physically-decoded words are `[run_len × runs][value × runs]`.
-// `runs` is the split point; `num_rle_values` is the expanded element count.
+// Tag `0x01`: physically-decoded words are `[run_len × runs][value × runs]`, `runs` being
+// the split point.
+// Tag `0x02`: physically-decoded words are `(run_len, value)` pairs. The run count comes from
+// the data length, so `runs` is 0.
 Rle_Meta :: struct {
+	layout:         Rle_Layout,
 	runs:           u32,
 	num_rle_values: u32,
 }
 
 rle_meta_debug_format :: proc(b: ^strings.Builder, self: Rle_Meta) {
-	fmt.sbprintf(b, "Split {{ runs: %d, num_rle_values: %d }}", self.runs, self.num_rle_values)
+	switch self.layout {
+	case .Split:
+		fmt.sbprintf(b, "Split {{ runs: %d, num_rle_values: %d }}", self.runs, self.num_rle_values)
+	case .Interleaved:
+		fmt.sbprintf(b, "Interleaved {{ num_rle_values: %d }}", self.num_rle_values)
+	}
 }
 
 // Metadata for Morton decoding
@@ -111,6 +121,31 @@ Alp :: struct {
 	scale: Alp_Scale,
 	// Frame of reference the offsets are measured from, the smallest scaled integer in the column.
 	base:  i64,
+}
+
+// Largest exponent the codes can carry, past which `v * 10^e` leaves the `i64` range.
+@(private)
+ALP_MAX_EXPONENT :: 18
+
+// Read a scale back from its header byte, which numbers the pairs with `f <= e` row by row, the
+// row of `e` starting at `e * (e + 1) / 2`. Rejects the bytes past the last pair.
+@(private)
+alp_scale_from_byte :: proc(value: u8) -> (scale: Alp_Scale, err: Mlt_Error) {
+	f := value
+	for e in u8(0) ..= ALP_MAX_EXPONENT {
+		if f <= e {
+			return Alp_Scale{e = e, f = f}, nil
+		}
+		f -= e + 1
+	}
+	return {}, Mlt_Error_Invalid_Alp_Scale(value)
+}
+
+// Put a stored offset back on the frame of reference. Wraps, so offsets that span the whole
+// `i64` range still add exactly.
+@(private)
+alp_code_at :: #force_inline proc(self: Alp, offset: u64) -> i64 {
+	return i64(u64(self.base) + offset)
 }
 
 // Flattened, since the nesting is an encoder concern and these appear in stream labels.
@@ -182,12 +217,15 @@ Vertex_Logical :: union #no_nil {
 	Morton,
 	// Residuals against a guess from the decoded vertices, coded over the runs of the layer's topology.
 	Vertex_Logical_Predicted,
+	// Predicted interleaved `(x, y, z)` triples, whose z lie on the grid of this axis.
+	Vertex_Logical_Predicted_Xyz,
 }
 
 Vertex_Logical_None :: struct {}
 Vertex_Logical_Delta :: struct {}
 Vertex_Logical_Componentwise_Delta :: struct {}
 Vertex_Logical_Predicted :: struct {}
+Vertex_Logical_Predicted_Xyz :: distinct Z_Axis
 
 // The 32-bit words one vertex spans, where a Morton code is one word.
 @(require_results)
@@ -197,6 +235,8 @@ vertex_logical_words_per_vertex :: proc(self: Vertex_Logical) -> u32 {
 		return 2
 	case Morton:
 		return 1
+	case Vertex_Logical_Predicted_Xyz:
+		return 3
 	}
 	return 2
 }
@@ -211,10 +251,20 @@ Logical_Encoding :: union #no_nil {
 	Vertex_Logical,
 }
 
-// Whether a stream runs to the end of its data. None does: v1's RLE always
-// carries an explicit run count.
+// Whether the physical word count is unknown up front and the payload is
+// scanned to its end: v2's interleaved RLE stores no run count on the wire, and
+// `num_values` holds the decoded count instead of the encoded word count.
 @(private)
 logical_encoding_scans_to_end :: proc(self: Logical_Encoding) -> bool {
+	#partial switch logical in self {
+	case Int_Logical:
+		#partial switch rle in logical {
+		case Int_Logical_Rle:
+			return rle.layout == .Interleaved
+		case Int_Logical_Delta_Rle:
+			return rle.layout == .Interleaved
+		}
+	}
 	return false
 }
 
@@ -342,6 +392,13 @@ logical_encoding_debug_format :: proc(b: ^strings.Builder, self: Logical_Encodin
 			strings.write_byte(b, ')')
 		case Vertex_Logical_Predicted:
 			strings.write_string(b, "Predicted")
+		case Vertex_Logical_Predicted_Xyz:
+			fmt.sbprintf(
+				b,
+				"PredictedXyz(ZAxis {{ step: ZStep(%d), mode: %s }})",
+				i8(vertex.step),
+				height_mode_debug_names[vertex.mode],
+			)
 		}
 	}
 	strings.write_byte(b, ')')
@@ -380,15 +437,22 @@ dictionary_type_try_from_u8 :: proc(value: u8) -> (dictionary_type: Dictionary_T
 // Offset type used for a column, as stored in the tile
 // derive(Debug)
 Offset_Type :: enum u8 {
-	Vertex = 0b0000_0000,
-	Index  = 0b0000_0001,
-	String = 0b0000_0010,
-	Key    = 0b0000_0011,
+	Vertex       = 0b0000_0000,
+	Index        = 0b0000_0001,
+	String       = 0b0000_0010,
+	Key          = 0b0000_0011,
+	// One triangle tree symbol per triangle of a tessellated v2 layer.
+	Tree_Symbols = 0b0000_0100,
+	// The outline cycle of each triangle tree of a tessellated v2 layer.
+	Tree_Cycles  = 0b0000_0101,
 }
 
+// The type of a v1 stream type byte. Those that only a v2 layer has are known
+// with `FEATURE_UNSTABLE_V2` alone.
 @(require_results)
 offset_type_try_from_u8 :: proc(value: u8) -> (offset_type: Offset_Type, ok: bool) {
-	if value > u8(max(Offset_Type)) {
+	last :: Offset_Type.Tree_Cycles when FEATURE_UNSTABLE_V2 else Offset_Type.Key
+	if value > u8(last) {
 		return
 	}
 	return Offset_Type(value), true
@@ -404,11 +468,16 @@ Length_Type :: enum u8 {
 	Triangles  = 0b0000_0100,
 	Symbol     = 0b0000_0101,
 	Dictionary = 0b0000_0110,
+	// The lengths of a nested list or map node of a v2 layer, one per present value of the node.
+	Nested     = 0b0000_0111,
 }
 
+// The type of a v1 stream type byte. `.Nested` is known with
+// `FEATURE_UNSTABLE_V2` alone.
 @(require_results)
 length_type_try_from_u8 :: proc(value: u8) -> (length_type: Length_Type, ok: bool) {
-	if value > u8(max(Length_Type)) {
+	last :: Length_Type.Nested when FEATURE_UNSTABLE_V2 else Length_Type.Dictionary
+	if value > u8(last) {
 		return
 	}
 	return Length_Type(value), true
@@ -474,10 +543,16 @@ Physical_Encoding :: union #no_nil {
 	// Can produce better results in combination with a heavyweight compression scheme like `Gzip`.
 	// Simple compression scheme where the encoding is easier to implement compared to `FastPfor`.
 	Physical_Encoding_Var_Int,
+	// Every value in the same number of bits, which a leading payload byte names.
+	// Beats `Var_Int` on the short, small-alphabet streams a dictionary's codes form,
+	// where FastPFor's 128-value blocks are too coarse to pay for themselves.
+	// Only a v2 layer has it.
+	Physical_Encoding_Bit_Packed,
 }
 
 Physical_Encoding_None :: struct {}
 Physical_Encoding_Var_Int :: struct {}
+Physical_Encoding_Bit_Packed :: struct {}
 
 // Writes `None`, `FastPFor(Block256Be)`, `VarInt`.
 physical_encoding_debug_format :: proc(b: ^strings.Builder, self: Physical_Encoding) {
@@ -488,6 +563,8 @@ physical_encoding_debug_format :: proc(b: ^strings.Builder, self: Physical_Encod
 		fmt.sbprintf(b, "FastPFor(%s)", fast_pfor_kind_debug_names[v])
 	case Physical_Encoding_Var_Int:
 		strings.write_string(b, "VarInt")
+	case Physical_Encoding_Bit_Packed:
+		strings.write_string(b, "BitPacked")
 	}
 }
 
@@ -496,6 +573,8 @@ physical_encoding_debug_format :: proc(b: ^strings.Builder, self: Physical_Encod
 Fast_PFor_Kind :: enum u8 {
 	// 256-value blocks over big-endian words
 	Block256_Be,
+	// 128-value blocks over little-endian words, which only a v2 layer has.
+	Block128_Le,
 }
 
 // RawStream types
@@ -511,7 +590,8 @@ int_encoding_none :: proc(kind: Value_Kind) -> Int_Encoding {
 }
 
 // Rejects a count of values that `payload` cannot hold, before anything is allocated for them.
-// A v1 RLE stream counts its words here.
+// A v1 RLE stream counts its words here, and a v2 one its run total, which only its runs bound.
+// Vertex copies hold any count, so a predicted stream with copies is not bounded here.
 @(private)
 int_encoding_check_count :: proc(self: Int_Encoding, count: u32, payload: []u8) -> Mlt_Error {
 	bytes := u64(len(payload))
@@ -521,9 +601,14 @@ int_encoding_check_count :: proc(self: Int_Encoding, count: u32, payload: []u8) 
 		max_words = bytes / 4 * 1024
 	case Physical_Encoding_None, Physical_Encoding_Var_Int:
 		max_words = bytes
+	case Physical_Encoding_Bit_Packed:
+		max_words = bytes * 8
 	}
 	switch logical in self.logical {
 	case Int_Logical:
+		if logical_encoding_scans_to_end(self.logical) {
+			return nil
+		}
 		// A string blob counts its strings, and an empty string takes no byte.
 		if _, unencoded := self.physical.(Physical_Encoding_None); unencoded {
 			return nil
@@ -537,9 +622,13 @@ int_encoding_check_count :: proc(self: Int_Encoding, count: u32, payload: []u8) 
 			max_words = bytes * 65 * 8
 		}
 	case Vertex_Logical:
-		if _, predicted := logical.(Vertex_Logical_Predicted); predicted {
+		#partial switch _ in logical {
+		case Vertex_Logical_Predicted, Vertex_Logical_Predicted_Xyz:
+			if FEATURE_UNSTABLE_V2 && len(payload) != 0 && payload[0] & PREDICTED_COPIES != 0 {
+				return nil
+			}
 			// Each component of a predicted vertex takes at least one bit.
-			max_words = bytes * 8 * 2
+			max_words = bytes * 8 * u64(vertex_logical_words_per_vertex(logical))
 		}
 	case Float_Logical:
 	}

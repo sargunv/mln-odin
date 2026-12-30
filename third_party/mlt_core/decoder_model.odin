@@ -2,8 +2,9 @@ package mln_third_party_mlt_core
 
 // Version-agnostic decode-side layer types.
 //
-// `Layer01` is the in-memory columnar form of tag `0x01` layers; its wire
-// format lives in decoder_model01.odin.
+// `Layer01` is the in-memory columnar form of tag `0x01` layers, whose wire
+// format lives in decoder_model01.odin, and the core of tag `0x02` ones, whose
+// wire format lives in decoder_model02.odin.
 
 // A layer that can be one of the known types, or an unknown.
 //
@@ -13,6 +14,8 @@ package mln_third_party_mlt_core
 Layer :: union #no_nil {
 	// MVT-compatible layer (tag = 1)
 	Layer01,
+	// v2 layer (tag = 2), which only `FEATURE_UNSTABLE_V2` parses.
+	Layer02,
 	// Unknown layer with tag, size, and value
 	Unknown,
 }
@@ -20,6 +23,7 @@ Layer :: union #no_nil {
 // A `Layer` whose columns are all decoded.
 Parsed_Layer :: union #no_nil {
 	Parsed_Layer01,
+	Parsed_Layer02,
 	Unknown,
 }
 
@@ -28,6 +32,8 @@ layer_destroy :: proc(self: ^Layer) {
 	switch &v in self {
 	case Layer01:
 		layer01_destroy(&v)
+	case Layer02:
+		layer01_destroy(&v.layer)
 	case Unknown:
 	}
 }
@@ -37,6 +43,8 @@ parsed_layer_destroy :: proc(self: ^Parsed_Layer) {
 	switch &v in self {
 	case Parsed_Layer01:
 		parsed_layer01_destroy(&v)
+	case Parsed_Layer02:
+		parsed_layer01_destroy(&v.layer)
 	case Unknown:
 	}
 }

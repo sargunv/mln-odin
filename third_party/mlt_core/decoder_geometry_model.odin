@@ -27,12 +27,22 @@ raw_geometry_destroy :: proc(self: ^Raw_Geometry) {
 Index_Base :: enum u8 {
 	// The first vertex of the index's own feature, as v1 stores it.
 	Feature,
+	// The first vertex of the layer, as v2 stores it.
+	Layer,
 }
 
 // Where a geometry section's per-feature `Geometry_Type`s come from.
-//
-// They are the leading stream of the section, one value per feature.
-Geo_Types :: distinct Raw_Stream
+Geo_Types :: union #no_nil {
+	// The leading stream of the section, one value per feature.
+	Raw_Stream,
+	// The one type that the header of a v2 layer names.
+	Geo_Types_Uniform,
+}
+
+Geo_Types_Uniform :: struct {
+	geometry_type: Geometry_Type,
+	feature_count: u32,
+}
 
 // Parsed (decoded) geometry data
 //
@@ -45,6 +55,8 @@ Geometry_Values :: struct {
 	index_buffer:     Maybe([dynamic]u32),
 	triangle_offsets: Maybe([dynamic]u32),
 	vertices:         Maybe([dynamic]i32),
+	// How to read the z of vertices that are `(x, y, z)` triples, or nil for `(x, y)` pairs.
+	z_axis:           Maybe(Z_Axis),
 	// What the triangle columns hold, kept even when the layer holds zero features.
 	layout:           Geometry_Layout,
 }
@@ -92,6 +104,7 @@ geometry_values_clone :: proc(self: ^Geometry_Values, allocator := context.alloc
 		index_buffer = clone_opt(self.index_buffer, allocator),
 		triangle_offsets = clone_opt(self.triangle_offsets, allocator),
 		vertices = clone_opt(self.vertices, allocator),
+		z_axis = self.z_axis,
 		layout = self.layout,
 	}
 }
@@ -104,6 +117,8 @@ Geometry_Layout :: enum u8 {
 	Plain,
 	// The triangles of each polygon feature, with or without its outlines.
 	Tessellated,
+	// Every feature is a `Geometry_Type.Mesh`, whose vertex run and triangles are all it has.
+	Meshes,
 }
 
 // Types of geometries supported in MLT
@@ -116,11 +131,16 @@ Geometry_Type :: enum u8 {
 	Multi_Point,
 	Multi_Line_String,
 	Multi_Polygon,
+	// A triangle mesh of `(x, y, z)` vertices. Only a v2 layer of meshes holds one, and it
+	// names the type in its header.
+	Mesh,
 }
 
-// The type that `value` is the wire code of, or `Mlt_Error_Try_From_Primitive`.
+// The type that `value` is the wire code of, or `Mlt_Error_Try_From_Primitive`. `.Mesh` is
+// known with `FEATURE_UNSTABLE_V2` alone.
 geometry_type_try_from_u8 :: proc(value: u8) -> (geometry_type: Geometry_Type, err: Mlt_Error) {
-	if value > u8(max(Geometry_Type)) {
+	last :: Geometry_Type.Mesh when FEATURE_UNSTABLE_V2 else Geometry_Type.Multi_Polygon
+	if value > u8(last) {
 		return {}, Mlt_Error_Try_From_Primitive(value)
 	}
 	return Geometry_Type(value), nil

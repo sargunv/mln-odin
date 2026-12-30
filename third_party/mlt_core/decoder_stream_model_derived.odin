@@ -45,10 +45,12 @@ dictionary_type_debug_names := #sparse[Dictionary_Type]string {
 // The name logs and errors print for each member.
 @(rodata)
 offset_type_debug_names := #sparse[Offset_Type]string {
-	.Vertex = "Vertex",
-	.Index  = "Index",
-	.String = "String",
-	.Key    = "Key",
+	.Vertex       = "Vertex",
+	.Index        = "Index",
+	.String       = "String",
+	.Key          = "Key",
+	.Tree_Symbols = "TreeSymbols",
+	.Tree_Cycles  = "TreeCycles",
 }
 
 // The name logs and errors print for each member.
@@ -61,10 +63,12 @@ length_type_debug_names := #sparse[Length_Type]string {
 	.Triangles  = "Triangles",
 	.Symbol     = "Symbol",
 	.Dictionary = "Dictionary",
+	.Nested     = "Nested",
 }
 
 // The name logs and errors print for each member.
 @(rodata)
 fast_pfor_kind_debug_names := [Fast_PFor_Kind]string {
 	.Block256_Be = "Block256Be",
+	.Block128_Le = "Block128Le",
 }

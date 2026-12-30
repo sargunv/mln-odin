@@ -80,6 +80,9 @@ physical_codecs_fastpfor :: proc(
 			for &word in self.u32_tmp {
 				word = transmute(u32)u32be(word)
 			}
+		case .Block128_Le:
+			// Only v2 layers have it, and nothing here writes those.
+			return nil, Mlt_Error_Unsupported_Physical_Encoding("writing FastPFOR of 128-value blocks")
 		}
 	}
 	return slice.to_bytes(self.u32_tmp[:]), nil

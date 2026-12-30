@@ -9,7 +9,7 @@ Apple M6 with macOS 27.0.1. The style spec's tests are those of
 | File                         | Holds                                                                                                                                             | Read by                              |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `nextest/<crate>.json`       | Unit and integration tests: 4143, of which 4131 pass, 5 are ignored and 7 are skipped                                                             | `tools/parity`                       |
-| `engine-mlt-v2.json`         | The 4 unit tests that the engine's feature `mlt-v2`, which is off by default, adds                                                                | nothing                              |
+| `nextest/engine-mlt-v2.json` | The 4 unit tests that the engine's feature `mlt-v2`, which is off by default, adds                                                                | the same                             |
 | `render-macos-metal.json`    | The render and query tests: 2506, of which 2396 pass and 110 are ignored. `difference` is the share of pixels that differ from the expected image | `build.sh render-test --compare`     |
 | `render-macos-vulkan.json`   | The same tests drawn with Vulkan, through MoltenVK: 2399 pass and 107 are ignored                                                                 | `build.sh render-test --compare`     |
 | `render-linux-vulkan.json`   | The same on Linux with lavapipe, Mesa's software driver: 2400 pass and 106 are ignored                                                            | `build.sh render-test --compare`     |
@@ -89,6 +89,6 @@ the examples, `mln-rs-plugin-c`, `mln-rs-bench` and `mln-rs-render-test` ran
 with their default features, and `mln-rs-example-common` with `webgpu` as well.
 `bench` was on for the engine and `mln-rs-builtins`, whose tests also need
 `testing` and `gpu-conformance`, and every shader language for `mln-rs-gfx`.
-`engine-mlt-v2.json` is from the engine with `mlt-v2` in place of `mlt`, without
+`nextest/engine-mlt-v2.json` is from the engine with `mlt-v2` in place of `mlt`, without
 the tests that `nextest/engine.json` has too. `not_in_baseline` lists the tests
 that only another backend's feature builds.

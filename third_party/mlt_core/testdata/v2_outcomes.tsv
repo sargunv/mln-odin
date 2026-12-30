@@ -1,0 +1,8 @@
+case:bytes/unknown-tag2	-	0	0	1	b93606c56f34fce9
+case:bytes/unknown-tag0-after-tag2	-	0	0	1	7ffe5f74536a34f5
+testdata/tiles/streets-v7-16-11235-26208.bench.mlt	ins	7381	97	1	d6d16e5148df6d55
+case:type_6	3	eb43a936fb035f33
+tools/render-test/testdata/style-spec/assets/tiles/14-8803-5374.mlt	184320	1783	set	1	37	102	671712db3cd48cfd
+testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	4542	160	set	4	54	1	3cc91051241c402a
+testdata/tiles/14-4357-6245.native-offline.mlt	14350	99	set	1	37	34	cd7075aba840cb22
+testdata/tiles/14-4357-6245.native-4g.mlt	2262	714	set	1	37	29	34f57791b13a7c40

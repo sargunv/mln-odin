@@ -648,7 +648,7 @@ when FEATURE_MLT {
 			{{0x03, 0x01, 0x01}, "tile: MLT layer size out of bounds\n"},
 			{{0x01, 0x80}, "tile: invalid MLT layer tag\n"},
 			// A layer of another tag is skipped, and what follows it is read.
-			{{0x03, 0x02, 0xff, 0xff}, ""},
+			{{0x03, 0x03, 0xff, 0xff}, ""},
 			{{0x01, 0x7f, 0x00}, "tile: zero MLT layer size\n"},
 			{{0x02, 0x01, 0x80}, "tile: truncated or overlong MLT layer name length\n"},
 			{{0x03, 0x01, 0x02, 'a'}, "tile: truncated MLT layer name\n"},
@@ -760,5 +760,212 @@ when FEATURE_MLT {
 				return
 			}
 		}
+	}
+
+	// `layers` back to back, as one tile; free it with `support.arc_release`.
+	tile_of_layers :: proc(layers: ..[]u8) -> ^Mlt_Tile {
+		bytes_ := make([dynamic]u8)
+		for layer in layers {
+			append(&bytes_, ..layer)
+		}
+		return mlt_tile_create(mln_wire.shared_bytes_create(bytes_))
+	}
+}
+
+when FEATURE_MLT && !FEATURE_MLT_V2 {
+	@(test)
+	tile__mlt__tests__skips_v2_layers_and_reads_the_v1_layers_that_follow :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		defer support.run_thread_destructors()
+		l, err := tile()
+		defer delete(l)
+		testing.expectf(t, err == nil, "encode: %v", err)
+		mlt := tile_of_layers({3, 2, 1, 'x'}, l[:])
+		defer support.arc_release(mlt)
+		names := mlt_tile_layer_names(mlt, context.temp_allocator)
+		testing.expectf(t, slice.equal(names, []string{"l"}), "%v", names)
+		layer, ok := mlt_tile_layer(mlt, "l")
+		testing.expect(t, ok && mlt_layer_len(layer) == 3)
+	}
+}
+
+when FEATURE_MLT_V2 {
+	// v2 layers that testdata/tile_mlt/README.md describes: two lines of an
+	// extent of twice `mln_style.EXTENT`, with heights but for `FLAT`, and a
+	// triangle.
+	RELATIVE := #load("testdata/tile_mlt/v2/relative.mlt")
+	FLAT := #load("testdata/tile_mlt/v2/flat.mlt")
+	SEA := #load("testdata/tile_mlt/v2/sea.mlt")
+	HIGH := #load("testdata/tile_mlt/v2/high.mlt")
+	BROKEN := #load("testdata/tile_mlt/v2/broken.mlt")
+	OUTLINE := #load("testdata/tile_mlt/v2/outline.mlt")
+
+	// Checks the feature's heights: `meters` measured from `mode`, or none for nil.
+	expect_heights :: proc(
+		t: ^testing.T,
+		feature: ^Mlt_Feature,
+		mode: Maybe(mln_style.Height_Mode),
+		meters: []f32,
+		loc := #caller_location,
+	) {
+		geometry, err := mlt_feature_geometry(feature)
+		defer mln_style.tile_feature_geometry_collection_destroy(&geometry)
+		testing.expectf(t, err == nil, "geometry: %v", err, loc = loc)
+		if geometry.heights == nil {
+			testing.expect(t, mode == nil, "no heights", loc = loc)
+			return
+		}
+		same := geometry.heights.mode == mode && slice.equal(geometry.heights.meters[:], meters)
+		testing.expectf(t, same, "%v != %v %v", geometry.heights^, mode, meters, loc = loc)
+	}
+
+	// The first feature of the tile's layer `name`. Borrows the tile.
+	first_feature :: proc(
+		t: ^testing.T,
+		mlt: ^Mlt_Tile,
+		name: string,
+		loc := #caller_location,
+	) -> (
+		feature: Mlt_Feature,
+		ok: bool,
+	) {
+		layer: ^Mlt_Layer
+		layer, ok = mlt_tile_layer(mlt, name)
+		if !testing.expectf(t, ok, "no layer %s", name, loc = loc) {
+			return
+		}
+		err: Tile_Error
+		feature, err = mlt_layer_feature(layer, 0)
+		return feature, testing.expectf(t, err == nil, "%s: %v", name, err, loc = loc)
+	}
+
+	@(test)
+	tile__mlt__tests__version_two__each_layer_reads_its_own_vertical_scale_and_reference :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		defer support.run_thread_destructors()
+		l, encode_err := tile()
+		defer delete(l)
+		testing.expectf(t, encode_err == nil, "encode: %v", encode_err)
+		mlt := tile_of_layers(l[:], RELATIVE, FLAT, SEA)
+		defer support.arc_release(mlt)
+		names := mlt_tile_layer_names(mlt, context.temp_allocator)
+		testing.expectf(t, slice.equal(names, []string{"l", "relative", "flat", "sea"}), "%v", names)
+		v1, v1_ok := mlt_tile_layer(mlt, "l")
+		if !testing.expect(t, v1_ok, "no layer l") {
+			return
+		}
+		line, _ := mlt_layer_feature(v1, 2)
+		expect_heights(t, &line, nil, {})
+
+		for name in ([]string{"relative", "flat", "sea"}) {
+			feature := first_feature(t, mlt, name) or_continue
+			id, fifteen := mlt_feature_id(&feature), mln_style.Identifier(u64(15))
+			testing.expectf(t, mln_style.identifier_equal(&id, &fifteen), "%s: %v != 15", name, id)
+			expect_value(t, &feature, "kind", i64(7))
+			geometry, err := mlt_feature_geometry(&feature)
+			defer mln_style.tile_feature_geometry_collection_destroy(&geometry)
+			testing.expectf(t, err == nil, "%s: %v", name, err)
+			rings := geometry.rings[:]
+			same :=
+				len(rings) == 2 &&
+				slice.equal(rings[0][:], []mln_style.Geometry_Coordinate{{1, 2}, {3, 4}}) &&
+				slice.equal(rings[1][:], []mln_style.Geometry_Coordinate{{5, 6}, {7, 8}})
+			testing.expectf(t, same, "%s: %v", name, rings)
+			switch name {
+			case "relative":
+				expect_heights(t, &feature, .Ground, {-2.5, 0, 1.3, 10})
+			case "flat":
+				expect_heights(t, &feature, nil, {})
+			case "sea":
+				expect_heights(t, &feature, .Absolute, {-250, 0, 130, 1000})
+			}
+		}
+	}
+
+	@(test)
+	tile__mlt__tests__version_two__tile_layout_discovers_heights_only_for_the_source_layer_that_has_them :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		defer support.run_thread_destructors()
+		high := tile_test_layer(`{"id": "path", "type": "line", "source-layer": "high"}`)
+		defer erased_evaluated_layer_release(high)
+		flat := tile_test_layer(`{"id": "street", "type": "line", "source-layer": "flat"}`)
+		defer erased_evaluated_layer_release(flat)
+		dots := tile_test_layer(`{"id": "dots", "type": "circle", "source-layer": "high"}`)
+		defer erased_evaluated_layer_release(dots)
+		path := render_layer(erased_evaluated_layer_style(high))
+		defer render_layer_destroy(path)
+		threads := pool()
+		defer pool_destroy(&threads)
+		group := task_group_make(&threads)
+		defer task_group_destroy(&group)
+		id := data_tile_id_from_zxy(0, 0, 0)
+		tiles := one_tile_make(pool_store(&group), .Geometry, id, .Continuous)
+		defer one_tile_destroy(&tiles)
+		style_ := style({high, flat, dots})
+		defer support.arc_release(style_)
+		one_tile_set_style(&tiles, style_)
+		one_tile_set_data(&tiles, Tile_Tile_Data(tile_of_layers(HIGH, FLAT)))
+		one_tile_settle(&tiles, {id})
+		source, ok := &tiles.store.sources[tiles.key]
+		if !testing.expect(t, ok, "the source") {
+			return
+		}
+		testing.expect_value(t, source_tiles_height_range(source, high), mln_style.Range(f32){min = -2.5, max = 10})
+		testing.expect_value(t, source_tiles_height_range(source, flat), nil)
+		testing.expect_value(t, source_tiles_height_range(source, dots), nil)
+		render_layer_set_height_range(path, source_tiles_height_range(source, high), false)
+		testing.expect_value(t, render_layer_geometry(path), Scene_Geometry.Raised)
+		testing.expect(t, on_terrain_stands(render_layer_terrain(path)))
+		testing.expect(t, !render_layer_routes(path))
+
+		source_tiles_clear_all(source, &tiles.store.ctx)
+		render_layer_set_height_range(path, source_tiles_height_range(source, high), false)
+		testing.expect_value(t, render_layer_geometry(path), Scene_Geometry.Planar)
+		testing.expect(t, on_terrain_drapes(render_layer_terrain(path)))
+		testing.expect(t, render_layer_routes(path))
+	}
+
+	@(test)
+	tile__mlt__tests__version_two__polygon_closure_repeats_the_height_and_keeps_the_triangle_indices :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		defer support.run_thread_destructors()
+		mlt := tile_of_layers(OUTLINE)
+		defer support.arc_release(mlt)
+		feature, ok := first_feature(t, mlt, "outline")
+		if !ok {
+			return
+		}
+		expect_heights(t, &feature, .Absolute, {1, 2, 3, 1})
+		geometry, err := mlt_feature_geometry(&feature)
+		defer mln_style.tile_feature_geometry_collection_destroy(&geometry)
+		testing.expectf(t, err == nil, "geometry: %v", err)
+		triangles := mln_style.tile_feature_geometry_collection_triangles(&geometry)
+		testing.expectf(t, slice.equal(triangles, []u32{0, 1, 2}), "%v", triangles)
+	}
+
+	@(test)
+	tile__mlt__tests__version_two__a_truncated_v2_stream_does_not_hide_other_layers :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		defer support.run_thread_destructors()
+		// Cut inside the last stream. The size stays right, so the next layer is
+		// reachable.
+		broken := slice.clone(BROKEN[:len(BROKEN) - 1], context.temp_allocator)
+		_, prefix, _ := read_varint_u32(broken)
+		testing.expect_value(t, prefix, 1)
+		broken[0] -= 1
+		l, err := tile()
+		defer delete(l)
+		testing.expectf(t, err == nil, "encode: %v", err)
+		mlt := tile_of_layers(broken, l[:])
+		defer support.arc_release(mlt)
+		testing.expect(t, mlt_tile_has_layer(mlt, "broken"))
+		_, decoded := mlt_tile_layer(mlt, "broken")
+		testing.expect(t, !decoded)
+		layer, ok := mlt_tile_layer(mlt, "l")
+		testing.expect(t, ok && mlt_layer_len(layer) == 3)
 	}
 }

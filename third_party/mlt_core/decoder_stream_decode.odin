@@ -8,6 +8,8 @@ import "base:intrinsics"
 // - tag `0x01` (`logical = Rle`): byte-RLE compressed bitmap, decompressed
 //   into an owned `Bit_Slice` (its bytes come from `allocator`).
 // - `logical = None`: raw bitmap, borrowed straight from the tile bytes.
+// - tag `0x02` (`logical = Self_Delimited_Byte_Rle`): byte RLE that ends itself, built into an
+//   owned `Bit_Slice`.
 //
 // The result is always exactly `num_values` bits. Free it with `bit_slice_destroy`.
 @(private)
@@ -36,6 +38,21 @@ raw_stream_decode_bitvec :: proc(
 				return Bit_Slice{bytes = self.data, len = num_values}, nil
 			}
 		case Bool_Logical_Self_Delimited_Byte_Rle:
+			when FEATURE_UNSTABLE_V2 {
+				rest: []u8
+				rest, bits_ = presence_coding_read(
+					self.data,
+					self.meta.num_values,
+					.Byte_Rle,
+					&dec.budget,
+					allocator,
+				) or_return
+				if len(rest) != 0 {
+					bit_slice_destroy(&bits_)
+					return {}, Mlt_Error_Invalid_Decoding_Stream_Size{len(self.data) - len(rest), len(self.data)}
+				}
+				return bits_, nil
+			}
 		}
 	}
 	return {}, Mlt_Error_Not_Implemented("unsupported bool stream encoding")
@@ -130,6 +147,35 @@ raw_stream_decode_ints :: proc(
 	return result, err
 }
 
+// Decode a Framed, Exception-Free ALP stream's 64-bit offsets back into the scaled integers they
+// were measured from.
+//
+// Returns memory from `allocator`; free with `delete`.
+@(private)
+raw_stream_decode_alp_codes :: proc(
+	self: Raw_Stream,
+	params: Alp,
+	dec: ^Decoder,
+	allocator := context.allocator,
+) -> (
+	codes: [dynamic]i64,
+	err: Mlt_Error,
+) {
+	self := self
+	buf := dec.buffer_u64
+	dec.buffer_u64 = {}
+	defer {
+		clear(&buf)
+		dec.buffer_u64 = buf
+	}
+	raw_stream_decode_bits(&self, &buf, dec, allocator) or_return
+	codes = decoder_alloc(i64, dec, len(buf), allocator) or_return
+	for offset in buf {
+		append(&codes, alp_code_at(params, offset))
+	}
+	return codes, nil
+}
+
 // Decode a stream of `f32`/`f64` from raw little-endian bytes, charging `dec`.
 //
 // Floats are stored raw only. A stream tagged with an encoding floats do not
@@ -162,6 +208,8 @@ raw_stream_decode_floats :: proc(
 		return nil, Mlt_Error_Unsupported_Physical_Encoding("varint floats")
 	case Fast_PFor_Kind:
 		return nil, Mlt_Error_Unsupported_Physical_Encoding("FastPFOR floats")
+	case Physical_Encoding_Bit_Packed:
+		return nil, Mlt_Error_Unsupported_Physical_Encoding("bit-packed floats")
 	}
 	num := int(self.meta.num_values)
 	width := size_of(T)
@@ -190,8 +238,8 @@ raw_stream_decode_floats :: proc(
 //
 // `buf` is cleared first, and its contents are replaced by memory from its
 // own allocator, or from `allocator` when it has none. The caller decides
-// whether the result is charged to `dec`. `FastPFOR` is `u32`-only; decoding
-// a `u64` `FastPFOR` stream returns an error.
+// whether the result is charged to `dec`. v1's `FastPFOR` is `u32`-only; decoding
+// a `u64` stream of it returns an error.
 raw_stream_decode_bits :: proc(
 	self: ^Raw_Stream,
 	buf: ^[dynamic]$T,
@@ -207,6 +255,13 @@ raw_stream_decode_bits :: proc(
 		words = decode_bytes_to_words(T, self.data, num_words, dec, words_allocator) or_return
 	case Fast_PFor_Kind:
 		words = physical_word_decode_fastpfor(T, self.data, num_words, kind, dec, words_allocator) or_return
+	case Physical_Encoding_Bit_Packed:
+		when FEATURE_UNSTABLE_V2 {
+			decoder_consume_items(T, dec, int(num_words)) or_return
+			words = bitpack_unpack(T, self.data, num_words, words_allocator) or_return
+		} else {
+			return Mlt_Error_Unsupported_Physical_Encoding("bit-packed values")
+		}
 	case Physical_Encoding_Var_Int:
 		// Interleaved RLE stores no run count: `num_values` is the decoded
 		// count, so the varint pairs are scanned to the end.

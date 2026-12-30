@@ -23,8 +23,12 @@ FEATURE_FONT_FACE_SHAPER :: #config(MLN_ENGINE_FONT_FACE_SHAPER, true) || FEATUR
 
 // MapLibre Tiles (MLT), decoded with mlt_core. Without it, MLT sources draw
 // nothing: their tiles load, keep their bytes and read as tiles without
-// layers.
-FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)
+// layers. `FEATURE_MLT_V2` turns it on too.
+FEATURE_MLT :: #config(MLN_ENGINE_MLT, true) || FEATURE_MLT_V2
+
+// The experimental v2 layers of MLT tiles, whose vertices can have heights.
+// Without it, they are skipped.
+FEATURE_MLT_V2 :: #config(MLN_ENGINE_MLT_V2, false)
 
 // SQLite: `Offline_Database`, the database file source (the ambient cache
 // and offline regions, under `Resource_Options.cache_path`), the MBTiles

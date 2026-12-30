@@ -17,6 +17,7 @@ port__config__features_agree_with_the_packages_that_read_them :: proc(t: ^testin
 
 	#assert(FEATURE_METAL == mln_engine.FEATURE_METAL)
 	#assert(FEATURE_MLT == mln_engine.FEATURE_MLT)
+	#assert(FEATURE_MLT_V2 == mln_engine.FEATURE_MLT_V2)
 	#assert(FEATURE_SQLITE_CACHE == mln_engine.FEATURE_SQLITE_CACHE)
 	#assert(FEATURE_MEMORY_CACHE == mln_engine.FEATURE_MEMORY_CACHE)
 	#assert(FEATURE_FONT_FACE_SHAPER == mln_engine.FEATURE_FONT_FACE_SHAPER)

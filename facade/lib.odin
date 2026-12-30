@@ -100,7 +100,10 @@
 // The `mlt` feature (`-define:MLN_ENGINE_MLT`), on by default, decodes the
 // tiles of vector sources whose `encoding` is `"mlt"`. An app whose styles have
 // none can turn it off to leave the MLT decoder out of its binary; MLT sources
-// then draw nothing, and the first MLT tile logs a warning.
+// then draw nothing, and the first MLT tile logs a warning. By default the
+// decoder reads v1 layers. The `mlt-v2` feature (`-define:MLN_ENGINE_MLT_V2`),
+// off by default, also reads experimental v2 vector layers, including their
+// vertex heights. Without it, the decoder skips v2 layers in mixed tiles.
 package mln_facade
 
 import mln_builtins "mln:builtins"

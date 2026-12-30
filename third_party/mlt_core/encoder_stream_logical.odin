@@ -25,7 +25,10 @@ apply_rle :: proc(
 		append(target, ..runs_vec[:])
 		append(target, ..vals_vec[:])
 		runs := try_from_int(u32(len(runs_vec)), len(runs_vec) <= int(max(u32))) or_return
-		return {runs, num_rle_values}, nil
+		return {runs = runs, num_rle_values = num_rle_values}, nil
+	case .Interleaved:
+		// Only v2 layers have it, and nothing here writes those.
+		return {}, Mlt_Error_Not_Implemented("writing interleaved RLE")
 	}
 	return
 }

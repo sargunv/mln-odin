@@ -30,7 +30,7 @@ raw_floats_single :: proc(name: string, presence: Raw_Presence, data: Raw_Stream
 
 // Raw encoding payload for a float column.
 //
-// One data stream, whose own logical encoding says how to read it.
+// One data stream, whose own logical encoding says how to read it: raw floats, or `Alp` codes.
 Raw_Floats_Encoding :: distinct Raw_Stream
 
 // Raw string column as read directly from the tile.
@@ -77,6 +77,9 @@ Raw_Strings_Encoding_Fsst_Dictionary :: struct {
 Dict_Layout :: enum u8 {
 	// Entries back to back, the lengths stream holding one length each.
 	Plain,
+	// Each entry's suffix alone, the lengths stream holding how many bytes each entry shares
+	// with the one before it, then how long each suffix is. Only a v2 layer has it.
+	Front_Coded,
 }
 
 // Raw encoding payload for a `Shared_Dict` column.
@@ -282,7 +285,7 @@ Raw_Fsst_Data :: struct {
 
 // Raw presence/nullability data for a column.
 //
-// `All_Present` represents a non-optional column; the other variant encodes
+// `All_Present` represents a non-optional column; the other variants encode
 // presence in a layer-format-specific way. Decode through
 // `raw_presence_decode_bits` instead of switching on it.
 Raw_Presence :: union #no_nil {
@@ -290,9 +293,20 @@ Raw_Presence :: union #no_nil {
 	Raw_Presence_All_Present,
 	// Tag `0x01`: bool-RLE presence stream with a full stream header.
 	Raw_Stream,
+	// Tag `0x02`: a bitfield of the column's own, or one that columns share.
+	Raw_Presence_Bits,
 }
 
 Raw_Presence_All_Present :: struct {}
+
+// One presence bitfield of a v2 layer, as read directly from the tile.
+Raw_Presence_Bits :: struct {
+	// What `presence_coding_split` returned for `count` and `coding`.
+	// Borrowed: valid until the tile bytes are freed.
+	payload: []u8,
+	count:   u32,
+	coding:  Presence_Coding,
+}
 
 // Whether this column carries presence data (some features may be null).
 @(private, require_results)

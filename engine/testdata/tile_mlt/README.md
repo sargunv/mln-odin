@@ -14,6 +14,16 @@ They are the rows `script engine`, `web-offline` and `script places`, `native-4g
 `third_party/mlt_core/testdata/encode.tsv`, as bytes. `encoder05_README.md` there says what
 that file holds.
 
+`v2` holds layers of the experimental version 2 that the tests of its module `version_two`
+encode, with `EncoderConfig::from_profile(Profile::Web(Network::Offline))` and
+`WireVersion::V02`. The port has no encoder of that version: its tests, which run with
+`MLN_ENGINE_MLT_V2`, read the files.
+
+| File | Layer |
+| --- | --- |
+| `v2/relative.mlt`, `v2/flat.mlt`, `v2/sea.mlt`, `v2/high.mlt`, `v2/broken.mlt` | `version_two::lines` of the file's name, with the vertical axis that the tests give it: decimeters above the ground, none, tens of meters above sea level, decimeters and centimeters above it |
+| `v2/outline.mlt` | The layer of `polygon_closure_repeats_the_height_and_keeps_the_triangle_indices`, with `Tessellation::Always` |
+
 `digests.txt` holds what mln-rs's `tile/mlt.rs` reads from `every_kind.mlt` (a column of each kind
 with absent values, the 8-bit integers stored as 32-bit ones, as a version 1 layer has no others,
 every kind of geometry, layers that the encoder's profiles code differently) and from tiles of the

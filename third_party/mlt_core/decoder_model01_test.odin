@@ -94,10 +94,12 @@ Sink :: struct {
 	lines: ^[dynamic]string,
 	count: int,
 	fnv:   u64,
+	// Whether the dump says what the parser reserved and the decoder consumed.
+	costs: bool,
 }
 
-sink_make :: proc(lines: ^[dynamic]string) -> Sink {
-	return Sink{b = strings.builder_make(), lines = lines, fnv = 0xcbf2_9ce4_8422_2325}
+sink_make :: proc(lines: ^[dynamic]string, costs := true) -> Sink {
+	return Sink{b = strings.builder_make(), lines = lines, fnv = 0xcbf2_9ce4_8422_2325, costs = costs}
 }
 
 sink_destroy :: proc(s: ^Sink) {
@@ -311,6 +313,10 @@ dump_parsed :: proc(s: ^Sink, p: ^Parsed_Layer01) {
 	emit(s)
 	fmt.sbprintf(b, "layout %s", geometry_layout_debug_names[g.layout])
 	emit(s)
+	if axis, ok := g.z_axis.?; ok {
+		fmt.sbprintf(b, "z_axis %d %s", i8(axis.step), height_mode_debug_names[axis.mode])
+		emit(s)
+	}
 	for &column, k in p.properties {
 		switch &c in column {
 		case Parsed_Scalar(bool):
@@ -391,20 +397,31 @@ dump :: proc(data: []u8, s: ^Sink) {
 		return
 	}
 	defer delete(layers)
-	fmt.sbprintf(b, "parse ok %d reserved %d", len(layers), p.budget.bytes_used)
+	fmt.sbprintf(b, "parse ok %d", len(layers))
+	if s.costs {
+		fmt.sbprintf(b, " reserved %d", p.budget.bytes_used)
+	}
 	emit(s)
 	dec := decoder_default()
 	defer decoder_destroy(&dec)
 	for &layer, i in layers {
 		switch &l in layer {
-		case Layer01:
-			lb := l.bytes
-			fmt.sbprintf(b, "layer %d tag01 ", i)
-			esc_string(b, l.name)
+		case Layer01, Layer02:
+			version := 1
+			shared: ^Layer01
+			#partial switch &versioned in layer {
+			case Layer01:
+				shared = &versioned
+			case Layer02:
+				version, shared = 2, &versioned.layer
+			}
+			lb := shared.bytes
+			fmt.sbprintf(b, "layer %d tag%02d ", i, version)
+			esc_string(b, shared.name)
 			fmt.sbprintf(
 				b,
 				" extent %d bytes %d %d %d %d %d",
-				u32(l.extent),
+				u32(shared.extent),
 				lb.size,
 				lb.geometry,
 				lb.properties,
@@ -424,14 +441,18 @@ dump :: proc(data: []u8, s: ^Sink) {
 			switch &v in parsed {
 			case Parsed_Layer01:
 				dump_parsed(s, &v)
+			case Parsed_Layer02:
+				dump_parsed(s, &v.layer)
 			case Unknown:
 				fmt.sbprintf(b, "unknown %d %d", u32(v.tag), len(v.value))
 				emit(s)
 			}
 			parsed_layer_destroy(&parsed)
 		}
-		fmt.sbprintf(b, "consumed %d", dec.budget.bytes_used)
-		emit(s)
+		if s.costs {
+			fmt.sbprintf(b, "consumed %d", dec.budget.bytes_used)
+			emit(s)
+		}
 	}
 }
 
@@ -501,11 +522,34 @@ expect_dump :: proc(t: ^testing.T, name: string, data: []u8, expected: []string)
 }
 
 // The dump of `data`: its line count and hash, as the corpus goldens give them.
-dump_hash :: proc(data: []u8) -> string {
-	s := sink_make(nil)
+dump_hash :: proc(data: []u8, costs := true) -> string {
+	s := sink_make(nil, costs)
 	defer sink_destroy(&s)
 	dump(data, &s)
 	return fmt.tprintf("%d\t%016x", s.count, s.fnv)
+}
+
+// Applies a mutation row's op to `data`; false for an op no row has.
+mutate :: proc(data: ^[dynamic]u8, op: string, i: int, value: u8) -> bool {
+	switch op {
+	case "cut":
+		if i < len(data) {
+			resize(data, i)
+		}
+	case "set":
+		if i < len(data) {
+			data[i] = value
+		}
+	case "del":
+		if i < len(data) {
+			ordered_remove(data, i)
+		}
+	case "ins":
+		inject_at(data, min(i, len(data)), value)
+	case:
+		return false
+	}
+	return true
 }
 
 @(test)
@@ -531,7 +575,12 @@ port__decoder__model01__cases_decode_as_mlt_core :: proc(t: ^testing.T) {
 		if !testing.expectf(t, ok, "%s: bad hex", words[1]) {
 			continue
 		}
-		expect_dump(t, words[1], data, lines[start:i])
+		if outcome, changed := v2_outcome(fmt.tprintf("case:%s\t-\t0\t0", words[1])); changed {
+			got := dump_hash(data)
+			testing.expectf(t, got == outcome, "%s: got %s, expected %s", words[1], got, outcome)
+		} else {
+			expect_dump(t, words[1], data, lines[start:i])
+		}
 		cases += 1
 	}
 	testing.expect_value(t, cases, 38)
@@ -586,30 +635,81 @@ port__decoder__model01__mutated_corpus_decodes_as_mlt_core :: proc(t: ^testing.T
 		append(&mutated, ..data)
 		delete(data)
 		defer delete(mutated)
-		switch fields[1] {
-		case "cut":
-			if a < len(mutated) {
-				resize(&mutated, a)
-			}
-		case "set":
-			if a < len(mutated) {
-				mutated[a] = u8(b)
-			}
-		case "del":
-			if a < len(mutated) {
-				ordered_remove(&mutated, a)
-			}
-		case "ins":
-			inject_at(&mutated, min(a, len(mutated)), u8(b))
-		case:
-			testing.expectf(t, false, "%s: unknown op", row)
+		if !testing.expectf(t, mutate(&mutated, fields[1], a, u8(b)), "%s: unknown op", row) {
 			return
 		}
 		got := dump_hash(mutated[:])
-		expected := strings.join(fields[4:], "\t", context.temp_allocator)
+		key := strings.join(fields[:4], "\t", context.temp_allocator)
+		expected := v2_outcome(key) or_else strings.join(fields[4:], "\t", context.temp_allocator)
 		testing.expectf(t, got == expected, "%s: got %s, expected %s", row, got, expected)
 	}
 	testing.expect_value(t, len(rows), 464)
+}
+
+// ---------------------------------------------------------------------------
+// v2 layers against the oracle's results in testdata/
+
+when FEATURE_UNSTABLE_V2 {
+	@(test)
+	port__decoder__root02__cases_decode_as_mlt_core :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		rows := read_lines(t, "v2_cases.tsv")
+		if rows == nil {
+			return
+		}
+		for row in rows {
+			fields := strings.split(row, "\t", context.temp_allocator)
+			if !testing.expectf(t, len(fields) == 4, "%s: %d columns", row, len(fields)) {
+				return
+			}
+			data, ok := unhex(fields[1])
+			if !testing.expectf(t, ok, "%s: bad hex", fields[0]) {
+				continue
+			}
+			got := dump_hash(data, costs = false)
+			expected := strings.join(fields[2:], "\t", context.temp_allocator)
+			testing.expectf(t, got == expected, "%s: got %s, expected %s", fields[0], got, expected)
+		}
+		testing.expect_value(t, len(rows), 991)
+	}
+
+	@(test)
+	port__decoder__root02__mutated_cases_decode_as_mlt_core :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		cases := read_lines(t, "v2_cases.tsv")
+		rows := read_lines(t, "v2_mutations.tsv")
+		if cases == nil || rows == nil {
+			return
+		}
+		files := make(map[string][]u8, context.temp_allocator)
+		for row in cases {
+			fields := strings.split(row, "\t", context.temp_allocator)
+			if data, ok := unhex(fields[1]); testing.expectf(t, ok, "%s: bad hex", fields[0]) {
+				files[fields[0]] = data
+			}
+		}
+		for row in rows {
+			fields := strings.split(row, "\t", context.temp_allocator)
+			if !testing.expectf(t, len(fields) == 6, "%s: %d columns", row, len(fields)) {
+				return
+			}
+			a, a_ok := strconv.parse_int(fields[2], 10)
+			b, b_ok := strconv.parse_u64_of_base(fields[3], 10)
+			data, known := files[fields[0]]
+			if !testing.expectf(t, a_ok && b_ok && known, "%s: bad row", row) {
+				return
+			}
+			mutated := make([dynamic]u8, 0, len(data) + 1, context.temp_allocator)
+			append(&mutated, ..data)
+			if !testing.expectf(t, mutate(&mutated, fields[1], a, u8(b)), "%s: unknown op", row) {
+				return
+			}
+			got := dump_hash(mutated[:], costs = false)
+			expected := strings.join(fields[4:], "\t", context.temp_allocator)
+			testing.expectf(t, got == expected, "%s: got %s, expected %s", row, got, expected)
+		}
+		testing.expect_value(t, len(rows), 5946)
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -858,6 +958,12 @@ port__decoder__geometry__cases_decode_as_mlt_core :: proc(t: ^testing.T) {
 			budget = u32(v)
 		}
 		got := geometry_dump(column, budget)
+		if outcome, changed := v2_outcome(fmt.tprintf("case:%s", words[1])); changed {
+			summary := geometry_summary(got)
+			testing.expectf(t, summary == outcome, "%s: got %s, expected %s", words[1], summary, outcome)
+			cases += 1
+			continue
+		}
 		expected := lines[start:i]
 		for k in 0 ..< max(len(got), len(expected)) {
 			g := got[k] if k < len(got) else "<end>"
@@ -926,7 +1032,8 @@ port__decoder__geometry__mutated_corpus_decodes_as_mlt_core :: proc(t: ^testing.
 			return
 		}
 		got := geometry_summary(geometry_dump(column, nil))
-		expected := strings.join(fields[6:], "\t", context.temp_allocator)
+		key := strings.join(fields[:6], "\t", context.temp_allocator)
+		expected := v2_outcome(key) or_else strings.join(fields[6:], "\t", context.temp_allocator)
 		testing.expectf(t, got == expected, "%s: got %s, expected %s", row, got, expected)
 	}
 	testing.expect_value(t, len(rows), 2278)
@@ -945,10 +1052,12 @@ port__decoder__geometry__a_column_of_no_streams_has_no_features :: proc(t: ^test
 	testing.expect_value(t, len(rest), 1)
 	testing.expect_value(t, len(raw.items), 0)
 	testing.expect_value(t, raw.index_base, Index_Base.Feature)
-	testing.expect_value(t, raw.types.meta.num_values, 0)
-	testing.expect_value(t, len(raw.types.data), 0)
-	_, is_none := raw.types.meta.stream_type.(Dictionary_Type)
-	testing.expect(t, is_none && raw.types.meta.stream_type.(Dictionary_Type) == .None)
+	types, is_stream := raw.types.(Raw_Stream)
+	testing.expect(t, is_stream)
+	testing.expect_value(t, types.meta.num_values, 0)
+	testing.expect_value(t, len(types.data), 0)
+	_, is_none := types.meta.stream_type.(Dictionary_Type)
+	testing.expect(t, is_none && types.meta.stream_type.(Dictionary_Type) == .None)
 	dec := decoder_default()
 	defer decoder_destroy(&dec)
 	values, decode_err := raw_geometry_decode(raw, &dec)

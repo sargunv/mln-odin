@@ -2,6 +2,8 @@ package mln_third_party_mlt_core
 
 // Layer envelope and column ordering for tag `0x01` (v1) layers.
 
+import "core:strings"
+
 // Encode and serialize a staged layer as a v1 (tag `0x01`) body into `enc`.
 //
 // Takes ownership of `layer` and `enc`, and frees both when it fails.
@@ -20,6 +22,12 @@ encode_into01 :: proc(layer: Staged_Layer, enc: Encoder, codecs: ^Codecs) -> (ou
 	layer.id = Staged_Id_None{}
 	staged_id_write_to(id, &enc, codecs, layer.allocator) or_return
 	geometry := layer.geometry
+	if geometry.layout == .Meshes {
+		return {}, Mlt_Error_Mesh_Needs_V2(strings.clone(layer.name, context.temp_allocator))
+	}
+	if geometry.z_axis != nil {
+		return {}, Mlt_Error_Z_Needs_V2(strings.clone(layer.name, context.temp_allocator))
+	}
 	layer.geometry = {}
 	geometry_values_write_to(geometry, &enc, codecs) or_return
 	for &prop in layer.properties {

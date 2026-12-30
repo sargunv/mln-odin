@@ -52,7 +52,10 @@ u64_from_le_word :: #force_inline proc($T: typeid, bytes_: []u8) -> u64 where T 
 	return lo | hi << 32
 }
 
-// v1 has no `FastPFOR` of `u64` words: always `Unsupported_Physical_Encoding`.
+// Physically decode a `FastPFOR`-compressed stream into `[dynamic]u64`. v1 has none, so its
+// kind is an `Unsupported_Physical_Encoding`.
+//
+// Returns memory from `allocator`; free with `delete`.
 // impl(PhysicalWord)
 u64_decode_fastpfor :: proc(
 	$T: typeid,
@@ -66,6 +69,11 @@ u64_decode_fastpfor :: proc(
 	err: Mlt_Error,
 ) where T ==
 	u64 {
+	switch kind {
+	case .Block128_Le:
+		return decode_fastpfor_u64(data, num_values, dec, allocator)
+	case .Block256_Be:
+	}
 	return nil, Mlt_Error_Unsupported_Physical_Encoding("v1 FastPFOR of u64")
 }
 

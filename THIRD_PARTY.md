@@ -186,8 +186,8 @@ that of the Apache License in
 [`third_party/read_fonts/LICENSE-APACHE`](third_party/read_fonts/LICENSE-APACHE).
 Each font's copyright line is in its `name` table, unless subsetting removed it.
 
-The `spec/` payloads in `third_party/fastpfor/testdata/interleaved.tsv` are test
-files of the
+The v2 layers in `third_party/mlt_core/testdata/v2_cases.tsv` and the `spec/`
+payloads in `third_party/fastpfor/testdata/interleaved.tsv` are test files of the
 [MapLibre tile spec](https://github.com/maplibre/maplibre-tile-spec), MIT OR
 Apache-2.0, [`LICENSE-MIT`](third_party/mlt_core/LICENSE-MIT) and
 [`LICENSE-APACHE`](third_party/mlt_core/LICENSE-APACHE).

@@ -496,6 +496,8 @@ geometry_values_to_geojson_into :: proc(
 			geojson_poly_from_rings(&r, &polys.polygons[slot], part_lo, part_hi, rings[:], allocator) or_return
 		}
 		return nil
+	case .Mesh:
+		return Mlt_Error_Not_Implemented("meshes as GeoJSON")
 	}
 	return nil
 }
@@ -1433,7 +1435,7 @@ port__encoder__geometry__tests__triangle_indices_survive_a_v1_roundtrip__case_2_
 // The types stream of a v1 section, which always spells its types out.
 @(private = "file")
 v1_types_stream :: proc(raw: ^Raw_Geometry) -> ^Raw_Stream {
-	return (^Raw_Stream)(&raw.types)
+	return &raw.types.(Raw_Stream)
 }
 
 // Collect all stream types present in the encoded geometry bytes (meta + items),

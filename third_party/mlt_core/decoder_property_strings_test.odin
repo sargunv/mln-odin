@@ -728,7 +728,8 @@ port__decoder__property__decode_goldens_decode_as_mlt_core :: proc(t: ^testing.T
 		defer strings.builder_destroy(&s.b)
 		golden_dump(data[:], &s, rust_errors, &unverified)
 		got := fmt.tprintf("%d\t%016x", s.count, s.fnv)
-		expected := strings.join(fields[4:6], "\t", context.temp_allocator)
+		key := strings.join(fields[:4], "\t", context.temp_allocator)
+		expected := v2_outcome(key) or_else strings.join(fields[4:6], "\t", context.temp_allocator)
 		testing.expectf(t, got == expected, "%s: got %s, expected %s", row, got, expected)
 	}
 	testing.expect_value(t, len(rows), 560)

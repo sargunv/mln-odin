@@ -58,7 +58,7 @@ when FEATURE_MLT {
 		using arc:          support.Arc,
 		bytes:              ^mln_wire.Shared_Bytes, // Strong.
 		promote_id:         ^mln_style.Shared_Promote_Id, // Strong. May be nil.
-		// The tile's Tag01 layers, indexed from headers on first read, under
+		// The tile's layers, indexed from headers on first read, under
 		// `slots_once`, without decompressing any layer streams. Their array
 		// never changes once set, so a decoded layer keeps its address.
 		slots_once:         sync.Once,
@@ -213,8 +213,9 @@ when FEATURE_MLT {
 		return 0, 0, false
 	}
 
-	// Scans layer framing headers and records each Tag01 layer's name and byte
-	// range without parsing column headers or decompressing any streams. Returns
+	// Scans layer framing headers and records the name and byte range of each v1
+	// layer, and with `FEATURE_MLT_V2` of each v2 one, without parsing column
+	// headers or decompressing any streams. Skips layers of other tags. Returns
 	// memory from `allocator`, the names too; the error lives in temp memory.
 	@(private = "file")
 	index_layers :: proc(
@@ -255,7 +256,7 @@ when FEATURE_MLT {
 			if tag >= 0x80 {
 				return fail(&slots, "invalid MLT layer tag")
 			}
-			if tag == 1 {
+			if tag == 1 || (FEATURE_MLT_V2 && tag == 2) {
 				body := data[body_start:end]
 				name_len, name_varint_len, name_sized := read_varint_u32(body)
 				if !name_sized {
@@ -310,9 +311,10 @@ when FEATURE_MLT {
 		mlt_decoder.registered = false
 	}
 
-	// Decodes a single framed Tag01 layer slice. Returns memory from
-	// `allocator`; free the layer with `layer_destroy`. The error lives in temp
-	// memory.
+	// Decodes a single framed layer. Geometry, ids and ordinary properties are
+	// shared across versions; a v2 layer's nested and m-value columns are left out.
+	// Returns memory from `allocator`; free the layer with `layer_destroy`. The
+	// error lives in temp memory.
 	@(private = "file")
 	decode_layer :: proc(bytes_: []u8, allocator := context.allocator) -> (layer: Mlt_Layer, err: Maybe(string)) {
 		error :: proc(e: mlt_core.Mlt_Error) -> Maybe(string) {
@@ -330,7 +332,14 @@ when FEATURE_MLT {
 			support.destroy_list(&layers, mlt_core.layer_destroy)
 		}
 		last, popped := pop_safe(&layers)
-		tag01, ok := last.(mlt_core.Layer01)
+		columns: mlt_core.Layer01
+		ok := false
+		#partial switch versioned in last {
+		case mlt_core.Layer01:
+			columns, ok = versioned, true
+		case mlt_core.Layer02:
+			columns, ok = versioned.layer, true
+		}
 		if !popped || !ok {
 			// The last layer, if there is one, has another tag.
 			if popped {
@@ -342,7 +351,7 @@ when FEATURE_MLT {
 		// decoder does.
 		decoder := thread_decoder()
 		mlt_core.decoder_reset_budget(decoder)
-		parsed, decode_err := mlt_core.layer01_decode_all(tag01, decoder, allocator)
+		parsed, decode_err := mlt_core.layer01_decode_all(columns, decoder, allocator)
 		if decode_err != nil {
 			return {}, error(decode_err)
 		}
@@ -980,6 +989,8 @@ when FEATURE_MLT {
 			return .Line_String
 		case .Polygon, .Multi_Polygon:
 			return .Polygon
+		case .Mesh:
+			return .Unknown
 		}
 		return {}
 	}
@@ -1137,14 +1148,38 @@ when FEATURE_MLT {
 				}
 			}
 			return Parts_Rings(result), nil
+		case .Mesh:
+			return {}, no_topology(geometry_type)
 		}
 		return {}, nil
 	}
 
-	// The geometry of feature `index`, scaled to `mln_style.EXTENT`, with a
-	// tessellated polygon's triangles. Decoding closes polygon rings, which the
-	// tile stores without their closing vertex. Returns memory from `allocator`;
-	// free it with `mln_style.tile_feature_geometry_collection_destroy`.
+	// What the vertices' heights are measured from; nil without heights.
+	@(private, require_results)
+	mlt_layer_height_mode :: proc(self: ^Mlt_Layer) -> Maybe(mln_style.Height_Mode) {
+		axis, raised := self.geometry.z_axis.?
+		if !raised {
+			return nil
+		}
+		return height_mode(axis)
+	}
+
+	@(private = "file", require_results)
+	height_mode :: proc(axis: mlt_core.Z_Axis) -> mln_style.Height_Mode {
+		switch axis.mode {
+		case .Absolute:
+			return .Absolute
+		case .Ground:
+			return .Ground
+		}
+		return {}
+	}
+
+	// The geometry of feature `index`, scaled to `mln_style.EXTENT`, with the
+	// heights of a layer that has them and a tessellated polygon's triangles.
+	// Decoding closes polygon rings, which the tile stores without their closing
+	// vertex. Returns memory from `allocator`; free it with
+	// `mln_style.tile_feature_geometry_collection_destroy`.
 	@(private = "file")
 	layer_geometry :: proc(
 		self: ^Mlt_Layer,
@@ -1154,9 +1189,49 @@ when FEATURE_MLT {
 		geometry: mln_style.Tile_Feature_Geometry_Collection,
 		err: Tile_Error,
 	) {
+		when FEATURE_MLT_V2 {
+			if axis, raised := self.geometry.z_axis.?; raised {
+				heights := mln_style.Heights {
+					mode   = height_mode(axis),
+					meters = make([dynamic]f32, allocator),
+				}
+				collected, collect_err := collect_geometry(3, self, index, axis.step, &heights.meters, allocator)
+				if collect_err != nil {
+					mln_style.heights_destroy(&heights)
+					return {}, collect_err
+				}
+				if heights_err := mln_style.tile_feature_geometry_collection_set_heights(&collected, heights);
+				   heights_err != nil {
+					mln_style.tile_feature_geometry_collection_destroy(&collected)
+					b := strings.builder_make(context.temp_allocator)
+					mln_style.error_format(&b, heights_err)
+					return {}, tile_error_geometry(strings.to_string(b))
+				}
+				return collected, nil
+			}
+		}
+		return collect_geometry(2, self, index, {}, nil, allocator)
+	}
+
+	// `layer_geometry` of vertices of `STRIDE` components. With three, appends the
+	// height in meters of each vertex, whose z is in units of `step`, to `meters`.
+	@(private = "file")
+	collect_geometry :: proc(
+		$STRIDE: int,
+		self: ^Mlt_Layer,
+		index: int,
+		step: mlt_core.Z_Step,
+		meters: ^[dynamic]f32,
+		allocator: runtime.Allocator,
+	) -> (
+		geometry: mln_style.Tile_Feature_Geometry_Collection,
+		err: Tile_Error,
+	) {
 		vertex :: proc(
 			vertices: []i32,
 			scale: f64,
+			step: mlt_core.Z_Step,
+			meters: ^[dynamic]f32,
 			i: int,
 		) -> (
 			coordinate: mln_style.Geometry_Coordinate,
@@ -1166,15 +1241,20 @@ when FEATURE_MLT {
 				return support.saturating_cast(i16, support.round(f64(v) * scale))
 			}
 			// `i` comes from a `u32` of the tile, or counts from one.
-			start := i * 2
-			if start + 2 > len(vertices) {
+			start := i * STRIDE
+			if start + STRIDE > len(vertices) {
 				return {}, tile_error_geometry("MLT vertex out of range")
+			}
+			when STRIDE == 3 {
+				append(meters, f32(mlt_core.z_step_elevation(step, vertices[start + 2])))
 			}
 			return {convert(vertices[start], scale), convert(vertices[start + 1], scale)}, nil
 		}
 		line :: proc(
 			vertices: []i32,
 			scale: f64,
+			step: mlt_core.Z_Step,
+			meters: ^[dynamic]f32,
 			range: support.Range(int),
 			close: bool,
 			allocator: runtime.Allocator,
@@ -1184,16 +1264,19 @@ when FEATURE_MLT {
 		) {
 			// In a malformed tile, the range can be longer than the vertices it
 			// has.
-			count := min(support.range_len(range), len(vertices) / 2)
+			count := min(support.range_len(range), len(vertices) / STRIDE)
 			result := make(mln_style.Geometry_Coordinates, 0, count + int(close), allocator)
 			defer if err != nil {
 				delete(result)
 			}
 			for i in range.start ..< range.end {
-				append(&result, vertex(vertices, scale, i) or_return)
+				append(&result, vertex(vertices, scale, step, meters, i) or_return)
 			}
 			if close && len(result) > 0 {
 				append(&result, result[0])
+				when STRIDE == 3 {
+					append(meters, meters[len(meters) - support.range_len(range)])
+				}
 			}
 			return result, nil
 		}
@@ -1211,17 +1294,17 @@ when FEATURE_MLT {
 			coords := make(mln_style.Geometry_Coordinates, 0, len(p), allocator)
 			append(&result.rings, coords)
 			for i in p {
-				append(&result.rings[0], vertex(vertices, scale, i) or_return)
+				append(&result.rings[0], vertex(vertices, scale, step, meters, i) or_return)
 			}
 		case Parts_Lines:
 			reserve(&result.rings, len(p))
 			for range in p {
-				append(&result.rings, line(vertices, scale, range, false, allocator) or_return)
+				append(&result.rings, line(vertices, scale, step, meters, range, false, allocator) or_return)
 			}
 		case Parts_Rings:
 			reserve(&result.rings, len(p))
 			for range in p {
-				append(&result.rings, line(vertices, scale, range, true, allocator) or_return)
+				append(&result.rings, line(vertices, scale, step, meters, range, true, allocator) or_return)
 			}
 			if corners := layer_corners(self, index); len(corners) != 0 {
 				if triangles, ok := rebase_triangles(corners, p[:], allocator); ok {

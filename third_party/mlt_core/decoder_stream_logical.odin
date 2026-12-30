@@ -19,7 +19,7 @@ import "core:slice"
 // Interleaved derives the run count from the data length, which must therefore be even.
 // Both know `num_rle_values`, the expanded element count that the run lengths must sum to.
 //
-// This decodes the Split layout. Charges the decoder for the expanded output.
+// Charges the decoder for the expanded output.
 //
 // Returns memory from `allocator`; free with `delete`.
 rle_meta_decode :: proc(
@@ -31,6 +31,11 @@ rle_meta_decode :: proc(
 	result: [dynamic]T,
 	err: Mlt_Error,
 ) where intrinsics.type_is_integer(T) {
+	when FEATURE_UNSTABLE_V2 {
+		if self.layout == .Interleaved {
+			return rle_meta_decode_interleaved(self, data, dec, allocator)
+		}
+	}
 	doubled, overflow := intrinsics.overflow_mul(int(self.runs), 2)
 	expected_len := maybe_or_overflow(doubled, !overflow) or_return
 	fail_if_invalid_stream_size(len(data), expected_len) or_return
@@ -55,6 +60,40 @@ rle_meta_decode :: proc(
 		}
 	}
 	decoder_adjust_alloc(dec, out[:], alloc_size) or_return
+	return out, nil
+}
+
+// Returns memory from `allocator`; free with `delete`.
+@(private = "file")
+rle_meta_decode_interleaved :: proc(
+	self: Rle_Meta,
+	data: []$T,
+	dec: ^Decoder,
+	allocator := context.allocator,
+) -> (
+	result: [dynamic]T,
+	err: Mlt_Error,
+) where intrinsics.type_is_unsigned(T) {
+	if len(data) % 2 != 0 {
+		return nil, i128(len(data))
+	}
+	expected := int(self.num_rle_values)
+	out := decoder_alloc(T, dec, expected, allocator) or_return
+	defer if err != nil {
+		delete(out)
+	}
+	for i := 0; i < len(data); i += 2 {
+		run_len, val := data[i], data[i + 1]
+		// Bounds the output before a run is written.
+		if u64(run_len) > u64(expected - len(out)) {
+			return nil, i128(run_len)
+		}
+		for _ in 0 ..< int(run_len) {
+			append(&out, val)
+		}
+	}
+	fail_if_invalid_stream_size(len(out), expected) or_return
+	decoder_adjust_alloc(dec, out[:], expected) or_return
 	return out, nil
 }
 
@@ -126,7 +165,7 @@ logical_value_decode_i32 :: proc(
 			return decode_zigzag_delta(i32, i32, data, dec, allocator)
 		case Morton:
 			return morton_decode_delta(v, data, dec, allocator)
-		case Vertex_Logical_Predicted:
+		case Vertex_Logical_Predicted, Vertex_Logical_Predicted_Xyz:
 			return nil, Mlt_Error_Unsupported_Logical_Encoding {
 				self.meta.encoding.logical,
 				"a stream decoded without the layer's topology",

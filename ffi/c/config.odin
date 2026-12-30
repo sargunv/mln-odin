@@ -20,8 +20,11 @@ FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
 // The OpenGL and OpenGL ES backend, on by default on Linux and Android.
 FEATURE_GL :: #config(MLN_ENGINE_GL, ODIN_OS == .Linux)
 
-// MapLibre Tiles (MLT) decoding.
-FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)
+// MapLibre Tiles (MLT) decoding, which `FEATURE_MLT_V2` turns on too.
+FEATURE_MLT :: #config(MLN_ENGINE_MLT, true) || FEATURE_MLT_V2
+
+// The experimental v2 layers of MLT tiles.
+FEATURE_MLT_V2 :: #config(MLN_ENGINE_MLT_V2, false)
 
 // SQLite ambient cache, offline regions, and mbtiles:// sources.
 FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS && ODIN_PLATFORM_SUBTARGET != .Android)

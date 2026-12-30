@@ -142,7 +142,9 @@ logical_codecs_encode_bools :: proc(
 	data := encode_bools_to_bytes(values, &self.u8_tmp)
 	encoded = encode_byte_rle(data, &self.u8_tmp2)
 	num_rle_values := try_from_int(u32(len(encoded)), len(encoded) <= int(max(u32))) or_return
-	return Bool_Logical(Rle_Meta{support.div_ceil(num_values, 8), num_rle_values}), encoded, nil
+	return Bool_Logical(Rle_Meta{runs = support.div_ceil(num_values, 8), num_rle_values = num_rle_values}),
+		encoded,
+		nil
 }
 
 // Write a bool stream of `stream_type`: the values packed into a byte-RLE

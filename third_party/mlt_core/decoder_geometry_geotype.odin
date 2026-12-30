@@ -1,11 +1,9 @@
 package mln_third_party_mlt_core
 
 // Whether this is a mesh, which only a v2 layer holds.
-//
-// Always false: this build has no v2 layers.
 @(require_results)
 geometry_type_is_mesh :: proc(self: Geometry_Type) -> bool {
-	return false
+	return self == .Mesh
 }
 
 @(require_results)
@@ -165,7 +163,8 @@ geometry_values_rebase_indices_to_feature :: proc(self: ^Geometry_Values) -> Mlt
 	})
 }
 
-// Flat vertex buffer in tile coordinates: `[x0, y0, x1, y1, ...]`.
+// Flat vertex buffer in tile coordinates: `[x0, y0, x1, y1, ...]`, or `[x0, y0, z0, ...]` when
+// `z_axis` is set.
 //
 // Borrowed: valid until `self` is destroyed.
 @(require_results)
@@ -177,11 +176,9 @@ geometry_values_vertices :: proc(self: ^Geometry_Values) -> []i32 {
 }
 
 // How many words of `geometry_values_vertices` each vertex takes.
-//
-// Always 2: only a v2 layer has z coordinates.
 @(require_results)
 geometry_values_stride :: proc(self: ^Geometry_Values) -> int {
-	return 2
+	return 3 if self.z_axis != nil else 2
 }
 
 // The range of the layer's vertex sequence that feature `index` owns, `start

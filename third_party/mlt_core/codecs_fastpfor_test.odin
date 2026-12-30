@@ -25,6 +25,8 @@ encode :: proc(kind: Fast_PFor_Kind, data: []u32) -> []u8 {
 		for w in words {
 			append(&out, u8(w >> 24), u8(w >> 16), u8(w >> 8), u8(w))
 		}
+	case .Block128_Le:
+		panic("nothing here encodes the blocks of v2")
 	}
 	return out[:]
 }
@@ -130,4 +132,66 @@ port__codecs__fastpfor__tests__decoding_past_the_memory_budget_is_rejected__case
 	_, err := decode_fastpfor(encoded, 500, kind, &d)
 	_, ok := err.(Mlt_Error_Memory_Limit_Exceeded)
 	testing.expectf(t, ok, "%v", err)
+}
+
+// 128 zeros packed at width 0 in the blocks of v2, for either element width.
+V2_ZEROS := []u32le{128, 1, 2, 0, 0, 0}
+
+@(test)
+port__codecs__fastpfor__tests__v2_blocks_decode_as_little_endian_words :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	d := decoder_default()
+	defer decoder_destroy(&d)
+	decoded, err := decode_fastpfor(slice.to_bytes(V2_ZEROS), 128, .Block128_Le, &d)
+	defer delete(decoded)
+	testing.expectf(t, err == nil, "%s", error_text(err))
+	testing.expect_value(t, len(decoded), 128)
+	testing.expect(t, slice.all_of(decoded[:], 0))
+	_, order_err := decode_fastpfor(slice.to_bytes(V2_ZEROS), 128, .Block256_Be, &d)
+	_, ok := order_err.(Mlt_Error_Fast_Pfor)
+	testing.expectf(t, ok, "%s", error_text(order_err))
+}
+
+@(test)
+port__codecs__fastpfor__tests__u64_lanes_are_word_pairs_low_word_first :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	words := []u32le{128, 5, 0, 0, 0xFFFF_FFFF, 0xFFFF_FFFF, 2, 1, 0, 0}
+	d := decoder_default()
+	defer decoder_destroy(&d)
+	decoded, err := decode_fastpfor_u64(slice.to_bytes(words), 128, &d)
+	defer delete(decoded)
+	testing.expectf(t, err == nil, "%s", error_text(err))
+	testing.expect_value(t, len(decoded), 128)
+	for value, i in decoded {
+		testing.expect_value(t, value, u64(i % 2))
+	}
+}
+
+@(test)
+port__codecs__fastpfor__tests__v2_payloads_that_miss_their_count_are_rejected :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	d := decoder_default()
+	defer decoder_destroy(&d)
+	_, short_err := decode_fastpfor(slice.to_bytes(V2_ZEROS), 129, .Block128_Le, &d)
+	_, short_ok := short_err.(Mlt_Error_Fast_Pfor)
+	testing.expectf(t, short_ok, "%s", error_text(short_err))
+	_, empty_err := decode_fastpfor({0, 0, 0, 0}, 0, .Block128_Le, &d)
+	empty, empty_ok := empty_err.(Mlt_Error_Invalid_Fast_Pfor_Byte_Length)
+	testing.expectf(t, empty_ok && empty == 0, "%s", error_text(empty_err))
+	_, bytes_err := decode_fastpfor({0, 0, 0}, 1, .Block128_Le, &d)
+	bytes, bytes_ok := bytes_err.(Mlt_Error_Invalid_Fast_Pfor_Byte_Length)
+	testing.expectf(t, bytes_ok && bytes == 3, "%s", error_text(bytes_err))
+}
+
+@(test)
+port__codecs__fastpfor__tests__decoding_v2_past_the_memory_budget_is_rejected :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	d := starved_dec()
+	defer decoder_destroy(&d)
+	_, err := decode_fastpfor(slice.to_bytes(V2_ZEROS), 128, .Block128_Le, &d)
+	_, ok := err.(Mlt_Error_Memory_Limit_Exceeded)
+	testing.expectf(t, ok, "%s", error_text(err))
+	_, wide_err := decode_fastpfor_u64(slice.to_bytes(V2_ZEROS), 128, &d)
+	_, wide_ok := wide_err.(Mlt_Error_Memory_Limit_Exceeded)
+	testing.expectf(t, wide_ok, "%s", error_text(wide_err))
 }

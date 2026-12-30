@@ -6,6 +6,7 @@ package mln_third_party_mlt_core
 geometry_layout_debug_names := [Geometry_Layout]string {
 	.Plain       = "Plain",
 	.Tessellated = "Tessellated",
+	.Meshes      = "Meshes",
 }
 
 // The name logs and errors print for each member.
@@ -17,4 +18,5 @@ geometry_type_debug_names := [Geometry_Type]string {
 	.Multi_Point       = "MultiPoint",
 	.Multi_Line_String = "MultiLineString",
 	.Multi_Polygon     = "MultiPolygon",
+	.Mesh              = "Mesh",
 }

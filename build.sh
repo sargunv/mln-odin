@@ -253,7 +253,9 @@ package_defines() {
 		[ -n "$apple" ] || echo "MLN_GFX_MSL=true MLN_GFX_SPIRV=false MLN_GFX_HLSL=false MLN_GFX_GLSL_ES=false"
 		;;
 	engine | builtins) [ -n "$apple" ] || echo "MLN_GFX_MSL=true" ;;
-	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true" ;;
+	tools/render_test | tools/render_test/*)
+		echo "MLN_TESTING=true MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true MLN_ENGINE_MLT_V2=true"
+		;;
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wasm_test) echo "MLN_TESTING=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
@@ -666,6 +668,7 @@ feature_sets() {
 	echo "no-sqlite-cache MLN_ENGINE_SQLITE_CACHE=false"
 	echo "vulkan MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true"
 	echo "memory-cache MLN_ENGINE_MEMORY_CACHE=true"
+	echo "mlt-v2 MLN_ENGINE_MLT_V2=true"
 	for l in $layers; do
 		echo "no-layer-$(echo "$l" | tr 'A-Z_' 'a-z-') MLN_BUILTINS_LAYER_$l=false"
 	done

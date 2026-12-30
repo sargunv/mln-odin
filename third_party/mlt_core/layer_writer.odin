@@ -490,6 +490,8 @@ family_of :: proc(geometry_type: Geometry_Type) -> (family: Family, multi: bool)
 		return .Polygons, false
 	case .Multi_Polygon:
 		return .Polygons, true
+	case .Mesh:
+		return .Points, true
 	}
 	return .Points, false
 }
@@ -707,6 +709,8 @@ layer_writer_push_geometry :: proc(self: ^Layer_Writer, feature: int, values: ^G
 			polygon = rings_of(geometry, geometries_parts(geometry, {group, group + 1}))
 		}
 		geometry_stager_multi_polygon(values, polygons)
+	case .Mesh:
+	// `feature_writer_finish` rejects meshes.
 	}
 }
 

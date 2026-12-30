@@ -163,6 +163,10 @@ parser_parse_layers :: proc(
 ) {
 	input := input
 	result := make([dynamic]Layer, allocator)
+	when FEATURE_UNSTABLE_V2 {
+		v2_names: map[string]struct{}
+		v2_names.allocator = context.temp_allocator
+	}
 	for len(input) != 0 {
 		rest, layer, layer_err := layer_from_bytes(input, self, allocator)
 		if layer_err != nil {
@@ -171,6 +175,17 @@ parser_parse_layers :: proc(
 		}
 		input = rest
 		append(&result, layer)
+		when FEATURE_UNSTABLE_V2 {
+			// v1 tiles repeat names.
+			if v2, ok := layer.(Layer02); ok {
+				name := v2.layer.name
+				if name in v2_names {
+					support.destroy_list(&result, layer_destroy)
+					return nil, Mlt_Error_Duplicate_Layer_Name(name)
+				}
+				v2_names[name] = {}
+			}
+		}
 	}
 	return result, nil
 }
@@ -181,7 +196,7 @@ parser_reserve :: #force_inline proc(self: ^Parser, size: u32) -> Mlt_Error {
 	return mem_budget_consume(&self.budget, size)
 }
 
-@(private = "file")
+@(private)
 Mem_Budget :: struct {
 	// Hard ceiling: total decoded bytes may not exceed this value.
 	max_bytes:  u32,
@@ -203,7 +218,7 @@ mem_budget_adjust :: #force_inline proc(self: ^Mem_Budget, adjustment: u32) {
 }
 
 // Take `size` bytes from the allocation budget. Call this before the actual allocation.
-@(private = "file")
+@(private)
 mem_budget_consume :: #force_inline proc(self: ^Mem_Budget, size: u32) -> Mlt_Error {
 	used, overflow := intrinsics.overflow_add(self.bytes_used, size)
 	if overflow || used > self.max_bytes {

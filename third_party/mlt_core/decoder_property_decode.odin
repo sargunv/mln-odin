@@ -21,6 +21,9 @@ raw_presence_decode_bits :: proc(
 		return nil, nil
 	case Raw_Stream:
 		return raw_stream_decode_bitvec(s, dec, allocator) or_return, nil
+	case Raw_Presence_Bits:
+		_, bits := presence_coding_read(s.payload, s.count, s.coding, &dec.budget, allocator) or_return
+		return bits, nil
 	}
 	return nil, nil
 }
@@ -57,7 +60,16 @@ raw_floats_decode_values :: proc(
 	err: Mlt_Error,
 ) where T == f32 ||
 	T == f64 {
-	return raw_stream_decode_floats(T, Raw_Stream(self.encoding), dec, allocator)
+	stream := Raw_Stream(self.encoding)
+	logical, _ := stream.meta.encoding.logical.(Float_Logical)
+	params, is_alp := logical.(Alp)
+	if !is_alp {
+		return raw_stream_decode_floats(T, stream, dec, allocator)
+	}
+	codes := raw_stream_decode_alp_codes(stream, params, dec, allocator) or_return
+	defer delete(codes)
+	decoder_consume_items(T, dec, len(codes)) or_return
+	return alp_decode(T, codes[:], params.scale, allocator), nil
 }
 
 // A scalar column from its name, its presence and the values of the features

@@ -1552,6 +1552,7 @@ roads_layer :: proc() -> (layer: Layer_Writer, err: Mlt_Error) {
 			feature_writer_line(&feature, line[:]) or_return
 		case .Polygon, .Multi_Polygon:
 			feature_writer_exterior_ring(&feature, ring[:]) or_return
+		case .Mesh:
 		}
 		feature_writer_id(&feature, u64(i))
 		if i % 17 != 0 {

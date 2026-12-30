@@ -446,7 +446,7 @@ raw_strings_encoding_fsst_dictionary :: proc(
 // Decode string property from its encoded column.
 //
 // Takes ownership of `self`, which owns nothing. The values borrow the tile
-// bytes, but for an FSST column, whose decompressed corpus the column owns.
+// bytes, but for an FSST or front-coded column, whose rebuilt corpus the column owns.
 // Returns memory from `allocator`; free it with `parsed_strings_destroy`.
 raw_strings_decode :: proc(
 	self: Raw_Strings,
@@ -466,21 +466,21 @@ raw_strings_decode :: proc(
 	case Raw_Strings_Encoding_Plain:
 		data, lengths := raw_plain_data_decode_bytes(encoding.plain_data, dec, allocator) or_return
 		defer delete(lengths)
-		corpus, value_lengths := rebuild_dictionary(encoding.blob, lengths[:], data, dec) or_return
+		corpus, owned := rebuild_dictionary(encoding.blob, data, false, &lengths, dec, allocator) or_return
 		// The column keeps the presence bits.
 		bits := presence_bits
 		presence = nil
-		return parsed_strings_plain(self.name, corpus, false, value_lengths, bits, dec, allocator)
+		return parsed_strings_plain(self.name, corpus, owned, lengths[:], bits, dec, allocator)
 	case Raw_Strings_Encoding_Dictionary:
 		data, lengths := raw_plain_data_decode_bytes(encoding.plain_data, dec, allocator) or_return
 		defer delete(lengths)
 		offsets := raw_stream_decode_ints(u32, encoding.offsets, dec, allocator) or_return
-		dictionary, dict_lengths, rebuild_err := rebuild_dictionary(encoding.dict, lengths[:], data, dec)
+		dictionary, owned, rebuild_err := rebuild_dictionary(encoding.dict, data, false, &lengths, dec, allocator)
 		if rebuild_err != nil {
 			delete(offsets)
 			return {}, rebuild_err
 		}
-		return parsed_strings_coded(self.name, dictionary, false, dict_lengths, offsets, presence, dec, allocator)
+		return parsed_strings_coded(self.name, dictionary, owned, lengths[:], offsets, presence, dec, allocator)
 	case Raw_Fsst_Data:
 		data, lengths := raw_fsst_data_decode(encoding, dec, allocator) or_return
 		defer delete(lengths)
@@ -498,60 +498,70 @@ raw_strings_decode :: proc(
 		}
 		// A plain dictionary is the decompressed corpus itself, so it is kept, not copied.
 		dictionary: string
-		dict_lengths: []u32
 		if encoding.dict == .Plain {
 			if utf8_err, ok := support.utf8_validate(data[:]); !ok {
 				delete(data)
 				delete(offsets)
 				return {}, Mlt_Error_From_Utf8(utf8_err)
 			}
-			dictionary, dict_lengths = string(data[:]), lengths[:]
+			dictionary = string(data[:])
 		} else {
-			defer delete(data)
-			rebuilt, rebuilt_lengths, rebuild_err := rebuild_dictionary(encoding.dict, lengths[:], data[:], dec)
+			rebuilt, _, rebuild_err := rebuild_dictionary(encoding.dict, data[:], true, &lengths, dec, allocator)
 			if rebuild_err != nil {
 				delete(offsets)
 				return {}, rebuild_err
 			}
-			dictionary, dict_lengths = strings.clone(rebuilt, allocator), rebuilt_lengths
+			dictionary = rebuilt
 		}
-		return parsed_strings_coded(self.name, dictionary, true, dict_lengths, offsets, presence, dec, allocator)
+		return parsed_strings_coded(self.name, dictionary, true, lengths[:], offsets, presence, dec, allocator)
 	}
 	return
 }
 
 // Turn a dictionary blob into its entries back to back with one length each, whatever its layout.
 //
-// The one layout, `Plain`, has the blob itself as its entries, so `dec` is
-// never charged.
+// A `.Plain` blob is its entries, so they are `data` itself, and `lengths` stays as it is.
+// A `.Front_Coded` one holds only suffixes, which are not valid UTF-8 on their own: its entries
+// are built, charged to `dec`, and `lengths` is replaced with theirs.
 //
-// Borrowed: `entries` is a view of `data`, `entry_lengths` of `lengths`.
+// Takes ownership of `data` when `data_owned`, from `allocator`; it is freed on failure.
+// Returns memory from `allocator` when `entries_owned`; otherwise `entries` borrows `data`.
 @(private)
 rebuild_dictionary :: proc(
 	dict: Dict_Layout,
-	lengths: []u32,
 	data: []u8,
+	data_owned: bool,
+	lengths: ^[dynamic]u32,
 	dec: ^Decoder,
+	allocator := context.allocator,
 ) -> (
 	entries: string,
-	entry_lengths: []u32,
+	entries_owned: bool,
 	err: Mlt_Error,
 ) {
+	defer if data_owned && (err != nil || dict != .Plain) {
+		delete(data, allocator)
+	}
 	switch dict {
 	case .Plain:
 		if utf8_err, ok := support.utf8_validate(data); !ok {
-			return "", nil, Mlt_Error_Utf8(utf8_err)
+			return "", false, Mlt_Error_Utf8(utf8_err)
 		}
-		return string(data), lengths, nil
+		return string(data), data_owned, nil
+	case .Front_Coded:
+		corpus, entry_lengths := front_decode(lengths[:], data, dec, allocator) or_return
+		delete(lengths^)
+		lengths^ = entry_lengths
+		return string(corpus[:]), true, nil
 	}
-	return "", nil, nil
+	return "", false, nil
 }
 
 // Decode a shared-dictionary column into its decoded form.
 //
 // Takes ownership of `self` (its children array is freed). The corpus
-// borrows the tile bytes, but for an FSST dictionary, whose decompressed
-// corpus the result owns. Returns memory from `allocator`; free it with
+// borrows the tile bytes, but for an FSST or front-coded dictionary, whose
+// rebuilt corpus the result owns. Returns memory from `allocator`; free it with
 // `parsed_shared_dict_destroy`.
 raw_shared_dict_decode :: proc(
 	self: Raw_Shared_Dict,
@@ -567,18 +577,13 @@ raw_shared_dict_decode :: proc(
 	case Raw_Plain_Data:
 		blob, lengths := raw_plain_data_decode_bytes(encoding, dec, allocator) or_return
 		defer delete(lengths)
-		entries, entry_lengths := rebuild_dictionary(self.dict, lengths[:], blob, dec) or_return
-		table = string_table_decode(entries, false, entry_lengths, nil, dec, allocator) or_return
+		entries, owned := rebuild_dictionary(self.dict, blob, false, &lengths, dec, allocator) or_return
+		table = string_table_decode(entries, owned, lengths[:], nil, dec, allocator) or_return
 	case Raw_Fsst_Data:
 		blob, lengths := raw_fsst_data_decode_bytes(encoding, dec, allocator) or_return
 		defer delete(lengths)
-		entries, entry_lengths, rebuild_err := rebuild_dictionary(self.dict, lengths[:], blob[:], dec)
-		if rebuild_err != nil {
-			delete(blob)
-			return {}, rebuild_err
-		}
-		// `entries` views the decompressed corpus, which the table keeps.
-		table = string_table_decode(entries, true, entry_lengths, nil, dec, allocator) or_return
+		entries, _ := rebuild_dictionary(self.dict, blob[:], true, &lengths, dec, allocator) or_return
+		table = string_table_decode(entries, true, lengths[:], nil, dec, allocator) or_return
 	}
 
 	parsed = Parsed_Shared_Dict {

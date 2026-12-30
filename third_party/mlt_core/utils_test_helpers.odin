@@ -4,6 +4,7 @@ package mln_third_party_mlt_core
 // Shared helpers for unit tests.
 
 import "base:runtime"
+import "core:strings"
 import "core:testing"
 
 // Assert that `len`/`size_hint` equal the number of items actually left, at every
@@ -158,8 +159,35 @@ layer_into_layer01 :: proc(self: Layer) -> (layer: Layer01, ok: bool) {
 	switch v in self {
 	case Layer01:
 		return v, true
+	case Layer02:
+		return v.layer, true
 	case Unknown:
 		return {}, false
 	}
 	return {}, false
+}
+
+// The line count and hash that the golden row `key` has when v2 is read, as
+// testdata/v2_outcomes.tsv records them; not ok when the row's own are right.
+@(private)
+v2_outcome :: proc(key: string) -> (outcome: string, ok: bool) #optional_ok {
+	when FEATURE_UNSTABLE_V2 {
+		rows := #load("testdata/v2_outcomes.tsv", string)
+		for row in strings.split_lines_iterator(&rows) {
+			if strings.has_prefix(row, key) && len(row) > len(key) && row[len(key)] == '\t' {
+				return row[len(key) + 1:], true
+			}
+		}
+	}
+	return "", false
+}
+
+// `err` as its text, in temp memory; empty for none.
+@(private)
+error_text :: proc(err: Mlt_Error) -> string {
+	b := strings.builder_make(context.temp_allocator)
+	if err != nil {
+		mlt_error_format(&b, err)
+	}
+	return strings.to_string(b)
 }

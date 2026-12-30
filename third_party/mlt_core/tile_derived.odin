@@ -3,6 +3,13 @@ package mln_third_party_mlt_core
 
 // The name logs and errors print for each member.
 @(rodata)
+height_mode_debug_names := [Height_Mode]string {
+	.Absolute = "Absolute",
+	.Ground   = "Ground",
+}
+
+// The name logs and errors print for each member.
+@(rodata)
 prop_kind_debug_names := [Prop_Kind]string {
 	.Bool = "Bool",
 	.I8   = "I8",

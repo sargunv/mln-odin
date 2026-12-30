@@ -42,6 +42,8 @@ Mlt_Error :: union {
 	Mlt_Error_Shared_Dict_Child_Not_String,
 	Mlt_Error_Parsing_Encoding_Byte,
 	Mlt_Error_Eight_Bit_Needs_V2,
+	Mlt_Error_Z_Needs_V2,
+	Mlt_Error_Mesh_Needs_V2,
 	Mlt_Error_Partial_Vertex,
 	Mlt_Error_Parsing_Logical_Technique,
 	Mlt_Error_Parsing_Physical_Encoding,
@@ -117,6 +119,37 @@ Mlt_Error :: union {
 	Mlt_Error_Presence_Past_Input,
 	Mlt_Error_Lengths_Not_Consumed,
 	Mlt_Error_Triangle_Index_Count,
+	Mlt_Error_Stream_Without_Count,
+	Mlt_Error_Malformed_Predicted_Vertices,
+	Mlt_Error_Parsing_Geo_Layout,
+	Mlt_Error_Parsing_Layer_Header02,
+	Mlt_Error_Parsing_Layer_Layout02,
+	Mlt_Error_M_Values_Need_Vertex_Counts,
+	Mlt_Error_Empty_M_Value_Section,
+	Mlt_Error_M_Value_Implicit_Count,
+	Mlt_Error_Invalid_M_Value_Scope,
+	Mlt_Error_Invalid_Z_Code,
+	Mlt_Error_Mesh_In_Types_Stream,
+	Mlt_Error_Mesh_Layout_Mismatch,
+	Mlt_Error_Uniform_Type_Outside_Layout,
+	Mlt_Error_Mesh_Without_Z,
+	Mlt_Error_Vertex_Dictionary_Not_Morton,
+	Mlt_Error_Feature_Count_Above_I32_Max,
+	Mlt_Error_Vertices_Not_Predicted,
+	Mlt_Error_Mesh_Vertex_Count_Mismatch,
+	Mlt_Error_Mesh_Geo_Length_Count,
+	Mlt_Error_Mesh_Triangle_Outside_Run,
+	Mlt_Error_Duplicate_Field_Name,
+	Mlt_Error_Empty_Struct_Node,
+	Mlt_Error_Nested_Too_Deep,
+	Mlt_Error_Nested_Implicit_Count,
+	Mlt_Error_Parsing_Bit_Width,
+	Mlt_Error_Malformed_Triangles,
+	Mlt_Error_Tree_Vertex_Out_Of_Bounds,
+	Mlt_Error_Front_Coded_Odd_Length_Count,
+	Mlt_Error_Front_Coded_Prefix_Too_Long,
+	Mlt_Error_Front_Coded_Suffix_Out_Of_Bounds,
+	Mlt_Error_Front_Coded_Trailing_Suffix_Bytes,
 	Mlt_Error_Fast_Pfor,
 	Io_Error,
 	serde_json.Error,
@@ -258,6 +291,12 @@ Mlt_Error_Parsing_Encoding_Byte :: distinct u8
 
 // An 8-bit integer column, named, that a v1 layer cannot hold.
 Mlt_Error_Eight_Bit_Needs_V2 :: distinct string
+
+// Writing as v1 a layer, named, with z coordinates.
+Mlt_Error_Z_Needs_V2 :: distinct string
+
+// Writing as v1 a layer, named, of meshes.
+Mlt_Error_Mesh_Needs_V2 :: distinct string
 
 // A vertex stream of `words` words that does not hold whole vertices of `per_vertex`
 // words.
@@ -584,6 +623,137 @@ Mlt_Error_Triangle_Index_Count :: struct {
 	indices:   int,
 }
 
+// A v2 stream whose encoding byte (`byte`) carries no value count, where nothing in its
+// context implies one.
+Mlt_Error_Stream_Without_Count :: struct {
+	stream_type: Stream_Type,
+	byte:        u8,
+}
+
+// A predicted vertex stream that is malformed, and how.
+Mlt_Error_Malformed_Predicted_Vertices :: distinct string
+
+// An unknown v2 geometry layout code.
+Mlt_Error_Parsing_Geo_Layout :: distinct u8
+
+// An unknown v2 layer header byte.
+Mlt_Error_Parsing_Layer_Header02 :: distinct u8
+
+// An unknown v2 layer layout byte.
+Mlt_Error_Parsing_Layer_Layout02 :: distinct u8
+
+// M-values in a layer whose geometry layout, named, gives no per-feature vertex count.
+Mlt_Error_M_Values_Need_Vertex_Counts :: distinct string
+
+// A layer header that claims an m-value section of no columns.
+Mlt_Error_Empty_M_Value_Section :: struct {}
+
+// An m-value column whose leading stream writes no count.
+Mlt_Error_M_Value_Implicit_Count :: struct {
+	name: string,
+	byte: u8,
+}
+
+// A reserved m-value scope byte.
+Mlt_Error_Invalid_M_Value_Scope :: distinct u8
+
+// A z axis byte with a bit above bit 3.
+Mlt_Error_Invalid_Z_Code :: distinct u8
+
+// A types stream that names a mesh for the feature of this index.
+Mlt_Error_Mesh_In_Types_Stream :: distinct int
+
+// A uniform geometry type, or none, that does not go with the geometry layout named.
+Mlt_Error_Mesh_Layout_Mismatch :: struct {
+	type:   Maybe(Geometry_Type),
+	layout: string,
+}
+
+// A uniform geometry type that needs topology the layout named does not have.
+Mlt_Error_Uniform_Type_Outside_Layout :: struct {
+	type:   Geometry_Type,
+	layout: string,
+}
+
+// A mesh layer without z coordinates.
+Mlt_Error_Mesh_Without_Z :: struct {}
+
+// A vertex dictionary, of the layout named, that is not Morton coded.
+Mlt_Error_Vertex_Dictionary_Not_Morton :: distinct string
+
+// A feature count above 2^31 - 1.
+Mlt_Error_Feature_Count_Above_I32_Max :: distinct u32
+
+// Vertices, of the layout named, that are not predicted.
+Mlt_Error_Vertices_Not_Predicted :: distinct string
+
+// Geometry lengths of a Meshes layer that do not sum to its vertices.
+Mlt_Error_Mesh_Vertex_Count_Mismatch :: struct {
+	expected: int,
+	actual:   int,
+}
+
+// A Meshes layer without one geometry length per feature.
+Mlt_Error_Mesh_Geo_Length_Count :: struct {
+	expected: int,
+	actual:   int,
+}
+
+// A triangle that names a vertex outside its feature's run.
+Mlt_Error_Mesh_Triangle_Outside_Run :: struct {
+	feature: int,
+	vertex:  u32,
+	start:   int,
+	end:     int,
+}
+
+// A field name repeated in a struct node.
+Mlt_Error_Duplicate_Field_Name :: distinct string
+
+// A struct node without a field.
+Mlt_Error_Empty_Struct_Node :: struct {}
+
+// A nested column of this many levels, more than the format allows.
+Mlt_Error_Nested_Too_Deep :: distinct int
+
+// A nested node whose leading stream writes no count.
+Mlt_Error_Nested_Implicit_Count :: struct {
+	name: string,
+	byte: u8,
+}
+
+// A bit-packed stream of a width outside 1 to 32.
+Mlt_Error_Parsing_Bit_Width :: distinct u32
+
+// Triangle trees that are malformed, and how.
+Mlt_Error_Malformed_Triangles :: distinct string
+
+// A triangle tree that names a vertex past the layer's.
+Mlt_Error_Tree_Vertex_Out_Of_Bounds :: struct {
+	vertex: u32,
+	count:  int,
+}
+
+// A front-coded lengths stream of an odd number of values.
+Mlt_Error_Front_Coded_Odd_Length_Count :: distinct int
+
+// A front-coded entry that shares more than its predecessor holds.
+Mlt_Error_Front_Coded_Prefix_Too_Long :: struct {
+	index:     int,
+	shared:    int,
+	available: int,
+}
+
+// A front-coded entry whose suffix ends past the blob.
+Mlt_Error_Front_Coded_Suffix_Out_Of_Bounds :: struct {
+	index:     int,
+	needed:    int,
+	available: int,
+}
+
+// Suffix bytes after the last front-coded entry.
+Mlt_Error_Front_Coded_Trailing_Suffix_Bytes :: distinct int
+
 Mlt_Error_Fast_Pfor :: distinct fastpfor.Fast_PFor_Error
 
 // An integer conversion out of range.
@@ -732,6 +902,10 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 		strings.write_string(b, " is not a string column")
 	case Mlt_Error_Parsing_Encoding_Byte:
 		fmt.sbprintf(b, "error parsing v2 stream encoding byte: 0x%02X", u8(e))
+	case Mlt_Error_Z_Needs_V2:
+		fmt.sbprintf(b, "z coordinates are a v2 feature, so layer %s cannot be written as v1", string(e))
+	case Mlt_Error_Mesh_Needs_V2:
+		fmt.sbprintf(b, "meshes are a v2 feature, so layer %s cannot be written as v1", string(e))
 	case Mlt_Error_Eight_Bit_Needs_V2:
 		fmt.sbprintf(b, "8-bit integers are a v2 feature, so column %s cannot be written as v1", string(e))
 	case Mlt_Error_Partial_Vertex:
@@ -949,6 +1123,140 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 			u64(e.triangles) * 3,
 			e.indices,
 		)
+	case Mlt_Error_Stream_Without_Count:
+		strings.write_string(b, "a v2 ")
+		stream_type_debug_format(b, e.stream_type)
+		fmt.sbprintf(
+			b,
+			" stream carries no value count, and nothing in its context implies one: encoding byte 0x%02X",
+			e.byte,
+		)
+	case Mlt_Error_Malformed_Predicted_Vertices:
+		fmt.sbprintf(b, "predicted vertex stream is malformed: %s", string(e))
+	case Mlt_Error_Parsing_Geo_Layout:
+		fmt.sbprintf(b, "error parsing v2 geometry layout: code=%d", u8(e))
+	case Mlt_Error_Parsing_Layer_Header02:
+		fmt.sbprintf(b, "error parsing v2 layer header byte: 0x%02X", u8(e))
+	case Mlt_Error_Parsing_Layer_Layout02:
+		fmt.sbprintf(b, "error parsing v2 layer layout byte: 0x%02X", u8(e))
+	case Mlt_Error_M_Values_Need_Vertex_Counts:
+		fmt.sbprintf(
+			b,
+			"v2 geometry layout %s gives no per-feature vertex count, so it cannot carry m-values",
+			string(e),
+		)
+	case Mlt_Error_Empty_M_Value_Section:
+		strings.write_string(b, "the v2 layer header byte claims an m-value section, but it holds no columns")
+	case Mlt_Error_M_Value_Implicit_Count:
+		fmt.sbprintf(
+			b,
+			"m-value column %s has no implied count, so its leading stream must write one: encoding byte 0x%02X",
+			e.name,
+			e.byte,
+		)
+	case Mlt_Error_Invalid_M_Value_Scope:
+		fmt.sbprintf(b, "m-value scope byte %d is reserved: only 0 (vertex) and 1 (triangle) are defined", u8(e))
+	case Mlt_Error_Invalid_Z_Code:
+		fmt.sbprintf(b, "z byte %d sets a bit above bit 3", u8(e))
+	case Mlt_Error_Mesh_In_Types_Stream:
+		fmt.sbprintf(
+			b,
+			"a types stream names geometry type Mesh for feature %d, which only a Meshes layer's header byte may name",
+			int(e),
+		)
+	case Mlt_Error_Mesh_Layout_Mismatch:
+		strings.write_string(b, "uniform geometry type ")
+		if type, ok := e.type.?; ok {
+			fmt.sbprintf(b, "Some(%s)", geometry_type_debug_names[type])
+		} else {
+			strings.write_string(b, "None")
+		}
+		fmt.sbprintf(
+			b,
+			" cannot go with geometry layout %s: a Mesh needs the Meshes layout, which holds nothing else",
+			e.layout,
+		)
+	case Mlt_Error_Uniform_Type_Outside_Layout:
+		fmt.sbprintf(
+			b,
+			"uniform geometry type %s needs topology streams the %s layout does not have",
+			geometry_type_debug_names[e.type],
+			e.layout,
+		)
+	case Mlt_Error_Mesh_Without_Z:
+		strings.write_string(b, "a mesh needs (x, y, z) vertices, so its layer needs a z step")
+	case Mlt_Error_Vertex_Dictionary_Not_Morton:
+		fmt.sbprintf(b, "the vertex stream of a %s layout must be Morton coded", string(e))
+	case Mlt_Error_Feature_Count_Above_I32_Max:
+		fmt.sbprintf(b, "feature count %d is above the 2^31 - 1 features a layer can hold", u32(e))
+	case Mlt_Error_Vertices_Not_Predicted:
+		fmt.sbprintf(b, "the vertex stream of a %s layout must be Predicted", string(e))
+	case Mlt_Error_Mesh_Vertex_Count_Mismatch:
+		fmt.sbprintf(
+			b,
+			"the geo lengths of a Meshes layer sum to %d vertices, but its vertex stream holds %d",
+			e.expected,
+			e.actual,
+		)
+	case Mlt_Error_Mesh_Geo_Length_Count:
+		fmt.sbprintf(
+			b,
+			"a Meshes layer of %d features holds %d geo lengths, not one per feature",
+			e.expected,
+			e.actual,
+		)
+	case Mlt_Error_Mesh_Triangle_Outside_Run:
+		fmt.sbprintf(
+			b,
+			"a triangle of mesh feature %d names vertex %d, outside the feature's run %d..%d",
+			e.feature,
+			e.vertex,
+			e.start,
+			e.end,
+		)
+	case Mlt_Error_Duplicate_Field_Name:
+		fmt.sbprintf(b, "duplicate field name in a struct node: %s", string(e))
+	case Mlt_Error_Empty_Struct_Node:
+		strings.write_string(b, "a struct node holds no fields")
+	case Mlt_Error_Nested_Too_Deep:
+		fmt.sbprintf(b, "a nested column is %d levels deep, more than the 8 the format allows", int(e))
+	case Mlt_Error_Nested_Implicit_Count:
+		fmt.sbprintf(
+			b,
+			"nested node %s has no implied count, so its leading stream must write one: encoding byte 0x%02X",
+			e.name,
+			e.byte,
+		)
+	case Mlt_Error_Parsing_Bit_Width:
+		fmt.sbprintf(b, "bit-packed stream width %d is outside 1..=32", u32(e))
+	case Mlt_Error_Malformed_Triangles:
+		fmt.sbprintf(b, "triangle trees are malformed: %s", string(e))
+	case Mlt_Error_Tree_Vertex_Out_Of_Bounds:
+		fmt.sbprintf(b, "triangle tree names vertex %d of a layer with %d vertices", e.vertex, e.count)
+	case Mlt_Error_Front_Coded_Odd_Length_Count:
+		fmt.sbprintf(
+			b,
+			"front-coded lengths stream holds a prefix and a suffix length per entry, so its %d values cannot be split in two",
+			int(e),
+		)
+	case Mlt_Error_Front_Coded_Prefix_Too_Long:
+		fmt.sbprintf(
+			b,
+			"front-coded entry %d shares %d bytes with a predecessor of only %d",
+			e.index,
+			e.shared,
+			e.available,
+		)
+	case Mlt_Error_Front_Coded_Suffix_Out_Of_Bounds:
+		fmt.sbprintf(
+			b,
+			"front-coded entry %d needs %d suffix bytes, but %d remain in the blob",
+			e.index,
+			e.needed,
+			e.available,
+		)
+	case Mlt_Error_Front_Coded_Trailing_Suffix_Bytes:
+		fmt.sbprintf(b, "front-coded dictionary leaves %d suffix bytes after its last entry", int(e))
 	case Mlt_Error_Fast_Pfor:
 		strings.write_string(b, "FastPFor error: ")
 		fastpfor.fast_pfor_error_format(b, fastpfor.Fast_PFor_Error(e))

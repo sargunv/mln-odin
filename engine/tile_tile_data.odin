@@ -555,7 +555,9 @@ tile_layer_edits :: proc(self: ^Tile_Layer) -> ^Transformed_Features {
 @(private, require_results)
 tile_layer_height_mode :: proc(self: ^Tile_Layer) -> Maybe(mln_style.Height_Mode) {
 	switch &v in self {
-	case Tile_Layer_Mvt, Tile_Layer_Mlt:
+	case Tile_Layer_Mvt:
+	case Tile_Layer_Mlt:
+		return mlt_layer_height_mode(v.layer)
 	case Tile_Layer_Features:
 		if len(v.heights) > 0 {
 			return v.heights[0].mode

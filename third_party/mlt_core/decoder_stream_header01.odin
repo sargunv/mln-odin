@@ -125,7 +125,7 @@ parse_physical :: proc(encoding_byte: u8) -> (physical: Physical_Encoding, err: 
 
 // Assemble the encoding byte from its logical and physical fields.
 @(private = "file")
-encoding_byte :: proc(logical: Logical_Combination, physical: Physical_Encoding) -> u8 {
+encoding_byte :: proc(logical: Logical_Combination, physical: Physical_Encoding) -> (byte_: u8, err: Mlt_Error) {
 	field: Physical_Field
 	switch kind in physical {
 	case Physical_Encoding_None:
@@ -134,11 +134,15 @@ encoding_byte :: proc(logical: Logical_Combination, physical: Physical_Encoding)
 		switch kind {
 		case .Block256_Be:
 			field = .Fast_PFor256
+		case .Block128_Le:
+			return 0, Mlt_Error_Unsupported_Physical_Encoding("v1 FastPFOR of 128-value blocks")
 		}
 	case Physical_Encoding_Var_Int:
 		field = .Var_Int
+	case Physical_Encoding_Bit_Packed:
+		return 0, Mlt_Error_Unsupported_Physical_Encoding("v1 bit packing")
 	}
-	return u8(logical) | u8(field)
+	return u8(logical) | u8(field), nil
 }
 
 // Parse the v1 `stream_type` byte: category in the high nibble, subtype in the low nibble.
@@ -384,11 +388,11 @@ write_stream_meta :: proc(meta: ^Stream_Meta, writer: ^[dynamic]u8, is_bool: boo
 			logical = .Componentwise_Delta
 		case Morton:
 			logical = .Morton_Delta
-		case Vertex_Logical_Predicted:
+		case Vertex_Logical_Predicted, Vertex_Logical_Predicted_Xyz:
 			return Mlt_Error_Unsupported_Logical_Encoding{meta.encoding.logical, "v1, which has no predicted vertices"}
 		}
 	}
-	append(writer, encoding_byte(logical, meta.encoding.physical))
+	append(writer, encoding_byte(logical, meta.encoding.physical) or_return)
 	dynamic_write_varint(writer, stream_meta_num_words(meta) or_return)
 	dynamic_write_varint(writer, byte_length)
 

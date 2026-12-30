@@ -21,10 +21,12 @@ stream_type_format :: proc(b: ^strings.Builder, self: Stream_Type) {
 	case Offset_Type:
 		@(static, rodata)
 		names := [Offset_Type]string {
-			.Vertex = "offset[vertex]",
-			.Index  = "offset[index]",
-			.String = "offset[string]",
-			.Key    = "offset[key]",
+			.Vertex       = "offset[vertex]",
+			.Index        = "offset[index]",
+			.String       = "offset[string]",
+			.Key          = "offset[key]",
+			.Tree_Symbols = "offset[tree-symbols]",
+			.Tree_Cycles  = "offset[tree-cycles]",
 		}
 		strings.write_string(b, names[v])
 	case Length_Type:
@@ -37,6 +39,7 @@ stream_type_format :: proc(b: ^strings.Builder, self: Stream_Type) {
 			.Triangles  = "length[triangles]",
 			.Symbol     = "length[symbol]",
 			.Dictionary = "length[dictionary]",
+			.Nested     = "length[nested]",
 		}
 		strings.write_string(b, names[v])
 	}
@@ -88,6 +91,8 @@ logical_encoding_format :: proc(b: ^strings.Builder, self: Logical_Encoding) {
 				return "vertex/morton-delta"
 			case Vertex_Logical_Predicted:
 				return "vertex/predicted"
+			case Vertex_Logical_Predicted_Xyz:
+				return "vertex/xyz-predicted"
 			}
 		}
 		return ""
@@ -95,17 +100,21 @@ logical_encoding_format :: proc(b: ^strings.Builder, self: Logical_Encoding) {
 	strings.write_string(b, name(self))
 }
 
-// Writes `none`, `varint`, `fastpfor[256be]`.
+// Writes `none`, `varint`, `bit-packed`, `fastpfor[256be]`.
 physical_encoding_format :: proc(b: ^strings.Builder, self: Physical_Encoding) {
 	switch kind in self {
 	case Physical_Encoding_None:
 		strings.write_string(b, "none")
 	case Physical_Encoding_Var_Int:
 		strings.write_string(b, "varint")
+	case Physical_Encoding_Bit_Packed:
+		strings.write_string(b, "bit-packed")
 	case Fast_PFor_Kind:
 		switch kind {
 		case .Block256_Be:
 			strings.write_string(b, "fastpfor[256be]")
+		case .Block128_Le:
+			strings.write_string(b, "fastpfor[128le]")
 		}
 	}
 }
