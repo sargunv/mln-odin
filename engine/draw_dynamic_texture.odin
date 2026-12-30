@@ -377,12 +377,12 @@ blit_rows :: proc(
 	row_bytes: int,
 	rows: int,
 ) {
-	row_bytes := min(row_bytes, source_stride)
-	if row_bytes <= 0 || offset + row_bytes > target_stride {
+	length := min(row_bytes, source_stride)
+	if length <= 0 || offset + length > target_stride {
 		return
 	}
 	for row in 0 ..< min(rows, len(source) / source_stride, len(target) / target_stride - y) {
-		copy(target[(y + row) * target_stride + offset:][:row_bytes], source[row * source_stride:][:row_bytes])
+		copy(target[(y + row) * target_stride + offset:][:length], source[row * source_stride:][:length])
 	}
 }
 
