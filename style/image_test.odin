@@ -109,6 +109,25 @@ image__tests__an_invalid_image_is_refused_with_a_reason :: proc(t: ^testing.T) {
 }
 
 @(test)
+image__tests__pixels_that_do_not_fill_the_image_are_refused :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for bytes_ in ([]int{0, 4, 15}) {
+		pixels := Premultiplied_Image{{2, 2}, make([dynamic]u8, bytes_)}
+		made, err := style_image_make(strings.clone("test"), pixels, 1.0, false, {}, {}, nil, nil, nil)
+		defer style_image_destroy(&made)
+		if testing.expectf(t, err != nil, "%d bytes are too few", bytes_) {
+			testing.expectf(
+				t,
+				err.message == "the pixels do not fill the image's dimensions",
+				"%d bytes: %s",
+				bytes_,
+				err.message,
+			)
+		}
+	}
+}
+
+@(test)
 image__tests__a_valid_image_keeps_its_stretches_and_content :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	style_image, err := image(

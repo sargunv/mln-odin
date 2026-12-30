@@ -160,6 +160,27 @@ bitmap__tests__clear_zeroes_the_rectangle_inside_the_image :: proc(t: ^testing.T
 }
 
 @(test)
+bitmap__tests__an_image_with_too_few_bytes_is_invalid_and_never_read_past_its_end :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	area := Size{2, 2}
+	full := bitmap_image_make(Premultiplied, area)
+	defer bitmap_image_destroy(&full)
+	// The bytes of the second size are past `int`.
+	for size in ([]Size{area, {1 << 31, 1 << 31}}) {
+		short := Premultiplied_Image{size, slice.clone_to_dynamic([]u8{7, 7, 7, 7})}
+		defer bitmap_image_destroy(&short)
+		testing.expect(t, !bitmap_image_valid(&short))
+		testing.expect_value(t, bitmap_image_copy(&short, &full, {}, {}, area), Image_Error.Wrong_Length)
+		testing.expect_value(t, bitmap_image_copy(&full, &short, {}, {}, area), Image_Error.Wrong_Length)
+		testing.expect_value(t, bitmap_image_clear(&short, {}, area), Image_Error.Wrong_Length)
+		bitmap_image_fill(&short, 1)
+		testing.expect(t, slice.equal(short.data[:], []u8{7, 7, 7, 7}))
+		bitmap_image_resize(&short, {1, 1})
+		testing.expect(t, slice.equal(short.data[:], []u8{0, 0, 0, 0}))
+	}
+}
+
+@(test)
 bitmap__tests__equality_ignores_bytes_past_the_pixels :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	a := Bitmap_Image(Premultiplied) {

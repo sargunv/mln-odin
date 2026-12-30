@@ -216,7 +216,7 @@ texture2_d_upload :: proc(self: ^Texture2_D, gpu: ^mln_gfx.Gpu, device: ^Resourc
 }
 
 // Writes `image` to the whole texture as `texture2_d_upload_data` does, unless
-// it has no pixels.
+// it has no pixels. Fails for pixels that don't fill the image.
 @(private = "file")
 texture2_d_upload_pixels :: proc(
 	self: ^Texture2_D,
@@ -224,7 +224,7 @@ texture2_d_upload_pixels :: proc(
 	device: ^Resources_Device,
 	image: ^mln_style.Premultiplied_Image,
 ) -> mln_gfx.Gpu_Error {
-	if !mln_style.bitmap_image_valid(image) {
+	if mln_style.size_is_empty(image.size) || len(image.data) == 0 {
 		return nil
 	}
 	return texture2_d_upload_data(self, gpu, device, image.data[:], texture_size(image.size))

@@ -851,7 +851,9 @@ render_image_source_update :: proc(
 		case ^Frame_Slot:
 			stream = image
 		case ^mln_style.Shared_Premultiplied_Image:
-			if mln_style.bitmap_image_valid(&image.premultiplied_image) {
+			// Pixels that don't fill the image fail their upload, which reports it.
+			still := &image.premultiplied_image
+			if !mln_style.size_is_empty(still.size) && len(still.data) != 0 {
 				static_image = image
 			}
 		}

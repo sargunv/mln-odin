@@ -106,11 +106,7 @@ bitmap_image_write :: proc(self: ^Bitmap_Image($M), w: ^mln_wire.Writer) {
 bitmap_image_read :: proc($T: typeid/Bitmap_Image($M), r: ^mln_wire.Reader) -> (value: T, ok: bool) {
 	size := size_read(Size, r) or_return
 	data := mln_wire.bytes_read([dynamic]u8, r) or_return
-	// In u64, whatever the width of `int`: `bitmap_image_bytes` would wrap
-	// for a large size.
-	area, area_overflow := intrinsics.overflow_mul(u64(size.width), u64(size.height))
-	bytes_, overflow := intrinsics.overflow_mul(area, u64(alpha_mode_channels(M)))
-	if area_overflow || overflow || bytes_ != u64(len(data)) {
+	if bytes_, fits := bitmap_image_checked_bytes(M, size); !fits || bytes_ != len(data) {
 		delete(data)
 		mln_wire.reader_fail(r, "pixels that don't fill their image")
 		return
@@ -177,10 +173,7 @@ bitmap_image_from_slice :: proc(
 	image: Bitmap_Image(M),
 	err: Image_Error,
 ) {
-	// Checked: the bytes of a size past `int` would wrap.
-	row, row_overflow := intrinsics.overflow_mul(alpha_mode_channels(M), int(size.width))
-	bytes_, overflow := intrinsics.overflow_mul(row, int(size.height))
-	if row_overflow || overflow || bytes_ != len(src) {
+	if bytes_, ok := bitmap_image_checked_bytes(M, size); !ok || bytes_ != len(src) {
 		return {}, .Wrong_Length
 	}
 	return {size = size, data = slice.clone_to_dynamic(src, allocator)}, .None
@@ -193,9 +186,32 @@ bitmap_image_into_parts :: proc(self: Bitmap_Image($M)) -> (size: Size, data: [d
 	return self.size, self.data
 }
 
+// Whether the image has pixels, and `data` holds all that `size` needs.
 @(require_results)
 bitmap_image_valid :: proc(self: ^Bitmap_Image($M)) -> bool {
-	return !size_is_empty(self.size) && len(self.data) != 0
+	return bitmap_image_check(self) == .None
+}
+
+@(private = "file", require_results)
+bitmap_image_check :: proc(self: ^Bitmap_Image($M)) -> Image_Error {
+	if size_is_empty(self.size) || len(self.data) == 0 {
+		return .No_Pixels
+	}
+	if bytes_, ok := bitmap_image_checked_bytes(M, self.size); !ok || bytes_ > len(self.data) {
+		return .Wrong_Length
+	}
+	return .None
+}
+
+// The bytes an image of `size` needs; `ok = false` past `int`.
+@(private = "file", require_results)
+bitmap_image_checked_bytes :: proc($M: typeid, size: Size) -> (bytes_: int, ok: bool) {
+	area, area_overflow := intrinsics.overflow_mul(u64(size.width), u64(size.height))
+	needed, overflow := intrinsics.overflow_mul(area, u64(alpha_mode_channels(M)))
+	if area_overflow || overflow || needed > u64(max(int)) {
+		return 0, false
+	}
+	return int(needed), true
 }
 
 @(require_results)
@@ -210,7 +226,6 @@ bitmap_image_bytes :: proc(self: ^Bitmap_Image($M)) -> int {
 
 bitmap_image_fill :: proc(self: ^Bitmap_Image($M), value: u8) {
 	if bitmap_image_valid(self) {
-		// `data` that is shorter than the size's bytes fails the bounds check.
 		slice.fill(self.data[:bitmap_image_bytes(self)], value)
 	}
 }
@@ -243,8 +258,8 @@ bitmap_image_clear :: proc(dst_img: ^Bitmap_Image($M), pt: [2]u32, size: Size) -
 		return .None
 	}
 
-	if !bitmap_image_valid(dst_img) {
-		return .No_Pixels
+	if err := bitmap_image_check(dst_img); err != .None {
+		return err
 	}
 
 	if size.width > dst_img.size.width ||
@@ -257,7 +272,6 @@ bitmap_image_clear :: proc(dst_img: ^Bitmap_Image($M), pt: [2]u32, size: Size) -
 	stride := bitmap_image_stride(dst_img)
 	for y in 0 ..< size.height {
 		dst_offset := int(pt.y + y) * stride + int(pt.x) * alpha_mode_channels(M)
-		// `data` that is shorter than the size's bytes fails the bounds check.
 		slice.zero(dst_img.data[dst_offset:dst_offset + int(size.width) * alpha_mode_channels(M)])
 	}
 	return .None
@@ -278,8 +292,11 @@ bitmap_image_copy :: proc(
 		return .None
 	}
 
-	if !bitmap_image_valid(src_img) || !bitmap_image_valid(dst_img) {
-		return .No_Pixels
+	if err := bitmap_image_check(src_img); err != .None {
+		return err
+	}
+	if err := bitmap_image_check(dst_img); err != .None {
+		return err
 	}
 
 	if size.width > src_img.size.width ||
@@ -314,7 +331,6 @@ bitmap_image_copy_rows :: proc(
 	for y in 0 ..< size.height {
 		src_offset := int(src_pt.y + y) * src_stride + int(src_pt.x) * alpha_mode_channels(M)
 		dst_offset := int(dst_pt.y + y) * dst_stride + int(dst_pt.x) * alpha_mode_channels(M)
-		// `data` that is shorter than the size's bytes fails the bounds check.
 		copy(dst_img.data[dst_offset:dst_offset + row], src_img.data[src_offset:src_offset + row])
 	}
 }

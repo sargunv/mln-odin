@@ -168,9 +168,9 @@ style_image_is_dynamic :: proc(self: ^Style_Image) -> bool {
 	return ok
 }
 
-// Creates an image. Fails with `.Invalid_Argument` for an empty image, a
-// pixel ratio that isn't positive, or stretches or a content area outside
-// the image.
+// Creates an image. Fails with `.Invalid_Argument` for an empty image, pixels
+// that don't fill its size, a pixel ratio that isn't positive, or stretches or
+// a content area outside the image.
 //
 // Takes ownership of `id`, `source`, `stretch_x` and `stretch_y`, which come
 // from `allocator`: the image keeps them, and a failure frees them. Free the
@@ -211,16 +211,11 @@ style_image_make :: proc(
 @(private = "file")
 style_image_validated :: proc(self: Style_Image) -> (image: Style_Image, err: Error) {
 	self := self
-	size: Size
-	drawable: bool
-	switch &source in self.source {
-	case Premultiplied_Image:
-		size, drawable = source.size, bitmap_image_valid(&source)
-	case Size:
-		size, drawable = source, !size_is_empty(source)
-	}
-	if !drawable {
+	size := style_image_size(&self)
+	if size_is_empty(size) {
 		err = error_invalid_argument("dimensions may not be zero")
+	} else if pixels := style_image_pixels(&self); pixels != nil && !bitmap_image_valid(pixels) {
+		err = error_invalid_argument("the pixels do not fill the image's dimensions")
 	} else if !support.is_finite(self.pixel_ratio) || self.pixel_ratio <= 0.0 {
 		err = error_invalid_argument("pixelRatio may not be <= 0")
 	} else if !validate_stretch(self.stretch_x[:], f32(size.width)) {
