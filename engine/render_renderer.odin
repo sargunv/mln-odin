@@ -1098,11 +1098,7 @@ draw_main_pass :: proc(
 	globe: bool,
 ) {
 	// The sky.
-	if sky := render_orchestrator_sky(orchestrator); sky != nil {
-		parameters.pass_state.pass = .Translucent
-		parameters.pass_state.current_layer = num_draw_groups + 1
-		single_draw_render(sky, gpu, parameters)
-	}
+	sky_pass_render_sky(&orchestrator.sky_pass, gpu, parameters, num_draw_groups + 1)
 
 	// The opaque pass: front to back with the depth buffer, except on the
 	// globe, where 2D layers carry no depth and are painted bottom to top.
@@ -1126,11 +1122,7 @@ draw_main_pass :: proc(
 	render_orchestrator_render_draw_groups(orchestrator, gpu, parameters, .Bottom_Up)
 
 	// The atmosphere.
-	if atmosphere := render_orchestrator_atmosphere(orchestrator); atmosphere != nil {
-		parameters.pass_state.pass = .Translucent
-		parameters.pass_state.current_layer = num_draw_groups + 1
-		single_draw_render(atmosphere, gpu, parameters)
-	}
+	sky_pass_render_atmosphere(&orchestrator.sky_pass, gpu, parameters, num_draw_groups + 1)
 
 	// The frame, where it drew into the layer composite's texture, copied
 	// into the target.

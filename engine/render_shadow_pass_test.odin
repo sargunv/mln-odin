@@ -276,6 +276,17 @@ pitched_view :: proc(projection: View_Projection) -> View {
 	return view_make(params)
 }
 
+// A view that shows the horizon and, on the globe, the atmosphere from within a
+// few of its heights, so that both the sky and the atmosphere draw.
+sky_view :: proc(projection: View_Projection) -> View {
+	params := view_params_make()
+	params.size = {1024, 768}
+	params.projection = projection
+	params.pose.scale = zoom_scale(6.0)
+	params.pose.pitch = 1.3
+	return view_make(params)
+}
+
 sunlight :: proc() -> Evaluated_Light {
 	return {
 		anchor = mln_style.Light_Anchor_Type.Map,
@@ -595,12 +606,17 @@ port__render__shadow__ground__draws_have_their_state :: proc(t: ^testing.T) {
 
 				sky_pass: Sky_Pass
 				defer sky_pass_destroy(&sky_pass)
+				horizon_view := sky_view(projection)
+				defer view_destroy(&horizon_view)
+				horizon_transform := transform_parameters_make(&horizon_view)
+				defer transform_parameters_destroy(&horizon_transform)
 				parameters := Paint_Parameters {
 					context_         = context_,
-					transform_params = &transform,
+					transform_params = &horizon_transform,
 					light            = &light,
 					pixel_ratio      = 1.0,
 					renderable_size  = {1024, 768},
+					frame_scissor    = {0, 0, 1024, 768},
 				}
 				sky := Evaluated_Sky {
 					sky_color        = mln_style.color_rgba(0.0, 0.0, 1.0, 1.0),
@@ -758,7 +774,7 @@ port__render__sky_pass__draws_last_while_the_sky_shows :: proc(t: ^testing.T) {
 				atmosphere_blend  = f32(0.8),
 			}
 			for projection in ([2]View_Projection{view_projection_mercator(), view_projection_vertical_perspective()}) {
-				view := pitched_view(projection)
+				view := sky_view(projection)
 				defer view_destroy(&view)
 				transform := transform_parameters_make(&view)
 				defer transform_parameters_destroy(&transform)
@@ -767,7 +783,8 @@ port__render__sky_pass__draws_last_while_the_sky_shows :: proc(t: ^testing.T) {
 					transform_params = &transform,
 					light            = &light,
 					pixel_ratio      = 2.0,
-					renderable_size  = {1024, 768},
+					renderable_size  = {2048, 1536},
+					frame_scissor    = {0, 0, 2048, 1536},
 				}
 				globe := view_is_globe(&view)
 				for shown in ([3]bool{true, false, true}) {
@@ -777,10 +794,10 @@ port__render__sky_pass__draws_last_while_the_sky_shows :: proc(t: ^testing.T) {
 					testing.expect(t, sky_pass_has_atmosphere(&pass) == (shown && globe))
 				}
 				// An empty target shows none.
-				parameters.renderable_size = {0, 768}
+				parameters.renderable_size = {0, 1536}
 				sky_pass_update(&pass, gpu, &parameters, &sky)
 				testing.expect(t, sky_pass_sky(&pass) == nil && sky_pass_atmosphere(&pass) == nil)
-				parameters.renderable_size = {1024, 768}
+				parameters.renderable_size = {2048, 1536}
 				sky_pass_update(&pass, gpu, &parameters, &sky)
 			}
 		},

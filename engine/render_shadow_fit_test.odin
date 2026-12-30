@@ -504,7 +504,7 @@ port__render__shadow__fit__mercator_fits_match_rust :: proc(t: ^testing.T) {
 		#partial [Function]Hash {
 			.Light = 0xd0492237f6828f9d,
 			.Globe_Light = 0xa9492a9ed14cf2a1,
-			.Sun = 0x4f72e98a849f5c11,
+			.Sun = 0x4939a49017cf3643,
 			.Params = 0x4e900a45e52002bd,
 			.Matrices = 0x40af470b329cbc36,
 			.Tile_Receiver = 0xf56ac642e469b6ea,
@@ -537,7 +537,7 @@ port__render__shadow__fit__globe_lights_match_rust :: proc(t: ^testing.T) {
 		#partial [Function]Hash {
 			.Light = 0xd0492237f6828f9d,
 			.Globe_Light = 0xa9492a9ed14cf2a1,
-			.Sun = 0x4f72e98a849f5c11,
+			.Sun = 0x4939a49017cf3643,
 		},
 		.Negative_One_To_One,
 		globe,
@@ -569,7 +569,7 @@ port__render__shadow__fit__transition_fits_match_rust :: proc(t: ^testing.T) {
 		#partial [Function]Hash {
 			.Light = 0x89db9f37cc326aa6,
 			.Globe_Light = 0xc76f9ec23d024ea1,
-			.Sun = 0xd810c5f3024b9329,
+			.Sun = 0x949512bb1b2ed7b8,
 			.Params = 0xe891013ffc4b1515,
 			.Matrices = 0xda113520a76089e4,
 			.Tile_Receiver = 0xef5982eb40920056,
@@ -831,6 +831,7 @@ expect_passes :: proc(
 			light            = &light,
 			pixel_ratio      = pixel_ratio,
 			renderable_size  = size,
+			frame_scissor    = mln_gfx.scissor_whole(size),
 		}
 		sky_pass_update(&sky_pass, &sky_gpu.gpu, &parameters, &sky)
 		if draw := sky_pass_sky(&sky_pass); draw != nil {
@@ -918,19 +919,19 @@ expect_passes :: proc(
 @(test)
 port__render__sky_pass__mercator_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x6603c8ab11b94ef8, 0x13f631ef6a6fdd25, 0x9b04e11d37fcc583, 22, mercator)
+	expect_passes(t, 0x833e4253c4e95312, 0x13f631ef6a6fdd25, 0x9b04e11d37fcc583, 22, mercator)
 }
 
 @(test)
 port__render__sky_pass__globe_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0xc4d0bc18bf57cb50, 0x22fe3a4b1023b43b, 0x5fde120e87efd17d, 22, globe)
+	expect_passes(t, 0xfedfc5683e4255fd, 0x22fe3a4b1023b43b, 0x5fde120e87efd17d, 22, globe)
 }
 
 @(test)
 port__render__sky_pass__transition_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x2e23da70689c7498, 0xa1ab5d7ac9312d11, 0xce5b8da2f66f45c9, 5, transition)
+	expect_passes(t, 0x3008726bd08ab389, 0xa1ab5d7ac9312d11, 0xce5b8da2f66f45c9, 5, transition)
 }
 
 @(test)

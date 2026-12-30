@@ -770,21 +770,6 @@ render_orchestrator_source_tiles :: proc(self: ^Render_Orchestrator, id: string)
 	return &self.tile_store.sources[key]
 }
 
-// The sky, which draws before the layers, nil if the frame doesn't draw it.
-// Borrowed: valid while the orchestrator lives and stays in place, as what its
-// other accessors return is.
-@(private, require_results)
-render_orchestrator_sky :: proc(self: ^Render_Orchestrator) -> ^Single_Draw {
-	return sky_pass_sky(&self.sky_pass)
-}
-
-// The globe's atmosphere, which draws after the layers, nil if the frame
-// doesn't draw it. Borrowed.
-@(private, require_results)
-render_orchestrator_atmosphere :: proc(self: ^Render_Orchestrator) -> ^Single_Draw {
-	return sky_pass_atmosphere(&self.sky_pass)
-}
-
 when ODIN_TEST {
 	// The evaluated values of the layer `id`, nil for a layer that isn't there.
 	// Borrowed: valid until the next update.

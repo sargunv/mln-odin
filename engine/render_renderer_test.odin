@@ -639,7 +639,6 @@ port__render__renderer__a_globe_frame_draws_back_to_front_twice :: proc(t: ^test
 		"upload c",
 		"upload d",
 		"pass main buffer",
-		"1 drawn", // The sky.
 		"Opaque a at 3, depth above 2, opaque above 2",
 		"Opaque b at 2, depth above 2, opaque above 2",
 		"Opaque c at 1, depth above 2, opaque above 2",
@@ -1948,9 +1947,9 @@ port__render__renderer__a_globes_surface_stands_for_the_planets_depth :: proc(t:
 		return drawn
 	}
 	tiles := len((&scene.renderer.renderer.orchestrator.terrain.cover.?).tiles)
-	testing.expect_value(t, main_pass(&scene), tiles + 2) // The surface, sky and atmosphere.
+	testing.expect_value(t, main_pass(&scene), tiles + 1) // The surface and atmosphere.
 	scene.probes[0].terrain = On_Terrain_Flat{}
-	testing.expect(t, main_pass(&scene) > 2) // The planet, sky and atmosphere.
+	testing.expect(t, main_pass(&scene) > 1) // The planet and atmosphere.
 }
 
 // What a stage of a frame let go of goes before the next stage makes more, and
