@@ -9,29 +9,6 @@ import mln_style "mln:style"
 import "mln:support/testkit"
 import glam "mln:third_party/glam"
 
-// A viewport light at [1.5, 90, 90] stays on the right of the view. With
-// north down, that is west of the center: seen from 0°N 0°E, over 0°N
-// 90°W, which is -x in the globe's frame (+x points to 0°N 90°E, +y to
-// the North Pole and +z to 0°N 0°E).
-@(test)
-render__light__tests__a_viewport_light_turns_with_the_north_orientation :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	light := Evaluated_Light {
-		anchor   = mln_style.Light_Anchor_Type.Viewport,
-		position = mln_style.position_make({1.5, 90.0, 90.0}),
-	}
-	defer mln_style.light_properties_destroy(&light)
-	state := transform_state_default()
-	defer transform_state_destroy(&state)
-	transform_state_set_size(&state, {512, 512})
-	center, err := mln_style.unwrapped_lat_lng_make(0.0, 0.0)
-	testing.expect(t, err == nil)
-	transform_state_set_lat_lng_zoom(&state, &center, 1.0)
-	transform_state_set_north_orientation(&state, .Downwards)
-	sun := sun_position(&light, &state.view, 1.0)
-	testkit.expect_abs_diff_eq(t, [3]f32{-1.0, 0.0, 0.0}, sun.xyz, epsilon = f32(1e-5))
-}
-
 SIZE :: mln_gfx.Size{512, 512}
 WHOLE :: mln_gfx.Scissor{0, 0, 512, 512}
 
@@ -123,7 +100,7 @@ expect_scissor_bounds_sphere :: proc(t: ^testing.T, pitch, roll: f64, padding: E
 	state := globe_state(t, 0.0, pitch, roll, padding, north)
 	defer transform_state_destroy(&state)
 	view := &state.view
-	scissor := atmosphere_scissor(view, view_globe_camera_position(view), SIZE, WHOLE)
+	scissor := atmosphere_scissor(view, view_globe_camera_position(view), SIZE, WHOLE, ATMOSPHERE_HEIGHT)
 	testing.expectf(
 		t,
 		scissor.width < SIZE.width || scissor.height < SIZE.height,
@@ -191,7 +168,7 @@ render__sky_pass__tests__atmosphere_scissor_falls_back_near_surface :: proc(t: ^
 	defer transform_state_destroy(&close)
 	frame := mln_gfx.Scissor{10, 20, 400, 300}
 	camera := view_globe_camera_position(&close.view)
-	testing.expect_value(t, atmosphere_scissor(&close.view, camera, SIZE, frame), frame)
+	testing.expect_value(t, atmosphere_scissor(&close.view, camera, SIZE, frame, ATMOSPHERE_HEIGHT), frame)
 }
 
 // What the sky and the atmosphere of a frame of `view` with `sky` draw into,
@@ -289,4 +266,52 @@ render__sky_pass__tests__sky_pass_visibility_and_scissor__case_4_high_altitude_g
 ) {
 	testkit.begin(t)
 	expect_visibility(t, {globe = true, alpha = 1.0, atmosphere = true})
+}
+
+@(test)
+render__sky_pass__tests__rim_blend_and_halo_activate_atmosphere_independently_and_widen_scissor :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	with_context(
+		t,
+		proc(t: ^testing.T, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
+			state := transform_state_default()
+			defer transform_state_destroy(&state)
+			transform_state_set_size(&state, {512, 512})
+			transform_state_set_projection(&state, view_projection_vertical_perspective())
+			center, err := mln_style.unwrapped_lat_lng_make(0.0, 0.0)
+			testing.expect(t, err == nil)
+			transform_state_set_lat_lng_zoom(&state, &center, 0.0)
+
+			// Interior blend 0 + rim blend 1 still draws the Rayleigh limb.
+			rim_only := Evaluated_Sky {
+				atmosphere_blend      = f32(0.0),
+				atmosphere_rim_blend  = f32(1.0),
+				atmosphere_halo_color = mln_style.color_rgba(0.0, 0.0, 0.0, 0.0),
+				atmosphere_halo_size  = f32(0.08),
+			}
+			_, rim := update_sky_pass(gpu, context_, &state.view, rim_only)
+			rim_scissor, rim_draws := rim.?
+			testing.expect(t, rim_draws, "rim-only should draw atmosphere")
+
+			// Adding an 8% halo widens the scissor beyond the 1.57% Rayleigh shell.
+			with_halo := Evaluated_Sky {
+				atmosphere_blend      = f32(0.0),
+				atmosphere_rim_blend  = f32(0.0),
+				atmosphere_halo_color = mln_style.color_rgba(0.4, 0.7, 1.0, 0.5),
+				atmosphere_halo_size  = f32(0.08),
+			}
+			_, halo := update_sky_pass(gpu, context_, &state.view, with_halo)
+			halo_scissor, halo_draws := halo.?
+			testing.expect(t, halo_draws, "halo-only should draw atmosphere")
+			testing.expectf(
+				t,
+				halo_scissor.width > rim_scissor.width && halo_scissor.height > rim_scissor.height,
+				"halo scissor %v should be wider than Rayleigh scissor %v",
+				halo_scissor,
+				rim_scissor,
+			)
+		},
+	)
 }

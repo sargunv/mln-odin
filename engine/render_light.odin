@@ -39,12 +39,7 @@ ground_light_of :: proc(light: ^Evaluated_Light, view: ^View) -> Ground_Light {
 		return v / len_ if support.is_finite(len_) && len_ > 1e-6 else {0.0, 0.0, 1.0}
 	}
 	map_dir := normalize(light_position(light, view))
-	// `map_dir.xy` points away from the light (shadow direction) while
-	// `map_dir.z` points toward it; negate `xy` so `globe_dir` points
-	// toward the light on the unit sphere (e.g. azimuth 90° lights the
-	// eastern hemisphere).
-	east, south, up := globe_tangent_frame(view)
-	globe_dir := normalize(([3]f32)(east * -f64(map_dir.x) + south * -f64(map_dir.y) + up * f64(map_dir.z)))
+	globe_dir := normalize(globe_light_position(light, view))
 	intensity := support.clamp_nan(mln_style.evaluated_uniform(&light.intensity), 0.0, 1.0)
 	color := mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&light.color)).rgb
 	ambient := color * (1.0 - intensity)

@@ -358,13 +358,16 @@ engine_frame_view :: proc(backend: ^mln_plugin.Frame) -> ^mln_plugin.View {
 
 @(private = "file")
 engine_frame_light :: proc(backend: ^mln_plugin.Frame) -> mln_plugin.Light_Info {
-	light := container_of(backend, Engine_Frame, "frame_backend").inner.light
-	anchor: mln_plugin.Light_Anchor
+	frame := container_of(backend, Engine_Frame, "frame_backend")
+	light := frame.inner.light
+	anchor := mln_plugin.Light_Anchor.Map
+	position := mln_style.position_cartesian(mln_style.evaluated_uniform(&light.position))
 	switch mln_style.evaluated_uniform(&light.anchor) {
 	case .Map:
-		anchor = .Map
 	case .Viewport:
 		anchor = .Viewport
+	case .Planet:
+		position = light_position(light, frame.view.inner)
 	}
 	ambient: Maybe(mln_plugin.Ambient_Light)
 	if color, intensity, ok := mln_style.light_properties_ambient(light); ok {
@@ -375,7 +378,7 @@ engine_frame_light :: proc(backend: ^mln_plugin.Frame) -> mln_plugin.Light_Info 
 	}
 	return {
 		anchor = anchor,
-		position = mln_style.position_cartesian(mln_style.evaluated_uniform(&light.position)),
+		position = position,
 		color = from_color(mln_style.evaluated_uniform(&light.color)),
 		intensity = mln_style.evaluated_uniform(&light.intensity),
 		ambient = ambient,

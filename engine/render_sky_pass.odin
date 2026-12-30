@@ -36,34 +36,6 @@ fullscreen_draw :: proc(
 	return single_draw_make(mesh, draw, allocator)
 }
 
-// The direction of the sun in the globe's frame, where the atmosphere traces
-// its rays (`view_inverse_globe_view_projection_matrix`). A map-anchored light
-// is fixed to the globe, so its direction is already in that frame. A
-// viewport-anchored light is fixed to the view, so it goes back through the
-// globe's rotation into the view, inverted.
-@(private)
-sun_position :: proc(light: ^Evaluated_Light, state: ^View, blend: f32) -> [4]f32 {
-	position := mln_style.position_cartesian(mln_style.evaluated_uniform(&light.position))
-	sun := -([3]f64)(position)
-
-	if mln_style.evaluated_uniform(&light.anchor) == .Viewport {
-		center := view_center(state, .Unwrapped)
-		view_to_globe := glam.d_mat3_from_rotation_y(center.lon * math.PI / 180.0)
-		view_to_globe = glam.d_mat3_mul_mat3(view_to_globe, glam.d_mat3_from_rotation_x(-center.lat * math.PI / 180.0))
-		view_to_globe = glam.d_mat3_mul_mat3(view_to_globe, glam.d_mat3_from_rotation_z(-view_bearing_rad(state)))
-		view_to_globe = glam.d_mat3_mul_mat3(view_to_globe, glam.d_mat3_from_rotation_x(view_pitch(state)))
-		view_to_globe = glam.d_mat3_mul_mat3(view_to_globe, glam.d_mat3_from_rotation_z(-view_roll(state)))
-		view_to_globe = glam.d_mat3_mul_mat3(
-			view_to_globe,
-			glam.d_mat3_from_rotation_z(view_north_orientation_angle(state)),
-		)
-		sun = glam.d_mat3_mul_vec3(view_to_globe, sun)
-	}
-
-	sun, _ = glam.d_vec3_try_normalize(sun)
-	return {f32(sun.x), f32(sun.y), f32(sun.z), blend}
-}
-
 // Padding in device pixels added around computed sky and atmosphere scissor
 // rects so rasterization near the horizon or limb never clips boundary pixels.
 @(private = "file")
@@ -162,19 +134,20 @@ mercator_sky_scissor :: proc(
 	return scissor, !mln_gfx.scissor_is_empty(scissor)
 }
 
-// Conservative screen-space scissor covering the globe + atmosphere bounding
-// sphere (`r = 1.0 + ATMOSPHERE_HEIGHT`), padded by 2 px and intersected with
-// `frame_scissor`. Falls back to `frame_scissor` when the camera is inside or
-// near the sphere or the sphere crosses the camera eye plane.
+// Conservative screen-space scissor covering the globe + atmosphere/halo
+// bounding sphere (`r = 1.0 + extra_radius`), padded by 2 px and intersected
+// with `frame_scissor`. Falls back to `frame_scissor` when the camera is
+// inside or near the sphere or the sphere crosses the camera eye plane.
 @(private, require_results)
 atmosphere_scissor :: proc(
 	view: ^View,
 	camera: [3]f64,
 	viewport_size: mln_gfx.Size,
 	frame_scissor: mln_gfx.Scissor,
+	extra_radius: f64,
 ) -> mln_gfx.Scissor {
 	clipped_frame := mln_gfx.scissor_clamp(frame_scissor, viewport_size)
-	radius :: 1.0 + ATMOSPHERE_HEIGHT
+	radius := 1.0 + support.max_num(extra_radius, 0.0)
 	if linalg.length(camera) <= radius * 1.01 {
 		return clipped_frame
 	}
@@ -189,12 +162,12 @@ atmosphere_scissor :: proc(
 	if !support.is_finite(w_min) || w_min <= 1e-6 {
 		return clipped_frame
 	}
-	r2 :: f64(radius * radius)
+	r2 := radius * radius
 	a := row_w.w * row_w.w - r2 * linalg.dot(row_w.xyz, row_w.xyz)
 	if !support.is_finite(a) || a <= 0.0 {
 		return clipped_frame
 	}
-	axis_bounds :: proc(row, row_w: [4]f64, a: f64) -> (lo, hi: f64, ok: bool) {
+	axis_bounds :: proc(row, row_w: [4]f64, a, r2: f64) -> (lo, hi: f64, ok: bool) {
 		b := row.w * row_w.w - r2 * linalg.dot(row.xyz, row_w.xyz)
 		c := row.w * row.w - r2 * linalg.dot(row.xyz, row.xyz)
 		root := math.sqrt(support.max_num(b * b - a * c, 0.0))
@@ -202,8 +175,8 @@ atmosphere_scissor :: proc(
 		hi = (b + root) / a
 		return lo, hi, support.is_finite(lo) && support.is_finite(hi)
 	}
-	ndc_x0, ndc_x1, ok_x := axis_bounds(row_x, row_w, a)
-	ndc_y0, ndc_y1, ok_y := axis_bounds(row_y, row_w, a)
+	ndc_x0, ndc_x1, ok_x := axis_bounds(row_x, row_w, a, r2)
+	ndc_y0, ndc_y1, ok_y := axis_bounds(row_y, row_w, a, r2)
 	if !ok_x || !ok_y {
 		return clipped_frame
 	}
@@ -317,13 +290,16 @@ sky_pass_update :: proc(
 	sky_blend := f32(projection_transition)
 	globe := view_is_globe(state)
 	camera: [3]f64
-	camera_altitude, atmosphere_shown: f64
+	camera_altitude: f64
+	altitude_fade: f32
 	if globe {
 		camera = view_globe_camera_position(state)
 		camera_altitude = linalg.length(camera) - 1.0
-		atmosphere_shown = atmosphere_altitude_blend(camera_altitude)
+		altitude_fade = f32(atmosphere_altitude_blend(camera_altitude))
 	}
-	atmosphere_blend := mln_style.evaluated_uniform(&evaluated.atmosphere_blend) * f32(atmosphere_shown)
+	surface_blend :=
+		support.clamp_nan(mln_style.evaluated_uniform(&evaluated.atmosphere_blend), 0.0, 1.0) * altitude_fade
+	rim_blend := mln_style.sky_properties_resolved_atmosphere_rim_blend(evaluated) * altitude_fade
 
 	sky_color := mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.sky_color))
 	horizon_color := mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.horizon_color))
@@ -378,17 +354,28 @@ sky_pass_update :: proc(
 			globe_center        = globe_center,
 			pixels_per_radian   = f32(view_camera_to_center_distance(state)),
 			pixel_ratio         = pixel_ratio,
-			atmosphere_blend    = atmosphere_blend,
+			atmosphere_blend    = support.max_num(surface_blend, rim_blend),
 		}
 		sky := scissored_draw_active(&self.sky)
 		single_draw_block(sky, &sky_props_ubo_block, &props)
 		single_draw_write(sky, gpu, context_)
 	}
 
-	atmosphere_blend *= sky_blend
+	surface_blend *= sky_blend
+	rim_blend *= sky_blend
+	halo_color := mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.atmosphere_halo_color))
+	halo_color *= altitude_fade * sky_blend
+	halo_size: f32
+	if halo_color.a > 0.0 {
+		halo_size = support.clamp_nan(mln_style.evaluated_uniform(&evaluated.atmosphere_halo_size), 0.0, 0.5)
+	}
+	has_rayleigh := surface_blend > 0.0 || rim_blend > 0.0
+	has_halo := halo_color.a > 0.0 && halo_size > 0.0
+
 	self.atmosphere.scissor = nil
-	if globe && atmosphere_blend > 0.0 {
-		scissor := atmosphere_scissor(state, camera, viewport_size, frame_scissor)
+	if globe && (has_rayleigh || has_halo) {
+		extra_radius := support.max_num(ATMOSPHERE_HEIGHT if has_rayleigh else 0.0, f64(halo_size))
+		scissor := atmosphere_scissor(state, camera, viewport_size, frame_scissor, extra_radius)
 		if !mln_gfx.scissor_is_empty(scissor) {
 			self.atmosphere.scissor = scissor
 		}
@@ -410,12 +397,15 @@ sky_pass_update :: proc(
 		)
 	}
 	atmosphere := scissored_draw_active(&self.atmosphere)
+	sun := ground_light_of(light, state).globe_dir
 	atmosphere_props := Atmosphere_Props_UBO {
 		inv_view_projection = glam.mat4_to_cols_array(
 			glam.d_mat4_as_mat4(view_inverse_globe_view_projection_matrix(state)),
 		),
 		camera_position     = {f32(camera.x), f32(camera.y), f32(camera.z), 0.0},
-		sun_position        = sun_position(light, state, atmosphere_blend),
+		sun_position        = {sun.x, sun.y, sun.z, surface_blend},
+		halo_color          = halo_color,
+		rim_params          = {rim_blend, halo_size, 0.0, 0.0},
 	}
 	single_draw_block(atmosphere, &atmosphere_props_ubo_block, &atmosphere_props)
 	single_draw_write(atmosphere, gpu, context_)

@@ -75,7 +75,7 @@ LIGHT_AT ::
     float3 east = normalize(float3(up.z, 0.0, -up.x));
     float3 south = cross(east, up);
     float3 light = props.globe_light_position;
-    float3 turned = float3(dot(light, east), dot(light, south), dot(light, up));
+    float3 turned = float3(-dot(light, east), -dot(light, south), dot(light, up));
     return lerp(props.light_position, turned, MLN_PROJECTION.projection_transition);
 #else
     return props.light_position;

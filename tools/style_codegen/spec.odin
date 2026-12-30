@@ -266,6 +266,42 @@ load :: proc(text: string) -> (spec: serde_json.Value, err: Maybe(string)) {
 	)
 	set_property(&spec, "light", "org.maplibre.mlnrs:ground-lighting-mix", ground_lighting_mix) or_return
 
+	atmosphere_rim_blend := serde_json.json_object(
+		{"type", "number"},
+		{"property-type", "data-constant"},
+		{"minimum", u64(0)},
+		{"maximum", u64(1)},
+		{"expression", interpolated_by_zoom()},
+		{"transition", true},
+		{
+			"doc",
+			"Physical Rayleigh atmosphere visibility along the planet's limb and outer shell (0 = hidden, 1 = full). Inherits `atmosphere-blend` when unset.",
+		},
+	)
+	set_property(&spec, "sky", "org.maplibre.mlnrs:atmosphere-rim-blend", atmosphere_rim_blend) or_return
+
+	atmosphere_halo_color := serde_json.json_object(
+		{"type", "color"},
+		{"property-type", "data-constant"},
+		{"default", "rgba(0, 0, 0, 0)"},
+		{"expression", interpolated_by_zoom()},
+		{"transition", true},
+		{"doc", "Soft atmospheric halo glow color around the globe's limb."},
+	)
+	set_property(&spec, "sky", "org.maplibre.mlnrs:atmosphere-halo-color", atmosphere_halo_color) or_return
+
+	atmosphere_halo_size := serde_json.json_object(
+		{"type", "number"},
+		{"property-type", "data-constant"},
+		{"default", 0.08},
+		{"minimum", u64(0)},
+		{"maximum", 0.5},
+		{"expression", interpolated_by_zoom()},
+		{"transition", true},
+		{"doc", "Extent of the soft outer atmospheric halo in planet radii."},
+	)
+	set_property(&spec, "sky", "org.maplibre.mlnrs:atmosphere-halo-size", atmosphere_halo_size) or_return
+
 	for kind in ([?]string{"background", "fill", "line", "raster", "hillshade", "color-relief"}) {
 		mix := lighting_mix(
 			"How strongly global lighting affects this layer (0 = unlit, 1 = fully lit). Inherits `light.org.maplibre.mlnrs:ground-lighting-mix` when unset.",
@@ -284,6 +320,12 @@ load :: proc(text: string) -> (spec: serde_json.Value, err: Maybe(string)) {
 	return spec, nil
 }
 
+// The `expression` of a property that interpolates by zoom.
+@(private = "file")
+interpolated_by_zoom :: proc() -> serde_json.Value {
+	return serde_json.json_object({"interpolated", true}, {"parameters", serde_json.json_array("zoom")})
+}
+
 // The spec of a property that mixes lighting in, from 0 to 1. A nil `default`
 // is none.
 @(private = "file")
@@ -293,7 +335,7 @@ lighting_mix :: proc(doc: string, default: serde_json.Value) -> serde_json.Value
 		{"property-type", "data-constant"},
 		{"minimum", u64(0)},
 		{"maximum", u64(1)},
-		{"expression", serde_json.json_object({"interpolated", true}, {"parameters", serde_json.json_array("zoom")})},
+		{"expression", interpolated_by_zoom()},
 		{"transition", true},
 		{"doc", doc},
 	)

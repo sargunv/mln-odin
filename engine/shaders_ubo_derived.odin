@@ -47,6 +47,8 @@ sky_props_ubo_block := mln_gfx.Block {
 #assert(offset_of(Atmosphere_Props_UBO, inv_view_projection) % 16 == 0, "AtmospherePropsUBO::inv_view_projection is at an offset that the shading languages don't align it to")
 #assert(offset_of(Atmosphere_Props_UBO, camera_position) % 16 == 0, "AtmospherePropsUBO::camera_position is at an offset that the shading languages don't align it to")
 #assert(offset_of(Atmosphere_Props_UBO, sun_position) % 16 == 0, "AtmospherePropsUBO::sun_position is at an offset that the shading languages don't align it to")
+#assert(offset_of(Atmosphere_Props_UBO, halo_color) % 16 == 0, "AtmospherePropsUBO::halo_color is at an offset that the shading languages don't align it to")
+#assert(offset_of(Atmosphere_Props_UBO, rim_params) % 16 == 0, "AtmospherePropsUBO::rim_params is at an offset that the shading languages don't align it to")
 #assert(size_of(Atmosphere_Props_UBO) % 16 == 0, "AtmospherePropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Atmosphere_Props_UBO), "AtmospherePropsUBO has padding: name the gap's members `pad*`")
 
@@ -59,6 +61,8 @@ atmosphere_props_ubo_block := mln_gfx.Block {
 		{name = "inv_view_projection", ty = mln_gfx.Member_Type_Mat4{}, offset = int(offset_of(Atmosphere_Props_UBO, inv_view_projection))},
 		{name = "camera_position", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Atmosphere_Props_UBO, camera_position))},
 		{name = "sun_position", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Atmosphere_Props_UBO, sun_position))},
+		{name = "halo_color", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Atmosphere_Props_UBO, halo_color))},
+		{name = "rim_params", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Atmosphere_Props_UBO, rim_params))},
 	},
 }
 

@@ -164,9 +164,38 @@ light_property :: proc(self: ^Light, name: string, allocator := context.allocato
 @(private = "file")
 EXPERIMENTAL_GROUND_LIGHTING_MIX :: "org.maplibre.mlnrs:ground-lighting-mix"
 
+// The experimental value of the light's `anchor`, allowed by the same.
+@(private = "file")
+EXPERIMENTAL_LIGHT_ANCHOR_PLANET :: "org.maplibre.mlnrs:planet"
+
 @(private = "file")
 is_experimental_light_property :: proc(name: string) -> bool {
 	return strings.trim_suffix(name, "-transition") == EXPERIMENTAL_GROUND_LIGHTING_MIX
+}
+
+// Whether `value` is the string `needle` or holds it, however deep.
+@(private = "file", require_results)
+contains_string :: proc(value: ^Convertible, needle: string) -> bool {
+	if text, is_string := convertible_to_string(value, context.temp_allocator); is_string && text == needle {
+		return true
+	}
+	if convertible_is_array(value) {
+		for i in 0 ..< convertible_array_length(value) {
+			member := convertible_array_member(value, i)
+			if contains_string(&member, needle) {
+				return true
+			}
+		}
+	}
+	if convertible_is_object(value) {
+		members := convertible_members(value)
+		for _, member in convertible_members_next(&members) {
+			if contains_string(member, needle) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Converts the style's `light`, whose expressions parse against
@@ -210,6 +239,17 @@ convert_light_with :: proc(
 		member := convertible_object_member(value, name) or_continue
 		if !experimental_style && is_experimental_light_property(name) {
 			message := fmt.tprintf("light: enable experimental style features to use '%s'", name)
+			if skip_experimental {
+				support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Style light property is invalid", {"error", message})
+				continue
+			}
+			convertible_error_set(error, message)
+			light_properties_destroy(&light.properties, allocator)
+			return {}, false
+		}
+		if !experimental_style && name == "anchor" && contains_string(&member, EXPERIMENTAL_LIGHT_ANCHOR_PLANET) {
+			message: string =
+				"light: enable experimental style features to use anchor '" + EXPERIMENTAL_LIGHT_ANCHOR_PLANET + "'"
 			if skip_experimental {
 				support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Style light property is invalid", {"error", message})
 				continue

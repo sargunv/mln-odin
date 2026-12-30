@@ -34,8 +34,12 @@ Sky_Props_UBO :: struct #align (16) {
 Atmosphere_Props_UBO :: struct #align (16) {
 	inv_view_projection: [16]f32,
 	camera_position:     [4]f32,
-	// The fourth component stores the evaluated atmosphere blend.
+	// Unit sun direction on the unit sphere; `.w` holds the interior atmosphere blend.
 	sun_position:        [4]f32,
+	// Premultiplied soft halo color scaled by altitude and projection fade.
+	halo_color:          [4]f32,
+	// `.x` holds the Rayleigh rim blend; `.y` holds the outer halo extent in planet radii.
+	rim_params:          [4]f32,
 }
 
 // The layer composite shader's uniform block: the opacity the

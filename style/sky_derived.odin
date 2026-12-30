@@ -26,6 +26,17 @@ SKY_PROPERTIES_DEFAULT_SKY_HORIZON_BLEND: f32 : 0.8
 // The default of `atmosphere-blend`.
 SKY_PROPERTIES_DEFAULT_ATMOSPHERE_BLEND: f32 : 0.8
 
+// The default of `org.maplibre.mlnrs:atmosphere-rim-blend`.
+SKY_PROPERTIES_DEFAULT_ATMOSPHERE_RIM_BLEND: f32 : NO_NUMBER
+
+// The default of `org.maplibre.mlnrs:atmosphere-halo-color`.
+sky_properties_default_atmosphere_halo_color :: proc() -> Color {
+	return color_rgba(0.0, 0.0, 0.0, 0.0)
+}
+
+// The default of `org.maplibre.mlnrs:atmosphere-halo-size`.
+SKY_PROPERTIES_DEFAULT_ATMOSPHERE_HALO_SIZE: f32 : 0.08
+
 // The set's values in transition from `prior`. Takes ownership of `prior`.
 sky_properties_transitioned :: proc(self: ^Sky_Properties(.Transitionable), parameters: ^Transition_Parameters, prior: Sky_Properties(.Transitioning)) -> (out: Sky_Properties(.Transitioning)) {
 	out.sky_color = transitionable_value_transition(&self.sky_color, parameters, prior.sky_color)
@@ -35,6 +46,9 @@ sky_properties_transitioned :: proc(self: ^Sky_Properties(.Transitionable), para
 	out.horizon_fog_blend = transitionable_value_transition(&self.horizon_fog_blend, parameters, prior.horizon_fog_blend)
 	out.sky_horizon_blend = transitionable_value_transition(&self.sky_horizon_blend, parameters, prior.sky_horizon_blend)
 	out.atmosphere_blend = transitionable_value_transition(&self.atmosphere_blend, parameters, prior.atmosphere_blend)
+	out.atmosphere_rim_blend = transitionable_value_transition(&self.atmosphere_rim_blend, parameters, prior.atmosphere_rim_blend)
+	out.atmosphere_halo_color = transitionable_value_transition(&self.atmosphere_halo_color, parameters, prior.atmosphere_halo_color)
+	out.atmosphere_halo_size = transitionable_value_transition(&self.atmosphere_halo_size, parameters, prior.atmosphere_halo_size)
 	return
 }
 
@@ -47,6 +61,9 @@ sky_properties_untransitioned :: proc(self: ^Sky_Properties(.Transitionable)) ->
 	out.horizon_fog_blend = {value = property_value_clone(&self.horizon_fog_blend.value)}
 	out.sky_horizon_blend = {value = property_value_clone(&self.sky_horizon_blend.value)}
 	out.atmosphere_blend = {value = property_value_clone(&self.atmosphere_blend.value)}
+	out.atmosphere_rim_blend = {value = property_value_clone(&self.atmosphere_rim_blend.value)}
+	out.atmosphere_halo_color = {value = property_value_clone(&self.atmosphere_halo_color.value)}
+	out.atmosphere_halo_size = {value = property_value_clone(&self.atmosphere_halo_size.value)}
 	return
 }
 
@@ -58,7 +75,10 @@ sky_properties_has_transition :: proc(self: ^Sky_Properties(.Transitioning)) -> 
 		transitioning_value_has_transition(&self.fog_ground_blend) ||
 		transitioning_value_has_transition(&self.horizon_fog_blend) ||
 		transitioning_value_has_transition(&self.sky_horizon_blend) ||
-		transitioning_value_has_transition(&self.atmosphere_blend)
+		transitioning_value_has_transition(&self.atmosphere_blend) ||
+		transitioning_value_has_transition(&self.atmosphere_rim_blend) ||
+		transitioning_value_has_transition(&self.atmosphere_halo_color) ||
+		transitioning_value_has_transition(&self.atmosphere_halo_size)
 }
 
 // Evaluates each property at a zoom.
@@ -70,6 +90,9 @@ sky_properties_evaluate :: proc(self: ^Sky_Properties(.Transitioning), parameter
 	out.horizon_fog_blend = transitioning_value_evaluate(&self.horizon_fog_blend, .Plain, parameters, SKY_PROPERTIES_DEFAULT_HORIZON_FOG_BLEND)
 	out.sky_horizon_blend = transitioning_value_evaluate(&self.sky_horizon_blend, .Plain, parameters, SKY_PROPERTIES_DEFAULT_SKY_HORIZON_BLEND)
 	out.atmosphere_blend = transitioning_value_evaluate(&self.atmosphere_blend, .Plain, parameters, SKY_PROPERTIES_DEFAULT_ATMOSPHERE_BLEND)
+	out.atmosphere_rim_blend = transitioning_value_evaluate(&self.atmosphere_rim_blend, .Plain, parameters, SKY_PROPERTIES_DEFAULT_ATMOSPHERE_RIM_BLEND)
+	out.atmosphere_halo_color = transitioning_value_evaluate(&self.atmosphere_halo_color, .Plain, parameters, sky_properties_default_atmosphere_halo_color())
+	out.atmosphere_halo_size = transitioning_value_evaluate(&self.atmosphere_halo_size, .Plain, parameters, SKY_PROPERTIES_DEFAULT_ATMOSPHERE_HALO_SIZE)
 	return
 }
 
@@ -82,6 +105,9 @@ sky_properties_evaluate_with_previous :: proc(self: ^Sky_Properties(.Transitioni
 	out.horizon_fog_blend = transitioning_value_evaluate_with_previous(&self.horizon_fog_blend, .Plain, parameters, SKY_PROPERTIES_DEFAULT_HORIZON_FOG_BLEND, &previous.horizon_fog_blend)
 	out.sky_horizon_blend = transitioning_value_evaluate_with_previous(&self.sky_horizon_blend, .Plain, parameters, SKY_PROPERTIES_DEFAULT_SKY_HORIZON_BLEND, &previous.sky_horizon_blend)
 	out.atmosphere_blend = transitioning_value_evaluate_with_previous(&self.atmosphere_blend, .Plain, parameters, SKY_PROPERTIES_DEFAULT_ATMOSPHERE_BLEND, &previous.atmosphere_blend)
+	out.atmosphere_rim_blend = transitioning_value_evaluate_with_previous(&self.atmosphere_rim_blend, .Plain, parameters, SKY_PROPERTIES_DEFAULT_ATMOSPHERE_RIM_BLEND, &previous.atmosphere_rim_blend)
+	out.atmosphere_halo_color = transitioning_value_evaluate_with_previous(&self.atmosphere_halo_color, .Plain, parameters, sky_properties_default_atmosphere_halo_color(), &previous.atmosphere_halo_color)
+	out.atmosphere_halo_size = transitioning_value_evaluate_with_previous(&self.atmosphere_halo_size, .Plain, parameters, SKY_PROPERTIES_DEFAULT_ATMOSPHERE_HALO_SIZE, &previous.atmosphere_halo_size)
 	return
 }
 
@@ -95,6 +121,9 @@ sky_properties_dependencies :: proc(self: ^Sky_Properties($S)) -> (deps: Depende
 		deps |= property_value_dependencies(&self.horizon_fog_blend.value)
 		deps |= property_value_dependencies(&self.sky_horizon_blend.value)
 		deps |= property_value_dependencies(&self.atmosphere_blend.value)
+		deps |= property_value_dependencies(&self.atmosphere_rim_blend.value)
+		deps |= property_value_dependencies(&self.atmosphere_halo_color.value)
+		deps |= property_value_dependencies(&self.atmosphere_halo_size.value)
 	} else {
 		deps |= evaluated_dependencies(&self.sky_color)
 		deps |= evaluated_dependencies(&self.horizon_color)
@@ -103,6 +132,9 @@ sky_properties_dependencies :: proc(self: ^Sky_Properties($S)) -> (deps: Depende
 		deps |= evaluated_dependencies(&self.horizon_fog_blend)
 		deps |= evaluated_dependencies(&self.sky_horizon_blend)
 		deps |= evaluated_dependencies(&self.atmosphere_blend)
+		deps |= evaluated_dependencies(&self.atmosphere_rim_blend)
+		deps |= evaluated_dependencies(&self.atmosphere_halo_color)
+		deps |= evaluated_dependencies(&self.atmosphere_halo_size)
 	}
 	return
 }
@@ -118,8 +150,11 @@ sky_properties_table := Set_Table {
 		{name = "horizon-fog-blend", scope = .Paint, interpolated = true},
 		{name = "sky-horizon-blend", scope = .Paint, interpolated = true},
 		{name = "atmosphere-blend", scope = .Paint, interpolated = true},
+		{name = "org.maplibre.mlnrs:atmosphere-rim-blend", scope = .Paint, interpolated = true},
+		{name = "org.maplibre.mlnrs:atmosphere-halo-color", scope = .Paint, interpolated = true},
+		{name = "org.maplibre.mlnrs:atmosphere-halo-size", scope = .Paint, interpolated = true},
 	},
-	by_name = {6, 2, 3, 1, 4, 0, 5},
+	by_name = {6, 2, 3, 1, 4, 8, 9, 7, 0, 5},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -144,6 +179,12 @@ sky_properties_field :: proc(self: ^Sky_Properties(.Transitionable), slot: int) 
 		field, transition = transitionable_value_as_property_field(&self.sky_horizon_blend)
 	case 6:
 		field, transition = transitionable_value_as_property_field(&self.atmosphere_blend)
+	case 7:
+		field, transition = transitionable_value_as_property_field(&self.atmosphere_rim_blend)
+	case 8:
+		field, transition = transitionable_value_as_property_field(&self.atmosphere_halo_color)
+	case 9:
+		field, transition = transitionable_value_as_property_field(&self.atmosphere_halo_size)
 	case:
 		return
 	}
@@ -160,6 +201,9 @@ sky_properties_write :: proc(self: ^Sky_Properties($S), w: ^mln_wire.Writer) whe
 		transitionable_value_write(&self.horizon_fog_blend, w)
 		transitionable_value_write(&self.sky_horizon_blend, w)
 		transitionable_value_write(&self.atmosphere_blend, w)
+		transitionable_value_write(&self.atmosphere_rim_blend, w)
+		transitionable_value_write(&self.atmosphere_halo_color, w)
+		transitionable_value_write(&self.atmosphere_halo_size, w)
 	} else {
 		evaluated_write(&self.sky_color, w)
 		evaluated_write(&self.horizon_color, w)
@@ -168,6 +212,9 @@ sky_properties_write :: proc(self: ^Sky_Properties($S), w: ^mln_wire.Writer) whe
 		evaluated_write(&self.horizon_fog_blend, w)
 		evaluated_write(&self.sky_horizon_blend, w)
 		evaluated_write(&self.atmosphere_blend, w)
+		evaluated_write(&self.atmosphere_rim_blend, w)
+		evaluated_write(&self.atmosphere_halo_color, w)
+		evaluated_write(&self.atmosphere_halo_size, w)
 	}
 }
 
@@ -181,6 +228,9 @@ sky_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: b
 			value.horizon_fog_blend = transitionable_value_read(type_of(value.horizon_fog_blend), r) or_break read
 			value.sky_horizon_blend = transitionable_value_read(type_of(value.sky_horizon_blend), r) or_break read
 			value.atmosphere_blend = transitionable_value_read(type_of(value.atmosphere_blend), r) or_break read
+			value.atmosphere_rim_blend = transitionable_value_read(type_of(value.atmosphere_rim_blend), r) or_break read
+			value.atmosphere_halo_color = transitionable_value_read(type_of(value.atmosphere_halo_color), r) or_break read
+			value.atmosphere_halo_size = transitionable_value_read(type_of(value.atmosphere_halo_size), r) or_break read
 		} else {
 			value.sky_color = evaluated_read(type_of(value.sky_color), r) or_break read
 			value.horizon_color = evaluated_read(type_of(value.horizon_color), r) or_break read
@@ -189,6 +239,9 @@ sky_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: b
 			value.horizon_fog_blend = evaluated_read(type_of(value.horizon_fog_blend), r) or_break read
 			value.sky_horizon_blend = evaluated_read(type_of(value.sky_horizon_blend), r) or_break read
 			value.atmosphere_blend = evaluated_read(type_of(value.atmosphere_blend), r) or_break read
+			value.atmosphere_rim_blend = evaluated_read(type_of(value.atmosphere_rim_blend), r) or_break read
+			value.atmosphere_halo_color = evaluated_read(type_of(value.atmosphere_halo_color), r) or_break read
+			value.atmosphere_halo_size = evaluated_read(type_of(value.atmosphere_halo_size), r) or_break read
 		}
 		return value, true
 	}
@@ -206,6 +259,9 @@ sky_properties_clone :: proc(self: ^Sky_Properties($S), allocator := context.all
 		out.horizon_fog_blend = transitionable_value_clone(&self.horizon_fog_blend, allocator)
 		out.sky_horizon_blend = transitionable_value_clone(&self.sky_horizon_blend, allocator)
 		out.atmosphere_blend = transitionable_value_clone(&self.atmosphere_blend, allocator)
+		out.atmosphere_rim_blend = transitionable_value_clone(&self.atmosphere_rim_blend, allocator)
+		out.atmosphere_halo_color = transitionable_value_clone(&self.atmosphere_halo_color, allocator)
+		out.atmosphere_halo_size = transitionable_value_clone(&self.atmosphere_halo_size, allocator)
 	} else when S == .Transitioning {
 		out.sky_color = transitioning_value_clone(&self.sky_color, allocator)
 		out.horizon_color = transitioning_value_clone(&self.horizon_color, allocator)
@@ -214,6 +270,9 @@ sky_properties_clone :: proc(self: ^Sky_Properties($S), allocator := context.all
 		out.horizon_fog_blend = transitioning_value_clone(&self.horizon_fog_blend, allocator)
 		out.sky_horizon_blend = transitioning_value_clone(&self.sky_horizon_blend, allocator)
 		out.atmosphere_blend = transitioning_value_clone(&self.atmosphere_blend, allocator)
+		out.atmosphere_rim_blend = transitioning_value_clone(&self.atmosphere_rim_blend, allocator)
+		out.atmosphere_halo_color = transitioning_value_clone(&self.atmosphere_halo_color, allocator)
+		out.atmosphere_halo_size = transitioning_value_clone(&self.atmosphere_halo_size, allocator)
 	} else {
 		out.sky_color = evaluated_clone(&self.sky_color, allocator)
 		out.horizon_color = evaluated_clone(&self.horizon_color, allocator)
@@ -222,6 +281,9 @@ sky_properties_clone :: proc(self: ^Sky_Properties($S), allocator := context.all
 		out.horizon_fog_blend = evaluated_clone(&self.horizon_fog_blend, allocator)
 		out.sky_horizon_blend = evaluated_clone(&self.sky_horizon_blend, allocator)
 		out.atmosphere_blend = evaluated_clone(&self.atmosphere_blend, allocator)
+		out.atmosphere_rim_blend = evaluated_clone(&self.atmosphere_rim_blend, allocator)
+		out.atmosphere_halo_color = evaluated_clone(&self.atmosphere_halo_color, allocator)
+		out.atmosphere_halo_size = evaluated_clone(&self.atmosphere_halo_size, allocator)
 	}
 	return
 }
@@ -236,6 +298,9 @@ sky_properties_destroy :: proc(self: ^Sky_Properties($S), allocator := context.a
 		transitionable_value_destroy(&self.horizon_fog_blend, allocator)
 		transitionable_value_destroy(&self.sky_horizon_blend, allocator)
 		transitionable_value_destroy(&self.atmosphere_blend, allocator)
+		transitionable_value_destroy(&self.atmosphere_rim_blend, allocator)
+		transitionable_value_destroy(&self.atmosphere_halo_color, allocator)
+		transitionable_value_destroy(&self.atmosphere_halo_size, allocator)
 	} else when S == .Transitioning {
 		transitioning_value_destroy(&self.sky_color, allocator)
 		transitioning_value_destroy(&self.horizon_color, allocator)
@@ -244,6 +309,9 @@ sky_properties_destroy :: proc(self: ^Sky_Properties($S), allocator := context.a
 		transitioning_value_destroy(&self.horizon_fog_blend, allocator)
 		transitioning_value_destroy(&self.sky_horizon_blend, allocator)
 		transitioning_value_destroy(&self.atmosphere_blend, allocator)
+		transitioning_value_destroy(&self.atmosphere_rim_blend, allocator)
+		transitioning_value_destroy(&self.atmosphere_halo_color, allocator)
+		transitioning_value_destroy(&self.atmosphere_halo_size, allocator)
 	} else {
 		evaluated_destroy(&self.sky_color, allocator)
 		evaluated_destroy(&self.horizon_color, allocator)
@@ -252,5 +320,8 @@ sky_properties_destroy :: proc(self: ^Sky_Properties($S), allocator := context.a
 		evaluated_destroy(&self.horizon_fog_blend, allocator)
 		evaluated_destroy(&self.sky_horizon_blend, allocator)
 		evaluated_destroy(&self.atmosphere_blend, allocator)
+		evaluated_destroy(&self.atmosphere_rim_blend, allocator)
+		evaluated_destroy(&self.atmosphere_halo_color, allocator)
+		evaluated_destroy(&self.atmosphere_halo_size, allocator)
 	}
 }

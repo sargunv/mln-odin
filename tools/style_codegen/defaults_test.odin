@@ -100,7 +100,7 @@ port__lib__a_bad_spec_is_an_error :: proc(t: ^testing.T) {
 				"paint_fill": {"a": {"type": "color", "default": "gren"}}}`,
 			`Could not parse CSS color "gren"`,
 		},
-		{`{"layer": {"type": {"values": {"fill": {}}}}, "layout_fill": {}, "paint_fill": {}}`, "spec has no sky"},
+		{`{"sky": []}`, `cannot access key "org.maplibre.mlnrs:atmosphere-rim-blend" in JSON array`},
 	}
 	for c in cases {
 		files, err := generate(c[0])

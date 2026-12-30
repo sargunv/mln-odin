@@ -9,7 +9,7 @@ import "core:strings"
 import mln_wire "mln:wire"
 
 // Style properties with the same values share one enum through aliases (`Raster_Resampling_Type`,
-// `Light_Anchor_Type`), so that generic property code is instantiated once per distinct set of values.
+// `Circle_Pitch_Scale_Type`), so that generic property code is instantiated once per distinct set of values.
 
 // Any of this file's enums. The `style_enum_*` procs take them all.
 Style_Enum :: union {
@@ -23,6 +23,7 @@ Style_Enum :: union {
 	Fill_Extrusion_Roof_Shape_Type,
 	Fill_Extrusion_Roof_Orientation_Type,
 	Translate_Anchor_Type,
+	Light_Anchor_Type,
 	Symbol_Placement_Type,
 	Height_Mode,
 	Symbol_Z_Order_Type,
@@ -60,6 +61,8 @@ style_enum_names :: proc($E: typeid) -> []string where intrinsics.type_is_varian
 		return slice.enumerated_array(&fill_extrusion_roof_orientation_type_names)
 	} else when E == Translate_Anchor_Type {
 		return slice.enumerated_array(&translate_anchor_type_names)
+	} else when E == Light_Anchor_Type {
+		return slice.enumerated_array(&light_anchor_type_names)
 	} else when E == Symbol_Placement_Type {
 		return slice.enumerated_array(&symbol_placement_type_names)
 	} else when E == Height_Mode {
@@ -455,7 +458,23 @@ Circle_Pitch_Scale_Type :: Translate_Anchor_Type
 
 Hillshade_Illumination_Anchor_Type :: Translate_Anchor_Type
 
-Light_Anchor_Type :: Translate_Anchor_Type
+// Coordinate frame that the style's directional `light` is anchored to.
+Light_Anchor_Type :: enum u8 {
+	// Aligned to the map's local compass (north and zenith at the center).
+	Map,
+	// Aligned to the viewport's rotation.
+	Viewport,
+	// Experimental: fixed in Earth's 3D planetary frame (subsolar direction
+	// referenced at 0°N, 0°E), independent of camera position and rotation.
+	Planet,
+}
+
+@(private = "file", rodata)
+light_anchor_type_names := [Light_Anchor_Type]string {
+	.Map      = "map",
+	.Viewport = "viewport",
+	.Planet   = "org.maplibre.mlnrs:planet",
+}
 
 Symbol_Placement_Type :: enum u8 {
 	Point,

@@ -404,6 +404,51 @@ style__json__tests__ground_lighting_mix_is_skipped_on_load_and_refused_on_edit_b
 	testing.expect_value(t, property(t, &experimental, "route", LINE_MIX), nil)
 }
 
+@(test)
+style__json__tests__planet_light_anchor_and_atmosphere_rim_are_gated_behind_experimental_style :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	PLANET :: "org.maplibre.mlnrs:planet"
+	RIM_BLEND :: "org.maplibre.mlnrs:atmosphere-rim-blend"
+	HALO_COLOR :: "org.maplibre.mlnrs:atmosphere-halo-color"
+	HALO_SIZE :: "org.maplibre.mlnrs:atmosphere-halo-size"
+
+	DOC ::
+		`{"version":8,"light":{"anchor":"` +
+		PLANET +
+		`","intensity":0.5},"sky":{"atmosphere-blend":0.25,"` +
+		RIM_BLEND +
+		`":1,"` +
+		HALO_COLOR +
+		`":"rgba(96, 168, 255, 0.5)","` +
+		HALO_SIZE +
+		`":0.1},"sources":{},"layers":[]}`
+
+	root_json :: proc(t: ^testing.T, style: ^Style, name: string, loc := #caller_location) -> string {
+		json, err := style_root_property_json(style, name, context.temp_allocator)
+		expect_ok(t, err, loc)
+		return json.? or_else ""
+	}
+
+	standard := style_make(style_registry_with_builtins())
+	defer style_destroy(&standard)
+	style_load_json(&standard, DOC)
+	testing.expect_value(t, root_json(t, &standard, "light"), `{"intensity":0.5}`)
+	testing.expect_value(t, root_json(t, &standard, "sky"), `{"atmosphere-blend":0.25}`)
+
+	for edit in ([?][2]string{{"light", `{"anchor":"` + PLANET + `"}`}, {"light", `{"anchor":["step",["zoom"],"` + PLANET + `",12,"map"]}`}, {"sky", `{"` + RIM_BLEND + `":1}`}, {"sky", `{"` + HALO_COLOR + `":"#60a8ff"}`}, {"sky", `{"` + HALO_SIZE + `":0.1}`}}) {
+		assert_fails(t, style_set_root_property_json(&standard, edit[0], edit[1]), .Invalid_Argument, "experimental")
+	}
+
+	experimental := style_make(style_registry_experimental_builtins())
+	defer style_destroy(&experimental)
+	style_load_json(&experimental, DOC)
+	testing.expect(t, strings.contains(root_json(t, &experimental, "light"), PLANET))
+	sky := root_json(t, &experimental, "sky")
+	testing.expect(t, strings.contains(sky, RIM_BLEND))
+	testing.expect(t, strings.contains(sky, HALO_COLOR))
+	testing.expect(t, strings.contains(sky, HALO_SIZE))
+}
+
 // A name of an extension's (`<namespace>:<name>`) that a layer's type has a
 // property of is that property, not a member of the layer.
 @(test)

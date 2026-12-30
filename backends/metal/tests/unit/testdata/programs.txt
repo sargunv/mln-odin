@@ -19,13 +19,13 @@ program SkyShader msl=17656:84695def88f8d440 fast_math=true vertex=vertexMain fr
   variant Mercator defines= table=b5:5:11;b5:160|b5:5:10;b5:160
   variant Globe defines=PROJECTION_GLOBE table=b5:5:11;b5:160|b5:5:10;b5:160
   variant Globe defines=PROJECTION_GLOBE table=b5:5:11;b5:160|b5:5:10;b5:160
-program AtmosphereShader msl=19954:6bd8f75de0ace28f fast_math=true vertex=vertexMain fragment=fragmentMain first=6 properties=
+program AtmosphereShader msl=21815:52e4c795d0fc56f5 fast_math=true vertex=vertexMain fragment=fragmentMain first=6 properties=
   layout declared 0:16:0:6:4:1
   layout single 0:16:0:6:4:1
-  variant Mercator defines= table=b5:5:11;b5:96|b5:5:10;b5:96
-  variant Mercator defines= table=b5:5:11;b5:96|b5:5:10;b5:96
-  variant Globe defines=PROJECTION_GLOBE table=b5:5:11;b5:96|b5:5:10;b5:96
-  variant Globe defines=PROJECTION_GLOBE table=b5:5:11;b5:96|b5:5:10;b5:96
+  variant Mercator defines= table=b5:5:11;b5:128|b5:5:10;b5:128
+  variant Mercator defines= table=b5:5:11;b5:128|b5:5:10;b5:128
+  variant Globe defines=PROJECTION_GLOBE table=b5:5:11;b5:128|b5:5:10;b5:128
+  variant Globe defines=PROJECTION_GLOBE table=b5:5:11;b5:128|b5:5:10;b5:128
 program LayerCompositeShader msl=19169:5142053fc9e3fdec fast_math=true vertex=vertexMain fragment=fragmentMain first=6 properties=
   layout declared 0:16:0:6:4:1
   layout single 0:16:0:6:4:1
@@ -149,7 +149,7 @@ program RasterShader msl=22091:3cb9f02e31f72ad5 fast_math=true vertex=vertexMain
   variant Mercator defines=CLIP_LAYER_DEPTH table=b0:0:01,b4:4:10,b2:2:10,b5:5:11,g:1:10,t0:0:01,s0:0:01;b0:144,b4:208,b2:32,b5:96,t0:0|b4:4:10,b2:2:10,b5:5:10,g:1:10;b4:208,b2:32,b5:96
   variant Globe defines=CLIP_LAYER_DEPTH,PROJECTION_GLOBE table=b0:0:01,b4:4:10,b2:2:10,b5:5:11,g:1:10,t0:0:01,s0:0:01;b0:144,b4:208,b2:32,b5:96,t0:0|b4:4:10,b2:2:10,b5:5:10,g:1:10;b4:208,b2:32,b5:96
   variant Globe defines=CLIP_LAYER_DEPTH,PROJECTION_GLOBE table=b0:0:01,b4:4:10,b2:2:10,b5:5:11,g:1:10,t0:0:01,s0:0:01;b0:144,b4:208,b2:32,b5:96,t0:0|b4:4:10,b2:2:10,b5:5:10,g:1:10;b4:208,b2:32,b5:96
-program FillExtrusionShader msl=34540:d90b20b4c6f47838 fast_math=true vertex=vertexMain fragment=fragmentMain first=7 properties=base,color,height,opacity,roof_color,roof_height
+program FillExtrusionShader msl=34542:48fdc7952d7ec21c fast_math=true vertex=vertexMain fragment=fragmentMain first=7 properties=base,color,height,opacity,roof_color,roof_height
   layout declared 0:16:0:7:4:1 1:13:0:8:4:1 2:31:0:9:16:1 3:29:0:10:8:1 4:29:0:11:8:1 5:29:0:12:8:1 6:28:0:13:4:1 7:15:0:14:8:1 8:29:0:15:8:1 9:31:0:16:16:1
   layout single 0:16:0:7:4:1 1:13:0:8:4:1 2:29:0:9:8:1 3:28:0:10:4:1 4:28:0:11:4:1 5:28:0:12:4:1 6:28:0:13:4:1 7:15:0:14:8:1 8:28:0:15:4:1 9:29:0:16:8:1
   variant Mercator defines= table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,g:1:10;b0:144,b4:208,b2:96,b6:208|b4:4:10,b2:2:10,b6:6:10,g:1:10;b4:208,b2:96,b6:208
@@ -160,7 +160,7 @@ program FillExtrusionShader msl=34540:d90b20b4c6f47838 fast_math=true vertex=ver
   variant Terrain defines=TERRAIN,HAS_UNIFORM_u_base,HAS_UNIFORM_u_color,HAS_UNIFORM_u_height,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_roof_color,HAS_UNIFORM_u_roof_height table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,g:1:10;b0:144,b4:208,b2:96,b6:208|b4:4:10,b2:2:10,b6:6:10,g:1:10;b4:208,b2:96,b6:208
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,g:1:10;b0:144,b4:208,b2:96,b6:208|b4:4:10,b2:2:10,b6:6:10,g:1:10;b4:208,b2:96,b6:208
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN,HAS_UNIFORM_u_base,HAS_UNIFORM_u_color,HAS_UNIFORM_u_height,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_roof_color,HAS_UNIFORM_u_roof_height table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,g:1:10;b0:144,b4:208,b2:96,b6:208|b4:4:10,b2:2:10,b6:6:10,g:1:10;b4:208,b2:96,b6:208
-program FillExtrusionInstancedShader msl=34851:a5be4ad12ee19fe2 fast_math=true vertex=vertexMain fragment=fragmentMain first=7 properties=base,color,height,opacity,roof_height
+program FillExtrusionInstancedShader msl=34853:beb48764bd57ffd2 fast_math=true vertex=vertexMain fragment=fragmentMain first=7 properties=base,color,height,opacity,roof_height
   layout declared 0:16:0:7:4:1 1:16:0:8:4:2 2:13:0:9:4:2 3:31:0:10:16:2 4:29:0:11:8:2 5:29:0:12:8:2 6:29:0:13:8:2 7:16:0:14:4:2 8:13:0:15:4:2 9:30:0:16:12:2 10:15:0:17:8:2 11:29:0:18:8:2
   layout single 0:16:0:7:4:1 1:16:0:8:4:2 2:13:0:9:4:2 3:29:0:10:8:2 4:28:0:11:4:2 5:28:0:12:4:2 6:28:0:13:4:2 7:16:0:14:4:2 8:13:0:15:4:2 9:30:0:16:12:2 10:15:0:17:8:2 11:28:0:18:4:2
   variant Mercator defines= table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,g:1:10;b0:144,b4:208,b2:96,b6:208|b4:4:10,b2:2:10,b6:6:10,g:1:10;b4:208,b2:96,b6:208
@@ -171,7 +171,7 @@ program FillExtrusionInstancedShader msl=34851:a5be4ad12ee19fe2 fast_math=true v
   variant Terrain defines=TERRAIN,HAS_UNIFORM_u_base,HAS_UNIFORM_u_color,HAS_UNIFORM_u_height,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_roof_height table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,g:1:10;b0:144,b4:208,b2:96,b6:208|b4:4:10,b2:2:10,b6:6:10,g:1:10;b4:208,b2:96,b6:208
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,g:1:10;b0:144,b4:208,b2:96,b6:208|b4:4:10,b2:2:10,b6:6:10,g:1:10;b4:208,b2:96,b6:208
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN,HAS_UNIFORM_u_base,HAS_UNIFORM_u_color,HAS_UNIFORM_u_height,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_roof_height table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,g:1:10;b0:144,b4:208,b2:96,b6:208|b4:4:10,b2:2:10,b6:6:10,g:1:10;b4:208,b2:96,b6:208
-program FillExtrusionPulledShader msl=36068:ba3019241dfe52c4 fast_math=true vertex=vertexMain fragment=fragmentMain first=- properties=base,color,height,opacity
+program FillExtrusionPulledShader msl=36070:80f66bad6d95aca8 fast_math=true vertex=vertexMain fragment=fragmentMain first=- properties=base,color,height,opacity
   layout declared
   layout single
   variant Mercator defines= table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,b7:7:10,b8:8:10,g:1:10;b0:144,b4:208,b2:96,b6:208,b7:4,b8:4|b4:4:10,b2:2:10,b6:6:10,b7:7:10,b8:8:10,g:1:10;b4:208,b2:96,b6:208,b7:4,b8:4
@@ -182,7 +182,7 @@ program FillExtrusionPulledShader msl=36068:ba3019241dfe52c4 fast_math=true vert
   variant Terrain defines=TERRAIN,HAS_UNIFORM_u_base,HAS_UNIFORM_u_color,HAS_UNIFORM_u_height,HAS_UNIFORM_u_opacity table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,b7:7:10,b9:9:10,g:1:10;b0:144,b4:208,b2:96,b6:208,b7:4,b9:4|b4:4:10,b2:2:10,b6:6:10,b7:7:10,b9:9:10,g:1:10;b4:208,b2:96,b6:208,b7:4,b9:4
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,b7:7:10,b8:8:10,b9:9:10,g:1:10;b0:144,b4:208,b2:96,b6:208,b7:4,b8:4,b9:4|b4:4:10,b2:2:10,b6:6:10,b7:7:10,b8:8:10,b9:9:10,g:1:10;b4:208,b2:96,b6:208,b7:4,b8:4,b9:4
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN,HAS_UNIFORM_u_base,HAS_UNIFORM_u_color,HAS_UNIFORM_u_height,HAS_UNIFORM_u_opacity table=b0:0:01,b4:4:10,b2:2:10,b6:6:11,b7:7:10,b9:9:10,g:1:10;b0:144,b4:208,b2:96,b6:208,b7:4,b9:4|b4:4:10,b2:2:10,b6:6:10,b7:7:10,b9:9:10,g:1:10;b4:208,b2:96,b6:208,b7:4,b9:4
-program FillExtrusionPatternShader msl=32963:55307f31adba348f fast_math=true vertex=vertexMain fragment=fragmentMain first=7 properties=base,height,opacity,pattern_from,pattern_pixel_ratio,pattern_to,roof_height
+program FillExtrusionPatternShader msl=32965:2523c865e3c86e1f fast_math=true vertex=vertexMain fragment=fragmentMain first=7 properties=base,height,opacity,pattern_from,pattern_pixel_ratio,pattern_to,roof_height
   layout declared 0:16:0:7:4:1 1:13:0:8:4:1 2:29:0:9:8:1 3:29:0:10:8:1 4:29:0:11:8:1 5:15:0:12:8:1 6:15:0:13:8:1 7:29:0:14:8:1 8:28:0:15:4:1 9:15:0:16:8:1 10:29:0:17:8:1
   layout single 0:16:0:7:4:1 1:13:0:8:4:1 2:28:0:9:4:1 3:28:0:10:4:1 4:28:0:11:4:1 5:15:0:12:8:1 6:15:0:13:8:1 7:28:0:14:4:1 8:28:0:15:4:1 9:15:0:16:8:1 10:28:0:17:4:1
   variant Mercator defines= table=b0:0:01,b4:4:10,b2:2:10,b5:5:11,b6:6:11,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b2:96,b5:48,b6:208,t0:0|b4:4:10,b2:2:10,b5:5:10,b6:6:10,g:1:10;b4:208,b2:96,b5:48,b6:208
@@ -193,7 +193,7 @@ program FillExtrusionPatternShader msl=32963:55307f31adba348f fast_math=true ver
   variant Terrain defines=TERRAIN,HAS_UNIFORM_u_base,HAS_UNIFORM_u_height,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_pattern_from,HAS_UNIFORM_u_pattern_pixel_ratio,HAS_UNIFORM_u_pattern_to,HAS_UNIFORM_u_roof_height table=b0:0:01,b4:4:10,b2:2:10,b5:5:11,b6:6:11,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b2:96,b5:48,b6:208,t0:0|b4:4:10,b2:2:10,b5:5:10,b6:6:10,g:1:10;b4:208,b2:96,b5:48,b6:208
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN table=b0:0:01,b4:4:10,b2:2:10,b5:5:11,b6:6:11,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b2:96,b5:48,b6:208,t0:0|b4:4:10,b2:2:10,b5:5:10,b6:6:10,g:1:10;b4:208,b2:96,b5:48,b6:208
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN,HAS_UNIFORM_u_base,HAS_UNIFORM_u_height,HAS_UNIFORM_u_opacity,HAS_UNIFORM_u_pattern_from,HAS_UNIFORM_u_pattern_pixel_ratio,HAS_UNIFORM_u_pattern_to,HAS_UNIFORM_u_roof_height table=b0:0:01,b4:4:10,b2:2:10,b5:5:11,b6:6:11,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b2:96,b5:48,b6:208,t0:0|b4:4:10,b2:2:10,b5:5:10,b6:6:10,g:1:10;b4:208,b2:96,b5:48,b6:208
-program FillExtrusionPatternInstancedShader msl=34506:88c2e4063cea1649 fast_math=true vertex=vertexMain fragment=fragmentMain first=7 properties=base,height,opacity,pattern_from,pattern_pixel_ratio,pattern_to,roof_height
+program FillExtrusionPatternInstancedShader msl=34508:69e59bdbf6bf0c8d fast_math=true vertex=vertexMain fragment=fragmentMain first=7 properties=base,height,opacity,pattern_from,pattern_pixel_ratio,pattern_to,roof_height
   layout declared 0:16:0:7:4:1 1:16:0:8:4:2 2:13:0:9:4:2 3:29:0:10:8:2 4:29:0:11:8:2 5:29:0:12:8:2 6:15:0:13:8:2 7:15:0:14:8:2 8:29:0:15:8:2 9:16:0:16:4:2 10:13:0:17:4:2 11:30:0:18:12:2 12:15:0:19:8:2 13:29:0:20:8:2
   layout single 0:16:0:7:4:1 1:16:0:8:4:2 2:13:0:9:4:2 3:28:0:10:4:2 4:28:0:11:4:2 5:28:0:12:4:2 6:15:0:13:8:2 7:15:0:14:8:2 8:28:0:15:4:2 9:16:0:16:4:2 10:13:0:17:4:2 11:30:0:18:12:2 12:15:0:19:8:2 13:28:0:20:4:2
   variant Mercator defines= table=b0:0:01,b4:4:10,b2:2:10,b5:5:11,b6:6:11,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b2:96,b5:48,b6:208,t0:0|b4:4:10,b2:2:10,b5:5:10,b6:6:10,g:1:10;b4:208,b2:96,b5:48,b6:208

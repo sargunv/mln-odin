@@ -628,9 +628,14 @@ when FEATURE_PLUGINS {
 			placement_fade              = frame.placement_fade,
 		}
 		light := frame.light
+		light_anchor := mln_style.evaluated_uniform(&light.anchor)
+		position := mln_style.position_cartesian(mln_style.evaluated_uniform(&light.position))
+		if light_anchor == .Planet {
+			position = mln_engine.light_position(light, &frame.transform_params.view)
+		}
 		value.light = {
-			anchor    = .Viewport if mln_style.evaluated_uniform(&light.anchor) == .Viewport else .Map,
-			position  = mln_style.position_cartesian(mln_style.evaluated_uniform(&light.position)),
+			anchor    = .Viewport if light_anchor == .Viewport else .Map,
+			position  = position,
 			color     = from_color(mln_style.evaluated_uniform(&light.color)),
 			intensity = mln_style.evaluated_uniform(&light.intensity),
 		}

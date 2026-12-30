@@ -269,7 +269,14 @@ style_set_root_property_json :: proc(self: ^Style, name: string, json_: string) 
 	case "sky":
 		sky: Maybe(Sky)
 		if !is_null {
-			converted, ok := convert_sky(&convertible, functions, &error, self.allocator)
+			converted, ok := convert_sky_with(
+				&convertible,
+				functions,
+				self.registry.parser.experimental_style,
+				false,
+				&error,
+				self.allocator,
+			)
 			if !ok {
 				return conversion_error(context_, &error)
 			}

@@ -259,6 +259,9 @@ SPEC_TABLES :: [12]Spec_Tables_Entry {
 			{name = "horizon-fog-blend", scope = .Paint, interpolated = true},
 			{name = "sky-horizon-blend", scope = .Paint, interpolated = true},
 			{name = "atmosphere-blend", scope = .Paint, interpolated = true},
+			{name = "org.maplibre.mlnrs:atmosphere-rim-blend", scope = .Paint, interpolated = true},
+			{name = "org.maplibre.mlnrs:atmosphere-halo-color", scope = .Paint, interpolated = true},
+			{name = "org.maplibre.mlnrs:atmosphere-halo-size", scope = .Paint, interpolated = true},
 		},
 	},
 }

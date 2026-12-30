@@ -1,6 +1,8 @@
 package mln_style
 
 import "base:intrinsics"
+import "core:fmt"
+import "core:strings"
 import "core:sync"
 import "mln:support"
 
@@ -10,22 +12,49 @@ import "mln:support"
 // `sky_properties_destroy`.
 // derive(PropertySet(paint))
 Sky_Properties :: struct($S: Stage = .Transitionable) {
-	sky_color:         intrinsics.type_field_type(
+	sky_color:             intrinsics.type_field_type(
 		Of(Color),
 		STAGE[S],
 	) `property:"interpolated=true" default:"color_rgba(136.0 / 255.0, 198.0 / 255.0, 252.0 / 255.0, 1.0)"`,
-	horizon_color:     intrinsics.type_field_type(
+	horizon_color:         intrinsics.type_field_type(
 		Of(Color),
 		STAGE[S],
 	) `property:"interpolated=true" default:"COLOR_WHITE"`,
-	fog_color:         intrinsics.type_field_type(
+	fog_color:             intrinsics.type_field_type(
 		Of(Color),
 		STAGE[S],
 	) `property:"interpolated=true" default:"COLOR_WHITE"`,
-	fog_ground_blend:  intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.5"`,
-	horizon_fog_blend: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.8"`,
-	sky_horizon_blend: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.8"`,
-	atmosphere_blend:  intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.8"`,
+	fog_ground_blend:      intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.5"`,
+	horizon_fog_blend:     intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.8"`,
+	sky_horizon_blend:     intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.8"`,
+	atmosphere_blend:      intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.8"`,
+	// Experimental: physical Rayleigh atmosphere visibility along the planet's
+	// limb and outer shell (`NO_NUMBER` inherits `atmosphere_blend`).
+	atmosphere_rim_blend:  intrinsics.type_field_type(
+		Of(f32),
+		STAGE[S],
+	) `property:"name=org.maplibre.mlnrs:atmosphere-rim-blend,interpolated=true" default:"NO_NUMBER"`,
+	// Experimental: soft atmospheric halo glow color around the globe's limb.
+	atmosphere_halo_color: intrinsics.type_field_type(
+		Of(Color),
+		STAGE[S],
+	) `property:"name=org.maplibre.mlnrs:atmosphere-halo-color,interpolated=true" default:"color_rgba(0.0, 0.0, 0.0, 0.0)"`,
+	// Experimental: extent of the soft outer halo in planet radii.
+	atmosphere_halo_size:  intrinsics.type_field_type(
+		Of(f32),
+		STAGE[S],
+	) `property:"name=org.maplibre.mlnrs:atmosphere-halo-size,interpolated=true" default:"0.08"`,
+}
+
+// Resolves the physical Rayleigh rim visibility in `[0, 1]`, falling back to
+// `atmosphere_blend` when `atmosphere_rim_blend` is unset.
+@(require_results)
+sky_properties_resolved_atmosphere_rim_blend :: proc(self: ^Sky_Properties(.Possibly_Evaluated)) -> f32 {
+	value := evaluated_uniform(&self.atmosphere_rim_blend)
+	if value <= NO_NUMBER {
+		value = evaluated_uniform(&self.atmosphere_blend)
+	}
+	return support.clamp_nan(value, 0.0, 1.0)
 }
 
 // The style's sky.
@@ -104,6 +133,20 @@ sky_property :: proc(self: ^Sky, name: string, allocator := context.allocator) -
 	return property(self, name, allocator)
 }
 
+// Whether `name`, or the property that it is the transition of, is an
+// experimental property of the sky, which
+// `style_registry_enable_experimental_style` allows.
+@(private = "file", require_results)
+is_experimental_sky_property :: proc(name: string) -> bool {
+	switch strings.trim_suffix(name, "-transition") {
+	case "org.maplibre.mlnrs:atmosphere-rim-blend",
+	     "org.maplibre.mlnrs:atmosphere-halo-color",
+	     "org.maplibre.mlnrs:atmosphere-halo-size":
+		return true
+	}
+	return false
+}
+
 // Converts the style's `sky`, whose expressions parse against `functions`.
 // `ok` false, with `error` set, for a value that is no sky. Returns memory
 // from `allocator`; free it with
@@ -111,6 +154,24 @@ sky_property :: proc(self: ^Sky, name: string, allocator := context.allocator) -
 convert_sky :: proc(
 	value: ^Convertible,
 	functions: ^Functions,
+	error: ^Convertible_Error,
+	allocator := context.allocator,
+) -> (
+	sky: Sky,
+	ok: bool,
+) {
+	return convert_sky_with(value, functions, true, false, error, allocator)
+}
+
+// `convert_sky`, enforcing `experimental_style`. When `skip_experimental` is
+// true (style document load), disabled experimental properties warn and are
+// skipped rather than failing the whole sky object.
+@(private)
+convert_sky_with :: proc(
+	value: ^Convertible,
+	functions: ^Functions,
+	experimental_style: bool,
+	skip_experimental: bool,
 	error: ^Convertible_Error,
 	allocator := context.allocator,
 ) -> (
@@ -125,6 +186,16 @@ convert_sky :: proc(
 	it := names(Sky, context.temp_allocator)
 	for name in names_next(&it) {
 		member := convertible_object_member(value, name) or_continue
+		if !experimental_style && is_experimental_sky_property(name) {
+			message := fmt.tprintf("sky: enable experimental style features to use '%s'", name)
+			if skip_experimental {
+				support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Style sky property is invalid", {"error", message})
+				continue
+			}
+			convertible_error_set(error, message)
+			sky_properties_destroy(&sky.properties, allocator)
+			return {}, false
+		}
 		if conversion_error, failed := sky_set_property(&sky, name, &member, functions, allocator).?; failed {
 			convertible_error_set(error, conversion_error.message)
 			sky_properties_destroy(&sky.properties, allocator)

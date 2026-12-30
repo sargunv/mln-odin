@@ -96,29 +96,42 @@ Shadow_Tile_Receiver :: struct {
 	globe: [4]f32,
 }
 
-// The style's light vector in the map frame (`x` east, `y` south, `z` up),
-// rotated with the viewport when `light.anchor == .Viewport`.
+// The style's light vector in the map's local tangent frame at `view`'s center
+// (`x` east, `y` south, `z` up), rotated with the viewport when
+// `light.anchor == .Viewport` and projected from Earth's fixed 3D frame when
+// `light.anchor == .Planet`.
 //
 // Note that `mln_style.position_cartesian` stores `x` and `y` pointing *away*
 // from the light (in the shadow direction) and `z` pointing *up* toward the
 // light, matching `fill-extrusion`'s inward normals.
 @(require_results)
 light_position :: proc(light: ^Evaluated_Light, view: ^View) -> [3]f32 {
-	light_pos := mln_style.position_cartesian(mln_style.evaluated_uniform(&light.position))
-	if mln_style.evaluated_uniform(&light.anchor) == .Viewport {
-		return glam.mat3_mul_vec3(glam.mat3_from_rotation_z(f32(view_bearing_rad(view))), light_pos)
+	raw := mln_style.position_cartesian(mln_style.evaluated_uniform(&light.position))
+	switch mln_style.evaluated_uniform(&light.anchor) {
+	case .Map:
+	case .Viewport:
+		angle := view_bearing_rad(view) + view_roll(view) - view_north_orientation_angle(view)
+		return glam.mat3_mul_vec3(glam.mat3_from_rotation_z(f32(angle)), raw)
+	case .Planet:
+		sun := [3]f64{-f64(raw.x), f64(raw.y), f64(raw.z)}
+		east, south, up := globe_tangent_frame(view)
+		return {f32(-linalg.dot(sun, east)), f32(-linalg.dot(sun, south)), f32(linalg.dot(sun, up))}
 	}
-	return light_pos
+	return raw
 }
 
-// `light_position` rotated into the globe's unit-sphere frame so the light
-// falls on the map center from the same local direction as on Mercator.
+// The vector toward the sun in the globe's unit-sphere frame, preserving the
+// style's radial distance.
 @(require_results)
 globe_light_position :: proc(light: ^Evaluated_Light, view: ^View) -> [3]f32 {
+	if mln_style.evaluated_uniform(&light.anchor) == .Planet {
+		position := mln_style.position_cartesian(mln_style.evaluated_uniform(&light.position))
+		return {-position.x, position.y, position.z}
+	}
 	position := ([3]f64)(light_position(light, view))
 	east, south, up := globe_tangent_frame(view)
-	v := east * position.x + south * position.y + up * position.z
-	return ([3]f32)(v)
+	// Only the horizontal components of the map light point away from the sun.
+	return ([3]f32)(up * position.z - east * position.x - south * position.y)
 }
 
 // Orthonormal `(east, south, up)` tangent frame on the unit sphere at `view`'s

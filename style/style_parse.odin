@@ -303,7 +303,8 @@ parser_parse_sky :: proc(self: ^Parser, value: ^Json) {
 	error: Convertible_Error
 	defer convertible_error_destroy(&error)
 	convertible := convertible_from_t(value)
-	converted, ok := convert_sky(&convertible, self.registry.parser.functions, &error)
+	parser := self.registry.parser
+	converted, ok := convert_sky_with(&convertible, parser.functions, parser.experimental_style, true, &error)
 	if !ok {
 		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Style sky is invalid", {"error", error.message})
 		return

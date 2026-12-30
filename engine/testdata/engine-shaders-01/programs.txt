@@ -50,13 +50,15 @@ msl vertexMain fragmentMain true 2543 e095b4731d679a5d
 program AtmosphereShader
 reads None None false
 attribute pos Short2 All
-uniform atmosphere Block(BlockBinding(5)) Both All AtmospherePropsUBO 96
+uniform atmosphere Block(BlockBinding(5)) Both All AtmospherePropsUBO 128
 member inv_view_projection Mat4 0
 member camera_position Vec4 64
 member sun_position Vec4 80
+member halo_color Vec4 96
+member rim_params Vec4 112
 properties 0
 defines []
-msl vertexMain fragmentMain true 5039 db1af5839194668c
+msl vertexMain fragmentMain true 6853 d6000157b5a04951
 program LayerCompositeShader
 reads None None false
 attribute pos Short2 All

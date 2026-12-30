@@ -368,7 +368,6 @@ random_light :: proc(r: ^Rng) -> Evaluated_Light {
 Function :: enum {
 	Light,
 	Globe_Light,
-	Sun,
 	Params,
 	Matrices,
 	Tile_Receiver,
@@ -424,10 +423,6 @@ expect_views :: proc(
 		if expected[.Globe_Light] != 0 {
 			position := globe_light_position(&light, &view)
 			hash_f32s(&h[.Globe_Light], ..position[:])
-		}
-		if expected[.Sun] != 0 {
-			position := sun_position(&light, &view, blend)
-			hash_f32s(&h[.Sun], ..position[:])
 		}
 		proj := view_projection_matrix_with(&view, view_horizon_near_z(&view), false)
 		if expected[.Params] != 0 {
@@ -502,12 +497,11 @@ port__render__shadow__fit__mercator_fits_match_rust :: proc(t: ^testing.T) {
 	expect_views(
 		t,
 		#partial [Function]Hash {
-			.Light = 0xd0492237f6828f9d,
-			.Globe_Light = 0xa9492a9ed14cf2a1,
-			.Sun = 0x4939a49017cf3643,
-			.Params = 0x4e900a45e52002bd,
-			.Matrices = 0x40af470b329cbc36,
-			.Tile_Receiver = 0xf56ac642e469b6ea,
+			.Light = 0xfa72c06734bee57d,
+			.Globe_Light = 0xebb203bfeb9147bc,
+			.Params = 0xfeca03ce8bc0e234,
+			.Matrices = 0x6b72b82c31ba1bf5,
+			.Tile_Receiver = 0xe3f8875f185de68c,
 		},
 		.Zero_To_One,
 		mercator,
@@ -520,8 +514,8 @@ port__render__shadow__fit__mercator_projections_match_rust :: proc(t: ^testing.T
 	expect_views(
 		t,
 		#partial [Function]Hash {
-			.Params = 0x4e900a45e52002bd,
-			.Caster = 0xfac95ffc2a45ece2,
+			.Params = 0xfeca03ce8bc0e234,
+			.Caster = 0x7bdf142df519aea2,
 			.Ground = 0xbb4cb1641d2eaaa8,
 		},
 		.Zero_To_One,
@@ -534,11 +528,7 @@ port__render__shadow__fit__globe_lights_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	expect_views(
 		t,
-		#partial [Function]Hash {
-			.Light = 0xd0492237f6828f9d,
-			.Globe_Light = 0xa9492a9ed14cf2a1,
-			.Sun = 0x4939a49017cf3643,
-		},
+		#partial [Function]Hash{.Light = 0xfa72c06734bee57d, .Globe_Light = 0xebb203bfeb9147bc},
 		.Negative_One_To_One,
 		globe,
 	)
@@ -550,10 +540,10 @@ port__render__shadow__fit__globe_fits_match_rust :: proc(t: ^testing.T) {
 	expect_views(
 		t,
 		#partial [Function]Hash {
-			.Params = 0xcc932c04ca7db8ea,
-			.Matrices = 0xbb9ab4c493d2cfa6,
-			.Tile_Receiver = 0x9de64de025b7aff5,
-			.Caster = 0xf2c669c978b40c45,
+			.Params = 0xc61058de24a22f10,
+			.Matrices = 0x36a50d8224c3f2c0,
+			.Tile_Receiver = 0x200f6f82eec0e86c,
+			.Caster = 0x777f32036bb2a187,
 			.Ground = 0xf3885d8d730b0a81,
 		},
 		.Negative_One_To_One,
@@ -567,13 +557,12 @@ port__render__shadow__fit__transition_fits_match_rust :: proc(t: ^testing.T) {
 	expect_views(
 		t,
 		#partial [Function]Hash {
-			.Light = 0x89db9f37cc326aa6,
-			.Globe_Light = 0xc76f9ec23d024ea1,
-			.Sun = 0x949512bb1b2ed7b8,
-			.Params = 0xe891013ffc4b1515,
-			.Matrices = 0xda113520a76089e4,
-			.Tile_Receiver = 0xef5982eb40920056,
-			.Caster = 0x3b59538a41be3f80,
+			.Light = 0x8dc73424415a5e73,
+			.Globe_Light = 0x7c8a93070787c586,
+			.Params = 0xfbfb7a0627480e29,
+			.Matrices = 0x13bd07ee8a16fe3c,
+			.Tile_Receiver = 0xcc53714708b747b7,
+			.Caster = 0xa1e83b75e773b26f,
 			.Ground = 0xa732403c01b8f06c,
 		},
 		.Zero_To_One,
@@ -671,13 +660,13 @@ ground_of_tile :: proc(
 @(test)
 port__render__shadow__fit__mercator_fits_over_terrain_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_ground_fits(t, 0xadc2291e87c0c46b, view_projection_mercator)
+	expect_ground_fits(t, 0x1adf07076edb8662, view_projection_mercator)
 }
 
 @(test)
 port__render__shadow__fit__globe_fits_over_terrain_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_ground_fits(t, 0x9ab7c62835810c82, view_projection_vertical_perspective)
+	expect_ground_fits(t, 0x44d3202413509d14, view_projection_vertical_perspective)
 }
 
 // A ground that drew no tile is at sea level.
@@ -919,19 +908,19 @@ expect_passes :: proc(
 @(test)
 port__render__sky_pass__mercator_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x833e4253c4e95312, 0x13f631ef6a6fdd25, 0x9b04e11d37fcc583, 22, mercator)
+	expect_passes(t, 0x8ac121686cc574c9, 0x13f631ef6a6fdd25, 0x173f1d0b0c432bdc, 22, mercator)
 }
 
 @(test)
 port__render__sky_pass__globe_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0xfedfc5683e4255fd, 0x22fe3a4b1023b43b, 0x5fde120e87efd17d, 22, globe)
+	expect_passes(t, 0x1da3a07eb10cdde4, 0x22fe3a4b1023b43b, 0xc9d205874cd77b8f, 22, globe)
 }
 
 @(test)
 port__render__sky_pass__transition_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x3008726bd08ab389, 0xa1ab5d7ac9312d11, 0xce5b8da2f66f45c9, 5, transition)
+	expect_passes(t, 0xbf36ca27040be0ef, 0xa1ab5d7ac9312d11, 0xb56d4a5914eb001c, 5, transition)
 }
 
 @(test)
