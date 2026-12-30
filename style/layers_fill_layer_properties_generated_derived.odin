@@ -498,6 +498,35 @@ fill_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+fill_paint_properties_equal :: proc(a, b: ^Fill_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.fill_antialias, &b.fill_antialias) &&
+			transitionable_value_equal(&a.fill_color, &b.fill_color) &&
+			transitionable_value_equal(&a.fill_layer_blend, &b.fill_layer_blend) &&
+			transitionable_value_equal(&a.fill_layer_opacity, &b.fill_layer_opacity) &&
+			transitionable_value_equal(&a.fill_opacity, &b.fill_opacity) &&
+			transitionable_value_equal(&a.fill_outline_color, &b.fill_outline_color) &&
+			transitionable_value_equal(&a.fill_pattern, &b.fill_pattern) &&
+			transitionable_value_equal(&a.fill_rounded_corner_distance, &b.fill_rounded_corner_distance) &&
+			transitionable_value_equal(&a.fill_translate, &b.fill_translate) &&
+			transitionable_value_equal(&a.fill_translate_anchor, &b.fill_translate_anchor) &&
+			transitionable_value_equal(&a.fill_lighting_mix, &b.fill_lighting_mix)
+	} else {
+		return evaluated_equal(&a.fill_antialias, &b.fill_antialias) &&
+			evaluated_equal(&a.fill_color, &b.fill_color) &&
+			evaluated_equal(&a.fill_layer_blend, &b.fill_layer_blend) &&
+			evaluated_equal(&a.fill_layer_opacity, &b.fill_layer_opacity) &&
+			evaluated_equal(&a.fill_opacity, &b.fill_opacity) &&
+			evaluated_equal(&a.fill_outline_color, &b.fill_outline_color) &&
+			evaluated_equal(&a.fill_pattern, &b.fill_pattern) &&
+			evaluated_equal(&a.fill_rounded_corner_distance, &b.fill_rounded_corner_distance) &&
+			evaluated_equal(&a.fill_translate, &b.fill_translate) &&
+			evaluated_equal(&a.fill_translate_anchor, &b.fill_translate_anchor) &&
+			evaluated_equal(&a.fill_lighting_mix, &b.fill_lighting_mix)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 fill_paint_properties_clone :: proc(self: ^Fill_Paint_Properties($S), allocator := context.allocator) -> (out: Fill_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

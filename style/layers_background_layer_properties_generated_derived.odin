@@ -195,6 +195,21 @@ background_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (va
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+background_paint_properties_equal :: proc(a, b: ^Background_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.background_color, &b.background_color) &&
+			transitionable_value_equal(&a.background_opacity, &b.background_opacity) &&
+			transitionable_value_equal(&a.background_pattern, &b.background_pattern) &&
+			transitionable_value_equal(&a.background_lighting_mix, &b.background_lighting_mix)
+	} else {
+		return evaluated_equal(&a.background_color, &b.background_color) &&
+			evaluated_equal(&a.background_opacity, &b.background_opacity) &&
+			evaluated_equal(&a.background_pattern, &b.background_pattern) &&
+			evaluated_equal(&a.background_lighting_mix, &b.background_lighting_mix)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 background_paint_properties_clone :: proc(self: ^Background_Paint_Properties($S), allocator := context.allocator) -> (out: Background_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

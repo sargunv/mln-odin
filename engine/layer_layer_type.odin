@@ -39,6 +39,16 @@ Evaluated_Layer :: struct($S: typeid) {
 	layer_type:             ^Erased_Layer_Type, // Strong.
 }
 
+// Whether both are the same values, for the same passes, of one layer style.
+@(private, require_results)
+evaluated_layer_equal :: proc(a, b: ^Evaluated_Layer($S)) -> bool {
+	if a.style != b.style || a.crossfade != b.crossfade || a.render_passes != b.render_passes {
+		return false
+	}
+	equal := a.style.type.paint_set.equal_evaluated
+	return equal == nil || equal(&a.paint, &b.paint)
+}
+
 // Leaves the `arc` header and the interface untouched.
 evaluated_layer_destroy :: proc(self: ^Evaluated_Layer($S)) {
 	allocator := self.arc.allocator if self.arc.allocator.procedure != nil else context.allocator

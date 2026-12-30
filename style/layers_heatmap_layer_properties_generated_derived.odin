@@ -355,6 +355,25 @@ heatmap_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+heatmap_paint_properties_equal :: proc(a, b: ^Heatmap_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.heatmap_color, &b.heatmap_color) &&
+			transitionable_value_equal(&a.heatmap_intensity, &b.heatmap_intensity) &&
+			transitionable_value_equal(&a.heatmap_opacity, &b.heatmap_opacity) &&
+			transitionable_value_equal(&a.heatmap_radius, &b.heatmap_radius) &&
+			transitionable_value_equal(&a.heatmap_weight, &b.heatmap_weight) &&
+			transitionable_value_equal(&a.heatmap_lighting_mix, &b.heatmap_lighting_mix)
+	} else {
+		return evaluated_equal(&a.heatmap_color, &b.heatmap_color) &&
+			evaluated_equal(&a.heatmap_intensity, &b.heatmap_intensity) &&
+			evaluated_equal(&a.heatmap_opacity, &b.heatmap_opacity) &&
+			evaluated_equal(&a.heatmap_radius, &b.heatmap_radius) &&
+			evaluated_equal(&a.heatmap_weight, &b.heatmap_weight) &&
+			evaluated_equal(&a.heatmap_lighting_mix, &b.heatmap_lighting_mix)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 heatmap_paint_properties_clone :: proc(self: ^Heatmap_Paint_Properties($S), allocator := context.allocator) -> (out: Heatmap_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

@@ -1810,6 +1810,43 @@ symbol_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value:
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+symbol_paint_properties_equal :: proc(a, b: ^Symbol_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.icon_color, &b.icon_color) &&
+			transitionable_value_equal(&a.icon_halo_blur, &b.icon_halo_blur) &&
+			transitionable_value_equal(&a.icon_halo_color, &b.icon_halo_color) &&
+			transitionable_value_equal(&a.icon_halo_width, &b.icon_halo_width) &&
+			transitionable_value_equal(&a.icon_opacity, &b.icon_opacity) &&
+			transitionable_value_equal(&a.icon_translate, &b.icon_translate) &&
+			transitionable_value_equal(&a.icon_translate_anchor, &b.icon_translate_anchor) &&
+			transitionable_value_equal(&a.symbol_lighting_mix, &b.symbol_lighting_mix) &&
+			transitionable_value_equal(&a.text_color, &b.text_color) &&
+			transitionable_value_equal(&a.text_halo_blur, &b.text_halo_blur) &&
+			transitionable_value_equal(&a.text_halo_color, &b.text_halo_color) &&
+			transitionable_value_equal(&a.text_halo_width, &b.text_halo_width) &&
+			transitionable_value_equal(&a.text_opacity, &b.text_opacity) &&
+			transitionable_value_equal(&a.text_translate, &b.text_translate) &&
+			transitionable_value_equal(&a.text_translate_anchor, &b.text_translate_anchor)
+	} else {
+		return evaluated_equal(&a.icon_color, &b.icon_color) &&
+			evaluated_equal(&a.icon_halo_blur, &b.icon_halo_blur) &&
+			evaluated_equal(&a.icon_halo_color, &b.icon_halo_color) &&
+			evaluated_equal(&a.icon_halo_width, &b.icon_halo_width) &&
+			evaluated_equal(&a.icon_opacity, &b.icon_opacity) &&
+			evaluated_equal(&a.icon_translate, &b.icon_translate) &&
+			evaluated_equal(&a.icon_translate_anchor, &b.icon_translate_anchor) &&
+			evaluated_equal(&a.symbol_lighting_mix, &b.symbol_lighting_mix) &&
+			evaluated_equal(&a.text_color, &b.text_color) &&
+			evaluated_equal(&a.text_halo_blur, &b.text_halo_blur) &&
+			evaluated_equal(&a.text_halo_color, &b.text_halo_color) &&
+			evaluated_equal(&a.text_halo_width, &b.text_halo_width) &&
+			evaluated_equal(&a.text_opacity, &b.text_opacity) &&
+			evaluated_equal(&a.text_translate, &b.text_translate) &&
+			evaluated_equal(&a.text_translate_anchor, &b.text_translate_anchor)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 symbol_paint_properties_clone :: proc(self: ^Symbol_Paint_Properties($S), allocator := context.allocator) -> (out: Symbol_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

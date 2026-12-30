@@ -348,6 +348,33 @@ hillshade_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (val
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+hillshade_paint_properties_equal :: proc(a, b: ^Hillshade_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.hillshade_accent_color, &b.hillshade_accent_color) &&
+			transitionable_value_equal(&a.hillshade_exaggeration, &b.hillshade_exaggeration) &&
+			transitionable_value_equal(&a.hillshade_highlight_color, &b.hillshade_highlight_color) &&
+			transitionable_value_equal(&a.hillshade_illumination_altitude, &b.hillshade_illumination_altitude) &&
+			transitionable_value_equal(&a.hillshade_illumination_anchor, &b.hillshade_illumination_anchor) &&
+			transitionable_value_equal(&a.hillshade_illumination_direction, &b.hillshade_illumination_direction) &&
+			transitionable_value_equal(&a.hillshade_method, &b.hillshade_method) &&
+			transitionable_value_equal(&a.hillshade_shadow_color, &b.hillshade_shadow_color) &&
+			transitionable_value_equal(&a.hillshade_lighting_mix, &b.hillshade_lighting_mix) &&
+			transitionable_value_equal(&a.resampling, &b.resampling)
+	} else {
+		return evaluated_equal(&a.hillshade_accent_color, &b.hillshade_accent_color) &&
+			evaluated_equal(&a.hillshade_exaggeration, &b.hillshade_exaggeration) &&
+			evaluated_equal(&a.hillshade_highlight_color, &b.hillshade_highlight_color) &&
+			evaluated_equal(&a.hillshade_illumination_altitude, &b.hillshade_illumination_altitude) &&
+			evaluated_equal(&a.hillshade_illumination_anchor, &b.hillshade_illumination_anchor) &&
+			evaluated_equal(&a.hillshade_illumination_direction, &b.hillshade_illumination_direction) &&
+			evaluated_equal(&a.hillshade_method, &b.hillshade_method) &&
+			evaluated_equal(&a.hillshade_shadow_color, &b.hillshade_shadow_color) &&
+			evaluated_equal(&a.hillshade_lighting_mix, &b.hillshade_lighting_mix) &&
+			evaluated_equal(&a.resampling, &b.resampling)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 hillshade_paint_properties_clone :: proc(self: ^Hillshade_Paint_Properties($S), allocator := context.allocator) -> (out: Hillshade_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

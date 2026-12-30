@@ -751,6 +751,42 @@ line_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+line_paint_properties_equal :: proc(a, b: ^Line_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.line_blur, &b.line_blur) &&
+			transitionable_value_equal(&a.line_color, &b.line_color) &&
+			transitionable_value_equal(&a.line_dasharray, &b.line_dasharray) &&
+			transitionable_value_equal(&a.line_gap_width, &b.line_gap_width) &&
+			transitionable_value_equal(&a.line_gradient, &b.line_gradient) &&
+			transitionable_value_equal(&a.line_layer_blend, &b.line_layer_blend) &&
+			transitionable_value_equal(&a.line_layer_opacity, &b.line_layer_opacity) &&
+			transitionable_value_equal(&a.line_offset, &b.line_offset) &&
+			transitionable_value_equal(&a.line_opacity, &b.line_opacity) &&
+			transitionable_value_equal(&a.line_pattern, &b.line_pattern) &&
+			transitionable_value_equal(&a.line_translate, &b.line_translate) &&
+			transitionable_value_equal(&a.line_translate_anchor, &b.line_translate_anchor) &&
+			transitionable_value_equal(&a.line_width, &b.line_width) &&
+			transitionable_value_equal(&a.line_lighting_mix, &b.line_lighting_mix)
+	} else {
+		return evaluated_equal(&a.line_blur, &b.line_blur) &&
+			evaluated_equal(&a.line_color, &b.line_color) &&
+			evaluated_equal(&a.line_dasharray, &b.line_dasharray) &&
+			evaluated_equal(&a.line_gap_width, &b.line_gap_width) &&
+			evaluated_equal(&a.line_gradient, &b.line_gradient) &&
+			evaluated_equal(&a.line_layer_blend, &b.line_layer_blend) &&
+			evaluated_equal(&a.line_layer_opacity, &b.line_layer_opacity) &&
+			evaluated_equal(&a.line_offset, &b.line_offset) &&
+			evaluated_equal(&a.line_opacity, &b.line_opacity) &&
+			evaluated_equal(&a.line_pattern, &b.line_pattern) &&
+			evaluated_equal(&a.line_translate, &b.line_translate) &&
+			evaluated_equal(&a.line_translate_anchor, &b.line_translate_anchor) &&
+			evaluated_equal(&a.line_width, &b.line_width) &&
+			evaluated_equal(&a.line_lighting_mix, &b.line_lighting_mix) &&
+			evaluated_equal(&a.line_floor_width, &b.line_floor_width)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 line_paint_properties_clone :: proc(self: ^Line_Paint_Properties($S), allocator := context.allocator) -> (out: Line_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

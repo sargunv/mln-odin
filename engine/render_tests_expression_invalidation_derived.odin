@@ -121,6 +121,15 @@ probe_paint_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+probe_paint_equal :: proc(a, b: ^Probe_Paint($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return mln_style.transitionable_value_equal(&a.probe_value, &b.probe_value)
+	} else {
+		return mln_style.evaluated_equal(&a.probe_value, &b.probe_value)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 probe_paint_clone :: proc(self: ^Probe_Paint($S), allocator := context.allocator) -> (out: Probe_Paint(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

@@ -689,6 +689,10 @@ Evaluation :: struct {
 	// Explicit layer lighting mix in `[0, 1]`, or nil to inherit
 	// `light.org.maplibre.mlnrs:ground-lighting-mix` for draped ground layers.
 	lighting_mix:               Maybe(f32),
+	// Whether the layer changed something that it evaluates apart from its paint
+	// values, such as a color ramp: the engine then takes the values as changed,
+	// even where they equal the last frame's.
+	changed:                    bool,
 }
 
 // The layer draws nothing.
@@ -2357,8 +2361,14 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			evaluation.blend = layer_blend(&evaluated.paint) if layer_blend != nil else .Normal
 			self.base.passes = evaluation_passes(evaluation)
 			self.base.evaluation = evaluation
-			layer_values_set_evaluated(&self.values, &self.base, evaluated)
 			self.draws_dirty = true
+			evaluated.render_passes = self.base.passes
+			if !evaluation.changed && evaluated_layer_equal(evaluated, self.values.evaluated) {
+				// Whoever has the last values keeps them.
+				support.arc_release(evaluated)
+				return
+			}
+			layer_values_set_evaluated(&self.values, &self.base, evaluated)
 			tile_map_reset_built(&self.tiles)
 		},
 		has_transition = proc(s: ^Render_Layer) -> bool {

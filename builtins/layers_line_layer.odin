@@ -612,7 +612,8 @@ render_line_layer_evaluate :: proc(
 	// state. Each tile's draw builds its own ramp, where the device's
 	// texture size is known.
 	gradient := &cx.values.transitioning.line_gradient.value
-	if color_ramp_state_update(&self.color_ramp_state, gradient, cx.parameters) {
+	ramp_changed := color_ramp_state_update(&self.color_ramp_state, gradient, cx.parameters)
+	if ramp_changed {
 		self.color_ramp_version += 1
 	}
 	evaluated := &cx.evaluated.paint
@@ -632,6 +633,7 @@ render_line_layer_evaluate :: proc(
 		(alignment == nil || alignment^ != .Viewport)
 	evaluation.drapes_by_bearing = drapes_by_bearing
 	evaluation.lighting_mix = draped_lighting_mix(mln_style.evaluated_uniform(&evaluated.line_lighting_mix))
+	evaluation.changed = ramp_changed
 	return evaluation
 }
 
@@ -923,7 +925,10 @@ render_line_layer_wants_update :: proc(
 		return false
 	}
 	dasharray := &values.transitioning.line_dasharray
-	return !mln_style.transitioning_value_is_undefined(dasharray) || mln_style.transitioning_value_has_transition(dasharray)
+	return(
+		!mln_style.transitioning_value_is_undefined(dasharray) ||
+		mln_style.transitioning_value_has_transition(dasharray) \
+	)
 }
 
 // Adds the dash patterns of the tiles' buckets to the layer's dash

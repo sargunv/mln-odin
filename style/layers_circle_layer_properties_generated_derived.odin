@@ -543,6 +543,37 @@ circle_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value:
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+circle_paint_properties_equal :: proc(a, b: ^Circle_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.circle_blur, &b.circle_blur) &&
+			transitionable_value_equal(&a.circle_color, &b.circle_color) &&
+			transitionable_value_equal(&a.circle_opacity, &b.circle_opacity) &&
+			transitionable_value_equal(&a.circle_pitch_alignment, &b.circle_pitch_alignment) &&
+			transitionable_value_equal(&a.circle_pitch_scale, &b.circle_pitch_scale) &&
+			transitionable_value_equal(&a.circle_radius, &b.circle_radius) &&
+			transitionable_value_equal(&a.circle_stroke_color, &b.circle_stroke_color) &&
+			transitionable_value_equal(&a.circle_stroke_opacity, &b.circle_stroke_opacity) &&
+			transitionable_value_equal(&a.circle_stroke_width, &b.circle_stroke_width) &&
+			transitionable_value_equal(&a.circle_translate, &b.circle_translate) &&
+			transitionable_value_equal(&a.circle_translate_anchor, &b.circle_translate_anchor) &&
+			transitionable_value_equal(&a.circle_lighting_mix, &b.circle_lighting_mix)
+	} else {
+		return evaluated_equal(&a.circle_blur, &b.circle_blur) &&
+			evaluated_equal(&a.circle_color, &b.circle_color) &&
+			evaluated_equal(&a.circle_opacity, &b.circle_opacity) &&
+			evaluated_equal(&a.circle_pitch_alignment, &b.circle_pitch_alignment) &&
+			evaluated_equal(&a.circle_pitch_scale, &b.circle_pitch_scale) &&
+			evaluated_equal(&a.circle_radius, &b.circle_radius) &&
+			evaluated_equal(&a.circle_stroke_color, &b.circle_stroke_color) &&
+			evaluated_equal(&a.circle_stroke_opacity, &b.circle_stroke_opacity) &&
+			evaluated_equal(&a.circle_stroke_width, &b.circle_stroke_width) &&
+			evaluated_equal(&a.circle_translate, &b.circle_translate) &&
+			evaluated_equal(&a.circle_translate_anchor, &b.circle_translate_anchor) &&
+			evaluated_equal(&a.circle_lighting_mix, &b.circle_lighting_mix)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 circle_paint_properties_clone :: proc(self: ^Circle_Paint_Properties($S), allocator := context.allocator) -> (out: Circle_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

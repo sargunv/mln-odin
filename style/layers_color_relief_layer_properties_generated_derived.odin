@@ -195,6 +195,21 @@ color_relief_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+color_relief_paint_properties_equal :: proc(a, b: ^Color_Relief_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.color_relief_color, &b.color_relief_color) &&
+			transitionable_value_equal(&a.color_relief_opacity, &b.color_relief_opacity) &&
+			transitionable_value_equal(&a.color_relief_lighting_mix, &b.color_relief_lighting_mix) &&
+			transitionable_value_equal(&a.resampling, &b.resampling)
+	} else {
+		return evaluated_equal(&a.color_relief_color, &b.color_relief_color) &&
+			evaluated_equal(&a.color_relief_opacity, &b.color_relief_opacity) &&
+			evaluated_equal(&a.color_relief_lighting_mix, &b.color_relief_lighting_mix) &&
+			evaluated_equal(&a.resampling, &b.resampling)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 color_relief_paint_properties_clone :: proc(self: ^Color_Relief_Paint_Properties($S), allocator := context.allocator) -> (out: Color_Relief_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

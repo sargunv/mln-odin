@@ -546,16 +546,18 @@ when FEATURE_LAYER_COLOR_RELIEF {
 	) -> mln_engine.Evaluation {
 		// Build the ramp here rather than in transition(), which has no global state.
 		color := &cx.values.transitioning.color_relief_color.value
-		if color_ramp_state_update(&self.color_ramp_state, color, cx.parameters) {
+		ramp_changed := color_ramp_state_update(&self.color_ramp_state, color, cx.parameters)
+		if ramp_changed {
 			render_color_relief_layer_update_color_ramp(self, cx.values)
 		}
 		opacity := mln_style.evaluated_uniform(&cx.evaluated.paint.color_relief_opacity)
 		if opacity <= 0.0 {
-			return mln_engine.EVALUATION_NONE
+			return {changed = ramp_changed}
 		}
 		opaque := render_color_relief_layer_draws_opaque(self, opacity)
 		evaluation := mln_engine.EVALUATION_OPAQUE if opaque else mln_engine.EVALUATION_TRANSLUCENT
 		evaluation.drapes_by_zoom = false
+		evaluation.changed = ramp_changed
 		evaluation.lighting_mix = draped_lighting_mix(
 			mln_style.evaluated_uniform(&cx.evaluated.paint.color_relief_lighting_mix),
 		)

@@ -363,6 +363,35 @@ raster_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value:
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+raster_paint_properties_equal :: proc(a, b: ^Raster_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.raster_lighting_mix, &b.raster_lighting_mix) &&
+			transitionable_value_equal(&a.raster_brightness_max, &b.raster_brightness_max) &&
+			transitionable_value_equal(&a.raster_brightness_min, &b.raster_brightness_min) &&
+			transitionable_value_equal(&a.raster_contrast, &b.raster_contrast) &&
+			transitionable_value_equal(&a.raster_fade_duration, &b.raster_fade_duration) &&
+			transitionable_value_equal(&a.raster_hue_rotate, &b.raster_hue_rotate) &&
+			transitionable_value_equal(&a.raster_layer_blend, &b.raster_layer_blend) &&
+			transitionable_value_equal(&a.raster_opacity, &b.raster_opacity) &&
+			transitionable_value_equal(&a.raster_resampling, &b.raster_resampling) &&
+			transitionable_value_equal(&a.raster_saturation, &b.raster_saturation) &&
+			transitionable_value_equal(&a.resampling, &b.resampling)
+	} else {
+		return evaluated_equal(&a.raster_lighting_mix, &b.raster_lighting_mix) &&
+			evaluated_equal(&a.raster_brightness_max, &b.raster_brightness_max) &&
+			evaluated_equal(&a.raster_brightness_min, &b.raster_brightness_min) &&
+			evaluated_equal(&a.raster_contrast, &b.raster_contrast) &&
+			evaluated_equal(&a.raster_fade_duration, &b.raster_fade_duration) &&
+			evaluated_equal(&a.raster_hue_rotate, &b.raster_hue_rotate) &&
+			evaluated_equal(&a.raster_layer_blend, &b.raster_layer_blend) &&
+			evaluated_equal(&a.raster_opacity, &b.raster_opacity) &&
+			evaluated_equal(&a.raster_resampling, &b.raster_resampling) &&
+			evaluated_equal(&a.raster_saturation, &b.raster_saturation) &&
+			evaluated_equal(&a.resampling, &b.resampling)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 raster_paint_properties_clone :: proc(self: ^Raster_Paint_Properties($S), allocator := context.allocator) -> (out: Raster_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

@@ -666,6 +666,41 @@ fill_extrusion_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) ->
 	return {}, false
 }
 
+// Whether the values are equal, field by field.
+fill_extrusion_paint_properties_equal :: proc(a, b: ^Fill_Extrusion_Paint_Properties($S)) -> bool where S == .Transitionable || S == .Possibly_Evaluated {
+	when S == .Transitionable {
+		return transitionable_value_equal(&a.fill_extrusion_ambient_occlusion_ground_intensity, &b.fill_extrusion_ambient_occlusion_ground_intensity) &&
+			transitionable_value_equal(&a.fill_extrusion_ambient_occlusion_ground_radius, &b.fill_extrusion_ambient_occlusion_ground_radius) &&
+			transitionable_value_equal(&a.fill_extrusion_ambient_occlusion_wall_intensity, &b.fill_extrusion_ambient_occlusion_wall_intensity) &&
+			transitionable_value_equal(&a.fill_extrusion_ambient_occlusion_wall_radius, &b.fill_extrusion_ambient_occlusion_wall_radius) &&
+			transitionable_value_equal(&a.fill_extrusion_base, &b.fill_extrusion_base) &&
+			transitionable_value_equal(&a.fill_extrusion_color, &b.fill_extrusion_color) &&
+			transitionable_value_equal(&a.fill_extrusion_height, &b.fill_extrusion_height) &&
+			transitionable_value_equal(&a.fill_extrusion_opacity, &b.fill_extrusion_opacity) &&
+			transitionable_value_equal(&a.fill_extrusion_pattern, &b.fill_extrusion_pattern) &&
+			transitionable_value_equal(&a.fill_extrusion_roof_color, &b.fill_extrusion_roof_color) &&
+			transitionable_value_equal(&a.fill_extrusion_roof_height, &b.fill_extrusion_roof_height) &&
+			transitionable_value_equal(&a.fill_extrusion_translate, &b.fill_extrusion_translate) &&
+			transitionable_value_equal(&a.fill_extrusion_translate_anchor, &b.fill_extrusion_translate_anchor) &&
+			transitionable_value_equal(&a.fill_extrusion_vertical_gradient, &b.fill_extrusion_vertical_gradient)
+	} else {
+		return evaluated_equal(&a.fill_extrusion_ambient_occlusion_ground_intensity, &b.fill_extrusion_ambient_occlusion_ground_intensity) &&
+			evaluated_equal(&a.fill_extrusion_ambient_occlusion_ground_radius, &b.fill_extrusion_ambient_occlusion_ground_radius) &&
+			evaluated_equal(&a.fill_extrusion_ambient_occlusion_wall_intensity, &b.fill_extrusion_ambient_occlusion_wall_intensity) &&
+			evaluated_equal(&a.fill_extrusion_ambient_occlusion_wall_radius, &b.fill_extrusion_ambient_occlusion_wall_radius) &&
+			evaluated_equal(&a.fill_extrusion_base, &b.fill_extrusion_base) &&
+			evaluated_equal(&a.fill_extrusion_color, &b.fill_extrusion_color) &&
+			evaluated_equal(&a.fill_extrusion_height, &b.fill_extrusion_height) &&
+			evaluated_equal(&a.fill_extrusion_opacity, &b.fill_extrusion_opacity) &&
+			evaluated_equal(&a.fill_extrusion_pattern, &b.fill_extrusion_pattern) &&
+			evaluated_equal(&a.fill_extrusion_roof_color, &b.fill_extrusion_roof_color) &&
+			evaluated_equal(&a.fill_extrusion_roof_height, &b.fill_extrusion_roof_height) &&
+			evaluated_equal(&a.fill_extrusion_translate, &b.fill_extrusion_translate) &&
+			evaluated_equal(&a.fill_extrusion_translate_anchor, &b.fill_extrusion_translate_anchor) &&
+			evaluated_equal(&a.fill_extrusion_vertical_gradient, &b.fill_extrusion_vertical_gradient)
+	}
+}
+
 // A deep copy, in memory from `allocator`.
 fill_extrusion_paint_properties_clone :: proc(self: ^Fill_Extrusion_Paint_Properties($S), allocator := context.allocator) -> (out: Fill_Extrusion_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {

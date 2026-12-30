@@ -626,14 +626,41 @@ property_expression_possible_outputs :: proc(
 	return from_expression_values(T, outputs, allocator)
 }
 
-// The same expression (by value) that accepts the same values, whatever else
-// was set on either.
+// The same expression (by value), read with the same state and default.
 @(require_results)
 property_expression_equal :: proc(a, b: ^Property_Expression($T)) -> bool {
-	return(
-		a.inner.experimental_style == b.inner.experimental_style &&
-		expr_equal(&a.inner.expression.expr, &b.inner.expression.expr) \
-	)
+	return property_expression_inner_equal(&a.inner, &b.inner)
+}
+
+@(private = "file", require_results)
+property_expression_inner_equal :: proc(a, b: ^Property_Expression_Inner) -> bool {
+	if !property_expression_inner_read_equal(a, b) {
+		return false
+	}
+	state_a, state_b := a.captured_global_state, b.captured_global_state
+	if state_a != state_b {
+		if state_a == nil || state_b == nil {
+			return false
+		}
+		if !sorted_map_equal(&state_a.global_state_map, &state_b.global_state_map, feature_value_equal) {
+			return false
+		}
+	}
+	return a.expression == b.expression || expr_equal(&a.expression.expr, &b.expression.expr)
+}
+
+// Whether both read their expressions alike, but for the global state.
+@(private = "file", require_results)
+property_expression_inner_read_equal :: proc(a, b: ^Property_Expression_Inner) -> bool {
+	if a.use_integer_zoom != b.use_integer_zoom ||
+	   a.global_state_pinned != b.global_state_pinned ||
+	   a.experimental_style != b.experimental_style {
+		return false
+	}
+	if a.default_value == nil || b.default_value == nil {
+		return a.default_value == b.default_value
+	}
+	return expression_value_equal(a.default_value, b.default_value)
 }
 
 // Whether both are of the same shared expression, read with the same state, so
@@ -645,15 +672,9 @@ property_expression_same_for_layout :: proc(a, b: ^Property_Expression($T)) -> b
 
 @(private = "file", require_results)
 property_expression_inner_same_for_layout :: proc(a, b: ^Property_Expression_Inner) -> bool {
-	if a.expression != b.expression ||
-	   a.captured_global_state != b.captured_global_state ||
-	   a.use_integer_zoom != b.use_integer_zoom ||
-	   a.global_state_pinned != b.global_state_pinned ||
-	   a.experimental_style != b.experimental_style {
-		return false
-	}
-	if a.default_value == nil || b.default_value == nil {
-		return a.default_value == b.default_value
-	}
-	return expression_value_equal(a.default_value, b.default_value)
+	return(
+		a.expression == b.expression &&
+		a.captured_global_state == b.captured_global_state &&
+		property_expression_inner_read_equal(a, b) \
+	)
 }

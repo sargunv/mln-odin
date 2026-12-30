@@ -153,6 +153,8 @@ Paint_Set_Type :: struct($P, $T, $E: typeid) {
 	// Whether a tile laid out with `a` matches `b`, evaluated from the same layer
 	// style. nil: whether they have the same constants and no feature transition.
 	same_for_layout:                      proc(a, b: ^E) -> bool,
+	// nil: always, as of a set without properties.
+	equal_evaluated:                      proc(a, b: ^E) -> bool,
 	collect_evaluated_global_state_refs:  proc(evaluated: ^E, refs: ^Sorted_Set(string)),
 	collect_evaluated_host_function_refs: proc(evaluated: ^E, refs: ^Sorted_Set(string)),
 	write:                                proc(self: ^P, w: ^mln_wire.Writer),

@@ -37,6 +37,7 @@ raster_style_layer_type := Style_Layer_Type_Type(Raster) {
 		constants_mask = raster_paint_properties_constants_mask,
 		has_feature_transition = raster_paint_properties_has_feature_transition,
 		same_for_layout = raster_paint_properties_same_for_layout,
+		equal_evaluated = raster_paint_properties_equal,
 		collect_evaluated_global_state_refs = raster_paint_properties_collect_global_state_refs,
 		collect_evaluated_host_function_refs = raster_paint_properties_collect_host_function_refs,
 		write = raster_paint_properties_write,

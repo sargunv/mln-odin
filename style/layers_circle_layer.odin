@@ -50,6 +50,7 @@ circle_style_layer_type := Style_Layer_Type_Type(Circle) {
 		constants_mask = circle_paint_properties_constants_mask,
 		has_feature_transition = circle_paint_properties_has_feature_transition,
 		same_for_layout = circle_paint_properties_same_for_layout,
+		equal_evaluated = circle_paint_properties_equal,
 		collect_evaluated_global_state_refs = circle_paint_properties_collect_global_state_refs,
 		collect_evaluated_host_function_refs = circle_paint_properties_collect_host_function_refs,
 		write = circle_paint_properties_write,

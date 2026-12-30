@@ -769,6 +769,10 @@ render_orchestrator_evaluate_layers :: proc(
 			previous_evaluated := erased_evaluated_layer_retain(render_layer_base(layer).evaluated_properties)
 			defer erased_evaluated_layer_release(previous_evaluated)
 			render_layer_evaluate(layer, &clock.evaluation)
+			evaluated := render_layer_base(layer).evaluated_properties
+			if !layer_added_or_changed && evaluated == previous_evaluated {
+				continue
+			}
 			if render_idx < len(self.layer_source_index) {
 				if source_idx, has_source := self.layer_source_index[render_idx].?; has_source {
 					self.source_filtered_dirty[source_idx] = true
@@ -777,11 +781,7 @@ render_orchestrator_evaluate_layers :: proc(
 			repaints_rows := mln_style.erased_layer_style_repaints_rows(
 				erased_evaluated_layer_style(previous_evaluated),
 			)
-			if !repaints_rows &&
-			   !erased_evaluated_layer_has_same_constants(
-					   previous_evaluated,
-					   render_layer_base(layer).evaluated_properties,
-				   ) {
+			if !repaints_rows && !erased_evaluated_layer_has_same_constants(previous_evaluated, evaluated) {
 				if len(constants_mask_changed) == 0 {
 					resize(&constants_mask_changed, layer_count)
 				}

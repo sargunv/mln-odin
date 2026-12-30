@@ -499,15 +499,17 @@ render_heatmap_layer_evaluate :: proc(
 ) -> mln_engine.Evaluation {
 	// Build the ramp here rather than in transition(), which has no global state.
 	color := &cx.values.transitioning.heatmap_color.value
-	if color_ramp_state_update(&self.color_ramp_state, color, cx.parameters) {
+	ramp_changed := color_ramp_state_update(&self.color_ramp_state, color, cx.parameters)
+	if ramp_changed {
 		render_heatmap_layer_update_color_ramp(self, cx.values)
 	}
+	evaluation := mln_engine.EVALUATION_NONE
 	if mln_style.evaluated_uniform(&cx.evaluated.paint.heatmap_opacity) > 0.0 {
-		evaluation := mln_engine.EVALUATION_TRANSLUCENT
+		evaluation = mln_engine.EVALUATION_TRANSLUCENT
 		evaluation.lighting_mix = mln_style.evaluated_uniform(&cx.evaluated.paint.heatmap_lighting_mix)
-		return evaluation
 	}
-	return mln_engine.EVALUATION_NONE
+	evaluation.changed = ramp_changed
+	return evaluation
 }
 
 // The shader of points' kernels in `projection`, of the variant that reads
