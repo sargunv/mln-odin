@@ -116,7 +116,7 @@
 # With --ios, test and render-test build for the iOS simulator and run there, the render
 # suite with ios-metal.json, and with --ios-app they run inside an app in its foreground, as an
 # iPhone would have them, one program at a time (tools/ios_test_host/main_darwin.odin); that app has no
-# program that a test or the suite could start again. MLN_IOS_SIMULATOR names the simulator, by
+# program that a test or the suite could start again, so the suite takes no --jobs. MLN_IOS_SIMULATOR names the simulator, by
 # default one called mln-odin, which is made when it is missing and stays booted. The
 # reports go to <out>/ios. Building for iOS needs Xcode, which xcode-select or
 # DEVELOPER_DIR names, not only its command line tools.
@@ -1983,6 +1983,18 @@ cmd_render_test() {
 	ls "$COLL/tools/render_test/main"/*.odin >/dev/null 2>&1 ||
 		not_available render-test "no tools/render_test"
 	need_style_spec render-test tools/render-test
+	if [ -n "$IOS_APP" ]; then
+		# An app that starts itself again as a worker waits for it without end.
+		previous=""
+		for a in "$@"; do
+			case $previous$a in
+			--jobs1 | --jobs=1) ;;
+			--jobs?* | --jobs=*) die "render-test: --ios-app runs the suite in one process: leave out --jobs" ;;
+			esac
+			previous=""
+			[ "$a" != --jobs ] || previous=$a
+		done
+	fi
 	if [ -n "$IOS_DEVICE" ]; then
 		[ -z "$IOS_APP" ] || export MLN_IOS_LIBRARY=1
 		cmd_build exe tools/render_test/main --ios-simulator
