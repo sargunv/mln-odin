@@ -134,9 +134,12 @@ gl_gpu_compile :: proc(
 	err: mln_gfx.Gpu_Error,
 ) {
 	gl := &self.gl_context.gl
-	// Errors recorded before the build belong to other calls: they're logged, so that a
-	// failed build's (`build_error`) are its own.
-	log_gl_errors(gl, "OpenGL error before a shader build")
+	when !ODIN_DISABLE_ASSERT {
+		// Errors recorded before the build belong to other calls: they're logged, so that a
+		// failed build's (`build_error`) are its own. Asking for them waits for GL to run every
+		// call so far, so an optimized build doesn't.
+		log_gl_errors(gl, "OpenGL error before a shader build")
+	}
 	build := gl_gpu_start_build(self, key, highp_fragment) or_return
 	object, failure := gl_gpu_linked(self, key, build)
 	if message, failed := failure.?; failed {

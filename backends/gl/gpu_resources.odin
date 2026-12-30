@@ -13,6 +13,8 @@ import "mln:support"
 Object_Texture :: struct {
 	name:  u32,
 	owned: bool,
+	// Whether it is the number of a host's `WebGLTexture`, which its deletion forgets.
+	hosts: bool,
 }
 
 // A multisampled renderbuffer, which the backend deletes with its entry.
@@ -368,7 +370,7 @@ gl_gpu_create_texture :: proc(
 	}
 	// Its levels and no more, so that it is complete.
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, i32(levels) - 1)
-	return gl_gpu_insert_texture(self, Object_Texture{name, true}, desc), nil
+	return gl_gpu_insert_texture(self, Object_Texture{name = name, owned = true}, desc), nil
 }
 
 // A renderbuffer of `desc`'s size with `sample_count` samples of the format `internal`. The
@@ -432,7 +434,7 @@ gl_gpu_insert_texture :: proc(
 // it forgets it; the texture stays the caller's.
 @(private)
 gl_gpu_import_texture :: proc(self: ^Gl_Gpu, texture: u32, desc: ^mln_gfx.Texture_Desc) -> mln_gfx.Texture_Id {
-	return gl_gpu_insert_texture(self, Object_Texture{texture, false}, desc)
+	return gl_gpu_insert_texture(self, Object_Texture{name = texture}, desc)
 }
 
 // The textures of a framebuffer made elsewhere, which `gl_gpu_import_framebuffer` takes; a
@@ -1021,13 +1023,54 @@ gl_gpu_framebuffer_of :: proc(
 		has_stencil := mln_gfx.texture_format_has_stencil(depth_texture.format)
 		attach(gl, GL_DEPTH_STENCIL_ATTACHMENT if has_stencil else GL_DEPTH_ATTACHMENT, depth_texture.object)
 	}
-	if status := gl.CheckFramebufferStatus(GL_FRAMEBUFFER); status != GL_FRAMEBUFFER_COMPLETE {
-		state_forget_framebuffer(state, framebuffer)
-		gl_delete(gl.DeleteFramebuffers, framebuffer)
-		return 0, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s: GL can't draw into its attachments (%#x)", label, status))
+	if CHECKS_EVERY_FRAMEBUFFER || !surely_attaches(color_texture) || !surely_attaches(depth_texture) {
+		if status := gl.CheckFramebufferStatus(GL_FRAMEBUFFER); status != GL_FRAMEBUFFER_COMPLETE {
+			state_forget_framebuffer(state, framebuffer)
+			gl_delete(gl.DeleteFramebuffers, framebuffer)
+			return 0, mln_gfx.Gpu_Error_Invalid(
+				fmt.tprintf("%s: GL can't draw into its attachments (%#x)", label, status),
+			)
+		}
 	}
 	append(&self.framebuffers, Framebuffer{color, depth_stencil, framebuffer})
 	return framebuffer, nil
+}
+
+// Whether each framebuffer is asked whether it is complete. `checkFramebufferStatus` waits
+// for the browser's GPU process, and the drapes and offscreen targets of a frame make many
+// framebuffers, so in a browser an optimized build asks only of those that may not be.
+@(private = "file")
+CHECKS_EVERY_FRAMEBUFFER :: ODIN_OS != .JS || !ODIN_DISABLE_ASSERT
+
+// Whether WebGL2 draws into `format` without an extension, which it needs for colors of
+// floats.
+@(private)
+@(require_results)
+webgl2_renders_into :: proc(format: mln_gfx.Texture_Format) -> bool {
+	#partial switch format {
+	case .R8_Unorm, .Rg8_Unorm, .Rgba8_Unorm, .Rgba8_Unorm_Srgb, .Rgb10a2_Unorm:
+		return true
+	case .Depth16_Unorm, .Depth32_Float, .Depth24_Plus_Stencil8, .Depth32_Float_Stencil8:
+		return true
+	}
+	return false
+}
+
+// Whether `texture`, nil for no attachment, attaches to any framebuffer of WebGL2: one that
+// the backend made, of a format that WebGL2 draws into.
+@(private = "file")
+@(require_results)
+surely_attaches :: proc(texture: ^Texture) -> bool {
+	if texture == nil {
+		return true
+	}
+	#partial switch object in texture.object {
+	case Object_Texture:
+		return object.owned && !object.hosts && webgl2_renders_into(texture.format)
+	case Object_Renderbuffer:
+		return webgl2_renders_into(texture.format)
+	}
+	return false
 }
 
 @(private = "file")
@@ -1101,8 +1144,10 @@ gl_gpu_resolve_scratch_of :: proc(
 	gl.BindRenderbuffer(GL_RENDERBUFFER, 0)
 	state_bind_framebuffer(state, gl, scratch.framebuffer)
 	gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, scratch.renderbuffer)
-	if status := gl.CheckFramebufferStatus(GL_FRAMEBUFFER); status != GL_FRAMEBUFFER_COMPLETE {
-		return 0, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("GL can't resolve into a renderbuffer (%#x)", status))
+	if CHECKS_EVERY_FRAMEBUFFER || !webgl2_renders_into(format) {
+		if status := gl.CheckFramebufferStatus(GL_FRAMEBUFFER); status != GL_FRAMEBUFFER_COMPLETE {
+			return 0, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("GL can't resolve into a renderbuffer (%#x)", status))
+		}
 	}
 	return scratch.framebuffer, nil
 }

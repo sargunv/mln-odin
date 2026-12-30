@@ -18,6 +18,7 @@ const SHADING_LANGUAGE_VERSION = 0x8b8c;
 const INFO_LOG_LENGTH = 0x8b84;
 const ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH = 0x8a35;
 const TEXTURE_2D = 0x0de1;
+const UNPACK_ALIGNMENT = 0x0cf5;
 
 // What WebGL2 has only once it is asked for, of what the backend uses where it is there:
 // rendering into half floats, which the heatmap does, and filtering them, anisotropic
@@ -68,6 +69,8 @@ class Context {
     this.locations = new Map();
     // The addresses of the texts that `glGetString` and `glGetStringi` returned.
     this.texts = new Map();
+    // What the backend last set the unpack alignment to.
+    this.unpackAlignment = 4;
   }
 
   name(object) {
@@ -187,7 +190,7 @@ export function webgl2Imports(module) {
     const Texels = texelArrays.get(type);
     if (!Texels) return { data: module.memory, at: pointer >>> 0 };
     const row = width * (packed.has(type) ? 1 : channels[format]) * Texels.BYTES_PER_ELEMENT;
-    const alignment = gl.getParameter(gl.UNPACK_ALIGNMENT);
+    const alignment = current.unpackAlignment;
     const size = height === 0 ? 0 : Math.ceil(row / alignment) * alignment * (height - 1) + row;
     return { data: new Texels(module.bytes(pointer, size).slice().buffer), at: 0 };
   };
@@ -370,7 +373,10 @@ export function webgl2Imports(module) {
     glIsTexture: (texture) => gl.isTexture(names[texture]),
     glLineWidth: (width) => gl.lineWidth(width),
     glLinkProgram: (program) => gl.linkProgram(names[program]),
-    glPixelStorei: (parameter, value) => gl.pixelStorei(parameter, value),
+    glPixelStorei(parameter, value) {
+      if (parameter === UNPACK_ALIGNMENT) current.unpackAlignment = value;
+      gl.pixelStorei(parameter, value);
+    },
     glReadBuffer: (source) => gl.readBuffer(source),
     glReadPixels(x, y, width, height, format, type, pixels) {
       const Texels = texelArrays.get(type);
@@ -562,20 +568,10 @@ export function webgl2Imports(module) {
       const { width, height } = objects[bitmap];
       module.words(size, 2).set([width, height]);
     },
-    // `texSubImage2D` of an `ImageBitmap`, whose texels it takes as they are. WebGL ignores
-    // the parameters set here for one, but browsers have not all done so: with the
-    // premultiplication off, one would unpremultiply texels that are premultiplied. They
-    // get back what a host that shares the context had them at.
-    texture_write_bitmap(x, y, format, type, bitmap) {
-      const parameters = [
-        [gl.UNPACK_FLIP_Y_WEBGL, 0],
-        [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 1],
-        [gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE],
-      ].map(([parameter, value]) => [parameter, value, Number(gl.getParameter(parameter))]);
-      for (const [parameter, value] of parameters) gl.pixelStorei(parameter, value);
-      gl.texSubImage2D(TEXTURE_2D, 0, x, y, format, type, objects[bitmap]);
-      for (const [parameter, , before] of parameters) gl.pixelStorei(parameter, before);
-    },
+    // `texSubImage2D` of an `ImageBitmap`, whose texels it takes as they are: WebGL ignores
+    // the unpack parameters for one.
+    texture_write_bitmap: (x, y, format, type, bitmap) =>
+      gl.texSubImage2D(TEXTURE_2D, 0, x, y, format, type, objects[bitmap]),
   };
 
   return { mln_webgl2: { ...functions, ...contexts } };

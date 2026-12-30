@@ -37,8 +37,12 @@ gl_gpu_import_web_texture :: proc(
 	desc: ^mln_gfx.Texture_Desc,
 ) -> mln_gfx.Texture_Id {
 	gl_gpu_enter(self)
-	// `glDeleteTextures` forgets its number.
-	return gl_gpu_insert_texture(self, Object_Texture{name = texture_import(texture), owned = true}, desc)
+	object := Object_Texture {
+		name  = texture_import(texture),
+		owned = true,
+		hosts = true,
+	}
+	return gl_gpu_insert_texture(self, object, desc)
 }
 
 // Writes from the `Uint8Array` with `bufferSubData`, except to a storage or uniform buffer,
