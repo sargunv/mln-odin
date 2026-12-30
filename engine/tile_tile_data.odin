@@ -144,20 +144,29 @@ Feature_Parts :: struct {
 	// (`mln_style.geometry_tile_feature_whole_polygons`): in the order of
 	// their features, and of the features' polygons.
 	whole_polygons: [dynamic]Whole_Polygon, // Owned.
+	// Heights in feature order, or empty for two-dimensional tiles.
+	heights:        [dynamic]mln_style.Heights, // Owned.
 }
 
 feature_parts_destroy :: proc(self: ^Feature_Parts) {
 	support.arc_release(self.features)
 	support.destroy_list(&self.whole_polygons, whole_polygon_destroy)
+	support.destroy_list(&self.heights, mln_style.heights_destroy)
 }
 
 @(require_results)
 feature_parts_equal :: proc(a, b: ^Feature_Parts) -> bool {
-	if !shared_geo_json_features_equal(a.features, b.features) || len(a.whole_polygons) != len(b.whole_polygons) {
+	if !shared_geo_json_features_equal(a.features, b.features) {
+		return false
+	}
+	if len(a.whole_polygons) != len(b.whole_polygons) || len(a.heights) != len(b.heights) {
 		return false
 	}
 	for &whole, i in a.whole_polygons {
 		whole_polygon_equal(&whole, &b.whole_polygons[i]) or_return
+	}
+	for &heights, i in a.heights {
+		mln_style.heights_equal(&heights, &b.heights[i]) or_return
 	}
 	return true
 }
@@ -267,7 +276,7 @@ tile_tile_data_layer :: proc(
 	case ^Shared_Geo_Json_Features:
 		return Tile_Layer_Features{features = geo_json_features_items(v)}, true, nil
 	case ^Feature_Parts:
-		return Tile_Layer_Features{geo_json_features_items(v.features), v.whole_polygons[:]}, true, nil
+		return Tile_Layer_Features{geo_json_features_items(v.features), v.whole_polygons[:], v.heights[:]}, true, nil
 	case ^Cut_Data:
 		if cut_ := cut_data_layer(v, name) or_return; cut_ != nil {
 			return cut_, true, nil
@@ -463,11 +472,11 @@ Tile_Layer_Mlt :: struct {
 	id_property: Maybe(string), // Borrowed: valid while the data lives.
 }
 
-// Features, and the polygons of theirs that their source cut the tile
-// through, whole (`Feature_Parts.whole_polygons`).
+// Features, with their source's heights and whole polygons if present.
 Tile_Layer_Features :: struct {
 	features:       []Geo_Json_Feature, // Borrowed: valid while the data lives.
 	whole_polygons: []Whole_Polygon, // Borrowed: valid while the data lives.
+	heights:        []mln_style.Heights, // Borrowed: valid while the data lives.
 }
 
 // A base layer overlaid with sparse feature-transform edits.
@@ -660,7 +669,8 @@ tile_layer_feature :: proc(
 		end := partition_point(whole, index, proc(item: Whole_Polygon, index: int) -> slice.Ordering {
 			return .Less if int(item.feature) == index else .Greater
 		})
-		result.variant = Tile_Data_Feature_Features{&v.features[index], whole[:end]}
+		heights := &v.heights[index] if index < len(v.heights) else nil
+		result.variant = Tile_Data_Feature_Features{&v.features[index], whole[:end], heights}
 	case ^Cut_Layer:
 		features := v.features[:]
 		if index < 0 || index >= len(features) {
@@ -819,11 +829,11 @@ Tile_Data_Feature_Mlt :: struct {
 	id_property: Maybe(string), // Borrowed: valid while the data lives.
 }
 
-// A feature, and the polygons of its that its source cut the tile
-// through, whole.
+// A feature, the polygons its source cut through, and its heights.
 Tile_Data_Feature_Features :: struct {
 	feature:        ^Geo_Json_Feature, // Borrowed: valid while the data lives.
 	whole_polygons: []Whole_Polygon, // Borrowed: valid while the data lives.
+	heights:        ^mln_style.Heights, // Borrowed: valid while the data lives. May be nil.
 }
 
 // A feature of a cut layer, and the layer, which holds it whole.
@@ -871,8 +881,7 @@ tile_data_feature_geometry :: proc(
 	case Tile_Data_Feature_Mlt:
 		owned = mlt_feature_geometry(&v.feature, context.temp_allocator) or_return
 	case Tile_Data_Feature_Features:
-		feature_geometry, _ := &v.feature.geometry.?
-		owned = mln_style.to_geometry_collection(feature_geometry, context.temp_allocator)
+		owned = tile_data_feature_features_geometry(&v, context.temp_allocator) or_return
 	case Tile_Data_Feature_Cut:
 		return &v.feature.geometry, nil
 	case Tile_Data_Feature_Transformed:
@@ -887,6 +896,29 @@ tile_data_feature_geometry :: proc(
 		}
 	}
 	return new_clone(owned, context.temp_allocator), nil
+}
+
+// The feature's lines or rings with a copy of its heights. Returns memory from
+// `allocator`.
+@(private = "file", require_results)
+tile_data_feature_features_geometry :: proc(
+	self: ^Tile_Data_Feature_Features,
+	allocator: runtime.Allocator,
+) -> (
+	geometry: mln_style.Tile_Feature_Geometry_Collection,
+	err: Tile_Error,
+) {
+	feature_geometry, _ := &self.feature.geometry.?
+	geometry = mln_style.to_geometry_collection(feature_geometry, allocator)
+	if self.heights != nil {
+		heights := mln_style.heights_clone(self.heights, allocator)
+		set_err := mln_style.tile_feature_geometry_collection_set_heights(&geometry, heights)
+		if set_err != nil {
+			mln_style.tile_feature_geometry_collection_destroy(&geometry)
+			return {}, tile_error_geometry(set_err.message)
+		}
+	}
+	return geometry, nil
 }
 
 // As `tile_data_feature_geometry`, for a caller that keeps the geometry.
@@ -907,8 +939,7 @@ tile_data_feature_owned_geometry :: proc(
 	case Tile_Data_Feature_Mlt:
 		return mlt_feature_geometry(&v.feature, allocator)
 	case Tile_Data_Feature_Features:
-		feature_geometry, _ := &v.feature.geometry.?
-		return mln_style.to_geometry_collection(feature_geometry, allocator), nil
+		return tile_data_feature_features_geometry(&v, allocator)
 	case Tile_Data_Feature_Transformed:
 		if v.edit == nil {
 			return tile_data_feature_owned_geometry(v.feature, allocator)
@@ -1166,6 +1197,11 @@ tile_tile_data_write :: proc(self: ^Tile_Tile_Data, w: ^mln_wire.Writer) {
 		for &whole in v.whole_polygons {
 			whole_polygon_write(&whole, w)
 		}
+		len_ = len(v.heights)
+		mln_wire.int_write(&len_, w)
+		for &heights in v.heights {
+			mln_style.heights_write(&heights, w)
+		}
 	case ^Cut_Data:
 		mln_wire.writer_push(w, 3)
 		cut_data_write(v, w)
@@ -1216,6 +1252,20 @@ whole_polygons_read :: proc(r: ^mln_wire.Reader) -> (whole_polygons: [dynamic]Wh
 	return items, true
 }
 
+// Reads the heights of a `Feature_Parts`.
+@(private = "file")
+heights_list_read :: proc(r: ^mln_wire.Reader) -> (list: [dynamic]mln_style.Heights, ok: bool) {
+	len_ := mln_wire.reader_length_of(r, mln_style.Heights) or_return
+	items := make([dynamic]mln_style.Heights, 0, len_)
+	defer if !ok {
+		support.destroy_list(&items, mln_style.heights_destroy)
+	}
+	for _ in 0 ..< len_ {
+		append(&items, mln_style.heights_read(mln_style.Heights, r) or_return)
+	}
+	return items, true
+}
+
 // What the data owns comes from `context.allocator`; free it with
 // `tile_tile_data_destroy`.
 // impl(Wire)
@@ -1240,13 +1290,16 @@ tile_tile_data_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: b
 	case 3:
 		return support.arc_create(cut_data_read(r) or_return, cut_data_destroy), true
 	case 4:
-		features := geo_json_features_read(r) or_return
+		parts: Feature_Parts
 		defer if !ok {
-			support.arc_release(features)
+			feature_parts_destroy(&parts)
 		}
-		parts := Feature_Parts {
-			features       = features,
-			whole_polygons = whole_polygons_read(r) or_return,
+		parts.features = geo_json_features_read(r) or_return
+		parts.whole_polygons = whole_polygons_read(r) or_return
+		parts.heights = heights_list_read(r) or_return
+		if len(parts.heights) > 0 && len(parts.heights) != len(geo_json_features_items(parts.features)) {
+			mln_wire.reader_fail(r, "invalid GeoJSON height count")
+			return
 		}
 		return support.arc_create(parts, feature_parts_destroy), true
 	case:

@@ -598,3 +598,138 @@ sources__geojson__tile__tests__index__cut_tile_keeps_an_unclipped_line_as_far_be
 	testkit.begin(t)
 	cut_tile_keeps_an_unclipped_line_as_far_before_the_tile_as_its_vertices_reach(t, 0.5, min(i16) / 2)
 }
+
+// Free it with `tile_index_destroy`.
+raised_index :: proc(t: ^testing.T, data: string, tile: Tile_Options, loc := #caller_location) -> Tile_Index {
+	parsed, parse_err := geojson.geo_json_from_str(data)
+	if !testing.expectf(t, parse_err == nil, "%v", parse_err, loc = loc) {
+		testing.fail_now(t, loc = loc)
+	}
+	source_options := mln_style.geo_json_options_default()
+	defer mln_style.geo_json_options_destroy(&source_options)
+	source, err := mln_style.source_features_make(parsed, &source_options, .Absolute)
+	if !testing.expectf(t, err == nil, "%v", err, loc = loc) {
+		testing.fail_now(t, loc = loc)
+	}
+	world := mln_style.mercator
+	source = mln_style.source_features_into_world(source, &world)
+	defer mln_style.source_features_destroy(&source)
+	options := GEOJSON_TILE_OPTIONS_DEFAULT
+	options.tile = tile
+	return tile_index_from_source(&source, &world, options)
+}
+
+// Checks the heights of feature `feature` of `tile`.
+expect_heights :: proc(
+	t: ^testing.T,
+	tile: ^mln_engine.Feature_Parts,
+	feature: int,
+	expected: []f32,
+	loc := #caller_location,
+) {
+	if !testing.expect(t, feature < len(tile.heights), "no heights", loc = loc) do return
+	meters := tile.heights[feature].meters[:]
+	testing.expectf(t, slice.equal(meters, expected), "%v != %v", meters, expected, loc = loc)
+}
+
+// The property `name` of feature `feature` of `tile`, if it is a number.
+double_property :: proc(
+	t: ^testing.T,
+	tile: ^mln_engine.Feature_Parts,
+	feature: int,
+	name: string,
+	loc := #caller_location,
+) -> f64 {
+	property, found := mln_style.sorted_map_get(
+		&tile.features.geo_json_features[feature].properties.property_map,
+		name,
+	)
+	if !testing.expect(t, found, name, loc = loc) do return 0.0
+	number, is_number := property.(f64)
+	testing.expect(t, is_number, name, loc = loc)
+	return number
+}
+
+@(test)
+sources__geojson__tile__tests__index__a_summit_on_a_straight_line_appears_when_its_height_exceeds_the_tolerance :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	options := TILE_OPTIONS_DEFAULT
+	options.tolerance = 0.01
+	options.buffer = 0
+	// At the equator the tolerance is about 98 meters at zoom 0 and 49 at zoom 1.
+	index := raised_index(t, `{"type":"LineString","coordinates":[[-120,0],[-90,0,70],[-60,0]]}`, options)
+	defer tile_index_destroy(&index)
+	root := parts_of(t, &index, 0, 0, 0)
+	defer support.arc_release(root)
+	expect_heights(t, root, 0, {0.0, 0.0})
+	left := parts_of(t, &index, 1, 0, 1)
+	defer support.arc_release(left)
+	expect_heights(t, left, 0, {0.0, 70.0, 0.0})
+}
+
+@(test)
+sources__geojson__tile__tests__index__adjacent_tiles_agree_on_height_and_progress_after_a_vertical_climb :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	options := TILE_OPTIONS_DEFAULT
+	options.line_metrics = true
+	options.tolerance = 0.0
+	options.buffer = 0
+	index := raised_index(t, `{"type":"LineString","coordinates":[[-90,0,-20],[-90,0,80],[90,0,120]]}`, options)
+	defer tile_index_destroy(&index)
+	left := parts_of(t, &index, 1, 0, 1)
+	defer support.arc_release(left)
+	right := parts_of(t, &index, 1, 1, 1)
+	defer support.arc_release(right)
+	expect_heights(t, left, 0, {-20.0, 80.0, 100.0})
+	expect_heights(t, right, 0, {100.0, 120.0})
+	end := double_property(t, left, 0, "mapbox_clip_end")
+	testing.expect_value(t, end, double_property(t, right, 0, "mapbox_clip_start"))
+	testing.expectf(t, end > 0.5 && end < 1.0, "%v", end)
+}
+
+@(test)
+sources__geojson__tile__tests__index__reversing_a_polygon_ring_reverses_its_heights_alone :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	index := raised_index(
+		t,
+		`{"type":"Polygon","coordinates":[
+            [[0,0,1],[30,0,2],[30,30,3],[0,30,4],[0,0,1]],
+            [[10,10,5],[20,10,6],[20,20,7],[10,20,8],[10,10,5]]
+        ]}`,
+		TILE_OPTIONS_DEFAULT,
+	)
+	defer tile_index_destroy(&index)
+	tile := parts_of(t, &index, 0, 0, 0)
+	defer support.arc_release(tile)
+	expect_heights(t, tile, 0, {1.0, 4.0, 3.0, 2.0, 1.0, 5.0, 6.0, 7.0, 8.0, 5.0})
+}
+
+@(test)
+sources__geojson__tile__tests__index__a_vertical_line_in_a_collection_keeps_its_length_and_its_own_heights :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	options := TILE_OPTIONS_DEFAULT
+	options.line_metrics = true
+	options.tolerance = 0.0
+	index := raised_index(
+		t,
+		`{"type":"GeometryCollection","geometries":[
+            {"type":"Point","coordinates":[0,0,17]},
+            {"type":"MultiLineString","coordinates":[[[0,0,1],[0,0,1]],[[0,0,-3],[0,0,42]]]}
+        ]}`,
+		options,
+	)
+	defer tile_index_destroy(&index)
+	tile := parts_of(t, &index, 0, 0, 0)
+	defer support.arc_release(tile)
+	if !testing.expect_value(t, len(tile.features.geo_json_features), 2) do return
+	expect_heights(t, tile, 0, {17.0})
+	expect_heights(t, tile, 1, {-3.0, 42.0})
+	testing.expect_value(t, double_property(t, tile, 1, "mapbox_clip_start"), 0.0)
+	testing.expect_value(t, double_property(t, tile, 1, "mapbox_clip_end"), 1.0)
+}

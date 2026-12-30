@@ -91,7 +91,8 @@ tile_clip :: proc(
 append_part :: proc(clipped: ^[dynamic]Feature, geometry: Geometry, feature: ^Feature) {
 	allocator := clipped.allocator
 	id := mln_style.identifier_clone(&feature.id, allocator)
-	if part, ok := feature_make(geometry, support.arc_clone(feature.properties), id, allocator); ok {
+	properties := support.arc_clone(feature.properties)
+	if part, ok := feature_make(geometry, properties, id, feature.height_mode, allocator); ok {
 		append(clipped, part)
 	}
 }
@@ -132,7 +133,9 @@ clip_line :: proc(
 	}
 	last := points[len(points) - 1]
 	new_piece :: proc(line: ^Line, allocator: runtime.Allocator) -> Line {
-		return {points = make([dynamic]Vertex, allocator), length = line.length, start = line.start, end = line.end}
+		piece := line^
+		piece.points = make([dynamic]Vertex, allocator)
+		return piece
 	}
 	piece := new_piece(line, allocator)
 	// How far along the whole line `a` is.
@@ -141,7 +144,7 @@ clip_line :: proc(
 	for i in 1 ..< len(points) {
 		a, b := points[i - 1], points[i]
 		ak, bk := vertex_get(AXIS, a), vertex_get(AXIS, b)
-		segment := support.hypot(b.x - a.x, b.y - a.y) if line_metrics else 0.0
+		segment := vertex_distance(a, b, line.height_scale) if line_metrics else 0.0
 
 		if ak < k1 || ak > k2 {
 			// Outside: the segment may enter at the edge it comes from. When
@@ -313,7 +316,9 @@ NONE_WHOLE :: f64(0.0)
 // simplifying has to keep however little it mattered before.
 @(private = "file", require_results)
 end :: proc(v: Vertex) -> Vertex {
-	return {x = v.x, y = v.y, importance = 1.0}
+	v := v
+	v.min_zoom = 0
+	return v
 }
 
 // How far along the segment from `a` to `b` it crosses `k` on `AXIS`.
@@ -325,10 +330,11 @@ progress :: proc($AXIS: int, a, b: Vertex, k: f64) -> f64 {
 // The point `t` along the segment from `a` to `b`, which is `k` on `AXIS`.
 @(private = "file", require_results)
 intersect :: proc($AXIS: int, a, b: Vertex, k: f64, t: f64) -> Vertex {
+	meters := f32(f64(a.meters) * (1.0 - t) + f64(b.meters) * t)
 	when AXIS == X {
-		return {x = k, y = (b.y - a.y) * t + a.y, importance = 1.0}
+		return end(vertex_make(k, (b.y - a.y) * t + a.y, meters))
 	} else {
-		return {x = (b.x - a.x) * t + a.x, y = k, importance = 1.0}
+		return end(vertex_make((b.x - a.x) * t + a.x, k, meters))
 	}
 }
 

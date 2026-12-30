@@ -17,16 +17,32 @@ X :: 0
 @(private)
 Y :: 1
 
-// A projected point, and how much it matters to its line's shape.
+// A projected point, and how much it matters to its line's shape. Make one with
+// `vertex_make`.
 @(private)
 Vertex :: struct {
-	x:          f64,
-	y:          f64,
-	// The squared distance that simplifying the line through this point
-	// would move it by: a tile keeps the points that matter more than its
-	// squared tolerance. Ends of lines and points that cutting adds have 1,
-	// more than any tolerance.
-	importance: f64,
+	x:        f64,
+	y:        f64,
+	// Height in meters, zero for two-dimensional sources.
+	meters:   f32,
+	// The first zoom that keeps this vertex, or `max(u8)` if none does.
+	min_zoom: u8,
+}
+
+@(private, require_results)
+vertex_make :: proc(x, y: f64, meters: f32) -> Vertex {
+	return {x = x, y = y, meters = meters, min_zoom = max(u8)}
+}
+
+// The distance between two vertices, with `height_scale` world units to a
+// meter; 0 leaves their heights out.
+@(private, require_results)
+vertex_distance :: proc(self, other: Vertex, height_scale: f64) -> f64 {
+	xy := support.hypot(other.x - self.x, other.y - self.y)
+	if height_scale == 0.0 {
+		return xy
+	}
+	return support.hypot(xy, (f64(other.meters) - f64(self.meters)) * height_scale)
 }
 
 // The coordinate on `AXIS`.
@@ -46,7 +62,7 @@ vertex_coord :: proc(self: Vertex) -> [2]f64 {
 
 @(private, require_results)
 vertex_same_position :: proc(self, other: Vertex) -> bool {
-	return self.x == other.x && self.y == other.y
+	return self.x == other.x && self.y == other.y && self.meters == other.meters
 }
 
 // A line, or a piece of one that cutting left.
@@ -54,13 +70,15 @@ vertex_same_position :: proc(self, other: Vertex) -> bool {
 // Free it with `line_destroy`.
 @(private)
 Line :: struct {
-	points: [dynamic]Vertex, // Owned.
+	points:       [dynamic]Vertex, // Owned.
+	// World units per meter, held constant across pieces of a line.
+	height_scale: f64,
 	// The length of the whole line.
-	length: f64,
+	length:       f64,
 	// How far along the whole line this piece starts and ends. Cutting
 	// tracks them only with line metrics.
-	start:  f64,
-	end:    f64,
+	start:        f64,
+	end:          f64,
 }
 
 // Returns memory from `allocator`; free it with `line_destroy`.
@@ -68,6 +86,7 @@ Line :: struct {
 line_clone :: proc(self: ^Line, allocator := context.allocator) -> Line {
 	return {
 		points = slice.clone_to_dynamic(self.points[:], allocator),
+		height_scale = self.height_scale,
 		length = self.length,
 		start = self.start,
 		end = self.end,
@@ -461,11 +480,13 @@ bbox_range :: proc($AXIS: int, self: Bbox) -> (min_, max_: f64) {
 // that of the list which holds it.
 @(private)
 Feature :: struct {
-	geometry:   Geometry, // Owned.
-	properties: ^mln_style.Shared_Property_Map, // Strong.
-	id:         mln_style.Identifier, // Owned.
-	bbox:       Bbox,
-	num_points: u32,
+	geometry:    Geometry, // Owned.
+	properties:  ^mln_style.Shared_Property_Map, // Strong.
+	id:          mln_style.Identifier, // Owned.
+	bbox:        Bbox,
+	num_points:  u32,
+	// What its vertices' heights are above; nil for a two-dimensional feature.
+	height_mode: Maybe(mln_style.Height_Mode),
 }
 
 // The feature of `geometry`; not `ok` if it has no points. Takes ownership of
@@ -476,6 +497,7 @@ feature_make :: proc(
 	geometry: Geometry,
 	properties: ^mln_style.Shared_Property_Map,
 	id: mln_style.Identifier,
+	height_mode: Maybe(mln_style.Height_Mode),
 	allocator := context.allocator,
 ) -> (
 	feature: Feature,
@@ -495,7 +517,15 @@ feature_make :: proc(
 		mln_style.identifier_destroy(&id, allocator)
 		return {}, false
 	}
-	return {geometry = geometry, properties = properties, id = id, bbox = bbox, num_points = num_points}, true
+	feature = {
+		geometry    = geometry,
+		properties  = properties,
+		id          = id,
+		bbox        = bbox,
+		num_points  = num_points,
+		height_mode = height_mode,
+	}
+	return feature, true
 }
 
 // Copies the geometry and the id and shares the properties. Returns memory from
@@ -508,6 +538,7 @@ feature_clone :: proc(self: ^Feature, allocator := context.allocator) -> Feature
 		id = mln_style.identifier_clone(&self.id, allocator),
 		bbox = self.bbox,
 		num_points = self.num_points,
+		height_mode = self.height_mode,
 	}
 }
 

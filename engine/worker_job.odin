@@ -1198,6 +1198,9 @@ data_bytes :: proc(data: ^Tile_Tile_Data) -> int {
 		for &whole in data.whole_polygons {
 			bytes_ += polygon_coordinate_count(&whole.polygon) * 4
 		}
+		for &heights in data.heights {
+			bytes_ += size_of(mln_style.Heights) + len(heights.meters) * size_of(f32)
+		}
 		return bytes_
 	case ^Cut_Data:
 		// The ancestor stays while the map side holds it, whatever the

@@ -9,7 +9,7 @@ import "mln:support/testkit"
 vertices :: proc(points: [][2]f64) -> [dynamic]Vertex {
 	result := make([dynamic]Vertex, 0, len(points))
 	for point in points {
-		append(&result, Vertex{x = point.x, y = point.y, importance = 0.0})
+		append(&result, vertex_make(point.x, point.y, 0.0))
 	}
 	return result
 }

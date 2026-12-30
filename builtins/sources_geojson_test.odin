@@ -744,14 +744,14 @@ port__sources__geojson__a_request_answers_once_whichever_thread_is_first :: proc
 @(test)
 port__sources__geojson__tile__geometry__one_part_takes_no_block_of_its_own :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	points := parts_of_one(Vertex{x = 1.0, y = 2.0, importance = 0.0})
+	points := parts_of_one(vertex_make(1.0, 2.0, 0.0))
 	one: Geometry = points
 	copied := geometry_clone(&one, mem.panic_allocator())
 	defer geometry_destroy(&copied)
-	testing.expect_value(t, parts_slice(&copied.(Geometry_Points))[0], Vertex{x = 1.0, y = 2.0, importance = 0.0})
+	testing.expect_value(t, parts_slice(&copied.(Geometry_Points))[0], vertex_make(1.0, 2.0, 0.0))
 
 	for x in 3 ..= 7 {
-		parts_push(&points, Vertex{x = f64(x), y = 0.0, importance = 0.0}, context.allocator)
+		parts_push(&points, vertex_make(f64(x), 0.0, 0.0), context.allocator)
 	}
 	several: Geometry = points
 	defer geometry_destroy(&several)

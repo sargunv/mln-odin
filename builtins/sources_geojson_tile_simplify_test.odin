@@ -3,6 +3,7 @@
 package mln_builtins
 
 import "core:testing"
+import "mln:support"
 import "mln:support/testkit"
 
 @(test)
@@ -114,11 +115,7 @@ sources__geojson__tile__simplify__tests__the_points_that_matter_at_a_tolerance_a
 	}
 	points: [len(positions)]Vertex
 	for position, i in positions {
-		points[i] = Vertex {
-			x          = position.x,
-			y          = position.y,
-			importance = 0.0,
-		}
+		points[i] = vertex_make(position.x, position.y, 0.0)
 	}
 
 	simplified := [?][2]f64 {
@@ -158,11 +155,11 @@ sources__geojson__tile__simplify__tests__the_points_that_matter_at_a_tolerance_a
 		{0.86636, 0.48077},
 	}
 
-	simplify(points[:], 0.001)
+	simplify(points[:], {0.005 * 0.005, 0.001 * 0.001}, 0.0)
 
 	result := make([dynamic]Vertex, context.temp_allocator)
 	for p in points {
-		if p.importance > 0.005 * 0.005 {
+		if p.min_zoom == 0 {
 			append(&result, p)
 		}
 	}
@@ -172,4 +169,18 @@ sources__geojson__tile__simplify__tests__the_points_that_matter_at_a_tolerance_a
 		testkit.expect_ulps_eq(t, a.x, simplified[i].x)
 		testkit.expect_ulps_eq(t, a.y, simplified[i].y)
 	}
+}
+
+@(test)
+sources__geojson__tile__simplify__tests__a_point_just_beyond_the_tolerance_survives_at_that_zoom :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	points := [?]Vertex {
+		vertex_make(0.0, 0.0, 0.0),
+		vertex_make(0.5, support.next_up(f64(0.25)), 0.0),
+		vertex_make(1.0, 0.0, 0.0),
+	}
+	simplify(points[:], {0.25, 0.0625, 0.015_625}, 0.0)
+	testing.expect_value(t, points[1].min_zoom, 1)
 }

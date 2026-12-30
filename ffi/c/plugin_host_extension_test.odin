@@ -324,8 +324,8 @@ when FEATURE_PLUGINS {
 			support.destroy_all(targets[:], mln_engine.geo_json_feature_destroy)
 			support.destroy_all(auxes[:], mln_engine.geo_json_feature_destroy)
 		}
-		target_layer := mln_engine.Tile_Layer(mln_engine.Tile_Layer_Features{targets[:], nil})
-		aux_layer := mln_engine.Tile_Layer(mln_engine.Tile_Layer_Features{auxes[:], nil})
+		target_layer := mln_engine.Tile_Layer(mln_engine.Tile_Layer_Features{features = targets[:]})
+		aux_layer := mln_engine.Tile_Layer(mln_engine.Tile_Layer_Features{features = auxes[:]})
 		cx := mln_engine.Transform_Context {
 			tile_id      = mln_engine.overscaled_tile_id_make(5, -1, {z = 4, x = 2, y = 3}),
 			config       = {1, 2, 3},

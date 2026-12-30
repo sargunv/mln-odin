@@ -8,31 +8,41 @@ import geo_types "mln:third_party/geo_types"
 // geometry, and ranks their lines' points for simplification.
 
 // The features of `features`, whose positions are in the world square,
-// simplified with `tolerance` (in the world square). A feature without
+// simplified with squared `tolerances` in world units. A feature without
 // geometry or points has none. A geometry collection becomes a feature for
 // each of its geometries, and, with `line_metrics`, a multi line string one
 // for each line, so that each line has its own metrics.
+//
+// `heights` are the features' in order, which `world`'s scale puts in world
+// units, or empty for two-dimensional ones, where `world` may be nil.
 //
 // Borrows `features`, whose properties it copies. Returns memory from
 // `allocator`; free each feature with `feature_destroy`, then the list.
 @(private, require_results)
 convert :: proc(
 	features: []mln_style.Feature(f64, mln_style.Property_Map),
-	tolerance: f64,
+	heights: []mln_style.Heights,
+	world: ^mln_style.World_Mapping,
+	tolerances: []f64,
 	line_metrics: bool,
 	allocator := context.allocator,
 ) -> [dynamic]Feature {
 	converted := make([dynamic]Feature, 0, len(features), allocator)
-	for &f in features {
+	for &f, i in features {
 		geometry := (&f.geometry.?) or_continue
 		properties := mln_style.shared_property_map_create(property_map_clone(&f.properties, allocator), allocator)
 		defer support.arc_release(properties)
 		converter := Converter {
-			tolerance    = tolerance,
+			tolerances   = tolerances,
 			line_metrics = line_metrics,
 			properties   = properties,
 			id           = &f.id,
 			features     = &converted,
+		}
+		if i < len(heights) {
+			converter.heights = heights[i].meters[:]
+			converter.height_mode = heights[i].mode
+			converter.world = world
 		}
 		converter_geometry(&converter, geometry)
 	}
@@ -43,7 +53,11 @@ convert :: proc(
 // from. Stack-built; never stored.
 @(private = "file")
 Converter :: struct {
-	tolerance:    f64,
+	tolerances:   []f64, // Borrowed: valid for the conversion.
+	// The heights of the positions not yet read.
+	heights:      []f32, // Borrowed: valid for the conversion.
+	height_mode:  Maybe(mln_style.Height_Mode),
+	world:        ^mln_style.World_Mapping, // Borrowed: valid for the conversion. nil without heights.
 	line_metrics: bool,
 	properties:   ^mln_style.Shared_Property_Map, // Borrowed: valid for the conversion.
 	id:           ^mln_style.Identifier, // Borrowed: valid for the conversion.
@@ -55,11 +69,11 @@ converter_geometry :: proc(self: ^Converter, geometry: ^geo_types.Geometry(f64))
 	allocator := self.features.allocator
 	switch &g in geometry {
 	case geo_types.Point(f64):
-		converter_push(self, parts_of_one(vertex(g.coord)))
+		converter_push(self, parts_of_one(converter_vertex(self, g.coord)))
 	case geo_types.Multi_Point(f64):
 		points := parts_make(Vertex, len(g.points), allocator)
 		for point in g.points {
-			parts_push(&points, vertex(point.coord), allocator)
+			parts_push(&points, converter_vertex(self, point.coord), allocator)
 		}
 		converter_push(self, points)
 	case geo_types.Line(f64):
@@ -101,12 +115,39 @@ converter_geometry :: proc(self: ^Converter, geometry: ^geo_types.Geometry(f64))
 	}
 }
 
+// The vertex at `c_`, with the next height.
+@(private = "file", require_results)
+converter_vertex :: proc(self: ^Converter, c_: [2]f64) -> Vertex {
+	meters := f32(0.0)
+	if len(self.heights) > 0 {
+		meters = self.heights[0]
+		self.heights = self.heights[1:]
+	}
+	return vertex_make(c_.x, c_.y, meters)
+}
+
+// Use one scale along a path so that cutting it preserves distances. On
+// Mercator take the scale at its first point.
+@(private = "file", require_results)
+converter_height_scale :: proc(self: ^Converter, coords: [][2]f64) -> f64 {
+	if self.world == nil {
+		return 0.0
+	}
+	if mln_style.world_mapping_equal(self.world^, mln_style.mercator) && len(coords) > 0 {
+		if position, err := mln_style.world_mapping_lat_lng_from_world(self.world, &coords[0]); err == nil {
+			return 1.0 / mln_style.world_mapping_height_meters_per_world_unit(self.world, &position)
+		}
+	}
+	return 1.0 / mln_style.world_mapping_world_extent_meters(self.world)
+}
+
 // Takes ownership of `geometry`.
 @(private = "file")
 converter_push :: proc(self: ^Converter, geometry: Geometry) {
 	allocator := self.features.allocator
 	id := mln_style.identifier_clone(self.id, allocator)
-	if feature, ok := feature_make(geometry, support.arc_clone(self.properties), id, allocator); ok {
+	properties := support.arc_clone(self.properties)
+	if feature, ok := feature_make(geometry, properties, id, self.height_mode, allocator); ok {
 		append(self.features, feature)
 	}
 }
@@ -124,24 +165,26 @@ converter_one_polygon :: proc(self: ^Converter, polygon: ^geo_types.Polygon(f64)
 // Free the result with `line_destroy`.
 @(private = "file", require_results)
 converter_line :: proc(self: ^Converter, coords: [][2]f64) -> Line {
+	height_scale := converter_height_scale(self, coords)
 	points := make([dynamic]Vertex, 0, len(coords), self.features.allocator)
 	for c_ in coords {
-		append(&points, vertex(c_))
+		append(&points, converter_vertex(self, c_))
 	}
 	length := f64(0.0)
 	for i in 1 ..< len(points) {
-		length += support.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)
+		length += vertex_distance(points[i - 1], points[i], height_scale)
 	}
-	simplify(points[:], self.tolerance)
-	return {points = points, length = length, end = length}
+	simplify(points[:], self.tolerances, height_scale)
+	return {points = points, height_scale = height_scale, length = length, end = length}
 }
 
 // A ring of `coords`, closed if it isn't. Free it with `ring_destroy`.
 @(private = "file", require_results)
 converter_ring :: proc(self: ^Converter, coords: [][2]f64) -> Ring {
+	height_scale := converter_height_scale(self, coords)
 	points := make([dynamic]Vertex, 0, len(coords), self.features.allocator)
 	for c_ in coords {
-		append(&points, vertex(c_))
+		append(&points, converter_vertex(self, c_))
 	}
 	if len(points) > 0 {
 		first := points[0]
@@ -154,7 +197,7 @@ converter_ring :: proc(self: ^Converter, coords: [][2]f64) -> Ring {
 		area += points[i - 1].x * points[i].y - points[i].x * points[i - 1].y
 	}
 	area = abs(area) / 2.0
-	simplify(points[:], self.tolerance)
+	simplify(points[:], self.tolerances, height_scale)
 	return {points = points, area = area}
 }
 
@@ -168,9 +211,4 @@ converter_polygon :: proc(self: ^Converter, polygon: ^geo_types.Polygon(f64)) ->
 		append(&rings, converter_ring(self, interior.coords[:]))
 	}
 	return {rings = rings}
-}
-
-@(private = "file", require_results)
-vertex :: proc(c_: [2]f64) -> Vertex {
-	return {x = c_.x, y = c_.y}
 }

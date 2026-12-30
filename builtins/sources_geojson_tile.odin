@@ -205,12 +205,45 @@ geojson_tile_index_make :: proc(
 	options: Geojson_Tile_Options,
 	allocator := context.allocator,
 ) -> Tile_Index {
+	return tile_index_build(features, nil, nil, options, allocator)
+}
+
+// `geojson_tile_index_make` for a source in `world`'s square, retaining its
+// heights.
+@(private, require_results)
+tile_index_from_source :: proc(
+	features: ^mln_style.Source_Features,
+	world: ^mln_style.World_Mapping,
+	options: Geojson_Tile_Options,
+	allocator := context.allocator,
+) -> Tile_Index {
+	heights: []mln_style.Heights
+	if list, ok := features.heights.?; ok {
+		heights = list[:]
+	}
+	return tile_index_build(features.features[:], heights, world, options, allocator)
+}
+
+// `heights` are empty for two-dimensional features, whose `world` may be nil.
+@(private = "file", require_results)
+tile_index_build :: proc(
+	features: []mln_style.Feature(f64, mln_style.Property_Map),
+	heights: []mln_style.Heights,
+	world: ^mln_style.World_Mapping,
+	options: Geojson_Tile_Options,
+	allocator: runtime.Allocator,
+) -> Tile_Index {
 	options := options
 	options.max_zoom = min(options.max_zoom, TILE_MAX_ZOOM)
 	tile := &options.tile
-	tolerance := tile.tolerance / f64(tile.extent) / support.powi(f64(2.0), i32(options.max_zoom))
+	all_tolerances: [int(TILE_MAX_ZOOM) + 1]f64
+	tolerances := all_tolerances[:int(options.max_zoom) + 1]
+	for &squared, z in tolerances {
+		tolerance := tile.tolerance / (f64(tile.extent) * support.powi(f64(2.0), i32(z)))
+		squared = tolerance * tolerance
+	}
 	buffer := f64(tile.buffer) / f64(tile.extent)
-	converted := convert(features, tolerance, tile.line_metrics, allocator)
+	converted := convert(features, heights, world, tolerances, tile.line_metrics, allocator)
 	if options.wrap {
 		converted = wrap(converted, buffer, tile.line_metrics, allocator)
 	} else {
@@ -316,6 +349,7 @@ feature_parts_default :: proc(allocator := context.allocator) -> ^mln_engine.Fea
 	parts := mln_engine.Feature_Parts {
 		features       = mln_engine.shared_geo_json_features_create(make(Tile_Features, allocator), allocator),
 		whole_polygons = make([dynamic]mln_engine.Whole_Polygon, allocator),
+		heights        = make([dynamic]mln_style.Heights, allocator),
 	}
 	return support.arc_create(parts, mln_engine.feature_parts_destroy, allocator)
 }
@@ -374,6 +408,7 @@ tile_index_add :: proc(
 	parts := mln_engine.Feature_Parts {
 		features       = mln_engine.shared_geo_json_features_create(tile.features, allocator),
 		whole_polygons = tile.whole_polygons,
+		heights        = tile.heights,
 	}
 	node := support.arc_create(
 		Node {
@@ -486,7 +521,7 @@ cut_tile :: proc(
 	z2 := support.powi(f64(2.0), i32(z))
 	tolerance := options.tolerance / f64(options.extent) / z2
 	buffer := f64(options.buffer) / f64(options.extent)
-	converted := convert(features, tolerance, options.line_metrics, allocator)
+	converted := convert(features, nil, nil, {tolerance * tolerance}, options.line_metrics, allocator)
 	if wrap {
 		converted = wrap_features(converted, buffer, options.line_metrics, allocator)
 	}
@@ -531,5 +566,6 @@ cut_tile :: proc(
 		allocator,
 	)
 	delete(tile.whole_polygons) // Empty: `NONE_WHOLE` keeps none.
+	delete(tile.heights) // Empty: the features have none.
 	return tile.features
 }

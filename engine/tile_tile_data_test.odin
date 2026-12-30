@@ -170,9 +170,14 @@ parts :: proc() -> Feature_Parts {
 		part    = 1,
 		polygon = triangle(9000),
 	}
+	heights := make([dynamic]mln_style.Heights)
+	for meters in ([?][]f32{{3.0}, {}, {1.0, 2.0, 3.0, 1.0, 4.0, 5.0, 6.0, 4.0}}) {
+		append(&heights, mln_style.Heights{mode = .Ground, meters = slice.clone_to_dynamic(meters)})
+	}
 	return {
 		features = shared_geo_json_features_create(all),
 		whole_polygons = slice.clone_to_dynamic([]Whole_Polygon{whole}),
+		heights = heights,
 	}
 }
 
@@ -204,6 +209,10 @@ tile__tile_data__tests__a_feature_has_whole_the_polygons_that_its_tile_holds_so 
 		geometry, geometry_err := tile_data_feature_geometry(&triangles)
 		testing.expect(t, geometry_err == nil)
 		expect_geometry(t, geometry, {small[:], cut_[:]})
+		if testing.expect(t, geometry.heights != nil) {
+			meters := [?]f32{1.0, 2.0, 3.0, 1.0, 4.0, 5.0, 6.0, 4.0}
+			testing.expect(t, slice.equal(geometry.heights.meters[:], meters[:]))
+		}
 		expect_geometry(
 			t,
 			mln_style.geometry_tile_feature_whole_polygons(&triangles.geometry_tile_feature),

@@ -445,7 +445,7 @@ create :: proc(
 	tile_options.wrap = mln_style.world_mapping_wraps(world)
 	features = mln_style.source_features_into_world(features, world, allocator)
 	defer mln_style.source_features_destroy(&features)
-	index := geojson_tile_index_make(features.features[:], tile_options, allocator)
+	index := tile_index_from_source(&features, world, tile_options, allocator)
 	indexed := support.arc_create(
 		Index_Data{index = index, world = mln_style.world_mapping_clone(world)},
 		index_data_destroy,
