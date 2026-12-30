@@ -639,7 +639,7 @@ TRANSITION :: [Function]Hash {
 	.Angles       = 0xd7b328d56958523c,
 	.Data         = 0xf8796620b7962d52,
 	.Project      = 0x5de83eb5ec8c8740,
-	.Drawn        = 0xaa6dafb649f3edd3,
+	.Drawn        = 0x9c6654f932f1f2bf,
 	.Vector       = 0xa6e48fd008831300,
 	.Location     = 0x38968071733aa5cd,
 	.World        = 0x0dd1af93324f8a97,

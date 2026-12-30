@@ -1584,8 +1584,8 @@ vertical_perspective_projection_drawn_tile_point :: proc(
 	occluded := globeness > 0.0 && globe.occluded
 	if elevation <= 0.0 {
 		surface := vertical_perspective_projection_tile_coordinates_to_sphere(point, tile_id)
-		clipping_z := 1.0 - point_plane_signed_distance(data.clipping_plane, surface)
-		occluded = globeness * clipping_z * globe_w > w
+		distance := point_plane_signed_distance(data.clipping_plane, surface)
+		occluded = globeness * (globe_w - distance * abs(globe_w)) > w
 	}
 	return {
 		point = mln_style.interpolate(flat.xy, globe.point * globe_w, t) / w,
