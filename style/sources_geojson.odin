@@ -193,6 +193,111 @@ geo_json_options_debug_format :: proc(b: ^strings.Builder, self: ^Geo_JSON_Optio
 	strings.write_string(b, " }")
 }
 
+// A source's filtered features in input order. When a height mode is set, each
+// feature has one height per position, including ring closures.
+//
+// Free them with `source_features_destroy`.
+Source_Features :: struct {
+	features: [dynamic]Feature(f64, Property_Map), // Owned.
+	// The heights in feature order, nil for a two-dimensional source.
+	heights:  Maybe([dynamic]Heights), // Owned.
+}
+
+// The features of `data`, filtered in lng/lat before `options` generates or
+// promotes ids. With a `mode` they keep their heights; those that are missing or
+// that an `f32` can't hold count as zero meters.
+//
+// Takes ownership of `data`, whose memory came from `allocator`. Returns memory
+// from `allocator`; free it with `source_features_destroy`. The error lives in
+// temp memory.
+source_features_make :: proc(
+	data: geojson.Geo_Json,
+	options: ^Geo_JSON_Options,
+	mode: Maybe(Height_Mode),
+	allocator := context.allocator,
+) -> (
+	self: Source_Features,
+	err: geojson.Error,
+) {
+	// Whether `feature` passes the filter, evaluated at zoom 0.
+	passes :: proc(filter: ^Filter, feature: ^Feature(f64, Property_Map)) -> bool {
+		params := Evaluation_Context {
+			zoom = 0.0,
+		}
+		view := geo_json_feature_placed(feature, params)
+		defer geo_json_feature_destroy(&view)
+		cx := evaluation_context_with_geo_json_feature(params, &view)
+		return filter_evaluate(filter, &cx)
+	}
+	input := geojson_features(data, allocator)
+	defer geojson_features_destroy(&input, allocator)
+	defer if err != nil {
+		source_features_destroy(&self)
+	}
+	self.features = make([dynamic]Feature(f64, Property_Map), 0, len(input), allocator)
+	height_mode, raised := mode.?
+	if raised {
+		self.heights = make([dynamic]Heights, 0, len(input), allocator)
+	}
+	for &slot in input {
+		heights := Heights {
+			mode   = height_mode,
+			meters = make([dynamic]f32, allocator),
+		}
+		f := slot
+		slot = {}
+		feature, feature_err := feature_from_geojson(f, &heights.meters if raised else nil, allocator)
+		if feature_err != nil {
+			heights_destroy(&heights)
+			return self, feature_err
+		}
+		if filter, ok := &options.filter.?; ok && !passes(filter, &feature) {
+			heights_destroy(&heights)
+			feature_destroy(&feature, allocator)
+			continue
+		}
+		if property, ok := options.promote_id.?; ok {
+			value, _ := sorted_map_get(&feature.properties, property)
+			id := identifier_promoted(value, allocator)
+			identifier_destroy(&feature.id, allocator)
+			feature.id = id
+		} else if options.generate_id {
+			identifier_destroy(&feature.id, allocator)
+			feature.id = u64(len(self.features))
+		}
+		append(&self.features, feature)
+		if list, ok := &self.heights.?; ok {
+			append(list, heights)
+		}
+	}
+	return self, nil
+}
+
+source_features_destroy :: proc(self: ^Source_Features) {
+	for &feature in self.features {
+		feature_destroy(&feature, self.features.allocator)
+	}
+	delete(self.features)
+	if heights, ok := &self.heights.?; ok {
+		for &h in heights {
+			heights_destroy(&h)
+		}
+		delete(heights^)
+	}
+	self^ = {}
+}
+
+// The features without heights, as used for point clustering. Takes ownership
+// of `self`; free each feature with `feature_destroy`, then the array.
+@(require_results)
+source_features_into_features :: proc(self: Source_Features) -> [dynamic]Feature(f64, Property_Map) {
+	self := self
+	features := self.features
+	self.features = nil
+	source_features_destroy(&self)
+	return features
+}
+
 @(private = "file")
 default_options_once: sync.Once
 

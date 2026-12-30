@@ -1,5 +1,6 @@
 package mln_style
 
+import "base:runtime"
 import "core:math"
 import "mln:support"
 import geo_types "mln:third_party/geo_types"
@@ -37,77 +38,110 @@ TURN :: f64(360.0)
 // the result's do; the geometries it replaces are freed.
 @(require_results)
 features_to_world :: proc(features: Features, world: ^World_Mapping, allocator := context.allocator) -> Features {
-	features := features
+	return source_features_into_world({features = features}, world, allocator).features
+}
+
+// Projects as `features_to_world` does, interpolating heights along parallels
+// and dropping the heights of positions without a place. Takes ownership of
+// `self`, whose memory comes from `allocator`, as the result's does.
+@(require_results)
+source_features_into_world :: proc(
+	self: Source_Features,
+	world: ^World_Mapping,
+	allocator := context.allocator,
+) -> Source_Features {
+	self := self
 	latitudes := world_mapping_latitude_range(world)
 	range := Onto_Latitude_Range {
 		south = latitudes[0],
 		north = latitudes[1],
 	}
-	for &feature in features {
-		if geometry, ok := feature.geometry.?; ok {
-			feature.geometry = map_geometry(geometry, &range, allocator)
-		}
-	}
-	if !project(&features, world) {
-		finite: Finite
-		for &feature in features {
-			if geometry, ok := feature.geometry.?; ok {
-				feature.geometry = map_geometry(geometry, &finite, allocator)
-			}
-		}
-	}
-	return features
-}
-
-// Moves every position of `features` from lng/lat to its place in the world
-// square of `world`. False where one has no finite place.
-@(private = "file")
-project :: proc(features: ^Features, world: ^World_Mapping) -> (finite: bool) {
+	source_features_map(&self, &range, allocator)
 	if world_mapping_equal(world^, mercator) {
-		finite = true
-		for &feature in features {
+		for &feature in self.features {
 			if geometry, ok := &feature.geometry.?; ok {
-				for_each_position(geometry, proc(position: ^[2]f64, finite: ^bool) {
+				for_each_position(geometry, proc(position: ^[2]f64, world: ^World_Mapping) {
 						coord := [1]Crs_Lat_Lng{{position.y, position.x}}
 						place: [1][2]f64
-						world_mapping_world_from_lat_lngs(&mercator, coord[:], place[:])
-						finite^ &&= support.is_finite(place[0])
+						world_mapping_world_from_lat_lngs(world, coord[:], place[:])
 						position^ = place[0]
-					}, &finite)
+					}, &mercator)
 			}
 		}
-		return finite
+		return self
 	}
 
 	coords := make([dynamic]Crs_Lat_Lng)
 	defer delete(coords)
-	for &feature in features {
+	for &feature in self.features {
 		if geometry, ok := &feature.geometry.?; ok {
 			for_each_position(geometry, proc(position: ^[2]f64, coords: ^[dynamic]Crs_Lat_Lng) {
 					append(coords, Crs_Lat_Lng{position.y, position.x})
 				}, &coords)
 		}
 	}
-	places := make([][2]f64, len(coords))
-	defer delete(places)
-	world_mapping_world_from_lat_lngs(world, coords[:], places)
-	rest := places
-	for &feature in features {
-		if geometry, ok := &feature.geometry.?; ok {
-			for_each_position(geometry, proc(position: ^[2]f64, rest: ^[][2]f64) {
-					if len(rest) > 0 {
-						position^ = rest[0]
-						rest^ = rest[1:]
-					}
-				}, &rest)
+	converted := make([][2]f64, len(coords))
+	defer delete(converted)
+	world_mapping_world_from_lat_lngs(world, coords[:], converted)
+	// Drop positions without a finite place before making polygons. A NaN at
+	// both ends of a ring would make `polygon_make` add another closing point.
+	places := Places{converted}
+	source_features_map(&self, &places, allocator)
+	return self
+}
+
+// Maps each feature's geometry with `positions`, and its heights with it.
+@(private = "file")
+source_features_map :: proc(self: ^Source_Features, positions: ^$P, allocator: runtime.Allocator) {
+	for &feature, i in self.features {
+		heights: ^Heights
+		if list, ok := &self.heights.?; ok && i < len(list) {
+			heights = &list[i]
+		}
+		z: Elevations
+		if heights != nil {
+			z = {
+				input  = heights.meters[:],
+				output = make([dynamic]f32, 0, len(heights.meters), allocator),
+			}
+		}
+		if geometry, ok := feature.geometry.?; ok {
+			feature.geometry = map_geometry(geometry, positions, &z, allocator)
+		}
+		if heights != nil {
+			delete(heights.meters)
+			heights.meters = z.output
 		}
 	}
-	for place in places {
-		if !support.is_finite(place) {
-			return false
-		}
+}
+
+// Reads heights in the same order as positions, and keeps one for each position
+// that is retained or added. Those of a two-dimensional feature stay empty.
+@(private)
+Elevations :: struct {
+	input:  []f32, // Borrowed: valid while the feature is mapped.
+	output: [dynamic]f32,
+}
+
+// The height of the next position; nil in two dimensions.
+@(private = "file")
+elevations_next :: proc(self: ^Elevations) -> Maybe(f32) {
+	if len(self.input) == 0 {
+		return nil
 	}
-	return true
+	z := self.input[0]
+	self.input = self.input[1:]
+	return z
+}
+
+// Moves past the height of the next position, and keeps it if `keep`, which it
+// returns.
+@(private = "file")
+elevations_retain :: proc(self: ^Elevations, keep: bool) -> bool {
+	if z, ok := elevations_next(self).?; ok && keep {
+		append(&self.output, z)
+	}
+	return keep
 }
 
 // Calls `visit` with each position of `geometry`, in order.
@@ -186,7 +220,8 @@ for_each_polygon_position :: proc(
 // whole, which may gain or lose positions. The procs of each mapping, marked
 // `// impl(Positions)`, are gathered by derive_gen into the groups
 // `positions_point` (the position that `position` maps to, if any) and
-// `positions_line` (the positions that the line or ring `positions` maps to).
+// `positions_line` (the positions that the line or ring `positions` maps to,
+// whose heights go through `z`).
 
 // `geometry` with its positions mapped by `positions`, or nil for a point
 // that maps to none. Lines and rectangles become line strings and polygons,
@@ -196,12 +231,13 @@ for_each_polygon_position :: proc(
 map_geometry :: proc(
 	geometry: geo_types.Geometry(f64),
 	positions: ^$P,
+	z: ^Elevations,
 	allocator := context.allocator,
 ) -> Maybe(geo_types.Geometry(f64)) {
 	switch g in geometry {
 	case geo_types.Point(f64):
 		position, ok := positions_point(positions, g.coord)
-		if !ok {
+		if !elevations_retain(z, ok) {
 			return nil
 		}
 		return geo_types.Point(f64){position}
@@ -209,7 +245,7 @@ map_geometry :: proc(
 		points := g.points
 		kept := 0
 		for point in points {
-			if position, ok := positions_point(positions, point.coord); ok {
+			if position, ok := positions_point(positions, point.coord); elevations_retain(z, ok) {
 				points[kept] = {position}
 				kept += 1
 			}
@@ -219,30 +255,30 @@ map_geometry :: proc(
 	case geo_types.Line(f64):
 		line := make([dynamic][2]f64, 0, 2, allocator)
 		append(&line, g.start, g.end)
-		return geo_types.Line_String(f64){positions_line(positions, line)}
+		return geo_types.Line_String(f64){positions_line(positions, line, z)}
 	case geo_types.Line_String(f64):
-		return geo_types.Line_String(f64){positions_line(positions, g.coords)}
+		return geo_types.Line_String(f64){positions_line(positions, g.coords, z)}
 	case geo_types.Multi_Line_String(f64):
 		for &line in g.lines {
-			line.coords = positions_line(positions, line.coords)
+			line.coords = positions_line(positions, line.coords, z)
 		}
 		return g
 	case geo_types.Polygon(f64):
-		return map_polygon(g, positions, allocator)
+		return map_polygon(g, positions, z, allocator)
 	case geo_types.Multi_Polygon(f64):
 		for &polygon in g.polygons {
-			polygon = map_polygon(polygon, positions, allocator)
+			polygon = map_polygon(polygon, positions, z, allocator)
 		}
 		return g
 	case geo_types.Rect(f64):
-		return map_polygon(geo_types.rect_to_polygon(g, allocator), positions, allocator)
+		return map_polygon(geo_types.rect_to_polygon(g, allocator), positions, z, allocator)
 	case geo_types.Triangle(f64):
-		return map_polygon(geo_types.triangle_to_polygon(g, allocator), positions, allocator)
+		return map_polygon(geo_types.triangle_to_polygon(g, allocator), positions, z, allocator)
 	case geo_types.Geometry_Collection(f64):
 		geometries := g.geometries
 		kept := 0
 		for member in geometries {
-			if mapped, ok := map_geometry(member, positions, allocator).?; ok {
+			if mapped, ok := map_geometry(member, positions, z, allocator).?; ok {
 				geometries[kept] = mapped
 				kept += 1
 			}
@@ -259,12 +295,21 @@ map_geometry :: proc(
 map_polygon :: proc(
 	polygon: geo_types.Polygon(f64),
 	positions: ^$P,
+	z: ^Elevations,
 	allocator := context.allocator,
 ) -> geo_types.Polygon(f64) {
+	map_ring :: proc(ring: ^geo_types.Line_String(f64), positions: ^P, z: ^Elevations) {
+		start := len(z.output)
+		ring.coords = positions_line(positions, ring.coords, z)
+		// `polygon_make` closes a ring whose endpoint was removed.
+		if !geo_types.line_string_is_closed(ring) && start < len(z.output) {
+			append(&z.output, z.output[start])
+		}
+	}
 	exterior, interiors := geo_types.polygon_into_inner(polygon)
-	exterior.coords = positions_line(positions, exterior.coords)
+	map_ring(&exterior, positions, z)
 	for &ring in interiors {
-		ring.coords = positions_line(positions, ring.coords)
+		map_ring(&ring, positions, z)
 	}
 	return geo_types.polygon_make(exterior, interiors)
 }
@@ -303,7 +348,11 @@ onto_latitude_range_point :: proc(self: ^Onto_Latitude_Range, position: [2]f64) 
 // Takes ownership of `positions`; the result comes from its allocator.
 // impl(Positions)
 @(private)
-onto_latitude_range_line :: proc(self: ^Onto_Latitude_Range, positions: [dynamic][2]f64) -> [dynamic][2]f64 {
+onto_latitude_range_line :: proc(
+	self: ^Onto_Latitude_Range,
+	positions: [dynamic][2]f64,
+	z: ^Elevations,
+) -> [dynamic][2]f64 {
 	positions := positions
 	within := true
 	for position in positions {
@@ -315,7 +364,7 @@ onto_latitude_range_line :: proc(self: ^Onto_Latitude_Range, positions: [dynamic
 	if within {
 		kept := 0
 		for position in positions {
-			if is_lng_lat(position) {
+			if elevations_retain(z, is_lng_lat(position)) {
 				positions[kept] = position
 				kept += 1
 			}
@@ -324,14 +373,19 @@ onto_latitude_range_line :: proc(self: ^Onto_Latitude_Range, positions: [dynamic
 		return positions
 	}
 	line := make([dynamic][2]f64, 0, len(positions), positions.allocator)
-	add :: proc(line: ^[dynamic][2]f64, position: [2]f64) {
+	add :: proc(line: ^[dynamic][2]f64, position: [2]f64, z: ^Elevations, height: Maybe(f32)) {
 		if is_lng_lat(position) {
 			append(line, position)
+			if meters, ok := height.?; ok {
+				append(&z.output, meters)
+			}
 		}
 	}
 	previous_longitude := 0.0
 	previous_latitude := math.nan_f64()
+	previous_height: Maybe(f32)
 	for position in positions {
+		height := elevations_next(z)
 		if !support.is_finite(position.x) || math.is_nan(position.y) {
 			continue
 		}
@@ -341,10 +395,18 @@ onto_latitude_range_line :: proc(self: ^Onto_Latitude_Range, positions: [dynamic
 			steps := support.saturating_cast(u32, support.ceil(abs(span) / PARALLEL_STEP))
 			for step in 1 ..< steps {
 				longitude := previous_longitude + span * f64(step) / f64(steps)
-				add(&line, {longitude, latitude})
+				interpolated: Maybe(f32)
+				a, has_a := previous_height.?
+				b, has_b := height.?
+				if has_a && has_b {
+					sum := f64(a) * f64(steps - step) + f64(b) * f64(step)
+					interpolated = f32(sum / f64(steps))
+				}
+				add(&line, {longitude, latitude}, z, interpolated)
 			}
 		}
-		add(&line, {position.x, latitude})
+		add(&line, {position.x, latitude}, z, height)
+		previous_height = height
 		previous_longitude = position.x
 		previous_latitude = latitude
 	}
@@ -365,28 +427,33 @@ parallel_span :: proc(span: f64) -> f64 {
 	return math.copy_sign(TURN, span) if rest == 0.0 else rest
 }
 
-// Positions without a finite place left out.
+// A registered projection's places of the positions, in the order that
+// `map_geometry` reads them. Positions without a finite one are left out.
 @(private)
-Finite :: struct {}
+Places :: struct {
+	rest: [][2]f64, // Borrowed: valid while the features are mapped.
+}
 
 // impl(Positions)
 @(private)
-finite_point :: proc(self: ^Finite, position: [2]f64) -> (mapped: [2]f64, ok: bool) {
-	if !support.is_finite(position) {
+places_point :: proc(self: ^Places, _: [2]f64) -> (mapped: [2]f64, ok: bool) {
+	if len(self.rest) == 0 {
 		return {}, false
 	}
-	return position, true
+	place := self.rest[0]
+	self.rest = self.rest[1:]
+	return place, support.is_finite(place)
 }
 
 // Takes ownership of `positions`; the result reuses it.
 // impl(Positions)
 @(private)
-finite_line :: proc(self: ^Finite, positions: [dynamic][2]f64) -> [dynamic][2]f64 {
+places_line :: proc(self: ^Places, positions: [dynamic][2]f64, z: ^Elevations) -> [dynamic][2]f64 {
 	positions := positions
 	kept := 0
 	for position in positions {
-		if _, ok := finite_point(self, position); ok {
-			positions[kept] = position
+		if place, ok := places_point(self, position); elevations_retain(z, ok) {
+			positions[kept] = place
 			kept += 1
 		}
 	}

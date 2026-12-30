@@ -385,7 +385,7 @@ cluster_expressions_reduce :: proc(
 // memory.
 @(private = "file")
 create :: proc(
-	features: Features,
+	features: mln_style.Source_Features,
 	collection: bool,
 	options: ^mln_style.Geo_JSON_Options,
 	world: ^mln_style.World_Mapping,
@@ -396,7 +396,7 @@ create :: proc(
 ) {
 	features := features
 	scale := f64(mln_style.EXTENT) / mln_style.TILE_SIZE_D
-	if options.cluster && collection && len(features) > 0 {
+	if options.cluster && collection && len(features.features) > 0 {
 		cluster_options := Cluster_Options {
 			max_zoom    = options.cluster_max_zoom,
 			extent      = u16(mln_style.EXTENT),
@@ -409,7 +409,13 @@ create :: proc(
 			properties = &options.cluster_properties,
 		}
 		aggregate := nil if mln_style.sorted_map_is_empty(&options.cluster_properties) else &expressions.aggregate
-		clusters, cluster_err := clusters_make(features, world, cluster_options, aggregate, allocator)
+		clusters, cluster_err := clusters_make(
+			mln_style.source_features_into_features(features),
+			world,
+			cluster_options,
+			aggregate,
+			allocator,
+		)
 		if cluster_err != nil {
 			return nil, mln_style.error_invalid_argument(cluster_error_text(cluster_err))
 		}
@@ -437,9 +443,9 @@ create :: proc(
 		line_metrics = options.line_metrics,
 	}
 	tile_options.wrap = mln_style.world_mapping_wraps(world)
-	features = mln_style.features_to_world(features, world, allocator)
-	defer features_destroy(&features)
-	index := geojson_tile_index_make(features[:], tile_options, allocator)
+	features = mln_style.source_features_into_world(features, world, allocator)
+	defer mln_style.source_features_destroy(&features)
+	index := geojson_tile_index_make(features.features[:], tile_options, allocator)
 	indexed := support.arc_create(
 		Index_Data{index = index, world = mln_style.world_mapping_clone(world)},
 		index_data_destroy,
@@ -689,53 +695,13 @@ create_geojson_data_in :: proc(
 	err: mln_style.Error,
 ) {
 	_, collection := geojson_.(geojson.Feature_Collection)
-	features, features_err := mln_style.features(geojson_, allocator)
+	features, features_err := mln_style.source_features_make(geojson_, options, nil, allocator)
 	if features_err != nil {
 		text := strings.builder_make(context.temp_allocator)
 		geojson.error_format(&text, features_err)
 		return nil, mln_style.error_invalid_argument(strings.to_string(text))
 	}
-	if filter, ok := &options.filter.?; ok {
-		kept := 0
-		for &feature in features {
-			params := mln_style.Evaluation_Context {
-				zoom = 0.0,
-			}
-			view := mln_style.geo_json_feature_placed(&feature, params)
-			defer mln_style.geo_json_feature_destroy(&view)
-			cx := mln_style.evaluation_context_with_geo_json_feature(params, &view)
-			if mln_style.filter_evaluate(filter, &cx) {
-				features[kept] = feature
-				kept += 1
-			} else {
-				mln_style.feature_destroy(&feature, allocator)
-			}
-		}
-		resize(&features, kept)
-	}
-	assign_ids(&features, options)
 	return create(features, collection, options, world, allocator)
-}
-
-// Gives `features` the ids that `options` asks for: their index for
-// `generateId`, the value of their `promoteId` property for that. The ids it
-// frees and makes come from the allocator of `features`.
-@(private = "file")
-assign_ids :: proc(features: ^Features, options: ^mln_style.Geo_JSON_Options) {
-	allocator := features.allocator
-	if property, ok := options.promote_id.?; ok {
-		for &feature in features {
-			value, _ := mln_style.sorted_map_get(&feature.properties, property)
-			id := mln_style.identifier_promoted(value, allocator)
-			mln_style.identifier_destroy(&feature.id, allocator)
-			feature.id = id
-		}
-	} else if options.generate_id {
-		for &feature, index in features {
-			mln_style.identifier_destroy(&feature.id, allocator)
-			feature.id = u64(index)
-		}
-	}
 }
 
 // The data of GeoJSON text `data`, built with `options`. Text that isn't

@@ -15,6 +15,7 @@ import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
 import geo_types "mln:third_party/geo_types"
+import geojson "mln:third_party/geojson"
 
 // The geometry that the style's features are of.
 Geometry :: geo_types.Geometry(f64)
@@ -167,6 +168,19 @@ polar :: proc() -> mln_style.World_Mapping {
 	return mapping(polar_stereographic("test:polar"))
 }
 
+// The identity projection without a place for what lies east of Greenwich.
+@(require_results)
+half :: proc() -> mln_style.World_Mapping {
+	return mapping(crs("test:half", {
+				call = proc(env: rawptr, position: [2]f64) -> [2]f64 {
+					lng, lat := position[0], position[1]
+					return {math.nan_f64(), lat} if lng > 0.0 else {lng, lat}
+				},
+			}, {
+				call = proc(env: rawptr, position: [2]f64) -> [2]f64 {return position},
+			}, {-90.0, 90.0}, 180.0))
+}
+
 @(test)
 tests__geojson_crs_test__moves_an_identity_position_to_its_world_coordinates :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -247,14 +261,7 @@ tests__geojson_crs_test__walks_features_collections_and_geometry_collections :: 
 @(test)
 tests__geojson_crs_test__leaves_out_positions_without_a_finite_place :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	half_world := mapping(crs("test:half", {
-				call = proc(env: rawptr, position: [2]f64) -> [2]f64 {
-					lng, lat := position[0], position[1]
-					return {math.nan_f64(), lat} if lng > 0.0 else {lng, lat}
-				},
-			}, {
-				call = proc(env: rawptr, position: [2]f64) -> [2]f64 {return position},
-			}, {-90.0, 90.0}, 180.0))
+	half_world := half()
 	defer mln_style.world_mapping_destroy(&half_world)
 	features := make([dynamic]Feature)
 	append(&features, feature_of(geo_types.point_make(45.0, 0.0)))
@@ -367,4 +374,36 @@ tests__geojson_crs_test__keeps_a_polygon_that_covers_a_small_grid_over_all_of_it
 		x, y := position[0], position[1]
 		testing.expectf(t, ring_contains(ring, {x, y}), "%v, %v", x, y)
 	}
+}
+
+@(test)
+tests__geojson_crs_test__losing_a_ring_endpoint_recloses_the_heights_without_shifting_later_geometries :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	half_world := half()
+	defer mln_style.world_mapping_destroy(&half_world)
+	data, data_err := geojson.geo_json_from_json_str(
+		`{"type":"GeometryCollection","geometries":[
+        {"type":"MultiPolygon","coordinates":[[
+            [[1,0,9],[0,0,1],[-30,0,2],[0,30,3],[1,0,9]],
+            [[-5,5,4],[-5,10,5],[-10,5,6]]
+        ]]},
+        {"type":"GeometryCollection","geometries":[
+            {"type":"LineString","coordinates":[[-1,1,7],[1,1,9],[0,1,8]]}
+        ]}
+    ]}`,
+	)
+	testing.expect(t, data_err == nil)
+	options := mln_style.geo_json_options_default()
+	defer mln_style.geo_json_options_destroy(&options)
+	features, err := mln_style.source_features_make(data, &options, .Absolute)
+	testing.expect(t, err == nil)
+	projected := mln_style.source_features_into_world(features, &half_world)
+	defer mln_style.source_features_destroy(&projected)
+	heights := projected.heights.? or_else nil
+	if !testing.expect_value(t, len(heights), 1) {
+		return
+	}
+	testing.expectf(t, slice.equal(heights[0].meters[:], []f32{1, 2, 3, 1, 4, 5, 6, 4, 7, 8}), "%v", heights[0].meters)
 }

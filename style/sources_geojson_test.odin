@@ -6,11 +6,13 @@ import "core:fmt"
 import "core:math"
 import "core:mem"
 import "core:os"
+import "core:slice"
 import "core:strings"
 import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
 import geo_types "mln:third_party/geo_types"
+import geojson "mln:third_party/geojson"
 import serde_json "mln:third_party/serde_json"
 
 // Whether the GeoJSON source `source` lays its tiles out synchronously. Any
@@ -111,6 +113,89 @@ sources__geojson__tests__inline_data_that_isnt_geojson_fails_only_the_source :: 
 	)
 	defer support.arc_release(clustered_line)
 	testing.expect(t, clustered_line.err == nil)
+}
+
+// The features of `text`, whose heights `mode` measures.
+source_features_of :: proc(
+	t: ^testing.T,
+	text: string,
+	options: ^Geo_JSON_Options,
+	mode: Maybe(Height_Mode),
+) -> Source_Features {
+	data, data_err := geojson.geo_json_from_json_str(text)
+	testing.expectf(t, data_err == nil, "%v", data_err)
+	features, err := source_features_make(data, options, mode)
+	testing.expectf(t, err == nil, "%v", err)
+	return features
+}
+
+@(test)
+sources__geojson__tests__filtering_keeps_heights_with_their_feature_before_numbering :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	text := parse_json(`["==", ["id"], 5]`)
+	defer serde_json.value_destroy(&text)
+	convertible := convertible_from_t(&text)
+	functions := functions_with_builtins()
+	defer support.arc_release(functions)
+	error: Convertible_Error
+	defer convertible_error_destroy(&error)
+	filter, converted := convert_filter(&convertible, functions, &error)
+	if !testing.expectf(t, converted, "%s", error.message) {
+		return
+	}
+	options := geo_json_options_default()
+	defer geo_json_options_destroy(&options)
+	options.filter = filter
+	options.generate_id = true
+	DATA :: `{"type":"FeatureCollection","features":[
+        {"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[0,0,50]}},
+        {"type":"Feature","id":5,"geometry":{"type":"MultiLineString","coordinates":[
+            [[1,2,-3],[1,2],[2,3,4,5]], [[3,3,6],[4,3,1e50]]
+        ]}}
+    ]}`
+	flat := source_features_of(t, DATA, &options, nil)
+	defer source_features_destroy(&flat)
+	raised := source_features_of(t, DATA, &options, .Ground)
+	defer source_features_destroy(&raised)
+	if !testing.expect(t, len(flat.features) == 1 && len(raised.features) == 1) {
+		return
+	}
+	same :: proc(a, b: ^Property_Map) -> bool {
+		return sorted_map_equal(a, b, feature_value_equal)
+	}
+	testing.expect(t, feature_equal(&flat.features[0], &raised.features[0], same))
+	testing.expect(t, flat.heights == nil)
+	zero := Identifier(u64(0))
+	testing.expect(t, identifier_equal(&raised.features[0].id, &zero))
+	heights := raised.heights.? or_else nil
+	if !testing.expect_value(t, len(heights), 1) {
+		return
+	}
+	testing.expect_value(t, heights[0].mode, Height_Mode.Ground)
+	testing.expectf(t, slice.equal(heights[0].meters[:], []f32{-3, 0, 4, 6, 0}), "%v", heights[0].meters)
+}
+
+@(test)
+sources__geojson__tests__heights_follow_the_parallel_across_the_longitude_wrap :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	options := geo_json_options_default()
+	defer geo_json_options_destroy(&options)
+	features := source_features_of(
+		t,
+		`{"type":"GeometryCollection","geometries":[
+        {"type":"Point","coordinates":[0,95,100]},
+        {"type":"LineString","coordinates":[[0,89,-10],[390,89,20]]}
+    ]}`,
+		&options,
+		.Absolute,
+	)
+	projected := source_features_into_world(features, &mercator)
+	defer source_features_destroy(&projected)
+	heights := projected.heights.? or_else nil
+	if !testing.expect_value(t, len(heights), 1) {
+		return
+	}
+	testing.expectf(t, slice.equal(heights[0].meters[:], []f32{-10, 0, 10, 20}), "%v", heights[0].meters)
 }
 
 // `features_to_world` against the oracle, over the features that the oracle of
@@ -512,7 +597,8 @@ port__sources__geojson__reproject__an_edge_at_a_pole_gets_no_positions :: proc(t
 	for &c in cases {
 		line := make([dynamic][2]f64)
 		append(&line, [2]f64{0, c.latitude}, [2]f64{40, c.latitude})
-		moved := onto_latitude_range_line(&c.range, line)
+		flat: Elevations
+		moved := onto_latitude_range_line(&c.range, line, &flat)
 		defer delete(moved)
 		testing.expect_value(t, len(moved), c.positions)
 	}

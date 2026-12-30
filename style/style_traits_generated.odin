@@ -304,13 +304,13 @@ when ODIN_TEST {
 }
 
 positions_line :: proc {
-	finite_line,
 	onto_latitude_range_line,
+	places_line,
 }
 
 positions_point :: proc {
-	finite_point,
 	onto_latitude_range_point,
+	places_point,
 }
 
 properties_layout :: proc {

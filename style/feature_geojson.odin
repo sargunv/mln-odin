@@ -23,39 +23,59 @@ features :: proc(
 	result: [dynamic]Feature(f64, Property_Map),
 	err: geojson.Error,
 ) {
+	input := geojson_features(geojson_, allocator)
+	defer geojson_features_destroy(&input, allocator)
+	converted := make([dynamic]Feature(f64, Property_Map), 0, len(input), allocator)
+	defer if err != nil {
+		for &done in converted {
+			feature_destroy(&done, allocator)
+		}
+		delete(converted)
+	}
+	for &slot in input {
+		f := slot
+		slot = {}
+		append(&converted, feature_try_from_feature(f, allocator) or_return)
+	}
+	return converted, nil
+}
+
+// The `geojson` package's features of `geojson_`, in order: a bare geometry as
+// one feature without properties or id. Takes ownership of `geojson_`, whose
+// memory came from `allocator`. Returns memory from `allocator`; free it with
+// `geojson_features_destroy`.
+@(private, require_results)
+geojson_features :: proc(geojson_: geojson.Geo_Json, allocator := context.allocator) -> [dynamic]geojson.Feature {
 	geojson_ := geojson_
+	// What isn't moved out: a collection's bounding box and foreign members.
 	defer geojson.geo_json_destroy(&geojson_, allocator)
+	one: geojson.Feature
 	switch &g in geojson_ {
 	case geojson.Geometry:
-		geometry_ := g
+		one.geometry = g
 		g = {}
-		geo := geometry(geometry_, allocator) or_return
-		result = make([dynamic]Feature(f64, Property_Map), 0, 1, allocator)
-		append(&result, feature_make(geo, nil, property_map_destroy, allocator))
 	case geojson.Feature:
-		f := g
+		one = g
 		g = {}
-		feature := feature_try_from_feature(f, allocator) or_return
-		result = make([dynamic]Feature(f64, Property_Map), 0, 1, allocator)
-		append(&result, feature)
 	case geojson.Feature_Collection:
-		// Not in place, which would keep the larger buffer of the `geojson`
-		// package's features.
-		converted := make([dynamic]Feature(f64, Property_Map), 0, len(g.features), allocator)
-		defer if err != nil {
-			for &done in converted {
-				feature_destroy(&done, allocator)
-			}
-			delete(converted)
-		}
-		for &slot in g.features {
-			f := slot
-			slot = {}
-			append(&converted, feature_try_from_feature(f, allocator) or_return)
-		}
-		result = converted
+		list := g.features
+		g.features = nil
+		return list
 	}
-	return result, nil
+	list := make([dynamic]geojson.Feature, 0, 1, allocator)
+	append(&list, one)
+	return list
+}
+
+// Frees the features, from `allocator`, but for those that were moved out, and
+// the list.
+@(private)
+geojson_features_destroy :: proc(list: ^[dynamic]geojson.Feature, allocator := context.allocator) {
+	for &feature in list {
+		geojson.feature_destroy(&feature, allocator)
+	}
+	delete(list^)
+	list^ = nil
 }
 
 // `geometry_` as `geo_types`. Fails on a position of fewer than two
@@ -72,52 +92,71 @@ geometry :: proc(
 ) {
 	geometry_ := geometry_
 	defer geojson.geometry_destroy(&geometry_, allocator)
-	check_positions(&geometry_.value) or_return
+	check_positions(&geometry_.value, nil) or_return
 	return geojson.geometry_try_from_geometry(&geometry_, allocator)
 }
 
+// Fails on a position of fewer than two numbers. Adds the third coordinate of
+// each position, in meters, to `meters`, unless it is nil: 0 for a position
+// without one, or with one that isn't finite as an `f32`.
 @(private = "file")
-check_positions :: proc(value: ^geojson.Geometry_Value) -> geojson.Error {
-	check :: proc(p: ^geojson.Position) -> geojson.Error {
-		if count := geojson.position_len(p); count < 2 {
-			return geojson.Error_Position_Too_Short(count)
+check_positions :: proc(value: ^geojson.Geometry_Value, meters: ^[dynamic]f32) -> geojson.Error {
+	check :: proc(p: ^geojson.Position, meters: ^[dynamic]f32) -> geojson.Error {
+		position := geojson.position_as_slice(p)
+		if len(position) < 2 {
+			return geojson.Error_Position_Too_Short(len(position))
+		}
+		if meters != nil {
+			z := f32(position[2]) if len(position) > 2 else 0
+			append(meters, z if support.is_finite(z) else 0)
+		}
+		return nil
+	}
+	// `geo_types.polygon_make` closes rings in x and y, each interior ring too.
+	check_ring :: proc(positions: [dynamic]geojson.Position, meters: ^[dynamic]f32) -> geojson.Error {
+		for &p in positions {
+			check(&p, meters) or_return
+		}
+		if meters == nil || len(positions) == 0 {
+			return nil
+		}
+		first := geojson.position_as_slice(&positions[0])
+		last := geojson.position_as_slice(&positions[len(positions) - 1])
+		if first[0] != last[0] || first[1] != last[1] {
+			append(meters, meters[len(meters) - len(positions)])
 		}
 		return nil
 	}
 	switch &v in value {
 	case geojson.Geometry_Value_Point:
-		check(&v.coordinates) or_return
+		check(&v.coordinates, meters) or_return
 	case geojson.Geometry_Value_Multi_Point:
 		for &p in v.coordinates {
-			check(&p) or_return
+			check(&p, meters) or_return
 		}
 	case geojson.Geometry_Value_Line_String:
 		for &p in v.coordinates {
-			check(&p) or_return
+			check(&p, meters) or_return
 		}
 	case geojson.Geometry_Value_Multi_Line_String:
 		for line in v.coordinates {
 			for &p in line {
-				check(&p) or_return
+				check(&p, meters) or_return
 			}
 		}
 	case geojson.Geometry_Value_Polygon:
 		for ring in v.coordinates {
-			for &p in ring {
-				check(&p) or_return
-			}
+			check_ring(ring, meters) or_return
 		}
 	case geojson.Geometry_Value_Multi_Polygon:
 		for polygon in v.coordinates {
 			for ring in polygon {
-				for &p in ring {
-					check(&p) or_return
-				}
+				check_ring(ring, meters) or_return
 			}
 		}
 	case geojson.Geometry_Value_Geometry_Collection:
 		for &g in v.geometries {
-			check_positions(&g.value) or_return
+			check_positions(&g.value, meters) or_return
 		}
 	}
 	return nil
@@ -133,14 +172,29 @@ feature_try_from_feature :: proc(
 	result: Feature(f64, Property_Map),
 	err: geojson.Error,
 ) {
+	return feature_from_geojson(feature, nil, allocator)
+}
+
+// `feature_try_from_feature`, which also adds the height of each position to
+// `meters`, unless it is nil: its third coordinate, before the conversion to
+// two-dimensional `geo_types`.
+@(private)
+feature_from_geojson :: proc(
+	feature: geojson.Feature,
+	meters: ^[dynamic]f32,
+	allocator := context.allocator,
+) -> (
+	result: Feature(f64, Property_Map),
+	err: geojson.Error,
+) {
 	feature := feature
 	// What the conversion doesn't take: the bounding box, the foreign members,
 	// and, when it fails, the rest.
 	defer geojson.feature_destroy(&feature, allocator)
 
-	if g, ok := feature.geometry.?; ok {
-		feature.geometry = nil
-		result.geometry = geometry(g, allocator) or_return
+	if g, ok := &feature.geometry.?; ok {
+		check_positions(&g.value, meters) or_return
+		result.geometry = geojson.geometry_try_from_geometry(g, allocator) or_return
 	}
 	if properties, ok := feature.properties.?; ok {
 		feature.properties = nil
