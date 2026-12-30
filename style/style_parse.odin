@@ -699,11 +699,11 @@ strings_destroy :: proc(list: ^[dynamic]string) {
 // The `CPAL` palette that a font file draws its color glyphs with: a palette's
 // index, or `"light"` or `"dark"`.
 @(private = "file")
-PALETTE_OPTION :: "org.maplibre.mlnrs:palette"
+PALETTE_OPTION :: "org.maplibre.mlnrs:base-palette"
 
 // Colors in place of the palette's, by their index in it.
 @(private = "file")
-PALETTE_OVERRIDES_OPTION :: "org.maplibre.mlnrs:palette-overrides"
+PALETTE_OVERRIDES_OPTION :: "org.maplibre.mlnrs:override-colors"
 
 // Reads a decimal number, after an optional `+`; not ok for anything else and
 // past `max(u16)`.
@@ -755,14 +755,14 @@ parse_font_palette :: proc(value: ^Json, warnings: ^[dynamic]string, allocator: 
 	case !is_name:
 		append(
 			warnings,
-			strings.clone(`Invalid palette in font-face: must be a palette index, "light", or "dark"`, allocator),
+			strings.clone(`Invalid base-palette in font-face: must be a palette index, "light", or "dark"`, allocator),
 		)
 	case name == "light":
 		return {kind = .Light}
 	case name == "dark":
 		return {kind = .Dark}
 	case:
-		append(warnings, fmt.aprintf("Invalid palette in font-face: %s", name, allocator = allocator))
+		append(warnings, fmt.aprintf("Invalid base-palette in font-face: %s", name, allocator = allocator))
 	}
 	return {}
 }
@@ -778,7 +778,7 @@ parse_font_palette_overrides :: proc(
 ) -> [dynamic]Palette_Override {
 	object, is_object := &value.(serde_json.Object)
 	if !is_object {
-		append(warnings, strings.clone("Invalid palette-overrides in font-face: must be an object", allocator))
+		append(warnings, strings.clone("Invalid override-colors in font-face: must be an object", allocator))
 		return nil
 	}
 	colors := make([dynamic]Palette_Color, allocator)
@@ -789,7 +789,7 @@ parse_font_palette_overrides :: proc(
 		if !index_ok || index == max(u16) {
 			append(
 				warnings,
-				fmt.aprintf("Invalid palette-overrides index in font-face: %s", key, allocator = allocator),
+				fmt.aprintf("Invalid override-colors index in font-face: %s", key, allocator = allocator),
 			)
 			continue
 		}
@@ -798,7 +798,7 @@ parse_font_palette_overrides :: proc(
 		if !is_text || !color_ok {
 			append(
 				warnings,
-				fmt.aprintf("Invalid palette-overrides color in font-face for index %d", index, allocator = allocator),
+				fmt.aprintf("Invalid override-colors color in font-face for index %d", index, allocator = allocator),
 			)
 			continue
 		}
