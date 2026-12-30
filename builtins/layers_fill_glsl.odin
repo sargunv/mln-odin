@@ -84,12 +84,12 @@ MLN_LOC(7) in highp vec3 v_globe_normal;
 @(private = "file")
 PATTERN_VERTEX_SETUP :: `
 #if !defined(HAS_UNIFORM_u_color)
-    v_color = unpack_mix_color(a_color, MLN_ELEM(drawableVector).color_t);
+    v_color = unpack_mix_color(a_color, MLN_drawableVector_color_t);
 #endif
 
     highp vec4 pattern_from;
 #if defined(HAS_UNIFORM_u_pattern_from)
-    pattern_from = MLN_ELEM(tilePropsVector).pattern_from;
+    pattern_from = MLN_tilePropsVector_pattern_from;
 #else
     pattern_from = vec4(a_pattern_from);
     v_pattern_from = pattern_from;
@@ -97,21 +97,21 @@ PATTERN_VERTEX_SETUP :: `
 
     highp vec4 pattern_to;
 #if defined(HAS_UNIFORM_u_pattern_to)
-    pattern_to = MLN_ELEM(tilePropsVector).pattern_to;
+    pattern_to = MLN_tilePropsVector_pattern_to;
 #else
     pattern_to = vec4(a_pattern_to);
     v_pattern_to = pattern_to;
 #endif
 
 #if !defined(HAS_UNIFORM_u_opacity)
-    v_opacity = unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t);
+    v_opacity = unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t);
 #endif
 
     float pixel_ratio_a;
     float pixel_ratio_b;
 #if defined(HAS_UNIFORM_u_pattern_pixel_ratio)
-    pixel_ratio_a = MLN_ELEM(tilePropsVector).pixel_ratio_from;
-    pixel_ratio_b = MLN_ELEM(tilePropsVector).pixel_ratio_to;
+    pixel_ratio_a = MLN_tilePropsVector_pixel_ratio_from;
+    pixel_ratio_b = MLN_tilePropsVector_pixel_ratio_to;
 #else
     pixel_ratio_a = a_pattern_pixel_ratio.x;
     pixel_ratio_b = a_pattern_pixel_ratio.x;
@@ -134,15 +134,15 @@ FILL_PATTERN_VERTEX_AFTER_VARYINGS ::
 #if defined(HAS_UNIFORM_u_arc)
     rounded_pos = vec2(a_pos);
 #else
-    rounded_pos = round_corner(vec2(a_pos), vec4(a_arc), MLN_ELEM(drawableVector).corner_distance);
+    rounded_pos = round_corner(vec2(a_pos), vec4(a_arc), MLN_drawableVector_corner_distance);
 #endif
     gl_Position = projectTile(rounded_pos, rounded_pos);
 #ifdef PROJECTION_GLOBE
     v_globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
 #endif
 
-    v_pos_a = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, props.from_scale * display_size_a, MLN_ELEM(drawableVector).tile_ratio, rounded_pos);
-    v_pos_b = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, props.to_scale * display_size_b, MLN_ELEM(drawableVector).tile_ratio, rounded_pos);
+    v_pos_a = get_pattern_pos(MLN_drawableVector_pixel_coord_upper, MLN_drawableVector_pixel_coord_lower, props.from_scale * display_size_a, MLN_drawableVector_tile_ratio, rounded_pos);
+    v_pos_b = get_pattern_pos(MLN_drawableVector_pixel_coord_upper, MLN_drawableVector_pixel_coord_lower, props.to_scale * display_size_b, MLN_drawableVector_tile_ratio, rounded_pos);
 `
 
 @(private = "file")
@@ -160,14 +160,14 @@ FILL_PATTERN_FRAGMENT_AFTER_VARYINGS :: `
 void main() {
     highp vec4 pattern_from;
 #if defined(HAS_UNIFORM_u_pattern_from)
-    pattern_from = MLN_ELEM(tilePropsVector).pattern_from;
+    pattern_from = MLN_tilePropsVector_pattern_from;
 #else
     pattern_from = v_pattern_from;
 #endif
 
     highp vec4 pattern_to;
 #if defined(HAS_UNIFORM_u_pattern_to)
-    pattern_to = MLN_ELEM(tilePropsVector).pattern_to;
+    pattern_to = MLN_tilePropsVector_pattern_to;
 #else
     pattern_to = v_pattern_to;
 #endif
@@ -190,7 +190,7 @@ void main() {
     vec2 pattern_br_a = pattern_from.zw;
     vec2 pattern_tl_b = pattern_to.xy;
     vec2 pattern_br_b = pattern_to.zw;
-    vec2 texsize = MLN_ELEM(tilePropsVector).texsize;
+    vec2 texsize = MLN_tilePropsVector_texsize;
 
     // A crossfade at 0 or 1 shows one pattern, so skip the other.
     vec4 color1 = vec4(0.0);
@@ -210,7 +210,7 @@ void main() {
 @(private = "file")
 FILL_PATTERN_FRAGMENT_AFTER_FRAGMENT_ALPHA :: `
     vec4 out_color;
-    if (MLN_ELEM(tilePropsVector).sdf > 0.5) {
+    if (MLN_tilePropsVector_sdf > 0.5) {
         highp float sdf_edge = (256.0 - 64.0) / 256.0;
         highp float sdf_gamma_a = max(fwidth(color1.a) * 0.5, 1.0 / 255.0 / 16.0);
         highp float sdf_gamma_b = max(fwidth(color2.a) * 0.5, 1.0 / 255.0 / 16.0);
@@ -253,18 +253,18 @@ MLN_LOC(2) out highp vec3 v_globe_normal;
 
 void main() {
 #if !defined(HAS_UNIFORM_u_color)
-    v_color = unpack_mix_color(a_color, MLN_ELEM(drawableVector).color_t);
+    v_color = unpack_mix_color(a_color, MLN_drawableVector_color_t);
 #endif
 
 #if !defined(HAS_UNIFORM_u_opacity)
-    v_opacity = unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t);
+    v_opacity = unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t);
 #endif
 
     highp vec2 rounded_pos;
 #if defined(HAS_UNIFORM_u_arc)
     rounded_pos = vec2(a_pos);
 #else
-    rounded_pos = round_corner(vec2(a_pos), vec4(a_arc), MLN_ELEM(drawableVector).corner_distance);
+    rounded_pos = round_corner(vec2(a_pos), vec4(a_arc), MLN_drawableVector_corner_distance);
 #endif
     gl_Position = projectTile(rounded_pos, rounded_pos);
 #ifdef PROJECTION_GLOBE
@@ -376,18 +376,18 @@ MLN_LOC(3) out highp vec3 v_globe_normal;
 
 void main() {
 #if !defined(HAS_UNIFORM_u_outline_color)
-    v_color = unpack_mix_color(a_outline_color, MLN_ELEM(drawableVector).outline_color_t);
+    v_color = unpack_mix_color(a_outline_color, MLN_drawableVector_outline_color_t);
 #endif
 
 #if !defined(HAS_UNIFORM_u_opacity)
-    v_opacity = unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t);
+    v_opacity = unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t);
 #endif
 
     highp vec2 rounded_pos;
 #if defined(HAS_UNIFORM_u_arc)
     rounded_pos = vec2(a_pos);
 #else
-    rounded_pos = round_corner(vec2(a_pos), vec4(a_arc), MLN_ELEM(drawableVector).corner_distance);
+    rounded_pos = round_corner(vec2(a_pos), vec4(a_arc), MLN_drawableVector_corner_distance);
 #endif
     gl_Position = projectTile(rounded_pos, rounded_pos);
 #ifdef PROJECTION_GLOBE
@@ -531,13 +531,13 @@ void main() {
 #if defined(HAS_UNIFORM_u_outline_pos_arc)
     start = vec2(a_outline_pos);
 #else
-    start = round_corner(vec2(a_outline_pos), vec4(a_outline_pos_arc), MLN_ELEM(drawableVector).corner_distance);
+    start = round_corner(vec2(a_outline_pos), vec4(a_outline_pos_arc), MLN_drawableVector_corner_distance);
 #endif
     highp vec2 end;
 #if defined(HAS_UNIFORM_u_outline_end_arc)
     end = vec2(a_outline_end);
 #else
-    end = round_corner(vec2(a_outline_end), vec4(a_outline_end_arc), MLN_ELEM(drawableVector).corner_distance);
+    end = round_corner(vec2(a_outline_end), vec4(a_outline_end_arc), MLN_drawableVector_corner_distance);
 #endif
     if (start == end) {
         gl_Position = vec4(0.0);
@@ -545,11 +545,11 @@ void main() {
     }
 
 #if !defined(HAS_UNIFORM_u_outline_color)
-    v_color = unpack_mix_color(a_outline_color, MLN_ELEM(drawableVector).outline_color_t);
+    v_color = unpack_mix_color(a_outline_color, MLN_drawableVector_outline_color_t);
 #endif
 
 #if !defined(HAS_UNIFORM_u_opacity)
-    v_opacity = unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t);
+    v_opacity = unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t);
 #endif
 
     highp vec2 pos;
@@ -583,13 +583,13 @@ void main() {
 #if defined(HAS_UNIFORM_u_outline_pos_arc)
     start = vec2(a_outline_pos);
 #else
-    start = round_corner(vec2(a_outline_pos), vec4(a_outline_pos_arc), MLN_ELEM(drawableVector).corner_distance);
+    start = round_corner(vec2(a_outline_pos), vec4(a_outline_pos_arc), MLN_drawableVector_corner_distance);
 #endif
     highp vec2 end;
 #if defined(HAS_UNIFORM_u_outline_end_arc)
     end = vec2(a_outline_end);
 #else
-    end = round_corner(vec2(a_outline_end), vec4(a_outline_end_arc), MLN_ELEM(drawableVector).corner_distance);
+    end = round_corner(vec2(a_outline_end), vec4(a_outline_end_arc), MLN_drawableVector_corner_distance);
 #endif
     if (start == end) {
         gl_Position = vec4(0.0);
@@ -604,8 +604,8 @@ void main() {
 #ifdef PROJECTION_GLOBE
     v_globe_normal = globeSurfaceNormal(position, position);
 #endif
-    v_pos_a = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, props.from_scale * display_size_a, MLN_ELEM(drawableVector).tile_ratio, position);
-    v_pos_b = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, props.to_scale * display_size_b, MLN_ELEM(drawableVector).tile_ratio, position);
+    v_pos_a = get_pattern_pos(MLN_drawableVector_pixel_coord_upper, MLN_drawableVector_pixel_coord_lower, props.from_scale * display_size_a, MLN_drawableVector_tile_ratio, position);
+    v_pos_b = get_pattern_pos(MLN_drawableVector_pixel_coord_upper, MLN_drawableVector_pixel_coord_lower, props.to_scale * display_size_b, MLN_drawableVector_tile_ratio, position);
 #ifdef MLN_GL
     v_pos = pos;
 #else

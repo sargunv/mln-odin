@@ -11,7 +11,9 @@ package mln_backends_glsl
 //   block without one.
 // - A storage buffer is a block of the buffer's name, of an array of its
 //   block's struct padded to the buffer's stride, `elements`; a vertex
-//   buffer one of its `words`.
+//   buffer one of its `words`. A member of the draw's element is
+//   `MLN_<buffer>_<member>`, and `MLN_<buffer>_<member>(i)` of an array, as
+//   the projection's are `MLN_PROJECTION_<member>`.
 // - A texture is `<name>_texture`, and the sampler of one that a stage
 //   samples `<name>_sampler`, combined via `#define u_<name>` so shared GLSL
 //   can sample or fetch `u_<name>` as GL ES does.
@@ -113,9 +115,12 @@ declare_program :: proc(
 		switch program.projection {
 		case .None:
 		case .Per_Draw:
-			strings.write_string(&out, "#define MLN_PROJECTION projectionVector.elements[constant.ubo_index]\n")
+			access := "projectionVector.elements[constant.ubo_index]"
+			fmt.sbprintf(&out, "#define MLN_PROJECTION %s\n", access)
+			mln_gfx.write_member_macros(&out, "MLN_PROJECTION", access, &mln_gfx.projection_ubo_block)
 		case .Own:
 			strings.write_string(&out, "#define MLN_PROJECTION projection\n")
+			mln_gfx.write_member_macros(&out, "MLN_PROJECTION", "projection", &mln_gfx.projection_ubo_block)
 		}
 	}
 	for &texture, slot in program.textures {
@@ -231,6 +236,11 @@ declare_buffer :: proc(
 		}
 		format := "layout(std140, set = %d, binding = %d) readonly buffer %sVector {{\n    %s elements[];\n}} %s;\n"
 		fmt.sbprintf(out, format, set, binding, block.name, block.name, name)
+		if name != mln_gfx.projection_buffer.name {
+			prefix := fmt.tprintf("MLN_%s", name)
+			access := fmt.tprintf("%s.elements[constant.ubo_index]", name)
+			mln_gfx.write_member_macros(out, prefix, access, block)
+		}
 	case mln_gfx.Vertex_Word:
 		word := "uint" if kind == .Uint else "float"
 		format := "layout(std430, set = %d, binding = %d) readonly buffer %sWords {{\n    %s words[];\n}} %s;\n"

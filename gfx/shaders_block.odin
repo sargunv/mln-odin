@@ -25,6 +25,9 @@ package mln_gfx
 // offset is a multiple of 4 for a scalar, 8 for a `[2]f32` and 16 for the
 // others. A block makes up a gap with members it names `pad*`.
 
+import "core:fmt"
+import "core:strings"
+
 // The layout of a uniform block, or of an element of a storage buffer of
 // them, which `// derive(UniformBlock)` declares with its struct.
 //
@@ -76,3 +79,24 @@ Member_Type_Vec2 :: struct {}
 Member_Type_Vec3 :: struct {}
 Member_Type_Vec4 :: struct {}
 Member_Type_Mat4 :: struct {}
+
+// Whether `member` only makes up a gap in its block.
+@(require_results)
+member_is_pad :: proc(member: Member) -> bool {
+	return strings.has_prefix(member.name, "pad")
+}
+
+// Writes the GLSL macros that read the members of `block`, but its pads, from the
+// expression `access`: `<prefix>_<member>`, and `<prefix>_<member>(i)` for an array.
+write_member_macros :: proc(out: ^strings.Builder, prefix, access: string, block: ^Block) {
+	for member in block.members {
+		if member_is_pad(member) {
+			continue
+		}
+		if _, is_array := member.ty.(int); is_array {
+			fmt.sbprintf(out, "#define %s_%s(mln_i) %s.%s[mln_i]\n", prefix, member.name, access, member.name)
+		} else {
+			fmt.sbprintf(out, "#define %s_%s %s.%s\n", prefix, member.name, access, member.name)
+		}
+	}
+}

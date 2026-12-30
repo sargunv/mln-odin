@@ -48,7 +48,7 @@ ROOF_HEIGHT :: `
 #else
     // The feature's heights at the zooms its height is mixed from: it has
     // none where either is negative.
-    highp float roof_height_t = MLN_ELEM(drawableVector).roof_height_t;
+    highp float roof_height_t = MLN_drawableVector_roof_height_t;
     highp float roof_height_low = roof_height_t >= 1.0 ? a_roof_height.y : a_roof_height.x;
     highp float roof_height_high = roof_height_t <= 0.0 ? a_roof_height.x : a_roof_height.y;
     roof_height =
@@ -114,12 +114,12 @@ LIGHT_AT ::
 	"// sphere's surface at `pos`, blended in by the projection's transition.\n" +
 	`vec3 light_at(vec2 pos) {
 #ifdef PROJECTION_GLOBE
-    vec3 up = MLN_PROJECTION.anchor.xyz + projectToSphere(pos + MLN_PROJECTION.translate, pos);
+    vec3 up = MLN_PROJECTION_anchor.xyz + projectToSphere(pos + MLN_PROJECTION_translate, pos);
     vec3 east = normalize(vec3(up.z, 0.0, -up.x));
     vec3 south = cross(east, up);
     vec3 light = props.globe_light_position;
     vec3 turned = vec3(-dot(light, east), -dot(light, south), dot(light, up));
-    return mix(props.light_position, turned, MLN_PROJECTION.projection_transition);
+    return mix(props.light_position, turned, MLN_PROJECTION_projection_transition);
 #else
     return props.light_position;
 #endif
@@ -238,14 +238,14 @@ vec2 light_of(vec3 normal, vec3 light, float t, float base, float height) {
 #ifdef SHADOWS
 highp vec4 extrusion_shadow_coord(highp vec2 pos, highp float z, vec3 normal, float ndotl) {
     highp float bias_m = props.shadow_params.y;
-    highp vec2 biased_pos = pos - normal.xy * (bias_m * MLN_ELEM(drawableVector).shadow_globe.w);
+    highp vec2 biased_pos = pos - normal.xy * (bias_m * MLN_drawableVector_shadow_globe.w);
     highp float biased_z = z + normal.z * bias_m;
     highp vec3 coord = shadow_coord_3d(
         biased_pos,
         biased_z,
-        MLN_ELEM(drawableVector).shadow_flat,
+        MLN_drawableVector_shadow_flat,
         props.shadow_flat_z,
-        MLN_ELEM(drawableVector).shadow_globe.xyz,
+        MLN_drawableVector_shadow_globe.xyz,
         props.shadow_globe_row0.xyz,
         props.shadow_globe_row1.xyz,
         props.shadow_globe_row2.xyz
@@ -402,21 +402,21 @@ void main() {
 #if defined(HAS_UNIFORM_u_base)
     base = props.base;
 #else
-    base = unpack_mix_float(a_base, MLN_ELEM(drawableVector).base_t);
+    base = unpack_mix_float(a_base, MLN_drawableVector_base_t);
 #endif
 
     highp float height;
 #if defined(HAS_UNIFORM_u_height)
     height = max(props.height, base);
 #else
-    height = max(unpack_mix_float(a_height, MLN_ELEM(drawableVector).height_t), base);
+    height = max(unpack_mix_float(a_height, MLN_drawableVector_height_t), base);
 #endif
 
     highp float opacity;
 #if defined(HAS_UNIFORM_u_opacity)
     opacity = props.opacity;
 #else
-    opacity = clamp(unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t), 0.0, 1.0) * props.opacity;
+    opacity = clamp(unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t), 0.0, 1.0) * props.opacity;
     // An extrusion at 0 draws nothing, so it hides nothing behind it.
     if (opacity <= 0.0) {
         gl_Position = vec4(0.0);
@@ -432,7 +432,7 @@ void main() {
 #if defined(HAS_UNIFORM_u_color)
     color = props.color;
 #else
-    color = unpack_mix_color(a_color, MLN_ELEM(drawableVector).color_t);
+    color = unpack_mix_color(a_color, MLN_drawableVector_color_t);
 #endif
 #endif
     // The roof's color: the layer's, or the feature's. It has one unless
@@ -443,7 +443,7 @@ void main() {
     roofed = props.roof_color.x >= 0.0;
     roof_color = props.roof_color;
 #else
-    highp float roof_color_t = MLN_ELEM(drawableVector).roof_color_t;
+    highp float roof_color_t = MLN_drawableVector_roof_color_t;
     roofed = (roof_color_t >= 1.0 || a_roof_color.x >= 0.0) && (roof_color_t <= 0.0 || a_roof_color.z >= 0.0);
     roof_color = unpack_mix_color(a_roof_color, roof_color_t);
 #endif
@@ -463,7 +463,7 @@ void main() {
 #endif
     float z = top + ele;
 #ifdef PARTIAL_TILE
-    v_tile_at = (roof_pos - MLN_ELEM(drawableVector).tile_part.xy) * MLN_ELEM(drawableVector).tile_part.zw;
+    v_tile_at = (roof_pos - MLN_drawableVector_tile_part.xy) * MLN_drawableVector_tile_part.zw;
 #endif
     gl_Position = projectTileFor3D(roof_pos, z);
 #ifdef WALL_OCCLUSION
@@ -471,7 +471,7 @@ void main() {
 #endif
 
     vec2 light = light_of(normal, light_at(roof_pos), t, base, height);
-    set_plain_color(color, normal, light, opacity, z - ele, MLN_ELEM(drawableVector).color_t, roof_pos, z);
+    set_plain_color(color, normal, light, opacity, z - ele, MLN_drawableVector_color_t, roof_pos, z);
 #if defined(ELEVATION_COLOR) && !defined(WALL_OCCLUSION)
     if (roofed) {
         v_color = shade(roof_color, light, opacity, 1.0);
@@ -504,21 +504,21 @@ FILL_EXTRUSION_WALL_MAIN_START :: `
 #if defined(HAS_UNIFORM_u_base)
     base = props.base;
 #else
-    base = unpack_mix_float(a_base, MLN_ELEM(drawableVector).base_t);
+    base = unpack_mix_float(a_base, MLN_drawableVector_base_t);
 #endif
 
     highp float height;
 #if defined(HAS_UNIFORM_u_height)
     height = max(props.height, base);
 #else
-    height = max(unpack_mix_float(a_height, MLN_ELEM(drawableVector).height_t), base);
+    height = max(unpack_mix_float(a_height, MLN_drawableVector_height_t), base);
 #endif
 
     highp float opacity;
 #if defined(HAS_UNIFORM_u_opacity)
     opacity = props.opacity;
 #else
-    opacity = clamp(unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t), 0.0, 1.0) * props.opacity;
+    opacity = clamp(unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t), 0.0, 1.0) * props.opacity;
     // An extrusion at 0 draws nothing, so it hides nothing behind it.
     if (opacity <= 0.0) {
         gl_Position = vec4(0.0);
@@ -533,7 +533,7 @@ FILL_EXTRUSION_WALL_MAIN_START :: `
 #if defined(HAS_UNIFORM_u_color)
     color = props.color;
 #else
-    color = unpack_mix_color(a_color, MLN_ELEM(drawableVector).color_t);
+    color = unpack_mix_color(a_color, MLN_drawableVector_color_t);
 #endif
 #endif
     bool isDiscarded = mod(instanceDecimalsEd.x, 2.0) > 0.0;
@@ -569,7 +569,7 @@ FILL_EXTRUSION_WALL_MAIN_END :: `
 
     vec2 at = pos_xy.x == 0.0 ? p1 : p2;
 #ifdef PARTIAL_TILE
-    v_tile_at = (at - MLN_ELEM(drawableVector).tile_part.xy) * MLN_ELEM(drawableVector).tile_part.zw;
+    v_tile_at = (at - MLN_drawableVector_tile_part.xy) * MLN_drawableVector_tile_part.zw;
 #endif
     gl_Position = projectTileFor3D(at, z);
 #ifdef WALL_OCCLUSION
@@ -580,7 +580,7 @@ FILL_EXTRUSION_WALL_MAIN_END :: `
 #endif
 #endif
 
-    set_plain_color(color, normal, light_of(normal, light_at(at), t, base, height), opacity, z - ele, MLN_ELEM(drawableVector).color_t, at, z);
+    set_plain_color(color, normal, light_of(normal, light_at(at), t, base, height), opacity, z - ele, MLN_drawableVector_color_t, at, z);
 `
 
 
@@ -633,7 +633,7 @@ void main() {
 #endif
 
     // The wall's paint values are its outline vertex's.
-    const uint paint_layout = MLN_ELEM(drawableVector).paint_layout;
+    const uint paint_layout = MLN_drawableVector_paint_layout;
     const uint paint = wall * (paint_layout & 0x3fu);
     vec2 a_base;
 #if !defined(HAS_UNIFORM_u_base)
@@ -701,13 +701,13 @@ void main() {
 #endif
     highp vec4 pattern_from;
 #if defined(HAS_UNIFORM_u_pattern_from)
-    pattern_from = MLN_ELEM(tilePropsVector).pattern_from;
+    pattern_from = MLN_tilePropsVector_pattern_from;
 #else
     pattern_from = v_pattern_from;
 #endif
     highp vec4 pattern_to;
 #if defined(HAS_UNIFORM_u_pattern_to)
-    pattern_to = MLN_ELEM(tilePropsVector).pattern_to;
+    pattern_to = MLN_tilePropsVector_pattern_to;
 #else
     pattern_to = v_pattern_to;
 #endif
@@ -716,7 +716,7 @@ void main() {
     vec2 pattern_br_a = pattern_from.zw;
     vec2 pattern_tl_b = pattern_to.xy;
     vec2 pattern_br_b = pattern_to.zw;
-    vec2 texsize = MLN_ELEM(tilePropsVector).texsize;
+    vec2 texsize = MLN_tilePropsVector_texsize;
 
     // A crossfade at 0 or 1 shows one pattern, so skip the other.
     vec4 color1 = vec4(0.0);
@@ -785,21 +785,21 @@ void main() {
 #if defined(HAS_UNIFORM_u_base)
     base = props.base;
 #else
-    base = unpack_mix_float(a_base, MLN_ELEM(drawableVector).base_t);
+    base = unpack_mix_float(a_base, MLN_drawableVector_base_t);
 #endif
 
     highp float height;
 #if defined(HAS_UNIFORM_u_height)
     height = max(props.height, base);
 #else
-    height = max(unpack_mix_float(a_height, MLN_ELEM(drawableVector).height_t), base);
+    height = max(unpack_mix_float(a_height, MLN_drawableVector_height_t), base);
 #endif
 
     highp float opacity;
 #if defined(HAS_UNIFORM_u_opacity)
     opacity = props.opacity;
 #else
-    opacity = clamp(unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t), 0.0, 1.0) * props.opacity;
+    opacity = clamp(unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t), 0.0, 1.0) * props.opacity;
     // An extrusion at 0 draws nothing, so it hides nothing behind it.
     if (opacity <= 0.0) {
         gl_Position = vec4(0.0);
@@ -817,7 +817,7 @@ void main() {
 #endif
     float z = top + ele;
 #ifdef PARTIAL_TILE
-    v_tile_at = (roof_pos - MLN_ELEM(drawableVector).tile_part.xy) * MLN_ELEM(drawableVector).tile_part.zw;
+    v_tile_at = (roof_pos - MLN_drawableVector_tile_part.xy) * MLN_drawableVector_tile_part.zw;
 #endif
     gl_Position = projectTileFor3D(roof_pos, z);
 #ifdef WALL_OCCLUSION
@@ -826,7 +826,7 @@ void main() {
 
     highp vec4 pattern_from;
 #if defined(HAS_UNIFORM_u_pattern_from)
-    pattern_from = MLN_ELEM(tilePropsVector).pattern_from;
+    pattern_from = MLN_tilePropsVector_pattern_from;
 #else
     pattern_from = vec4(a_pattern_from);
     v_pattern_from = pattern_from;
@@ -834,7 +834,7 @@ void main() {
 
     highp vec4 pattern_to;
 #if defined(HAS_UNIFORM_u_pattern_to)
-    pattern_to = MLN_ELEM(tilePropsVector).pattern_to;
+    pattern_to = MLN_tilePropsVector_pattern_to;
 #else
     pattern_to = vec4(a_pattern_to);
     v_pattern_to = pattern_to;
@@ -848,13 +848,13 @@ void main() {
     float pixel_ratio_a;
     float pixel_ratio_b;
 #if defined(HAS_UNIFORM_u_pattern_pixel_ratio)
-    pixel_ratio_a = MLN_ELEM(tilePropsVector).pixel_ratio_from;
-    pixel_ratio_b = MLN_ELEM(tilePropsVector).pixel_ratio_to;
+    pixel_ratio_a = MLN_tilePropsVector_pixel_ratio_from;
+    pixel_ratio_b = MLN_tilePropsVector_pixel_ratio_to;
 #else
     pixel_ratio_a = a_pattern_pixel_ratio.x;
     pixel_ratio_b = a_pattern_pixel_ratio.x;
 #endif
-    float tileZoomRatio = MLN_ELEM(drawableVector).tile_ratio;
+    float tileZoomRatio = MLN_drawableVector_tile_ratio;
     float fromScale = props.from_scale;
     float toScale = props.to_scale;
 
@@ -883,15 +883,15 @@ void main() {
 #endif
 #ifdef SHADOWS
     highp float bias_m = props.shadow_params.y;
-    highp vec2 biased_pos = pos - normal.xy * (bias_m * MLN_ELEM(drawableVector).shadow_globe.w);
+    highp vec2 biased_pos = pos - normal.xy * (bias_m * MLN_drawableVector_shadow_globe.w);
     highp float biased_z = z + normal.z * bias_m;
     v_shadow_coord = vec4(
         shadow_coord_3d(
             biased_pos,
             biased_z,
-            MLN_ELEM(drawableVector).shadow_flat,
+            MLN_drawableVector_shadow_flat,
             props.shadow_flat_z,
-            MLN_ELEM(drawableVector).shadow_globe.xyz,
+            MLN_drawableVector_shadow_globe.xyz,
             props.shadow_globe_row0.xyz,
             props.shadow_globe_row1.xyz,
             props.shadow_globe_row2.xyz
@@ -899,8 +899,8 @@ void main() {
         ndotl
     );
 #endif
-    v_pos_a = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, fromScale * display_size_a, tileZoomRatio, pos);
-    v_pos_b = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, toScale * display_size_b, tileZoomRatio, pos);
+    v_pos_a = get_pattern_pos(MLN_drawableVector_pixel_coord_upper, MLN_drawableVector_pixel_coord_lower, fromScale * display_size_a, tileZoomRatio, pos);
+    v_pos_b = get_pattern_pos(MLN_drawableVector_pixel_coord_upper, MLN_drawableVector_pixel_coord_lower, toScale * display_size_b, tileZoomRatio, pos);
 }
 `,
 	fragment = PATTERN_FRAGMENT,
@@ -947,21 +947,21 @@ void main() {
 #if defined(HAS_UNIFORM_u_base)
     base = props.base;
 #else
-    base = unpack_mix_float(a_base, MLN_ELEM(drawableVector).base_t);
+    base = unpack_mix_float(a_base, MLN_drawableVector_base_t);
 #endif
 
     highp float height;
 #if defined(HAS_UNIFORM_u_height)
     height = max(props.height, base);
 #else
-    height = max(unpack_mix_float(a_height, MLN_ELEM(drawableVector).height_t), base);
+    height = max(unpack_mix_float(a_height, MLN_drawableVector_height_t), base);
 #endif
 
     highp float opacity;
 #if defined(HAS_UNIFORM_u_opacity)
     opacity = props.opacity;
 #else
-    opacity = clamp(unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t), 0.0, 1.0) * props.opacity;
+    opacity = clamp(unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t), 0.0, 1.0) * props.opacity;
     // An extrusion at 0 draws nothing, so it hides nothing behind it.
     if (opacity <= 0.0) {
         gl_Position = vec4(0.0);
@@ -1000,7 +1000,7 @@ void main() {
 
     vec2 at = pos_xy.x == 0.0 ? p1 : p2;
 #ifdef PARTIAL_TILE
-    v_tile_at = (at - MLN_ELEM(drawableVector).tile_part.xy) * MLN_ELEM(drawableVector).tile_part.zw;
+    v_tile_at = (at - MLN_drawableVector_tile_part.xy) * MLN_drawableVector_tile_part.zw;
 #endif
     gl_Position = projectTileFor3D(at, z);
 #ifdef WALL_OCCLUSION
@@ -1013,7 +1013,7 @@ void main() {
 
     highp vec4 pattern_from;
 #if defined(HAS_UNIFORM_u_pattern_from)
-    pattern_from = MLN_ELEM(tilePropsVector).pattern_from;
+    pattern_from = MLN_tilePropsVector_pattern_from;
 #else
     pattern_from = vec4(a_pattern_from);
     v_pattern_from = pattern_from;
@@ -1021,7 +1021,7 @@ void main() {
 
     highp vec4 pattern_to;
 #if defined(HAS_UNIFORM_u_pattern_to)
-    pattern_to = MLN_ELEM(tilePropsVector).pattern_to;
+    pattern_to = MLN_tilePropsVector_pattern_to;
 #else
     pattern_to = vec4(a_pattern_to);
     v_pattern_to = pattern_to;
@@ -1035,20 +1035,20 @@ void main() {
     float pixel_ratio_a;
     float pixel_ratio_b;
 #if defined(HAS_UNIFORM_u_pattern_pixel_ratio)
-    pixel_ratio_a = MLN_ELEM(tilePropsVector).pixel_ratio_from;
-    pixel_ratio_b = MLN_ELEM(tilePropsVector).pixel_ratio_to;
+    pixel_ratio_a = MLN_tilePropsVector_pixel_ratio_from;
+    pixel_ratio_b = MLN_tilePropsVector_pixel_ratio_to;
 #else
     pixel_ratio_a = a_pattern_pixel_ratio.x;
     pixel_ratio_b = a_pattern_pixel_ratio.x;
 #endif
-    float tileZoomRatio = MLN_ELEM(drawableVector).tile_ratio;
+    float tileZoomRatio = MLN_drawableVector_tile_ratio;
     float fromScale = props.from_scale;
     float toScale = props.to_scale;
 
     vec2 display_size_a = (pattern_br_a - pattern_tl_a) / pixel_ratio_a;
     vec2 display_size_b = (pattern_br_b - pattern_tl_b) / pixel_ratio_b;
 
-    vec2 pos = vec2(edgedistance, z * MLN_ELEM(drawableVector).height_factor); // extrusion side
+    vec2 pos = vec2(edgedistance, z * MLN_drawableVector_height_factor); // extrusion side
 
     float ndotl = clamp(dot(normal, light_at(at)), 0.0, 1.0);
     highp float peak = max(0.5 + props.light_intensity, 1.0);
@@ -1070,15 +1070,15 @@ void main() {
 #endif
 #ifdef SHADOWS
     highp float bias_m = props.shadow_params.y;
-    highp vec2 biased_pos = at - normal.xy * (bias_m * MLN_ELEM(drawableVector).shadow_globe.w);
+    highp vec2 biased_pos = at - normal.xy * (bias_m * MLN_drawableVector_shadow_globe.w);
     highp float biased_z = z + normal.z * bias_m;
     v_shadow_coord = vec4(
         shadow_coord_3d(
             biased_pos,
             biased_z,
-            MLN_ELEM(drawableVector).shadow_flat,
+            MLN_drawableVector_shadow_flat,
             props.shadow_flat_z,
-            MLN_ELEM(drawableVector).shadow_globe.xyz,
+            MLN_drawableVector_shadow_globe.xyz,
             props.shadow_globe_row0.xyz,
             props.shadow_globe_row1.xyz,
             props.shadow_globe_row2.xyz
@@ -1086,8 +1086,8 @@ void main() {
         ndotl
     );
 #endif
-    v_pos_a = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, fromScale * display_size_a, tileZoomRatio, pos);
-    v_pos_b = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, toScale * display_size_b, tileZoomRatio, pos);
+    v_pos_a = get_pattern_pos(MLN_drawableVector_pixel_coord_upper, MLN_drawableVector_pixel_coord_lower, fromScale * display_size_a, tileZoomRatio, pos);
+    v_pos_b = get_pattern_pos(MLN_drawableVector_pixel_coord_upper, MLN_drawableVector_pixel_coord_lower, toScale * display_size_b, tileZoomRatio, pos);
 }
 `,
 	fragment = PATTERN_FRAGMENT,
@@ -1133,29 +1133,29 @@ void main() {
 #if defined(HAS_UNIFORM_u_base)
     base = max(props.base, 0.0);
 #else
-    base = max(unpack_mix_float(a_base, MLN_ELEM(drawableVector).base_t), 0.0);
+    base = max(unpack_mix_float(a_base, MLN_drawableVector_base_t), 0.0);
 #endif
 
     highp float height;
 #if defined(HAS_UNIFORM_u_height)
     height = max(props.height, 0.0);
 #else
-    height = max(unpack_mix_float(a_height, MLN_ELEM(drawableVector).height_t), 0.0);
+    height = max(unpack_mix_float(a_height, MLN_drawableVector_height_t), 0.0);
 #endif
 
     highp float opacity;
 #if defined(HAS_UNIFORM_u_opacity)
     opacity = props.opacity;
 #else
-    opacity = clamp(unpack_mix_float(a_opacity, MLN_ELEM(drawableVector).opacity_t), 0.0, 1.0) * props.opacity;
+    opacity = clamp(unpack_mix_float(a_opacity, MLN_drawableVector_opacity_t), 0.0, 1.0) * props.opacity;
 #endif
 
     // What stands on the ground darkens it: a base in the air fades as the
     // ground does away from a wall, and a wall lower than the radius darkens
     // less.
-    highp float radius = MLN_ELEM(drawableVector).ground_occlusion_radius.x;
+    highp float radius = MLN_drawableVector_ground_occlusion_radius.x;
     highp float lifted = 1.0 - clamp(base / radius, 0.0, 1.0);
-    highp float strength = MLN_ELEM(drawableVector).ground_occlusion_intensity * opacity * lifted * sqrt(lifted) * clamp((height - base) / radius, 0.0, 1.0);
+    highp float strength = MLN_drawableVector_ground_occlusion_intensity * opacity * lifted * sqrt(lifted) * clamp((height - base) / radius, 0.0, 1.0);
     if (strength <= 0.0) {
         return;
     }
@@ -1168,10 +1168,10 @@ void main() {
     highp vec2 corner = vec2(a_pos);
     highp float end = corner.x;
     highp float side = 2.0 * corner.y - 1.0;
-    highp float reach = MLN_ELEM(drawableVector).ground_occlusion_radius.y;
+    highp float reach = MLN_drawableVector_ground_occlusion_radius.y;
     highp vec2 at = mix(p1, p2, end) + (along * (2.0 * end - 1.0) + vec2(-along.y, along.x) * side) * reach;
 #ifdef PARTIAL_TILE
-    v_tile_at = (at - MLN_ELEM(drawableVector).tile_part.xy) * MLN_ELEM(drawableVector).tile_part.zw;
+    v_tile_at = (at - MLN_drawableVector_tile_part.xy) * MLN_drawableVector_tile_part.zw;
 #endif
     gl_Position = projectTileFor3D(at, 0.0);
 

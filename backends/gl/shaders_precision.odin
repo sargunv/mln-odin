@@ -6,7 +6,6 @@ package mln_backends_gl
 // `lowp`, and a sampler has GL ES's default, `lowp`.
 
 import "core:slice"
-import "core:strings"
 import mln_gfx "mln:gfx"
 
 // The precision of `member` of `block`, of a program of `declarations`.
@@ -17,8 +16,7 @@ precision_member :: proc(
 	block: ^mln_gfx.Block,
 	member: mln_gfx.Member,
 ) -> mln_gfx.Precision {
-	// A pad, which fills a gap in its block.
-	if strings.has_prefix(member.name, "pad") {
+	if mln_gfx.member_is_pad(member) {
 		return .Low
 	}
 	for of in declarations.members {

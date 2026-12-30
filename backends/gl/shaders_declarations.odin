@@ -9,7 +9,10 @@ package mln_backends_gl
 // - Each uniform block has an instance of the buffer's name, so shared GLSL
 //   reads `<buffer>.<member>` across OpenGL and Vulkan without member-name
 //   collisions. A program reads the engine's projection through
-//   `MLN_PROJECTION`, which only a program with a projection defines.
+//   `MLN_PROJECTION_<member>`, which only a program with a projection
+//   defines, with `MLN_PROJECTION`, and the draw's element of a storage
+//   buffer through `MLN_<buffer>_<member>`, or `MLN_<buffer>_<member>(i)` of
+//   an array.
 // - A storage buffer's block is a window of its elements (`Element_Array`):
 //   an array of structs of the block's members, which the buffer's name, a
 //   macro, indexes at the draw's element. A draw binds the window that holds
@@ -75,11 +78,13 @@ declare_engine :: proc(
 			name := mln_gfx.projection_buffer.name
 			declare_elements(&out, defaults, block, name, elements)
 			fmt.sbprintf(&out, "#define MLN_PROJECTION %s\n", name)
+			mln_gfx.write_member_macros(&out, "MLN_PROJECTION", name, block)
 			return strings.to_string(out), nil
 		}
 	}
 	declare_block(&out, defaults, block, "projection")
 	strings.write_string(&out, "#define MLN_PROJECTION projection\n")
+	mln_gfx.write_member_macros(&out, "MLN_PROJECTION", "projection", block)
 	return strings.to_string(out), nil
 }
 
@@ -227,14 +232,21 @@ declare_buffer :: proc(
 		return "", fmt.tprintf("GL ES binds vertex buffer %s as attributes", buffer.name)
 	}
 	out := strings.builder_make(context.temp_allocator)
-	if storage, ok := buffer.kind.(mln_gfx.Buffer_Kind_Storage); ok {
+	storage, is_storage := buffer.kind.(mln_gfx.Buffer_Kind_Storage)
+	is_window := false
+	if is_storage {
 		elements := element_array_make(storage.stride, alignment, packed) or_return
-		if element_array_is_window(elements) {
+		is_window = element_array_is_window(elements)
+		if is_window {
 			declare_elements(&out, declarations, block, buffer.name, elements)
-			return strings.to_string(out), nil
 		}
 	}
-	declare_block(&out, declarations, block, buffer.name)
+	if !is_window {
+		declare_block(&out, declarations, block, buffer.name)
+	}
+	if is_storage {
+		mln_gfx.write_member_macros(&out, fmt.tprintf("MLN_%s", buffer.name), buffer.name, block)
+	}
 	return strings.to_string(out), nil
 }
 
