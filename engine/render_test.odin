@@ -156,7 +156,8 @@ sea_level_dem :: proc(allocator := context.allocator) -> ^File_Source {
 // Draws frames of `parameters` until one draws the whole map, running the
 // background work they start between them and telling each the ground the
 // last one drew. Frames that fail, or that never draw the whole map, end the
-// test. Takes ownership of `parameters`.
+// test. `pool_` is a `pool_local`: nothing waits for what a worker has taken.
+// Takes ownership of `parameters`.
 @(private)
 draw_whole_map :: proc(renderer: ^Test_Renderer, pool_: ^Pool, parameters: Update_Parameters) {
 	parameters := parameters

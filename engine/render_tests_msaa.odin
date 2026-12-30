@@ -44,7 +44,7 @@ STYLE_WITH_SHADER_BLEND :: `{
 @(test)
 render__tests__msaa__msaa_selects_transient_vs_backed_attachments_and_toggles_cleanly :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	pool_ := pool()
+	pool_ := pool_local()
 	defer pool_destroy(&pool_)
 	renderer := test_renderer_make({128, 128}, &pool_)
 	defer test_renderer_destroy(&renderer)
