@@ -7,40 +7,100 @@ import "core:fmt"
 import "core:strings"
 
 import mln_gfx "mln:gfx"
+import "mln:support"
 
-// An `int` uniform of a program, with the value the program has for it.
+// How GL takes the value of a plain uniform.
 @(private)
-Int_Uniform :: struct {
-	// -1 where the program doesn't read it.
+Uniform_Kind :: enum {
+	Float,
+	Int,
+	Uint,
+	Vec2,
+	Vec3,
+	// `count` of them.
+	Vec4,
+	Uvec4,
+	Mat4,
+}
+
+// A plain uniform of a program: a member of a block, or a whole element of a storage buffer.
+@(private)
+Block_Uniform :: struct {
 	location: i32,
-	known:    bool,
-	value:    i64,
+	// Its offset in bytes in the block.
+	offset:   int,
+	kind:     Uniform_Kind,
+	count:    i32,
 }
 
-// Sets the uniform, of the program in use, to `value`, unless the program doesn't read it or
-// it is `value` already.
+// The bytes that a block's plain uniforms are set to: those at `offset` of a uniform buffer, or
+// of a storage buffer's elements by the bits of their id, as `version` of them has them.
 @(private)
-int_uniform_set :: proc(self: ^Int_Uniform, gl: ^Gl, value: i64) {
-	if self.location < 0 || self.known && self.value == value {
-		return
-	}
-	self.known, self.value = true, value
-	gl.Uniform1i(self.location, i32(value) if value == i64(i32(value)) else max(i32))
+Block_Source :: struct {
+	buffer:  mln_gfx.Buffer_Id,
+	offset:  int,
+	version: u64,
 }
 
-// A uniform block of a program.
+// What a program reads of a buffer: a uniform block, or plain uniforms.
 @(private)
 Block :: struct {
-	// The uniform or storage buffer id it reads, which is its binding point.
+	// The uniform or storage buffer id it reads, which is a uniform block's binding point.
 	id:           mln_gfx.Block_Binding,
-	// `GL_UNIFORM_BLOCK_DATA_SIZE`.
+	// Its size in bytes, for a uniform block `GL_UNIFORM_BLOCK_DATA_SIZE`.
 	size:         int,
-	// Where the block holds a window of a storage buffer's elements, the size of an element;
-	// 0 where it reads a uniform buffer.
+	// Where it reads an element of a storage buffer, the size of one, and the bytes between
+	// those of a GL buffer; 0 where it reads a uniform buffer.
 	element_size: int,
-	windows:      Element_Array,
-	// The uniform of the element of the window at global index 0.
-	offset:       Int_Uniform,
+	stride:       int,
+	// The plain uniforms that hold it; none for a uniform block.
+	uniforms:     [dynamic]Block_Uniform, // Owned.
+	// What `uniforms` are set to; the zero value before the first draw.
+	source:       Block_Source,
+}
+
+@(private = "file")
+block_destroy :: proc(self: ^Block) {
+	delete(self.uniforms)
+	self^ = {}
+}
+
+// Sets the plain uniforms of `self`, a block of the program in use, to `source`, whose buffer
+// has the bytes `data`, unless they are set to it already. Bytes past the end of `data` are 0.
+@(private)
+block_set :: proc(self: ^Block, gl: ^Gl, source: Block_Source, data: []u8) {
+	if self.source == source {
+		return
+	}
+	self.source = source
+	bytes := data[min(source.offset, len(data)):]
+	if len(bytes) < self.size {
+		padded := make([]u8, self.size, context.temp_allocator)
+		copy(padded, bytes)
+		bytes = padded
+	}
+	for uniform in self.uniforms {
+		location, at := uniform.location, raw_data(bytes[uniform.offset:])
+		x := ([^]f32)(at)
+		switch uniform.kind {
+		case .Float:
+			gl.Uniform1f(location, x[0])
+		case .Int:
+			gl.Uniform1i(location, (^i32)(at)^)
+		case .Uint:
+			gl.Uniform1ui(location, (^u32)(at)^)
+		case .Vec2:
+			gl.Uniform2f(location, x[0], x[1])
+		case .Vec3:
+			gl.Uniform3f(location, x[0], x[1], x[2])
+		case .Vec4:
+			gl.Uniform4fv(location, uniform.count, x)
+		case .Uvec4:
+			gl.Uniform4uiv(location, uniform.count, ([^]u32)(at))
+		case .Mat4:
+			gl.UniformMatrix4fv(location, 1, false, x)
+		}
+	}
 }
 
 // The GL location of the attribute at a program's `location`.
@@ -53,25 +113,22 @@ Attribute_Location :: struct {
 // A linked program and where it reads what the bindings and vertex buffers give it.
 @(private)
 Program :: struct {
-	name:         string, // Borrowed: static.
-	object:       u32, // Owned, deleted with `delete_program`.
-	blocks:       [dynamic]Block, // Owned.
-	// The uniform of the draw's global index, by which the program reads elements of storage
-	// buffers.
-	global_index: Int_Uniform,
+	name:      string, // Borrowed: static.
+	object:    u32, // Owned, deleted with `delete_program`.
+	blocks:    [dynamic]Block, // Owned.
 	// The slots of the textures it samples. A texture's sampler reads the texture unit of its
 	// slot.
-	textures:     [dynamic]mln_gfx.Texture_Slot, // Owned.
+	textures:  [dynamic]mln_gfx.Texture_Slot, // Owned.
 	// What bindings have to give it.
-	reads:        [dynamic]mln_gfx.Shader_Binding, // Owned.
+	reads:     [dynamic]mln_gfx.Shader_Binding, // Owned.
 	// Where it reads the attributes of each step.
-	locations:    [mln_gfx.Vertex_Step][dynamic]Attribute_Location, // Owned.
+	locations: [mln_gfx.Vertex_Step][dynamic]Attribute_Location, // Owned.
 }
 
 // Frees what it lists, not the GL program.
 @(private)
 program_destroy :: proc(self: ^Program) {
-	delete(self.blocks)
+	support.destroy_list(&self.blocks, block_destroy)
 	delete(self.textures)
 	delete(self.reads)
 	for locations in self.locations {
@@ -192,8 +249,7 @@ gl_gpu_start_build :: proc(
 			key,
 			stage,
 			strings.to_string(header),
-			int(self.caps.buffer_offset_alignment),
-			self.packed_storage_windows,
+			self.plain_uniforms,
 			context.temp_allocator,
 		)
 		if message, failed := failure.?; failed {
@@ -294,43 +350,11 @@ gl_gpu_describe :: proc(
 		delete_program(gl, state, object)
 		program_destroy(&program)
 	}
-	block_count, longest: i32
-	gl.GetProgramiv(object, GL_ACTIVE_UNIFORM_BLOCKS, &block_count)
-	gl.GetProgramiv(object, GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH, &longest)
-	block_name := make([]u8, max(int(longest), 1), context.temp_allocator)
-	for index in 0 ..< u32(max(block_count, 0)) {
-		length, size: i32
-		gl.GetActiveUniformBlockName(object, index, i32(len(block_name)), &length, raw_data(block_name))
-		found := string(block_name[:clamp(int(length), 0, len(block_name))])
-		info, has_buffer := uniform_block(
-			declared,
-			found,
-			int(self.caps.buffer_offset_alignment),
-			self.packed_storage_windows,
-		)
-		if !has_buffer {
-			return program, mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s's uniform block %s has no buffer", name, found))
-		}
-		gl.GetActiveUniformBlockiv(object, index, GL_UNIFORM_BLOCK_DATA_SIZE, &size)
-		gl.UniformBlockBinding(object, index, u32(info.id))
-		block := Block {
-			id = info.id,
-			size = int(max(size, 0)),
-			element_size = info.element_size,
-			windows = info.elements,
-			offset = {location = -1},
-		}
-		if element_array_is_window(info.elements) {
-			block.offset.location = uniform_location(gl, object, element_offset(info.buffer, context.temp_allocator))
-		}
-		min_size := block.element_size if block.element_size > 0 else block.size
-		append(&program.reads, mln_gfx.Shader_Binding_Buffer{info.id, u64(min_size)})
-		append(&program.blocks, block)
+	if self.plain_uniforms {
+		describe_uniforms(gl, declared, &program, self.allocator)
+	} else {
+		gl_gpu_describe_blocks(self, declared, &program) or_return
 	}
-	if self.packed_storage_windows {
-		program.global_index.location = uniform_location(gl, object, GLOBAL_INDEX)
-	}
-
 	state_use_program(state, gl, object)
 	for &texture, index in declared.textures {
 		if mln_gfx.program_texture_is_unused(&texture) {
@@ -361,16 +385,123 @@ gl_gpu_describe :: proc(
 	return program, nil
 }
 
+// Fills in the uniform blocks of `program`, which `declared` is built from, and binds each at
+// its buffer's id.
+@(private = "file")
+gl_gpu_describe_blocks :: proc(self: ^Gl_Gpu, declared: ^mln_gfx.Program, program: ^Program) -> mln_gfx.Gpu_Error {
+	gl, object := &self.gl_context.gl, program.object
+	block_count, longest: i32
+	gl.GetProgramiv(object, GL_ACTIVE_UNIFORM_BLOCKS, &block_count)
+	gl.GetProgramiv(object, GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH, &longest)
+	block_name := make([]u8, max(int(longest), 1), context.temp_allocator)
+	for index in 0 ..< u32(max(block_count, 0)) {
+		length, size: i32
+		gl.GetActiveUniformBlockName(object, index, i32(len(block_name)), &length, raw_data(block_name))
+		found := string(block_name[:clamp(int(length), 0, len(block_name))])
+		info, has_buffer := uniform_block(declared, found, int(self.caps.buffer_offset_alignment))
+		if !has_buffer {
+			return mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s's uniform block %s has no buffer", program.name, found))
+		}
+		gl.GetActiveUniformBlockiv(object, index, GL_UNIFORM_BLOCK_DATA_SIZE, &size)
+		gl.UniformBlockBinding(object, index, u32(info.id))
+		block := Block {
+			id           = info.id,
+			size         = int(max(size, 0)),
+			element_size = info.element_size,
+			stride       = info.stride,
+		}
+		min_size := block.element_size if block.element_size > 0 else block.size
+		append(&program.reads, mln_gfx.Shader_Binding_Buffer{info.id, u64(min_size)})
+		append(&program.blocks, block)
+	}
+	return nil
+}
+
+// Fills in the blocks of `program`, which `declared` is built from, that it reads from plain
+// uniforms.
+@(private = "file")
+describe_uniforms :: proc(gl: ^Gl, declared: ^mln_gfx.Program, program: ^Program, allocator: runtime.Allocator) {
+	for buffer in program_block_buffers(declared) {
+		id := buffer.id.(mln_gfx.Block_Binding) or_continue
+		described := mln_gfx.program_buffer_block(buffer)
+		if described == nil {
+			continue
+		}
+		block := Block {
+			id       = id,
+			size     = described.size,
+			uniforms = make([dynamic]Block_Uniform, allocator),
+		}
+		min_size := described.size
+		if storage, is_storage := buffer.kind.(mln_gfx.Buffer_Kind_Storage); is_storage {
+			block.element_size, min_size = storage.stride, storage.stride
+			uniform := Block_Uniform {
+				location = uniform_location(gl, program.object, element_uniform(buffer.name, context.temp_allocator)),
+				kind     = .Uvec4 if block_has_integers(described) else .Vec4,
+				count    = i32(described.size / 16),
+			}
+			if uniform.location >= 0 {
+				append(&block.uniforms, uniform)
+			}
+		} else {
+			for member in described.members {
+				if mln_gfx.member_is_pad(member) {
+					continue
+				}
+				name := fmt.tprintf("%s.%s", buffer.name, member.name)
+				location := uniform_location(gl, program.object, name)
+				if location >= 0 {
+					append(&block.uniforms, member_uniform(member, location))
+				}
+			}
+		}
+		if len(block.uniforms) == 0 {
+			// GL removed what the program doesn't read.
+			block_destroy(&block)
+			continue
+		}
+		append(&program.reads, mln_gfx.Shader_Binding_Buffer{id, u64(min_size)})
+		append(&program.blocks, block)
+	}
+}
+
+@(private = "file")
+member_uniform :: proc(member: mln_gfx.Member, location: i32) -> Block_Uniform {
+	uniform := Block_Uniform {
+		location = location,
+		offset   = member.offset,
+		count    = 1,
+	}
+	switch count in member.ty {
+	case mln_gfx.Member_Type_Float:
+		uniform.kind = .Float
+	case mln_gfx.Member_Type_Int:
+		uniform.kind = .Int
+	case mln_gfx.Member_Type_Uint:
+		uniform.kind = .Uint
+	case mln_gfx.Member_Type_Vec2:
+		uniform.kind = .Vec2
+	case mln_gfx.Member_Type_Vec3:
+		uniform.kind = .Vec3
+	case mln_gfx.Member_Type_Vec4:
+		uniform.kind = .Vec4
+	case mln_gfx.Member_Type_Mat4:
+		uniform.kind = .Mat4
+	case int:
+		uniform.kind, uniform.count = .Vec4, i32(count)
+	}
+	return uniform
+}
+
 @(private = "file")
 @(require_results)
 program_make :: proc(name: string, object: u32, allocator: runtime.Allocator) -> Program {
 	program := Program {
-		name = name,
-		object = object,
-		blocks = make([dynamic]Block, allocator),
-		global_index = {location = -1},
+		name     = name,
+		object   = object,
+		blocks   = make([dynamic]Block, allocator),
 		textures = make([dynamic]mln_gfx.Texture_Slot, allocator),
-		reads = make([dynamic]mln_gfx.Shader_Binding, allocator),
+		reads    = make([dynamic]mln_gfx.Shader_Binding, allocator),
 	}
 	for &locations in program.locations {
 		locations = make([dynamic]Attribute_Location, allocator)

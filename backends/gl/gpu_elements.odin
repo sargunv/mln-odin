@@ -1,29 +1,31 @@
 package mln_backends_gl
 
-// The windows of storage buffers' elements, and which of a uniform buffer's bytes GL has.
+// The bytes of storage buffers' elements and of uniform buffers, and which of them GL has.
 
 import "core:fmt"
 
 import mln_gfx "mln:gfx"
 import "mln:support"
 
-// A storage buffer's bytes. OpenGL ES 3.0 has no storage buffers, so a draw binds a window of
-// the elements around the one at its global index as a uniform block of an array of them
-// (`Element_Array`), which the shader indexes. The element size and the windows are those of
-// the block that reads the buffer, so the GL buffer is made by the first draw that reads it.
+// A storage buffer's bytes. OpenGL ES 3.0 has no storage buffers, so a draw binds the element
+// at its global index as a uniform block, or with plain uniforms sets them to it. The element
+// size and the stride are those of the block that reads the buffer, so the GL buffer is made
+// by the first draw that binds it.
 @(private)
 Elements :: struct {
-	// The GL buffer, made by the first draw that reads the elements; 0 before.
+	// The GL buffer, made by the first draw that binds the elements; 0 before.
 	object:       u32, // Owned, deleted with `delete_buffer`.
 	data:         [dynamic]u8, // Owned.
 	// The bytes of `data` written since its upload, which the next one uploads.
 	dirty:        support.Range(int),
-	// The element size and the windows that the GL buffer holds the elements for; 0 before the
-	// first upload.
+	// The element size, and the bytes between elements, that the GL buffer holds the elements
+	// for; 0 before the first upload.
 	element_size: int,
-	windows:      Element_Array,
+	stride:       int,
 	// The bytes that the GL buffer holds.
 	capacity:     int,
+	// Grows by one each time `data` changes.
+	version:      u64,
 }
 
 // Frees the bytes, not the GL buffer.
@@ -42,6 +44,7 @@ elements_write :: proc(self: ^Elements, offset: int, data: []u8) -> bool {
 	}
 	copy(self.data[offset:end], data)
 	self.dirty = range_join(self.dirty, {offset, end})
+	self.version += 1
 	return true
 }
 
@@ -52,32 +55,31 @@ range_join :: proc(a, b: support.Range(int)) -> support.Range(int) {
 	return b if support.range_is_empty(a) else {min(a.start, b.start), max(a.end, b.end)}
 }
 
-// The GL buffer that holds the elements, of `element_size` bytes, in `windows`, uploaded where
-// they changed. `gl`'s context is current. `spaced` is scratch for the elements spaced out,
-// where the windows space them, which grows to the largest upload.
+// The GL buffer that holds the elements, of `element_size` bytes, `stride` bytes apart,
+// uploaded where they changed. `gl`'s context is current. `spaced` is scratch for the elements
+// spaced out, where `stride` is larger than an element, which grows to the largest upload.
 @(private)
 elements_upload :: proc(
 	self: ^Elements,
 	gl: ^Gl,
 	state: ^State,
 	spaced: ^[dynamic]u8,
-	element_size: int,
-	windows: Element_Array,
+	element_size, stride: int,
 ) -> (
 	object: u32,
 	err: mln_gfx.Gpu_Error,
 ) {
-	same_layout := self.element_size == element_size && self.windows == windows
+	same_layout := self.element_size == element_size && self.stride == stride
 	if self.object != 0 && same_layout && support.range_is_empty(self.dirty) {
 		return self.object, nil
 	}
 	count := len(self.data) / element_size
-	size, fits := element_array_buffer_size(windows, count)
-	if !fits || size > int(max(i32)) {
+	if max(count, 1) > int(max(i32)) / stride {
 		return 0, mln_gfx.Gpu_Error_Unsupported(
 			fmt.tprintf("a GL buffer of %d elements of %d bytes", count, element_size),
 		)
 	}
+	size := max(count, 1) * stride
 	allocate := self.object == 0 || self.capacity < size
 	// Bytes past the last whole element are no element's. New storage starts undefined on
 	// OpenGL ES, and writes of the bytes `data` holds already mark nothing, so new storage and
@@ -94,20 +96,20 @@ elements_upload :: proc(
 			return 0, mln_gfx.Gpu_Error_Invalid("OpenGL made no buffer")
 		}
 	}
-	// The written elements, at the windows' stride.
+	// The written elements, at the stride.
 	offset, bytes := range.start, self.data[range.start:range.end]
-	if windows.stride != element_size {
+	if stride != element_size {
 		first := range.start / element_size
 		last := min(support.next_multiple_of(range.end, element_size), whole) / element_size
-		length := (last - first) * windows.stride
+		length := (last - first) * stride
 		if len(spaced) < length {
 			resize(spaced, length)
 		}
 		// The bytes between elements are never read.
 		for index in first ..< last {
-			copy(spaced[(index - first) * windows.stride:], self.data[index * element_size:][:element_size])
+			copy(spaced[(index - first) * stride:], self.data[index * element_size:][:element_size])
 		}
-		offset, bytes = first * windows.stride, spaced[:length]
+		offset, bytes = first * stride, spaced[:length]
 	}
 	gl.BindBuffer(GL_UNIFORM_BUFFER, self.object)
 	if allocate {
@@ -119,7 +121,7 @@ elements_upload :: proc(
 		gl.BufferSubData(GL_UNIFORM_BUFFER, offset, len(bytes), raw_data(bytes))
 	}
 	self.dirty = {}
-	self.element_size, self.windows = element_size, windows
+	self.element_size, self.stride = element_size, stride
 	return self.object, nil
 }
 
@@ -127,12 +129,17 @@ elements_upload :: proc(
 @(private)
 Elements_Id :: distinct mln_gfx.Buffer_Id
 
-// What a buffer is to GL: a GL buffer, or a storage buffer's elements in `Gl_Gpu.elements`,
-// which draws upload.
+// A uniform buffer that GL has none for: draws set plain uniforms to `Buffer.contents`.
+@(private)
+Uniform_Contents :: struct {}
+
+// What a buffer is to GL: a GL buffer, a storage buffer's elements in `Gl_Gpu.elements`, which
+// draws upload, or a uniform buffer's contents.
 @(private)
 Buffer_Object :: union #no_nil {
 	u32,
 	Elements_Id,
+	Uniform_Contents,
 }
 
 @(private)
@@ -145,6 +152,8 @@ Buffer :: struct {
 	contents: [dynamic]u8, // Owned.
 	// The bytes of `contents` that were uploaded, empty for another buffer.
 	uploaded: support.Range(int),
+	// Grows by one each time `contents` changes.
+	version:  u64,
 }
 
 // Frees the bytes, not the GL buffer.
@@ -169,5 +178,6 @@ buffer_write_uniform :: proc(self: ^Buffer, offset: int, data: []u8) -> bool {
 		uploaded = {}
 	}
 	self.uploaded = range_join(uploaded, {offset, end})
+	self.version += 1
 	return true
 }

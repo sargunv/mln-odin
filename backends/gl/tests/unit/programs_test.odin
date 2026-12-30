@@ -57,12 +57,6 @@ stage_header :: proc(key: ^mln_gfx.Shader_Key, version: string, defines := "") -
 	return strings.to_string(header)
 }
 
-// How a context binds windows of storage buffers.
-Windows :: struct {
-	alignment: int,
-	packed:    bool,
-}
-
 // The keys of the variants of `program` for `projection`: with every property
 // per vertex, with every one from its uniform, with each alone from its uniform,
 // and with each define that changes what the program reads, each once. In temp
@@ -150,15 +144,14 @@ write_program :: proc(
 				strings.join(names[:], ",", context.temp_allocator),
 			)
 			header := stage_header(&key, "#version 300 es\n")
-			for windows in ([?]Windows{{256, false}, {256, true}, {16, true}}) {
+			for plain_uniforms in ([2]bool{false, true}) {
 				for stage in mln_gfx.Stage {
 					text, err := mln_gl.testing_compose(
 						source,
 						&key,
 						stage,
 						header,
-						windows.alignment,
-						windows.packed,
+						plain_uniforms,
 						context.temp_allocator,
 					)
 					if !testing.expectf(t, err == nil, "%s: %v", program.name, err) do return false

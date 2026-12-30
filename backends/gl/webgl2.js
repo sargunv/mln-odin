@@ -414,8 +414,16 @@ export function webgl2Imports(module) {
       const { data, at } = texels(pixels, width, height, format, type);
       gl.texSubImage2D(target, level, x, y, width, height, format, type, data, at);
     },
-    glUniform1i: (location, value) => gl.uniform1i(names[location] ?? null, value),
+    glUniform1f: (location, value) => gl.uniform1f(names[location], value),
+    glUniform1i: (location, value) => gl.uniform1i(names[location], value),
+    glUniform1ui: (location, value) => gl.uniform1ui(names[location], value),
+    glUniform2f: (location, x, y) => gl.uniform2f(names[location], x, y),
+    glUniform3f: (location, x, y, z) => gl.uniform3f(names[location], x, y, z),
+    glUniform4fv: (location, count, values) => gl.uniform4fv(names[location], floats(values, count * 4)),
+    glUniform4uiv: (location, count, values) => gl.uniform4uiv(names[location], module.words(values, count * 4)),
     glUniformBlockBinding: (program, index, binding) => gl.uniformBlockBinding(names[program], index, binding),
+    glUniformMatrix4fv: (location, count, transpose, values) =>
+      gl.uniformMatrix4fv(names[location], transpose, floats(values, count * 16)),
     glUseProgram: (program) => gl.useProgram(names[program]),
     glVertexAttribDivisor: (location, divisor) => gl.vertexAttribDivisor(location, divisor),
     glVertexAttribPointer: (location, components, type, normalized, stride, offset) =>

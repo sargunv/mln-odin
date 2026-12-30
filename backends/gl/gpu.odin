@@ -112,78 +112,77 @@ Framebuffer :: struct {
 // A readback reads the texels at once, since GL runs the commands before it first: a
 // texture of 8-bit red or RGBA texels, which GL reads as RGBA.
 Gl_Gpu :: struct {
-	gpu:                    mln_gfx.Gpu,
+	gpu:              mln_gfx.Gpu,
 	// The share group, whose retired textures the backend deletes; the zero value for a
 	// window's context, which shares with none.
-	device:                 Device, // Owned.
-	gl_context:             Gl_Context, // Owned.
+	device:           Device, // Owned.
+	gl_context:       Gl_Context, // Owned.
 	// `GL_RENDERER`: the name of the GL implementation.
-	renderer:               string, // Owned.
-	desktop:                bool,
+	renderer:         string, // Owned.
+	desktop:          bool,
 	// Whether the context has `glInvalidateFramebuffer`, which passes discard their depth
 	// and stencil with.
-	invalidates:            bool,
-	caps:                   mln_gfx.Caps,
+	invalidates:      bool,
+	caps:             mln_gfx.Caps,
 	// The most anisotropy that samplers filter with: 1 without
 	// `EXT_texture_filter_anisotropic`, or where it blurs.
-	max_anisotropy:         f32,
+	max_anisotropy:   f32,
 	// The least and most width that lines may be drawn at.
-	line_widths:            [2]f32,
+	line_widths:      [2]f32,
 	// The vertex array bound outside draws, which takes the index buffers that writes bind,
 	// made by the first call that makes the context current; 0 before.
-	vertex_array:           u32, // Owned.
-	buffers:                mln_gfx.Slot_Map(mln_gfx.Buffer_Id, Buffer), // Owned.
+	vertex_array:     u32, // Owned.
+	buffers:          mln_gfx.Slot_Map(mln_gfx.Buffer_Id, Buffer), // Owned.
 	// The storage buffers' elements.
-	elements:               mln_gfx.Slot_Map(Elements_Id, Elements), // Owned.
-	// Scratch for the storage buffers' elements spaced out for an upload, where their
-	// windows space them.
-	spaced:                 [dynamic]u8, // Owned.
-	textures:               mln_gfx.Slot_Map(mln_gfx.Texture_Id, Texture), // Owned.
-	samplers:               mln_gfx.Slot_Map(mln_gfx.Sampler_Id, Sampler), // Owned.
-	shaders:                mln_gfx.Slot_Map(mln_gfx.Shader_Id, Program), // Owned.
+	elements:         mln_gfx.Slot_Map(Elements_Id, Elements), // Owned.
+	// Scratch for the storage buffers' elements spaced out for an upload, where GL binds none
+	// of them as close as they are.
+	spaced:           [dynamic]u8, // Owned.
+	textures:         mln_gfx.Slot_Map(mln_gfx.Texture_Id, Texture), // Owned.
+	samplers:         mln_gfx.Slot_Map(mln_gfx.Sampler_Id, Sampler), // Owned.
+	shaders:          mln_gfx.Slot_Map(mln_gfx.Shader_Id, Program), // Owned.
 	// The builds that `gl_gpu_prepare_shader` started, until the `gl_gpu_create_shader` of
 	// their key takes them.
-	prepared:               [dynamic]Prepared_Shader, // Owned.
+	prepared:         [dynamic]Prepared_Shader, // Owned.
 	// Whether GL builds programs on threads of its own, after the calls that start a build
 	// return: a context with `KHR_parallel_shader_compile`, unless its driver builds inside
 	// the calls all the same (`Gl_Quirk.Builds_Inside_Calls`). Any other context builds them
 	// one after another, inside those calls or before it answers the first question about
 	// any of them, so builds started ahead of their draws would only move the wait, and add
 	// to it the builds of the programs that no draw comes to use.
-	builds_ahead:           bool,
-	layout_tags:            mln_gfx.Layout_Tags, // Owned.
-	pipelines:              mln_gfx.Slot_Map(mln_gfx.Pipeline_Id, Pipeline), // Owned.
-	bindings:               mln_gfx.Slot_Map(mln_gfx.Bindings_Id, Bindings), // Owned.
-	geometries:             mln_gfx.Slot_Map(mln_gfx.Geometry_Id, Geometry), // Owned.
+	builds_ahead:     bool,
+	layout_tags:      mln_gfx.Layout_Tags, // Owned.
+	pipelines:        mln_gfx.Slot_Map(mln_gfx.Pipeline_Id, Pipeline), // Owned.
+	bindings:         mln_gfx.Slot_Map(mln_gfx.Bindings_Id, Bindings), // Owned.
+	geometries:       mln_gfx.Slot_Map(mln_gfx.Geometry_Id, Geometry), // Owned.
 	// What the live pipelines, bindings and geometry were made of.
-	dependents:             mln_gfx.Dependents, // Owned.
-	framebuffers:           [dynamic]Framebuffer, // Owned.
+	dependents:       mln_gfx.Dependents, // Owned.
+	framebuffers:     [dynamic]Framebuffer, // Owned.
 	// The framebuffer that copies from images read through, kept so that a copy makes none
 	// and waits for no check of one; 0 before the first.
-	copy_framebuffer:       u32, // Owned.
-	resolve_scratch:        Resolve_Scratch, // Owned.
+	copy_framebuffer: u32, // Owned.
+	resolve_scratch:  Resolve_Scratch, // Owned.
 	// Whether the default framebuffer has alpha: a canvas's says so, and a native window can
 	// supply an RGB one though the backend describes its color as RGBA, whose alpha always
 	// reads as one.
-	default_alpha:          bool,
-	pass:                   Maybe(Open_Pass), // Owned.
+	default_alpha:    bool,
+	pass:             Maybe(Open_Pass), // Owned.
 	// The texels each readback read.
-	readbacks:              mln_gfx.Slot_Map(mln_gfx.Readback_Id, [dynamic]u8), // Owned.
-	// Whether uniform blocks hold windows of a storage buffer's elements packed as `std140`
-	// lays them out, rather than one element each. WebGL2 binds windows, as each bind is a
-	// call into the browser; native OpenGL binds one element at a time.
-	packed_storage_windows: bool,
-	quirks:                 Gl_Quirks,
+	readbacks:        mln_gfx.Slot_Map(mln_gfx.Readback_Id, [dynamic]u8), // Owned.
+	// Whether programs read uniform and storage buffers from plain uniforms, rather than from
+	// uniform blocks, and uniform buffers are none of GL's (shaders_shader_source.odin).
+	plain_uniforms:   bool,
+	quirks:           Gl_Quirks,
 	// The images that the work since the last flush reads, which one fence for all of them
 	// guards.
-	pending_images:         [dynamic]^mln_gfx.Gpu_Image, // Owned; each Strong.
+	pending_images:   [dynamic]^mln_gfx.Gpu_Image, // Owned; each Strong.
 	// The images of the flushes that the GPU may not be done with.
-	in_flight_images:       [dynamic]Image_Batch, // Owned.
+	in_flight_images: [dynamic]Image_Batch, // Owned.
 	// The time queries of each pass, where the context has them.
-	timer:                  Pass_Timer, // Owned.
+	timer:            Pass_Timer, // Owned.
 	// The display's imports of dmabufs, loaded by the first video frame in one.
-	dma_buf_images:         Dma_Buf_Imports,
-	allocator:              runtime.Allocator,
+	dma_buf_images:   Dma_Buf_Imports,
+	allocator:        runtime.Allocator,
 }
 
 when FEATURE_BENCH {
@@ -311,7 +310,7 @@ gl_gpu_on :: proc(
 	self.readbacks = mln_gfx.slot_map_make(mln_gfx.Readback_Id, [dynamic]u8, readback_destroy, allocator)
 	self.pending_images = make([dynamic]^mln_gfx.Gpu_Image, allocator)
 	self.in_flight_images = make([dynamic]Image_Batch, allocator)
-	self.packed_storage_windows = ODIN_OS == .JS
+	self.plain_uniforms = ODIN_OS == .JS
 	self.allocator = allocator
 	return self
 }

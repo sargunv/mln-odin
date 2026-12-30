@@ -227,7 +227,8 @@ gl_gpu_set_state :: proc(
 }
 
 // Binds the uniform blocks of `program` for a draw at `global_index`, uploading the storage
-// buffers' elements they read, and with `textures`, the textures of `bindings`.
+// buffers' elements they read, or sets its plain uniforms to them, and with `textures`, binds
+// the textures of `bindings`.
 @(private = "file")
 gl_gpu_bind :: proc(
 	self: ^Gl_Gpu,
@@ -239,24 +240,31 @@ gl_gpu_bind :: proc(
 	gl, state := &self.gl_context.gl, &self.gl_context.state
 	state_use_program(state, gl, program.object)
 	for bound, i in bindings.blocks {
+		// The bindings were made of the program's blocks.
+		block := &program.blocks[i]
 		switch range in bound.range {
 		case Block_Range_Uniform:
-			state_bind_uniform_buffer_range(state, gl, bound.id, range.buffer, range.offset, range.size)
+			if !self.plain_uniforms {
+				state_bind_uniform_buffer_range(state, gl, bound.id, range.object, range.offset, range.size)
+				continue
+			}
+			buffer := mln_gfx.slot_map_require(&self.buffers, range.buffer) or_return
+			block_set(block, gl, {range.buffer, range.offset, buffer.version}, buffer.contents[:])
 		case Block_Range_Element:
-			// The bindings were made of the program's blocks.
-			block := &program.blocks[i]
 			elements := mln_gfx.slot_map_get(&self.elements, range.elements)
 			if elements == nil {
 				return mln_gfx.Gpu_Error_Unknown_Id("buffer")
 			}
-			object := elements_upload(elements, gl, state, &self.spaced, block.element_size, block.windows) or_return
-			window := element_array_window(block.windows, range.first + u64(global_index))
-			int_uniform_set(&block.offset, gl, i64(range.first) - i64(window))
-			offset := int(window) * block.windows.stride
-			state_bind_uniform_buffer_range(state, gl, bound.id, object, offset, bound.size)
+			index := int(range.first + u64(global_index))
+			if self.plain_uniforms {
+				source := Block_Source{mln_gfx.Buffer_Id(range.elements), index * block.element_size, elements.version}
+				block_set(block, gl, source, elements.data[:])
+				continue
+			}
+			object := elements_upload(elements, gl, state, &self.spaced, block.element_size, block.stride) or_return
+			state_bind_uniform_buffer_range(state, gl, bound.id, object, index * block.stride, bound.size)
 		}
 	}
-	int_uniform_set(&program.global_index, gl, i64(global_index))
 	if textures {
 		for binding in bindings.textures {
 			if binding.external {

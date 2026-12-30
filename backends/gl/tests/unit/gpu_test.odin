@@ -161,13 +161,18 @@ color_target :: proc(t: ^testing.T, gpu: ^mln_gfx.Gpu) -> mln_gfx.Texture_Id {
 // The background shader's vertex buffer layout, in temp memory.
 layouts :: proc() -> []mln_gfx.Vertex_Buffer_Layout {
 	location, _ := mln_gfx.program_location(&mln_builtins.programs_background, "pos")
+	return layouts_of(u32(location))
+}
+
+// The layout of a buffer of the attribute at `location` alone, two `i16`s, in temp memory.
+layouts_of :: proc(location: u32) -> []mln_gfx.Vertex_Buffer_Layout {
 	made := make([]mln_gfx.Vertex_Buffer_Layout, 1, context.temp_allocator)
 	made[0] = {
 		stride     = 4,
 		step       = .Vertex,
 		attributes = make([dynamic]mln_gfx.Vertex_Attribute, context.temp_allocator),
 	}
-	append(&made[0].attributes, mln_gfx.Vertex_Attribute{location = u32(location), format = .Short2})
+	append(&made[0].attributes, mln_gfx.Vertex_Attribute{location = location, format = .Short2})
 	return made
 }
 
@@ -277,6 +282,7 @@ background_pipeline :: proc(
 
 RED :: [4]u8{255, 0, 0, 255}
 GREEN :: [4]u8{0, 255, 0, 255}
+BLUE :: [4]u8{0, 0, 255, 255}
 BLACK :: [4]u8{0, 0, 0, 255}
 
 // The texels of `texture`, of `size`, in temp memory.
@@ -359,16 +365,15 @@ tests__gpu_test__draws_read_only_what_is_bound :: proc(t: ^testing.T) {
 	expect_invalid(t, frame(gpu, color, {draw}))
 }
 
-// A draw at each global index reads the element there of a storage buffer of more elements than
-// a uniform block holds, and a write of an element reaches the next draw that reads it.
+// A draw at each global index reads the element there of a storage buffer, and a write of an element reaches the next draw that reads it.
 @(test)
 tests__gpu_test__draws_read_the_element_at_their_global_index :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	for packed in ([2]bool{false, true}) {
+	for plain_uniforms in ([2]bool{false, true}) {
 		test, ok := test_gpu(t)
 		if !ok do return
 		defer test_gpu_destroy(test)
-		mln_gl.testing_gl_gpu_set_packed_storage_windows(&test.gl_gpu, packed)
+		mln_gl.testing_gl_gpu_set_plain_uniforms(&test.gl_gpu, plain_uniforms)
 		gpu := &test.gpu
 		color := color_target(t, gpu)
 		// A projection of zeros draws nothing.
@@ -393,16 +398,144 @@ tests__gpu_test__draws_read_the_element_at_their_global_index :: proc(t: ^testin
 				}
 			}
 			expect_ok(t, frame(gpu, color, others[:]), "the other draws")
-			expect_first_texel(t, gpu, color, BLACK, fmt.tprintf("the draws but at %d (packed=%v)", shown, packed))
+			ways := "with plain uniforms" if plain_uniforms else "with uniform blocks"
+			expect_first_texel(t, gpu, color, BLACK, fmt.tprintf("the draws but at %d, %s", shown, ways))
 			draw.global_index = u32(shown)
 			expect_ok(t, frame(gpu, color, {draw}), "the draw")
-			expect_first_texel(t, gpu, color, RED, fmt.tprintf("the draw at %d (packed=%v)", shown, packed))
+			expect_first_texel(t, gpu, color, RED, fmt.tprintf("the draw at %d, %s", shown, ways))
 			projection = {}
 			expect_ok(
 				t,
 				mln_gfx.gpu_write_buffer(gpu, background.projection_buffer, at, mem.ptr_to_bytes(&projection)),
 				"a write",
 			)
+		}
+	}
+}
+
+// An element of integers and floats of every kind of member, with a pad.
+// derive(UniformBlock)
+@(private = "package")
+Mixed_Storage_UBO :: struct #align (16) {
+	matrix_:      [16]f32 `debug:"matrix"`,
+	color:        [3]f32,
+	signed_val:   i32,
+	pair_lo:      [2]f32,
+	pair_hi:      [2]f32,
+	unsigned_val: u32,
+	scalar:       f32,
+	pad1:         [2]f32,
+	frames:       [2][4]f32,
+}
+
+// Draws green and blue for the two elements that `mixed_element` makes, and red for any other.
+mixed_storage_source := mln_gfx.Glsl_Es_Source {
+	vertex       = `
+void main() {
+    gl_Position = MLN_mixed_matrix * vec4(a_pos, 0.0, 1.0);
+}
+`,
+	fragment     = `
+void main() {
+    bool floats_ok =
+        abs(MLN_mixed_matrix[2][2] - 0.5) < 0.001
+        && all(lessThan(abs(MLN_mixed_color - vec3(0.2, 0.4, 0.6)), vec3(0.001)))
+        && all(lessThan(abs(MLN_mixed_pair_lo - vec2(0.25, 0.5)), vec2(0.001)))
+        && all(lessThan(abs(MLN_mixed_pair_hi - vec2(0.125, 0.875)), vec2(0.001)))
+        && abs(MLN_mixed_scalar - 0.75) < 0.001
+        && all(lessThan(abs(MLN_mixed_frames(0) - vec4(1.0, 2.0, 3.0, 4.0)), vec4(0.001)))
+        && all(lessThan(abs(MLN_mixed_frames(1) - vec4(5.0, 6.0, 7.0, 8.0)), vec4(0.001)));
+    highp uint expected_large = 67890u;
+    if (floats_ok && MLN_mixed_signed_val == -7 && MLN_mixed_unsigned_val == 7u) {
+        fragColor = vec4(0.0, 1.0, 0.0, 1.0);
+    } else if (floats_ok && MLN_mixed_signed_val == -12345 && MLN_mixed_unsigned_val == expected_large) {
+        fragColor = vec4(0.0, 0.0, 1.0, 1.0);
+    } else {
+        fragColor = vec4(1.0, 0.0, 0.0, 1.0);
+    }
+}
+`,
+	declarations = &mln_gfx.glsl_es_declarations_default,
+}
+mixed_storage := mln_gfx.Program {
+	name = "MixedStorageShader",
+	buffers = {mln_gfx.program_buffer_storage(&mixed_storage_ubo_block, "mixed", .Both)},
+	attributes = {{name = "pos", format = .Short2}},
+	sources = {glsl_es = &mixed_storage_source},
+}
+
+// The element that draws green, or blue if `large`, over the corners from 0 to 2.
+mixed_element :: proc(large: bool) -> Mixed_Storage_UBO {
+	return {
+		// Half in the third column, so that every column tells.
+		matrix_      = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.5, 0, -1, -1, 0, 1},
+		color        = {0.2, 0.4, 0.6},
+		signed_val   = -12345 if large else -7,
+		pair_lo      = {0.25, 0.5},
+		pair_hi      = {0.125, 0.875},
+		unsigned_val = 67890 if large else 7,
+		scalar       = 0.75,
+		pad1         = {99, -99},
+		frames       = {{1, 2, 3, 4}, {5, 6, 7, 8}},
+	}
+}
+
+// Each member of an element reads as it was written, an integer too, at any global index.
+@(test)
+tests__gpu_test__packed_uvec4_storage_windows_unpack_integers_and_floats_accurately :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	COUNT :: 160
+	drawn := [?]int{0, 1, 13, 14, 15, 112, 113, 114, COUNT - 1}
+	elements := make([]Mixed_Storage_UBO, COUNT, context.temp_allocator)
+	for index, i in drawn {
+		elements[index] = mixed_element(i % 2 == 1)
+	}
+	for plain_uniforms in ([2]bool{false, true}) {
+		test, ok := test_gpu(t)
+		if !ok do return
+		defer test_gpu_destroy(test)
+		mln_gl.testing_gl_gpu_set_plain_uniforms(&test.gl_gpu, plain_uniforms)
+		gpu := &test.gpu
+		color := color_target(t, gpu)
+		key := mln_gfx.Shader_Key {
+			program = &mixed_storage,
+		}
+		shader, err := mln_gfx.gpu_create_shader(gpu, &key)
+		if !expect_ok(t, err, "the shader") do return
+		corners := [?][2]i16{{0, 0}, {2, 0}, {0, 2}, {2, 2}}
+		quad := buffer(t, gpu, .Vertex, slice.to_bytes(corners[:]))
+		triangles := [?]u16{0, 1, 2, 1, 2, 3}
+		indices := buffer(t, gpu, .Index, slice.to_bytes(triangles[:]))
+		bytes := slice.to_bytes(elements)
+		id, _ := mln_gfx.program_buffer_id(&mixed_storage, "mixed")
+		entries := [?]mln_gfx.Bind_Group_Entry{whole(id, buffer(t, gpu, .Storage, bytes), len(bytes))}
+		bindings_desc := mln_gfx.Bindings_Desc{"mixed storage", shader, entries[:]}
+		draw := mln_gfx.Draw {
+			index_count = 6,
+			instance_count = 1,
+			dynamic_ = {
+				depth_range = {0, 1},
+				scissor = mln_gfx.scissor_whole(SIZE),
+				blend_constant = {0, 0, 0, 1},
+				line_width = 1,
+			},
+		}
+		draw.bindings, err = mln_gfx.gpu_create_bindings(gpu, &bindings_desc)
+		expect_ok(t, err, "the bindings")
+		location, _ := mln_gfx.program_location(&mixed_storage, "pos")
+		layouts := layouts_of(u32(location))
+		vertex_buffers := [?]mln_gfx.Vertex_Buffer_Binding{{&layouts[0], {buffer = quad}}}
+		geometry_desc := mln_gfx.Geometry_Desc{shader, vertex_buffers[:], indices}
+		draw.geometry, err = mln_gfx.gpu_create_geometry(gpu, &geometry_desc)
+		expect_ok(t, err, "the geometry")
+		pipeline_desc := mln_gfx.Pipeline_Desc{shader, layouts, background_state(), COLOR_ONLY}
+		draw.pipeline, err = mln_gfx.gpu_create_pipeline(gpu, &pipeline_desc)
+		expect_ok(t, err, "the pipeline")
+		for index, i in drawn {
+			draw.global_index = u32(index)
+			expect_ok(t, frame(gpu, color, {draw}), "the draw")
+			what := fmt.tprintf("the draw at %d, plain_uniforms %v", index, plain_uniforms)
+			expect_first_texel(t, gpu, color, BLUE if i % 2 == 1 else GREEN, what)
 		}
 	}
 }

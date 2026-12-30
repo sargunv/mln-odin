@@ -15,14 +15,13 @@ when FEATURE_TESTING {
 		key: ^mln_gfx.Shader_Key,
 		stage: mln_gfx.Stage,
 		header: string,
-		alignment: int,
-		packed: bool,
+		plain_uniforms: bool,
 		allocator := context.allocator,
 	) -> (
 		text: string,
 		err: Maybe(string),
 	) {
-		return compose(source, key, stage, header, alignment, packed, allocator)
+		return compose(source, key, stage, header, plain_uniforms, allocator)
 	}
 
 	// `uniform_block`.
@@ -30,17 +29,11 @@ when FEATURE_TESTING {
 		program: ^mln_gfx.Program,
 		name: string,
 		alignment: int,
-		packed: bool,
 	) -> (
 		info: TESTING_Uniform_Block_Info,
 		ok: bool,
 	) {
-		return uniform_block(program, name, alignment, packed)
-	}
-
-	// `element_array_is_window`.
-	testing_is_window :: proc(info: TESTING_Uniform_Block_Info) -> bool {
-		return element_array_is_window(info.elements)
+		return uniform_block(program, name, alignment)
 	}
 
 	// An import of the GL texture of `texture`, which `self` made; false for another.
@@ -99,9 +92,10 @@ when FEATURE_TESTING {
 			return texture_error(errors)
 		}
 
-		// Has the shaders made from now on read windows of packed elements, as WebGL2's do.
-		testing_gl_gpu_set_packed_storage_windows :: proc(self: ^Gl_Gpu, packed: bool) {
-			self.packed_storage_windows = packed
+		// Has the buffers and shaders made from now on, which must be all, use plain uniforms, as
+		// WebGL2's do.
+		testing_gl_gpu_set_plain_uniforms :: proc(self: ^Gl_Gpu, plain_uniforms: bool) {
+			self.plain_uniforms = plain_uniforms
 		}
 
 		// Has the context current until the end of the caller's scope, and forgets the GL state

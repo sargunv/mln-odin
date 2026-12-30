@@ -11,9 +11,8 @@ text:
 
 - `program <name>`, then for each of its variants:
 - `<projection> [<defines>]`, and the digests of its vertex and fragment stage
-  where the context binds one element of a storage buffer at multiples of 256
-  bytes, packed windows of them at multiples of 256 bytes, and those at
-  multiples of 16
+  with uniform blocks (`StorageWindows::Single`), and with plain uniforms
+  (`StorageWindows::DefaultUniforms`)
 
 A digest is `<length>:<FNV-1a 64>`. The oracle is a Rust program that has
 `shaders/` and `enums.rs` of the crate as modules of its own, with the `glsl-es`

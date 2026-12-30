@@ -1,23 +1,21 @@
 package mln_backends_gl
 
-// A program's GL ES declarations, written from the program: the std140
-// uniform blocks of the engine's and the program's buffers that each stage
-// reads, its textures' samplers and its attributes, in the variants that
-// read each, at the precisions of shaders_precision.odin, which the program's
-// GL ES declarations (`mln_gfx.Glsl_Es_Declarations`) give.
+// A program's GL ES declarations, written from the program: the blocks of the
+// engine's and the program's buffers that each stage reads, its textures'
+// samplers and its attributes, in the variants that read each, at the
+// precisions of shaders_precision.odin, which the program's GL ES
+// declarations (`mln_gfx.Glsl_Es_Declarations`) give.
 //
-// - Each uniform block has an instance of the buffer's name, so shared GLSL
-//   reads `<buffer>.<member>` across OpenGL and Vulkan without member-name
-//   collisions. A program reads the engine's projection through
-//   `MLN_PROJECTION_<member>`, which only a program with a projection
-//   defines, with `MLN_PROJECTION`, and the draw's element of a storage
-//   buffer through `MLN_<buffer>_<member>`, or `MLN_<buffer>_<member>(i)` of
-//   an array.
-// - A storage buffer's block is a window of its elements (`Element_Array`):
-//   an array of structs of the block's members, which the buffer's name, a
-//   macro, indexes at the draw's element. A draw binds the window that holds
-//   its element and sets `mln_global_index`, the draw's global index, and
-//   `mln_<buffer>_offset`, the element of the window at global index 0.
+// - A program reads a member of a uniform buffer as `<buffer>.<member>`, as
+//   its GLSL for Vulkan does, one of the draw's element of a storage buffer
+//   as `MLN_<buffer>_<member>`, or `MLN_<buffer>_<member>(i)` of an array,
+//   and one of its projection as `MLN_PROJECTION_<member>`. Only a program
+//   with a projection defines `MLN_PROJECTION`.
+// - A block is a std140 uniform block, of a storage buffer one of a single
+//   element, whose instance has the buffer's name. With plain uniforms, one
+//   of a uniform buffer is instead a uniform struct of that name, and an
+//   element of a storage buffer an array of `vec4`s (`element_uniform`),
+//   whose parts the members' macros read.
 // - The blocks that both stages read come first, in both stages: SwiftShader
 //   misreads a fragment stage whose blocks shared with the vertex stage
 //   don't come first, in the vertex stage's order
@@ -34,108 +32,66 @@ import "core:fmt"
 import "core:strings"
 import mln_gfx "mln:gfx"
 
-// The uniform that holds a draw's global index, in a stage that reads
-// elements of a storage buffer.
-@(private)
-GLOBAL_INDEX :: "mln_global_index"
-
-// The uniform that holds the element of the storage buffer `buffer` that the
-// window a draw binds holds at global index 0. Returns memory from
+// The uniform array that holds the draw's element of the storage buffer
+// `buffer`, of a program with plain uniforms. Returns memory from
 // `allocator`.
 @(private)
 @(require_results)
-element_offset :: proc(buffer: string, allocator := context.allocator) -> string {
-	return fmt.aprintf("mln_%s_offset", buffer, allocator = allocator)
+element_uniform :: proc(buffer: string, allocator := context.allocator) -> string {
+	return fmt.aprintf("mln_ub_%s", buffer, allocator = allocator)
 }
 
-// The engine's declarations that `stage`'s prelude reads: in a stage that
-// reads elements of storage buffers, the draw's global index, and in the
-// vertex stage of a program with a projection, its block and
-// `MLN_PROJECTION`. GL binds windows of storage buffers at multiples of
-// `alignment` bytes. In temp memory.
+// Whether an element of `block` is an array of `uvec4`s with plain uniforms,
+// rather than of `vec4`s: one with integers is, as a GPU may flush the bits of
+// a small integer to zero in a float.
 @(private)
-declare_engine :: proc(
-	program: ^mln_gfx.Program,
-	stage: mln_gfx.Stage,
-	alignment: int,
-	packed: bool,
-) -> (
-	declarations: string,
-	err: Maybe(string),
-) {
-	out := strings.builder_make(context.temp_allocator)
-	if reads_windowed_elements(program, stage, alignment, packed) or_return {
-		strings.write_string(&out, "uniform highp int " + GLOBAL_INDEX + ";\n")
-	}
-	if stage != .Vertex || program.projection == .None {
-		return strings.to_string(out), nil
-	}
-	block := &mln_gfx.projection_ubo_block
-	defaults := &mln_gfx.glsl_es_declarations_default
-	if program.projection == .Per_Draw {
-		elements := element_array_make(block.size, alignment, packed) or_return
-		if element_array_is_window(elements) {
-			name := mln_gfx.projection_buffer.name
-			declare_elements(&out, defaults, block, name, elements)
-			fmt.sbprintf(&out, "#define MLN_PROJECTION %s\n", name)
-			mln_gfx.write_member_macros(&out, "MLN_PROJECTION", name, block)
-			return strings.to_string(out), nil
-		}
-	}
-	declare_block(&out, defaults, block, "projection")
-	strings.write_string(&out, "#define MLN_PROJECTION projection\n")
-	mln_gfx.write_member_macros(&out, "MLN_PROJECTION", "projection", block)
-	return strings.to_string(out), nil
-}
-
-// Whether `stage` of `program` indexes any storage buffer through a packed
-// window (requiring `mln_global_index`).
-@(private = "file")
-reads_windowed_elements :: proc(
-	program: ^mln_gfx.Program,
-	stage: mln_gfx.Stage,
-	alignment: int,
-	packed: bool,
-) -> (
-	reads: bool,
-	err: Maybe(string),
-) {
-	if !packed {
-		return false, nil
-	}
-	if stage == .Vertex && program.projection == .Per_Draw {
-		elements := element_array_make(mln_gfx.projection_ubo_block.size, alignment, packed) or_return
-		if element_array_is_window(elements) {
-			return true, nil
-		}
-	}
-	for read in program_blocks(program) {
-		storage := read.buffer.kind.(mln_gfx.Buffer_Kind_Storage) or_continue
-		if !mln_gfx.stage_reads(stage, read.stages) {
+@(require_results)
+block_has_integers :: proc(block: ^mln_gfx.Block) -> bool {
+	for member in block.members {
+		if mln_gfx.member_is_pad(member) {
 			continue
 		}
-		elements := element_array_make(storage.stride, alignment, packed) or_return
-		if element_array_is_window(elements) {
-			return true, nil
+		#partial switch _ in member.ty {
+		case mln_gfx.Member_Type_Int, mln_gfx.Member_Type_Uint:
+			return true
 		}
 	}
-	return false, nil
+	return false
+}
+
+// The engine's declarations that `stage`'s prelude reads: in the vertex stage
+// of a program with a projection, its block, `MLN_PROJECTION` and
+// `MLN_PROJECTION_<member>`. In temp memory.
+@(private)
+declare_engine :: proc(program: ^mln_gfx.Program, stage: mln_gfx.Stage, plain_uniforms: bool) -> string {
+	if stage != .Vertex || program.projection == .None {
+		return ""
+	}
+	out := strings.builder_make(context.temp_allocator)
+	block := &mln_gfx.projection_ubo_block
+	if plain_uniforms && program.projection == .Per_Draw {
+		declare_element(&out, block, mln_gfx.projection_buffer.name, "MLN_PROJECTION")
+		strings.write_string(&out, "#define MLN_PROJECTION\n")
+		return strings.to_string(out)
+	}
+	name := "projection"
+	declare_block(&out, &mln_gfx.glsl_es_declarations_default, block, name, plain_uniforms)
+	strings.write_string(&out, "#define MLN_PROJECTION\n")
+	mln_gfx.write_member_macros(&out, "MLN_PROJECTION", name, block)
+	return strings.to_string(out)
 }
 
 // The declarations of what `stage` of `program` reads: its attributes, its
 // blocks, with the paint parameters', and its textures' samplers, those of
 // the texture slots that are `external` as external ones, as the program's
-// GL ES `declarations` qualify them. GL binds windows of storage buffers at
-// multiples of `alignment` bytes. Fails for a vertex buffer, which GL ES
-// binds as attributes, and a storage buffer whose elements no window holds.
-// In temp memory.
+// GL ES `declarations` qualify them. Fails for a vertex buffer, which GL ES
+// binds as attributes. In temp memory.
 @(private)
 declare_program :: proc(
 	program: ^mln_gfx.Program,
 	declarations: ^mln_gfx.Glsl_Es_Declarations,
 	stage: mln_gfx.Stage,
-	alignment: int,
-	packed: bool,
+	plain_uniforms: bool,
 	external: []bool,
 ) -> (
 	text: string,
@@ -164,7 +120,7 @@ declare_program :: proc(
 			if (read.stages == .Both) != shared || !mln_gfx.stage_reads(stage, read.stages) {
 				continue
 			}
-			declaration := declare_buffer(read.buffer, declarations, alignment, packed) or_return
+			declaration := declare_buffer(read.buffer, declarations, plain_uniforms) or_return
 			condition := mln_gfx.program_variant_condition(program, read.buffer.variants, context.temp_allocator)
 			mln_gfx.write_conditional(&out, condition, declaration)
 		}
@@ -214,15 +170,28 @@ program_blocks :: proc(program: ^mln_gfx.Program) -> []Block_Read {
 	return reads[:]
 }
 
+// The buffers whose blocks `program`'s stages declare: its projection's, and
+// those of `program_blocks`. In temp memory.
+@(private)
+@(require_results)
+program_block_buffers :: proc(program: ^mln_gfx.Program) -> []^mln_gfx.Program_Buffer {
+	buffers := make([dynamic]^mln_gfx.Program_Buffer, 0, len(program.buffers) + 2, context.temp_allocator)
+	if projection := mln_gfx.program_projection_buffer(program); projection != nil {
+		append(&buffers, projection)
+	}
+	for read in program_blocks(program) {
+		append(&buffers, read.buffer)
+	}
+	return buffers[:]
+}
+
 // The declaration of `buffer`. Fails for a vertex buffer, which GL ES binds as
-// attributes, and a storage buffer whose elements no window holds. In temp
-// memory.
+// attributes. In temp memory.
 @(private = "file")
 declare_buffer :: proc(
 	buffer: ^mln_gfx.Program_Buffer,
 	declarations: ^mln_gfx.Glsl_Es_Declarations,
-	alignment: int,
-	packed: bool,
+	plain_uniforms: bool,
 ) -> (
 	declaration: string,
 	err: Maybe(string),
@@ -232,67 +201,88 @@ declare_buffer :: proc(
 		return "", fmt.tprintf("GL ES binds vertex buffer %s as attributes", buffer.name)
 	}
 	out := strings.builder_make(context.temp_allocator)
-	storage, is_storage := buffer.kind.(mln_gfx.Buffer_Kind_Storage)
-	is_window := false
-	if is_storage {
-		elements := element_array_make(storage.stride, alignment, packed) or_return
-		is_window = element_array_is_window(elements)
-		if is_window {
-			declare_elements(&out, declarations, block, buffer.name, elements)
-		}
+	prefix := fmt.tprintf("MLN_%s", buffer.name)
+	_, is_storage := buffer.kind.(mln_gfx.Buffer_Kind_Storage)
+	if plain_uniforms && is_storage {
+		declare_element(&out, block, buffer.name, prefix)
+		return strings.to_string(out), nil
 	}
-	if !is_window {
-		declare_block(&out, declarations, block, buffer.name)
-	}
+	declare_block(&out, declarations, block, buffer.name, plain_uniforms)
 	if is_storage {
-		mln_gfx.write_member_macros(&out, fmt.tprintf("MLN_%s", buffer.name), buffer.name, block)
+		mln_gfx.write_member_macros(&out, prefix, buffer.name, block)
 	}
 	return strings.to_string(out), nil
 }
 
-// Writes the uniform block of `block`, whose instance is `name`.
+// Writes the uniform block of `block`, whose instance is `name`, or with
+// `plain` the uniform struct `name` of its members but the pads.
 @(private = "file")
 declare_block :: proc(
 	out: ^strings.Builder,
 	declarations: ^mln_gfx.Glsl_Es_Declarations,
 	block: ^mln_gfx.Block,
 	name: string,
+	plain: bool,
 ) {
-	fmt.sbprintf(out, "layout(std140) uniform %s {{\n", block.name)
+	fmt.sbprintf(out, "struct %s {{\n" if plain else "layout(std140) uniform %s {{\n", block.name)
 	for member in block.members {
-		declare_member(out, declarations, block, member)
+		if !plain || !mln_gfx.member_is_pad(member) {
+			declare_member(out, declarations, block, member)
+		}
 	}
-	fmt.sbprintf(out, "}} %s;\n", name)
+	if plain {
+		fmt.sbprintf(out, "}};\nuniform %s %s;\n", block.name, name)
+	} else {
+		fmt.sbprintf(out, "}} %s;\n", name)
+	}
 }
 
-// Writes the declarations of the storage buffer `name` of elements of
-// `block`, a window of `elements` of them: the struct of an element, padded
-// to the elements' stride, the block of the window, the uniform of the
-// window's offset, and `name`, which reads the draw's element.
+// Writes the uniform array of an element of `block` of the storage buffer
+// `name`, and the macros `<prefix>_<member>` that read its members.
 @(private = "file")
-declare_elements :: proc(
-	out: ^strings.Builder,
-	declarations: ^mln_gfx.Glsl_Es_Declarations,
-	block: ^mln_gfx.Block,
-	name: string,
-	elements: Element_Array,
-) {
-	fmt.sbprintf(out, "struct %sElement {{\n", block.name)
+declare_element :: proc(out: ^strings.Builder, block: ^mln_gfx.Block, name, prefix: string) {
+	has_integers := block_has_integers(block)
+	array := element_uniform(name, context.temp_allocator)
+	vector := "uvec4" if has_integers else "vec4"
+	fmt.sbprintf(out, "uniform highp %s %s[%d];\n", vector, array, block.size / 16)
+	floats :: proc(raw: string, from_integers: bool) -> string {
+		return fmt.tprintf("uintBitsToFloat(%s)", raw) if from_integers else raw
+	}
+	lanes := "xyzw"
 	for member in block.members {
-		declare_member(out, declarations, block, member)
+		if mln_gfx.member_is_pad(member) {
+			continue
+		}
+		slot, lane := member.offset / 16, member.offset % 16 / 4
+		vec := fmt.tprintf("%s[%d]", array, slot)
+		scalar := fmt.tprintf("%s.%c", vec, lanes[lane])
+		value: string
+		switch _ in member.ty {
+		case mln_gfx.Member_Type_Float:
+			value = floats(scalar, has_integers)
+		case mln_gfx.Member_Type_Int:
+			value = fmt.tprintf("int(%s)", scalar)
+		case mln_gfx.Member_Type_Uint:
+			value = scalar
+		case mln_gfx.Member_Type_Vec2:
+			value = floats(fmt.tprintf("%s.%s", vec, "xy" if lane == 0 else "zw"), has_integers)
+		case mln_gfx.Member_Type_Vec3:
+			value = floats(fmt.tprintf("%s.xyz", vec), has_integers)
+		case mln_gfx.Member_Type_Vec4:
+			value = floats(vec, has_integers)
+		case mln_gfx.Member_Type_Mat4:
+			columns: [4]string
+			for &column, i in columns {
+				column = floats(fmt.tprintf("%s[%d]", array, slot + i), has_integers)
+			}
+			value = fmt.tprintf("mat4(%s)", strings.join(columns[:], ", ", context.temp_allocator))
+		case int:
+			value = floats(fmt.tprintf("%s[%d + int(mln_i)]", array, slot), has_integers)
+			fmt.sbprintf(out, "#define %s_%s(mln_i) %s\n", prefix, member.name, value)
+			continue
+		}
+		fmt.sbprintf(out, "#define %s_%s %s\n", prefix, member.name, value)
 	}
-	// `element_array_make` makes the stride a multiple of 16 past the block.
-	padding := max(elements.stride - block.size, 0) / 16
-	if padding > 0 {
-		fmt.sbprintf(out, "    highp vec4 mln_padding[%d];\n", padding)
-	}
-	offset := element_offset(name, context.temp_allocator)
-	strings.write_string(out, "};\n")
-	fmt.sbprintf(out, "layout(std140) uniform %s {{\n", block.name)
-	fmt.sbprintf(out, "    %sElement elements[%d];\n", block.name, elements.len)
-	fmt.sbprintf(out, "}} %s_window;\n", name)
-	fmt.sbprintf(out, "uniform highp int %s;\n", offset)
-	fmt.sbprintf(out, "#define %s %s_window.elements[" + GLOBAL_INDEX + " + %s]\n", name, name, offset)
 }
 
 // Writes the declaration of `member` of `block`, of a program of

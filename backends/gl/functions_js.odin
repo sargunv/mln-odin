@@ -107,8 +107,15 @@ foreign mln_webgl2 {
 	glTexImage2D :: proc(target: u32, level, internal_format, width, height, border: i32, format, type: u32, pixels: rawptr) ---
 	glTexParameteri :: proc(target, parameter: u32, value: i32) ---
 	glTexSubImage2D :: proc(target: u32, level, x, y, width, height: i32, format, type: u32, pixels: rawptr) ---
+	glUniform1f :: proc(location: i32, value: f32) ---
 	glUniform1i :: proc(location, value: i32) ---
+	glUniform1ui :: proc(location: i32, value: u32) ---
+	glUniform2f :: proc(location: i32, x, y: f32) ---
+	glUniform3f :: proc(location: i32, x, y, z: f32) ---
+	glUniform4fv :: proc(location, count: i32, values: [^]f32) ---
+	glUniform4uiv :: proc(location, count: i32, values: [^]u32) ---
 	glUniformBlockBinding :: proc(program, index, binding: u32) ---
+	glUniformMatrix4fv :: proc(location, count: i32, transpose: bool, values: [^]f32) ---
 	glUseProgram :: proc(program: u32) ---
 	glVertexAttribDivisor :: proc(location, divisor: u32) ---
 	glVertexAttribPointer :: proc(location: u32, components: i32, type: u32, normalized: bool, stride: i32, offset: uintptr) ---
@@ -243,8 +250,15 @@ webgl2_functions := Gl {
 		TexImage2D = glTexImage2D,
 		TexParameteri = glTexParameteri,
 		TexSubImage2D = glTexSubImage2D,
+		Uniform1f = glUniform1f,
 		Uniform1i = glUniform1i,
+		Uniform1ui = glUniform1ui,
+		Uniform2f = glUniform2f,
+		Uniform3f = glUniform3f,
+		Uniform4fv = glUniform4fv,
+		Uniform4uiv = glUniform4uiv,
 		UniformBlockBinding = glUniformBlockBinding,
+		UniformMatrix4fv = glUniformMatrix4fv,
 		UseProgram = glUseProgram,
 		VertexAttribDivisor = glVertexAttribDivisor,
 		VertexAttribPointer = glVertexAttribPointer,

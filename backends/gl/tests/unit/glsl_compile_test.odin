@@ -119,21 +119,21 @@ builtin_variants :: proc(t: ^testing.T, program: ^mln_gfx.Program, loc := #calle
 }
 
 // The `GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT` that the tests without a context
-// write the stages for: the largest that contexts have.
+// lay out elements for: the largest that contexts have.
 ALIGNMENT :: 256
 
-// The vertex and fragment stages of `key`'s program, as GL ES for a context that
-// binds `windows`. In temp memory; ends the test if one can't be written.
+// The vertex and fragment stages of `key`'s program, as GL ES. In temp memory;
+// ends the test if one can't be written.
 stages :: proc(
 	t: ^testing.T,
 	key: ^mln_gfx.Shader_Key,
-	windows: Windows,
+	plain_uniforms: bool,
 	loc := #caller_location,
 ) -> (
 	texts: [mln_gfx.Stage]string,
 ) {
 	for &text, stage in texts {
-		text = stage_text(t, key, stage, "#version 300 es\n", "", windows, loc)
+		text = stage_text(t, key, stage, "#version 300 es\n", "", plain_uniforms, loc)
 	}
 	return
 }
@@ -145,7 +145,7 @@ stage_text :: proc(
 	key: ^mln_gfx.Shader_Key,
 	stage: mln_gfx.Stage,
 	version, defines: string,
-	windows: Windows,
+	plain_uniforms: bool,
 	loc := #caller_location,
 ) -> string {
 	text, err := mln_gl.testing_compose(
@@ -153,8 +153,7 @@ stage_text :: proc(
 		key,
 		stage,
 		stage_header(key, version, defines),
-		windows.alignment,
-		windows.packed,
+		plain_uniforms,
 		context.temp_allocator,
 	)
 	if message, failed := err.?; failed {
@@ -177,69 +176,22 @@ declared_blocks :: proc(glsl: string) -> []string {
 	return names[:]
 }
 
-// WebGL2 rejects a draw whose program has a uniform block without a buffer,
-// and whether a block the shader doesn't read counts differs between
+// GL ES leaves a draw undefined whose program has a uniform block without a
+// buffer, and whether a block the shader doesn't read counts differs between
 // compilers. So every block a shader declares needs an id to bind at.
 @(test)
 tests__glsl_compile_test__every_declared_uniform_block_has_a_buffer :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	for packed in ([2]bool{false, true}) {
-		for program in glsl_es_programs() {
-			for &variant in builtin_variants(t, program) {
-				for text in stages(t, &variant.key, {ALIGNMENT, packed}) {
-					blocks := declared_blocks(text)
-					for block in blocks {
-						_, found := mln_gl.testing_uniform_block(program, block, ALIGNMENT, packed)
-						testing.expectf(
-							t,
-							found,
-							"%s: uniform block %s has no buffer (packed=%v)",
-							variant.what,
-							block,
-							packed,
-						)
-					}
+	for program in glsl_es_programs() {
+		for &variant in builtin_variants(t, program) {
+			for text in stages(t, &variant.key, false) {
+				for block in declared_blocks(text) {
+					_, found := mln_gl.testing_uniform_block(program, block, ALIGNMENT)
+					testing.expectf(t, found, "%s: uniform block %s has no buffer", variant.what, block)
 				}
 			}
 		}
 	}
-}
-
-// The total bytes of windows a vertex shader can read before the driver of
-// an Adreno 3xx phone skips its draws, without a GL error (480 `vec4`).
-ADRENO_3XX_VERTEX_WINDOW_BYTES :: 7680
-
-// A map is blank on Adreno 3xx phones if any program's vertex shader reads
-// more window bytes than their driver draws with. The window size is small
-// to prevent that; this fails if a larger window or another windowed
-// buffer in a vertex shader brings it back.
-@(test)
-tests__glsl_compile_test__vertex_shader_windows_fit_the_adreno_3xx_limit :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	most := 0
-	for alignment in ([2]int{1, ALIGNMENT}) {
-		for program in glsl_es_programs() {
-			for &variant in builtin_variants(t, program) {
-				windows := 0
-				for block in declared_blocks(stages(t, &variant.key, {alignment, true})[.Vertex]) {
-					info, found := mln_gl.testing_uniform_block(program, block, alignment, true)
-					if found && mln_gl.testing_is_window(info) {
-						windows += info.size
-					}
-				}
-				most = max(most, windows)
-				testing.expectf(
-					t,
-					windows <= ADRENO_3XX_VERTEX_WINDOW_BYTES,
-					"%s: vertex stage's windows hold %d bytes (alignment=%d)",
-					variant.what,
-					windows,
-					alignment,
-				)
-			}
-		}
-	}
-	testing.expect(t, most > 0, "no vertex stage reads a window")
 }
 
 // SwiftShader, which Chrome's WebGL falls back to without a GPU, misreads a
@@ -248,28 +200,25 @@ tests__glsl_compile_test__vertex_shader_windows_fit_the_adreno_3xx_limit :: proc
 @(test)
 tests__glsl_compile_test__fragment_shaders_declare_shared_uniform_blocks_first :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	for packed in ([2]bool{false, true}) {
-		for program in glsl_es_programs() {
-			for &variant in builtin_variants(t, program) {
-				texts := stages(t, &variant.key, {ALIGNMENT, packed})
-				fragment := declared_blocks(texts[.Fragment])
-				shared := make([dynamic]string, context.temp_allocator)
-				for block in declared_blocks(texts[.Vertex]) {
-					if slice.contains(fragment, block) {
-						append(&shared, block)
-					}
+	for program in glsl_es_programs() {
+		for &variant in builtin_variants(t, program) {
+			texts := stages(t, &variant.key, false)
+			fragment := declared_blocks(texts[.Fragment])
+			shared := make([dynamic]string, context.temp_allocator)
+			for block in declared_blocks(texts[.Vertex]) {
+				if slice.contains(fragment, block) {
+					append(&shared, block)
 				}
-				leading := fragment[:min(len(shared), len(fragment))]
-				testing.expectf(
-					t,
-					slice.equal(leading, shared[:]),
-					"%s: fragment shader's leading uniform blocks %v, not %v (packed=%v)",
-					variant.what,
-					leading,
-					shared,
-					packed,
-				)
 			}
+			leading := fragment[:min(len(shared), len(fragment))]
+			testing.expectf(
+				t,
+				slice.equal(leading, shared[:]),
+				"%s: fragment shader's leading uniform blocks %v, not %v",
+				variant.what,
+				leading,
+				shared,
+			)
 		}
 	}
 }
@@ -293,8 +242,8 @@ tests__glsl_compile_test__an_external_texture_is_declared_external_in_its_varian
 	}
 	external_key, invalid := mln_gfx.shader_key_with_named_define(key, "EXTERNAL_u_plane0", "", context.temp_allocator)
 	if !testing.expect(t, invalid == nil) do return
-	plain := stages(t, &key, {ALIGNMENT, true})
-	external := stages(t, &external_key, {ALIGNMENT, true})
+	plain := stages(t, &key, false)
+	external := stages(t, &external_key, false)
 	for text in ([?]string{plain[.Vertex], plain[.Fragment], external[.Vertex]}) {
 		testing.expect(t, !strings.contains(text, "samplerExternalOES") && !strings.contains(text, "#extension"), text)
 	}
@@ -322,6 +271,35 @@ tests__glsl_compile_test__every_program_links_and_matches_its_tables_on_desktop_
 	every_program_links_and_matches_its_tables(t, .Gl)
 }
 
+// Every variant links with plain uniforms, and has no uniform block then.
+@(test)
+tests__glsl_compile_test__every_program_links_with_default_uniforms_on_open_gl_es :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	every_program_links_with_plain_uniforms(t, .Gles)
+}
+
+@(test)
+tests__glsl_compile_test__every_program_links_with_default_uniforms_on_desktop_open_gl :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	every_program_links_with_plain_uniforms(t, .Gl)
+}
+
+every_program_links_with_plain_uniforms :: proc(t: ^testing.T, api: mln_gl.Api) {
+	gl_context, ok := headless_context(t, api)
+	if !ok do return
+	defer headless_context_destroy(&gl_context)
+	gl_context.gl = mln_gl.shared_context_gl(&gl_context.shared)
+	for program in glsl_es_programs() {
+		for &variant in builtin_variants(t, program) {
+			for text in stages(t, &variant.key, true) {
+				blocks := declared_blocks(text)
+				testing.expectf(t, len(blocks) == 0, "%s: uniform blocks %v", variant.what, blocks)
+			}
+			_ = expect_links_and_matches(t, &gl_context, &variant, true)
+		}
+	}
+}
+
 @(test)
 port__tests__glsl_compile_test__every_plugins_program_links_and_matches_its_tables :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -334,7 +312,9 @@ port__tests__glsl_compile_test__every_plugins_program_links_and_matches_its_tabl
 		linked := 0
 		for program in programs {
 			for &variant in variants(t, program, plugin_projections()) {
-				linked += expect_links_and_matches(t, &gl_context, &variant)
+				for plain_uniforms in ([2]bool{false, true}) {
+					linked += expect_links_and_matches(t, &gl_context, &variant, plain_uniforms)
+				}
 			}
 		}
 		log.infof("%v: %d programs, %d links", api, len(programs), linked)
@@ -352,7 +332,7 @@ every_program_links_and_matches_its_tables :: proc(t: ^testing.T, api: mln_gl.Ap
 	compiled, linked := 0, 0
 	for program in programs {
 		for &variant in builtin_variants(t, program) {
-			linked += expect_links_and_matches(t, &gl_context, &variant)
+			linked += expect_links_and_matches(t, &gl_context, &variant, false)
 			compiled += 1
 		}
 	}
@@ -360,47 +340,44 @@ every_program_links_and_matches_its_tables :: proc(t: ^testing.T, api: mln_gl.Ap
 	log.infof("%v: %d programs, %d variants, %d links", api, len(programs), compiled, linked)
 }
 
-// Links `variant` as each fragment precision and with each way to bind windows of
-// storage buffers, checks what the linked programs read, and returns how many
-// linked.
-expect_links_and_matches :: proc(t: ^testing.T, gl_context: ^Gl_Context, variant: ^Variant) -> (linked: int) {
-	for packed in ([2]bool{false, true}) {
-		// Fragment shaders default to mediump on a GPU and to highp on a
-		// CPU rasterizer, so both must link wherever this runs.
-		for highp_fragment in ([2]bool{true, false}) {
-			windows := Windows{gl_context.buffer_offset_alignment, packed}
-			version := "#version 330 core\n" if gl_context.api == .Gl else "#version 300 es\n"
-			fragment_defines := "#define HIGHP_FRAGMENT\n" if highp_fragment else ""
-			vertex := stage_text(t, &variant.key, .Vertex, version, "", windows)
-			fragment := stage_text(t, &variant.key, .Fragment, version, fragment_defines, windows)
-			program, failure := gl_context_link(gl_context, vertex, fragment)
-			if !testing.expectf(
-				t,
-				failure == "",
-				"%s failed to compile or link with highp_fragment %v, packed %v: %s",
-				variant.what,
-				highp_fragment,
-				packed,
-				failure,
-			) {
-				continue
-			}
-			defer gl_context.DeleteProgram(program)
-			linked += 1
-			expect_matches_its_tables(t, gl_context, variant, program, windows)
+// Links `variant` as each fragment precision, with plain uniforms or uniform
+// blocks, checks what the linked programs read, and returns how many linked.
+expect_links_and_matches :: proc(
+	t: ^testing.T,
+	gl_context: ^Gl_Context,
+	variant: ^Variant,
+	plain_uniforms: bool,
+) -> (
+	linked: int,
+) {
+	// Fragment shaders default to mediump on a GPU and to highp on a
+	// CPU rasterizer, so both must link wherever this runs.
+	for highp_fragment in ([2]bool{true, false}) {
+		version := "#version 330 core\n" if gl_context.api == .Gl else "#version 300 es\n"
+		fragment_defines := "#define HIGHP_FRAGMENT\n" if highp_fragment else ""
+		vertex := stage_text(t, &variant.key, .Vertex, version, "", plain_uniforms)
+		fragment := stage_text(t, &variant.key, .Fragment, version, fragment_defines, plain_uniforms)
+		program, failure := gl_context_link(gl_context, vertex, fragment)
+		if !testing.expectf(
+			t,
+			failure == "",
+			"%s failed to compile or link with highp_fragment %v, plain_uniforms %v: %s",
+			variant.what,
+			highp_fragment,
+			plain_uniforms,
+			failure,
+		) {
+			continue
 		}
+		defer gl_context.DeleteProgram(program)
+		linked += 1
+		expect_matches_its_tables(t, gl_context, variant, program)
 	}
 	return
 }
 
 // Checks what the linked `object` of `variant` reads.
-expect_matches_its_tables :: proc(
-	t: ^testing.T,
-	gl_context: ^Gl_Context,
-	variant: ^Variant,
-	object: u32,
-	windows: Windows,
-) {
+expect_matches_its_tables :: proc(t: ^testing.T, gl_context: ^Gl_Context, variant: ^Variant, object: u32) {
 	program := variant.key.program
 	count: i32
 	gl_context.GetProgramiv(object, gl.ACTIVE_UNIFORM_BLOCKS, &count)
@@ -409,7 +386,7 @@ expect_matches_its_tables :: proc(
 		length, size: i32
 		gl_context.GetActiveUniformBlockName(object, index, len(buffer), &length, raw_data(buffer[:]))
 		name := string(buffer[:length])
-		info, found := mln_gl.testing_uniform_block(program, name, windows.alignment, windows.packed)
+		info, found := mln_gl.testing_uniform_block(program, name, gl_context.buffer_offset_alignment)
 		if !testing.expectf(t, found, "%s: uniform block %s has no buffer", variant.what, name) do continue
 		gl_context.GetActiveUniformBlockiv(object, index, gl.UNIFORM_BLOCK_DATA_SIZE, &size)
 		testing.expectf(

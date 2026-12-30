@@ -129,13 +129,15 @@ Pipeline :: struct {
 // A range of a uniform buffer.
 @(private)
 Block_Range_Uniform :: struct {
-	buffer: u32, // Borrowed: valid while the buffer lives.
+	buffer: mln_gfx.Buffer_Id,
+	// The GL buffer, 0 with plain uniforms. Borrowed: valid while the buffer lives.
+	object: u32,
 	offset: int,
 	size:   int,
 }
 
 // The element at the draw's global index of a storage buffer's elements, from element
-// `first`, in the window that holds it.
+// `first`.
 @(private)
 Block_Range_Element :: struct {
 	elements: Elements_Id,
@@ -279,6 +281,16 @@ gl_gpu_create_buffer :: proc(
 		buffer.object = mln_gfx.slot_map_insert(&self.elements, elements)
 		return mln_gfx.slot_map_insert(&self.buffers, buffer), nil
 	}
+	if desc.usage == .Uniform {
+		buffer.contents = make([dynamic]u8, int(size), self.allocator)
+		if self.plain_uniforms {
+			buffer.object = Uniform_Contents{}
+			return mln_gfx.slot_map_insert(&self.buffers, buffer), nil
+		}
+	}
+	defer if err != nil {
+		buffer_destroy(&buffer)
+	}
 	gl_gpu_current(self)
 	gl := &self.gl_context.gl
 	object := gl_generate(gl.GenBuffers)
@@ -291,9 +303,6 @@ gl_gpu_create_buffer :: proc(
 	gl.BindBuffer(target, object)
 	gl.BufferData(target, int(size), nil, GL_DYNAMIC_DRAW)
 	buffer.object = object
-	if desc.usage == .Uniform {
-		buffer.contents = make([dynamic]u8, int(size), self.allocator)
-	}
 	return mln_gfx.slot_map_insert(&self.buffers, buffer), nil
 }
 
@@ -326,6 +335,13 @@ gl_gpu_write_buffer :: proc(
 		}
 		// The open pass's next draw uploads them.
 		if elements_write(elements, int(offset), data) {
+			if pass, is_open := &self.pass.?; is_open {
+				pass.state.bindings = nil
+			}
+		}
+	case Uniform_Contents:
+		// The open pass's next draw sets the uniforms.
+		if buffer_write_uniform(entry, int(offset), data) {
 			if pass, is_open := &self.pass.?; is_open {
 				pass.state.bindings = nil
 			}
@@ -816,11 +832,12 @@ gl_gpu_block_range :: proc(
 	}
 	buffer := mln_gfx.slot_map_require(&self.buffers, bound.buffer) or_return
 	switch object in buffer.object {
-	case u32:
+	case u32, Uniform_Contents:
 		if block.element_size > 0 {
 			return {}, block_error(desc, program, block, "a uniform buffer bound to a block of a storage buffer's elements")
 		}
-		return Block_Range_Uniform{object, int(bound.offset), int(bound.size)}, nil
+		name, _ := buffer.object.(u32)
+		return Block_Range_Uniform{bound.buffer, name, int(bound.offset), int(bound.size)}, nil
 	case Elements_Id:
 		if block.element_size == 0 {
 			return {}, block_error(desc, program, block, "a storage buffer bound to a block that reads no elements")
@@ -850,7 +867,7 @@ gl_gpu_geometry_buffer :: proc(self: ^Gl_Gpu, id: mln_gfx.Buffer_Id) -> (object:
 	is_buffer: bool
 	object, is_buffer = buffer.object.(u32)
 	if !is_buffer {
-		return 0, mln_gfx.Gpu_Error_Invalid("geometry of a storage buffer")
+		return 0, mln_gfx.Gpu_Error_Invalid("geometry of a uniform or storage buffer")
 	}
 	return object, nil
 }
@@ -911,6 +928,7 @@ gl_gpu_destroy_resource :: proc(gpu: ^mln_gfx.Gpu, resource: mln_gfx.Resource_Id
 			elements := mln_gfx.slot_map_remove(&self.elements, what) or_break
 			object = elements.object
 			elements_destroy(&elements)
+		case Uniform_Contents:
 		}
 		buffer_destroy(&buffer)
 		if object != 0 {
