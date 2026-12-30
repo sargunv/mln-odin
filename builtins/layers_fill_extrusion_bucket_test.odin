@@ -272,52 +272,60 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	@(test)
 	port__layers__fill_extrusion__bucket__an_upload_keeps_positions_and_makes_wall_quads :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources) {
-			for keep in ([2]bool{true, false}) {
-				polygons := [1]mln_style.Tile_Feature_Geometry_Collection{square(-20, 30, 300, 170)}
-				defer mln_style.tile_feature_geometry_collection_destroy(&polygons[0])
-				bucket := roofed(polygons[:], .Hipped)
-				defer fill_extrusion_bucket_destroy(&bucket)
-				testing.expect(t, fill_extrusion_bucket_has_pitched_roofs(&bucket))
-				bucket.keep_positions = keep
-				expected := make([dynamic][2]i16)
-				defer delete(expected)
-				for vertex in mln_engine.geometry_list_data(&bucket.vertices) {
-					append(&expected, vertex.a1)
-				}
+		with_resources(
+			t,
+			proc(t: ^testing.T, res: ^mln_engine.Resources) {
+				for keep in ([2]bool{true, false}) {
+					polygons := [1]mln_style.Tile_Feature_Geometry_Collection{square(-20, 30, 300, 170)}
+					defer mln_style.tile_feature_geometry_collection_destroy(&polygons[0])
+					bucket := roofed(polygons[:], .Hipped)
+					defer fill_extrusion_bucket_destroy(&bucket)
+					testing.expect(t, fill_extrusion_bucket_has_pitched_roofs(&bucket))
+					bucket.keep_positions = keep
+					expected := make([dynamic][2]i16)
+					defer delete(expected)
+					for vertex in mln_engine.geometry_list_data(&bucket.vertices) {
+						append(&expected, vertex.a1)
+					}
 
-				geometry := mln_engine.bucket_geometry_default()
-				defer mln_engine.bucket_geometry_destroy(&geometry)
-				up := mln_engine.upload_geometry(&geometry, res)
-				mln_engine.upload_caps(&up).cpu_rasterizer = keep
-				fill_extrusion_bucket_type.upload(&bucket, &up)
-				testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.vertices))
-				testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.roofs))
-				testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.triangles))
-				if keep {
-					testing.expect(t, slice.equal(bucket.positions[:], expected[:]))
-					testing.expect_value(
-						t,
-						bucket.position_bounds,
-						Fill_Extrusion_Bucket_Position_Bounds{{-20, 30}, {300, 170}},
-					)
-				} else {
-					testing.expect_value(t, len(bucket.positions), 0)
-					testing.expect_value(t, bucket.position_bounds, Fill_Extrusion_Bucket_Position_Bounds{})
-				}
+					geometry := mln_engine.bucket_geometry_default()
+					defer mln_engine.bucket_geometry_destroy(&geometry)
+					up := mln_engine.upload_geometry(&geometry, res)
+					mln_engine.upload_caps(&up).cpu_rasterizer = keep
+					mln_engine.upload_caps(&up).binds_vertex_buffers = true
+					fill_extrusion_bucket_type.upload(&bucket, &up)
+					testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.vertices))
+					testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.roofs))
+					testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.triangles))
+					if keep {
+						testing.expect(t, slice.equal(bucket.positions[:], expected[:]))
+						testing.expect_value(
+							t,
+							bucket.position_bounds,
+							Fill_Extrusion_Bucket_Position_Bounds{{-20, 30}, {300, 170}},
+						)
+					} else {
+						testing.expect_value(t, len(bucket.positions), 0)
+						testing.expect_value(t, bucket.position_bounds, Fill_Extrusion_Bucket_Position_Bounds{})
+					}
 
-				if !keep {
-					continue
+					// The walls of hipped roofs that are instances draw no triangles of their own.
+					testing.expect_value(t, len(bucket.wall_segments), 1 if keep else 0)
+					if !keep {
+						continue
+					}
+					// The square's walls but the one past the tile's edge.
+					testing.expect_value(t, bucket.wall_segments[0].index_length, 3 * 6)
+					quads, has_quads := mln_engine.derived_vertices(&geometry, &bucket.vertices)
+					defer mln_engine.vertex_buffer_destroy(&quads)
+					roofs, has_roofs := mln_engine.derived_vertices(&geometry, &bucket.roofs)
+					defer mln_engine.vertex_buffer_destroy(&roofs)
+					testing.expect(t, has_quads && has_roofs)
+					testing.expect_value(t, quads.count, 4 * len(expected))
+					testing.expect_value(t, roofs.count, 4 * len(expected))
 				}
-				quads, has_quads := mln_engine.derived_vertices(&geometry, &bucket.vertices)
-				defer mln_engine.vertex_buffer_destroy(&quads)
-				roofs, has_roofs := mln_engine.derived_vertices(&geometry, &bucket.roofs)
-				defer mln_engine.vertex_buffer_destroy(&roofs)
-				testing.expect(t, has_quads && has_roofs)
-				testing.expect_value(t, quads.count, 4 * len(expected))
-				testing.expect_value(t, roofs.count, 4 * len(expected))
-			}
-		})
+			},
+		)
 	}
 
 	// The draws of a bucket whose roofs are all flat read no roof vertices: it
@@ -361,6 +369,56 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		defer fill_extrusion_bucket_destroy(&bucket)
 		testing.expect(t, fill_extrusion_bucket_has_data(&bucket))
 		testing.expect(t, !fill_extrusion_bucket_has_pitched_roofs(&bucket))
+	}
+
+	@(test)
+	layers__fill_extrusion__bucket__tests__wall_indices_skip_discarded_edges_and_split_across_chunks :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		wall_indices_of :: proc(words: []u16) -> ([dynamic]u16, [dynamic]Segment_Base) {
+			return build_wall_indices(raw_data(words), size_of(u16), len(words))
+		}
+		// Two closed squares: indices 0 to 4 and 5 to 9 are walls, but index 4 and
+		// the closing vertex 9 are discarded.
+		{
+			indices, segments := wall_indices_of({0, 0, 0, 0, 1, 2, 0, 0, 0, 1})
+			defer delete(indices)
+			defer delete(segments)
+			testing.expect_value(t, len(segments), 1)
+			testing.expect_value(t, segments[0].vertex_offset, 0)
+			testing.expect_value(t, segments[0].index_offset, 0)
+			testing.expect_value(t, segments[0].index_length, 8 * 6)
+			testing.expect_value(t, len(indices), 8 * 6)
+			// Wall 4 (vertices 16 to 20) is skipped; wall 5 starts at vertex 20.
+			testing.expect(t, slice.equal(indices[4 * 6:5 * 6], []u16{20, 22, 21, 21, 22, 23}))
+		}
+		// Vertices without a wall make no segments.
+		{
+			indices, segments := wall_indices_of({1, 1, 1})
+			defer delete(indices)
+			defer delete(segments)
+			testing.expect_value(t, len(indices), 0)
+			testing.expect_value(t, len(segments), 0)
+		}
+		// Walls beyond the quads that 16-bit indices address split into chunks, whose
+		// indices start over and whose vertex offsets are exact.
+		chunk_quads := MAX_SEGMENT_VERTICES / 4
+		words := make([]u16, chunk_quads + 3)
+		defer delete(words)
+		slice.fill(words, 1)
+		words[0], words[chunk_quads], words[chunk_quads + 1] = 0, 0, 0
+		indices, segments := wall_indices_of(words)
+		defer delete(indices)
+		defer delete(segments)
+		testing.expect_value(t, len(segments), 2)
+		offsets :: proc(segment: Segment_Base) -> [3]int {
+			return {segment.vertex_offset, segment.index_offset, segment.index_length}
+		}
+		testing.expect_value(t, offsets(segments[0]), [3]int{0, 0, 6})
+		testing.expect_value(t, offsets(segments[1]), [3]int{4 * chunk_quads, 6, 12})
+		testing.expect(t, slice.equal(indices[6:12], []u16{0, 2, 1, 1, 2, 3}))
+		testing.expect(t, slice.equal(indices[12:18], []u16{4, 6, 5, 5, 6, 7}))
 	}
 }
 

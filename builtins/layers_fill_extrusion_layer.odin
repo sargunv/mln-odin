@@ -45,14 +45,13 @@ import "mln:support"
 // Its draws are of the programs' variants that read it, and its walls are
 // never pulled: a program has no slot left to read that vector from.
 //
-// A translucent layer blends only its nearest surface over each pixel, at
-// that extrusion's opacity. Where the layer composite's texture can draw
-// with the frame's depth, the layer draws into it once, unblended, so that
-// the nearest surface's color replaces those behind it, and composites at
-// the opacity its extrusions share. Elsewhere, and with a pattern, whose texels
-// may be translucent themselves, it draws into the frame's depth first and then
-// in color where that depth is its own. An extrusion at opacity 0 draws
-// nothing, so it hides nothing behind it.
+// A translucent or patterned layer blends only its nearest surface over each
+// pixel, at that extrusion's opacity: it draws into the frame's depth first and
+// then in color where that depth is its own, with a stencil value that keeps a
+// pixel from blending twice. It stays in the frame's own pass: a texture of the
+// frame's size to composite would make a mobile GPU store and reload the
+// frame's depth and stencil in the middle of the pass. An extrusion at opacity
+// 0 draws nothing, so it hides nothing behind it.
 //
 // Wall occlusion attenuates ambient light near the ground. Its shaders
 // (`WALL_OCCLUSION_DEFINE`) combine the lights per fragment so the height
@@ -65,8 +64,7 @@ import "mln:support"
 // quads over it, so that the walls of a corner or of an alley darken the
 // ground between them once. The same quads then draw onto the frame, after
 // the layer's extrusions, which hide them, and darken it by what the target
-// holds at each pixel, once a pixel. That draws straight onto the frame, so a
-// layer that darkens the ground doesn't composite.
+// holds at each pixel, once a pixel.
 //
 // Over terrain, whose surface isn't the plane the quads lie on, the frame is
 // each drape of the layers under the layer, which the surface then shows: the
@@ -159,12 +157,8 @@ Extrusion_Tile :: struct {
 	// Texture ID currently bound at `SHADOW_MAP_SLOT` on receiver meshes.
 	shadow_map_id:  Maybe(u64),
 	// Whether the draws were built to draw opaque (the proc `opaque`): in color
-	// only, straight onto the frame. They draw in the opaque pass while the
-	// layer stays opaque, and blend otherwise.
+	// only, with no depth before it.
 	opaque:         bool,
-	// Whether the draws were built for a composite with the frame's depth: in
-	// color without blending, and with no depth before it.
-	composites:     bool,
 	// How the tile's walls draw.
 	walls:          Walls,
 	// The features' paint, shared by the roof, walls, shadows and both ground
@@ -208,8 +202,7 @@ Occludes :: struct {
 	// The walls near the ground: their draws are of the variants that
 	// darken (`WALL_OCCLUSION`).
 	walls:  bool,
-	// The ground near the walls in the map's frame, which keeps the layer
-	// from compositing.
+	// The ground near the walls in the map's frame.
 	ground: bool,
 }
 
@@ -451,10 +444,13 @@ Shared_Geometry :: struct {
 }
 
 // Whether the walls draw as instances of the static quad, rather than as
-// quads of their own, which a device that rasterizes on the CPU draws.
+// quads of their own. A device that rasterizes on the CPU runs its vertex
+// pipeline once per instance, and one that can't read vertices from storage
+// buffers would draw every wall as an instance of four vertices, too few to
+// fill the batches in which a GPU shades vertices.
 @(private, require_results)
 layer_instanced_walls :: proc(caps: ^mln_gfx.Caps) -> bool {
-	return !caps.cpu_rasterizer
+	return caps.binds_vertex_buffers && !caps.cpu_rasterizer
 }
 
 // How a layer's walls draw.
@@ -876,9 +872,6 @@ Render_Fill_Extrusion_Layer :: struct {
 	static_data_vertices: Maybe(mln_engine.Vertex_Buffer), // Owned.
 	// The triangle strip of the wall quad, which the instanced walls draw.
 	strip_indices:        Maybe(mln_engine.Index_Buffer), // Owned.
-	// The triangles of walls four vertices apart
-	// (`mln_engine.resources_quad_indexes`), which the others draw.
-	wall_indices:         Maybe(mln_engine.Index_Buffer), // Owned.
 	// The target the ground's occlusion draws into, while the layer
 	// darkens the ground.
 	occlusion_target:     Maybe(Occlusion_Target), // Owned.
@@ -890,9 +883,6 @@ render_fill_extrusion_layer_destroy :: proc(self: ^Render_Fill_Extrusion_Layer) 
 		mln_engine.vertex_buffer_destroy(vertices)
 	}
 	if indexes, ok := &self.strip_indices.?; ok {
-		mln_engine.store_shared_destroy(indexes)
-	}
-	if indexes, ok := &self.wall_indices.?; ok {
 		mln_engine.store_shared_destroy(indexes)
 	}
 	if target, ok := &self.occlusion_target.?; ok {
@@ -930,26 +920,6 @@ opaque :: proc(evaluated: ^mln_engine.Evaluated_Layer(mln_style.Fill_Extrusion),
 @(private = "file", require_results)
 extrusion_color_mode :: proc(opaque: bool) -> mln_gfx.Color_Mode {
 	return mln_gfx.COLOR_MODE_UNBLENDED if opaque else mln_gfx.COLOR_MODE_ALPHA_BLENDED
-}
-
-// The composite the layer of the values `evaluated`, with or without a
-// pattern, draws into in `frame`: one at a constant
-// `fill-extrusion-opacity`, where it is translucent without a pattern, the
-// composite's texture can draw with the frame's depth, and the layer
-// doesn't darken the ground (`occludes`), which draws straight onto the
-// frame.
-@(private = "file", require_results)
-composite :: proc(
-	evaluated: ^mln_engine.Evaluated_Layer(mln_style.Fill_Extrusion),
-	has_pattern: bool,
-	frame: ^mln_engine.Layer_Frame,
-	occludes: Occludes,
-) -> Maybe(mln_engine.Composite) {
-	composites := translucent(evaluated) && !has_pattern && frame.composites_with_frame_depth && !occludes.ground
-	if !composites {
-		return nil
-	}
-	return mln_engine.Composite{opacity = opacity(evaluated), blend = .Normal, frame_depth = true}
 }
 
 @(private = "file")
@@ -1016,7 +986,7 @@ render_fill_extrusion_layer_make :: proc(
 }
 
 // A tile's draws are built for what the layer's ambient occlusion
-// darkens and for whether the layer composites with the frame's depth.
+// darkens and for whether the layer draws opaque or into depth first.
 @(private = "file")
 render_fill_extrusion_layer_keeps :: proc(
 	self: ^Render_Fill_Extrusion_Layer,
@@ -1031,7 +1001,7 @@ render_fill_extrusion_layer_keeps :: proc(
 		return true
 	}
 	has_pattern := !mln_style.transitioning_value_is_undefined(&cx.values.transitioning.fill_extrusion_pattern)
-	return tile.composites == (composite(cx.values.evaluated, has_pattern, cx.frame, occludes) != nil)
+	return tile.opaque == opaque(cx.values.evaluated, has_pattern)
 }
 
 // The layer may draw in the opaque pass where it is opaque
@@ -1086,9 +1056,8 @@ render_fill_extrusion_layer_evaluate :: proc(
 
 // The roofs' shader and the walls', of the variant that reads the
 // constant paint values from uniforms, by elevation where the color
-// reads it, and that darkens the walls where the layer does, the
-// composite's where they composite, and the ground occlusion's where
-// the layer darkens the ground. Where shadows fall on them or the color
+// reads it, and that darkens the walls where the layer does, and the ground
+// occlusion's where the layer darkens the ground. Where shadows fall on them or the color
 // goes by elevation, the shaders of the passes that draw only depth too.
 @(private = "file")
 render_fill_extrusion_layer_shaders :: proc(
@@ -1126,10 +1095,6 @@ render_fill_extrusion_layer_shaders :: proc(
 			shaders_cx_add_with_partial(cx, depth_roofs)
 			shaders_cx_add_with_partial(cx, depth_walls)
 		}
-	}
-	// Where the frame's depth composites, as `composite` says.
-	if translucent(cx.values.evaluated) && !has_pattern && !occludes.ground {
-		mln_engine.shaders_cx_add_composite(cx)
 	}
 	// The ground's occlusion draws in the frame's projection, or over
 	// terrain in a drape's.
@@ -1178,7 +1143,6 @@ render_fill_extrusion_layer_tile :: proc(
 	has_pattern := !mln_style.transitioning_value_is_undefined(&cx.values.transitioning.fill_extrusion_pattern)
 	layer := cx.values.evaluated
 	occludes := occludes_of(layer, mln_gfx.projection_variant_stands(cx.base.projection_variant))
-	composited := composite(layer, has_pattern, cx.frame, occludes)
 	shadow := cx.frame.shadow
 	return render_fill_extrusion_layer_build_tile(
 		self,
@@ -1188,7 +1152,6 @@ render_fill_extrusion_layer_tile :: proc(
 		layer,
 		cx.base.projection_variant,
 		has_pattern,
-		composited != nil,
 		occludes,
 		&shadow.map_ if shadow != nil else nil,
 	)
@@ -1210,7 +1173,6 @@ render_fill_extrusion_layer_prepare :: proc(
 	projection_variant := cx.base.projection_variant
 	stands := mln_gfx.projection_variant_stands(projection_variant)
 	occludes := occludes_of(layer, stands)
-	composited := composite(layer, has_pattern, cx.frame, occludes)
 	layer_opaque := opaque(layer, has_pattern)
 
 	layer_id := mln_style.erased_layer_style_base(cx.base.style).id
@@ -1248,7 +1210,6 @@ render_fill_extrusion_layer_prepare :: proc(
 				layer,
 				projection_variant,
 				has_pattern,
-				composited != nil,
 				occludes,
 				&shadow.map_ if shadow != nil else nil,
 			)
@@ -1282,9 +1243,6 @@ render_fill_extrusion_layer_prepare :: proc(
 			!in_drape,
 			cx.frame,
 		)
-		// A tile built opaque draws in color alone, which blends again
-		// while the layer is translucent.
-		tile_opaque := cached.opaque && layer_opaque
 		if !in_drape && shadow != nil {
 			shadow_map := &shadow.map_
 			shadow_map_id := shadow_map.holder.id
@@ -1304,14 +1262,14 @@ render_fill_extrusion_layer_prepare :: proc(
 			for &draw_ in cached.draws {
 				mln_engine.objects_mesh_set_shader_define(&draw_.mesh, res, PARTIAL_TILE, clip)
 				mln_engine.objects_mesh_set_cull_face_mode(&draw_.mesh, res, cull_face_mode)
-				if cached.opaque {
-					mln_engine.objects_mesh_set_color_mode(&draw_.mesh, res, extrusion_color_mode(tile_opaque))
-				}
 				frame_draw := mln_engine.Draw {
-					// By priority, then in the order the meshes were made: a
-					// mesh's seq stays far below 2^56.
-					order = (draw_.priority << 56) + mln_engine.objects_mesh_seq(&draw_.mesh),
-					opaque = tile_opaque,
+					// By priority, then every tile's roofs before their walls,
+					// so that the shader changes once, and then in the order
+					// the meshes were made: a mesh's seq stays far below 2^54.
+					order = (draw_.priority << 56) +
+					(i64(draw_.walls) << 54) +
+					mln_engine.objects_mesh_seq(&draw_.mesh),
+					opaque = layer_opaque,
 					depth = mln_engine.Depth_Volume{mask = .Read_Write},
 					clip = draw_.clip,
 				}
@@ -1348,7 +1306,7 @@ render_fill_extrusion_layer_prepare :: proc(
 					atlas_binding_bind(atlases, &caster.mesh, res, cx.frame)
 				}
 				caster_draw := mln_engine.Draw {
-					order = mln_engine.objects_mesh_seq(&caster.mesh),
+					order = (i64(caster.walls) << 54) + mln_engine.objects_mesh_seq(&caster.mesh),
 					opaque = true,
 					depth = mln_engine.Depth_Volume{mask = .Read_Write},
 					clip = false,
@@ -1447,15 +1405,8 @@ render_fill_extrusion_layer_prepare :: proc(
 	}
 
 	light, state := cx.frame.light, cx.frame.view
-	// The composite has the opacity every extrusion shares, so the
-	// draws into it leave it out.
-	if composited != nil {
-		layer_opacity = 1.0
-	}
 	props_ := render_fill_extrusion_layer_props(layer, light, state, layer_opacity, shadow)
-	main_group := &out.main
-	mln_engine.group_composite(main_group, composited)
-	mln_engine.group_block(main_group, &fill_extrusion_props_ubo_block, &props_)
+	mln_engine.group_block(&out.main, &fill_extrusion_props_ubo_block, &props_)
 	if cast_shadow {
 		mln_engine.group_block(mln_engine.draws_shadow(out), &fill_extrusion_props_ubo_block, &props_)
 	}
@@ -1542,17 +1493,14 @@ Tile_Builder :: struct {
 	projection_variant: mln_gfx.Projection_Variant,
 	// How the walls draw.
 	walls:              Walls,
-	// The static quad, and the indexes the walls draw.
+	// The static quad, and the indexes that instances of it draw.
 	static_vertices:    ^mln_engine.Vertex_Buffer,
 	static_indices:     ^mln_engine.Index_Buffer,
 	has_pattern:        bool,
 	// Whether the layer draws into depth before it draws in color.
 	depth_pass:         bool,
-	// Whether the layer draws into its composite, where the nearest
-	// surface's color replaces the others rather than blends over them.
-	composites:         bool,
-	// Whether the layer is opaque (the proc `opaque`), which neither draws into
-	// depth first nor composites.
+	// Whether the layer is opaque (the proc `opaque`), which doesn't draw into
+	// depth first.
 	opaque:             bool,
 	// What the layer's ambient occlusion darkens.
 	occludes:           Occludes,
@@ -1606,7 +1554,6 @@ tile_builder_build :: proc(
 			has_shadows = self.shadow_map != nil,
 			shadow_map_id = shadow_map_id,
 			opaque = self.opaque,
-			composites = self.composites,
 			walls = self.walls,
 			occludes = self.occludes,
 			stands = stands,
@@ -1656,6 +1603,27 @@ tile_builder_build :: proc(
 	wall_vertex_count: int
 	wall_ranges: [dynamic]mln_engine.Draw_Range
 	defer delete(wall_ranges)
+	// nil without a wall to draw.
+	wall_indexes: ^mln_engine.Index_Buffer
+	bucket_wall_indexes: mln_engine.Index_Buffer
+	defer mln_engine.store_shared_destroy(&bucket_wall_indexes)
+	if self.walls != .Instanced && len(bucket.wall_segments) != 0 {
+		has_indexes: bool
+		bucket_wall_indexes, has_indexes = mln_engine.bucket_indexes(geometry, &bucket.wall_indices)
+		if has_indexes {
+			wall_indexes = &bucket_wall_indexes
+		}
+		wall_ranges = make([dynamic]mln_engine.Draw_Range, 0, len(bucket.wall_segments))
+		for &segment in bucket.wall_segments {
+			range := segment_base_range(&segment)
+			if self.walls == .Pulled {
+				// The shader numbers its walls from the instance.
+				range.first_instance = u32(range.base_vertex) / 4
+				range.base_vertex = 0
+			}
+			append(&wall_ranges, range)
+		}
+	}
 	switch self.walls {
 	case .Quads:
 		if has_quad_vertices {
@@ -1666,10 +1634,8 @@ tile_builder_build :: proc(
 			append(&wall_vertices, bind_roofs(&wall_roofs))
 		}
 		wall_vertex_count = 4 * walls
-		wall_ranges = quads_ranges(walls)
 	case .Pulled:
 		wall_vertex_count = 4 * walls
-		wall_ranges = pulled_quads_ranges(walls)
 	case .Instanced:
 		corner, outline := read_wall_instances(self.static_vertices, &vertices, indexed)
 		append(&wall_vertices, corner)
@@ -1679,6 +1645,7 @@ tile_builder_build :: proc(
 			append(&wall_instances, bind_roofs(&wall_roofs))
 		}
 		wall_vertex_count = self.static_vertices.count
+		wall_indexes = self.static_indices
 		segment := fill_extrusion_segment(walls)
 		wall_ranges = make([dynamic]mln_engine.Draw_Range, 0, 1)
 		append(&wall_ranges, segment_base_range(&segment))
@@ -1721,7 +1688,7 @@ tile_builder_build :: proc(
 	if elevation_colors != nil {
 		elevation_texture = elevation_colors_texture(elevation_colors, res)
 	}
-	color := extrusion_color_mode(self.composites || self.opaque)
+	color := extrusion_color_mode(self.opaque)
 
 	if indexed {
 		row_attributes := extrusion_row_vertex_attributes[:]
@@ -1789,16 +1756,16 @@ tile_builder_build :: proc(
 			)
 		}
 	}
-	// A tile with one vertex has no wall.
 	walls_geometry := Shared_Geometry {
 		vertices     = wall_vertices[:],
 		instances    = wall_instances[:] if self.walls == .Instanced else nil,
 		vertex_count = wall_vertex_count,
 		mode         = mln_gfx.DRAW_MODE_TRIANGLE_STRIP if self.walls == .Instanced else mln_gfx.DRAW_MODE_TRIANGLES,
-		indexes      = self.static_indices,
+		indexes      = wall_indexes,
 		ranges       = wall_ranges[:],
 	}
-	if walls > 0 && wall_vertex_count > 0 {
+	// A tile with one vertex, or none with a wall that is drawn, has no wall.
+	if wall_indexes != nil && walls > 0 && wall_vertex_count > 0 && len(wall_ranges) != 0 {
 		if self.depth_pass {
 			append(
 				&draws,
@@ -1850,7 +1817,6 @@ tile_builder_build :: proc(
 		has_shadows = has_shadows,
 		shadow_map_id = shadow_map_id,
 		opaque = self.opaque,
-		composites = self.composites,
 		walls = self.walls,
 		rows = rows,
 		row_layout = row_layout,
@@ -2166,7 +2132,6 @@ render_fill_extrusion_layer_build_tile :: proc(
 	layer: ^mln_engine.Evaluated_Layer(mln_style.Fill_Extrusion),
 	projection_variant: mln_gfx.Projection_Variant,
 	has_pattern: bool,
-	composites: bool,
 	occludes: Occludes,
 	shadow_map: ^mln_engine.Texture,
 ) -> Extrusion_Tile {
@@ -2177,20 +2142,12 @@ render_fill_extrusion_layer_build_tile :: proc(
 		self.static_data_vertices = mln_engine.resources_vertices(res, vertices)
 	}
 	static_vertices, _ := &self.static_data_vertices.?
-	static_indices: ^mln_engine.Index_Buffer
-	if walls == .Instanced {
-		if self.strip_indices == nil {
-			indices := fill_extrusion_strip_indices()
-			defer delete(indices, context.allocator)
-			self.strip_indices = mln_engine.resources_indexes(res, indices)
-		}
-		static_indices, _ = &self.strip_indices.?
-	} else {
-		if self.wall_indices == nil {
-			self.wall_indices = mln_engine.resources_quad_indexes(res)
-		}
-		static_indices, _ = &self.wall_indices.?
+	if self.strip_indices == nil {
+		indices := fill_extrusion_strip_indices()
+		defer delete(indices, context.allocator)
+		self.strip_indices = mln_engine.resources_indexes(res, indices)
 	}
+	static_indices, _ := &self.strip_indices.?
 	builder := Tile_Builder {
 		projection_variant = projection_variant,
 		walls              = walls,
@@ -2198,9 +2155,8 @@ render_fill_extrusion_layer_build_tile :: proc(
 		static_indices     = static_indices,
 		has_pattern        = has_pattern,
 		// The layer draws into depth before it draws in color where it
-		// is translucent or has a pattern, unless it composites.
-		depth_pass         = !composites && (translucent(layer) || has_pattern),
-		composites         = composites,
+		// is translucent or has a pattern.
+		depth_pass         = translucent(layer) || has_pattern,
 		opaque             = opaque(layer, has_pattern),
 		occludes           = occludes,
 		shadow_map         = shadow_map,

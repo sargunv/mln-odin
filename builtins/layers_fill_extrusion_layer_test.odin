@@ -66,14 +66,18 @@ port__layers__fill_extrusion__layer__const_asserts :: proc(t: ^testing.T) {
 	}
 }
 
-// Each device but one that rasterizes on the CPU draws its walls as instances.
+// A device that reads vertices from storage buffers draws its walls as instances, or pulls
+// them, unless it rasterizes on the CPU.
 @(test)
 port__layers__fill_extrusion__layer__a_cpu_rasterizer_draws_no_instanced_walls :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	gpu := mln_gfx.Caps {
-		max_line_width = 1,
+		max_line_width       = 1,
+		binds_vertex_buffers = true,
 	}
 	testing.expect(t, layer_instanced_walls(&gpu))
+	gpu.binds_vertex_buffers = false
+	testing.expect(t, !layer_instanced_walls(&gpu))
 	cpu := mln_gfx.Caps {
 		cpu_rasterizer       = true,
 		binds_vertex_buffers = true,

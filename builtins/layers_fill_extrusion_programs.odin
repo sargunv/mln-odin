@@ -352,11 +352,13 @@ programs_fill_extrusion_wall := mln_gfx.Program {
 	textures     = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP, ROW_TEXTURE},
 	properties   = fill_extrusion_properties[:],
 	defines      = fill_extrusion_color_defines[:],
-	// The instanced walls' text with every attribute per vertex. No MSL:
-	// Metal leaves out the walls of devices that rasterize on the CPU.
+	// The instanced walls' text with every attribute per vertex, for walls
+	// that draw as indexed quads of their own: on devices that don't pull
+	// vertices from storage buffers or that rasterize on the CPU.
 	sources      = mln_gfx.sources_make(
 		vertex_prelude = rows_texture,
 		wgsl = &wgsl_fill_extrusion_instanced,
+		msl = &msl_fill_extrusion_instanced,
 		hlsl = &hlsl_fill_extrusion_instanced,
 		glsl = &glsl_fill_extrusion_instanced,
 		glsl_es = &glsl_fill_extrusion_instanced_es,
@@ -512,10 +514,10 @@ programs_fill_extrusion_pattern_wall := mln_gfx.Program {
 	textures     = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP, ROW_TEXTURE},
 	properties   = fill_extrusion_pattern_properties[:],
 	defines      = fill_extrusion_pattern_defines[:],
-	// No MSL, as for `programs_fill_extrusion_wall`.
 	sources      = mln_gfx.sources_make(
 		vertex_prelude = rows_texture,
 		wgsl = &wgsl_fill_extrusion_pattern_instanced,
+		msl = &msl_fill_extrusion_pattern_instanced,
 		hlsl = &hlsl_fill_extrusion_pattern_instanced,
 		glsl = &glsl_fill_extrusion_pattern_instanced,
 		glsl_es = &glsl_fill_extrusion_pattern_instanced_es,

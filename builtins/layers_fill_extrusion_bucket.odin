@@ -302,6 +302,47 @@ wall_quad_row_vertices :: proc(
 	return quads
 }
 
+// The triangles of the quads of `wall_quad_vertices` whose walls are drawn, and
+// their segments, for the walls of vertices whose first `a2` (`decimals_ed`)
+// words are at `words`, `stride` bytes apart: the lowest bit of a word marks a
+// vertex without a wall, which ends a ring or lies on an edge that the tile's
+// boundary clipped, and the last vertex has none. Returns memory from
+// `allocator`; free both with `delete`.
+@(private, require_results)
+build_wall_indices :: proc(
+	words: [^]u16,
+	stride: int,
+	count: int,
+	allocator := context.allocator,
+) -> (
+	indices: [dynamic]u16,
+	segments: [dynamic]Segment_Base,
+) {
+	CHUNK_QUADS :: MAX_SEGMENT_VERTICES / 4
+	walls := max(count - 1, 0)
+	indices = make([dynamic]u16, 0, 6 * walls, allocator)
+	segments = make([dynamic]Segment_Base, allocator)
+	at := uintptr(words)
+	for chunk_start := 0; chunk_start < walls; chunk_start += CHUNK_QUADS {
+		quads := min(CHUNK_QUADS, walls - chunk_start)
+		index_offset := len(indices)
+		for local in 0 ..< quads {
+			word := (^u16)(at)^
+			at += uintptr(stride)
+			if word & 1 == 0 {
+				base := u16(4 * local)
+				// Wound counter-clockwise, as the shared quad indexes are.
+				append(&indices, base, base + 2, base + 1, base + 1, base + 2, base + 3)
+			}
+		}
+		index_length := len(indices) - index_offset
+		if index_length > 0 {
+			append(&segments, segment_base_with_lengths(4 * chunk_start, index_offset, 4 * quads, index_length))
+		}
+	}
+	return
+}
+
 // A polygon's centroid, and the number of vertices it laid out.
 @(private)
 Fill_Extrusion_Bucket_Centroid :: struct {
@@ -348,6 +389,11 @@ Fill_Extrusion_Bucket :: struct {
 	position_bounds:         Fill_Extrusion_Bucket_Position_Bounds,
 	triangles:               mln_engine.Geometry_List(u16), // Owned.
 	triangle_segments:       [dynamic]Segment_Base, // Owned.
+	// The triangles of the walls that are drawn (`build_wall_indices`), and
+	// their segments, for walls that draw as quads or are pulled: made at
+	// upload. Don't cross the wire.
+	wall_indices:            mln_engine.Geometry_List(u16), // Owned.
+	wall_segments:           [dynamic]Segment_Base, // Owned.
 	subdivision_granularity: mln_style.Subdivision_Granularity_Setting,
 	paint_property_binders:  mln_engine.Layer_Binders(Fill_Extrusion_Binders), // Owned.
 	allocator:               runtime.Allocator, // the layout's
@@ -377,6 +423,8 @@ fill_extrusion_bucket_clone :: proc(
 		position_bounds = self.position_bounds,
 		triangles = mln_engine.geometry_list_clone(&self.triangles, allocator),
 		triangle_segments = slice.clone_to_dynamic(self.triangle_segments[:], allocator),
+		wall_indices = mln_engine.geometry_list_clone(&self.wall_indices, allocator),
+		wall_segments = slice.clone_to_dynamic(self.wall_segments[:], allocator),
 		subdivision_granularity = self.subdivision_granularity,
 		paint_property_binders = mln_engine.layer_binders_clone(
 			&self.paint_property_binders,
@@ -401,11 +449,14 @@ fill_extrusion_bucket_destroy :: proc(self: ^Fill_Extrusion_Bucket) {
 	delete(self.positions)
 	mln_engine.geometry_list_destroy(&self.triangles)
 	delete(self.triangle_segments)
+	mln_engine.geometry_list_destroy(&self.wall_indices)
+	delete(self.wall_segments)
 	mln_engine.layer_binders_destroy(&self.paint_property_binders)
 	self^ = {}
 }
 
-// Writes the fields in order but `row_ends`, `positions` and `position_bounds`.
+// Writes the fields in order but `row_ends` and those made at upload:
+// `positions`, `position_bounds`, `wall_indices` and `wall_segments`.
 @(private = "file")
 fill_extrusion_bucket_write :: proc(self: ^Fill_Extrusion_Bucket, w: ^mln_wire.Writer) {
 	mln_style.fill_extrusion_layout_properties_write(&self.layout, w)
@@ -457,6 +508,8 @@ fill_extrusion_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Fill_Extrusio
 		for &segment in value.triangle_segments {
 			segment = segment_base_read(Segment_Base, r) or_break read
 		}
+		value.wall_indices = mln_engine.geometry_list_default(u16)
+		value.wall_segments = make([dynamic]Segment_Base)
 		value.subdivision_granularity = mln_style.subdivision_granularity_setting_read(
 			mln_style.Subdivision_Granularity_Setting,
 			r,
@@ -570,6 +623,8 @@ fill_extrusion_bucket_make :: proc(
 		positions = make([dynamic][2]i16, allocator),
 		triangles = mln_engine.geometry_list_default(u16, allocator),
 		triangle_segments = make([dynamic]Segment_Base, allocator),
+		wall_indices = mln_engine.geometry_list_default(u16, allocator),
+		wall_segments = make([dynamic]Segment_Base, allocator),
 		subdivision_granularity = subdivision_granularity,
 		paint_property_binders = paint_property_binders,
 		allocator = allocator,
@@ -1037,6 +1092,31 @@ fill_extrusion_bucket_upload :: proc(self: ^Fill_Extrusion_Bucket, up: ^mln_engi
 	indexed := !mln_engine.geometry_list_is_empty(&self.row_vertices)
 	caps := mln_engine.upload_caps(up)
 	wall_quads := caps != nil && !layer_instanced_walls(caps)
+	moved := mln_engine.geometry_list_is_moved(&self.vertices) || mln_engine.geometry_list_is_moved(&self.row_vertices)
+	// Pulled walls, of flat roofs alone, draw the same triangles as quads do.
+	if caps != nil && (wall_quads || !fill_extrusion_bucket_has_pitched_roofs(self)) && !moved {
+		indices: [dynamic]u16
+		segments: [dynamic]Segment_Base
+		allocator := self.wall_segments.allocator
+		if row_vertices := mln_engine.geometry_list_data(&self.row_vertices); len(row_vertices) != 0 {
+			words := ([^]u16)(&row_vertices[0].decimals_ed)
+			indices, segments = build_wall_indices(words, size_of(Extrusion_Row_Vertex), len(row_vertices), allocator)
+		} else if vertices := mln_engine.geometry_list_data(&self.vertices); len(vertices) != 0 {
+			words := ([^]u16)(&vertices[0].a2)
+			indices, segments = build_wall_indices(
+				words,
+				size_of(Fill_Extrusion_Layout_Vertex),
+				len(vertices),
+				allocator,
+			)
+		}
+		if indices != nil {
+			mln_engine.geometry_list_destroy(&self.wall_indices)
+			self.wall_indices = mln_engine.geometry_list_make(indices)
+			delete(self.wall_segments)
+			self.wall_segments = segments
+		}
+	}
 	if wall_quads {
 		if indexed {
 			mln_engine.upload_derive(
@@ -1065,7 +1145,6 @@ fill_extrusion_bucket_upload :: proc(self: ^Fill_Extrusion_Bucket, up: ^mln_engi
 			)
 		}
 	}
-	moved := mln_engine.geometry_list_is_moved(&self.vertices) || mln_engine.geometry_list_is_moved(&self.row_vertices)
 	if self.keep_positions && caps != nil && !moved {
 		vertices := mln_engine.geometry_list_data(&self.vertices)
 		row_vertices := mln_engine.geometry_list_data(&self.row_vertices)
@@ -1095,6 +1174,9 @@ fill_extrusion_bucket_upload :: proc(self: ^Fill_Extrusion_Bucket, up: ^mln_engi
 		mln_engine.upload_list(up, &self.roofs)
 	}
 	mln_engine.upload_indexes(up, &self.triangles)
+	if len(self.wall_segments) != 0 {
+		mln_engine.upload_indexes(up, &self.wall_indices)
+	}
 	mln_engine.upload_rows(up, &self.paint_property_binders, &fill_extrusion_binders_type)
 }
 
