@@ -34,9 +34,14 @@ function giveUp(text) {
   showMessage(text);
 }
 
+// Browsers offer WebGPU only to pages from a secure origin.
+const noWebgpu = !navigator.gpu && !isSecureContext ? "WebGPU requires HTTPS or localhost" : "";
+
 const NO_BACKEND =
   "This map draws with WebGPU or WebGL2, and this browser has neither or has turned them off. " +
-  "Recent versions of Chrome, Edge, Safari and Firefox have one of them on most devices.";
+  (noWebgpu
+    ? `${noWebgpu}, and this page came over plain HTTP.`
+    : "Recent versions of Chrome, Edge, Safari and Firefox have one of them on most devices.");
 
 run().catch((error) => giveUp(`The map couldn't start: ${error.message}`));
 
@@ -213,7 +218,7 @@ function showAttributions(lines) {
   footer.hidden = shown.size === 0;
 }
 
-const drawing = { webgpu: "WebGPU", webgl2: "WebGL2" }[backend];
+const drawing = { webgpu: "WebGPU", webgl2: noWebgpu ? `WebGL2, as ${noWebgpu}` : "WebGL2" }[backend];
 const frameTimes = new FrameTimes((text) => {
   element("frames").textContent = `${drawing}. ${text}`;
   element("frames").hidden = false;
@@ -286,7 +291,6 @@ function listen() {
     },
     { passive: false },
   );
-
   // Safari zooms the page by a trackpad's pinch unless these are prevented too.
   for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
     canvas.addEventListener(type, (event) => event.preventDefault(), { passive: false });

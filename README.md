@@ -494,7 +494,8 @@ Its URL takes `style=<a key of styles.json, or a style's URL>`, `backend=webgpu`
 tile workers, and the camera, `#zoom/latitude/longitude[/bearing/pitch]`. It draws with
 WebGL2 where the browser has no WebGPU, or loses its device twice within a minute. The
 module runs on the page's own thread, where its frames keep the display's pace and follow
-the input at once, and starts the tile workers.
+the input at once, and starts the tile workers. Browsers offer WebGPU only to pages over
+HTTPS or from `localhost`.
 `.github/workflows/pages.yml` deploys the page to
 [GitHub Pages](https://sargunv.github.io/mln-odin/).
 
