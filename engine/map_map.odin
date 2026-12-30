@@ -2018,10 +2018,10 @@ map_set_fallback_font_faces :: proc(self: ^Map, json_: string) -> (err: mln_styl
 	return nil
 }
 
-// `map_set_fallback_font_faces` with faces an app has made: a
-// `font_face_make("", url, ranges)` with its font file (`font_face_with_data`)
-// for one it holds in memory, or `font_face_system`, for the device's fonts
-// that the renderer's `Local_Glyphs`' chooser chooses.
+// Like `map_set_fallback_font_faces`, but without the JSON.
+//
+// Use `font_face_with_data` for a font you already have in memory, and
+// `font_face_system` for the device's fonts.
 //
 // Takes ownership of `faces`.
 map_set_fallback_font_face_list :: proc(self: ^Map, faces: Font_Faces) {

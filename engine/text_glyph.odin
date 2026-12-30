@@ -738,6 +738,9 @@ font_face_equal :: proc(a, b: ^Font_Face) -> bool {
 	return a.weight == b.weight && a.italic == b.italic
 }
 
+// Uses the font file at `url` for the characters in `ranges`. Only applies to
+// labels whose `text-font` includes `name`.
+//
 // Copies `name` and `url` into `allocator` and takes ownership of `ranges`. Free
 // it with `font_face_destroy`.
 @(require_results)
@@ -747,8 +750,29 @@ font_face_make :: proc(
 	ranges: [dynamic]mln_style.Font_Face_Range,
 	allocator := context.allocator,
 ) -> Font_Face {
+	return font_face_with_type(face_type(url, name, ranges[:]), name, url, ranges, allocator)
+}
+
+// Like `font_face_make`, but works as a fallback for any `text-font`.
+@(require_results)
+font_face_fallback :: proc(
+	url: string,
+	ranges: [dynamic]mln_style.Font_Face_Range,
+	allocator := context.allocator,
+) -> Font_Face {
+	return font_face_make("", url, ranges, allocator)
+}
+
+@(private = "file", require_results)
+font_face_with_type :: proc(
+	font: Glyph_Font,
+	name: string,
+	url: string,
+	ranges: [dynamic]mln_style.Font_Face_Range,
+	allocator: runtime.Allocator,
+) -> Font_Face {
 	return {
-		font = Glyph_Font_Font_PBF,
+		font = font,
 		name = strings.clone(name, allocator),
 		url = strings.clone(url, allocator),
 		ranges = ranges,
@@ -765,9 +789,7 @@ font_face_make :: proc(
 // Takes ownership of `ranges`. Free it with `font_face_destroy`.
 @(require_results)
 font_face_system :: proc(ranges: [dynamic]mln_style.Font_Face_Range, allocator := context.allocator) -> Font_Face {
-	face := font_face_make("", "", ranges, allocator)
-	face.font = GLYPH_FONT_SYSTEM
-	return face
+	return font_face_with_type(GLYPH_FONT_SYSTEM, "", "", ranges, allocator)
 }
 
 // One of the device's fonts, which a `Font_Chooser` chose, at the
@@ -788,19 +810,21 @@ font_face_device :: proc(
 	allocator := context.allocator,
 ) -> Font_Face {
 	style := "i" if italic else ""
+	font := face_type(fmt.tprintf("%s@%d%s", url, weight, style), "", nil)
 	face := font_face_with_data(
-		font_face_make("", url, make([dynamic]mln_style.Font_Face_Range, allocator), allocator),
+		font_face_with_type(font, "", url, make([dynamic]mln_style.Font_Face_Range, allocator), allocator),
 		data,
 	)
-	face.font = face_type(fmt.tprintf("%s@%d%s", url, weight, style), "", nil)
 	face.weight = weight
 	face.italic = italic
 	return face
 }
 
-// The face with its font file in memory, so that `url` only names it. Takes
-// ownership of `self` and `data`.
-@(private, require_results)
+// Uses `data` as the font file instead of downloading it. The URL is still used
+// to tell fonts apart, so give each font its own.
+//
+// Takes ownership of `self` and `data`.
+@(require_results)
 font_face_with_data :: proc(self: Font_Face, data: Font_Data) -> Font_Face {
 	self := self
 	if previous, ok := &self.data.?; ok {
@@ -814,9 +838,7 @@ font_face_with_data :: proc(self: Font_Face, data: Font_Data) -> Font_Face {
 // type. Returns memory from `allocator`; free it with `font_face_destroy`.
 @(require_results)
 font_face_from_font_face :: proc(face: ^mln_style.Font_Face, allocator := context.allocator) -> Font_Face {
-	result := font_face_make(face.name, face.url, slice.clone_to_dynamic(face.ranges[:], allocator), allocator)
-	result.font = face_type(face.url, face.name, face.ranges[:])
-	return result
+	return font_face_make(face.name, face.url, slice.clone_to_dynamic(face.ranges[:], allocator), allocator)
 }
 
 // `Font_Coverage_VTable.covers` for a `^Font_Face`.
