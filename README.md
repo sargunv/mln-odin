@@ -285,6 +285,9 @@ The code keeps mln-rs's seams for others:
 Of mln-rs, this tree leaves out what [What works](#what-works) lists as missing,
 and the tests of unwinding and of what Rust's compiler refuses.
 
+The second version of MapLibre's tile format is read only by builds with
+`-define:MLN_ENGINE_MLT_V2=true`, as it is off by default in mln-rs too.
+
 ## Building and testing
 
 `mise install` installs the pinned compiler, formatter, CMake, and for the
@@ -583,6 +586,15 @@ the change's tests as well. Three kinds of checks compare the two:
   on arm64, and another C library rounds some last bits the other way, so on
   other systems floats need only be close, and hashes of them aren't compared
   (`support/testkit/golden.odin`).
+
+  Where mln-rs changed a result and the program didn't run again, the changed
+  lines are edited, or are what this tree answers, checked against mln-rs's diff.
+  Those are most of all the digests of the shaders, the recorded calls of the
+  plugins, the plugin ABI and the conformance cases, and some hashes in the
+  engine's tests. They only guard against later changes here. The texts of the 73
+  built-in shader programs were compared with mln-rs's directly, and are equal in
+  each language, but for comments, spaces and the spelling of the macros that read
+  a draw's uniforms.
 
 The outcomes of Rust's tests are in `tools/parity/testdata/rust`, whose README
 says how to record them again.
