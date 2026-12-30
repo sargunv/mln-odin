@@ -208,6 +208,10 @@ Geometry :: struct {
 	shader:         mln_gfx.Shader_Id,
 	layouts:        [dynamic]mln_gfx.Vertex_Buffer_Layout, // Owned.
 	vertex_buffers: [dynamic]Vertex_Buffer, // Owned.
+	// Whether a vertex buffer steps by instance. The driver of Android 8.0's emulator draws
+	// nothing when a draw that isn't instanced reads per-instance attributes, so one instance
+	// of them is an instanced draw too.
+	instanced:      bool,
 	index_buffer:   u32, // Borrowed: valid while the buffer lives.
 	vertex_arrays:  [dynamic]Vertex_Array, // Owned.
 	tags:           mln_gfx.Geometry_Tags,
@@ -876,6 +880,7 @@ gl_gpu_create_geometry :: proc(
 		layouts[i] = binding.layout
 		append(&geometry.layouts, mln_gfx.vertex_buffer_layout_clone(binding.layout, self.allocator))
 		append(&geometry.vertex_buffers, Vertex_Buffer{object, binding.slice.offset})
+		geometry.instanced ||= binding.layout.step == .Instance
 	}
 	geometry.tags = {
 		layout = mln_gfx.layout_tags_tag(&self.layout_tags, desc.shader, layouts),

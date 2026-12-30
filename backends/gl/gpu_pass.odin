@@ -156,12 +156,12 @@ gl_gpu_draw :: proc(gpu: ^mln_gfx.Gpu, draw: ^mln_gfx.Draw) -> mln_gfx.Gpu_Error
 	gl := &self.gl_context.gl
 	mode := draw_mode(pipeline.state.primitive)
 	count, offset := i32(draw.index_count), rawptr(uintptr(draw.first_index) * 2)
-	switch draw.instance_count {
-	case 0:
-	case 1:
-		gl.DrawElements(mode, count, GL_UNSIGNED_SHORT, offset)
-	case:
+	switch {
+	case draw.instance_count == 0:
+	case draw.instance_count > 1 || geometry.instanced:
 		gl.DrawElementsInstanced(mode, count, GL_UNSIGNED_SHORT, offset, i32(draw.instance_count))
+	case:
+		gl.DrawElements(mode, count, GL_UNSIGNED_SHORT, offset)
 	}
 	return nil
 }
