@@ -213,6 +213,8 @@ shape_bucket_upload :: proc(self: ^Shape_Bucket, up: ^mln_engine.Upload) {
 	upload_paint(up, &self.binders)
 }
 
+// Adds the lines of `geometry`, closed if `close`, cut to the tile if `clip`.
+// `include_bottom` keeps those along the tile's south edge then.
 @(private)
 shape_bucket_add_lines :: proc(
 	self: ^Shape_Bucket,
@@ -220,7 +222,9 @@ shape_bucket_add_lines :: proc(
 	close: bool,
 	granularity: u32,
 	clip: bool,
+	include_bottom: bool,
 ) {
+	EXTENT :: i16(mln_style.EXTENT)
 	for ring in geometry.rings {
 		// Close the original ring before clipping. Closing a clipped
 		// ring would draw a hot line down every tile boundary.
@@ -234,7 +238,7 @@ shape_bucket_add_lines :: proc(
 		for i in 0 ..< len(line) - 1 {
 			segment := [2]mln_style.Geometry_Coordinate{line[i], line[i + 1]}
 			if clip {
-				segment = clip_to_box(segment, 0, 0, i16(mln_style.EXTENT), i16(mln_style.EXTENT)) or_continue
+				segment = clip_to_box(segment, 0, 0, EXTENT, EXTENT, include_bottom) or_continue
 			}
 			shape_bucket_segment(self, segment)
 		}

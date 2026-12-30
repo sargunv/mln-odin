@@ -77,16 +77,17 @@ heatmap_layout_build :: proc(
 	tile := &cx.parameters.tile_id.canonical
 	grid := cx.parameters.subdivision_granularity
 	groups := Shape_Groups {
-		mode    = mode,
+		mode       = mode,
 		// A standalone tile has no neighbours to supply the heat from
 		// outside its bounds. Keep the source buffer in that case.
-		clip    = cx.parameters.mode != .Tile,
-		terrain = grid.terrain,
-		line    = max(
+		clip       = cx.parameters.mode != .Tile,
+		south_edge = tile.z < 64 && u64(tile.y) + 1 == u64(1) << tile.z,
+		terrain    = grid.terrain,
+		line       = max(
 			mln_style.subdivision_granularity_expression_granularity_for_zoom_level(grid.line, tile.z),
 			grid.terrain,
 		),
-		fill    = max(
+		fill       = max(
 			mln_style.subdivision_granularity_expression_granularity_for_zoom_level(grid.fill, tile.z),
 			grid.terrain,
 		),
@@ -115,15 +116,18 @@ heatmap_layout_build :: proc(
 // bucket gets. Free it with `shape_groups_destroy`.
 @(private = "file")
 Shape_Groups :: struct {
-	mode:    mln_style.Heatmap_Geometry_Mode_Type,
-	clip:    bool,
-	terrain: u32,
-	line:    u32,
-	fill:    u32,
-	lines:   Maybe(Shape_Bucket), // Owned.
-	fills:   Maybe(Shape_Bucket), // Owned.
-	edges:   Maybe(Shape_Bucket), // Owned.
-	folds:   Maybe(Shape_Bucket), // Owned.
+	mode:       mln_style.Heatmap_Geometry_Mode_Type,
+	clip:       bool,
+	// Whether the tile is in the bottom row, which has no tile below to draw
+	// segments on y == EXTENT.
+	south_edge: bool,
+	terrain:    u32,
+	line:       u32,
+	fill:       u32,
+	lines:      Maybe(Shape_Bucket), // Owned.
+	fills:      Maybe(Shape_Bucket), // Owned.
+	edges:      Maybe(Shape_Bucket), // Owned.
+	folds:      Maybe(Shape_Bucket), // Owned.
 }
 
 // Frees the groups that the bucket didn't take.
@@ -214,7 +218,7 @@ heatmap_layout_build_feature :: proc(
 	} else {
 		lines := shape_group(&groups.lines, .Line, cx)
 		prev := mln_engine.geometry_list_len(&lines.instances)
-		shape_bucket_add_lines(lines, geometry, kind == .Polygon, groups.line, groups.clip)
+		shape_bucket_add_lines(lines, geometry, kind == .Polygon, groups.line, groups.clip, groups.south_edge)
 		populate_group(cx, lines, prev, i, feature)
 	}
 	mln_engine.build_cx_index(cx, i, geometry)

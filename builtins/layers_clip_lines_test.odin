@@ -49,6 +49,33 @@ layers__clip_lines__tests__lines_are_clipped_to_the_box_and_joined_where_they_st
 	)
 }
 
+@(test)
+layers__clip_lines__tests__clip_to_box_keeps_bottom_edge_segments_only_when_requested :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	expect_clipped :: proc(
+		t: ^testing.T,
+		segment: [2]mln_style.Geometry_Coordinate,
+		include_bottom: bool,
+		expected: Maybe([2]mln_style.Geometry_Coordinate),
+		loc := #caller_location,
+	) {
+		clipped, ok := clip_to_box(segment, 0, 0, 10, 10, include_bottom)
+		actual: Maybe([2]mln_style.Geometry_Coordinate)
+		if ok {
+			actual = clipped
+		}
+		testing.expect_value(t, actual, expected, loc)
+	}
+	on_bottom := [2]mln_style.Geometry_Coordinate{{2, 10}, {8, 10}}
+	below_bottom := [2]mln_style.Geometry_Coordinate{{2, 11}, {8, 11}}
+	crossing_bottom := [2]mln_style.Geometry_Coordinate{{0, 6}, {4, 14}}
+
+	expect_clipped(t, on_bottom, false, nil)
+	expect_clipped(t, on_bottom, true, on_bottom)
+	expect_clipped(t, below_bottom, true, nil)
+	expect_clipped(t, crossing_bottom, true, [2]mln_style.Geometry_Coordinate{{0, 6}, {2, 10}})
+}
+
 // A cut rounds to the nearest unit, halves away from zero, on each edge; a line
 // along the lower bound is the box's and one along the upper bound isn't; and
 // segments join across the input lines where they meet.
@@ -61,7 +88,7 @@ port__layers__clip_lines__cuts_round_and_the_upper_bound_belongs_to_the_next_box
 		collection({{{5, 0}, {10, 3}}}),
 	)
 	clip :: proc(segment: [2]mln_style.Geometry_Coordinate) -> [2]mln_style.Geometry_Coordinate {
-		clipped, _ := clip_to_box(segment, 0, -10, 10, 10)
+		clipped, _ := clip_to_box(segment, 0, -10, 10, 10, false)
 		return clipped
 	}
 	testing.expect_value(t, clip({{5, 0}, {15, -5}}), [2]mln_style.Geometry_Coordinate{{5, 0}, {10, -3}})

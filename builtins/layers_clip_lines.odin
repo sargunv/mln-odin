@@ -38,12 +38,15 @@ clip_segment :: proc(
 }
 
 // Clips one segment to a half-open box. A crossing may end on either
-// side, but a segment along the upper bound belongs to the next box. Not ok if
-// the segment is entirely outside.
+// side, but a segment along the upper bound belongs to the next box
+// unless `include_bottom` keeps segments lying on `y2` (for tiles along
+// the south edge of the world, which have no tile below). Not ok if the segment
+// is entirely outside.
 @(private, require_results)
 clip_to_box :: proc(
 	segment: [2]mln_style.Geometry_Coordinate,
 	x1, y1, x2, y2: i16,
+	include_bottom: bool,
 ) -> (
 	clipped: [2]mln_style.Geometry_Coordinate,
 	ok: bool,
@@ -58,15 +61,20 @@ clip_to_box :: proc(
 	below :: proc(y1: i16, p: mln_style.Geometry_Coordinate) -> bool {return p.y >= y1}
 	left_of :: proc(x2: i16, p: mln_style.Geometry_Coordinate) -> bool {return p.x < x2}
 	above :: proc(y2: i16, p: mln_style.Geometry_Coordinate) -> bool {return p.y < y2}
+	above_or_on :: proc(y2: i16, p: mln_style.Geometry_Coordinate) -> bool {return p.y <= y2}
 
 	segment := segment
-	if clip_segment(&segment, x1, right_of, at_x) &&
-	   clip_segment(&segment, y1, below, at_y) &&
-	   clip_segment(&segment, x2, left_of, at_x) &&
-	   clip_segment(&segment, y2, above, at_y) {
-		return segment, true
+	if !clip_segment(&segment, x1, right_of, at_x) ||
+	   !clip_segment(&segment, y1, below, at_y) ||
+	   !clip_segment(&segment, x2, left_of, at_x) {
+		return {}, false
 	}
-	return {}, false
+	if include_bottom {
+		clip_segment(&segment, y2, above_or_on, at_y) or_return
+	} else {
+		clip_segment(&segment, y2, above, at_y) or_return
+	}
+	return segment, true
 }
 
 // Clips `lines` to the box `[x1, x2) × [y1, y2)`. A segment that crosses
@@ -83,7 +91,7 @@ clip_lines :: proc(
 	clipped_lines := mln_style.tile_feature_geometry_collection_make(allocator)
 	for line in lines.rings {
 		for i in 1 ..< len(line) {
-			segment := clip_to_box({line[i - 1], line[i]}, x1, y1, x2, y2) or_continue
+			segment := clip_to_box({line[i - 1], line[i]}, x1, y1, x2, y2, false) or_continue
 			if count := len(clipped_lines.rings); count > 0 {
 				last := &clipped_lines.rings[count - 1]
 				if last[len(last) - 1] == segment[0] {

@@ -162,7 +162,8 @@ heatmap_bucket_masked :: proc(
 			for rect in bounds {
 				if shape.shape == .Line {
 					segment := [2]mln_style.Geometry_Coordinate{a, b}
-					if clipped, meets := clip_to_box(segment, rect[0], rect[1], rect[2], rect[3]); meets {
+					south_edge := rect[3] == i16(mln_style.EXTENT)
+					if clipped, meets := clip_to_box(segment, rect[0], rect[1], rect[2], rect[3], south_edge); meets {
 						shape_bucket_segment(&pieces, clipped)
 					}
 				} else {

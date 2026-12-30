@@ -195,7 +195,7 @@ layers__heatmap__bucket__tests__min_radius_by_kind_separates_point_line_and_poly
 	lines := shape_bucket_make(.Line, binders_of(layer))
 	line := collection({{{100, 100}, {200, 200}}})
 	defer mln_style.tile_feature_geometry_collection_destroy(&line)
-	shape_bucket_add_lines(&lines, &line, false, 1, true)
+	shape_bucket_add_lines(&lines, &line, false, 1, true, false)
 	populate_radius(&lines.binders, 1, .Line_String, 6.0, mln_engine.geometry_list_len(&lines.instances))
 	append(&bucket.shapes, lines)
 
@@ -229,7 +229,7 @@ layers__heatmap__bucket__tests__min_radius_by_kind_floors_shape_radius_at_one_an
 	lines := shape_bucket_make(.Line, binders_of(layer))
 	line := collection({{{100, 100}, {200, 200}}})
 	defer mln_style.tile_feature_geometry_collection_destroy(&line)
-	shape_bucket_add_lines(&lines, &line, false, 1, true)
+	shape_bucket_add_lines(&lines, &line, false, 1, true, false)
 	populate_radius(&lines.binders, 1, .Line_String, 0.25, mln_engine.geometry_list_len(&lines.instances))
 	append(&bucket.shapes, lines)
 
@@ -766,7 +766,7 @@ port__layers__heatmap__shape__lines_match_rust :: proc(t: ^testing.T) {
 		for _ in 0 ..< 60 {
 			lines := random_lines(&random)
 			defer mln_style.tile_feature_geometry_collection_destroy(&lines)
-			shape_bucket_add_lines(&group, &lines, c.close, c.granularity, c.clip)
+			shape_bucket_add_lines(&group, &lines, c.close, c.granularity, c.clip, false)
 		}
 		testing.expectf(t, hashed_instances(&group) == c.expected, "%v: %v", c, hashed_instances(&group))
 	}
@@ -979,7 +979,7 @@ port__layers__heatmap__mask__points_and_shapes_match_rust :: proc(t: ^testing.T)
 		shape_bucket_add_polygons(&fills, &edges, nil, &polygons, 1, false)
 		lines := random_lines(&random)
 		defer mln_style.tile_feature_geometry_collection_destroy(&lines)
-		shape_bucket_add_lines(&lined, &lines, false, 1, false)
+		shape_bucket_add_lines(&lined, &lines, false, 1, false, false)
 	}
 	// Its strips cancel inside the mask's parts, so a mask leaves it out.
 	folds := shape_bucket_make(.Fold, no_binders())
@@ -1462,7 +1462,7 @@ when mln_engine.FEATURE_BENCH {
 			defer shape_bucket_destroy(&edges)
 			defer shape_bucket_destroy(&lines)
 			shape_bucket_add_polygons(&fills, &edges, nil, &polygon, 1, clip)
-			shape_bucket_add_lines(&lines, &path, false, 1, clip)
+			shape_bucket_add_lines(&lines, &path, false, 1, clip, false)
 			laid_out, ok := lay_out(t, registry_, "mercator", "polygon", 0, &data, map_mode)
 			defer mln_engine.laid_out_destroy(&laid_out)
 			if !ok do return
