@@ -52,9 +52,10 @@ image_process_plugin_destroy :: proc(plugin: ^Image_Process_Plugin) {
 Pass_Inputs :: struct($T: typeid) {
 	// The image the pass processes.
 	image:    T,
-	// The shared target its `combine` operations read.
+	// The shared target its `combine` operations read. The texture is nil where
+	// the pass's `Pass_Variant` doesn't declare it.
 	other:    T,
-	// The pre-blur input its `sharpen` or `high-pass` reads.
+	// The pre-blur input its `sharpen` or `high-pass` reads. Nil like `other`.
 	original: T,
 }
 
@@ -66,14 +67,14 @@ pass_inputs_destroy :: proc(inputs: ^Pass_Inputs(^mln_plugin.Texture)) {
 	inputs^ = {}
 }
 
-// Whether both sample the same textures (`mln_plugin.texture_equal`).
+// Whether both sample the same textures (`mln_plugin.texture_equal`), and lack
+// the same ones.
 @(private = "file", require_results)
 pass_inputs_equal :: proc(a, b: ^Pass_Inputs(^mln_plugin.Texture)) -> bool {
-	return(
-		mln_plugin.texture_equal(a.image, b.image) &&
-		mln_plugin.texture_equal(a.other, b.other) &&
-		mln_plugin.texture_equal(a.original, b.original) \
-	)
+	same :: proc(a, b: ^mln_plugin.Texture) -> bool {
+		return a == b || a != nil && b != nil && mln_plugin.texture_equal(a, b)
+	}
+	return same(a.image, b.image) && same(a.other, b.other) && same(a.original, b.original)
 }
 
 // The slots of `program`'s textures.
@@ -90,10 +91,11 @@ pass_inputs_of :: proc(
 	return slots, nil
 }
 
-// A pass's quad over what it draws into, with the textures it samples.
+// A pass's quad over what it draws into, with the textures and variant it uses.
 @(private = "file")
 Pass_Mesh :: struct {
 	textures: Pass_Inputs(^mln_plugin.Texture), // Owned.
+	variant:  Pass_Variant,
 	// Whether it blends over what it draws into, as the last pass does.
 	blends:   bool,
 	mesh:     ^mln_plugin.Mesh, // Owned.
@@ -498,29 +500,32 @@ image_process_instance_prepare :: proc(
 			other = nil
 		}
 		for &pass, index in passes {
-			other := others[index]
-			others[index] = nil
-			if other == nil {
-				other = mln_plugin.texture_clone(input)
-			}
-			original: ^mln_plugin.Texture
-			switch from in pass.original {
-			case Original_Input:
-				switch k in from {
-				case Original_Input_Source:
-					original = mln_plugin.texture_clone(source_tex)
-				case int:
-					original = mln_plugin.texture_clone(scratch_textures[k] if k < len(scratch_textures) else input)
+			variant := pass_variant(&pass)
+			textures: Pass_Inputs(^mln_plugin.Texture)
+			if pass_variant_uses_other(variant) {
+				textures.other = others[index]
+				others[index] = nil
+				if textures.other == nil {
+					textures.other = mln_plugin.texture_clone(input)
 				}
-			case nil:
-				original = mln_plugin.texture_clone(input)
 			}
-			textures := Pass_Inputs(^mln_plugin.Texture) {
-				image    = mln_plugin.texture_clone(input),
-				other    = other,
-				original = original,
+			if pass_variant_uses_original(variant) {
+				original := input
+				switch from in pass.original {
+				case Original_Input:
+					switch k in from {
+					case Original_Input_Source:
+						original = source_tex
+					case int:
+						original = scratch_textures[k] if k < len(scratch_textures) else input
+					}
+				case nil:
+				}
+				textures.original = mln_plugin.texture_clone(original)
 			}
-			if image_process_instance_ensure_mesh(instance, res, index, textures, index == scratch_count) != nil {
+			textures.image = mln_plugin.texture_clone(input)
+			last := index == scratch_count
+			if image_process_instance_ensure_mesh(instance, res, index, textures, variant, last) != nil {
 				return
 			}
 			if index < scratch_count {
@@ -638,8 +643,8 @@ image_process_instance_ensure_scratch :: proc(
 	return texture, nil
 }
 
-// Makes the mesh of the pass at `index` sample `textures`, blending
-// where it `blends`: the one it has, for the same. Takes ownership of
+// Makes the mesh of the pass at `index` sample `textures` with `variant`,
+// blending where it `blends`: the one it has, for the same. Takes ownership of
 // `textures`, on every path.
 @(private = "file")
 image_process_instance_ensure_mesh :: proc(
@@ -647,6 +652,7 @@ image_process_instance_ensure_mesh :: proc(
 	res: ^mln_plugin.Resources,
 	index: int,
 	textures: Pass_Inputs(^mln_plugin.Texture),
+	variant: Pass_Variant,
 	blends: bool,
 ) -> (
 	err: mln_plugin.Error,
@@ -655,7 +661,7 @@ image_process_instance_ensure_mesh :: proc(
 	defer pass_inputs_destroy(&textures)
 	if index < len(instance.passes) {
 		pass := &instance.passes[index]
-		if pass_inputs_equal(&pass.textures, &textures) && pass.blends == blends {
+		if pass_inputs_equal(&pass.textures, &textures) && pass.variant == variant && pass.blends == blends {
 			return nil
 		}
 	}
@@ -671,16 +677,20 @@ image_process_instance_ensure_mesh :: proc(
 	defer mln_plugin.index_buffer_destroy(indexes)
 	attrs := [?]mln_plugin.Vertex_Attribute{{"pos", .Short2, 0}}
 	bindings := [?]mln_plugin.Vertex_Binding{{buffer = vertices, stride = size_of([2]i16), attributes = attrs[:]}}
-	bound := [?]mln_plugin.Mesh_Desc_Texture {
-		{instance.slots.image, textures.image},
-		{instance.slots.other, textures.other},
-		{instance.slots.original, textures.original},
+	bound: [dynamic; 3]mln_plugin.Mesh_Desc_Texture
+	append(&bound, mln_plugin.Mesh_Desc_Texture{instance.slots.image, textures.image})
+	if textures.other != nil {
+		append(&bound, mln_plugin.Mesh_Desc_Texture{instance.slots.other, textures.other})
+	}
+	if textures.original != nil {
+		append(&bound, mln_plugin.Mesh_Desc_Texture{instance.slots.original, textures.original})
 	}
 	color_mode := mln_plugin.Color_Mode.Alpha_Blended if blends else .Unblended
 	ranges := [?]mln_plugin.Draw_Range{mln_plugin.draw_range_indexes(6)}
 	desc := mln_plugin.Mesh_Desc {
 		program            = instance.program,
 		projection_variant = .Mercator,
+		extra_defines      = pass_variant_defines(variant),
 		color_mode         = color_mode,
 		cull_face_mode     = mln_plugin.CULL_FACE_MODE_DISABLED,
 		draw_mode          = mln_plugin.Draw_Mode_Triangles{},
@@ -693,6 +703,7 @@ image_process_instance_ensure_mesh :: proc(
 	mesh := mln_plugin.resources_create_mesh(res, &desc) or_return
 	pass := Pass_Mesh {
 		textures = textures,
+		variant  = variant,
 		blends   = blends,
 		mesh     = mesh,
 	}

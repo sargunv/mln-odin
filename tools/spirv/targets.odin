@@ -49,12 +49,28 @@ gltf_defines := [?][]string {
 	{"DEPTH_ONLY"},
 }
 
+@(private = "file", rodata)
+image_process_defines := [?][]string {
+	{},
+	{"HAS_OPS"},
+	{"HAS_OPS", "HAS_NOISE"},
+	{"KERNEL_BLUR"},
+	{"KERNEL_BLUR", "HAS_OPS"},
+	{"KERNEL_BLUR", "HAS_OPS", "HAS_NOISE"},
+	{"KERNEL_CONVOLVE"},
+	{"KERNEL_CONVOLVE", "HAS_OPS"},
+	{"KERNEL_CONVOLVE", "HAS_OPS", "HAS_NOISE"},
+	{"KERNEL_MORPH"},
+	{"KERNEL_MORPH", "HAS_OPS"},
+	{"KERNEL_MORPH", "HAS_OPS", "HAS_NOISE"},
+}
+
 // The packs of the plugins' programs. The debug overlays' two programs have one.
 @(private)
 plugin_packs := [?]Plugin_Pack {
 	{"CollisionBoxesShader", "plugins/debug_overlays/shader.br", no_defines[:]},
 	{"TileBoundariesShader", "plugins/debug_overlays/shader.br", no_defines[:]},
-	{"ImageProcessShader", "plugins/image_process/shader.br", no_defines[:]},
+	{"ImageProcessShader", "plugins/image_process/shader.br", image_process_defines[:]},
 	{"LocationPuckShader", "plugins/location_puck/shader.br", no_defines[:]},
 	{"NgonShader", "plugins/ngon/shader.br", no_defines[:]},
 	{"ParticleOverlayShader", "plugins/particles/shader.br", no_defines[:]},

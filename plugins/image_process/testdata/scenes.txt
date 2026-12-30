@@ -19,10 +19,10 @@
 > attribute pos 9 all
 > instance_attributes 0
 > texture 'image' 0 1 all
-> texture 'other' 0 1 all
-> texture 'original' 0 1 all
+> texture 'other' 0 1 defined
+> texture 'original' 0 1 defined
 > properties 0
-> msl vertexMain fragmentMain 1 10870 941add535e7f07c7
+> msl vertexMain fragmentMain 1 10978 474f9ca84dd80099
 > texture_slot 0 image
 > = 0
 > texture_slot 0 other
@@ -48,10 +48,10 @@
 > attribute pos 9 all
 > instance_attributes 0
 > texture 'image' 0 1 all
-> texture 'other' 0 1 all
-> texture 'original' 0 1 all
+> texture 'other' 0 1 defined
+> texture 'original' 0 1 defined
 > properties 0
-> msl vertexMain fragmentMain 1 10870 941add535e7f07c7
+> msl vertexMain fragmentMain 1 10978 474f9ca84dd80099
 > texture_slot 1 image
 > = 1
 > texture_slot 1 other
@@ -78,10 +78,10 @@
 > attribute pos 9 all
 > instance_attributes 0
 > texture 'image' 0 1 all
-> texture 'other' 0 1 all
-> texture 'original' 0 1 all
+> texture 'other' 0 1 defined
+> texture 'original' 0 1 defined
 > properties 0
-> msl vertexMain fragmentMain 1 10870 941add535e7f07c7
+> msl vertexMain fragmentMain 1 10978 474f9ca84dd80099
 > texture_slot 2 image
 > = 0
 > texture_slot 2 other
@@ -108,10 +108,10 @@
 > attribute pos 9 all
 > instance_attributes 0
 > texture 'image' 0 1 all
-> texture 'other' 0 1 all
-> texture 'original' 0 1 all
+> texture 'other' 0 1 defined
+> texture 'original' 0 1 defined
 > properties 0
-> msl vertexMain fragmentMain 1 10870 941add535e7f07c7
+> msl vertexMain fragmentMain 1 10978 474f9ca84dd80099
 > texture_slot 3 image
 > = 0
 > texture_slot 3 other
@@ -124,7 +124,7 @@
 > drop instance
 > drop program 3
 < plugin 1000 60
-> 7282 64d2a98c92326999
+> 7282 e8e30a12f02af60b
 < parse 1
 > parse org.maplibre.mlnrs.plugin:source-target "a\u00e9\""
 > ok
@@ -309,8 +309,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 0 2
-> texture 0 2
-> texture 0 2
 > triangles 1 vertices 4 instances 0 indexes 4
 > mesh 5
 > drop indexes 4
@@ -328,8 +326,6 @@
 > binding 8 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
-> texture 0 7
-> texture 0 7
 > texture 0 7
 > triangles 1 vertices 4 instances 0 indexes 9
 > mesh 10
@@ -351,8 +347,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 0 13
-> texture 0 13
-> texture 0 13
 > triangles 1 vertices 4 instances 0 indexes 15
 > mesh 16
 > drop indexes 15
@@ -370,8 +364,6 @@
 > binding 19 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
-> texture 0 18
-> texture 0 18
 > texture 0 18
 > triangles 1 vertices 4 instances 0 indexes 20
 > mesh 21
@@ -391,8 +383,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 0 23
-> texture 0 23
-> texture 0 23
 > triangles 1 vertices 4 instances 0 indexes 25
 > mesh 26
 > drop indexes 25
@@ -406,11 +396,10 @@
 > vertices 29
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 30
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 29 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
-> texture 0 28
 > texture 0 28
 > texture 0 28
 > triangles 1 vertices 4 instances 0 indexes 30
@@ -426,11 +415,10 @@
 > vertices 34
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 35
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 34 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
-> texture 0 33
 > texture 0 33
 > texture 0 33
 > triangles 1 vertices 4 instances 0 indexes 35
@@ -446,11 +434,10 @@
 > vertices 39
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 40
-> create_mesh program 0 variant 0 defines 0 paint 0 color blended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color blended cull 0 0 0
 > binding 39 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
-> texture 0 38
 > texture 0 38
 > texture 0 38
 > triangles 1 vertices 4 instances 0 indexes 40
@@ -515,11 +502,10 @@
 > vertices 43
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 44
-> create_mesh program 0 variant 0 defines 0 paint 0 color blended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color blended cull 0 0 0
 > binding 43 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
-> texture 0 42
 > texture 0 42
 > texture 0 42
 > triangles 1 vertices 4 instances 0 indexes 44
@@ -593,11 +579,10 @@
 > vertices 47
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 48
-> create_mesh program 0 variant 0 defines 0 paint 0 color blended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color blended cull 0 0 0
 > binding 47 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
-> texture 0 46
 > texture 0 46
 > texture 0 46
 > triangles 1 vertices 4 instances 0 indexes 48
@@ -633,8 +618,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 0 46
-> texture 0 46
-> texture 0 46
 > triangles 1 vertices 4 instances 0 indexes 51
 > mesh 52
 > drop mesh 49
@@ -654,8 +637,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 0 54
-> texture 0 54
-> texture 0 54
 > triangles 1 vertices 4 instances 0 indexes 56
 > mesh 57
 > drop indexes 56
@@ -673,8 +654,6 @@
 > binding 60 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
-> texture 0 59
-> texture 0 59
 > texture 0 59
 > triangles 1 vertices 4 instances 0 indexes 61
 > mesh 62
@@ -694,8 +673,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 0 64
-> texture 0 64
-> texture 0 64
 > triangles 1 vertices 4 instances 0 indexes 66
 > mesh 67
 > drop indexes 66
@@ -714,8 +691,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 0 69
-> texture 0 69
-> texture 0 69
 > triangles 1 vertices 4 instances 0 indexes 71
 > mesh 72
 > drop indexes 71
@@ -729,11 +704,10 @@
 > vertices 75
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 76
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 75 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
-> texture 0 74
 > texture 0 74
 > texture 0 74
 > triangles 1 vertices 4 instances 0 indexes 76
@@ -749,7 +723,7 @@
 > vertices 80
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 81
-> create_mesh program 0 variant 0 defines 0 paint 0 color blended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color blended cull 0 0 0
 > binding 80 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -858,12 +832,11 @@
 > vertices 8
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 9
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 8 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 6
-> texture 2 6
 > texture 2 6
 > triangles 1 vertices 4 instances 0 indexes 9
 > mesh 10
@@ -878,12 +851,11 @@
 > vertices 13
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 14
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 13 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 12
-> texture 2 12
 > texture 2 12
 > triangles 1 vertices 4 instances 0 indexes 14
 > mesh 15
@@ -898,7 +870,7 @@
 > vertices 18
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 19
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color unblended cull 0 0 0
 > binding 18 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -918,12 +890,11 @@
 > vertices 23
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 24
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 23 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 22
-> texture 2 22
 > texture 2 22
 > triangles 1 vertices 4 instances 0 indexes 24
 > mesh 25
@@ -938,7 +909,7 @@
 > vertices 28
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 29
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color unblended cull 0 0 0
 > binding 28 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -958,12 +929,11 @@
 > vertices 33
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 34
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 33 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 32
-> texture 2 32
 > texture 2 32
 > triangles 1 vertices 4 instances 0 indexes 34
 > mesh 35
@@ -978,7 +948,7 @@
 > vertices 38
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 39
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color unblended cull 0 0 0
 > binding 38 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -998,13 +968,11 @@
 > vertices 43
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 44
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 43 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 42
-> texture 2 42
-> texture 2 42
 > triangles 1 vertices 4 instances 0 indexes 44
 > mesh 45
 > drop indexes 44
@@ -1018,13 +986,11 @@
 > vertices 48
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 49
-> create_mesh program 0 variant 0 defines 0 paint 0 color blended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color blended cull 0 0 0
 > binding 48 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 47
-> texture 2 47
-> texture 2 47
 > triangles 1 vertices 4 instances 0 indexes 49
 > mesh 50
 > drop indexes 49
@@ -1095,8 +1061,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 52
-> texture 2 52
-> texture 2 52
 > triangles 1 vertices 4 instances 0 indexes 54
 > mesh 55
 > drop mesh 15
@@ -1117,8 +1081,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 57
-> texture 2 57
-> texture 2 57
 > triangles 1 vertices 4 instances 0 indexes 59
 > mesh 60
 > drop texture 17
@@ -1136,12 +1098,11 @@
 > vertices 63
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 64
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 63 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 62
-> texture 2 62
 > texture 2 62
 > triangles 1 vertices 4 instances 0 indexes 64
 > mesh 65
@@ -1158,12 +1119,11 @@
 > vertices 68
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 69
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 68 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 67
-> texture 2 67
 > texture 2 67
 > triangles 1 vertices 4 instances 0 indexes 69
 > mesh 70
@@ -1182,7 +1142,7 @@
 > vertices 73
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 74
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color unblended cull 0 0 0
 > binding 73 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -1209,8 +1169,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 77
-> texture 2 77
-> texture 2 77
 > triangles 1 vertices 4 instances 0 indexes 79
 > mesh 80
 > drop texture 37
@@ -1233,8 +1191,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 82
-> texture 2 82
-> texture 2 82
 > triangles 1 vertices 4 instances 0 indexes 84
 > mesh 85
 > drop texture 42
@@ -1258,8 +1214,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 88
-> texture 2 88
-> texture 2 88
 > triangles 1 vertices 4 instances 0 indexes 90
 > mesh 91
 > drop texture 47
@@ -1280,8 +1234,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 93
-> texture 2 93
-> texture 2 93
 > triangles 1 vertices 4 instances 0 indexes 95
 > mesh 96
 > drop indexes 95
@@ -1295,12 +1247,11 @@
 > vertices 99
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 100
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 99 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 98
-> texture 2 98
 > texture 2 98
 > triangles 1 vertices 4 instances 0 indexes 100
 > mesh 101
@@ -1315,12 +1266,11 @@
 > vertices 104
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 105
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 104 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 103
-> texture 2 103
 > texture 2 103
 > triangles 1 vertices 4 instances 0 indexes 105
 > mesh 106
@@ -1335,7 +1285,7 @@
 > vertices 109
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 110
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color unblended cull 0 0 0
 > binding 109 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -1355,12 +1305,11 @@
 > vertices 114
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 115
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 114 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 113
-> texture 2 113
 > texture 2 113
 > triangles 1 vertices 4 instances 0 indexes 115
 > mesh 116
@@ -1375,12 +1324,11 @@
 > vertices 119
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 120
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 119 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 118
-> texture 2 118
 > texture 2 118
 > triangles 1 vertices 4 instances 0 indexes 120
 > mesh 121
@@ -1395,7 +1343,7 @@
 > vertices 124
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 125
-> create_mesh program 0 variant 0 defines 0 paint 0 color blended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color blended cull 0 0 0
 > binding 124 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -1499,12 +1447,11 @@
 > vertices 130
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 131
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 130 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 129
-> texture 2 129
 > texture 2 129
 > triangles 1 vertices 4 instances 0 indexes 131
 > mesh 132
@@ -1521,12 +1468,11 @@
 > vertices 135
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 136
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 135 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 134
-> texture 2 134
 > texture 2 134
 > triangles 1 vertices 4 instances 0 indexes 136
 > mesh 137
@@ -1544,7 +1490,7 @@
 > vertices 140
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 141
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color unblended cull 0 0 0
 > binding 140 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -1567,12 +1513,11 @@
 > vertices 145
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 146
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 145 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 144
-> texture 2 144
 > texture 2 144
 > triangles 1 vertices 4 instances 0 indexes 146
 > mesh 147
@@ -1590,12 +1535,11 @@
 > vertices 150
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 151
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 150 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 149
-> texture 2 149
 > texture 2 149
 > triangles 1 vertices 4 instances 0 indexes 151
 > mesh 152
@@ -1616,7 +1560,7 @@
 > vertices 156
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 157
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color unblended cull 0 0 0
 > binding 156 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -1638,12 +1582,11 @@
 > vertices 161
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 162
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 161 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 160
-> texture 2 160
 > texture 2 160
 > triangles 1 vertices 4 instances 0 indexes 162
 > mesh 163
@@ -1661,12 +1604,11 @@
 > vertices 166
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 167
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 166 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 165
-> texture 2 165
 > texture 2 165
 > triangles 1 vertices 4 instances 0 indexes 167
 > mesh 168
@@ -1684,7 +1626,7 @@
 > vertices 171
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 172
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 2 paint 0 color unblended cull 0 0 0
 > binding 171 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
@@ -1707,13 +1649,11 @@
 > vertices 176
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 177
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 176 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 175
-> texture 2 175
-> texture 2 175
 > triangles 1 vertices 4 instances 0 indexes 177
 > mesh 178
 > drop texture 98
@@ -1730,13 +1670,11 @@
 > vertices 181
 > create_indexes [0, 1, 2, 1, 2, 3]
 > indexes 182
-> create_mesh program 0 variant 0 defines 0 paint 0 color unblended cull 0 0 0
+> create_mesh program 0 variant 0 defines 1 paint 0 color unblended cull 0 0 0
 > binding 181 4 0
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 180
-> texture 2 180
-> texture 2 180
 > triangles 1 vertices 4 instances 0 indexes 182
 > mesh 183
 > drop texture 103
@@ -1758,8 +1696,6 @@
 > attribute pos 9 0
 > range 0 6 0 0 1
 > texture 1 185
-> texture 2 185
-> texture 2 185
 > triangles 1 vertices 4 instances 0 indexes 187
 > mesh 188
 > drop texture 108
@@ -1854,122 +1790,122 @@
 > drop texture 6
 > drop texture 7
 < run 1000 50
-> 14894 2836094e442be2bc
+> 14698 2ed437c614085175
 < run 2000 50
-> 14123 588e7f863e484af4
+> 13423 553c429c6782f1f5
 < run 3000 50
-> 14920 7cf2bfa26bfcfc3a
+> 14555 53ad8b148b2e8076
 < run 4000 50
-> 17939 2ff068686bd24d0b
+> 17776 b1faa181a77685db
 < run 5000 50
-> 14510 98193a0c2dbbe257
+> 14297 b0fae5b961bf5b9b
 < run 6000 50
-> 14168 e94a3a5f7e1d7856
+> 14314 b976a444f25ade2d
 < run 7000 50
-> 16770 382d718504ffde6c
+> 16636 8db84b9293489c12
 < run 8000 50
-> 16754 b2a3294464471ef9
+> 16690 44eb129fa5b27657
 < run 9000 50
-> 15268 32f66e788f1a7aee
+> 15231 930002c30c2ea65b
 < run 10000 50
-> 13983 9c3789031eed5894
+> 13904 72db3b5dbb42247a
 < run 11000 50
-> 10693 9f36bc21db527ad4
+> 10285 b454de45567d4932
 < run 12000 50
-> 14752 38da08cb1d190f18
+> 14755 77e7378c55406aa7
 < run 13000 50
-> 13611 615cff78812b09d5
+> 13866 e7cbfc8a9f220256
 < run 14000 50
-> 16966 4cf8be1512455db0
+> 16521 759716990b6d8969
 < run 15000 50
-> 14456 cbc3db7082e45b42
+> 14735 aac7ac4d7233752f
 < run 16000 50
-> 18318 3aaee6d63a3820ed
+> 18981 b3d5b2696b936da8
 < run 17000 50
-> 14885 6a3ee5ab6b6ae7f3
+> 15391 d9722aeca6d522ea
 < run 18000 50
-> 16328 4a990af4a5ed53f0
+> 16249 d5345bbdeb0d8e0f
 < run 19000 50
-> 16036 c5ab7e875bffc425
+> 16522 f12f92815f9bb47c
 < run 20000 50
-> 15562 ee0b22b46813c515
+> 15990 6000d5bf025f33a8
 < run 21000 50
-> 18429 82811a4a19d5455f
+> 17936 27f396f035d054d1
 < run 22000 50
-> 12567 4ff5efc2ca57635e
+> 12559 365a24204b4ac68e
 < run 23000 50
-> 15056 4e5b2f0e1c35b6a5
+> 15018 10d720a645100598
 < run 24000 50
-> 17700 4d97f0a4e14d9974
+> 19244 1514f468b770e8b1
 < run 25000 50
-> 11804 c69199b34726a79f
+> 12038 f66222cee0d2451e
 < run 26000 50
-> 18507 8f475fe664cefbfb
+> 19132 862c31a2ca34861f
 < run 27000 50
-> 14358 a101c39a1d5345f6
+> 14228 8f733b58021784fe
 < run 28000 50
-> 18583 6997f8a7b4d6cae6
+> 17816 e6ee66ddad533fea
 < run 29000 50
-> 15126 f4f021b39330c7bb
+> 15624 4d751630c69ddd08
 < run 30000 50
-> 16101 95c116fcc234de35
+> 16485 110d039cba0b6e5c
 < run 31000 50
-> 14075 802e915def73d947
+> 13921 89e2de554ddb608f
 < run 32000 50
-> 15554 31ed1562dcc20086
+> 15719 d62d69ee9139acae
 < run 33000 50
-> 12060 ab37934281c5ee50
+> 11612 925c6bbd40e42a7d
 < run 34000 50
-> 17464 eb7d618ea5bdcd9b
+> 17851 7ce407a85c28e19d
 < run 35000 50
-> 16289 4d05dc334137de51
+> 16105 dbf36187c728af99
 < run 36000 50
-> 15054 16876eead997dc29
+> 14930 1b43b0f2b9429221
 < run 37000 50
-> 14016 f01a408c62df707c
+> 14445 37088bbb83d7797f
 < run 38000 50
-> 14540 31070dae59f5cd00
+> 14864 a8f20ceea853169f
 < run 39000 50
-> 17350 9c69b838b5c6ac9f
+> 17379 f2a42ba84b29ae6b
 < run 40000 50
-> 14536 d213d8f192829b9c
+> 14846 73991a69b3eb3517
 < run 41000 50
-> 19725 e9a384aa1e95bf2d
+> 18991 f003f0d65be47b1d
 < run 42000 50
-> 14033 2e3aa3a81916385c
+> 13932 af7b7fb30df8c1a1
 < run 43000 50
-> 15045 ee52169b8d578786
+> 14945 e2f54e9657d14415
 < run 44000 50
-> 13226 45ba7306721cf909
+> 13217 b9a3c6fe7d0f8617
 < run 45000 50
-> 16779 3038bea96ba7cbe9
+> 17563 0f09b82624ea9455
 < run 46000 50
-> 14926 6b79f956cceafaff
+> 15546 254c1a4b68b80d1c
 < run 47000 50
-> 13154 d133df214ee8bf0f
+> 13893 2997469b46ee04f8
 < run 48000 50
-> 16918 ebc29ef04b6e96c0
+> 16420 0dcbdb89f93334a3
 < run 49000 50
-> 16315 3320708f6fea18a2
+> 16242 3bbf6494621b1e31
 < run 50000 50
-> 14331 4855175e4b68361f
+> 14660 532f9c3030375804
 < run 51000 50
-> 14542 e18e03ff9be4d6da
+> 14665 f3442d8cbcdc8dd9
 < run 52000 50
-> 14981 5dc141d1c3beeb4d
+> 14198 8a92a70aa0900918
 < run 53000 50
-> 16881 0751adf1788649c1
+> 16190 d406bb784ce1c68f
 < run 54000 50
-> 19449 b4f6da4fed7348e5
+> 19589 2ce37709c3dfbd92
 < run 55000 50
-> 15731 f6f8ff3447e28cce
+> 16103 3d82f238b24a27e7
 < run 56000 50
-> 17028 2bc2bfad940f4319
+> 17394 fbdf6a79c2c62681
 < run 57000 50
-> 13041 49aa2e549420ea66
+> 12570 d0cb182f54fa1aec
 < run 58000 50
-> 16184 5a5d6af21825f3ac
+> 15413 b6ed3c52f973c6e3
 < run 59000 50
-> 15947 d99070a3d0de2541
+> 16687 277ad4e3302b9234
 < run 60000 50
-> 14117 7e7e253e872870ca
+> 14427 9b0c8034e7d3c0c1

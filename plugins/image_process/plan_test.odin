@@ -290,6 +290,37 @@ plan__tests__no_operations_copy_the_source :: proc(t: ^testing.T) {
 	expect_sizes(t, passes, {{200, 100}})
 	testing.expect_value(t, passes[0].block.pass_info, [4]f32{f32(1.0) / f32(200.0), 0.01, 0.0, 0.0})
 	testing.expect_value(t, passes[0].block.kernel_info, [4]f32{0.0, 0.0, 0.0, 0.0})
+	testing.expect_value(t, pass_variant(&passes[0]), Pass_Variant{.Copy, .None})
+}
+
+@(test)
+plan__tests__pass_variants_match_kernel_and_op_tiers :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	kernel := [?]f32{0.0, -1.0, 0.0, -1.0, 5.0, -1.0, 0.0, -1.0, 0.0}
+	ops := [?]Evaluated_Operation {
+		Evaluated_Operation_Blur{size = 2.0},
+		Evaluated_Operation_Dilate{size = 2.0},
+		Evaluated_Operation_Convolve{kernel = slice.clone_to_dynamic(kernel[:], context.temp_allocator)},
+		Evaluated_Operation_Invert{},
+		Evaluated_Operation_Offset{translate = {4.0, 0.0}},
+		Evaluated_Operation_Noise{size = 12.0, amount = 0.4, speed = 0.0, anchor = Noise_Anchor_Viewport{}},
+	}
+	frame := params()
+	passes := plan(ops[:], &frame)
+	defer destroy_passes(passes)
+	expected := [?]Pass_Variant {
+		{.Blur, .None},
+		{.Blur, .None},
+		{.Morph, .None},
+		{.Morph, .None},
+		{.Convolve, .None},
+		{.Copy, .Ops},
+		{.Copy, .Noise},
+	}
+	testing.expect_value(t, len(passes), len(expected))
+	for &pass, i in passes {
+		testing.expect_value(t, pass_variant(&pass), expected[i])
+	}
 }
 
 @(test)

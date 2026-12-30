@@ -283,6 +283,67 @@ Blur_Combine :: enum {
 	High_Pass,
 }
 
+// Which spatial sampling kernel a pass compiles into its fragment shader.
+@(private)
+Kernel_Variant :: enum {
+	// 1-tap copy or offset (`uv + step.zw`).
+	Copy,
+	// Separable Gaussian blur, sharpen, or high-pass (`KERNEL_BLUR`).
+	Blur,
+	// 2D convolution (`KERNEL_CONVOLVE`).
+	Convolve,
+	// Separable dilate or erode (`KERNEL_MORPH`).
+	Morph,
+}
+
+// Which pointwise operation tier a pass compiles into its fragment shader.
+@(private)
+Ops_Variant :: enum {
+	// No pointwise ops (pure kernel / halving / offset pass).
+	None,
+	// Non-noise pointwise ops (`HAS_OPS`).
+	Ops,
+	// Pointwise ops including noise and ground-plane homography (`HAS_OPS` + `HAS_NOISE`).
+	Noise,
+}
+
+// Shader specialization of a pass (4 kernels × 3 op tiers = 12 variants).
+@(private)
+Pass_Variant :: struct {
+	kernel: Kernel_Variant,
+	ops:    Ops_Variant,
+}
+
+// The defines of `HAS_NOISE_DEFINE`'s tier, with each kernel's own before them;
+// the lesser tiers take the front of a row. The copy has no define of its own.
+@(private = "file", rodata)
+variant_defines := [Kernel_Variant][3]string {
+	.Copy     = {HAS_OPS_DEFINE, HAS_NOISE_DEFINE, ""},
+	.Blur     = {KERNEL_BLUR_DEFINE, HAS_OPS_DEFINE, HAS_NOISE_DEFINE},
+	.Convolve = {KERNEL_CONVOLVE_DEFINE, HAS_OPS_DEFINE, HAS_NOISE_DEFINE},
+	.Morph    = {KERNEL_MORPH_DEFINE, HAS_OPS_DEFINE, HAS_NOISE_DEFINE},
+}
+
+// The defines that compile `variant`. The strings and the slice are static.
+@(private)
+pass_variant_defines :: proc(variant: Pass_Variant) -> []string {
+	count := int(variant.ops)
+	if variant.kernel != .Copy {
+		count += 1
+	}
+	return variant_defines[variant.kernel][:count]
+}
+
+@(private)
+pass_variant_uses_other :: proc(variant: Pass_Variant) -> bool {
+	return variant.ops != .None
+}
+
+@(private)
+pass_variant_uses_original :: proc(variant: Pass_Variant) -> bool {
+	return variant.kernel == .Blur
+}
+
 // One pass of a frame's processing. Free it with `pass_destroy`.
 @(private)
 Pass :: struct {
@@ -311,6 +372,27 @@ pass_destroy :: proc(pass: ^Pass, allocator := context.allocator) {
 @(private = "file", require_results)
 pass_copy :: proc(size: Size) -> Pass {
 	return {size = size}
+}
+
+// Shader variant matching this pass's kernel and pointwise operations.
+@(private)
+pass_variant :: proc(pass: ^Pass) -> (variant: Pass_Variant) {
+	switch pass.block.kernel_info[0] {
+	case KERNEL_BLUR:
+		variant.kernel = .Blur
+	case KERNEL_CONVOLVE:
+		variant.kernel = .Convolve
+	case KERNEL_MORPH:
+		variant.kernel = .Morph
+	}
+	for i in 0 ..< pass_ops(pass) {
+		variant.ops = .Ops
+		if pass.block.ops[3 * i][0] >= OP_NOISE_ADAPTIVE {
+			variant.ops = .Noise
+			break
+		}
+	}
+	return variant
 }
 
 @(private = "file")

@@ -3,6 +3,22 @@ package mln_plugins_image_process
 import "base:intrinsics"
 import mln_plugin "mln:plugin_sdk"
 
+// Shader define selecting the Gaussian blur / sharpen / high-pass kernel.
+@(private)
+KERNEL_BLUR_DEFINE :: "KERNEL_BLUR"
+// Shader define selecting the 2D convolution kernel.
+@(private)
+KERNEL_CONVOLVE_DEFINE :: "KERNEL_CONVOLVE"
+// Shader define selecting the morphological dilate / erode kernel.
+@(private)
+KERNEL_MORPH_DEFINE :: "KERNEL_MORPH"
+// Shader define enabling the pointwise operations loop and `other` target binding.
+@(private)
+HAS_OPS_DEFINE :: "HAS_OPS"
+// Shader define enabling ground-plane homography unprojection and noise ops (`10..=12`).
+@(private)
+HAS_NOISE_DEFINE :: "HAS_NOISE"
+
 // A pass's block: how it samples its input through a kernel, and the pointwise
 // operations it then applies, in order. The zero value copies the input.
 @(private)
@@ -85,8 +101,8 @@ create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program,
 	attributes := [?]mln_plugin.Attribute_Desc{{name = "pos", format = .Short2}}
 	textures := [?]mln_plugin.Texture_Desc {
 		{name = "image", read = .Filtered, stages = .Fragment, variants = mln_plugin.Variants_All{}},
-		{name = "other", read = .Filtered, stages = .Fragment, variants = mln_plugin.Variants_All{}},
-		{name = "original", read = .Filtered, stages = .Fragment, variants = mln_plugin.Variants_All{}},
+		{name = "other", read = .Filtered, stages = .Fragment, variants = HAS_OPS_DEFINE},
+		{name = "original", read = .Filtered, stages = .Fragment, variants = KERNEL_BLUR_DEFINE},
 	}
 	desc := mln_plugin.Program_Desc {
 		name       = "ImageProcessShader",

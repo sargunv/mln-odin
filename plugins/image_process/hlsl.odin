@@ -35,9 +35,11 @@ float process_weight(int i) {
     return process_vec4_at(process.weights[i / 4], i % 4);
 }
 
+#ifdef HAS_OPS
 float process_ramp_at(int i) {
     return process_vec4_at(process.ramp_at[i / 4], i % 4);
 }
+#endif
 
 float4 process_sample(float2 uv) {
     return image_texture.SampleLevel(image_sampler, uv, 0.0);
@@ -58,6 +60,7 @@ float3 process_unpremultiplied(float4 c) {
     return float4(process_unpremultiplied(c) * coverage, coverage);
 }
 
+#ifdef KERNEL_BLUR
 float4 process_blur(float2 uv) {
     float2 step_uv = process.step.xy;
     float4 sum = process_sample(uv) * process_weight(0);
@@ -79,7 +82,9 @@ float4 process_blur(float2 uv) {
     }
     return sum;
 }
+#endif
 
+#ifdef KERNEL_CONVOLVE
 float4 process_convolve(float2 uv) {
     int side = int(process.kernel_info.y);
     int half_side = side / 2;
@@ -94,7 +99,9 @@ float4 process_convolve(float2 uv) {
     float4 s = clamp(sum, (float4)0.0, (float4)1.0);
     return float4(min(s.rgb, s.a), s.a);
 }
+#endif
 
+#ifdef KERNEL_MORPH
 float4 process_morph(float2 uv) {
     int reach = int(process.kernel_info.y);
     bool erode = process.kernel_info.z > 0.5;
@@ -109,7 +116,9 @@ float4 process_morph(float2 uv) {
     }
     return c;
 }
+#endif
 
+#ifdef HAS_OPS
 float process_bands(float x, float width, float fw) {
     float w = max(fw, 0.0001);
     float lo = x - w * 0.5;
@@ -149,7 +158,9 @@ float4 process_ramp(float t) {
     }
     return c + o * (1.0 - c.a);
 }
+#endif
 
+#ifdef HAS_NOISE
 // A hash of an integer lattice point, repeating every 256 points.
 float process_lattice_hash(float2 p) {
     float2 wrapped = p - floor(p * (1.0 / 256.0)) * 256.0;
@@ -174,26 +185,26 @@ float process_gradient_noise(float2 p) {
     float top = lerp(process_corner(i, f, float2(0.0, 1.0)), process_corner(i, f, float2(1.0, 1.0)), u.x);
     return lerp(bottom, top, u.y) * 1.4142135;
 }
+#endif
 
 float4 main(Varyings input) : SV_Target {
     float2 uv = input.position.xy * process.pass_info.xy;
+
+#ifdef KERNEL_BLUR
+    float4 c = process_blur(uv);
+#elif defined(KERNEL_CONVOLVE)
+    float4 c = process_convolve(uv);
+#elif defined(KERNEL_MORPH)
+    float4 c = process_morph(uv);
+#else
+    float4 c = process_sample(uv + float2(process.step.z, process.step.w * PROCESS_Y_SIGN));
+#endif
+
+#ifdef HAS_OPS
     float2 screen_uv = uv;
     float2 centred = (screen_uv - (float2)0.5) * (2.0 * process.view_info.xy);
 
-    float4 c;
-    int kernel_kind = int(process.kernel_info.x);
-    if (kernel_kind == 1) {
-        c = process_blur(uv);
-    } else if (kernel_kind == 2) {
-        c = process_convolve(uv);
-    } else if (kernel_kind == 3) {
-        c = process_morph(uv);
-    } else if (kernel_kind == 4) {
-        c = process_sample(uv + float2(process.step.z, process.step.w * PROCESS_Y_SIGN));
-    } else {
-        c = process_sample(uv);
-    }
-
+#ifdef HAS_NOISE
     float3 ndc = float3(screen_uv.x * 2.0 - 1.0, 1.0 - screen_uv.y * 2.0, 1.0);
     float3 wh = float3(
         dot(process.unproject[0].xyz, ndc),
@@ -202,6 +213,7 @@ float4 main(Varyings input) : SV_Target {
     );
     bool world_valid = wh.z > 0.000001;
     float2 world = wh.xy / max(wh.z, 0.000001);
+#endif
 
     int count = int(process.pass_info.z);
     for (int i = 0; i < count; i++) {
@@ -238,7 +250,9 @@ float4 main(Varyings input) : SV_Target {
         } else if (kind == 9) {
             float4 o = other_texture.SampleLevel(other_sampler, uv, 0.0);
             c = process_combine(c, o, int(a.y));
-        } else if (kind == 10) {
+        }
+#ifdef HAS_NOISE
+        else if (kind == 10) {
             float2 p = world * a.w;
             float footprint = max(length(ddx(p)), length(ddy(p)));
             float weight = world_valid ? (1.0 - smoothstep(0.5, 1.0, footprint)) : 0.0;
@@ -270,7 +284,9 @@ float4 main(Varyings input) : SV_Target {
                 c = process_with_coverage(c, c.a + a.y * weight * n);
             }
         }
+#endif
     }
+#endif
     return c;
 }
 `
