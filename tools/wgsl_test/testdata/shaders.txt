@@ -629,26 +629,26 @@ program HeatmapTextureShader
   GlobeTerrain [PROJECTION_GLOBE,TERRAIN] 12964:fe1fa0c0629ea8ec 17087:8d6028dbc0aea7a6 index=- buffers=0:fragment:uniform,5:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:fragment:unfilterable-float
   GlobeTerrain [HEATMAP_SHAPES,PROJECTION_GLOBE,TERRAIN] 12964:fe1fa0c0629ea8ec 17190:4d823882fcafdedc index=- buffers=0:fragment:uniform,5:both:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:filtering,3:fragment:float,5:fragment:unfilterable-float
 program HillshadeShader
-  Mercator [CLIP_LAYER_DEPTH] 6354:68657d547d143860 14552:5207bcc07368ec32 index=2 buffers=0:fragment:uniform,4:vertex:storage,3:fragment:storage,5:fragment:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 6309:c0ac867786e41512 14507:2ec13b5481b98e28
-  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 13640:e2f99e897e7b7aab 21778:a3aa3f99e5cbd135 index=2 buffers=0:fragment:uniform,4:vertex:storage,3:fragment:storage,5:fragment:uniform textures=0:fragment:filtering,1:fragment:float
-    immediate 13595:78b2f59d18300139 21733:0e535ecb45ff3faf
+  Mercator [CLIP_LAYER_DEPTH] 6340:6ed12ee63538de35 13743:dd5ab52d5647cdf9 index=2 buffers=0:fragment:uniform,4:vertex:storage,3:fragment:storage,5:fragment:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 6295:3a45f36ef30f9a9d 13698:f5a96e6d1466e0a1
+  Globe [CLIP_LAYER_DEPTH,PROJECTION_GLOBE] 13626:9ed0c30aead6981c 20969:8f3afb937059a740 index=2 buffers=0:fragment:uniform,4:vertex:storage,3:fragment:storage,5:fragment:uniform textures=0:fragment:filtering,1:fragment:float
+    immediate 13581:d278be41f41eef64 20924:9485529cf4deb6b8
 program HillshadePrepareShader
   Mercator [] 5555:5de0c6443e5d81ae 7373:d9c27e77b352d784 index=- buffers=2:vertex:uniform,5:both:uniform textures=0:fragment:filtering,1:fragment:float
   Globe [PROJECTION_GLOBE] 12933:39b53f132bc444e2 14751:f0b0319100ddce58 index=- buffers=2:vertex:uniform,5:both:uniform textures=0:fragment:filtering,1:fragment:float
 program TerrainHillshadeShader
-  Mercator [] 9073:426b210ab607e5c3 16123:ec537e996b9dab1e index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 9028:de3d9b7a88fda1f5 16078:5a688f43d973a5ac
-  Mercator [LIGHTING] 11257:dd1fb8a215eda665 16359:8951c1c9f43d775b index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 11212:9830df52e77a02e7 16314:8ceac10ced457f3d
-  Mercator [SHADOWS] 10006:34dfa2e431bdaa64 16983:7452308f0fe730ea index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 9961:483a4becdf626092 16938:23057152ce665964
-  Globe [PROJECTION_GLOBE] 16451:18d14d1e7bfdda67 23501:402ce7d0065f1b52 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 16406:e0049f97bae4dc49 23456:d4129841a0868ec0
-  Globe [LIGHTING,PROJECTION_GLOBE] 19152:53544b4cca09841e 23737:ec077aaf77b16927 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 19107:6096067445ce943c 23692:1fb1cc1f1001a7d9
-  Globe [PROJECTION_GLOBE,SHADOWS] 17912:40df49d9157bace7 24361:e7a34058c14914b6 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 17867:b6be345735edcb31 24316:ab0c59f05d316080
+  Mercator [] 9059:22b851daa43b5b0e 15314:3300e7a2a932de2f index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 9014:f479466395c1b0de 15269:82ac92f96ab3ed9f
+  Mercator [LIGHTING] 11243:be077dac403fbb24 15550:8658c75a25e824de index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 11198:e893e53e447dca54 15505:95914f8329e7618e
+  Mercator [SHADOWS] 9992:bc095958dc1497cb 16174:03289dfb6f1c23af index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 9947:d74cc999123715db 16129:deabeab8407c6a9f
+  Globe [PROJECTION_GLOBE] 16437:3c7ec00fc5c8d2da 22692:a8307922595ce853 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 16392:44ea4d7cd512234a 22647:0ec64f2f6b26c4e3
+  Globe [LIGHTING,PROJECTION_GLOBE] 19138:222fa0e7ac06cdf1 22928:9fc5f82f024f1b9a index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 19093:75d89a59887770e1 22883:cc231e2dd59eb4aa
+  Globe [PROJECTION_GLOBE,SHADOWS] 17898:4153e301a37813f8 23552:04bae4ea3ded80eb index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 17853:168e4639b6bc5a88 23507:d87e60f1a3f9c59b
 program ColorReliefShader
   Mercator [CLIP_LAYER_DEPTH] 6549:f600005d568c3edc 9762:b108d1a1bb633816 index=2 buffers=0:fragment:uniform,4:vertex:storage,5:both:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:non-filtering,3:fragment:unfilterable-float,4:fragment:filtering,5:fragment:float
     immediate 6504:63f9b20d073b621e 9717:2e6bb4a2956005e8

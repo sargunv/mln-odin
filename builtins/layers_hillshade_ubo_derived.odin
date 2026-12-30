@@ -35,8 +35,7 @@ hillshade_tile_props_ubo_block := mln_gfx.Block {
 
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Hillshade_Evaluated_Props_UBO, accent) % 16 == 0, "HillshadeEvaluatedPropsUBO::accent is at an offset that the shading languages don't align it to")
-#assert(offset_of(Hillshade_Evaluated_Props_UBO, altitudes) % 16 == 0, "HillshadeEvaluatedPropsUBO::altitudes is at an offset that the shading languages don't align it to")
-#assert(offset_of(Hillshade_Evaluated_Props_UBO, azimuths) % 16 == 0, "HillshadeEvaluatedPropsUBO::azimuths is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, light_dirs) % 16 == 0, "HillshadeEvaluatedPropsUBO::light_dirs is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Evaluated_Props_UBO, shadows) % 16 == 0, "HillshadeEvaluatedPropsUBO::shadows is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Evaluated_Props_UBO, highlights) % 16 == 0, "HillshadeEvaluatedPropsUBO::highlights is at an offset that the shading languages don't align it to")
 #assert(size_of(Hillshade_Evaluated_Props_UBO) % 16 == 0, "HillshadeEvaluatedPropsUBO is a multiple of 16 bytes")
@@ -49,8 +48,7 @@ hillshade_evaluated_props_ubo_block := mln_gfx.Block {
 	size    = size_of(Hillshade_Evaluated_Props_UBO),
 	members = {
 		{name = "accent", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, accent))},
-		{name = "altitudes", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, altitudes))},
-		{name = "azimuths", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, azimuths))},
+		{name = "light_dirs", ty = int(MAX_ILLUMINATION_SOURCES), offset = int(offset_of(Hillshade_Evaluated_Props_UBO, light_dirs))},
 		{name = "shadows", ty = int(MAX_ILLUMINATION_SOURCES), offset = int(offset_of(Hillshade_Evaluated_Props_UBO, shadows))},
 		{name = "highlights", ty = int(MAX_ILLUMINATION_SOURCES), offset = int(offset_of(Hillshade_Evaluated_Props_UBO, highlights))},
 	},

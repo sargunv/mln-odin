@@ -39,6 +39,57 @@ layers__hillshade__layer__tests__the_slopes_are_prepared_for_the_width_of_the_ma
 	testkit.expect_abs_diff_eq(t, log2_world_width(&scaled), f32(8.491_853), epsilon = 1e-6)
 }
 
+@(test)
+layers__hillshade__layer__tests__prepared_slopes_uses_rg8_and_releases_dem_once_held :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	with_resources(
+		t,
+		proc(t: ^testing.T, res: ^mln_engine.Resources) {
+			image := mln_style.bitmap_image_make(mln_style.Premultiplied, mln_style.Size{8, 8})
+			dem_image := mln_style.shared_premultiplied_image_create(image)
+			defer support.arc_release(dem_image)
+			geometry := Masked_Tile_Geometry {
+				globe_meshes = globe_tile_mesh_cache_make(),
+			}
+			defer masked_tile_geometry_destroy(&geometry)
+			quad := masked_tile_geometry_quad(&geometry, res)
+			shader := mln_engine.resources_shader_key(res, &programs_hillshade_prepare, {}, .Mercator)
+			slopes := prepared_slopes_make(res, {6, 6}, dem_image, shader, quad)
+			defer prepared_slopes_destroy(&slopes)
+
+			format, ok := mln_engine.target_format(&slopes.target, res)
+			testing.expect(t, ok)
+			testing.expect_value(t, format, mln_gfx.Texture_Format.Rg8_Unorm)
+			testing.expect(t, prepared_slopes_sync(&slopes, res, dem_image, &geometry) != nil)
+			testing.expect(t, slopes.prepare != nil)
+
+			// Once the target holds its slopes, the DEM's texture and the mesh go.
+			mln_engine.resources_set_target_holds(res, &slopes.target, true)
+			testing.expect(t, prepared_slopes_sync(&slopes, res, dem_image, &geometry) == nil)
+			testing.expect(t, slopes.prepare == nil)
+
+			// A target that lost its contents has them made again.
+			mln_engine.resources_set_target_holds(res, &slopes.target, false)
+			testing.expect(t, prepared_slopes_sync(&slopes, res, dem_image, &geometry) != nil)
+			testing.expect(t, slopes.prepare != nil)
+		},
+	)
+}
+
+@(test)
+layers__hillshade__layer__tests__rotated_light_dirs_match_direct_trig :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	alt := mln_style.deg2radf(45.0)
+	az := mln_style.deg2radf(335.0)
+	bearing := mln_style.deg2radf(37.5)
+	dirs := [1][4]f32{light_dir(alt, az)}
+	rotate_light_dirs(dirs[:], bearing)
+	expected := light_dir(alt, az - bearing)
+	for actual, i in dirs[0] {
+		testkit.expect_abs_diff_eq(t, actual, expected[i], epsilon = 1e-6)
+	}
+}
+
 // The slot that the layer binds is the program's.
 @(test)
 port__layers__hillshade__layer__const_asserts :: proc(t: ^testing.T) {
@@ -185,8 +236,14 @@ port__layers__hillshade__layer__shorter_light_lists_repeat_their_last_value :: p
 		testing.expect(t, hillshade.surface_shading(&layer, &values, &frame) == &layer.surface.surface_shading)
 		props := layer.surface.props
 		for i in 0 ..< 4 {
-			testing.expect_value(t, props.azimuths[i], mln_style.deg2radf(c.expected_directions[i]))
-			testing.expect_value(t, props.altitudes[i], mln_style.deg2radf(c.expected_altitudes[i]))
+			expected: [4]f32
+			if i < int(c.num_lights) {
+				expected = light_dir(
+					mln_style.deg2radf(c.expected_altitudes[i]),
+					mln_style.deg2radf(c.expected_directions[i]),
+				)
+			}
+			testing.expect_value(t, props.light_dirs[i], expected)
 		}
 		testing.expect_value(t, props.highlights, c.expected_highlights)
 		testing.expect_value(t, props.shadows, c.expected_shadows)
@@ -223,11 +280,16 @@ port__layers__hillshade__layer__a_viewport_light_turns_from_the_kept_illuminatio
 			view = &view,
 		}
 		hillshade.surface_shading(&layer, &values, &frame)
-		azimuths := layer.surface.props.azimuths
-		testkit.expect_abs_diff_eq(t, azimuths[0], f32(math.to_radians(30.0 + bearing)), epsilon = 1e-6)
-		testkit.expect_abs_diff_eq(t, azimuths[1], f32(math.to_radians(60.0 + bearing)), epsilon = 1e-6)
+		dirs := layer.surface.props.light_dirs
+		for direction, i in ([?]f64{30.0, 60.0}) {
+			azimuth := math.to_radians(direction + bearing)
+			testkit.expect_abs_diff_eq(t, dirs[i][0], f32(math.sin(azimuth)), epsilon = 1e-6)
+			testkit.expect_abs_diff_eq(t, dirs[i][1], f32(-math.cos(azimuth)), epsilon = 1e-6)
+			testing.expect_value(t, dirs[i][2], 0.0)
+			testkit.expect_abs_diff_eq(t, dirs[i][3], f32(azimuth), epsilon = 1e-6)
+		}
 		// Only the lights turn.
-		testing.expect_value(t, azimuths[2], 0.0)
+		testing.expect_value(t, dirs[2], [4]f32{})
 		testing.expect_value(t, support.arc_strong_count(first), 2)
 	}
 	view := view_at(t, 0.0)
@@ -237,7 +299,7 @@ port__layers__hillshade__layer__a_viewport_light_turns_from_the_kept_illuminatio
 	}
 	values.evaluated = second
 	hillshade.surface_shading(&layer, &values, &frame)
-	testing.expect_value(t, layer.surface.props.azimuths, [4]f32{mln_style.deg2radf(120.0), 0.0, 0.0, 0.0})
+	testing.expect_value(t, layer.surface.props.light_dirs, [4][4]f32{0 = light_dir(0.0, mln_style.deg2radf(120.0))})
 	testing.expect_value(t, layer.surface.tile.num_lights, 1)
 	testing.expect_value(t, support.arc_strong_count(first), 1)
 	testing.expect_value(t, support.arc_strong_count(second), 2)
@@ -441,7 +503,7 @@ port__layers__hillshade__layer__a_tile_keeps_the_target_of_its_dems_slopes :: pr
 			made, ok := &held.?
 			if !testing.expect(t, ok) do return
 			// The slopes have a border of one texel, and the DEM one of two.
-			testing.expect_value(t, mln_engine.resources_texture_size(res, &made.dem.target.texture), {6, 6})
+			testing.expect_value(t, mln_engine.resources_texture_size(res, &made.dem.slopes.target.texture), {6, 6})
 			testing.expect_value(t, made.dem.blocks.tile_props.dimension, [2]f32{8.0, 8.0})
 			testing.expect_value(t, made.dem.blocks.tile_props.zoom, 3.0)
 			testing.expect_value(t, made.dem.blocks.tile_props.log2_world_width, log2_world_width(&layer.world))
@@ -467,7 +529,7 @@ port__layers__hillshade__layer__a_tile_keeps_the_target_of_its_dems_slopes :: pr
 			planar := mapping_of(mln_style.crs_identity())
 			defer mln_style.world_mapping_destroy(&planar)
 			for change in Change {
-				before := made.dem.prepare.id
+				before := made.dem.slopes.target.key.holder.id
 				switch change {
 				case .None:
 				case .Border:
@@ -483,7 +545,7 @@ port__layers__hillshade__layer__a_tile_keeps_the_target_of_its_dems_slopes :: pr
 				held = hillshade.tile(&layer, &cx, tile, &dem, previous)
 				made, ok = &held.?
 				if !testing.expect(t, ok) do return
-				testing.expectf(t, (made.dem.prepare.id == before) == (change == .None), "%v", change)
+				testing.expectf(t, (made.dem.slopes.target.key.holder.id == before) == (change == .None), "%v", change)
 				testing.expect_value(t, made.dem.generation, dem.generation)
 				testing.expect_value(t, made.dem.log2_world_width, log2_world_width(&layer.world))
 				testing.expect(t, hillshade.keeps(&layer, &values, made))

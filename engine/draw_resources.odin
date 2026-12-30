@@ -48,6 +48,18 @@ resources_target :: proc(
 	return target_make(self.context_, size, kind, clear_)
 }
 
+// A target of `size` and `format`, which clears to `clear_` before its
+// draws. Its texture is sampled linearly and clamped to its edges.
+@(require_results)
+resources_target_with_format :: proc(
+	self: ^Resources,
+	size: mln_gfx.Size,
+	format: mln_gfx.Texture_Format,
+	clear_: mln_gfx.Rgba,
+) -> Target {
+	return target_make_with_format(self.context_, size, format, clear_)
+}
+
 // A buffer of a copy of `vertices`, which the first draw that reads it
 // uploads. `V` is plain data without padding.
 @(require_results)
@@ -627,5 +639,19 @@ when FEATURE_TESTING {
 		}
 		f(&res, data)
 		draw_context_tear_down(&context_, &gpu.gpu)
+	}
+
+	// Marks `target` as holding or not holding what was drawn into it, for
+	// tests.
+	resources_set_target_holds :: proc(self: ^Resources, target: ^Target, holds: bool) {
+		objects := draw_context_target(self.context_, target)
+		if objects == nil {
+			return
+		}
+		if holds {
+			target_objects_declare(objects)
+		} else {
+			target_objects_end(objects, false)
+		}
 	}
 }

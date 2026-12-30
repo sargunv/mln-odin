@@ -266,13 +266,13 @@ program HeatmapTextureShader msl=21092:e964579271e04876 fast_math=true vertex=ve
   variant Terrain defines=TERRAIN table=b0:0:01,b5:5:11,t0:0:01,s0:0:01,t1:1:01,s1:1:01,t2:2:01;b0:144,b5:112,t0:0,t1:0,t2:0|b5:5:10;b5:112
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN table=b0:0:01,b5:5:11,t0:0:01,s0:0:01,t1:1:01,s1:1:01,t2:2:01;b0:144,b5:112,t0:0,t1:0,t2:0|b5:5:10;b5:112
   variant GlobeTerrain defines=PROJECTION_GLOBE,TERRAIN table=b0:0:01,b5:5:11,t0:0:01,s0:0:01,t1:1:01,s1:1:01,t2:2:01;b0:144,b5:112,t0:0,t1:0,t2:0|b5:5:10;b5:112
-program HillshadeShader msl=27584:07da6193de216b76 fast_math=true vertex=vertexMain fragment=fragmentMain first=6 properties=
+program HillshadeShader msl=26681:3478b9e8b3dcb159 fast_math=true vertex=vertexMain fragment=fragmentMain first=6 properties=
   layout declared 0:16:0:6:4:1 1:16:0:7:4:1
   layout single 0:16:0:6:4:1 1:16:0:7:4:1
-  variant Mercator defines=CLIP_LAYER_DEPTH table=b0:0:01,b4:4:10,b3:3:01,b5:5:01,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b3:96,b5:176,t0:0|b4:4:10,g:1:10;b4:208
-  variant Mercator defines=CLIP_LAYER_DEPTH table=b0:0:01,b4:4:10,b3:3:01,b5:5:01,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b3:96,b5:176,t0:0|b4:4:10,g:1:10;b4:208
-  variant Globe defines=CLIP_LAYER_DEPTH,PROJECTION_GLOBE table=b0:0:01,b4:4:10,b3:3:01,b5:5:01,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b3:96,b5:176,t0:0|b4:4:10,g:1:10;b4:208
-  variant Globe defines=CLIP_LAYER_DEPTH,PROJECTION_GLOBE table=b0:0:01,b4:4:10,b3:3:01,b5:5:01,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b3:96,b5:176,t0:0|b4:4:10,g:1:10;b4:208
+  variant Mercator defines=CLIP_LAYER_DEPTH table=b0:0:01,b4:4:10,b3:3:01,b5:5:01,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b3:96,b5:208,t0:0|b4:4:10,g:1:10;b4:208
+  variant Mercator defines=CLIP_LAYER_DEPTH table=b0:0:01,b4:4:10,b3:3:01,b5:5:01,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b3:96,b5:208,t0:0|b4:4:10,g:1:10;b4:208
+  variant Globe defines=CLIP_LAYER_DEPTH,PROJECTION_GLOBE table=b0:0:01,b4:4:10,b3:3:01,b5:5:01,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b3:96,b5:208,t0:0|b4:4:10,g:1:10;b4:208
+  variant Globe defines=CLIP_LAYER_DEPTH,PROJECTION_GLOBE table=b0:0:01,b4:4:10,b3:3:01,b5:5:01,g:1:11,t0:0:01,s0:0:01;b0:144,b4:208,b3:96,b5:208,t0:0|b4:4:10,g:1:10;b4:208
 program HillshadePrepareShader msl=19411:66f5cc0dac3cca03 fast_math=true vertex=vertexMain fragment=fragmentMain first=6 properties=
   layout declared 0:16:0:6:4:1 1:16:0:7:4:1
   layout single 0:16:0:6:4:1 1:16:0:7:4:1
@@ -280,13 +280,13 @@ program HillshadePrepareShader msl=19411:66f5cc0dac3cca03 fast_math=true vertex=
   variant Mercator defines= table=b2:2:10,b5:5:11,t0:0:01,s0:0:01;b2:64,b5:48,t0:0|b2:2:10,b5:5:10;b2:64,b5:48
   variant Globe defines=PROJECTION_GLOBE table=b2:2:10,b5:5:11,t0:0:01,s0:0:01;b2:64,b5:48,t0:0|b2:2:10,b5:5:10;b2:64,b5:48
   variant Globe defines=PROJECTION_GLOBE table=b2:2:10,b5:5:11,t0:0:01,s0:0:01;b2:64,b5:48,t0:0|b2:2:10,b5:5:10;b2:64,b5:48
-program TerrainHillshadeShader msl=36017:2cdbb09695486068 fast_math=false vertex=vertexMain fragment=fragmentMain first=7 properties=
+program TerrainHillshadeShader msl=35114:ec80309680db6643 fast_math=false vertex=vertexMain fragment=fragmentMain first=7 properties=
   layout declared 0:18:0:7:8:1
   layout single 0:18:0:7:8:1
-  variant Mercator defines= table=b0:0:01,b4:4:10,b2:2:10,b3:3:01,b5:5:11,b6:6:01,g:1:11,t1:1:01,s1:1:01,t2:2:10;b0:144,b4:208,b2:80,b3:96,b5:160,b6:176,t1:0,t2:0|b4:4:10,b2:2:10,b5:5:10,g:1:10,t2:2:10;b4:208,b2:80,b5:160,t2:0
-  variant Mercator defines= table=b0:0:01,b4:4:10,b2:2:10,b3:3:01,b5:5:11,b6:6:01,g:1:11,t1:1:01,s1:1:01,t2:2:10;b0:144,b4:208,b2:80,b3:96,b5:160,b6:176,t1:0,t2:0|b4:4:10,b2:2:10,b5:5:10,g:1:10,t2:2:10;b4:208,b2:80,b5:160,t2:0
-  variant Globe defines=PROJECTION_GLOBE table=b0:0:01,b4:4:10,b2:2:10,b3:3:01,b5:5:11,b6:6:01,g:1:11,t1:1:01,s1:1:01,t2:2:10;b0:144,b4:208,b2:80,b3:96,b5:160,b6:176,t1:0,t2:0|b4:4:10,b2:2:10,b5:5:10,g:1:10,t2:2:10;b4:208,b2:80,b5:160,t2:0
-  variant Globe defines=PROJECTION_GLOBE table=b0:0:01,b4:4:10,b2:2:10,b3:3:01,b5:5:11,b6:6:01,g:1:11,t1:1:01,s1:1:01,t2:2:10;b0:144,b4:208,b2:80,b3:96,b5:160,b6:176,t1:0,t2:0|b4:4:10,b2:2:10,b5:5:10,g:1:10,t2:2:10;b4:208,b2:80,b5:160,t2:0
+  variant Mercator defines= table=b0:0:01,b4:4:10,b2:2:10,b3:3:01,b5:5:11,b6:6:01,g:1:11,t1:1:01,s1:1:01,t2:2:10;b0:144,b4:208,b2:80,b3:96,b5:160,b6:208,t1:0,t2:0|b4:4:10,b2:2:10,b5:5:10,g:1:10,t2:2:10;b4:208,b2:80,b5:160,t2:0
+  variant Mercator defines= table=b0:0:01,b4:4:10,b2:2:10,b3:3:01,b5:5:11,b6:6:01,g:1:11,t1:1:01,s1:1:01,t2:2:10;b0:144,b4:208,b2:80,b3:96,b5:160,b6:208,t1:0,t2:0|b4:4:10,b2:2:10,b5:5:10,g:1:10,t2:2:10;b4:208,b2:80,b5:160,t2:0
+  variant Globe defines=PROJECTION_GLOBE table=b0:0:01,b4:4:10,b2:2:10,b3:3:01,b5:5:11,b6:6:01,g:1:11,t1:1:01,s1:1:01,t2:2:10;b0:144,b4:208,b2:80,b3:96,b5:160,b6:208,t1:0,t2:0|b4:4:10,b2:2:10,b5:5:10,g:1:10,t2:2:10;b4:208,b2:80,b5:160,t2:0
+  variant Globe defines=PROJECTION_GLOBE table=b0:0:01,b4:4:10,b2:2:10,b3:3:01,b5:5:11,b6:6:01,g:1:11,t1:1:01,s1:1:01,t2:2:10;b0:144,b4:208,b2:80,b3:96,b5:160,b6:208,t1:0,t2:0|b4:4:10,b2:2:10,b5:5:10,g:1:10,t2:2:10;b4:208,b2:80,b5:160,t2:0
 program ColorReliefShader msl=21511:ba2aeb1e9c5359cd fast_math=true vertex=vertexMain fragment=fragmentMain first=7 properties=
   layout declared 0:16:0:7:4:1 1:16:0:8:4:1
   layout single 0:16:0:7:4:1 1:16:0:8:4:1

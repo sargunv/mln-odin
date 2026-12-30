@@ -74,8 +74,9 @@ standard_slope_curve :: proc(exaggeration: f32) -> (curve_rate: f32, curve_scale
 // derive(UniformBlock)
 Hillshade_Evaluated_Props_UBO :: struct #align (16) {
 	accent:     [4]f32,
-	altitudes:  [4]f32,
-	azimuths:   [4]f32,
+	// The light directions, one for each light source: `[sin(az) * cos(alt),
+	// -cos(az) * cos(alt), sin(alt), az]`.
+	light_dirs: [MAX_ILLUMINATION_SOURCES][4]f32,
 	shadows:    [MAX_ILLUMINATION_SOURCES][4]f32,
 	highlights: [MAX_ILLUMINATION_SOURCES][4]f32,
 }

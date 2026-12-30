@@ -65,9 +65,21 @@ target_make :: proc(
 	kind: mln_gfx.Texture_Channel_Data_Type,
 	clear_: mln_gfx.Rgba,
 ) -> Target {
+	format := mln_gfx.texture_format(.Rgba, draw_context_render_target_type(context_, kind))
+	return target_make_with_format(context_, size, format, clear_)
+}
+
+// See `resources_target_with_format`.
+@(private, require_results)
+target_make_with_format :: proc(
+	context_: ^Draw_Context,
+	size: mln_gfx.Size,
+	format: mln_gfx.Texture_Format,
+	clear_: mln_gfx.Rgba,
+) -> Target {
 	texture := TEXTURE2_D_DEFAULT
 	texture.size = size
-	texture.format = mln_gfx.texture_format(.Rgba, draw_context_render_target_type(context_, kind))
+	texture.format = format
 	texture.render_target = true
 	texture.sampler.filter = .Linear
 	handle := draw_context_add_texture(context_, texture)
@@ -91,6 +103,16 @@ target_set_size :: proc(self: ^Target, res: ^Resources, size: mln_gfx.Size) {
 	if texture := draw_context_texture(context_, &self.texture); texture != nil {
 		texture2_d_set_size(texture, size)
 	}
+}
+
+// The format of the target's texture, if it is still in the context's store.
+@(require_results)
+target_format :: proc(self: ^Target, res: ^Resources) -> (format: mln_gfx.Texture_Format, ok: bool) {
+	texture := draw_context_texture(res.context_, &self.texture)
+	if texture == nil {
+		return {}, false
+	}
+	return texture.format, true
 }
 
 // Whether the target holds what draws drew into it: from the frame

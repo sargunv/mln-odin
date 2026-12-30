@@ -54,18 +54,13 @@ hillshade_tile_destroy :: proc(self: ^Hillshade_Tile) {
 }
 
 // What the layer keeps of a tile's DEM: the target its slopes are
-// prepared in, and the draw that prepares them. Free it with
-// `dem_target_destroy`.
+// prepared in, and the draw that prepares them while the target doesn't hold
+// them yet. Free it with `dem_target_destroy`.
 @(private)
 Dem_Target :: struct {
 	// The id of the tile's contents.
 	id:               mln_engine.Image_Id,
-	target:           mln_engine.Target, // Owned.
-	// The DEM, which `prepare` samples.
-	_dem:             mln_engine.Texture, // Owned.
-	// The mesh of the draw that prepares the slopes, and the blocks it
-	// reads.
-	prepare:          mln_engine.Objects_Mesh, // Owned.
+	slopes:           Prepared_Slopes, // Owned.
 	blocks:           Dem_Target_Blocks,
 	// The generation of the DEM's border the target was made at.
 	generation:       u64,
@@ -84,10 +79,105 @@ Dem_Target_Blocks :: struct {
 
 @(private = "file")
 dem_target_destroy :: proc(self: ^Dem_Target) {
-	mln_engine.target_destroy(&self.target)
-	mln_engine.store_shared_destroy(&self._dem)
-	mln_engine.objects_mesh_destroy(&self.prepare)
+	prepared_slopes_destroy(&self.slopes)
 	self^ = {}
+}
+
+// The target that the slopes are drawn into, and what that draw needs, held
+// only while the target doesn't hold them.
+//
+// Free it with `prepared_slopes_destroy`.
+@(private)
+Prepared_Slopes :: struct {
+	target:  mln_engine.Target, // Owned.
+	prepare: Maybe(Dem_Prepare), // Owned.
+}
+
+// The DEM's texture and the mesh of the draw that prepares its slopes.
+@(private)
+Dem_Prepare :: struct {
+	// The DEM, which `mesh` samples.
+	_dem: mln_engine.Texture, // Owned.
+	mesh: mln_engine.Objects_Mesh, // Owned.
+}
+
+@(private = "file")
+dem_prepare_destroy :: proc(self: ^Dem_Prepare) {
+	mln_engine.store_shared_destroy(&self._dem)
+	mln_engine.objects_mesh_destroy(&self.mesh)
+	self^ = {}
+}
+
+// The draw of `shader` that prepares the slopes of `dem_image` over `quad`.
+// Takes ownership of `shader` and `quad`; free it with `dem_prepare_destroy`.
+@(private = "file", require_results)
+dem_prepare_make :: proc(
+	res: ^mln_engine.Resources,
+	dem_image: ^mln_style.Shared_Premultiplied_Image,
+	shader: mln_gfx.Shader_Key,
+	quad: Tile_Geometry,
+) -> Dem_Prepare {
+	// Nearest, as the Sobel kernel samples exact texel values.
+	sampler := mln_gfx.SAMPLER_STATE_DEFAULT
+	sampler.filter = .Nearest
+	sampler.wrap_u = .Clamp
+	sampler.wrap_v = .Clamp
+	dem := mln_engine.resources_image_texture(res, support.arc_clone(dem_image), sampler)
+	mesh := hillshade_mesh(res, shader, mln_gfx.COLOR_MODE_UNBLENDED, quad, &dem)
+	return {_dem = dem, mesh = mesh}
+}
+
+// A target of `size` for the slopes of `dem_image`, with the draw of `shader`
+// over `quad` that prepares them. Takes ownership of `shader` and `quad`; free
+// it with `prepared_slopes_destroy`.
+@(private, require_results)
+prepared_slopes_make :: proc(
+	res: ^mln_engine.Resources,
+	size: mln_gfx.Size,
+	dem_image: ^mln_style.Shared_Premultiplied_Image,
+	shader: mln_gfx.Shader_Key,
+	quad: Tile_Geometry,
+) -> Prepared_Slopes {
+	// The draw into the target covers every texel, unblended. Slopes take only
+	// the red and green channels. Sampling `Rg8_Unorm` gives an alpha of 1, which
+	// terrain's drapes read.
+	target := mln_engine.resources_target_with_format(res, size, .Rg8_Unorm, mln_gfx.RGBA_TRANSPARENT)
+	return {target = target, prepare = dem_prepare_make(res, dem_image, shader, quad)}
+}
+
+@(private)
+prepared_slopes_destroy :: proc(self: ^Prepared_Slopes) {
+	mln_engine.target_destroy(&self.target)
+	if prepare, ok := &self.prepare.?; ok {
+		dem_prepare_destroy(prepare)
+	}
+	self^ = {}
+}
+
+// Frees the DEM's texture and the mesh once the target holds the slopes, and
+// returns nil. Otherwise returns the mesh of the draw that prepares them,
+// making it again where it is gone, borrowed from `self`.
+@(private, require_results)
+prepared_slopes_sync :: proc(
+	self: ^Prepared_Slopes,
+	res: ^mln_engine.Resources,
+	dem_image: ^mln_style.Shared_Premultiplied_Image,
+	geometry: ^Masked_Tile_Geometry,
+) -> ^mln_engine.Objects_Mesh {
+	if mln_engine.target_holds(&self.target, res) {
+		if prepare, ok := &self.prepare.?; ok {
+			dem_prepare_destroy(prepare)
+			self.prepare = nil
+		}
+		return nil
+	}
+	if self.prepare == nil {
+		shader := mln_engine.resources_shader_key(res, &programs_hillshade_prepare, {}, .Mercator)
+		quad := masked_tile_geometry_quad(geometry, res)
+		self.prepare = dem_prepare_make(res, dem_image, shader, quad)
+	}
+	prepare, _ := &self.prepare.?
+	return &prepare.mesh
 }
 
 // Make it with `hillshade_surface_shading_default`; free it with
@@ -305,6 +395,31 @@ illumination_properties :: proc(
 	}
 }
 
+// The light direction that the shader reads of a light's altitude and azimuth,
+// in radians: `[sin(az) * cos(alt), -cos(az) * cos(alt), sin(alt), az]`.
+@(private, require_results)
+light_dir :: proc(altitude, azimuth: f32) -> [4]f32 {
+	sin_alt, cos_alt := support.sin_cos(altitude)
+	sin_az, cos_az := support.sin_cos(azimuth)
+	return {sin_az * cos_alt, -cos_az * cos_alt, sin_alt, azimuth}
+}
+
+// Turns light directions by `-bearing` radians, for lights anchored to the
+// viewport.
+@(private)
+rotate_light_dirs :: proc(dirs: [][4]f32, bearing: f32) {
+	if bearing == 0.0 {
+		return
+	}
+	sin_b, cos_b := support.sin_cos(bearing)
+	for &dir in dirs {
+		x, y := dir[0], dir[1]
+		dir[0] = x * cos_b + y * sin_b
+		dir[1] = y * cos_b - x * sin_b
+		dir[3] -= bearing
+	}
+}
+
 // The block of `accent_color` and of the first four light sources of
 // `illumination`.
 @(private = "file", require_results)
@@ -316,12 +431,9 @@ pack_evaluated_props :: proc(
 		accent = mln_style.color_to_premultiplied(accent_color),
 	}
 
-	for i in 0 ..< min(len(illumination.altitude_radians), 4) {
-		ubo.altitudes[i] = illumination.altitude_radians[i]
-	}
-
-	for i in 0 ..< min(len(illumination.direction_radians), 4) {
-		ubo.azimuths[i] = illumination.direction_radians[i]
+	lights := min(len(illumination.altitude_radians), len(illumination.direction_radians), len(ubo.light_dirs))
+	for i in 0 ..< lights {
+		ubo.light_dirs[i] = light_dir(illumination.altitude_radians[i], illumination.direction_radians[i])
 	}
 
 	for i in 0 ..< min(len(illumination.shadow_colors), len(ubo.shadows)) {
@@ -530,7 +642,13 @@ render_hillshade_layer_tile :: proc(
 	)
 
 	geometry := masked_tile_geometry_of_mask(&self.geometry, res, projection, tile_id.canonical, &tile.tile.mask)
-	mesh := hillshade_mesh(res, hillshade_shader, mln_gfx.COLOR_MODE_ALPHA_BLENDED, geometry, &target.target.texture)
+	mesh := hillshade_mesh(
+		res,
+		hillshade_shader,
+		mln_gfx.COLOR_MODE_ALPHA_BLENDED,
+		geometry,
+		&target.slopes.target.texture,
+	)
 	return Hillshade_Tile {
 		mesh = mesh,
 		dem = target,
@@ -573,10 +691,10 @@ render_hillshade_layer_prepare :: proc(
 			continue
 		}
 		kept, target := &value.mesh, &value.dem
-		if !mln_engine.target_holds(&target.target, &cx.res) {
+		if prepare := prepared_slopes_sync(&target.slopes, &cx.res, data.dem.image, &self.geometry); prepare != nil {
 			mln_engine.group_push(
-				mln_engine.draws_target(out, &target.target),
-				&target.prepare,
+				mln_engine.draws_target(out, &target.slopes.target),
+				prepare,
 				mln_engine.DRAW_DEFAULT,
 				{&hillshade_prepare_drawable_ubo_block, &hillshade_prepare_tile_props_ubo_block},
 				target.blocks,
@@ -586,7 +704,7 @@ render_hillshade_layer_prepare :: proc(
 		sampler.filter = resampling_filter
 		sampler.wrap_u = .Clamp
 		sampler.wrap_v = .Clamp
-		mln_engine.resources_set_sampler(&cx.res, &target.target.texture, sampler)
+		mln_engine.resources_set_sampler(&cx.res, &target.slopes.target.texture, sampler)
 
 		draw := mln_engine.DRAW_DEFAULT
 		draw.order = mln_engine.objects_mesh_seq(kept)
@@ -691,17 +809,7 @@ dem_target_make :: proc(
 	// linear sampling interpolates seamlessly across tile edges.
 	prepared_size := intrinsics.saturating_add(u32(data.dim), 2)
 	stride := data.stride
-	// The draw into the target covers every texel, unblended.
-	size := mln_gfx.Size{prepared_size, prepared_size}
-	target := mln_engine.resources_target(res, size, .Unsigned_Byte, mln_gfx.RGBA_TRANSPARENT)
-
-	// Nearest, as the Sobel kernel samples exact texel values.
-	sampler := mln_gfx.SAMPLER_STATE_DEFAULT
-	sampler.filter = .Nearest
-	sampler.wrap_u = .Clamp
-	sampler.wrap_v = .Clamp
-	texture := mln_engine.resources_image_texture(res, support.arc_clone(data.image), sampler)
-	prepare := hillshade_mesh(res, shader, mln_gfx.COLOR_MODE_UNBLENDED, quad, &texture)
+	slopes := prepared_slopes_make(res, {prepared_size, prepared_size}, data.image, shader, quad)
 	extent := f64(mln_style.EXTENT)
 	m := glam.d_mat4_mul_mat4(
 		glam.opengl_orthographic(0.0, extent, -extent, 0.0, -1.0, 1.0),
@@ -720,9 +828,7 @@ dem_target_make :: proc(
 	}
 	return {
 		id = mln_engine.Image_Id(dem.id),
-		target = target,
-		_dem = texture,
-		prepare = prepare,
+		slopes = slopes,
 		blocks = {draw_ubo, tile_props},
 		generation = dem.generation,
 		log2_world_width = log2_world_width,
@@ -788,10 +894,8 @@ render_hillshade_layer_illumination :: proc(
 	}
 	if mln_style.evaluated_uniform(&evaluated.hillshade_illumination_anchor) == .Viewport {
 		bearing := f32(-mln_engine.view_bearing_rad(frame.view))
-		lights := min(illumination.num_lights, len(illumination.props.azimuths))
-		for &azimuth in illumination.props.azimuths[:lights] {
-			azimuth -= bearing
-		}
+		lights := min(illumination.num_lights, len(illumination.props.light_dirs))
+		rotate_light_dirs(illumination.props.light_dirs[:lights], bearing)
 	}
 	return illumination
 }
