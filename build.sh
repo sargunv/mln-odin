@@ -77,8 +77,8 @@
 # MLN_ODIN_GATE_LOCK names a file that each step holds locked, one step at a time,
 # on a machine that others build on.
 #
-# MLN_ODIN_BUILD_JOBS is how many compilers run at once, for check, check-features, wasm and
-# web: by default one for each core, but no more than one for each 8 GB of memory.
+# MLN_ODIN_BUILD_JOBS is how many compilers run at once, for check, check-features, test,
+# wasm and web: by default one for each core, but no more than one for each 8 GB of memory.
 #
 # The suites, and what each needs. A run in which no test ran fails. With
 # --compare, expression-test and render-test instead pass exactly when every test
@@ -883,7 +883,7 @@ cmd_test() {
 	fi
 	# shellcheck disable=SC2086
 	python3 -I -X utf8 "$runner" --coll "$COLL" --odin "$odin_bin" --reports "$reports" --work "$T/test" \
-		--defines="$DEFINES" --package-defines="$table" --packages="$pkgs" --jobs="${MLN_ODIN_TEST_JOBS:-}" $flags "$@"
+		--defines="$DEFINES" --package-defines="$table" --packages="$pkgs" --jobs="${MLN_ODIN_TEST_JOBS:-}" --builds="$(build_jobs)" $flags "$@"
 }
 
 # ---------------------------------------------------------------------------

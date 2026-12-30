@@ -16,6 +16,7 @@ import argparse
 import collections
 import contextlib
 import fnmatch
+import functools
 import itertools
 import json
 import os
@@ -85,6 +86,7 @@ class Terminated(BaseException):
 
 live = {}  # pid -> Popen, whose `end` ends what is no child of it
 live_lock = threading.Lock()
+ending = threading.Event()  # set by a signal, after which nothing starts
 
 
 def kill_group(process):
@@ -101,6 +103,7 @@ def kill_group(process):
 
 
 def on_signal(signum, _):
+    ending.set()
     with live_lock:
         processes = list(live.values())
     for p in processes:
@@ -112,6 +115,8 @@ def run(argv, cwd, limit, env=None, progress=None, end=None):
     """Runs argv; returns (exit status, negative for a signal or an exception, stdout, stderr, None or why it was
     stopped: "timeout", or "idle" when no line of its stderr matched `progress` for IDLE_LIMIT seconds). A child leads a
     process group, which ends with it. `end` ends what the child has others run."""
+    if ending.is_set():
+        raise Terminated
     # Below the desktop's priority: compiles take every core.
     if WINDOWS:
         how = {"creationflags": subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NEW_PROCESS_GROUP}
@@ -322,6 +327,7 @@ WHEN = re.compile(r"(\belse\b)?[ \t]*(?:\bwhen\b([^{]*))?\{")
 IGNORED = re.compile(r"\brequire_ignored\s*\(")
 
 
+@functools.cache
 def blank(src, strings=True):
     """`src` with its comments, and with `strings` the insides of its string and rune literals, as spaces."""
     out, at = [], 0
@@ -355,6 +361,7 @@ class Proc(NamedTuple):
     text: str  # the declaration, to the next one, without comments and strings
 
 
+@functools.cache
 def procs(src):
     """The procs that an Odin file declares at file scope or in file-scope `when` blocks."""
     code = blank(src)
@@ -496,14 +503,20 @@ class Gates:
     def __init__(self, sources, pkg, defines, constants):
         self.sources, self.pkg, self.constants = sources, pkg, constants
         self.given = dict(d.split("=", 1) for d in defines)
-        self.code = {}  # package -> its files' texts without comments
+        self.declared = {}  # package -> {name: [(a file's text without comments, where its value begins there)]}
         self.read = {}  # boolean define -> its value in this build, for those that the last evaluations read
         self.target = {}  # the constants of another target, while it is asked about
 
     def package_code(self, pkg):
-        if pkg not in self.code:
-            self.code[pkg] = [blank(src, strings=False) for src in self.sources.files(pkg).values()]
-        return self.code[pkg]
+        return [blank(src, strings=False) for src in self.sources.files(pkg).values()]
+
+    def declarations(self, pkg, name):
+        if pkg not in self.declared:
+            self.declared[pkg] = names = collections.defaultdict(list)
+            for src in self.package_code(pkg):
+                for m in re.finditer(rf"(?m)^({IDENT})[ \t]*::[ \t]*", src):
+                    names[m[1]].append((src, m.end()))
+        return self.declared[pkg].get(name, ())
 
     def constant(self, pkg, name, over, busy):
         if name in self.target:
@@ -515,14 +528,13 @@ class Gates:
         if (pkg, name) in busy:
             raise Unknown(name)
         found = set()
-        for src in self.package_code(pkg):
-            for m in re.finditer(rf"(?m)^{name}[ \t]*::[ \t]*", src):
-                expression = []
-                for line in src[m.end():].split("\n"):
-                    expression.append(line.strip())
-                    if "".join(expression) and not re.search(r"(&&|\|\||[(,!])$", line.strip()):
-                        break
-                found.add(" ".join(expression).strip())
+        for src, start in self.declarations(pkg, name):
+            expression = []
+            for line in src[start:].split("\n"):
+                expression.append(line.strip())
+                if "".join(expression) and not re.search(r"(&&|\|\||[(,!])$", line.strip()):
+                    break
+            found.add(" ".join(expression).strip())
         if len(found) != 1:
             raise Unknown(f"{name} has {len(found)} declarations")
         return self.evaluate(pkg, found.pop(), over, busy | {(pkg, name)})
@@ -669,6 +681,14 @@ class Result:
     elsewhere: bool = False  # whether every file with a test is for other systems
 
 
+class Build(NamedTuple):
+    root: str  # its directory
+    binary: str
+    env: dict = {}  # where its tests find the programs that they start
+    error: str = ""  # a Result's build_error
+    not_run: str = ""  # and its not_run
+
+
 class Runner:
     def __init__(self, args):
         self.args = args
@@ -692,6 +712,8 @@ class Runner:
         self.package_defines = {p: ds.split(",")
                                 for p, ds in (x.split(":", 1) for x in args.package_defines.split())}
         self.jobs = 1 if args.ios_app else args.jobs or JOBS
+        self.builders = ThreadPoolExecutor(max_workers=args.builds)
+        self.ahead = {}  # {(package, *the defines given): the future of its Build}
         self.said = []  # lines in which tests say that they left something out ("skipped: no Metal device")
         self.missing = {}  # {test's proc: what it needs that this system has not}
 
@@ -883,25 +905,42 @@ class Runner:
         with ThreadPoolExecutor(max_workers=self.jobs) as pool:
             return dict(zip(names, pool.map(one, names))), unmatched
 
+    def build(self, pkg, defines):
+        """Builds the package's test binary, or its program with a harness of its own, and what the tests start."""
+        root = tempfile.mkdtemp(prefix="tests-", dir=self.args.work)
+        binary = f"{root}/deps/t{EXE}"
+        env, error, not_run = self.build_programs(pkg, root)
+        if not error and not not_run:
+            os.makedirs(f"{root}/deps")
+            flags = ["-o:none", *STACK_FLAGS]
+            build_defines = self.defines(pkg, [*RUNNER_DEFINES, *defines])
+            if not self.sources.is_program(pkg):
+                flags += ["-build-mode:test"]
+                if self.android and self.sources.declares_main(pkg):
+                    build_defines["MLN_TEST_HOST_MAIN"] = "true"
+                # The runner logs each state, so that a binary that hangs or dies tells which tests it finished.
+                build_defines |= {"ODIN_TEST_JSON_REPORT": "report.json", "ODIN_TEST_LOG_STATE_CHANGES": "true"}
+            error, not_run = self.compile(pkg, binary, flags, build_defines)
+        return Build(root, binary, env, error, not_run)
+
+    def build_ahead(self, pkg, patterns, defines):
+        """Has the builds that run_package, or run_gated, takes made beside the tests that run meanwhile."""
+        if self.args.gated:
+            builds = [[*defines, *needed] for needed in sorted(self.gated_builds(pkg, patterns, defines)) if needed]
+        else:
+            tests, gates = self.sources.tests(pkg), self.gates(pkg, defines)
+            builds = [defines] if self.sources.is_program(pkg) or set(select(tests, patterns)[0]) - gates.keys() else []
+        for given in builds:
+            if (pkg, *given) not in self.ahead:
+                self.ahead[pkg, *given] = self.builders.submit(self.build, pkg, given)
+
     def build_and_run(self, pkg, names, every, patterns, defines, result):
         """Builds the package's test binary and runs the tests `names` (`every`: all that it has) into `result`, or for
         a program with a harness of its own (`names` None) those that match the patterns."""
         program = names is None
-        root = tempfile.mkdtemp(prefix="tests-", dir=self.args.work)
+        build = self.ahead[pkg, *defines].result() if (pkg, *defines) in self.ahead else self.build(pkg, defines)
+        root, binary, env, result.build_error, result.not_run = build
         try:
-            env, result.build_error, result.not_run = self.build_programs(pkg, root)
-            if not result.build_error and not result.not_run:
-                os.makedirs(f"{root}/deps")
-                binary = f"{root}/deps/t{EXE}"
-                flags = ["-o:none", *STACK_FLAGS]
-                build_defines = self.defines(pkg, [*RUNNER_DEFINES, *defines])
-                if not program:
-                    flags += ["-build-mode:test"]
-                    if self.android and self.sources.declares_main(pkg):
-                        build_defines["MLN_TEST_HOST_MAIN"] = "true"
-                    # The runner logs each state, so that a binary that hangs or dies tells which tests it finished.
-                    build_defines |= {"ODIN_TEST_JSON_REPORT": "report.json", "ODIN_TEST_LOG_STATE_CHANGES": "true"}
-                result.build_error, result.not_run = self.compile(pkg, binary, flags, build_defines)
             if self.android and not (result.build_error or result.not_run):
                 result.not_run = (not program and self.android.list_tests(
                     binary, self.sources.clause(pkg), self.sources.tests(pkg))) or self.android.install(root)
@@ -968,22 +1007,27 @@ class Runner:
         found = {n: gates.gate(file, p.when) for n, (file, p) in self.sources.tests(pkg).items() if p.when}
         return {n: need for n, need in found.items() if need is not None}
 
+    def gated_builds(self, pkg, patterns, defines):
+        """{the defines that build them: the package's gated tests that match the patterns}."""
+        gates, builds = self.gates(pkg, defines), collections.defaultdict(list)
+        for n in select(sorted(n for n in gates if gates[n] != ELSEWHERE), patterns)[0]:
+            builds[gates[n]].append(n)
+        return builds
+
     def run_gated(self, pkg, patterns, defines):
         """Runs the package's gated tests that match the patterns, in a build for each set of defines that they need.
         Returns None when it has none."""
-        tests, gates = self.sources.tests(pkg), self.gates(pkg, defines)
-        names, _ = select(sorted(n for n in gates if gates[n] != ELSEWHERE), patterns)
-        if not names:
+        builds = self.gated_builds(pkg, patterns, defines)
+        if not builds:
             return None
         result = Result()
-        builds = collections.defaultdict(list)
-        for n in names:
-            if gates[n]:
-                builds[gates[n]].append(n)
-            else:
-                result.tests[n] = Test("fail", "no define that builds it was found: `when "
-                                       f"{' && '.join(tests[n][1].when)}`", self.shown(pkg, tests[n][0]))
         for needed, of in sorted(builds.items()):
+            if not needed:
+                for n in of:
+                    file, proc = self.sources.tests(pkg)[n]
+                    result.tests[n] = Test("fail", "no define that builds it was found: `when "
+                                           f"{' && '.join(proc.when)}`", self.shown(pkg, file))
+                continue
             r = self.run_package(pkg, of, [*defines, *needed])
             for what in ("build_error", "not_run"):
                 if getattr(r, what) and not getattr(result, what):
@@ -1124,6 +1168,7 @@ def main():
     ap.add_argument("--defines", type=shlex.split, default=[])  # NAME=VALUE ...
     ap.add_argument("--package-defines", default="")  # <package>:NAME=VALUE,... ...
     ap.add_argument("--jobs", type=lambda n: int(n or 0), default=0)
+    ap.add_argument("--builds", type=int, default=1)  # how many packages build at once
     ap.add_argument("--ios")  # the simulator to run in, with the test host for it and the linker of its programs
     ap.add_argument("--ios-host")
     ap.add_argument("--ios-linker")
@@ -1141,7 +1186,13 @@ def main():
     total, states, gates = collections.Counter(), collections.Counter(), collections.Counter()
     missing = collections.Counter()
     leaks = said = 0
-    for pkg in args.packages.split():
+    packages = args.packages.split()
+    upcoming = iter(packages)
+    for pkg in itertools.islice(upcoming, 2 * args.builds):
+        runner.build_ahead(pkg, args.patterns, defines)
+    for pkg in packages:
+        if following := next(upcoming, None):
+            runner.build_ahead(following, args.patterns, defines)
         runner.said.clear()
         runner.missing.clear()
         clause = runner.sources.clause(pkg)
