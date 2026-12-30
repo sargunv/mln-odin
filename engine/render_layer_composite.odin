@@ -227,7 +227,7 @@ texture_make :: proc(
 		usage = {sampled = true, render_target = true, copy_src = true},
 		sample_count = 1,
 	}
-	bytes := int(size.width) * int(size.height) * int(mln_gfx.texture_format_bytes_per_texel(format) or_else 4)
+	bytes := texture_level_bytes(size, format)
 	made := resources_device_texture(&context_.device, gpu, &desc, bytes) or_return
 	sampler, sampler_err := draw_context_sampler(context_, gpu, mln_gfx.SAMPLER_STATE_DEFAULT)
 	if sampler_err != nil {

@@ -544,6 +544,7 @@ engine/draw_store_test.odin	crates/core/engine/src/draw/store.rs
 engine/draw_target.odin	crates/core/engine/src/draw/target.rs	
 engine/draw_rows.odin	crates/core/engine/src/draw/rows.rs	
 engine/draw_texture2d.odin	crates/core/engine/src/draw/texture2d.rs	
+engine/draw_texture2d_test.odin	crates/core/engine/src/draw/texture2d.rs	
 engine/draw_tile_render_data.odin	crates/core/engine/src/draw/tile_render_data.rs	
 engine/draw_uniform_buffer.odin	crates/core/engine/src/draw/uniform_buffer.rs	
 engine/draw_uniform_buffer_test.odin	crates/core/engine/src/draw/uniform_buffer.rs	

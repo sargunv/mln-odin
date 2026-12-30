@@ -121,6 +121,9 @@ foreign mln_webgpu {
 	device_start_request :: proc(preference: i32, request: ^Device_Request) ---
 	// Whether `device` is a `GPUDevice`, of which `info` then tells.
 	device_wrap :: proc(device: Object, info: ^Device_Info) -> b32 ---
+	// Frees `device` and `state`, the first and third objects of its `Device_Info`,
+	// and no longer listens for the device's errors.
+	device_release :: proc(device, state: Object) ---
 	// The size of the reason why the device was lost, 0 while it isn't.
 	device_lost_reason :: proc(state: Object) -> i32 ---
 	// The size of the first error since the last call, 0 for none.

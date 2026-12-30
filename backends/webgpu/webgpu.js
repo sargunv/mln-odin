@@ -125,9 +125,10 @@ function deviceInfo(module, device, isFallback) {
   });
   // One listener reports the errors of submissions and of the calls that make
   // resources, rather than three asynchronous scopes for each frame.
-  device.addEventListener("uncapturederror", (event) => {
+  state.onError = (event) => {
     state.error ??= event.error.message;
-  });
+  };
+  device.addEventListener("uncapturederror", state.onError);
   const { limits } = device;
   const setsImmediates = (encoder) => typeof encoder?.prototype.setImmediates === "function";
   return [
@@ -273,6 +274,11 @@ export function webgpuImports(module) {
         const words = deviceInfo(module, device, false);
         module.words(info, words.length).set(words);
         return 1;
+      },
+      device_release(device, state) {
+        objects[device].removeEventListener("uncapturederror", objects[state].onError);
+        module.free(state);
+        module.free(device);
       },
       device_lost_reason: (state) => say(objects[state].lost),
       device_error_take(state) {

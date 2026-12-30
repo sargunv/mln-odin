@@ -1329,8 +1329,8 @@ target_device_lease :: proc(self: Target_Device) -> (device: Target_Device, leas
 }
 
 // Why the device was lost, once it is, or nil: the failure of the sessions
-// that render on it. OpenGL devices and a browser's WebGPU device never
-// report one. The error lives in temp memory.
+// that render on it. OpenGL devices never report one. The error lives in temp
+// memory.
 //
 // Not part of the documented API.
 @(require_results)

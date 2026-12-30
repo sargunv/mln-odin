@@ -1681,7 +1681,7 @@ drapes_count :: proc(self: ^Drapes, context_: ^Draw_Context) {
 			texture := (&drape.texture.?) or_continue
 			texture_bytes_ := made_bytes(context_, &texture.texture) or_continue
 			drapes += 1
-			bytes_ += texture_bytes_
+			bytes_ = intrinsics.saturating_add(bytes_, texture_bytes_)
 		}
 	}
 	for &retired in self.retired {
@@ -1689,12 +1689,12 @@ drapes_count :: proc(self: ^Drapes, context_: ^Draw_Context) {
 			stack := (&slot.?) or_continue
 			texture_bytes_ := made_bytes(context_, &stack.texture) or_continue
 			drapes += 1
-			bytes_ += texture_bytes_
+			bytes_ = intrinsics.saturating_add(bytes_, texture_bytes_)
 		}
 	}
 	for &pooled in self.pool {
 		texture_bytes_ := made_bytes(context_, &pooled.texture) or_continue
-		bytes_ += texture_bytes_
+		bytes_ = intrinsics.saturating_add(bytes_, texture_bytes_)
 	}
 	depth_stencil, composite: u64
 	for &targets in self.targets {
@@ -1703,7 +1703,7 @@ drapes_count :: proc(self: ^Drapes, context_: ^Draw_Context) {
 		}
 		composite += layer_composite_bytes(&targets.layer_composite)
 	}
-	held := u64(bytes_) + depth_stencil + composite
+	held := intrinsics.saturating_add(intrinsics.saturating_add(u64(bytes_), depth_stencil), composite)
 	stats := &context_.device.stats.terrain
 	stats.drapes = drapes
 	stats.mem_drapes = int(min(held, u64(max(int))))

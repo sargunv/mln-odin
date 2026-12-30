@@ -76,9 +76,9 @@ device_shared_destroy :: proc(self: ^Device_Shared) {
 
 @(private = "file")
 device_info_destroy :: proc(self: ^Device_Info) {
-	web.object_destroy(&self.state)
 	web.object_destroy(&self.queue)
-	web.object_destroy(&self.device)
+	device_release(self.device, self.state)
+	self^ = {}
 }
 
 // A browser's WebGPU device that renderers share. Clones (`device_clone`) name

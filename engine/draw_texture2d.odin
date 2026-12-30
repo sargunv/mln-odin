@@ -1,5 +1,6 @@
 package mln_engine
 
+import "base:intrinsics"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
@@ -288,13 +289,19 @@ texture2_d_bind :: proc(
 	return texture2_d_create(self, gpu, device)
 }
 
-// The bytes the texture takes, its mip levels' included.
+// The bytes the texture takes, its mip levels' included, saturating.
 @(private)
 texture2_d_bytes :: proc(self: ^Texture2_D) -> int {
-	texel := int(mln_gfx.texture_format_bytes_per_texel(self.format) or_else 4)
-	bytes_ := int(self.size.width) * int(self.size.height) * texel
+	bytes_ := texture_level_bytes(self.size, self.format)
 	// The levels below the first add up to a third of it.
-	return bytes_ + bytes_ / 3 if self.mipmapped else bytes_
+	return intrinsics.saturating_add(bytes_, bytes_ / 3) if self.mipmapped else bytes_
+}
+
+// The bytes of one level of `size` texels of `format`, saturating.
+@(private, require_results)
+texture_level_bytes :: proc(size: mln_gfx.Size, format: mln_gfx.Texture_Format) -> int {
+	texel := mln_gfx.texture_format_bytes_per_texel(format) or_else 4
+	return int(min(u128(size.width) * u128(size.height) * u128(texel), u128(max(int))))
 }
 
 // Lets go of the backend's texture, which goes once the bindings made
