@@ -499,8 +499,8 @@ render_line_layer_line_width :: proc(
 		feature       = feature,
 		feature_state = feature_state,
 	}
-	line_width := mln_style.evaluated_evaluate(&evaluated.line_width, &context_)
-	gap_width := mln_style.evaluated_evaluate(&evaluated.line_gap_width, &context_)
+	line_width := mln_style.evaluated_evaluate_shown(&evaluated.line_width, &context_)
+	gap_width := mln_style.evaluated_evaluate_shown(&evaluated.line_gap_width, &context_)
 	return line_width if gap_width == 0.0 else gap_width + 2.0 * line_width
 }
 
@@ -794,7 +794,7 @@ render_line_layer_prepare :: proc(
 			mln_engine.objects_mesh_set_shader_define(&cached.mesh, res, LINE_PROGRAMS_TILE_CLIP, tile_clip)
 		}
 		line_tile_receive(cached, res, &shadow.map_ if shadow != nil else nil)
-		if changes.paint && line_binders_depends_on_feature_state(binders) {
+		if changes.paint {
 			if rows, ok := &cached.rows.?; ok {
 				mln_engine.feature_rows_update(rows, res, &binders.interleaved_vertex_buffer)
 			}
@@ -964,7 +964,7 @@ render_line_layer_hit :: proc(
 		feature       = feature,
 		feature_state = feature_state,
 	}
-	offset := mln_style.evaluated_evaluate(&evaluated.line_offset, &offset_context)
+	offset := mln_style.evaluated_evaluate_shown(&evaluated.line_offset, &offset_context)
 	width := render_line_layer_line_width(evaluated, feature, zoom, feature_state)
 	if geometry.heights != nil {
 		return raised_line_hit(values, region, feature, geometry, width, offset)
@@ -1257,12 +1257,7 @@ render_line_layer_build_tile :: proc(
 				mln_engine.feature_row_vertex_attributes[:],
 			),
 		)
-		rows = mln_engine.feature_rows_upload(
-			res,
-			geometry,
-			&binders.interleaved_vertex_buffer,
-			line_binders_depends_on_feature_state(binders),
-		) or_return
+		rows = mln_engine.feature_rows_upload(res, geometry, &binders.interleaved_vertex_buffer) or_return
 	}
 	desc.indexes = mln_engine.bucket_indexes(geometry, &bucket.triangles) or_return
 	blended := passes == {.Translucent}
@@ -1534,13 +1529,6 @@ render_line_layer_props :: proc(
 	frame: ^mln_engine.Layer_Frame,
 ) -> Line_Evaluated_Props_UBO {
 	evaluated := &layer.paint
-	color := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_COLOR
-	blur := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_BLUR
-	opacity := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_OPACITY
-	gapwidth := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_GAP_WIDTH
-	offset := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_OFFSET
-	width := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_WIDTH
-	floorwidth := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_FLOOR_WIDTH
 	lighting_mix := mln_style.evaluated_uniform(&evaluated.line_lighting_mix)
 	if raised {
 		lighting_mix = mln_style.light_properties_resolved_ground_lighting_mix(frame.light, lighting_mix)
@@ -1548,13 +1536,13 @@ render_line_layer_props :: proc(
 		lighting_mix = layer_lighting_mix(frame, lighting_mix)
 	}
 	return {
-		color = mln_style.color_to_premultiplied(mln_style.evaluated_constant_or(&evaluated.line_color, color)),
-		blur = mln_style.evaluated_constant_or(&evaluated.line_blur, blur),
-		opacity = mln_style.evaluated_constant_or(&evaluated.line_opacity, opacity),
-		gapwidth = mln_style.evaluated_constant_or(&evaluated.line_gap_width, gapwidth),
-		offset = mln_style.evaluated_constant_or(&evaluated.line_offset, offset),
-		width = mln_style.evaluated_constant_or(&evaluated.line_width, width),
-		floorwidth = mln_style.evaluated_constant_or(&evaluated.line_floor_width, floorwidth),
+		color = mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.line_color)),
+		blur = mln_style.evaluated_uniform(&evaluated.line_blur),
+		opacity = mln_style.evaluated_uniform(&evaluated.line_opacity),
+		gapwidth = mln_style.evaluated_uniform(&evaluated.line_gap_width),
+		offset = mln_style.evaluated_uniform(&evaluated.line_offset),
+		width = mln_style.evaluated_uniform(&evaluated.line_width),
+		floorwidth = mln_style.evaluated_uniform(&evaluated.line_floor_width),
 		lighting_mix = lighting_mix,
 		raised_opacity = raised_opacity,
 	}

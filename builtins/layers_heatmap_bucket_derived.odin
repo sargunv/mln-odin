@@ -104,6 +104,29 @@ heatmap_binders_depends_on_feature_state :: proc(self: ^Heatmap_Binders) -> bool
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.heatmap_weight.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+@(private)
+heatmap_binders_is_dynamic :: proc(self: ^Heatmap_Binders) -> bool {
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.heatmap_radius.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.heatmap_weight.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+@(private)
+heatmap_binders_step :: proc(self: ^Heatmap_Binders, paint: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := &paint.heatmap_radius
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.heatmap_radius.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.heatmap_weight
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.heatmap_weight.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
 // one has values per vertex: the constant ones.
 @(private)
@@ -162,6 +185,8 @@ heatmap_binders_type := mln_engine.Paint_Binders_Type(Heatmap_Binders, mln_style
 	populate                 = heatmap_binders_populate,
 	feature_state            = heatmap_binders_feature_state,
 	depends_on_feature_state = heatmap_binders_depends_on_feature_state,
+	is_dynamic               = heatmap_binders_is_dynamic,
+	step                     = heatmap_binders_step,
 	clone                    = heatmap_binders_clone,
 	destroy                  = heatmap_binders_destroy,
 	write                    = heatmap_binders_write,

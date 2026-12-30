@@ -7,6 +7,12 @@ import "mln:support"
 import mln_style "../style"
 import mln_wire "../wire"
 
+Paint_Step :: enum u8 {
+	Unchanged,
+	Updated,
+	Rebuild,
+}
+
 // Rust `trait PaintBinders`: a typed table over the binders `B` of the evaluated
 // paint values `P` (its associated type `Paint`), which `derive(PaintPropertyBinders(P))`
 // writes as `<b>_type`.
@@ -18,10 +24,12 @@ Paint_Binders_Type :: struct($B, $P: typeid) {
 	populate:                 proc(self: ^B, cx: ^Populate_Context),
 	feature_state:            proc(self: ^B, states: ^Feature_States, layer: ^Tile_Layer),
 	depends_on_feature_state: proc(self: ^B) -> bool,
-	// nil: visits `vertices` with `depends_on_feature_state`.
+	is_dynamic:               proc(self: ^B) -> bool,
+	step:                     proc(self: ^B, paint: ^P) -> Paint_Step,
+	// nil: visits `vertices` with `is_dynamic`.
 	visit_vertices:           proc(
 		self: ^B,
-		f: support.Closure(proc(env: rawptr, vertices: ^Interleaved_Vertex_Buffer, depends: bool)),
+		f: support.Closure(proc(env: rawptr, vertices: ^Interleaved_Vertex_Buffer, dynamic_: bool)),
 	),
 	// The supertraits: `Clone`, drop and `Wire`.
 	clone:                    proc(self: ^B, allocator := context.allocator) -> B,
@@ -180,6 +188,7 @@ Paint_Property_Binder_Base_VTable :: struct {
 	repopulates:              proc(b: ^Paint_Property_Binder_Base) -> bool,
 	binder_vertex_count:      proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer) -> int,
 	depends_on_feature_state: proc(b: ^Paint_Property_Binder_Base) -> bool,
+	step:                     proc(b: ^Paint_Property_Binder_Base, value: any) -> Paint_Step,
 }
 
 paint_property_binder_base_set_interleaved :: proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer) {
@@ -204,6 +213,14 @@ paint_property_binder_base_update_vectors :: proc(b: ^Paint_Property_Binder_Base
 
 paint_property_binder_base_depends_on_feature_state :: proc(b: ^Paint_Property_Binder_Base) -> bool {
 	return b.vtable.depends_on_feature_state(b)
+}
+
+paint_property_binder_base_is_dynamic :: proc(b: ^Paint_Property_Binder_Base) -> bool {
+	return b.vtable.depends_on_feature_state(b)
+}
+
+paint_property_binder_base_step :: proc(b: ^Paint_Property_Binder_Base, value: any, buffer: ^Interleaved_Vertex_Buffer) -> Paint_Step {
+	return b.vtable.step(b, value)
 }
 
 // Rust `PaintPropertyBinder<T>`: a constant, or each vertex's value at `offset` in the
@@ -267,6 +284,20 @@ binder_vtable :: proc($T: typeid) -> ^Paint_Property_Binder_Base_VTable {
 		depends_on_feature_state = proc(b: ^Paint_Property_Binder_Base) -> bool {
 			return false
 		},
+		// Takes a new constant, and asks for new rows for anything else.
+		step = proc(b: ^Paint_Property_Binder_Base, value: any) -> Paint_Step {
+			binder := container_of(b, Paint_Property_Binder(T), "paint_property_binder_base")
+			assert(value.id == mln_style.Evaluated(T))
+			value := (^mln_style.Evaluated(T))(value.data)
+			if !binder.is_constant || !mln_style.evaluated_is_constant(value) {
+				return .Rebuild
+			}
+			if binder.value == value.constant {
+				return .Unchanged
+			}
+			binder.value = value.constant
+			return .Updated
+		},
 	}
 	return &vtable
 }
@@ -324,7 +355,7 @@ paint_attributes :: proc(buffer: ^Interleaved_Vertex_Buffer, vertices: ^Vertex_B
 }
 
 // Rust `layer::paint_vertices`: a copy of the paint vertices.
-paint_vertices :: proc(res: ^Resources, geometry: ^Bucket_Geometry, buffer: ^Interleaved_Vertex_Buffer, depends_on_feature_state: bool) -> (paint: Vertex_Buffer, ok: bool) {
+paint_vertices :: proc(res: ^Resources, geometry: ^Bucket_Geometry, buffer: ^Interleaved_Vertex_Buffer, dynamic_: bool) -> (paint: Vertex_Buffer, ok: bool) {
 	if len(buffer.shared_vertex_vector.data) == 0 {
 		return
 	}

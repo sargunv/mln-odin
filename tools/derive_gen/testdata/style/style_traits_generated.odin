@@ -73,6 +73,11 @@ paint_set_field :: proc {
 	every_kind_paint_field,
 }
 
+paint_set_has_feature_transition :: proc {
+	circle_paint_properties_has_feature_transition,
+	every_kind_paint_has_feature_transition,
+}
+
 paint_set_has_transition :: proc {
 	circle_paint_properties_has_transition,
 	every_kind_paint_has_transition,

@@ -120,6 +120,57 @@ circle_binders_depends_on_feature_state :: proc(self: ^Circle_Binders) -> bool {
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_stroke_width.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+circle_binders_is_dynamic :: proc(self: ^Circle_Binders) -> bool {
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.circle_blur.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.circle_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.circle_opacity.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.circle_radius.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.circle_stroke_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.circle_stroke_opacity.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.circle_stroke_width.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+circle_binders_step :: proc(self: ^Circle_Binders, paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := &paint.circle_blur
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_blur.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.circle_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.circle_opacity
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_opacity.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.circle_radius
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_radius.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.circle_stroke_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_stroke_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.circle_stroke_opacity
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_stroke_opacity.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.circle_stroke_width
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_stroke_width.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
 // one has values per vertex: the constant ones.
 circle_binders_uniforms :: proc(evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
@@ -164,7 +215,7 @@ circle_binders_paint :: proc(self: ^Circle_Binders, evaluated: ^mln_style.Circle
 
 // Uploads or reuses the paint vertex buffer for `geometry` and returns its bound attributes.
 circle_binders_bind_paint :: proc(self: ^Circle_Binders, res: ^mln_engine.Resources, geometry: ^mln_engine.Bucket_Geometry, evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> mln_engine.Paint_Attributes {
-	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, circle_binders_depends_on_feature_state(self))
+	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, circle_binders_is_dynamic(self))
 	defer if has_paint {
 		mln_engine.vertex_buffer_destroy(&paint)
 	}
@@ -208,6 +259,8 @@ circle_binders_type := mln_engine.Paint_Binders_Type(Circle_Binders, mln_style.C
 	populate                 = circle_binders_populate,
 	feature_state            = circle_binders_feature_state,
 	depends_on_feature_state = circle_binders_depends_on_feature_state,
+	is_dynamic               = circle_binders_is_dynamic,
+	step                     = circle_binders_step,
 	clone                    = circle_binders_clone,
 	destroy                  = circle_binders_destroy,
 	write                    = circle_binders_write,
@@ -262,8 +315,15 @@ circle_row_binders_source_rows :: proc(self: ^Circle_Row_Binders) -> bool {
 
 // Whether the rows of binders of `paint`'s values hold one stop per field.
 circle_row_binders_source_rows_for :: proc(paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> bool {
-	return mln_style.evaluated_is_zoom_constant(&paint.circle_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.circle_radius)
+	if _, animates := mln_style.evaluated_transition_progress(&paint.circle_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.circle_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.circle_radius); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.circle_radius) {
+		return false
+	}
+	return true
 }
 
 // Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
@@ -342,6 +402,27 @@ circle_row_binders_depends_on_feature_state :: proc(self: ^Circle_Row_Binders) -
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_radius.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+circle_row_binders_is_dynamic :: proc(self: ^Circle_Row_Binders) -> bool {
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.circle_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.circle_radius.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+circle_row_binders_step :: proc(self: ^Circle_Row_Binders, paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := &paint.circle_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.circle_radius
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_radius.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
 // one has values per vertex: the constant ones.
 circle_row_binders_uniforms :: proc(evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
@@ -381,7 +462,7 @@ circle_row_binders_paint :: proc(self: ^Circle_Row_Binders, evaluated: ^mln_styl
 
 // Uploads or reuses the paint vertex buffer for `geometry` and returns its bound attributes.
 circle_row_binders_bind_paint :: proc(self: ^Circle_Row_Binders, res: ^mln_engine.Resources, geometry: ^mln_engine.Bucket_Geometry, evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> mln_engine.Paint_Attributes {
-	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, circle_row_binders_depends_on_feature_state(self))
+	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, circle_row_binders_is_dynamic(self))
 	defer if has_paint {
 		mln_engine.vertex_buffer_destroy(&paint)
 	}
@@ -415,6 +496,8 @@ circle_row_binders_type := mln_engine.Paint_Binders_Type(Circle_Row_Binders, mln
 	populate                 = circle_row_binders_populate,
 	feature_state            = circle_row_binders_feature_state,
 	depends_on_feature_state = circle_row_binders_depends_on_feature_state,
+	is_dynamic               = circle_row_binders_is_dynamic,
+	step                     = circle_row_binders_step,
 	clone                    = circle_row_binders_clone,
 	destroy                  = circle_row_binders_destroy,
 	write                    = circle_row_binders_write,
@@ -529,6 +612,27 @@ circle_fixed_row_binders_depends_on_feature_state :: proc(self: ^Circle_Fixed_Ro
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.circle_blur.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+circle_fixed_row_binders_is_dynamic :: proc(self: ^Circle_Fixed_Row_Binders) -> bool {
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.circle_radius.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.circle_blur.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+circle_fixed_row_binders_step :: proc(self: ^Circle_Fixed_Row_Binders, paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := &paint.circle_radius
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_radius.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.circle_blur
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.circle_blur.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
 // one has values per vertex: the constant ones.
 circle_fixed_row_binders_uniforms :: proc(evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
@@ -568,7 +672,7 @@ circle_fixed_row_binders_paint :: proc(self: ^Circle_Fixed_Row_Binders, evaluate
 
 // Uploads or reuses the paint vertex buffer for `geometry` and returns its bound attributes.
 circle_fixed_row_binders_bind_paint :: proc(self: ^Circle_Fixed_Row_Binders, res: ^mln_engine.Resources, geometry: ^mln_engine.Bucket_Geometry, evaluated: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> mln_engine.Paint_Attributes {
-	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, circle_fixed_row_binders_depends_on_feature_state(self))
+	paint, has_paint := mln_engine.paint_vertices(res, geometry, &self.interleaved_vertex_buffer, circle_fixed_row_binders_is_dynamic(self))
 	defer if has_paint {
 		mln_engine.vertex_buffer_destroy(&paint)
 	}
@@ -602,6 +706,8 @@ circle_fixed_row_binders_type := mln_engine.Paint_Binders_Type(Circle_Fixed_Row_
 	populate                 = circle_fixed_row_binders_populate,
 	feature_state            = circle_fixed_row_binders_feature_state,
 	depends_on_feature_state = circle_fixed_row_binders_depends_on_feature_state,
+	is_dynamic               = circle_fixed_row_binders_is_dynamic,
+	step                     = circle_fixed_row_binders_step,
 	clone                    = circle_fixed_row_binders_clone,
 	destroy                  = circle_fixed_row_binders_destroy,
 	write                    = circle_fixed_row_binders_write,

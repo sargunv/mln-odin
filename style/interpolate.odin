@@ -10,6 +10,15 @@ import "mln:support"
 // `to`. derive_gen writes the proc group `interpolate`, of the procs below that
 // carry an `// impl(Interpolate)` marker, into `style_traits_generated.odin`.
 
+// Whether a layer's paint rows can hold each feature's blend of two values of
+// `T`, so that a transition to or from a data-driven value shows. A constant:
+// it folds where it is called.
+@(private)
+@(require_results)
+interpolates_per_feature :: proc($T: typeid) -> bool {
+	return T == f32 || T == Color
+}
+
 // `a * (1.0 - t) + b * t`.
 // impl(Interpolate)
 @(require_results)

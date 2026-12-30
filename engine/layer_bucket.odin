@@ -71,8 +71,18 @@ Upload :: struct {
 Kind :: union #no_nil {
 	// Moves the data into the context's stores.
 	Geometry_Upload,
+	Kind_Step,
 	Kind_Repaint,
 	Kind_Feature_State,
+}
+
+// Advances the transitions of the layer `layer_id`, and records the most that a
+// stream needs.
+@(private = "file")
+Kind_Step :: struct {
+	layer_id: string, // Borrowed: valid until the upload returns.
+	paint:    any, // Borrowed: valid until the upload returns.
+	step:     Paint_Step,
 }
 
 // Prepares all streams of the layer `layer_id` before changing any of them. Icon
@@ -167,7 +177,7 @@ upload_derive_data :: proc(
 }
 
 // Names `binders`, whose values the bucket's draws read (`paint_vertices`).
-// Values that feature state rewrites stay with the bucket.
+// Dynamic values stay with the bucket.
 upload_binders :: proc(self: ^Upload, binders: ^Layer_Binders($P), binders_type: ^Paint_Binders_Type(P, $V)) {
 	for &layer in binders.layers {
 		upload_paint(self, layer.id, &layer.binders, binders_type)
@@ -175,8 +185,8 @@ upload_binders :: proc(self: ^Upload, binders: ^Layer_Binders($P), binders_type:
 }
 
 // Names `binders`, one row per feature, padded to a whole number of RGBA texels,
-// which the bucket's draws read (`feature_rows_upload`). Rows that feature state
-// rewrites stay with the bucket.
+// which the bucket's draws read (`feature_rows_upload`). Dynamic rows stay with
+// the bucket.
 upload_rows :: proc(self: ^Upload, binders: ^Layer_Binders($P), binders_type: ^Paint_Binders_Type(P, $V)) {
 	for &layer in binders.layers {
 		upload_paint_rows(self, layer.id, &layer.binders, binders_type)
@@ -192,7 +202,7 @@ upload_paint_rows :: proc(self: ^Upload, layer_id: string, binders: ^$P, binders
 			geometry_upload_move_rows(
 				&kind,
 				binders_type.vertices(binders),
-				binders_type.depends_on_feature_state(binders),
+				paint_binders_type_is_dynamic(binders_type, binders),
 			)
 			return
 		}
@@ -244,22 +254,29 @@ repaint_rows :: proc(kind: ^Kind_Repaint, binders: ^$P, binders_type: ^Paint_Bin
 // Names `binders`, the layer `layer_id`'s, as `upload_binders` names each
 // layer's, for a bucket that keeps a layer's binders its own way.
 upload_paint :: proc(self: ^Upload, layer_id: string, binders: ^$P, binders_type: ^Paint_Binders_Type(P, $V)) {
-	depends_on_feature_state := binders_type.depends_on_feature_state(binders)
 	switch &kind in self.kind {
 	case Geometry_Upload:
 		if binders_type.visit_vertices != nil {
 			binders_type.visit_vertices(binders, {
-				call = proc(env: rawptr, vertices: ^Interleaved_Vertex_Buffer, depends: bool) {
-					geometry_upload_move_paint((^Geometry_Upload)(env), vertices, depends)
+				call = proc(env: rawptr, vertices: ^Interleaved_Vertex_Buffer, dynamic_: bool) {
+					geometry_upload_move_paint((^Geometry_Upload)(env), vertices, dynamic_)
 				},
 				env = &kind,
 			})
 		} else {
-			geometry_upload_move_paint(&kind, binders_type.vertices(binders), depends_on_feature_state)
+			geometry_upload_move_paint(
+				&kind,
+				binders_type.vertices(binders),
+				paint_binders_type_is_dynamic(binders_type, binders),
+			)
+		}
+	case Kind_Step:
+		if layer_id == kind.layer_id && kind.paint.id == typeid_of(V) && binders_type.step != nil {
+			kind.step = max(kind.step, binders_type.step(binders, (^V)(kind.paint.data)))
 		}
 	case Kind_Repaint:
 	case Kind_Feature_State:
-		if layer_id == kind.layer_id && depends_on_feature_state {
+		if layer_id == kind.layer_id && binders_type.depends_on_feature_state(binders) {
 			binders_type.feature_state(binders, kind.states, kind.layer)
 			kind.rewrote = true
 		}
@@ -379,6 +396,7 @@ Erased_Bucket_VTable :: struct {
 		layer: ^Tile_Layer,
 		layer_id: string,
 	) -> bool,
+	step:              proc(self: ^Erased_Bucket, layer_id: string, paint: any) -> Paint_Step,
 	repaint:           proc(
 		self: ^Erased_Bucket,
 		layer_id: string,
@@ -428,6 +446,13 @@ erased_bucket_set_feature_state :: proc(
 	layer_id: string,
 ) -> bool {
 	return self.vtable.set_feature_state(self, states, layer, layer_id)
+}
+
+// Advances the transitions of the layer `layer_id` that use the current rows to
+// `paint`, the layer's evaluated paint set.
+@(private, require_results)
+erased_bucket_step :: proc(self: ^Erased_Bucket, layer_id: string, paint: any) -> Paint_Step {
+	return self.vtable.step(self, layer_id, paint)
 }
 
 // Rebuilds the paint of the layer `layer_id` from its indexed features for
@@ -514,6 +539,15 @@ bucket_stored_vtable :: proc($B: typeid) -> ^Erased_Bucket_VTable {
 			self.type.upload(&self.bucket, &upload)
 			state, ok := upload.kind.(Kind_Feature_State)
 			return ok && state.rewrote
+		},
+		step = proc(self: ^Erased_Bucket, layer_id: string, paint: any) -> Paint_Step {
+			self := container_of(self, Bucket_Stored(B), "erased_bucket")
+			upload := Upload {
+				kind = Kind_Step{layer_id = layer_id, paint = paint},
+			}
+			self.type.upload(&self.bucket, &upload)
+			step, ok := upload.kind.(Kind_Step)
+			return step.step if ok else .Unchanged
 		},
 		repaint = proc(
 			self: ^Erased_Bucket,

@@ -229,6 +229,9 @@ Source_Tiles :: struct {
 	last_tile_range:              Maybe(Tile_Range),
 	// What each cover update builds, kept for the allocations.
 	scratch:                      Cover_Scratch, // Owned.
+	// The buckets whose paint an update animated, for the frame's
+	// `source_tiles_coalesce_feature_state`.
+	animated:                     [dynamic]Simple_Identity, // Owned.
 	// The last update's ideal cover, inside the source's bounds, for the
 	// benchmarks' measure of what a frame shows (bench.odin).
 	ideal:                        Source_Tiles_Ideal, // Owned; feature: bench.
@@ -251,6 +254,7 @@ source_tiles_make :: proc(info: Source_Info, allocator := context.allocator) -> 
 		cache_enabled                = true,
 		last_subdivision_granularity = mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE,
 		scratch                      = cover_scratch_default(allocator),
+		animated                     = make([dynamic]Simple_Identity, allocator),
 		allocator                    = allocator,
 	}
 	when FEATURE_BENCH {
@@ -273,6 +277,7 @@ source_tiles_destroy :: proc(self: ^Source_Tiles) {
 		mln_style.world_mapping_destroy(&kept.world)
 	}
 	cover_scratch_destroy(&self.scratch)
+	delete(self.animated)
 	when FEATURE_BENCH {
 		delete(self.ideal)
 	}
@@ -1219,6 +1224,9 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 			}
 			updated := tile_layer_properties_updated(&slot.tile, layer_properties, &place)
 			entry.needs_rendering |= updated.draws
+			if bucket, ok := updated.animated.?; ok {
+				append(&self.animated, bucket)
+			}
 			if updated.relayout {
 				append(&relayout, entry.key)
 			}
@@ -1593,6 +1601,10 @@ source_tiles_rendered_count :: proc(self: ^Source_Tiles) -> int {
 // `changed`.
 @(private)
 source_tiles_coalesce_feature_state :: proc(self: ^Source_Tiles, changed: ^Changed_Buckets) {
+	for bucket in self.animated {
+		changed_buckets_mark(changed, bucket, {paint = true})
+	}
+	clear(&self.animated)
 	tiles := make([dynamic]^Feature_State_Target, 0, mln_style.sorted_map_len(&self.rendered), context.temp_allocator)
 	for &entry in mln_style.sorted_map_values(&self.rendered) {
 		slot := mln_style.sorted_map_get(&self.tiles, entry.key) or_continue

@@ -739,6 +739,8 @@ Repaint_Place :: struct {
 Layer_Update :: struct {
 	// Whether the tile draws the layer.
 	draws:    bool,
+	// The bucket whose paint values took the frame of a transition.
+	animated: Maybe(Simple_Identity),
 	// Whether the tile needs laying out again for them.
 	relayout: bool,
 }
@@ -1063,7 +1065,8 @@ contents_bucket :: proc(self: ^Contents, layer_impl: ^mln_style.Erased_Layer_Sty
 
 // Whether a layer with `layer_properties` draws from these contents: for a
 // geometry tile, whether its layout has the layer, whose render data then takes
-// the new properties. Where their data-driven values changed, its bucket writes
+// the new properties. Where only a transition of their data-driven values went on,
+// its bucket mixes them (`erased_bucket_step`); where the values changed, it writes
 // them again from the tile's data at `place` (`geometry_contents_repaint`), or the
 // tile lays out again. Borrows `layer_properties`, and retains it where it takes
 // it.
@@ -1112,8 +1115,21 @@ geometry_contents_layer_properties_updated :: proc(
 		// The source already requested a new layout.
 		return
 	}
-	if mln_style.erased_layer_style_repaints_rows(old_style) &&
-	   (!same_constants || (!same_style && mln_style.erased_layer_style_layout_difference(old_style, style))) {
+	step := Paint_Step.Unchanged
+	switch {
+	case !mln_style.erased_layer_style_repaints_rows(old_style):
+	case !same_constants || (!same_style && mln_style.erased_layer_style_layout_difference(old_style, style)):
+		step = .Rebuild
+	case erased_evaluated_layer_has_feature_transition(laid.layer) ||
+	     erased_evaluated_layer_has_feature_transition(layer_properties):
+		bucket := buckets.buckets[laid.bucket]
+		id := mln_style.erased_layer_style_base(style).id
+		step = erased_bucket_step(bucket, id, erased_evaluated_layer_paint(layer_properties))
+		if step == .Updated {
+			update.animated = erased_bucket_id(bucket)
+		}
+	}
+	if step == .Rebuild {
 		if self.relayout_asked {
 			return
 		}

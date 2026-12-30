@@ -71,11 +71,26 @@ Evaluated :: union($T: typeid) #no_nil {
 	// Different for each feature: the expression evaluates for each, with
 	// `default` where it gives no value.
 	Evaluated_Per_Feature(T),
+	// Owned. Different for each feature while it changes from one value to
+	// another, which each tile evaluates for its features.
+	^Evaluated_Transition(T),
 }
 
 Evaluated_Per_Feature :: struct($T: typeid) {
 	expression: Property_Expression(T),
 	default:    T,
+}
+
+// A transition between two values of a property, at least one of which
+// differs by feature. The value it comes from can be a transition too, one that
+// this one interrupted.
+Evaluated_Transition :: struct($T: typeid) {
+	from:     Evaluated(T),
+	to:       Evaluated(T),
+	// The share of the way from `from` to `to`, eased.
+	progress: f32,
+	// The camera's zoom at which the expressions evaluate for the frame.
+	zoom:     f64,
 }
 
 // Copies the values and shares the expression. Returns memory from `allocator`;
@@ -92,6 +107,16 @@ evaluated_clone :: proc(self: ^Evaluated($T), allocator := context.allocator) ->
 			expression = property_expression_clone(&v.expression, allocator),
 			default = converted_value_clone(&v.default, allocator),
 		}
+	case ^Evaluated_Transition(T):
+		return new_clone(
+			Evaluated_Transition(T) {
+				from = evaluated_clone(&v.from, allocator),
+				to = evaluated_clone(&v.to, allocator),
+				progress = v.progress,
+				zoom = v.zoom,
+			},
+			allocator,
+		)
 	}
 	return {}
 }
@@ -113,12 +138,22 @@ evaluated_equal :: proc(a, b: ^Evaluated($T)) -> bool {
 			property_expression_equal(&x.expression, &y.expression) &&
 			converted_value_equal(&x.default, &y.default) \
 		)
+	case ^Evaluated_Transition(T):
+		y, ok := b.(^Evaluated_Transition(T))
+		return(
+			ok &&
+			x.progress == y.progress &&
+			x.zoom == y.zoom &&
+			evaluated_equal(&x.from, &y.from) &&
+			evaluated_equal(&x.to, &y.to) \
+		)
 	}
 	return false
 }
 
-// Writes `Constant(..)`, `CrossFaded(..)` or `PerFeature { expression: ..,
-// default: .. }`.
+// Writes `Constant(..)`, `CrossFaded(..)`, `PerFeature { expression: ..,
+// default: .. }` or `Transition(Transition { from: .., to: .., progress: ..,
+// zoom: .. })`.
 @(private)
 evaluated_debug_format :: proc(b: ^strings.Builder, self: ^Evaluated($T)) {
 	switch &v in self {
@@ -136,6 +171,16 @@ evaluated_debug_format :: proc(b: ^strings.Builder, self: ^Evaluated($T)) {
 		strings.write_string(b, ", default: ")
 		converted_value_debug_format(b, &v.default)
 		strings.write_string(b, " }")
+	case ^Evaluated_Transition(T):
+		strings.write_string(b, "Transition(Transition { from: ")
+		evaluated_debug_format(b, &v.from)
+		strings.write_string(b, ", to: ")
+		evaluated_debug_format(b, &v.to)
+		strings.write_string(b, ", progress: ")
+		converted_value_debug_format(b, &v.progress)
+		strings.write_string(b, ", zoom: ")
+		converted_value_debug_format(b, &v.zoom)
+		strings.write_string(b, " })")
 	}
 }
 
@@ -149,12 +194,16 @@ evaluated_destroy :: proc(self: ^Evaluated($T), allocator := context.allocator) 
 	case Evaluated_Per_Feature(T):
 		property_expression_destroy(&v.expression, allocator)
 		converted_value_destroy(&v.default, allocator)
+	case ^Evaluated_Transition(T):
+		evaluated_destroy(&v.from, allocator)
+		evaluated_destroy(&v.to, allocator)
+		free(v, allocator)
 	}
 	self^ = {}
 }
 
 // Writes the variant's tag (0 constant, 1 cross-faded, 2 per
-// feature), then its values.
+// feature, 3 transition), then its values.
 // impl(Wire)
 evaluated_write :: proc(self: ^Evaluated($T), w: ^mln_wire.Writer) {
 	switch &v in self {
@@ -169,6 +218,12 @@ evaluated_write :: proc(self: ^Evaluated($T), w: ^mln_wire.Writer) {
 		mln_wire.write_tag(w, 2)
 		property_expression_write(&v.expression, w)
 		converted_value_write(&v.default, w)
+	case ^Evaluated_Transition(T):
+		mln_wire.write_tag(w, 3)
+		evaluated_write(&v.from, w)
+		evaluated_write(&v.to, w)
+		mln_wire.f32_write(&v.progress, w)
+		mln_wire.f64_write(&v.zoom, w)
 	}
 }
 
@@ -194,6 +249,17 @@ evaluated_read :: proc($E: typeid/Evaluated($T), r: ^mln_wire.Reader) -> (value:
 			return
 		}
 		return Evaluated_Per_Feature(T){expression = expression, default = default}, true
+	case 3:
+		transition: Evaluated_Transition(T)
+		defer if !ok {
+			evaluated_destroy(&transition.from)
+			evaluated_destroy(&transition.to)
+		}
+		transition.from = evaluated_read(E, r) or_return
+		transition.to = evaluated_read(E, r) or_return
+		transition.progress = mln_wire.f32_read(f32, r) or_return
+		transition.zoom = mln_wire.f64_read(f64, r) or_return
+		return new_clone(transition), true
 	case:
 		mln_wire.reader_fail_tag(r)
 	}
@@ -451,13 +517,40 @@ evaluated_per_feature :: proc(
 
 @(require_results)
 evaluated_is_constant :: proc(self: ^Evaluated($T)) -> bool {
-	_, per_feature := self.(Evaluated_Per_Feature(T))
-	return !per_feature
+	#partial switch _ in self {
+	case Evaluated_Per_Feature(T), ^Evaluated_Transition(T):
+		return false
+	}
+	return true
+}
+
+// The value, or of a transition, the value it goes to: for what can't mix each
+// feature's values, such as plugin layers' draws. Takes ownership of `self`,
+// which came from `allocator`.
+@(require_results)
+evaluated_settled :: proc(self: Evaluated($T), allocator := context.allocator) -> Evaluated(T) {
+	transition, ok := self.(^Evaluated_Transition(T))
+	if !ok {
+		return self
+	}
+	to := transition.to
+	evaluated_destroy(&transition.from, allocator)
+	free(transition, allocator)
+	return to
+}
+
+// The share of the way that a transition between values that differ by feature
+// has come; not ok for any other value.
+@(require_results)
+evaluated_transition_progress :: proc(self: ^Evaluated($T)) -> (progress: f32, ok: bool) {
+	transition := self.(^Evaluated_Transition(T)) or_return
+	return transition.progress, true
 }
 
 // The value for every feature: the constant, the faded-to value, or for
-// a value that differs by feature, the default. Borrowed: `self` owns what it
-// holds.
+// a value that differs by feature, the default. A transition's is the value it
+// comes from, which the draws of buckets laid out before it began show until
+// their tiles are laid out again. Borrowed: `self` owns what it holds.
 @(require_results)
 evaluated_uniform :: proc(self: ^Evaluated($T)) -> T {
 	switch &v in self {
@@ -467,6 +560,8 @@ evaluated_uniform :: proc(self: ^Evaluated($T)) -> T {
 		return v.to
 	case Evaluated_Per_Feature(T):
 		return v.default
+	case ^Evaluated_Transition(T):
+		return evaluated_uniform(&v.from)
 	}
 	return {}
 }
@@ -504,16 +599,23 @@ evaluated_faded :: proc(self: ^Evaluated($T)) -> Faded(^T) {
 		return {&v.default, &v.default}
 	case Faded(T):
 		return {&v.from, &v.to}
+	case ^Evaluated_Transition(T):
+		return evaluated_faded(&v.to)
 	}
 	return {}
 }
 
-// The expression of a value that differs by feature; nil for any other. It
-// borrows `self`.
+// The expression of a value that differs by feature, or of a transition, the
+// expression it goes to; nil for any other. It borrows `self`.
 @(require_results)
 evaluated_expression :: proc(self: ^Evaluated($T)) -> ^Property_Expression(T) {
-	per_feature, ok := &self.(Evaluated_Per_Feature(T))
-	return &per_feature.expression if ok else nil
+	#partial switch &v in self {
+	case Evaluated_Per_Feature(T):
+		return &v.expression
+	case ^Evaluated_Transition(T):
+		return evaluated_expression(&v.to)
+	}
+	return nil
 }
 
 // Whether the value doesn't change with the zoom: it is the same for every
@@ -526,6 +628,9 @@ evaluated_is_zoom_constant :: proc(self: ^Evaluated($T)) -> bool {
 
 @(require_results)
 evaluated_dependencies :: proc(self: ^Evaluated($T)) -> Dependencies {
+	if transition, ok := self.(^Evaluated_Transition(T)); ok {
+		return evaluated_dependencies(&transition.from) | evaluated_dependencies(&transition.to)
+	}
 	expression := evaluated_expression(self)
 	return property_expression_base_dependencies(&expression.base) if expression != nil else {}
 }
@@ -544,7 +649,68 @@ evaluated_host_function_refs :: proc(self: ^Evaluated($T)) -> ^Sorted_Set(string
 	return property_expression_base_host_function_refs(&expression.base) if expression != nil else nil
 }
 
-// The value for the feature in `context_`. Returns memory from `allocator`.
+// Adds the global-state keys that the value reads to `refs`: of a transition,
+// both ends'. The keys borrow `self`.
+evaluated_collect_global_state_refs :: proc(self: ^Evaluated($T), refs: ^Sorted_Set(string)) {
+	if transition, ok := self.(^Evaluated_Transition(T)); ok {
+		evaluated_collect_global_state_refs(&transition.from, refs)
+		evaluated_collect_global_state_refs(&transition.to, refs)
+	} else if keys := evaluated_global_state_refs(self); keys != nil {
+		sorted_set_extend(refs, sorted_set_iter(keys))
+	}
+}
+
+// Adds the host functions that the value calls to `refs`: of a transition, both
+// ends'. The names borrow `self`.
+evaluated_collect_host_function_refs :: proc(self: ^Evaluated($T), refs: ^Sorted_Set(string)) {
+	if transition, ok := self.(^Evaluated_Transition(T)); ok {
+		evaluated_collect_host_function_refs(&transition.from, refs)
+		evaluated_collect_host_function_refs(&transition.to, refs)
+	} else if names := evaluated_host_function_refs(self); names != nil {
+		sorted_set_extend(refs, sorted_set_iter(names))
+	}
+}
+
+// The value for the feature in `context_`, at the integer zoom below where the
+// expression reads that one. Returns memory from `allocator`.
+@(require_results)
+evaluated_evaluate_endpoint :: proc(
+	self: ^Evaluated($T),
+	context_: ^Evaluation_Context,
+	allocator := context.allocator,
+) -> T {
+	expression := evaluated_expression(self)
+	if expression == nil || !expression.base.use_integer_zoom {
+		return evaluated_evaluate(self, context_, allocator)
+	}
+	cx := context_^
+	if zoom, ok := cx.zoom.?; ok {
+		cx.zoom = support.floor(zoom)
+	}
+	return evaluated_evaluate(self, &cx, allocator)
+}
+
+// The value for the feature in `context_` as the draws show it: of a
+// transition, the way from its first end's to its second's that it has come.
+// Only the types that `interpolates_per_feature` names are shown so.
+@(require_results)
+evaluated_evaluate_shown :: proc(
+	self: ^Evaluated($T),
+	context_: ^Evaluation_Context,
+) -> T where T == f32 ||
+	T == Color {
+	transition, ok := self.(^Evaluated_Transition(T))
+	if !ok {
+		return evaluated_evaluate_endpoint(self, context_)
+	}
+	from := evaluated_evaluate_shown(&transition.from, context_)
+	to := evaluated_evaluate_shown(&transition.to, context_)
+	return interpolate(from, to, f64(transition.progress))
+}
+
+// The value for the feature in `context_`. What reads one value takes the one
+// that a transition goes to; a query reads the one that the draws show
+// (`evaluated_evaluate_shown`). Returns memory from `allocator`.
 @(require_results)
 evaluated_evaluate :: proc(self: ^Evaluated($T), context_: ^Evaluation_Context, allocator := context.allocator) -> T {
 	switch &v in self {
@@ -559,6 +725,8 @@ evaluated_evaluate :: proc(self: ^Evaluated($T), context_: ^Evaluation_Context, 
 			converted_value_clone(&v.default, allocator),
 			allocator,
 		)
+	case ^Evaluated_Transition(T):
+		return evaluated_evaluate(&v.to, context_, allocator)
 	}
 	return {}
 }
@@ -595,6 +763,8 @@ evaluated_evaluate_faded :: proc(
 		cx.zoom = zoom + 1.0
 		to := property_expression_evaluate(expression, &cx, converted_value_clone(default, allocator), allocator)
 		return {from, to}
+	case ^Evaluated_Transition(T):
+		return evaluated_evaluate_faded(&v.to, context_, allocator)
 	}
 	return {}
 }
@@ -613,4 +783,46 @@ evaluated_interpolate :: proc(self, to: Evaluated($T), t: f64, allocator := cont
 		return interpolate(from_constant^, to_constant^, t)
 	}
 	return evaluated_clone(&self, allocator)
+}
+
+// `self` on its way to `to`, `t` of the way at `zoom`. Two constants blend;
+// where one end differs by feature, the features' values blend, if the type
+// can. A transition that this one interrupts goes on until it ends. Takes
+// ownership of `self` and `to`, which came from `allocator`.
+@(private)
+@(require_results)
+evaluated_transition_to :: proc(
+	self, to: Evaluated($T),
+	t: f64,
+	zoom: f64,
+	allocator := context.allocator,
+) -> Evaluated(T) {
+	self, to := self, to
+	_, from_constant := self.(T)
+	_, to_constant := to.(T)
+	if from_constant && to_constant {
+		value := evaluated_interpolate(self, to, t, allocator)
+		evaluated_destroy(&self, allocator)
+		evaluated_destroy(&to, allocator)
+		return value
+	}
+	_, from_fades := self.(Faded(T))
+	_, to_fades := to.(Faded(T))
+	previous, interrupts := self.(^Evaluated_Transition(T))
+	_, to_per_feature := to.(Evaluated_Per_Feature(T))
+	switch {
+	case from_fades || to_fades:
+	case evaluated_equal(&self, &to):
+		evaluated_destroy(&self, allocator)
+		return to
+	case interrupts && evaluated_equal(&previous.to, &to):
+	case interpolates_per_feature(T) &&
+	     .Elevation not_in (evaluated_dependencies(&self) | evaluated_dependencies(&to)):
+		return new_clone(Evaluated_Transition(T){from = self, to = to, progress = f32(t), zoom = zoom}, allocator)
+	case to_per_feature:
+		evaluated_destroy(&self, allocator)
+		return to
+	}
+	evaluated_destroy(&to, allocator)
+	return self
 }

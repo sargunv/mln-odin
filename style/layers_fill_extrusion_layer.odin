@@ -53,6 +53,7 @@ fill_extrusion_style_layer_type := Style_Layer_Type_Type(Fill_Extrusion) {
 		dependencies = fill_extrusion_paint_properties_dependencies,
 		evaluated_dependencies = fill_extrusion_paint_properties_dependencies,
 		constants_mask = fill_extrusion_paint_properties_constants_mask,
+		has_feature_transition = fill_extrusion_paint_properties_has_feature_transition,
 		collect_evaluated_global_state_refs = fill_extrusion_paint_properties_collect_global_state_refs,
 		collect_evaluated_host_function_refs = fill_extrusion_paint_properties_collect_host_function_refs,
 		write = fill_extrusion_paint_properties_write,

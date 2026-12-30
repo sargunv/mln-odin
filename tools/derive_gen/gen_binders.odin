@@ -35,6 +35,8 @@ BINDERS_METHODS :: []string {
 	"write_row",
 	"feature_state",
 	"depends_on_feature_state",
+	"is_dynamic",
+	"step",
 }
 
 binders_procs :: proc(decl: ^Type_Decl) -> []string {
@@ -279,19 +281,14 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 		ln(o, 0, "// Whether the rows of binders of `paint`'s values hold one stop per field.")
 		emit_attr(o, attr)
 		ln(o, 0, snake, "_source_rows_for :: proc(paint: ^", props, ") -> bool {")
-		for b, i in set.binders {
-			last := i == len(set.binders) - 1
-			ln(
-				o,
-				i == 0 ? 1 : 2,
-				i == 0 ? "return " : "",
-				api(o, .Style, "evaluated_is_zoom_constant"),
-				"(&paint.",
-				b.field,
-				")",
-				last ? "" : " &&",
-			)
+		for b in set.binders {
+			progress := api(o, .Style, "evaluated_transition_progress")
+			ln(o, 1, "if _, animates := ", progress, "(&paint.", b.field, "); !animates &&")
+			ln(o, 1, "   !", api(o, .Style, "evaluated_is_zoom_constant"), "(&paint.", b.field, ") {")
+			ln(o, 2, "return false")
+			ln(o, 1, "}")
 		}
+		ln(o, 1, "return true")
 		ln(o, 0, "}")
 	}
 
@@ -451,6 +448,33 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	}
 	ln(o, 0, "}")
 
+	start_decl(o, strings.concatenate({snake, "_is_dynamic"}))
+	ln(o, 0, "// Whether time or feature state can change a value in place.")
+	emit_attr(o, attr)
+	ln(o, 0, snake, "_is_dynamic :: proc(self: ^", name, ") -> bool {")
+	for b, i in set.binders {
+		is_dynamic := api(o, .Engine, "paint_property_binder_base_is_dynamic")
+		last := i == len(set.binders) - 1
+		ln(o, i == 0 ? 1 : 2, i == 0 ? "return " : "", is_dynamic, "(", base(b, "self"), ")", last ? "" : " ||")
+	}
+	ln(o, 0, "}")
+
+	paint_step := api(o, .Engine, "Paint_Step")
+	start_decl(o, strings.concatenate({snake, "_step"}))
+	ln(o, 0, "// Advances the values' transitions to `paint`'s in the rows as they are.")
+	emit_attr(o, attr)
+	ln(o, 0, snake, "_step :: proc(self: ^", name, ", paint: ^", props, ") -> (step: ", paint_step, ") {")
+	for b in set.binders {
+		advance := api(o, .Engine, "paint_property_binder_base_step")
+		ln(o, 1, "{")
+		ln(o, 2, "value := &paint.", b.field)
+		ln(o, 2, "erased := any{value, typeid_of(type_of(value^))}")
+		ln(o, 2, "step = max(step, ", advance, "(", base(b, "self"), ", erased, ", buffer, "))")
+		ln(o, 1, "}")
+	}
+	ln(o, 1, "return")
+	ln(o, 0, "}")
+
 	is_constant := api(o, .Style, "evaluated_is_constant")
 	start_decl(o, strings.concatenate({snake, "_uniforms"}))
 	ln(o, 0, "// The properties of `evaluated` that a program reads from uniforms where every data-driven")
@@ -585,7 +609,7 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 		buffer,
 		", ",
 		snake,
-		"_depends_on_feature_state(self))",
+		"_is_dynamic(self))",
 	)
 	ln(o, 1, "defer if has_paint {")
 	ln(o, 2, api(o, .Engine, "vertex_buffer_destroy"), "(&paint)")
@@ -641,6 +665,8 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 		{"populate", "_populate"},
 		{"feature_state", "_feature_state"},
 		{"depends_on_feature_state", "_depends_on_feature_state"},
+		{"is_dynamic", "_is_dynamic"},
+		{"step", "_step"},
 		{"clone", "_clone"},
 		{"destroy", "_destroy"},
 		{"write", "_write"},

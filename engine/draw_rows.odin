@@ -65,30 +65,29 @@ feature_rows_destroy :: proc(self: ^Feature_Rows) {
 	self^ = {}
 }
 
-// The uploaded `rows`; not ok where they hold no field. Reuses the bucket's
-// upload for static paint. State-dependent paint stays in the bucket for the next
-// edit. A new handle: free it with `feature_rows_destroy`.
+// The uploaded `rows`; not ok where they hold no field or no row. Reuses the
+// bucket's upload for static paint. Dynamic paint stays in the bucket for the
+// next edit. A new handle: free it with `feature_rows_destroy`.
 @(require_results)
 feature_rows_upload :: proc(
 	res: ^Resources,
 	geometry: ^Bucket_Geometry,
 	rows: ^Interleaved_Vertex_Buffer,
-	depends_on_feature_state: bool,
 ) -> (
 	uploaded: Feature_Rows,
 	ok: bool,
 ) {
-	if rows.stride == 0 {
+	if rows.stride == 0 || rows.vertex_count == 0 {
 		return
 	}
+	values := &rows.shared_vertex_vector
 	if res.context_.caps.binds_vertex_buffers {
-		values := &rows.shared_vertex_vector
-		if depends_on_feature_state {
-			return resources_dynamic_vertices(res, geometry_list_data(values)), true
+		if geometry_list_is_moved(values) {
+			return bucket_vertices(geometry, values)
 		}
-		return bucket_vertices(geometry, values)
+		return resources_dynamic_vertices(res, geometry_list_data(values)), true
 	}
-	if !depends_on_feature_state {
+	if geometry_list_is_moved(values) {
 		return row_texture(geometry, rows)
 	}
 	uploaded = resources_texture(res, .Rgba32_Float, ROW_SAMPLER)
@@ -96,15 +95,18 @@ feature_rows_upload :: proc(
 	return uploaded, true
 }
 
-// Updates state-dependent rows without replacing the resource shared by the
-// tile's meshes. The buffer upload compares the old values and writes only the
-// changed span.
+// Updates dynamic rows without replacing the resource shared by the tile's
+// meshes; static ones, which the bucket's upload moved, stay as they are. The
+// buffer upload compares the old values and writes only the changed span.
 feature_rows_update :: proc(self: ^Feature_Rows, res: ^Resources, rows: ^Interleaved_Vertex_Buffer) {
+	if geometry_list_is_moved(&rows.shared_vertex_vector) {
+		return
+	}
 	values := geometry_list_data(&rows.shared_vertex_vector)
 	switch &uploaded in self {
 	case Vertex_Buffer:
 		if !resources_update_vertices(res, &uploaded, values) {
-			resources_fail(res, "Feature state changed the number of paint rows")
+			resources_fail(res, "An update changed the number of paint rows")
 		}
 	case Texture:
 		texels := make([dynamic]u8, 0, len(values) + ROW_ALIGNMENT, context.temp_allocator)

@@ -20,9 +20,7 @@ heatmap_layout_properties_collect_global_state_refs :: proc(self: ^Heatmap_Layou
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.heatmap_geometry_mode); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.heatmap_geometry_mode, refs)
 	}
 }
 
@@ -33,9 +31,7 @@ heatmap_layout_properties_collect_host_function_refs :: proc(self: ^Heatmap_Layo
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.heatmap_geometry_mode); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.heatmap_geometry_mode, refs)
 	}
 }
 
@@ -208,24 +204,12 @@ heatmap_paint_properties_collect_global_state_refs :: proc(self: ^Heatmap_Paint_
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.heatmap_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.heatmap_intensity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.heatmap_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.heatmap_radius); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.heatmap_weight); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.heatmap_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.heatmap_color, refs)
+		evaluated_collect_global_state_refs(&self.heatmap_intensity, refs)
+		evaluated_collect_global_state_refs(&self.heatmap_opacity, refs)
+		evaluated_collect_global_state_refs(&self.heatmap_radius, refs)
+		evaluated_collect_global_state_refs(&self.heatmap_weight, refs)
+		evaluated_collect_global_state_refs(&self.heatmap_lighting_mix, refs)
 	}
 }
 
@@ -251,24 +235,12 @@ heatmap_paint_properties_collect_host_function_refs :: proc(self: ^Heatmap_Paint
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.heatmap_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.heatmap_intensity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.heatmap_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.heatmap_radius); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.heatmap_weight); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.heatmap_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.heatmap_color, refs)
+		evaluated_collect_host_function_refs(&self.heatmap_intensity, refs)
+		evaluated_collect_host_function_refs(&self.heatmap_opacity, refs)
+		evaluated_collect_host_function_refs(&self.heatmap_radius, refs)
+		evaluated_collect_host_function_refs(&self.heatmap_weight, refs)
+		evaluated_collect_host_function_refs(&self.heatmap_lighting_mix, refs)
 	}
 }
 
@@ -277,6 +249,17 @@ heatmap_paint_properties_constants_mask :: proc(self: ^Heatmap_Paint_Properties(
 	mask |= u64(evaluated_is_constant(&self.heatmap_radius)) << 0
 	mask |= u64(evaluated_is_constant(&self.heatmap_weight)) << 1
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+heatmap_paint_properties_has_feature_transition :: proc(self: ^Heatmap_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if _, ok := evaluated_transition_progress(&self.heatmap_radius); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.heatmap_weight); ok {
+		return true
+	}
+	return false
 }
 
 // The set's properties, by slot.

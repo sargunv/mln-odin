@@ -442,12 +442,17 @@ evaluated_dependencies :: proc(self: ^Evaluated($T)) -> Dependencies {
 	return self.expression != nil ? self.expression.dependencies : {}
 }
 
-evaluated_global_state_refs :: proc(self: ^Evaluated($T)) -> ^Sorted_Set(string) {
-	return self.expression != nil ? &self.expression.global_state : nil
+evaluated_collect_global_state_refs :: proc(self: ^Evaluated($T), refs: ^Sorted_Set(string)) {
+	if self.expression != nil {
+		sorted_set_extend(refs, sorted_set_iter(&self.expression.global_state))
+	}
 }
 
-evaluated_host_function_refs :: proc(self: ^Evaluated($T)) -> ^Sorted_Set(string) {
-	return nil
+evaluated_collect_host_function_refs :: proc(self: ^Evaluated($T), refs: ^Sorted_Set(string)) {}
+
+// No fixture's value is in transition.
+evaluated_transition_progress :: proc(self: ^Evaluated($T)) -> (progress: f32, ok: bool) {
+	return
 }
 
 evaluated_clone :: proc(self: ^Evaluated($T), allocator := context.allocator) -> Evaluated(T) {

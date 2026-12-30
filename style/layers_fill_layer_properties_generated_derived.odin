@@ -29,9 +29,7 @@ fill_layout_properties_collect_global_state_refs :: proc(self: ^Fill_Layout_Prop
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.fill_sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.fill_sort_key, refs)
 	}
 }
 
@@ -42,9 +40,7 @@ fill_layout_properties_collect_host_function_refs :: proc(self: ^Fill_Layout_Pro
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.fill_sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.fill_sort_key, refs)
 	}
 }
 
@@ -277,39 +273,17 @@ fill_paint_properties_collect_global_state_refs :: proc(self: ^Fill_Paint_Proper
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.fill_antialias); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_layer_blend); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_layer_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_outline_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_rounded_corner_distance); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.fill_antialias, refs)
+		evaluated_collect_global_state_refs(&self.fill_color, refs)
+		evaluated_collect_global_state_refs(&self.fill_layer_blend, refs)
+		evaluated_collect_global_state_refs(&self.fill_layer_opacity, refs)
+		evaluated_collect_global_state_refs(&self.fill_opacity, refs)
+		evaluated_collect_global_state_refs(&self.fill_outline_color, refs)
+		evaluated_collect_global_state_refs(&self.fill_pattern, refs)
+		evaluated_collect_global_state_refs(&self.fill_rounded_corner_distance, refs)
+		evaluated_collect_global_state_refs(&self.fill_translate, refs)
+		evaluated_collect_global_state_refs(&self.fill_translate_anchor, refs)
+		evaluated_collect_global_state_refs(&self.fill_lighting_mix, refs)
 	}
 }
 
@@ -350,39 +324,17 @@ fill_paint_properties_collect_host_function_refs :: proc(self: ^Fill_Paint_Prope
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.fill_antialias); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_layer_blend); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_layer_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_outline_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_rounded_corner_distance); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.fill_antialias, refs)
+		evaluated_collect_host_function_refs(&self.fill_color, refs)
+		evaluated_collect_host_function_refs(&self.fill_layer_blend, refs)
+		evaluated_collect_host_function_refs(&self.fill_layer_opacity, refs)
+		evaluated_collect_host_function_refs(&self.fill_opacity, refs)
+		evaluated_collect_host_function_refs(&self.fill_outline_color, refs)
+		evaluated_collect_host_function_refs(&self.fill_pattern, refs)
+		evaluated_collect_host_function_refs(&self.fill_rounded_corner_distance, refs)
+		evaluated_collect_host_function_refs(&self.fill_translate, refs)
+		evaluated_collect_host_function_refs(&self.fill_translate_anchor, refs)
+		evaluated_collect_host_function_refs(&self.fill_lighting_mix, refs)
 	}
 }
 
@@ -393,6 +345,23 @@ fill_paint_properties_constants_mask :: proc(self: ^Fill_Paint_Properties(.Possi
 	mask |= u64(evaluated_is_constant(&self.fill_outline_color)) << 2
 	mask |= u64(evaluated_is_constant(&self.fill_pattern)) << 3
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+fill_paint_properties_has_feature_transition :: proc(self: ^Fill_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if _, ok := evaluated_transition_progress(&self.fill_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_opacity); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_outline_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_pattern); ok {
+		return true
+	}
+	return false
 }
 
 // The set's properties, by slot.

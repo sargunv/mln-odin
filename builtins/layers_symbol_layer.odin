@@ -666,12 +666,10 @@ symbol_tile_refresh :: proc(self: ^Symbol_Tile, res: ^mln_engine.Resources, cx: 
 
 	if cx.refresh.paint {
 		if paint, ok := mln_style.sorted_map_get(&cx.bucket.paint_properties, cx.layer_id); ok {
-			if rows, held := &self.text_rows.?;
-			   held && symbol_text_binders_depends_on_feature_state(&paint.text_binders) {
+			if rows, held := &self.text_rows.?; held {
 				mln_engine.feature_rows_update(rows, res, &paint.text_binders.interleaved_vertex_buffer)
 			}
-			if rows, held := &self.icon_rows.?;
-			   held && symbol_icon_binders_depends_on_feature_state(&paint.icon_binders) {
+			if rows, held := &self.icon_rows.?; held {
 				mln_engine.feature_rows_update(rows, res, &paint.icon_binders.interleaved_vertex_buffer)
 			}
 		}
@@ -1435,7 +1433,7 @@ render_symbol_layer_prepare :: proc(
 				cx.res.context_.caps.binds_vertex_buffers,
 			)
 			uniforms: mln_engine.Uniforms
-			source_only, depends: bool
+			source_only: bool
 			row_layout: u32
 			values: ^mln_engine.Interleaved_Vertex_Buffer
 			if is_text {
@@ -1444,21 +1442,19 @@ render_symbol_layer_prepare :: proc(
 				source_only = symbol_text_binders_source_rows(b)
 				row_layout = symbol_text_binders_row_layout(b)
 				values = &b.interleaved_vertex_buffer
-				depends = symbol_text_binders_depends_on_feature_state(b)
 			} else {
 				b := &bucket_paint_properties.icon_binders
 				uniforms = symbol_icon_binders_row_uniforms(b, evaluated)
 				source_only = symbol_icon_binders_source_rows(b)
 				row_layout = symbol_icon_binders_row_layout(b)
 				values = &b.interleaved_vertex_buffer
-				depends = symbol_icon_binders_depends_on_feature_state(b)
 			}
 			shader := rows_shader(mln_engine.resources_shader_key(&cx.res, program, uniforms, projection), source_only)
 			defer mln_gfx.shader_key_destroy(&shader)
 			indexed := mln_gfx.shader_key_includes(&shader, mln_gfx.Variants_Per_Vertex{})
 			geometry := &render_data.contents.bucket_geometry
 			if indexed && rows^ == nil {
-				rows^ = mln_engine.feature_rows_upload(&cx.res, geometry, values, depends) or_continue
+				rows^ = mln_engine.feature_rows_upload(&cx.res, geometry, values) or_continue
 			}
 			vertices := symbol_vertices_make(&cx.res, geometry, buffer, placed_buf, layer_id, indexed) or_continue
 			symbol_tile.shared[group.kind] = Shared_Vertices {

@@ -56,6 +56,7 @@ probe_style_style_layer_type := mln_style.Style_Layer_Type_Type(Probe_Style) {
 		dependencies = probe_paint_dependencies,
 		evaluated_dependencies = probe_paint_dependencies,
 		constants_mask = probe_paint_constants_mask,
+		has_feature_transition = probe_paint_has_feature_transition,
 		collect_evaluated_global_state_refs = probe_paint_collect_global_state_refs,
 		collect_evaluated_host_function_refs = probe_paint_collect_host_function_refs,
 		write = probe_paint_write,

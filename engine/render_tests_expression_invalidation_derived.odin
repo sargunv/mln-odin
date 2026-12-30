@@ -49,9 +49,7 @@ probe_paint_collect_global_state_refs :: proc(self: ^Probe_Paint($S), refs: ^mln
 			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := mln_style.evaluated_global_state_refs(&self.probe_value); property_refs != nil {
-			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
-		}
+		mln_style.evaluated_collect_global_state_refs(&self.probe_value, refs)
 	}
 }
 
@@ -62,15 +60,18 @@ probe_paint_collect_host_function_refs :: proc(self: ^Probe_Paint($S), refs: ^ml
 			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := mln_style.evaluated_host_function_refs(&self.probe_value); property_refs != nil {
-			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
-		}
+		mln_style.evaluated_collect_host_function_refs(&self.probe_value, refs)
 	}
 }
 
 // Bit i is set when the i-th data-driven property is the same for every feature.
 probe_paint_constants_mask :: proc(self: ^Probe_Paint(.Possibly_Evaluated)) -> (mask: u64) {
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+probe_paint_has_feature_transition :: proc(self: ^Probe_Paint(.Possibly_Evaluated)) -> bool {
+	return false
 }
 
 // The set's properties, by slot.

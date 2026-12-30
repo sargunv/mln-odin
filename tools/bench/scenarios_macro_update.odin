@@ -381,12 +381,8 @@ overlay_layer :: proc(index: int, random: ^Random, allocator := context.allocato
 
 // The question: what does setting the color of the city's 3D buildings
 // to a new value that depends on each building's height cost, until the
-// map shows it? Such a value is how an application colors features by
-// their data; one that depends on a feature's properties is evaluated for
-// each feature, so it shows at once rather than easing from the old one,
-// on buildings laid out again with it. One measured unit is one edit: the
-// edit, laying out the tiles in view again, and the frames until the map
-// shows them. Six edits run, each with new colors.
+// map shows it? One measured unit is one edit, including every frame
+// until the default transition finishes. Six edits run, each with new colors.
 @(private = "file")
 paint :: proc(bench: ^Bench) {
 	EDITS :: 6

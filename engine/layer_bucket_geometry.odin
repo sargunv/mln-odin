@@ -486,30 +486,20 @@ geometry_upload_move_indexes :: proc(self: ^Geometry_Upload, list: ^Geometry_Lis
 }
 
 // Moves the values of `buffer`, a layer's data-driven paint values,
-// into the store, unless they `depends_on_feature_state`: those stay in
-// the bucket, where feature state rewrites them.
+// into the store, unless they are `dynamic_`, as they can change in place.
 @(private)
-geometry_upload_move_paint :: proc(
-	self: ^Geometry_Upload,
-	buffer: ^Interleaved_Vertex_Buffer,
-	depends_on_feature_state: bool,
-) {
-	if !depends_on_feature_state {
+geometry_upload_move_paint :: proc(self: ^Geometry_Upload, buffer: ^Interleaved_Vertex_Buffer, dynamic_: bool) {
+	if !dynamic_ {
 		geometry_upload_move_vertices(self, &buffer.shared_vertex_vector)
 	}
 }
 
 // Moves `rows`, a layer's feature rows, into a texture of the store
-// (`row_texture`), unless they `depends_on_feature_state`: those stay in the
-// bucket, where feature state rewrites them.
+// (`row_texture`), unless they are `dynamic_`, as they can change in place.
 @(private)
-geometry_upload_move_rows :: proc(
-	self: ^Geometry_Upload,
-	rows: ^Interleaved_Vertex_Buffer,
-	depends_on_feature_state: bool,
-) {
+geometry_upload_move_rows :: proc(self: ^Geometry_Upload, rows: ^Interleaved_Vertex_Buffer, dynamic_: bool) {
 	list := &rows.shared_vertex_vector
-	if depends_on_feature_state || geometry_list_is_moved(list) || geometry_list_is_empty(list) {
+	if dynamic_ || geometry_list_is_moved(list) || geometry_list_is_empty(list) {
 		return
 	}
 	if kept_get(&self.geometry.row_textures, list.key) != nil {
@@ -585,7 +575,7 @@ bucket_indexes :: proc(geometry: ^Bucket_Geometry, list: ^Geometry_List(u16)) ->
 
 // The texture that a bucket's upload moved `rows`, a layer's feature rows, into
 // (`geometry_upload_move_rows`), which its tile's `geometry` keeps and its draws
-// share; not ok for rows that feature state rewrites. A new handle: free it with
+// share; not ok for rows that can change in place. A new handle: free it with
 // `store_shared_destroy`.
 @(private, require_results)
 row_texture :: proc(geometry: ^Bucket_Geometry, rows: ^Interleaved_Vertex_Buffer) -> (texture: Texture, ok: bool) {
@@ -598,20 +588,19 @@ row_texture :: proc(geometry: ^Bucket_Geometry, rows: ^Interleaved_Vertex_Buffer
 
 // The vertices of a layer's data-driven paint values: those that a
 // bucket's upload moved, which its tile's `geometry` keeps, or a copy,
-// made through `res`, of the values that feature state rewrites, which
-// stay in the bucket, and which the draws copy again each time they
-// change; not ok for values that the bucket still holds. A new handle: free it with
+// made through `res`, of `dynamic_` values, which stay in the bucket, and
+// which the draws copy again each time they change; not ok for values that the bucket still holds. A new handle: free it with
 // `vertex_buffer_destroy`.
 paint_vertices :: proc(
 	res: ^Resources,
 	geometry: ^Bucket_Geometry,
 	buffer: ^Interleaved_Vertex_Buffer,
-	depends_on_feature_state: bool,
+	dynamic_: bool,
 ) -> (
 	vertices: Vertex_Buffer,
 	ok: bool,
 ) {
-	if depends_on_feature_state {
+	if dynamic_ {
 		return resources_vertices(res, geometry_list_data(&buffer.shared_vertex_vector)), true
 	}
 	return bucket_vertices(geometry, &buffer.shared_vertex_vector)

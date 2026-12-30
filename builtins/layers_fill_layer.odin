@@ -546,12 +546,7 @@ tile_builder_build :: proc(
 		mln_engine.feature_rows_destroy(uploaded)
 	}
 	if fill_rows || outline_rows {
-		uploaded, has_rows := mln_engine.feature_rows_upload(
-			res,
-			geometry,
-			&binders.interleaved_vertex_buffer,
-			fill_binders_depends_on_feature_state(binders),
-		)
+		uploaded, has_rows := mln_engine.feature_rows_upload(res, geometry, &binders.interleaved_vertex_buffer)
 		if !has_rows {
 			return nil
 		}
@@ -937,15 +932,10 @@ render_fill_layer_props :: proc(
 	frame: ^mln_engine.Layer_Frame,
 ) -> Fill_Evaluated_Props_UBO {
 	evaluated := &layer.paint
-	color := mln_style.FILL_PAINT_PROPERTIES_DEFAULT_FILL_COLOR
-	outline_color := mln_style.FILL_PAINT_PROPERTIES_DEFAULT_FILL_OUTLINE_COLOR
-	opacity := mln_style.FILL_PAINT_PROPERTIES_DEFAULT_FILL_OPACITY
 	return {
-		color = mln_style.color_to_premultiplied(mln_style.evaluated_constant_or(&evaluated.fill_color, color)),
-		outline_color = mln_style.color_to_premultiplied(
-			mln_style.evaluated_constant_or(&evaluated.fill_outline_color, outline_color),
-		),
-		opacity = mln_style.evaluated_constant_or(&evaluated.fill_opacity, opacity),
+		color = mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.fill_color)),
+		outline_color = mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.fill_outline_color)),
+		opacity = mln_style.evaluated_uniform(&evaluated.fill_opacity),
 		fade = layer.crossfade.t,
 		from_scale = layer.crossfade.from_scale,
 		to_scale = layer.crossfade.to_scale,
@@ -1171,7 +1161,7 @@ render_fill_layer_prepare :: proc(
 		// The fill turns opaque or translucent with the frame's values
 		// when the mesh reads color and opacity from uniforms.
 		fill_tile_update_opaque(cached, res, &layer.paint)
-		if changes.paint && fill_binders_depends_on_feature_state(binders) {
+		if changes.paint {
 			if rows, ok := &cached.rows.?; ok {
 				mln_engine.feature_rows_update(rows, res, &binders.interleaved_vertex_buffer)
 			}

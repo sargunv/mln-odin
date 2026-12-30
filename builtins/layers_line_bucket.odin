@@ -199,6 +199,9 @@ dash_array_binder_make :: proc(
 ) -> Dash_Array_Binder {
 	binder := dash_array_binder_default(allocator)
 	switch &v in value {
+	case ^mln_style.Evaluated_Transition([dynamic]f32):
+		// Dash arrays have no value between two.
+		return dash_array_binder_make(&v.to, zoom, allocator)
 	case [dynamic]f32, mln_style.Faded([dynamic]f32):
 	case mln_style.Evaluated_Per_Feature([dynamic]f32):
 		binder.variant = new_clone(

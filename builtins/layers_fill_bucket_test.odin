@@ -196,7 +196,7 @@ layers__fill__bucket__tests__a_fill_bucket_frees_its_cpu_geometry_once_uploaded 
 			}
 			testing.expect(t, !fill_binders_type.depends_on_feature_state(binders))
 			buffer := &binders.interleaved_vertex_buffer
-			rows, rows_moved := mln_engine.feature_rows_upload(res, &geometry, buffer, false)
+			rows, rows_moved := mln_engine.feature_rows_upload(res, &geometry, buffer)
 			if !testing.expect(t, rows_moved, "moved") {
 				return
 			}
@@ -282,7 +282,7 @@ layers__fill__bucket__tests__a_fill_bucket_keeps_the_paint_data_that_feature_sta
 			}
 			testing.expect(t, fill_binders_type.depends_on_feature_state(binders))
 			buffer := &binders.interleaved_vertex_buffer
-			rows, copied := mln_engine.feature_rows_upload(res, &geometry, buffer, true)
+			rows, copied := mln_engine.feature_rows_upload(res, &geometry, buffer)
 			if !testing.expect(t, copied, "a copy") {
 				return
 			}
@@ -581,12 +581,10 @@ port__layers__fill__bucket__crosses_the_wire_and_clones :: proc(t: ^testing.T) {
 	}
 
 	binders := mln_engine.layer_binders_default(Fill_Binders, fill_binders_type.destroy)
+	paint: mln_style.Fill_Paint_Properties(.Possibly_Evaluated)
 	append(
 		&binders.layers,
-		mln_engine.Layer_Binders_Layer(Fill_Binders) {
-			strings.clone("fill"),
-			{interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()},
-		},
+		mln_engine.Layer_Binders_Layer(Fill_Binders){strings.clone("fill"), fill_binders_make(&paint, 0.0)},
 	)
 	granularity := mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE
 	granularity.fill.min_granularity = 2

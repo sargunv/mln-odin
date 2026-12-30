@@ -166,39 +166,17 @@ raster_paint_properties_collect_global_state_refs :: proc(self: ^Raster_Paint_Pr
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.raster_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.raster_brightness_max); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.raster_brightness_min); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.raster_contrast); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.raster_fade_duration); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.raster_hue_rotate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.raster_layer_blend); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.raster_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.raster_resampling); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.raster_saturation); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.resampling); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.raster_lighting_mix, refs)
+		evaluated_collect_global_state_refs(&self.raster_brightness_max, refs)
+		evaluated_collect_global_state_refs(&self.raster_brightness_min, refs)
+		evaluated_collect_global_state_refs(&self.raster_contrast, refs)
+		evaluated_collect_global_state_refs(&self.raster_fade_duration, refs)
+		evaluated_collect_global_state_refs(&self.raster_hue_rotate, refs)
+		evaluated_collect_global_state_refs(&self.raster_layer_blend, refs)
+		evaluated_collect_global_state_refs(&self.raster_opacity, refs)
+		evaluated_collect_global_state_refs(&self.raster_resampling, refs)
+		evaluated_collect_global_state_refs(&self.raster_saturation, refs)
+		evaluated_collect_global_state_refs(&self.resampling, refs)
 	}
 }
 
@@ -239,45 +217,28 @@ raster_paint_properties_collect_host_function_refs :: proc(self: ^Raster_Paint_P
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.raster_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.raster_brightness_max); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.raster_brightness_min); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.raster_contrast); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.raster_fade_duration); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.raster_hue_rotate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.raster_layer_blend); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.raster_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.raster_resampling); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.raster_saturation); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.resampling); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.raster_lighting_mix, refs)
+		evaluated_collect_host_function_refs(&self.raster_brightness_max, refs)
+		evaluated_collect_host_function_refs(&self.raster_brightness_min, refs)
+		evaluated_collect_host_function_refs(&self.raster_contrast, refs)
+		evaluated_collect_host_function_refs(&self.raster_fade_duration, refs)
+		evaluated_collect_host_function_refs(&self.raster_hue_rotate, refs)
+		evaluated_collect_host_function_refs(&self.raster_layer_blend, refs)
+		evaluated_collect_host_function_refs(&self.raster_opacity, refs)
+		evaluated_collect_host_function_refs(&self.raster_resampling, refs)
+		evaluated_collect_host_function_refs(&self.raster_saturation, refs)
+		evaluated_collect_host_function_refs(&self.resampling, refs)
 	}
 }
 
 // Bit i is set when the i-th data-driven property is the same for every feature.
 raster_paint_properties_constants_mask :: proc(self: ^Raster_Paint_Properties(.Possibly_Evaluated)) -> (mask: u64) {
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+raster_paint_properties_has_feature_transition :: proc(self: ^Raster_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	return false
 }
 
 // The set's properties, by slot.

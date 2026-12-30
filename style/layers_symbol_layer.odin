@@ -63,6 +63,7 @@ symbol_style_layer_type := Style_Layer_Type_Type(Symbol) {
 		dependencies = symbol_paint_properties_dependencies,
 		evaluated_dependencies = symbol_paint_properties_dependencies,
 		constants_mask = symbol_paint_properties_constants_mask,
+		has_feature_transition = symbol_paint_properties_has_feature_transition,
 		collect_evaluated_global_state_refs = symbol_paint_properties_collect_global_state_refs,
 		collect_evaluated_host_function_refs = symbol_paint_properties_collect_host_function_refs,
 		write = symbol_paint_properties_write,
@@ -184,6 +185,8 @@ evaluated_as_formatted_value :: proc(self: ^Evaluated(Formatted)) -> Formatted_V
 		return &value.to
 	case Evaluated_Per_Feature(Formatted):
 		return &value.expression
+	case ^Evaluated_Transition(Formatted):
+		return evaluated_as_formatted_value(&value.to)
 	}
 	return {}
 }
@@ -252,6 +255,8 @@ format_section_override :: proc(default_value: ^Evaluated(Color), property_name:
 			expression            = expression.expression,
 			captured_global_state = expression.captured_global_state,
 		}
+	case ^Evaluated_Transition(Color):
+		return format_section_override(&value.to, property_name)
 	}
 	return format_section_override_expr_make(override_default, property_name)
 }
@@ -286,6 +291,18 @@ set_overrides :: proc(
 				default    = SYMBOL_PAINT_PROPERTIES_DEFAULT_TEXT_COLOR,
 			}
 		}
+	}
+	override_text_color(value, allocator)
+}
+
+// Gives `value`, the text color, the sections' overrides of it; of a
+// transition, gives them to both ends.
+@(private = "file")
+override_text_color :: proc(value: ^Evaluated(Color), allocator: runtime.Allocator) {
+	if transition, ok := value.(^Evaluated_Transition(Color)); ok {
+		override_text_color(&transition.from, allocator)
+		override_text_color(&transition.to, allocator)
+		return
 	}
 	override := shared_expr_create(format_section_override(value, "text-color"), allocator)
 	evaluated_destroy(value, allocator)

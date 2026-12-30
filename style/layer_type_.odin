@@ -148,6 +148,8 @@ Paint_Set_Type :: struct($P, $T, $E: typeid) {
 	dependencies:                         proc(transitioning: ^T) -> Dependencies,
 	evaluated_dependencies:               proc(evaluated: ^E) -> Dependencies,
 	constants_mask:                       proc(evaluated: ^E) -> u64,
+	// Whether any value blends the features' values on its way to another.
+	has_feature_transition:               proc(evaluated: ^E) -> bool,
 	collect_evaluated_global_state_refs:  proc(evaluated: ^E, refs: ^Sorted_Set(string)),
 	collect_evaluated_host_function_refs: proc(evaluated: ^E, refs: ^Sorted_Set(string)),
 	write:                                proc(self: ^P, w: ^mln_wire.Writer),

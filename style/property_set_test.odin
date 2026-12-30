@@ -268,9 +268,9 @@ property__set__tests__a_transition_eases_with_the_styles_curve :: proc(t: ^testi
 	}
 }
 
-// A transition to a data-driven value shows the final value at once.
+// During the delay a tile can prepare the rows while showing the old value.
 @(test)
-property__set__tests__a_transition_to_a_data_driven_value_ends_at_once :: proc(t: ^testing.T) {
+property__set__tests__a_transition_to_a_data_driven_value_honors_delay_and_duration :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	transition := Property_Transition {
 		delay    = ms(1000),
@@ -282,11 +282,23 @@ property__set__tests__a_transition_to_a_data_driven_value_ends_at_once :: proc(t
 	expression := property_expression_from_expr(f32, dsl_number(get_str("property_name"), nil))
 	property := transitioning_value_with_prior(Property_Value(f32)(expression), zero, &transition, nil, start())
 	defer transitioning_value_destroy(&property)
-	params := parameters(0, nil)
-	defer property_evaluation_parameters_destroy(&params)
-	evaluated := transitioning_value_evaluate(&property, .Plain, &params, f32(0.0))
-	defer evaluated_destroy(&evaluated)
-	testing.expect(t, !evaluated_is_constant(&evaluated))
+	at :: proc(property: ^Transitioning_Value(Property_Value(f32)), elapsed: u64) -> Evaluated(f32) {
+		params := parameters(ms(elapsed), nil)
+		defer property_evaluation_parameters_destroy(&params)
+		return transitioning_value_evaluate(property, .Plain, &params, f32(0.0))
+	}
+	delayed := at(&property, 500)
+	defer evaluated_destroy(&delayed)
+	progress, animates := evaluated_transition_progress(&delayed)
+	testing.expect(t, animates && progress == 0.0)
+	running := at(&property, 1500)
+	defer evaluated_destroy(&running)
+	progress, animates = evaluated_transition_progress(&running)
+	testing.expect(t, animates && progress > 0.0 && progress < 1.0)
+	ended := at(&property, 2000)
+	defer evaluated_destroy(&ended)
+	_, per_feature := ended.(Evaluated_Per_Feature(f32))
+	testing.expect(t, per_feature)
 }
 
 // `json` as a value, which a test expects to convert. Free the result with

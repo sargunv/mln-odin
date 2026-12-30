@@ -49,9 +49,7 @@ dot_paint_collect_global_state_refs :: proc(self: ^Dot_Paint($S), refs: ^mln_sty
 			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := mln_style.evaluated_global_state_refs(&self.dot_radius); property_refs != nil {
-			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
-		}
+		mln_style.evaluated_collect_global_state_refs(&self.dot_radius, refs)
 	}
 }
 
@@ -62,9 +60,7 @@ dot_paint_collect_host_function_refs :: proc(self: ^Dot_Paint($S), refs: ^mln_st
 			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := mln_style.evaluated_host_function_refs(&self.dot_radius); property_refs != nil {
-			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
-		}
+		mln_style.evaluated_collect_host_function_refs(&self.dot_radius, refs)
 	}
 }
 
@@ -72,6 +68,14 @@ dot_paint_collect_host_function_refs :: proc(self: ^Dot_Paint($S), refs: ^mln_st
 dot_paint_constants_mask :: proc(self: ^Dot_Paint(.Possibly_Evaluated)) -> (mask: u64) {
 	mask |= u64(mln_style.evaluated_is_constant(&self.dot_radius)) << 0
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+dot_paint_has_feature_transition :: proc(self: ^Dot_Paint(.Possibly_Evaluated)) -> bool {
+	if _, ok := mln_style.evaluated_transition_progress(&self.dot_radius); ok {
+		return true
+	}
+	return false
 }
 
 // The set's properties, by slot.
@@ -165,9 +169,7 @@ dot_layout_collect_global_state_refs :: proc(self: ^Dot_Layout($S), refs: ^mln_s
 			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := mln_style.evaluated_global_state_refs(&self.dot_sort_key); property_refs != nil {
-			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
-		}
+		mln_style.evaluated_collect_global_state_refs(&self.dot_sort_key, refs)
 	}
 }
 
@@ -178,9 +180,7 @@ dot_layout_collect_host_function_refs :: proc(self: ^Dot_Layout($S), refs: ^mln_
 			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := mln_style.evaluated_host_function_refs(&self.dot_sort_key); property_refs != nil {
-			mln_style.sorted_set_extend(refs, mln_style.sorted_set_iter(property_refs))
-		}
+		mln_style.evaluated_collect_host_function_refs(&self.dot_sort_key, refs)
 	}
 }
 

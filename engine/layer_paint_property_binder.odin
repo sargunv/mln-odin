@@ -622,6 +622,51 @@ bool_zoom_stop_values :: proc(min_, max_: bool) -> [4]f32 {
 	return default_zoom_stop_values(min_, max_)
 }
 
+// The result of advancing a layer's paint to the current frame, the most work
+// last.
+Paint_Step :: enum u8 {
+	// The rows show the frame.
+	Unchanged,
+	// The rows have new values.
+	Updated,
+	// The rows can't show the frame: the features have to be read again.
+	Rebuild,
+}
+
+// One end of a transition: a value, and each row's of it where it differs by
+// feature.
+// derive(Wire)
+@(private)
+Animation_Column :: struct($T: typeid) {
+	endpoint: mln_style.Evaluated(T), // Owned.
+	// The share of the way from the columns before to this one, eased.
+	progress: f32,
+	// Before they are packed, so that colors blend. Empty for a constant.
+	values:   [dynamic]T, // Owned, each.
+}
+
+// What the column owns came from `allocator`.
+@(private)
+animation_column_destroy :: proc(self: ^Animation_Column($T), allocator := context.allocator) {
+	mln_style.evaluated_destroy(&self.endpoint, allocator)
+	for &value in self.values {
+		mln_style.converted_value_destroy(&value, allocator)
+	}
+	delete(self.values)
+}
+
+// The column's value of the row `row`.
+@(private = "file")
+animation_column_value :: proc(self: ^Animation_Column($T), row: int) -> (value: T, ok: bool) {
+	if mln_style.evaluated_is_constant(&self.endpoint) {
+		return mln_style.evaluated_uniform(&self.endpoint), true
+	}
+	if row >= len(self.values) {
+		return
+	}
+	return self.values[row], true
+}
+
 // The data of a `Paint_Property_Binder`.
 //
 // What a kind owns comes from one allocator, which
@@ -630,9 +675,22 @@ bool_zoom_stop_values :: proc(min_, max_: bool) -> [4]f32 {
 // derive(Wire)
 @(private)
 Paint_Property_Binder_Kind :: union($T: typeid) #no_nil {
+	^Paint_Property_Binder_Kind_Animated(T), // Owned.
 	Paint_Property_Binder_Kind_Constant(T),
 	Paint_Property_Binder_Kind_Source_Function(T),
 	Paint_Property_Binder_Kind_Composite_Function(T),
+}
+
+// The values of a transition. Its columns are in order from the oldest to the
+// newest: a transition that is interrupted adds one, until the earlier one ends.
+// derive(Wire)
+@(private)
+Paint_Property_Binder_Kind_Animated :: struct($T: typeid) {
+	columns:     [dynamic]Animation_Column(T), // Owned, each.
+	// The camera's zoom that the columns' values were evaluated at.
+	zoom:        f64,
+	feature_map: ^Feature_Vertex_Ranges `wire:"with=optional_feature_vertex_ranges"`, // Owned; may be nil.
+	vertex_data: Interleaved_Vertex_Data,
 }
 
 @(private)
@@ -665,6 +723,31 @@ paint_property_binder_kind_clone :: proc(
 	allocator := context.allocator,
 ) -> Paint_Property_Binder_Kind(T) {
 	switch &v in self {
+	case ^Paint_Property_Binder_Kind_Animated(T):
+		columns := make([dynamic]Animation_Column(T), 0, len(v.columns), allocator)
+		for &column in v.columns {
+			values := make([dynamic]T, 0, len(column.values), allocator)
+			for &value in column.values {
+				append(&values, mln_style.converted_value_clone(&value, allocator))
+			}
+			append(
+				&columns,
+				Animation_Column(T) {
+					endpoint = mln_style.evaluated_clone(&column.endpoint, allocator),
+					progress = column.progress,
+					values = values,
+				},
+			)
+		}
+		return new_clone(
+			Paint_Property_Binder_Kind_Animated(T) {
+				columns = columns,
+				zoom = v.zoom,
+				feature_map = optional_feature_vertex_ranges_clone(v.feature_map, allocator),
+				vertex_data = v.vertex_data,
+			},
+			allocator,
+		)
 	case Paint_Property_Binder_Kind_Constant(T):
 		return Paint_Property_Binder_Kind_Constant(T) {
 			constant = mln_style.converted_value_clone(&v.constant, allocator),
@@ -688,10 +771,30 @@ paint_property_binder_kind_clone :: proc(
 	return {}
 }
 
+// What the animation owns came from `allocator`.
+@(private)
+paint_property_binder_kind_animated_destroy :: proc(
+	self: ^Paint_Property_Binder_Kind_Animated($T),
+	allocator := context.allocator,
+) {
+	for &column in self.columns {
+		animation_column_destroy(&column, allocator)
+	}
+	delete(self.columns)
+	optional_feature_vertex_ranges_destroy(self.feature_map, allocator)
+	self^ = {}
+}
+
 // What the kind owns came from `allocator`.
 @(private)
 paint_property_binder_kind_destroy :: proc(self: ^Paint_Property_Binder_Kind($T), allocator := context.allocator) {
 	switch &v in self {
+	case ^Paint_Property_Binder_Kind_Animated(T):
+		// nil: the zero value, which owns nothing.
+		if v != nil {
+			paint_property_binder_kind_animated_destroy(v, allocator)
+			free(v, allocator)
+		}
 	case Paint_Property_Binder_Kind_Constant(T):
 		mln_style.converted_value_destroy(&v.constant, allocator)
 	case Paint_Property_Binder_Kind_Source_Function(T):
@@ -730,6 +833,8 @@ interleaved_vertex_data_offset :: proc(self: Interleaved_Vertex_Data) -> (offset
 @(private = "file")
 paint_property_binder_kind_vertex_offset :: proc(self: ^Paint_Property_Binder_Kind($T)) -> (offset: int, ok: bool) {
 	switch &v in self {
+	case ^Paint_Property_Binder_Kind_Animated(T):
+		return interleaved_vertex_data_offset(v.vertex_data)
 	case Paint_Property_Binder_Kind_Constant(T):
 	case Paint_Property_Binder_Kind_Source_Function(T):
 		return interleaved_vertex_data_offset(v.vertex_data)
@@ -744,6 +849,8 @@ paint_property_binder_kind_vertex_offset :: proc(self: ^Paint_Property_Binder_Ki
 @(private = "file")
 paint_property_binder_kind_vertex_data :: proc(self: ^Paint_Property_Binder_Kind($T)) -> ^Interleaved_Vertex_Data {
 	switch &v in self {
+	case ^Paint_Property_Binder_Kind_Animated(T):
+		return &v.vertex_data
 	case Paint_Property_Binder_Kind_Constant(T):
 	case Paint_Property_Binder_Kind_Source_Function(T):
 		return &v.vertex_data
@@ -753,11 +860,14 @@ paint_property_binder_kind_vertex_data :: proc(self: ^Paint_Property_Binder_Kind
 	return nil
 }
 
-// Whether the kind's expression reads the feature state.
+// Whether the kind's expression reads the feature state; an animation's, those
+// of a feature it holds.
 @(private = "file")
 paint_property_binder_kind_depends_on_feature_state :: proc(self: ^Paint_Property_Binder_Kind($T)) -> bool {
 	expression: ^mln_style.Property_Expression(T)
 	switch &v in self {
+	case ^Paint_Property_Binder_Kind_Animated(T):
+		return v.feature_map != nil
 	case Paint_Property_Binder_Kind_Constant(T):
 		return false
 	case Paint_Property_Binder_Kind_Source_Function(T):
@@ -769,7 +879,8 @@ paint_property_binder_kind_depends_on_feature_state :: proc(self: ^Paint_Propert
 }
 
 // The kind of the binder of `value`, a property evaluated for a tile at `zoom`,
-// not yet placed. Copies what it keeps, into memory from `allocator`.
+// not yet placed. Strings don't blend: a transition's is that of the value it
+// goes to. Copies what it keeps, into memory from `allocator`.
 @(private = "file")
 paint_property_binder_kind_of :: proc(
 	value: ^mln_style.Evaluated($T),
@@ -795,8 +906,111 @@ paint_property_binder_kind_of :: proc(
 			zoom_range = {min = zoom, max = zoom + 1.0},
 			vertex_data = Interleaved_Vertex_Data_Uninitialized{},
 		}
+	case ^mln_style.Evaluated_Transition(T):
+		when T == string {
+			return paint_property_binder_kind_of(&v.to, zoom, allocator)
+		} else {
+			return new_clone(animation_make(value, v.zoom, allocator), allocator)
+		}
 	}
 	return {}
+}
+
+// The columns of the transition `value`, without a row, at the camera's `zoom`.
+// Copies the ends. Returns memory from `allocator`.
+@(private = "file")
+animation_make :: proc(
+	value: ^mln_style.Evaluated($T),
+	zoom: f64,
+	allocator := context.allocator,
+) -> Paint_Property_Binder_Kind_Animated(T) {
+	columns := make([dynamic]Animation_Column(T), allocator)
+	add :: proc(
+		columns: ^[dynamic]Animation_Column(T),
+		endpoint: ^mln_style.Evaluated(T),
+		progress: f32,
+		allocator: runtime.Allocator,
+	) {
+		append(
+			columns,
+			Animation_Column(T) {
+				endpoint = mln_style.evaluated_clone(endpoint, allocator),
+				progress = progress,
+				values = make([dynamic]T, allocator),
+			},
+		)
+	}
+	current := value
+	for {
+		transition, ok := current.(^mln_style.Evaluated_Transition(T))
+		if !ok {
+			break
+		}
+		add(&columns, &transition.to, transition.progress, allocator)
+		current = &transition.from
+	}
+	add(&columns, current, 0.0, allocator)
+	slice.reverse(columns[:])
+	return {columns = columns, zoom = zoom, vertex_data = Interleaved_Vertex_Data_Uninitialized{}}
+}
+
+// Takes the progress of `value`, the only input that normally changes between
+// frames. False: an expression that reads the zoom, or an end that has settled,
+// needs the features evaluated again.
+@(private = "file")
+animation_advance :: proc(self: ^Paint_Property_Binder_Kind_Animated($T), value: ^mln_style.Evaluated(T)) -> bool {
+	transition := value.(^mln_style.Evaluated_Transition(T)) or_return
+	if transition.zoom != self.zoom && .Zoom in mln_style.evaluated_dependencies(value) {
+		return false
+	}
+	current := value
+	#reverse for &column, i in self.columns {
+		step, ok := current.(^mln_style.Evaluated_Transition(T))
+		if !ok || !mln_style.evaluated_equal(&step.to, &column.endpoint) {
+			return i == 0 && mln_style.evaluated_equal(current, &column.endpoint)
+		}
+		column.progress = step.progress
+		current = &step.from
+	}
+	return false
+}
+
+// Evaluates each column's value of the row `row` with `inputs`, at the
+// animation's zoom.
+@(private = "file")
+animation_cache :: proc(
+	self: ^Paint_Property_Binder_Kind_Animated($T),
+	inputs: mln_style.Evaluation_Context,
+	row: int,
+) {
+	inputs := inputs
+	inputs.zoom = self.zoom
+	for &column in self.columns {
+		if mln_style.evaluated_is_constant(&column.endpoint) {
+			continue
+		}
+		value := mln_style.evaluated_evaluate_endpoint(&column.endpoint, &inputs, context.temp_allocator)
+		if row < len(column.values) {
+			column.values[row] = value
+		} else {
+			append(&column.values, value)
+		}
+	}
+}
+
+// The value of the row `row`: the way that each column has come from those
+// before it.
+@(private = "file")
+animation_mix :: proc(self: ^Paint_Property_Binder_Kind_Animated($T), row: int) -> (value: T, ok: bool) {
+	if len(self.columns) == 0 {
+		return
+	}
+	value = animation_column_value(&self.columns[0], row) or_return
+	for &column in self.columns[1:] {
+		to := animation_column_value(&column, row) or_return
+		value = mln_style.interpolate(value, to, f64(column.progress))
+	}
+	return value, true
 }
 
 // The factor that interpolates between the two zoom stops; 0 unless the kind is
@@ -847,6 +1061,57 @@ evaluate_at :: proc(
 	)
 }
 
+// Calls `write` for each vertex range of a feature with a state in `states`,
+// with what its values are evaluated with, but the zoom. It borrows the
+// feature, which lives in temp memory, as what it allocates there does. `write`
+// is borrowed for the call.
+@(private = "file")
+feature_vertex_ranges_visit :: proc(
+	self: ^Feature_Vertex_Ranges,
+	states: ^Feature_States,
+	layer: ^Tile_Layer,
+	write: support.Closure(proc(env: rawptr, vertices: support.Range(int), inputs: mln_style.Evaluation_Context)),
+) {
+	// The features that have both. The two maps differ much in size, and a
+	// lookup costs more than a step over a map, so the smaller one is walked.
+	Changed :: struct {
+		state:     ^mln_style.Feature_State, // Borrowed: valid while `states` is.
+		positions: []Feature_Vertex_Range, // Borrowed: valid while `self` is.
+	}
+	changed := make([dynamic]Changed, 0, min(len(states), len(self.ranges)), context.temp_allocator)
+	if len(self.ranges) < len(states) {
+		for id, positions in self.ranges {
+			if state, found := &states[id]; found {
+				append(&changed, Changed{state, positions[:]})
+			}
+		}
+	} else {
+		for id, &state in states {
+			if positions, found := self.ranges[id]; found {
+				append(&changed, Changed{&state, positions[:]})
+			}
+		}
+	}
+	for feature_ in changed {
+		for pos in feature_.positions {
+			runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+			feature, err := tile_layer_feature(layer, pos.feature_index, context.temp_allocator)
+			if err != nil {
+				continue
+			}
+			defer tile_data_feature_destroy(&feature)
+			inputs := mln_style.Evaluation_Context {
+				feature           = &feature.geometry_tile_feature,
+				feature_state     = feature_.state,
+				formatted_section = pos.section,
+				canonical         = &self.canonical,
+				world             = &self.world,
+			}
+			write.call(write.env, {pos.start, pos.end}, inputs)
+		}
+	}
+}
+
 // Evaluates each changed feature again at the same tile and zoom stops as in
 // layout. A source function has only the first value.
 //
@@ -860,69 +1125,43 @@ paint_property_binder_kind_update :: proc(
 	write: proc(vertices: support.Range(int), min_: T, max_: Maybe(T), data: $D),
 	data: D,
 ) {
-	expression: ^mln_style.Property_Expression(T)
-	default_value: ^T
+	Env :: struct {
+		expression:    ^mln_style.Property_Expression(T),
+		default_value: ^T,
+		zoom:          Maybe(mln_style.Range(f32)),
+		write:         proc(vertices: support.Range(int), min_: T, max_: Maybe(T), data: D),
+		data:          D,
+	}
+	env := Env {
+		write = write,
+		data  = data,
+	}
 	map_: ^Feature_Vertex_Ranges
-	zoom: Maybe(mln_style.Range(f32))
 	switch &v in self {
-	case Paint_Property_Binder_Kind_Constant(T):
+	case ^Paint_Property_Binder_Kind_Animated(T), Paint_Property_Binder_Kind_Constant(T):
 		return
 	case Paint_Property_Binder_Kind_Source_Function(T):
-		expression, default_value, map_ = &v.expression, &v.default_value, v.feature_map
+		env.expression, env.default_value, map_ = &v.expression, &v.default_value, v.feature_map
 	case Paint_Property_Binder_Kind_Composite_Function(T):
-		expression, default_value, map_ = &v.expression, &v.default_value, v.feature_map
-		zoom = v.zoom_range
+		env.expression, env.default_value, map_ = &v.expression, &v.default_value, v.feature_map
+		env.zoom = v.zoom_range
 	}
 	if map_ == nil {
 		return
 	}
-	// The features that have both. The two maps differ much in size, and a
-	// lookup costs more than a step over a map, so the smaller one is walked.
-	Changed :: struct {
-		state:     ^mln_style.Feature_State, // Borrowed: valid while `states` is.
-		positions: []Feature_Vertex_Range, // Borrowed: valid while `map_` is.
-	}
-	changed := make([dynamic]Changed, 0, min(len(states), len(map_.ranges)), context.temp_allocator)
-	if len(map_.ranges) < len(states) {
-		for id, positions in map_.ranges {
-			if state, found := &states[id]; found {
-				append(&changed, Changed{state, positions[:]})
-			}
-		}
-	} else {
-		for id, &state in states {
-			if positions, found := map_.ranges[id]; found {
-				append(&changed, Changed{&state, positions[:]})
-			}
-		}
-	}
-	for feature_ in changed {
-		for pos in feature_.positions {
-			// The feature and the values, which `write` borrows, live in temp
-			// memory.
-			runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
-			feature, err := tile_layer_feature(layer, pos.feature_index, context.temp_allocator)
-			if err != nil {
-				continue
-			}
-			defer tile_data_feature_destroy(&feature)
-			inputs := mln_style.Evaluation_Context {
-				feature           = &feature.geometry_tile_feature,
-				feature_state     = feature_.state,
-				formatted_section = pos.section,
-				canonical         = &map_.canonical,
-				world             = &map_.world,
-			}
-			vertices := support.Range(int){pos.start, pos.end}
-			if range, composite := zoom.?; composite {
-				min_ := evaluate_at(expression, inputs, f64(range.min), default_value)
-				max_ := evaluate_at(expression, inputs, f64(range.max), default_value)
-				write(vertices, min_, max_, data)
+	feature_vertex_ranges_visit(map_, states, layer, {
+		call = proc(env: rawptr, vertices: support.Range(int), inputs: mln_style.Evaluation_Context) {
+			env := (^Env)(env)
+			if range, composite := env.zoom.?; composite {
+				min_ := evaluate_at(env.expression, inputs, f64(range.min), env.default_value)
+				max_ := evaluate_at(env.expression, inputs, f64(range.max), env.default_value)
+				env.write(vertices, min_, max_, env.data)
 			} else {
-				write(vertices, evaluate_at(expression, inputs, nil, default_value), nil, data)
+				env.write(vertices, evaluate_at(env.expression, inputs, nil, env.default_value), nil, env.data)
 			}
-		}
-	}
+		},
+		env = &env,
+	})
 }
 
 // The binder of a data-driven paint property of a single attribute: its
@@ -946,7 +1185,11 @@ Paint_Property_Binder :: struct($T: typeid) {
 // written.
 @(require_results)
 paint_property_binder_default :: proc($T: typeid, allocator := context.allocator) -> Paint_Property_Binder(T) {
-	return {paint_property_binder_base = {paint_property_binder_vtable(T)}, allocator = allocator}
+	return {
+		paint_property_binder_base = {paint_property_binder_vtable(T)},
+		kind = Paint_Property_Binder_Kind_Constant(T){},
+		allocator = allocator,
+	}
 }
 
 // Returns memory from `allocator`; free it with
@@ -1000,6 +1243,8 @@ paint_property_binder_set_row_field :: proc(
 	switch &v in self.kind {
 	case Paint_Property_Binder_Kind_Constant(T):
 		return
+	case ^Paint_Property_Binder_Kind_Animated(T):
+		stops, vertex_data = 1 if source_only else 2, &v.vertex_data
 	case Paint_Property_Binder_Kind_Source_Function(T):
 		stops, vertex_data = 1 if source_only else 2, &v.vertex_data
 	case Paint_Property_Binder_Kind_Composite_Function(T):
@@ -1057,7 +1302,9 @@ paint_property_binder_max :: proc(self: ^Paint_Property_Binder($T)) -> Maybe(f32
 		if value, tracked := statistic_value_statistic(v.constant); tracked {
 			return value
 		}
-	case Paint_Property_Binder_Kind_Source_Function(T), Paint_Property_Binder_Kind_Composite_Function(T):
+	case ^Paint_Property_Binder_Kind_Animated(T),
+	     Paint_Property_Binder_Kind_Source_Function(T),
+	     Paint_Property_Binder_Kind_Composite_Function(T):
 		return self.statistics.max
 	}
 	return nil
@@ -1077,6 +1324,23 @@ paint_property_binder_data_min :: proc(self: ^Paint_Property_Binder($T)) -> Mayb
 // unless the binder is a composite function.
 paint_property_binder_interpolation_factor :: proc(self: ^Paint_Property_Binder($T), current_zoom: f32) -> f32 {
 	return paint_property_binder_kind_interpolation_factor(&self.kind, current_zoom)
+}
+
+// Writes `value`, the only one of the vertices `vertices`, at `offset` in each,
+// and adds it to the statistics.
+@(private = "file")
+paint_property_binder_write_row :: proc(
+	self: ^Paint_Property_Binder($T),
+	buffer: ^Interleaved_Vertex_Buffer,
+	vertices: support.Range(int),
+	offset: int,
+	value: T,
+) {
+	paint_property_statistics_add(&self.statistics, value)
+	attribute := binder_value_attribute_value(value)
+	// The base attribute only.
+	values := attribute[:binder_value_dimensions(T)]
+	interleaved_vertex_buffer_fill(buffer, vertices, offset, slice.to_bytes(values))
 }
 
 // Where the property's attribute reads its values in the vertices of `buffer`:
@@ -1121,7 +1385,11 @@ Enum_Paint_Property_Binder :: struct {
 // isn't written.
 @(require_results)
 enum_paint_property_binder_default :: proc(allocator := context.allocator) -> Enum_Paint_Property_Binder {
-	return {paint_property_binder_base = {&enum_paint_property_binder_vtable}, allocator = allocator}
+	return {
+		paint_property_binder_base = {&enum_paint_property_binder_vtable},
+		kind = Paint_Property_Binder_Kind_Constant(string){},
+		allocator = allocator,
+	}
 }
 
 // Returns memory from `allocator`; free it with
@@ -1210,7 +1478,7 @@ enum_paint_property_binder_set_interleaved :: proc(
 	size: int
 	vertex_data: ^Interleaved_Vertex_Data
 	switch &v in self.kind {
-	case Paint_Property_Binder_Kind_Constant(string):
+	case ^Paint_Property_Binder_Kind_Animated(string), Paint_Property_Binder_Kind_Constant(string):
 		return
 	case Paint_Property_Binder_Kind_Source_Function(string):
 		size, vertex_data = size_of(f32), &v.vertex_data
@@ -1243,7 +1511,7 @@ enum_paint_property_binder_populate :: proc(
 	expression: ^mln_style.Property_Expression(string)
 	feature_map: ^^Feature_Vertex_Ranges
 	switch &v in self.kind {
-	case Paint_Property_Binder_Kind_Constant(string):
+	case ^Paint_Property_Binder_Kind_Animated(string), Paint_Property_Binder_Kind_Constant(string):
 		return
 	case Paint_Property_Binder_Kind_Source_Function(string):
 		evaluated := evaluate_at(&v.expression, inputs, nil, &v.default_value)
@@ -1518,6 +1786,9 @@ cross_faded_paint_property_binder_make :: proc(
 			zoom_range = {min = zoom, max = zoom + 1.0},
 			vertex_data = Interleaved_Vertex_Data_Uninitialized{},
 		}
+	case ^mln_style.Evaluated_Transition(T):
+		// Patterns have no value between two.
+		return cross_faded_paint_property_binder_make(T, &v.to, zoom, allocator)
 	}
 	return {
 		paint_property_binder_base = {&cross_faded_paint_property_binder_vtable},
@@ -1589,8 +1860,7 @@ cross_faded_paint_property_binder_binder_vertex_count :: proc(
 	return buffer.vertex_count if placed else 0
 }
 
-// Writes the pattern of `cx.feature` into `buffer` for the vertices up to
-// `cx.length`; `cx.pattern_dependencies` is nil for a feature without one.
+// A pattern's place is known to the layout alone, which resolves its images.
 @(private = "file")
 cross_faded_paint_property_binder_repopulates :: proc(base: ^Paint_Property_Binder_Base) -> bool {
 	self := container_of(
@@ -1602,6 +1872,8 @@ cross_faded_paint_property_binder_repopulates :: proc(base: ^Paint_Property_Bind
 	return constant
 }
 
+// Writes the pattern of `cx.feature` into `buffer` for the vertices up to
+// `cx.length`; `cx.pattern_dependencies` is nil for a feature without one.
 @(private = "file")
 cross_faded_paint_property_binder_populate :: proc(
 	base: ^Paint_Property_Binder_Base,
@@ -1835,6 +2107,14 @@ Paint_Property_Binder_Base_VTable :: struct {
 	),
 	// nil: false.
 	depends_on_feature_state: proc(self: ^Paint_Property_Binder_Base) -> bool,
+	// nil: whether the values depend on feature state.
+	is_dynamic:               proc(self: ^Paint_Property_Binder_Base) -> bool,
+	// nil: `.Unchanged`.
+	step:                     proc(
+		self: ^Paint_Property_Binder_Base,
+		value: any,
+		buffer: ^Interleaved_Vertex_Buffer,
+	) -> Paint_Step,
 	binder_vertex_count:      proc(self: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer) -> int,
 	attribute:                proc(
 		self: ^Paint_Property_Binder_Base,
@@ -1890,6 +2170,27 @@ paint_property_binder_base_depends_on_feature_state :: proc(self: ^Paint_Propert
 		return self.vtable.depends_on_feature_state(self)
 	}
 	return false
+}
+
+// Whether time or feature state can change the binder's values in place.
+@(require_results)
+paint_property_binder_base_is_dynamic :: proc(self: ^Paint_Property_Binder_Base) -> bool {
+	if self.vtable.is_dynamic != nil {
+		return self.vtable.is_dynamic(self)
+	}
+	return paint_property_binder_base_depends_on_feature_state(self)
+}
+
+// Advances a transition of the binder's values to `value`, the property's
+// `mln_style.Evaluated` of the binder's type for the frame, in the rows that
+// `buffer` holds. Patterns and dash arrays have no values between two: their
+// binders have nothing to advance.
+paint_property_binder_base_step :: proc(
+	self: ^Paint_Property_Binder_Base,
+	value: any,
+	buffer: ^Interleaved_Vertex_Buffer,
+) -> Paint_Step {
+	return self.vtable.step(self, value, buffer) if self.vtable.step != nil else .Unchanged
 }
 
 // The number of vertices whose values `buffer` holds for the binder.
@@ -1964,13 +2265,21 @@ paint_property_binder_vtable :: proc($T: typeid) -> ^Paint_Property_Binder_Base_
 			switch &v in self.kind {
 			case Paint_Property_Binder_Kind_Constant(T):
 				return
+			case ^Paint_Property_Binder_Kind_Animated(T):
+				animation_cache(v, inputs, vertices.start)
+				if value, ok := animation_mix(v, vertices.start); ok {
+					paint_property_binder_write_row(self, buffer, vertices, vertex_offset, value)
+				}
+				for &column in v.columns {
+					if .Feature_State in mln_style.evaluated_dependencies(&column.endpoint) {
+						feature_vertex_ranges_record(&v.feature_map, cx, vertices.start, self.allocator)
+						break
+					}
+				}
+				return
 			case Paint_Property_Binder_Kind_Source_Function(T):
 				evaluated := evaluate_at(&v.expression, inputs, nil, &v.default_value)
-				paint_property_statistics_add(&self.statistics, evaluated)
-				value := binder_value_attribute_value(evaluated)
-				// The base attribute only.
-				values := value[:binder_value_dimensions(T)]
-				interleaved_vertex_buffer_fill(buffer, vertices, vertex_offset, slice.to_bytes(values))
+				paint_property_binder_write_row(self, buffer, vertices, vertex_offset, evaluated)
 				expression, feature_map = &v.expression, &v.feature_map
 			case Paint_Property_Binder_Kind_Composite_Function(T):
 				min_ := evaluate_at(&v.expression, inputs, f64(v.zoom_range.min), &v.default_value)
@@ -2003,21 +2312,39 @@ paint_property_binder_vtable :: proc($T: typeid) -> ^Paint_Property_Binder_Base_
 				offset: int,
 			}
 			env := Write_Env{self, buffer, offset}
+			if animation, animated := self.kind.(^Paint_Property_Binder_Kind_Animated(T)); animated {
+				if animation.feature_map == nil {
+					return
+				}
+				feature_vertex_ranges_visit(animation.feature_map, states, layer, {
+					call = proc(env: rawptr, vertices: support.Range(int), inputs: mln_style.Evaluation_Context) {
+						env := (^Write_Env)(env)
+						animation, ok := env.self.kind.(^Paint_Property_Binder_Kind_Animated(T))
+						if !ok {
+							return
+						}
+						animation_cache(animation, inputs, vertices.start)
+						if value, shown := animation_mix(animation, vertices.start); shown {
+							paint_property_binder_write_row(env.self, env.buffer, vertices, env.offset, value)
+						}
+					},
+					env = &env,
+				})
+				return
+			}
 			paint_property_binder_kind_update(
 				&self.kind,
 				states,
 				layer,
 				proc(vertices: support.Range(int), min_: T, max_: Maybe(T), env: ^Write_Env) {
-					paint_property_statistics_add(&env.self.statistics, min_)
 					if stop, ok := max_.?; ok {
+						paint_property_statistics_add(&env.self.statistics, min_)
 						paint_property_statistics_add(&env.self.statistics, stop)
 						value := binder_value_zoom_stop_values(min_, stop)
 						values := value[:2 * binder_value_dimensions(T)]
 						interleaved_vertex_buffer_fill(env.buffer, vertices, env.offset, slice.to_bytes(values))
 					} else {
-						value := binder_value_attribute_value(min_)
-						values := value[:binder_value_dimensions(T)]
-						interleaved_vertex_buffer_fill(env.buffer, vertices, env.offset, slice.to_bytes(values))
+						paint_property_binder_write_row(env.self, env.buffer, vertices, env.offset, min_)
 					}
 				},
 				&env,
@@ -2026,6 +2353,32 @@ paint_property_binder_vtable :: proc($T: typeid) -> ^Paint_Property_Binder_Base_
 		depends_on_feature_state = proc(base: ^Paint_Property_Binder_Base) -> bool {
 			self := container_of(base, Paint_Property_Binder(T), "paint_property_binder_base")
 			return paint_property_binder_kind_depends_on_feature_state(&self.kind)
+		},
+		is_dynamic = proc(base: ^Paint_Property_Binder_Base) -> bool {
+			self := container_of(base, Paint_Property_Binder(T), "paint_property_binder_base")
+			_, animated := self.kind.(^Paint_Property_Binder_Kind_Animated(T))
+			return animated || paint_property_binder_kind_depends_on_feature_state(&self.kind)
+		},
+		step = proc(base: ^Paint_Property_Binder_Base, value: any, buffer: ^Interleaved_Vertex_Buffer) -> Paint_Step {
+			self := container_of(base, Paint_Property_Binder(T), "paint_property_binder_base")
+			assert(value.id == mln_style.Evaluated(T))
+			value := (^mln_style.Evaluated(T))(value.data)
+			animation, animated := self.kind.(^Paint_Property_Binder_Kind_Animated(T))
+			if !animated {
+				_, transition := value.(^mln_style.Evaluated_Transition(T))
+				return .Rebuild if transition else .Unchanged
+			}
+			offset, placed := interleaved_vertex_data_offset(animation.vertex_data)
+			if !placed || !animation_advance(animation, value) {
+				return .Rebuild
+			}
+			self.statistics = {}
+			for row in 0 ..< buffer.vertex_count {
+				if mixed, ok := animation_mix(animation, row); ok {
+					paint_property_binder_write_row(self, buffer, {row, row + 1}, offset, mixed)
+				}
+			}
+			return .Updated
 		},
 		binder_vertex_count = proc(base: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer) -> int {
 			self := container_of(base, Paint_Property_Binder(T), "paint_property_binder_base")
@@ -2222,12 +2575,18 @@ Paint_Binders_Type :: struct($B, $P: typeid) {
 	feature_state:            proc(self: ^B, states: ^Feature_States, layer: ^Tile_Layer),
 	// Whether a feature state change rewrites any of the binder's values.
 	depends_on_feature_state: proc(self: ^B) -> bool,
+	// Whether the bucket must keep the values for later edits. nil: whether they
+	// depend on feature state (`paint_binders_type_is_dynamic`).
+	is_dynamic:               proc(self: ^B) -> bool,
+	// Advances all active transitions to `paint`'s values without changing the
+	// row layout. nil: `.Unchanged`.
+	step:                     proc(self: ^B, paint: ^P) -> Paint_Step,
 	// Visits every paint vertex buffer owned by these binders, paired with
-	// whether that stream depends on feature state. `f` is borrowed for the
-	// call. nil: visits `vertices` with `depends_on_feature_state`.
+	// whether that stream can change in place. `f` is borrowed for the call. nil:
+	// visits `vertices` with `is_dynamic`.
 	visit_vertices:           proc(
 		self: ^B,
-		f: support.Closure(proc(env: rawptr, vertices: ^Interleaved_Vertex_Buffer, depends: bool)),
+		f: support.Closure(proc(env: rawptr, vertices: ^Interleaved_Vertex_Buffer, dynamic_: bool)),
 	),
 	// A copy of the binders.
 	clone:                    proc(self: ^B, allocator := context.allocator) -> B,
@@ -2236,6 +2595,12 @@ Paint_Binders_Type :: struct($B, $P: typeid) {
 	// The binders' wire format. `read` makes them from `context.allocator`.
 	write:                    proc(self: ^B, w: ^mln_wire.Writer),
 	read:                     proc(r: ^mln_wire.Reader) -> (value: B, ok: bool),
+}
+
+// Whether the bucket of `binders` must keep their values for later edits.
+@(private, require_results)
+paint_binders_type_is_dynamic :: proc(self: ^Paint_Binders_Type($B, $P), binders: ^B) -> bool {
+	return self.is_dynamic(binders) if self.is_dynamic != nil else self.depends_on_feature_state(binders)
 }
 
 // A set of binders `P` for each layer of a layout's group, which their

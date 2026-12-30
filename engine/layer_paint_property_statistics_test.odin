@@ -244,6 +244,100 @@ port__layer__paint_property_binder__rewrites_the_values_that_read_feature_state 
 	testing.expect_value(t, paint_property_binder_max(&binder), 6)
 }
 
+// The columns of an interrupted transition mix each row's value, take the
+// progress of a later frame, and cross the wire. An end that settled needs the
+// features again.
+@(test)
+port__layer__paint_property_binder__an_animated_binder_mixes_its_columns :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Transition :: mln_style.Evaluated_Transition(f32)
+	// From 0 to the feature's value to its state or 1.
+	make_value :: proc(first, second: f32) -> mln_style.Evaluated(f32) {
+		interrupted := new_clone(
+			Transition{f32(0), per_feature(f32, `["number", ["get", "v"]]`, 9), first, 5},
+			context.allocator,
+		)
+		to := per_feature(f32, `["number", ["feature-state", "s"], 1]`, 0)
+		return new_clone(Transition{interrupted, to, second, 5})
+	}
+	value := make_value(0.5, 0)
+	defer mln_style.evaluated_destroy(&value)
+	binder := paint_property_binder_make(f32, &value, 5)
+	defer paint_property_binder_destroy(&binder)
+	base := &binder.paint_property_binder_base
+
+	buffer := interleaved_vertex_buffer_default()
+	defer interleaved_vertex_buffer_destroy(&buffer)
+	paint_property_binder_set_row_field(&binder, &buffer, true)
+	testing.expect_value(t, buffer.stride, 4)
+	cx: Cx
+	populate({base}, &buffer, &cx, 0, 1, f64(4))
+	testing.expect(t, paint_property_binder_base_is_dynamic(base))
+	testing.expect(t, paint_property_binder_base_depends_on_feature_state(base))
+	populate({base}, &buffer, &cx, 1, 2, f64(8))
+	expect_floats(t, &buffer, {2, 4})
+
+	later := make_value(0.75, 0.5)
+	defer mln_style.evaluated_destroy(&later)
+	step :: proc(
+		base: ^Paint_Property_Binder_Base,
+		value: ^mln_style.Evaluated(f32),
+		buffer: ^Interleaved_Vertex_Buffer,
+	) -> Paint_Step {
+		return paint_property_binder_base_step(base, any{value, typeid_of(mln_style.Evaluated(f32))}, buffer)
+	}
+	testing.expect_value(t, step(base, &later, &buffer), Paint_Step.Updated)
+	expect_floats(t, &buffer, {2, 3.5})
+	testing.expect_value(t, paint_property_binder_max(&binder), 3.5)
+	testing.expect_value(t, paint_property_binder_data_min(&binder), 2)
+
+	features := [2]Geo_Json_Feature{tile_feature(7, 4, {}), tile_feature(7, 8, {})}
+	defer for &feature in features {
+		geo_json_feature_destroy(&feature)
+	}
+	layer_ := Tile_Layer(Tile_Layer_Features{features = features[:]})
+	states := make(Feature_States)
+	defer delete(states)
+	state := mln_style.sorted_map_make(string, mln_style.Feature_Value, nil, nil)
+	defer mln_style.sorted_map_destroy(&state)
+	mln_style.sorted_map_insert(&state, "s", 3.0)
+	states["7"] = state
+	bytes :: proc(binder: ^Paint_Property_Binder(f32)) -> []u8 {
+		w := mln_wire.writer_make(context.temp_allocator)
+		paint_property_binder_write(binder, &w)
+		return w.bytes[:]
+	}
+	copied := paint_property_binder_clone(&binder)
+	defer paint_property_binder_destroy(&copied)
+	written := bytes(&binder)
+	testing.expect(t, slice.equal(bytes(&copied), written))
+	functions := mln_style.functions_with_builtins()
+	defer support.arc_release(functions)
+	parts := [?]any{functions^}
+	r := mln_wire.Reader {
+		bytes    = written,
+		context_ = parts[:],
+	}
+	read, ok := paint_property_binder_read(Paint_Property_Binder(f32), &r)
+	defer paint_property_binder_destroy(&read)
+	testing.expect(t, ok && slice.equal(bytes(&read), written))
+	for n in 0 ..< len(written) {
+		short := mln_wire.Reader {
+			bytes    = written[:n],
+			context_ = parts[:],
+		}
+		_, short_ok := paint_property_binder_read(Paint_Property_Binder(f32), &short)
+		testing.expectf(t, !short_ok, "%d of %d bytes", n, len(written))
+	}
+
+	paint_property_binder_base_update_vectors(&read.paint_property_binder_base, &buffer, &states, &layer_)
+	expect_floats(t, &buffer, {3, 4.5})
+
+	settled := per_feature(f32, `["number", ["feature-state", "s"], 1]`, 0)
+	defer mln_style.evaluated_destroy(&settled)
+	testing.expect_value(t, step(base, &settled, &buffer), Paint_Step.Rebuild)
+}
+
 @(test)
 port__layer__paint_property_binder__a_missing_pattern_is_covered_by_the_next_one :: proc(t: ^testing.T) {
 	testkit.begin(t)

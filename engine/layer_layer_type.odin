@@ -161,6 +161,8 @@ Erased_Evaluated_Layer_VTable :: struct {
 	style:                                proc(self: ^Erased_Evaluated_Layer) -> ^mln_style.Erased_Layer_Style,
 	shared_style:                         proc(self: ^Erased_Evaluated_Layer) -> ^mln_style.Erased_Layer_Style,
 	constants_mask:                       proc(self: ^Erased_Evaluated_Layer) -> u64,
+	// nil: false.
+	has_feature_transition:               proc(self: ^Erased_Evaluated_Layer) -> bool,
 	// nil: none.
 	paint:                                proc(self: ^Erased_Evaluated_Layer) -> any,
 	// nil: compares the constants masks.
@@ -211,6 +213,13 @@ erased_evaluated_layer_shared_style :: proc(self: ^Erased_Evaluated_Layer) -> ^m
 @(private)
 erased_evaluated_layer_constants_mask :: proc(self: ^Erased_Evaluated_Layer) -> u64 {
 	return self.vtable.constants_mask(self)
+}
+
+// Whether any paint property blends the features' values on its way to another
+// value.
+@(private, require_results)
+erased_evaluated_layer_has_feature_transition :: proc(self: ^Erased_Evaluated_Layer) -> bool {
+	return self.vtable.has_feature_transition != nil && self.vtable.has_feature_transition(self)
 }
 
 // The evaluated paint set for a bucket's row binders; nil without one. Borrowed:
@@ -285,6 +294,11 @@ evaluated_layer_vtable :: proc($S: typeid) -> ^Erased_Evaluated_Layer_VTable {
 		},
 		constants_mask = proc(s: ^Erased_Evaluated_Layer) -> u64 {
 			return evaluated_layer_constants_mask(self_of(s))
+		},
+		has_feature_transition = proc(s: ^Erased_Evaluated_Layer) -> bool {
+			self := self_of(s)
+			has_feature_transition := self.style.type.paint_set.has_feature_transition
+			return has_feature_transition != nil && has_feature_transition(&self.paint)
 		},
 		paint = proc(s: ^Erased_Evaluated_Layer) -> any {
 			paint := &self_of(s).paint

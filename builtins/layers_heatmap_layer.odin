@@ -663,7 +663,7 @@ render_heatmap_layer_hit :: proc(
 		world         = mln_engine.view_world(region.view),
 		global_state  = region.global_state,
 	}
-	evaluated_radius := mln_style.evaluated_evaluate(&values.evaluated.paint.heatmap_radius, &context_)
+	evaluated_radius := mln_style.evaluated_evaluate_shown(&values.evaluated.paint.heatmap_radius, &context_)
 	radius := support.clamp_nan(evaluated_radius, 0.0, MAX_HEATMAP_RADIUS)
 	mode: mln_style.Heatmap_Geometry_Mode_Type
 	if constant := mln_style.property_value_as_constant(&values.style.layout.heatmap_geometry_mode); constant != nil {
@@ -772,7 +772,6 @@ render_heatmap_layer_meshes :: proc(
 			res,
 			&source.contents.bucket_geometry,
 			&binders.interleaved_vertex_buffer,
-			heatmap_binders_depends_on_feature_state(binders),
 		)
 	}
 	// The rows of `features` as a vertex buffer's attribute.
@@ -996,7 +995,7 @@ desired_scale_of :: proc(texels_per_sigma: f32, radius: f32) -> f32 {
 }
 
 // The largest `heatmap-radius` of `binders`' features, or else the constant
-// value or the default, at most `MAX_HEATMAP_RADIUS`.
+// value or the expression's default, at most `MAX_HEATMAP_RADIUS`.
 @(private = "file", require_results)
 max_radius :: proc(
 	binders: ^Heatmap_Binders,
@@ -1005,12 +1004,11 @@ max_radius :: proc(
 	if radius, ok := binders.heatmap_radius.statistics.max.?; ok {
 		return support.min_num(radius, MAX_HEATMAP_RADIUS)
 	}
-	default := mln_style.HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_RADIUS
-	return support.min_num(mln_style.evaluated_constant_or(&evaluated.heatmap_radius, default), MAX_HEATMAP_RADIUS)
+	return support.min_num(mln_style.evaluated_uniform(&evaluated.heatmap_radius), MAX_HEATMAP_RADIUS)
 }
 
 // The largest `heatmap-weight` of `binders`' features, or else the constant
-// value or the default.
+// value or the expression's default.
 @(private = "file", require_results)
 max_weight :: proc(
 	binders: ^Heatmap_Binders,
@@ -1019,8 +1017,7 @@ max_weight :: proc(
 	if weight, ok := binders.heatmap_weight.statistics.max.?; ok {
 		return weight
 	}
-	default := mln_style.HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_WEIGHT
-	return mln_style.evaluated_constant_or(&evaluated.heatmap_weight, default)
+	return mln_style.evaluated_uniform(&evaluated.heatmap_weight)
 }
 
 // How many pixels the kernels of the points of `binders`' features reach at most.
@@ -1240,7 +1237,7 @@ render_heatmap_layer_draw_tiles :: proc(
 			) {
 				rows, reads := &group.?
 				binders := mln_engine.layer_binders_get(paint, layer_id)
-				if reads && binders != nil && heatmap_binders_depends_on_feature_state(binders) {
+				if reads && binders != nil {
 					mln_engine.feature_rows_update(rows, res, &binders.interleaved_vertex_buffer)
 				}
 			}
@@ -1365,12 +1362,9 @@ render_heatmap_layer_tile_props :: proc(
 	evaluated: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated),
 	density_range: f32,
 ) -> Heatmap_Evaluated_Props_UBO {
-	default_weight := mln_style.HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_WEIGHT
-	default_radius := mln_style.HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_RADIUS
-	radius := mln_style.evaluated_constant_or(&evaluated.heatmap_radius, default_radius)
 	return {
-		weight = mln_style.evaluated_constant_or(&evaluated.heatmap_weight, default_weight),
-		radius = support.min_num(radius, MAX_HEATMAP_RADIUS),
+		weight = mln_style.evaluated_uniform(&evaluated.heatmap_weight),
+		radius = support.min_num(mln_style.evaluated_uniform(&evaluated.heatmap_radius), MAX_HEATMAP_RADIUS),
 		intensity = mln_style.evaluated_uniform(&evaluated.heatmap_intensity),
 		density_range = density_range,
 	}

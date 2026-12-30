@@ -320,12 +320,7 @@ render_circle_layer_tile :: proc(
 		if !has_features {
 			return nil
 		}
-		uploaded, has_rows := mln_engine.feature_rows_upload(
-			res,
-			geometry,
-			&binders.interleaved_vertex_buffer,
-			circle_binders_depends_on_feature_state(binders),
-		)
+		uploaded, has_rows := mln_engine.feature_rows_upload(res, geometry, &binders.interleaved_vertex_buffer)
 		if !has_rows {
 			return nil
 		}
@@ -411,7 +406,7 @@ render_circle_layer_prepare :: proc(
 		}
 		changes, draw := mln_engine.tile_map_take_changes(cx.tiles, tile_id) or_continue
 		res := &cx.res
-		if changes.paint && circle_binders_depends_on_feature_state(binders) {
+		if changes.paint {
 			if rows, ok := &draw.rows.?; ok {
 				mln_engine.feature_rows_update(rows, res, &binders.interleaved_vertex_buffer)
 			}
@@ -434,14 +429,10 @@ render_circle_layer_prepare :: proc(
 		}
 		draw_ubo, projection := render_circle_layer_uniforms(layer, tile_id, binders, draw.row_layout, cx.frame)
 		max_radius :=
-			binders.circle_radius.statistics.max.? or_else mln_style.evaluated_constant_or(
-				&evaluated.circle_radius,
-				mln_style.CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_RADIUS,
-			)
+			binders.circle_radius.statistics.max.? or_else mln_style.evaluated_uniform(&evaluated.circle_radius)
 		max_stroke :=
-			binders.circle_stroke_width.statistics.max.? or_else mln_style.evaluated_constant_or(
+			binders.circle_stroke_width.statistics.max.? or_else mln_style.evaluated_uniform(
 				&evaluated.circle_stroke_width,
-				mln_style.CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_STROKE_WIDTH,
 			)
 		use_grid :=
 			is_globe &&
@@ -542,8 +533,8 @@ render_circle_layer_hit :: proc(
 		feature       = feature,
 		feature_state = feature_state,
 	}
-	radius := mln_style.evaluated_evaluate(&evaluated.circle_radius, &feature_context)
-	stroke := mln_style.evaluated_evaluate(&evaluated.circle_stroke_width, &feature_context)
+	radius := mln_style.evaluated_evaluate_shown(&evaluated.circle_radius, &feature_context)
+	stroke := mln_style.evaluated_evaluate_shown(&evaluated.circle_stroke_width, &feature_context)
 	size := radius + stroke
 
 	// With a pitch alignment of the map, the feature's geometry is compared

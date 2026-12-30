@@ -44,13 +44,35 @@ fill_extrusion_binders_source_rows :: proc(self: ^Fill_Extrusion_Binders) -> boo
 // Whether the rows of binders of `paint`'s values hold one stop per field.
 @(private)
 fill_extrusion_binders_source_rows_for :: proc(paint: ^mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated)) -> bool {
-	return mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_roof_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_pattern) &&
-		mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_base) &&
-		mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_height) &&
-		mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_opacity) &&
-		mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_roof_height)
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_extrusion_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_extrusion_roof_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_roof_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_extrusion_pattern); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_pattern) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_extrusion_base); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_base) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_extrusion_height); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_height) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_extrusion_opacity); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_opacity) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_extrusion_roof_height); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_extrusion_roof_height) {
+		return false
+	}
+	return true
 }
 
 // Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
@@ -154,6 +176,59 @@ fill_extrusion_binders_depends_on_feature_state :: proc(self: ^Fill_Extrusion_Bi
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_extrusion_height.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_extrusion_opacity.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_extrusion_roof_height.paint_property_binder_base)
+}
+
+// Whether time or feature state can change a value in place.
+@(private)
+fill_extrusion_binders_is_dynamic :: proc(self: ^Fill_Extrusion_Binders) -> bool {
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.fill_extrusion_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.fill_extrusion_roof_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.fill_extrusion_pattern.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.fill_extrusion_base.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.fill_extrusion_height.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.fill_extrusion_opacity.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.fill_extrusion_roof_height.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+@(private)
+fill_extrusion_binders_step :: proc(self: ^Fill_Extrusion_Binders, paint: ^mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := &paint.fill_extrusion_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_extrusion_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.fill_extrusion_roof_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_extrusion_roof_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.fill_extrusion_pattern
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_extrusion_pattern.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.fill_extrusion_base
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_extrusion_base.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.fill_extrusion_height
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_extrusion_height.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.fill_extrusion_opacity
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_extrusion_opacity.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.fill_extrusion_roof_height
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_extrusion_roof_height.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
 }
 
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
@@ -263,6 +338,8 @@ fill_extrusion_binders_type := mln_engine.Paint_Binders_Type(Fill_Extrusion_Bind
 	populate                 = fill_extrusion_binders_populate,
 	feature_state            = fill_extrusion_binders_feature_state,
 	depends_on_feature_state = fill_extrusion_binders_depends_on_feature_state,
+	is_dynamic               = fill_extrusion_binders_is_dynamic,
+	step                     = fill_extrusion_binders_step,
 	clone                    = fill_extrusion_binders_clone,
 	destroy                  = fill_extrusion_binders_destroy,
 	write                    = fill_extrusion_binders_write,

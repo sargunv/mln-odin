@@ -74,24 +74,12 @@ line_layout_properties_collect_global_state_refs :: proc(self: ^Line_Layout_Prop
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.line_cap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_join); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_miter_limit); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_round_limit); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_pitch_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.line_cap, refs)
+		evaluated_collect_global_state_refs(&self.line_join, refs)
+		evaluated_collect_global_state_refs(&self.line_miter_limit, refs)
+		evaluated_collect_global_state_refs(&self.line_round_limit, refs)
+		evaluated_collect_global_state_refs(&self.line_sort_key, refs)
+		evaluated_collect_global_state_refs(&self.line_pitch_alignment, refs)
 	}
 }
 
@@ -117,24 +105,12 @@ line_layout_properties_collect_host_function_refs :: proc(self: ^Line_Layout_Pro
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.line_cap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_join); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_miter_limit); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_round_limit); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_pitch_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.line_cap, refs)
+		evaluated_collect_host_function_refs(&self.line_join, refs)
+		evaluated_collect_host_function_refs(&self.line_miter_limit, refs)
+		evaluated_collect_host_function_refs(&self.line_round_limit, refs)
+		evaluated_collect_host_function_refs(&self.line_sort_key, refs)
+		evaluated_collect_host_function_refs(&self.line_pitch_alignment, refs)
 	}
 }
 
@@ -472,51 +448,21 @@ line_paint_properties_collect_global_state_refs :: proc(self: ^Line_Paint_Proper
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.line_blur); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_dasharray); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_gap_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_gradient); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_layer_blend); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_layer_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.line_floor_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.line_blur, refs)
+		evaluated_collect_global_state_refs(&self.line_color, refs)
+		evaluated_collect_global_state_refs(&self.line_dasharray, refs)
+		evaluated_collect_global_state_refs(&self.line_gap_width, refs)
+		evaluated_collect_global_state_refs(&self.line_gradient, refs)
+		evaluated_collect_global_state_refs(&self.line_layer_blend, refs)
+		evaluated_collect_global_state_refs(&self.line_layer_opacity, refs)
+		evaluated_collect_global_state_refs(&self.line_offset, refs)
+		evaluated_collect_global_state_refs(&self.line_opacity, refs)
+		evaluated_collect_global_state_refs(&self.line_pattern, refs)
+		evaluated_collect_global_state_refs(&self.line_translate, refs)
+		evaluated_collect_global_state_refs(&self.line_translate_anchor, refs)
+		evaluated_collect_global_state_refs(&self.line_width, refs)
+		evaluated_collect_global_state_refs(&self.line_lighting_mix, refs)
+		evaluated_collect_global_state_refs(&self.line_floor_width, refs)
 	}
 }
 
@@ -569,51 +515,21 @@ line_paint_properties_collect_host_function_refs :: proc(self: ^Line_Paint_Prope
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.line_blur); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_dasharray); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_gap_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_gradient); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_layer_blend); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_layer_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.line_floor_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.line_blur, refs)
+		evaluated_collect_host_function_refs(&self.line_color, refs)
+		evaluated_collect_host_function_refs(&self.line_dasharray, refs)
+		evaluated_collect_host_function_refs(&self.line_gap_width, refs)
+		evaluated_collect_host_function_refs(&self.line_gradient, refs)
+		evaluated_collect_host_function_refs(&self.line_layer_blend, refs)
+		evaluated_collect_host_function_refs(&self.line_layer_opacity, refs)
+		evaluated_collect_host_function_refs(&self.line_offset, refs)
+		evaluated_collect_host_function_refs(&self.line_opacity, refs)
+		evaluated_collect_host_function_refs(&self.line_pattern, refs)
+		evaluated_collect_host_function_refs(&self.line_translate, refs)
+		evaluated_collect_host_function_refs(&self.line_translate_anchor, refs)
+		evaluated_collect_host_function_refs(&self.line_width, refs)
+		evaluated_collect_host_function_refs(&self.line_lighting_mix, refs)
+		evaluated_collect_host_function_refs(&self.line_floor_width, refs)
 	}
 }
 
@@ -629,6 +545,38 @@ line_paint_properties_constants_mask :: proc(self: ^Line_Paint_Properties(.Possi
 	mask |= u64(evaluated_is_constant(&self.line_width)) << 7
 	mask |= u64(evaluated_is_constant(&self.line_floor_width)) << 8
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+line_paint_properties_has_feature_transition :: proc(self: ^Line_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if _, ok := evaluated_transition_progress(&self.line_blur); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.line_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.line_dasharray); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.line_gap_width); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.line_offset); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.line_opacity); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.line_pattern); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.line_width); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.line_floor_width); ok {
+		return true
+	}
+	return false
 }
 
 // The set's properties, by slot.

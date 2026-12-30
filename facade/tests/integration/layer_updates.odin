@@ -216,3 +216,42 @@ layer_updates__a_line_shows_the_dashes_of_its_zoom_on_a_kept_tile :: proc(t: ^te
 		"the zoomed map draws other dashes than a map that starts at its zoom",
 	)
 }
+
+// The first data-driven paint on a line needs a new layout to index its
+// features. The old geometry still draws while that layout is pending.
+@(test)
+layer_updates__the_first_frame_of_a_data_driven_fade_keeps_the_previous_line_color :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	map_ := still_map_continuous()
+	defer still_map_destroy(&map_)
+	still_map_load_json(
+		&map_,
+		`{
+        "version": 8,
+        "sources": {"roads": {"type": "geojson", "data": {
+            "type": "Feature", "properties": {"color": "blue"},
+            "geometry": {"type": "LineString", "coordinates": [[-10, 0], [10, 0]]}
+        }}},
+        "layers": [{"id": "road", "type": "line", "source": "roads", "paint": {
+            "line-width": 8, "line-color": "red", "line-color-transition": {"duration": 1000}
+        }}]
+    }`,
+	)
+	center :: proc(map_: ^Still_Map) -> [4]u8 {
+		image := still_map_image(map_)
+		defer mln_style.bitmap_image_destroy(&image)
+		return center_pixel(&image)
+	}
+	settled := still_map_settle(&map_)
+	mln_engine.frame_result_destroy(&settled)
+	testing.expect_value(t, center(&map_), [4]u8{255, 0, 0, 255})
+
+	expect_ok(mln_engine.map_set_style_layer_property(&map_.map_, "road", "line-color", `["get","color"]`))
+	frame := still_map_frame(&map_)
+	mln_engine.frame_result_destroy(&frame)
+	testing.expect_value(t, center(&map_), [4]u8{255, 0, 0, 255})
+	ended := still_map_settle_forced(&map_)
+	mln_engine.frame_result_destroy(&ended)
+	testing.expect_value(t, center(&map_), [4]u8{0, 0, 255, 255})
+}

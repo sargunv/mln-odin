@@ -1481,9 +1481,12 @@ render_fill_extrusion_layer_hit :: proc(
 			feature       = feature,
 			feature_state = feature_state,
 		}
-		base := f64(mln_style.evaluated_evaluate(&evaluated.fill_extrusion_base, &context_))
-		height := support.max_num(f64(mln_style.evaluated_evaluate(&evaluated.fill_extrusion_height, &context_)), base)
-		roof_height := f64(mln_style.evaluated_evaluate(&evaluated.fill_extrusion_roof_height, &context_))
+		base := f64(mln_style.evaluated_evaluate_shown(&evaluated.fill_extrusion_base, &context_))
+		height := support.max_num(
+			f64(mln_style.evaluated_evaluate_shown(&evaluated.fill_extrusion_height, &context_)),
+			base,
+		)
+		roof_height := f64(mln_style.evaluated_evaluate_shown(&evaluated.fill_extrusion_roof_height, &context_))
 		offset := mln_style.evaluated_uniform(&evaluated.fill_extrusion_translate) * region.pixels_to_tile_units
 		if mln_style.evaluated_uniform(&evaluated.fill_extrusion_translate_anchor) == .Viewport {
 			offset = glam.vec2_rotate(glam.vec2_from_angle(f32(mln_engine.view_bearing_rad(region.view))), offset)
@@ -1817,12 +1820,7 @@ tile_builder_build :: proc(
 	wall_rows := mln_gfx.shader_key_includes(&wall_shader, mln_gfx.Variants_Per_Vertex{})
 	rows: Maybe(mln_engine.Feature_Rows)
 	if roof_rows || wall_rows {
-		uploaded, has_rows := mln_engine.feature_rows_upload(
-			res,
-			geometry,
-			&binders.interleaved_vertex_buffer,
-			fill_extrusion_binders_depends_on_feature_state(binders),
-		)
+		uploaded, has_rows := mln_engine.feature_rows_upload(res, geometry, &binders.interleaved_vertex_buffer)
 		if has_rows {
 			rows = uploaded
 		}
@@ -2273,8 +2271,7 @@ render_fill_extrusion_layer_props :: proc(
 	occlusion := occlusion_of(layer)
 	// The one color of every roof, where the layer has one.
 	roof_color: [4]f32 = -1.0
-	if color, ok := mln_style.evaluated_constant(&evaluated.fill_extrusion_roof_color);
-	   ok && color != mln_style.COLOR_NONE {
+	if color := mln_style.evaluated_uniform(&evaluated.fill_extrusion_roof_color); color != mln_style.COLOR_NONE {
 		roof_color = mln_style.color_to_premultiplied(color)
 	}
 	frame_rx: mln_engine.Shadow_Frame_Receiver
@@ -2284,10 +2281,6 @@ render_fill_extrusion_layer_props :: proc(
 		params := shadow.fit.params
 		shadow_params = mln_engine.shadow_params_packed(&params)
 	}
-	default_color := mln_style.FILL_EXTRUSION_PAINT_PROPERTIES_DEFAULT_FILL_EXTRUSION_COLOR
-	default_roof_height := mln_style.FILL_EXTRUSION_PAINT_PROPERTIES_DEFAULT_FILL_EXTRUSION_ROOF_HEIGHT
-	default_base := mln_style.FILL_EXTRUSION_PAINT_PROPERTIES_DEFAULT_FILL_EXTRUSION_BASE
-	default_height := mln_style.FILL_EXTRUSION_PAINT_PROPERTIES_DEFAULT_FILL_EXTRUSION_HEIGHT
 	ambient_light: [4]f32
 	if color, intensity, ok := mln_style.light_properties_ambient(light); ok {
 		ambient_light = mln_style.color_to_premultiplied(color) * intensity
@@ -2295,17 +2288,15 @@ render_fill_extrusion_layer_props :: proc(
 	}
 	vertical_gradient := mln_style.evaluated_uniform(&evaluated.fill_extrusion_vertical_gradient)
 	return {
-		color = mln_style.color_to_premultiplied(
-			mln_style.evaluated_constant_or(&evaluated.fill_extrusion_color, default_color),
-		),
+		color = mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.fill_extrusion_color)),
 		roof_color = roof_color,
-		roof_height = mln_style.evaluated_constant_or(&evaluated.fill_extrusion_roof_height, default_roof_height),
+		roof_height = mln_style.evaluated_uniform(&evaluated.fill_extrusion_roof_height),
 		ambient_light = ambient_light,
 		light_color = fill_extrusion_bucket_light_color(light),
 		wall_occlusion_intensity = occlusion.wall_intensity,
 		light_position = mln_engine.light_position(light, state),
-		base = mln_style.evaluated_constant_or(&evaluated.fill_extrusion_base, default_base),
-		height = mln_style.evaluated_constant_or(&evaluated.fill_extrusion_height, default_height),
+		base = mln_style.evaluated_uniform(&evaluated.fill_extrusion_base),
+		height = mln_style.evaluated_uniform(&evaluated.fill_extrusion_height),
 		light_intensity = fill_extrusion_bucket_light_intensity(light),
 		vertical_gradient = 1.0 if vertical_gradient else 0.0,
 		opacity = opacity,

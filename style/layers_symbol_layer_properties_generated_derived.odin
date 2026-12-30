@@ -457,147 +457,53 @@ symbol_layout_properties_collect_global_state_refs :: proc(self: ^Symbol_Layout_
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.icon_allow_overlap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_ignore_placement); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_image); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_keep_upright); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_optional); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_overlap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_padding); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_pitch_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_rotate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_rotation_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_size); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_text_fit); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_text_fit_padding); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_language); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.symbol_avoid_edges); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.symbol_height_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.symbol_height_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.symbol_placement); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.symbol_sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.symbol_spacing); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.symbol_z_order); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_allow_overlap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_field); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_font); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_ignore_placement); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_justify); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_keep_upright); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_letter_spacing); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_line_height); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_max_angle); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_max_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_optional); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_overlap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_padding); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_pitch_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_radial_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_rotate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_rotation_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_size); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_transform); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_variable_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_variable_anchor_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_writing_mode); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.icon_allow_overlap, refs)
+		evaluated_collect_global_state_refs(&self.icon_anchor, refs)
+		evaluated_collect_global_state_refs(&self.icon_ignore_placement, refs)
+		evaluated_collect_global_state_refs(&self.icon_image, refs)
+		evaluated_collect_global_state_refs(&self.icon_keep_upright, refs)
+		evaluated_collect_global_state_refs(&self.icon_offset, refs)
+		evaluated_collect_global_state_refs(&self.icon_optional, refs)
+		evaluated_collect_global_state_refs(&self.icon_overlap, refs)
+		evaluated_collect_global_state_refs(&self.icon_padding, refs)
+		evaluated_collect_global_state_refs(&self.icon_pitch_alignment, refs)
+		evaluated_collect_global_state_refs(&self.icon_rotate, refs)
+		evaluated_collect_global_state_refs(&self.icon_rotation_alignment, refs)
+		evaluated_collect_global_state_refs(&self.icon_size, refs)
+		evaluated_collect_global_state_refs(&self.icon_text_fit, refs)
+		evaluated_collect_global_state_refs(&self.icon_text_fit_padding, refs)
+		evaluated_collect_global_state_refs(&self.text_language, refs)
+		evaluated_collect_global_state_refs(&self.symbol_avoid_edges, refs)
+		evaluated_collect_global_state_refs(&self.symbol_height_anchor, refs)
+		evaluated_collect_global_state_refs(&self.symbol_height_offset, refs)
+		evaluated_collect_global_state_refs(&self.symbol_placement, refs)
+		evaluated_collect_global_state_refs(&self.symbol_sort_key, refs)
+		evaluated_collect_global_state_refs(&self.symbol_spacing, refs)
+		evaluated_collect_global_state_refs(&self.symbol_z_order, refs)
+		evaluated_collect_global_state_refs(&self.text_allow_overlap, refs)
+		evaluated_collect_global_state_refs(&self.text_anchor, refs)
+		evaluated_collect_global_state_refs(&self.text_field, refs)
+		evaluated_collect_global_state_refs(&self.text_font, refs)
+		evaluated_collect_global_state_refs(&self.text_ignore_placement, refs)
+		evaluated_collect_global_state_refs(&self.text_justify, refs)
+		evaluated_collect_global_state_refs(&self.text_keep_upright, refs)
+		evaluated_collect_global_state_refs(&self.text_letter_spacing, refs)
+		evaluated_collect_global_state_refs(&self.text_line_height, refs)
+		evaluated_collect_global_state_refs(&self.text_max_angle, refs)
+		evaluated_collect_global_state_refs(&self.text_max_width, refs)
+		evaluated_collect_global_state_refs(&self.text_offset, refs)
+		evaluated_collect_global_state_refs(&self.text_optional, refs)
+		evaluated_collect_global_state_refs(&self.text_overlap, refs)
+		evaluated_collect_global_state_refs(&self.text_padding, refs)
+		evaluated_collect_global_state_refs(&self.text_pitch_alignment, refs)
+		evaluated_collect_global_state_refs(&self.text_radial_offset, refs)
+		evaluated_collect_global_state_refs(&self.text_rotate, refs)
+		evaluated_collect_global_state_refs(&self.text_rotation_alignment, refs)
+		evaluated_collect_global_state_refs(&self.text_size, refs)
+		evaluated_collect_global_state_refs(&self.text_transform, refs)
+		evaluated_collect_global_state_refs(&self.text_variable_anchor, refs)
+		evaluated_collect_global_state_refs(&self.text_variable_anchor_offset, refs)
+		evaluated_collect_global_state_refs(&self.text_writing_mode, refs)
 	}
 }
 
@@ -749,147 +655,53 @@ symbol_layout_properties_collect_host_function_refs :: proc(self: ^Symbol_Layout
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.icon_allow_overlap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_ignore_placement); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_image); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_keep_upright); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_optional); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_overlap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_padding); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_pitch_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_rotate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_rotation_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_size); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_text_fit); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_text_fit_padding); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_language); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.symbol_avoid_edges); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.symbol_height_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.symbol_height_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.symbol_placement); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.symbol_sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.symbol_spacing); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.symbol_z_order); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_allow_overlap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_field); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_font); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_ignore_placement); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_justify); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_keep_upright); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_letter_spacing); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_line_height); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_max_angle); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_max_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_optional); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_overlap); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_padding); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_pitch_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_radial_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_rotate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_rotation_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_size); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_transform); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_variable_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_variable_anchor_offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_writing_mode); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.icon_allow_overlap, refs)
+		evaluated_collect_host_function_refs(&self.icon_anchor, refs)
+		evaluated_collect_host_function_refs(&self.icon_ignore_placement, refs)
+		evaluated_collect_host_function_refs(&self.icon_image, refs)
+		evaluated_collect_host_function_refs(&self.icon_keep_upright, refs)
+		evaluated_collect_host_function_refs(&self.icon_offset, refs)
+		evaluated_collect_host_function_refs(&self.icon_optional, refs)
+		evaluated_collect_host_function_refs(&self.icon_overlap, refs)
+		evaluated_collect_host_function_refs(&self.icon_padding, refs)
+		evaluated_collect_host_function_refs(&self.icon_pitch_alignment, refs)
+		evaluated_collect_host_function_refs(&self.icon_rotate, refs)
+		evaluated_collect_host_function_refs(&self.icon_rotation_alignment, refs)
+		evaluated_collect_host_function_refs(&self.icon_size, refs)
+		evaluated_collect_host_function_refs(&self.icon_text_fit, refs)
+		evaluated_collect_host_function_refs(&self.icon_text_fit_padding, refs)
+		evaluated_collect_host_function_refs(&self.text_language, refs)
+		evaluated_collect_host_function_refs(&self.symbol_avoid_edges, refs)
+		evaluated_collect_host_function_refs(&self.symbol_height_anchor, refs)
+		evaluated_collect_host_function_refs(&self.symbol_height_offset, refs)
+		evaluated_collect_host_function_refs(&self.symbol_placement, refs)
+		evaluated_collect_host_function_refs(&self.symbol_sort_key, refs)
+		evaluated_collect_host_function_refs(&self.symbol_spacing, refs)
+		evaluated_collect_host_function_refs(&self.symbol_z_order, refs)
+		evaluated_collect_host_function_refs(&self.text_allow_overlap, refs)
+		evaluated_collect_host_function_refs(&self.text_anchor, refs)
+		evaluated_collect_host_function_refs(&self.text_field, refs)
+		evaluated_collect_host_function_refs(&self.text_font, refs)
+		evaluated_collect_host_function_refs(&self.text_ignore_placement, refs)
+		evaluated_collect_host_function_refs(&self.text_justify, refs)
+		evaluated_collect_host_function_refs(&self.text_keep_upright, refs)
+		evaluated_collect_host_function_refs(&self.text_letter_spacing, refs)
+		evaluated_collect_host_function_refs(&self.text_line_height, refs)
+		evaluated_collect_host_function_refs(&self.text_max_angle, refs)
+		evaluated_collect_host_function_refs(&self.text_max_width, refs)
+		evaluated_collect_host_function_refs(&self.text_offset, refs)
+		evaluated_collect_host_function_refs(&self.text_optional, refs)
+		evaluated_collect_host_function_refs(&self.text_overlap, refs)
+		evaluated_collect_host_function_refs(&self.text_padding, refs)
+		evaluated_collect_host_function_refs(&self.text_pitch_alignment, refs)
+		evaluated_collect_host_function_refs(&self.text_radial_offset, refs)
+		evaluated_collect_host_function_refs(&self.text_rotate, refs)
+		evaluated_collect_host_function_refs(&self.text_rotation_alignment, refs)
+		evaluated_collect_host_function_refs(&self.text_size, refs)
+		evaluated_collect_host_function_refs(&self.text_transform, refs)
+		evaluated_collect_host_function_refs(&self.text_variable_anchor, refs)
+		evaluated_collect_host_function_refs(&self.text_variable_anchor_offset, refs)
+		evaluated_collect_host_function_refs(&self.text_writing_mode, refs)
 	}
 }
 
@@ -1683,51 +1495,21 @@ symbol_paint_properties_collect_global_state_refs :: proc(self: ^Symbol_Paint_Pr
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.icon_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_halo_blur); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_halo_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_halo_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.icon_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.symbol_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_halo_blur); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_halo_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_halo_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.text_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.icon_color, refs)
+		evaluated_collect_global_state_refs(&self.icon_halo_blur, refs)
+		evaluated_collect_global_state_refs(&self.icon_halo_color, refs)
+		evaluated_collect_global_state_refs(&self.icon_halo_width, refs)
+		evaluated_collect_global_state_refs(&self.icon_opacity, refs)
+		evaluated_collect_global_state_refs(&self.icon_translate, refs)
+		evaluated_collect_global_state_refs(&self.icon_translate_anchor, refs)
+		evaluated_collect_global_state_refs(&self.symbol_lighting_mix, refs)
+		evaluated_collect_global_state_refs(&self.text_color, refs)
+		evaluated_collect_global_state_refs(&self.text_halo_blur, refs)
+		evaluated_collect_global_state_refs(&self.text_halo_color, refs)
+		evaluated_collect_global_state_refs(&self.text_halo_width, refs)
+		evaluated_collect_global_state_refs(&self.text_opacity, refs)
+		evaluated_collect_global_state_refs(&self.text_translate, refs)
+		evaluated_collect_global_state_refs(&self.text_translate_anchor, refs)
 	}
 }
 
@@ -1780,51 +1562,21 @@ symbol_paint_properties_collect_host_function_refs :: proc(self: ^Symbol_Paint_P
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.icon_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_halo_blur); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_halo_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_halo_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.icon_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.symbol_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_halo_blur); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_halo_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_halo_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.text_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.icon_color, refs)
+		evaluated_collect_host_function_refs(&self.icon_halo_blur, refs)
+		evaluated_collect_host_function_refs(&self.icon_halo_color, refs)
+		evaluated_collect_host_function_refs(&self.icon_halo_width, refs)
+		evaluated_collect_host_function_refs(&self.icon_opacity, refs)
+		evaluated_collect_host_function_refs(&self.icon_translate, refs)
+		evaluated_collect_host_function_refs(&self.icon_translate_anchor, refs)
+		evaluated_collect_host_function_refs(&self.symbol_lighting_mix, refs)
+		evaluated_collect_host_function_refs(&self.text_color, refs)
+		evaluated_collect_host_function_refs(&self.text_halo_blur, refs)
+		evaluated_collect_host_function_refs(&self.text_halo_color, refs)
+		evaluated_collect_host_function_refs(&self.text_halo_width, refs)
+		evaluated_collect_host_function_refs(&self.text_opacity, refs)
+		evaluated_collect_host_function_refs(&self.text_translate, refs)
+		evaluated_collect_host_function_refs(&self.text_translate_anchor, refs)
 	}
 }
 
@@ -1841,6 +1593,41 @@ symbol_paint_properties_constants_mask :: proc(self: ^Symbol_Paint_Properties(.P
 	mask |= u64(evaluated_is_constant(&self.text_halo_width)) << 8
 	mask |= u64(evaluated_is_constant(&self.text_opacity)) << 9
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+symbol_paint_properties_has_feature_transition :: proc(self: ^Symbol_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if _, ok := evaluated_transition_progress(&self.icon_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.icon_halo_blur); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.icon_halo_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.icon_halo_width); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.icon_opacity); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.text_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.text_halo_blur); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.text_halo_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.text_halo_width); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.text_opacity); ok {
+		return true
+	}
+	return false
 }
 
 // The set's properties, by slot.

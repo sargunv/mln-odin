@@ -59,19 +59,48 @@ interleaved_vertex_buffer_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (valu
 }
 
 @(private)
+animation_column_write :: proc(self: ^Animation_Column($T), w: ^mln_wire.Writer) {
+	mln_style.evaluated_write(&self.endpoint, w)
+	mln_wire.f32_write(&self.progress, w)
+	mln_wire.write_varint(w, u64(len(self.values)))
+	for &item0 in self.values {
+		wire_write(&item0, w)
+	}
+}
+
+@(private)
+animation_column_read :: proc($V: typeid/Animation_Column($T), r: ^mln_wire.Reader) -> (value: V, ok: bool) {
+	read: {
+		value.endpoint = mln_style.evaluated_read(type_of(value.endpoint), r) or_break read
+		value.progress = mln_wire.f32_read(type_of(value.progress), r) or_break read
+		len0 := mln_wire.reader_length(r) or_break read
+		value.values = make(type_of(value.values), len0)
+		for &item0 in value.values {
+			item0 = wire_read(type_of(item0), r) or_break read
+		}
+		return value, true
+	}
+	animation_column_destroy(&value)
+	return {}, false
+}
+
+@(private)
 paint_property_binder_kind_write :: proc(self: ^Paint_Property_Binder_Kind($T), w: ^mln_wire.Writer) {
 	switch &v in self {
-	case Paint_Property_Binder_Kind_Constant(T):
+	case ^Paint_Property_Binder_Kind_Animated(T):
 		mln_wire.write_tag(w, 0)
+		paint_property_binder_kind_animated_write(v, w)
+	case Paint_Property_Binder_Kind_Constant(T):
+		mln_wire.write_tag(w, 1)
 		wire_write(&v.constant, w)
 	case Paint_Property_Binder_Kind_Source_Function(T):
-		mln_wire.write_tag(w, 1)
+		mln_wire.write_tag(w, 2)
 		mln_style.property_expression_write(&v.expression, w)
 		wire_write(&v.default_value, w)
 		optional_feature_vertex_ranges_write(&v.feature_map, w)
 		interleaved_vertex_data_write(&v.vertex_data, w)
 	case Paint_Property_Binder_Kind_Composite_Function(T):
-		mln_wire.write_tag(w, 2)
+		mln_wire.write_tag(w, 3)
 		mln_style.property_expression_write(&v.expression, w)
 		wire_write(&v.default_value, w)
 		mln_style.range_write(&v.zoom_range, w)
@@ -85,12 +114,16 @@ paint_property_binder_kind_read :: proc($V: typeid/Paint_Property_Binder_Kind($T
 	read: {
 		switch mln_wire.reader_tag(r) or_break read {
 		case 0:
+			variant := new(Paint_Property_Binder_Kind_Animated(T))
+			value = variant
+			variant^ = paint_property_binder_kind_animated_read(type_of(variant^), r) or_break read
+		case 1:
 			variant: Paint_Property_Binder_Kind_Constant(T)
 			value = variant
 			if v, is := &value.(Paint_Property_Binder_Kind_Constant(T)); is {
 				v.constant = wire_read(type_of(v.constant), r) or_break read
 			}
-		case 1:
+		case 2:
 			variant: Paint_Property_Binder_Kind_Source_Function(T)
 			value = variant
 			if v, is := &value.(Paint_Property_Binder_Kind_Source_Function(T)); is {
@@ -99,7 +132,7 @@ paint_property_binder_kind_read :: proc($V: typeid/Paint_Property_Binder_Kind($T
 				v.feature_map = optional_feature_vertex_ranges_read(type_of(v.feature_map), r) or_break read
 				v.vertex_data = interleaved_vertex_data_read(type_of(v.vertex_data), r) or_break read
 			}
-		case 2:
+		case 3:
 			variant: Paint_Property_Binder_Kind_Composite_Function(T)
 			value = variant
 			if v, is := &value.(Paint_Property_Binder_Kind_Composite_Function(T)); is {
@@ -116,6 +149,34 @@ paint_property_binder_kind_read :: proc($V: typeid/Paint_Property_Binder_Kind($T
 		return value, true
 	}
 	paint_property_binder_kind_destroy(&value)
+	return {}, false
+}
+
+@(private)
+paint_property_binder_kind_animated_write :: proc(self: ^Paint_Property_Binder_Kind_Animated($T), w: ^mln_wire.Writer) {
+	mln_wire.write_varint(w, u64(len(self.columns)))
+	for &item0 in self.columns {
+		animation_column_write(&item0, w)
+	}
+	mln_wire.f64_write(&self.zoom, w)
+	optional_feature_vertex_ranges_write(&self.feature_map, w)
+	interleaved_vertex_data_write(&self.vertex_data, w)
+}
+
+@(private)
+paint_property_binder_kind_animated_read :: proc($V: typeid/Paint_Property_Binder_Kind_Animated($T), r: ^mln_wire.Reader) -> (value: V, ok: bool) {
+	read: {
+		len0 := mln_wire.reader_length(r) or_break read
+		value.columns = make(type_of(value.columns), len0)
+		for &item0 in value.columns {
+			item0 = animation_column_read(type_of(item0), r) or_break read
+		}
+		value.zoom = mln_wire.f64_read(type_of(value.zoom), r) or_break read
+		value.feature_map = optional_feature_vertex_ranges_read(type_of(value.feature_map), r) or_break read
+		value.vertex_data = interleaved_vertex_data_read(type_of(value.vertex_data), r) or_break read
+		return value, true
+	}
+	paint_property_binder_kind_animated_destroy(&value)
 	return {}, false
 }
 

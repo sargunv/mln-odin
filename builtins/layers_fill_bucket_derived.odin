@@ -35,10 +35,23 @@ fill_binders_source_rows :: proc(self: ^Fill_Binders) -> bool {
 // Whether the rows of binders of `paint`'s values hold one stop per field.
 @(private)
 fill_binders_source_rows_for :: proc(paint: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated)) -> bool {
-	return mln_style.evaluated_is_zoom_constant(&paint.fill_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.fill_outline_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.fill_pattern) &&
-		mln_style.evaluated_is_zoom_constant(&paint.fill_opacity)
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_outline_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_outline_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_pattern); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_pattern) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.fill_opacity); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.fill_opacity) {
+		return false
+	}
+	return true
 }
 
 // Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
@@ -132,6 +145,41 @@ fill_binders_depends_on_feature_state :: proc(self: ^Fill_Binders) -> bool {
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.fill_opacity.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+@(private)
+fill_binders_is_dynamic :: proc(self: ^Fill_Binders) -> bool {
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.fill_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.fill_outline_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.fill_pattern.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.fill_opacity.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+@(private)
+fill_binders_step :: proc(self: ^Fill_Binders, paint: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := &paint.fill_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.fill_outline_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_outline_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.fill_pattern
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_pattern.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.fill_opacity
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.fill_opacity.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
 // one has values per vertex: the constant ones.
 @(private)
@@ -212,6 +260,8 @@ fill_binders_type := mln_engine.Paint_Binders_Type(Fill_Binders, mln_style.Fill_
 	populate                 = fill_binders_populate,
 	feature_state            = fill_binders_feature_state,
 	depends_on_feature_state = fill_binders_depends_on_feature_state,
+	is_dynamic               = fill_binders_is_dynamic,
+	step                     = fill_binders_step,
 	clone                    = fill_binders_clone,
 	destroy                  = fill_binders_destroy,
 	write                    = fill_binders_write,

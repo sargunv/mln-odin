@@ -206,6 +206,7 @@ when ODIN_TEST {
 
 when ODIN_TEST {
 	wire_read :: proc {
+		animation_column_read,
 		attached_aux_read,
 		attached_transform_read,
 		aux_tile_input_read,
@@ -389,6 +390,7 @@ when ODIN_TEST {
 		mln_wire.u8_read,
 		origin_read,
 		overscaled_tile_id_read,
+		paint_property_binder_kind_animated_read,
 		paint_property_binder_kind_read,
 		paint_property_binder_read,
 		paint_property_statistics_read,
@@ -419,6 +421,7 @@ when ODIN_TEST {
 	}
 } else {
 	wire_read :: proc {
+		animation_column_read,
 		attached_aux_read,
 		attached_transform_read,
 		aux_tile_input_read,
@@ -601,6 +604,7 @@ when ODIN_TEST {
 		mln_wire.u8_read,
 		origin_read,
 		overscaled_tile_id_read,
+		paint_property_binder_kind_animated_read,
 		paint_property_binder_kind_read,
 		paint_property_binder_read,
 		paint_property_statistics_read,
@@ -626,6 +630,7 @@ when ODIN_TEST {
 
 when ODIN_TEST {
 	wire_write :: proc {
+		animation_column_write,
 		attached_aux_write,
 		attached_transform_write,
 		aux_tile_input_write,
@@ -809,6 +814,7 @@ when ODIN_TEST {
 		mln_wire.u8_write,
 		origin_write,
 		overscaled_tile_id_write,
+		paint_property_binder_kind_animated_write,
 		paint_property_binder_kind_write,
 		paint_property_binder_write,
 		paint_property_statistics_write,
@@ -839,6 +845,7 @@ when ODIN_TEST {
 	}
 } else {
 	wire_write :: proc {
+		animation_column_write,
 		attached_aux_write,
 		attached_transform_write,
 		aux_tile_input_write,
@@ -1021,6 +1028,7 @@ when ODIN_TEST {
 		mln_wire.u8_write,
 		origin_write,
 		overscaled_tile_id_write,
+		paint_property_binder_kind_animated_write,
 		paint_property_binder_kind_write,
 		paint_property_binder_write,
 		paint_property_statistics_write,

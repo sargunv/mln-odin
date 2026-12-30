@@ -29,9 +29,7 @@ circle_layout_properties_collect_global_state_refs :: proc(self: ^Circle_Layout_
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.circle_sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.circle_sort_key, refs)
 	}
 }
 
@@ -42,9 +40,7 @@ circle_layout_properties_collect_host_function_refs :: proc(self: ^Circle_Layout
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.circle_sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.circle_sort_key, refs)
 	}
 }
 
@@ -289,42 +285,18 @@ circle_paint_properties_collect_global_state_refs :: proc(self: ^Circle_Paint_Pr
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.circle_blur); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_pitch_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_pitch_scale); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_radius); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_stroke_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_stroke_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_stroke_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.circle_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.circle_blur, refs)
+		evaluated_collect_global_state_refs(&self.circle_color, refs)
+		evaluated_collect_global_state_refs(&self.circle_opacity, refs)
+		evaluated_collect_global_state_refs(&self.circle_pitch_alignment, refs)
+		evaluated_collect_global_state_refs(&self.circle_pitch_scale, refs)
+		evaluated_collect_global_state_refs(&self.circle_radius, refs)
+		evaluated_collect_global_state_refs(&self.circle_stroke_color, refs)
+		evaluated_collect_global_state_refs(&self.circle_stroke_opacity, refs)
+		evaluated_collect_global_state_refs(&self.circle_stroke_width, refs)
+		evaluated_collect_global_state_refs(&self.circle_translate, refs)
+		evaluated_collect_global_state_refs(&self.circle_translate_anchor, refs)
+		evaluated_collect_global_state_refs(&self.circle_lighting_mix, refs)
 	}
 }
 
@@ -368,42 +340,18 @@ circle_paint_properties_collect_host_function_refs :: proc(self: ^Circle_Paint_P
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.circle_blur); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_pitch_alignment); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_pitch_scale); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_radius); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_stroke_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_stroke_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_stroke_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.circle_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.circle_blur, refs)
+		evaluated_collect_host_function_refs(&self.circle_color, refs)
+		evaluated_collect_host_function_refs(&self.circle_opacity, refs)
+		evaluated_collect_host_function_refs(&self.circle_pitch_alignment, refs)
+		evaluated_collect_host_function_refs(&self.circle_pitch_scale, refs)
+		evaluated_collect_host_function_refs(&self.circle_radius, refs)
+		evaluated_collect_host_function_refs(&self.circle_stroke_color, refs)
+		evaluated_collect_host_function_refs(&self.circle_stroke_opacity, refs)
+		evaluated_collect_host_function_refs(&self.circle_stroke_width, refs)
+		evaluated_collect_host_function_refs(&self.circle_translate, refs)
+		evaluated_collect_host_function_refs(&self.circle_translate_anchor, refs)
+		evaluated_collect_host_function_refs(&self.circle_lighting_mix, refs)
 	}
 }
 
@@ -417,6 +365,32 @@ circle_paint_properties_constants_mask :: proc(self: ^Circle_Paint_Properties(.P
 	mask |= u64(evaluated_is_constant(&self.circle_stroke_opacity)) << 5
 	mask |= u64(evaluated_is_constant(&self.circle_stroke_width)) << 6
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+circle_paint_properties_has_feature_transition :: proc(self: ^Circle_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if _, ok := evaluated_transition_progress(&self.circle_blur); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.circle_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.circle_opacity); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.circle_radius); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.circle_stroke_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.circle_stroke_opacity); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.circle_stroke_width); ok {
+		return true
+	}
+	return false
 }
 
 // The set's properties, by slot.

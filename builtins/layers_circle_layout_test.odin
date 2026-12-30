@@ -457,12 +457,10 @@ port__layers__circle__bucket__crosses_the_wire_and_clones :: proc(t: ^testing.T)
 	append(&bucket.centers, [2]i16{1, 2})
 	append(&bucket.segments, Circle_Segment{instance_count = 1, sort_key = 2.5})
 	append(&bucket.segments, Circle_Segment{first_instance = 1, instance_count = 2, sort_key = -1.0})
+	paint: mln_style.Circle_Paint_Properties(.Possibly_Evaluated)
 	append(
 		&bucket.paint_property_binders.layers,
-		mln_engine.Layer_Binders_Layer(Circle_Binders) {
-			strings.clone("circle"),
-			{interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()},
-		},
+		mln_engine.Layer_Binders_Layer(Circle_Binders){strings.clone("circle"), circle_binders_make(&paint, 0.0)},
 	)
 
 	clone := circle_bucket_type.clone(&bucket)

@@ -50,15 +50,43 @@ line_binders_source_rows :: proc(self: ^Line_Binders) -> bool {
 // Whether the rows of binders of `paint`'s values hold one stop per field.
 @(private)
 line_binders_source_rows_for :: proc(paint: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated)) -> bool {
-	return mln_style.evaluated_is_zoom_constant(&paint.line_dasharray) &&
-		mln_style.evaluated_is_zoom_constant(&paint.line_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.line_blur) &&
-		mln_style.evaluated_is_zoom_constant(&paint.line_opacity) &&
-		mln_style.evaluated_is_zoom_constant(&paint.line_gap_width) &&
-		mln_style.evaluated_is_zoom_constant(&paint.line_offset) &&
-		mln_style.evaluated_is_zoom_constant(&paint.line_width) &&
-		mln_style.evaluated_is_zoom_constant(&paint.line_floor_width) &&
-		mln_style.evaluated_is_zoom_constant(&paint.line_pattern)
+	if _, animates := mln_style.evaluated_transition_progress(&paint.line_dasharray); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.line_dasharray) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.line_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.line_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.line_blur); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.line_blur) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.line_opacity); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.line_opacity) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.line_gap_width); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.line_gap_width) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.line_offset); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.line_offset) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.line_width); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.line_width) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.line_floor_width); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.line_floor_width) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.line_pattern); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.line_pattern) {
+		return false
+	}
+	return true
 }
 
 // Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
@@ -170,6 +198,71 @@ line_binders_depends_on_feature_state :: proc(self: ^Line_Binders) -> bool {
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_width.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_floor_width.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.line_pattern.paint_property_binder_base)
+}
+
+// Whether time or feature state can change a value in place.
+@(private)
+line_binders_is_dynamic :: proc(self: ^Line_Binders) -> bool {
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.line_dasharray.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.line_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.line_blur.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.line_opacity.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.line_gap_width.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.line_offset.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.line_width.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.line_floor_width.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.line_pattern.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+@(private)
+line_binders_step :: proc(self: ^Line_Binders, paint: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := &paint.line_dasharray
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.line_dasharray.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.line_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.line_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.line_blur
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.line_blur.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.line_opacity
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.line_opacity.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.line_gap_width
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.line_gap_width.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.line_offset
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.line_offset.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.line_width
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.line_width.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.line_floor_width
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.line_floor_width.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.line_pattern
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.line_pattern.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
 }
 
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
@@ -295,6 +388,8 @@ line_binders_type := mln_engine.Paint_Binders_Type(Line_Binders, mln_style.Line_
 	populate                 = line_binders_populate,
 	feature_state            = line_binders_feature_state,
 	depends_on_feature_state = line_binders_depends_on_feature_state,
+	is_dynamic               = line_binders_is_dynamic,
+	step                     = line_binders_step,
 	clone                    = line_binders_clone,
 	destroy                  = line_binders_destroy,
 	write                    = line_binders_write,

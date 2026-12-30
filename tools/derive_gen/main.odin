@@ -194,7 +194,8 @@ It checks the kinds, options and defaults, and writes for the set:
 	                        returns its address to generic code, through the group `<scope>_set_table`
 	<set>_field             the field of the property in a slot of the table, to read or to write
 	<set>_<step>            `transitioned`, `untransitioned`, `has_transition`, `evaluate`,
-	                        `evaluate_with_previous`, `dependencies`, `constants_mask` and
+	                        `evaluate_with_previous`, `dependencies`, `constants_mask`,
+	                        `has_feature_transition` (a paint set's) and
 	                        `collect_{global_state,host_function}_refs`
 	<set>_write, _read      the wire encoding of the first stage and of .Possibly_Evaluated
 	<set>_equal, _clone, _destroy
@@ -223,8 +224,8 @@ The asserts are always written.
 The struct starts with `features: <..>Row_Features` and
 `interleaved_vertex_buffer: <..>Interleaved_Vertex_Buffer`; each other field is a binder with an
 `attributes` tag. It derives Wire and writes `make`, `repaint`, `replace_rows`, `vertices`,
-`populate`, `write_row`, `feature_state`, `depends_on_feature_state`, `uniforms`, `paint`,
-`bind_paint`, `clone`, `destroy`, and the typed table `<binders>_type` (mln_engine's
+`populate`, `write_row`, `feature_state`, `depends_on_feature_state`, `is_dynamic`, `step`,
+`uniforms`, `paint`, `bind_paint`, `clone`, `destroy`, and the typed table `<binders>_type` (mln_engine's
 `Paint_Binders_Type(B, P)`, `@(private, rodata)`) that generic code reaches them through.
 
 With `rows`, `make` places the numeric and color fields in feature rows of whole texels, through

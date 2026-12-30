@@ -3413,12 +3413,15 @@ dynamic_transitioning_evaluate_with_previous :: proc(
 		p, p_ok := &previous.(Dynamic_Value_Float(.Possibly_Evaluated))
 		if d_ok && p_ok {
 			return Dynamic_Value_Float(.Possibly_Evaluated) {
-				transitioning_value_evaluate_with_previous(
-					&u.style_value,
-					.Plain,
-					parameters,
-					d^,
-					&p.style_value,
+				evaluated_settled(
+					transitioning_value_evaluate_with_previous(
+						&u.style_value,
+						.Plain,
+						parameters,
+						d^,
+						&p.style_value,
+						allocator,
+					),
 					allocator,
 				),
 			}
@@ -3443,12 +3446,15 @@ dynamic_transitioning_evaluate_with_previous :: proc(
 		p, p_ok := &previous.(Dynamic_Value_Color(.Possibly_Evaluated))
 		if d_ok && p_ok {
 			return Dynamic_Value_Color(.Possibly_Evaluated) {
-				transitioning_value_evaluate_with_previous(
-					&u.style_value,
-					.Plain,
-					parameters,
-					d^,
-					&p.style_value,
+				evaluated_settled(
+					transitioning_value_evaluate_with_previous(
+						&u.style_value,
+						.Plain,
+						parameters,
+						d^,
+						&p.style_value,
+						allocator,
+					),
 					allocator,
 				),
 			}

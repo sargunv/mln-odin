@@ -496,12 +496,9 @@ transitioning_map_evaluate_with_previous :: proc(
 			prev = &default_eval
 		}
 		cloned_default, _ := evaluated_constant(&default_eval, allocator)
-		eval := transitioning_value_evaluate_with_previous(
-			entry,
-			evaluation,
-			parameters,
-			cloned_default,
-			prev,
+		// The keyed properties of plugins don't use indexed paint rows.
+		eval := evaluated_settled(
+			transitioning_value_evaluate_with_previous(entry, evaluation, parameters, cloned_default, prev, allocator),
 			allocator,
 		)
 		active := transitioning_value_has_transition(entry) || !transitioning_value_is_undefined(entry)

@@ -1878,6 +1878,7 @@ port__derive_gen__every_kind_of_property_and_its_table :: proc(t: ^testing.T) {
 	testing.expect_value(t, evaluated.floor_width.constant, 3)
 	testing.expect_value(t, evaluated.gradient.constant, mln_style.Color{})
 	testing.expect_value(t, mln_style.paint_set_constants_mask(&evaluated), 0b1_1111)
+	testing.expect(t, !mln_style.paint_set_has_feature_transition(&evaluated))
 	again := mln_style.paint_set_evaluate_with_previous(&transitioning, &parameters, &evaluated)
 	defer mln_style.every_kind_paint_destroy(&again)
 	testing.expect_value(t, again.width.constant, 3)
@@ -1927,7 +1928,7 @@ port__derive_gen__binders_bind_a_layer_s_paint_values :: proc(t: ^testing.T) {
 	table.populate(&binders, &cx)
 	testing.expect_value(t, buffer.vertex_count, 4)
 	testing.expect_value(t, len(buffer.shared_vertex_vector.data), 80)
-	testing.expect(t, !table.depends_on_feature_state(&binders))
+	testing.expect(t, !table.depends_on_feature_state(&binders) && !table.is_dynamic(&binders))
 	table.feature_state(&binders, &mln_engine.Feature_States{}, &mln_engine.Tile_Layer{})
 
 	uniforms := mln_builtins.circle_binders_uniforms(&properties)
@@ -1958,6 +1959,24 @@ port__derive_gen__binders_bind_a_layer_s_paint_values :: proc(t: ^testing.T) {
 	defer table.destroy(&back)
 	testing.expect(t, ok && len(r.bytes) == 0)
 	testing.expect_value(t, back.circle_radius.offset, binders.circle_radius.offset)
+}
+
+// A step takes each property's value, and the most that any binder needs.
+@(test)
+port__derive_gen__binders_step_to_a_layer_s_paint_values :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	properties: mln_style.Circle_Paint_Properties(.Possibly_Evaluated)
+	properties.circle_radius.constant = 5
+	table := mln_builtins.circle_binders_table()
+	binders := table.new(&properties, 10)
+	defer table.destroy(&binders)
+	testing.expect_value(t, table.step(&binders, &properties), mln_engine.Paint_Step.Unchanged)
+	properties.circle_radius.constant = 7
+	testing.expect_value(t, table.step(&binders, &properties), mln_engine.Paint_Step.Updated)
+	testing.expect_value(t, binders.circle_radius.value, 7)
+	per_feature := circle_evaluated()
+	defer mln_style.circle_paint_properties_destroy(&per_feature)
+	testing.expect_value(t, table.step(&binders, &per_feature), mln_engine.Paint_Step.Rebuild)
 }
 
 @(test)

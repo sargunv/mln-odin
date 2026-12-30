@@ -56,18 +56,10 @@ fill_extrusion_layout_properties_collect_global_state_refs :: proc(self: ^Fill_E
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_roof_direction); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_roof_shape); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_rounded_corner_distance); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_roof_orientation); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.fill_extrusion_roof_direction, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_roof_shape, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_rounded_corner_distance, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_roof_orientation, refs)
 	}
 }
 
@@ -87,18 +79,10 @@ fill_extrusion_layout_properties_collect_host_function_refs :: proc(self: ^Fill_
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_roof_direction); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_roof_shape); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_rounded_corner_distance); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_roof_orientation); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.fill_extrusion_roof_direction, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_roof_shape, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_rounded_corner_distance, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_roof_orientation, refs)
 	}
 }
 
@@ -400,48 +384,20 @@ fill_extrusion_paint_properties_collect_global_state_refs :: proc(self: ^Fill_Ex
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_ambient_occlusion_ground_intensity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_ambient_occlusion_ground_radius); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_ambient_occlusion_wall_intensity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_ambient_occlusion_wall_radius); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_base); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_height); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_roof_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_roof_height); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_extrusion_vertical_gradient); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.fill_extrusion_ambient_occlusion_ground_intensity, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_ambient_occlusion_ground_radius, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_ambient_occlusion_wall_intensity, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_ambient_occlusion_wall_radius, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_base, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_color, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_height, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_opacity, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_pattern, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_roof_color, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_roof_height, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_translate, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_translate_anchor, refs)
+		evaluated_collect_global_state_refs(&self.fill_extrusion_vertical_gradient, refs)
 	}
 }
 
@@ -491,48 +447,20 @@ fill_extrusion_paint_properties_collect_host_function_refs :: proc(self: ^Fill_E
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_ambient_occlusion_ground_intensity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_ambient_occlusion_ground_radius); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_ambient_occlusion_wall_intensity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_ambient_occlusion_wall_radius); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_base); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_height); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_roof_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_roof_height); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_translate); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_translate_anchor); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_extrusion_vertical_gradient); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.fill_extrusion_ambient_occlusion_ground_intensity, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_ambient_occlusion_ground_radius, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_ambient_occlusion_wall_intensity, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_ambient_occlusion_wall_radius, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_base, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_color, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_height, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_opacity, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_pattern, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_roof_color, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_roof_height, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_translate, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_translate_anchor, refs)
+		evaluated_collect_host_function_refs(&self.fill_extrusion_vertical_gradient, refs)
 	}
 }
 
@@ -546,6 +474,32 @@ fill_extrusion_paint_properties_constants_mask :: proc(self: ^Fill_Extrusion_Pai
 	mask |= u64(evaluated_is_constant(&self.fill_extrusion_roof_color)) << 5
 	mask |= u64(evaluated_is_constant(&self.fill_extrusion_roof_height)) << 6
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+fill_extrusion_paint_properties_has_feature_transition :: proc(self: ^Fill_Extrusion_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if _, ok := evaluated_transition_progress(&self.fill_extrusion_base); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_extrusion_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_extrusion_height); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_extrusion_opacity); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_extrusion_pattern); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_extrusion_roof_color); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_extrusion_roof_height); ok {
+		return true
+	}
+	return false
 }
 
 // The set's properties, by slot.

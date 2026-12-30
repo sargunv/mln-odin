@@ -104,6 +104,21 @@ test_fill_binders_depends_on_feature_state :: proc(self: ^Test_Fill_Binders) -> 
 	return paint_property_binder_base_depends_on_feature_state(&self.fill_color.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+test_fill_binders_is_dynamic :: proc(self: ^Test_Fill_Binders) -> bool {
+	return paint_property_binder_base_is_dynamic(&self.fill_color.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+test_fill_binders_step :: proc(self: ^Test_Fill_Binders, paint: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated)) -> (step: Paint_Step) {
+	{
+		value := &paint.fill_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, paint_property_binder_base_step(&self.fill_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // A deep copy, in memory from `allocator`.
 test_fill_binders_clone :: proc(self: ^Test_Fill_Binders, allocator := context.allocator) -> (out: Test_Fill_Binders) {
 	out.features = row_features_clone(&self.features, allocator)
@@ -129,6 +144,8 @@ test_fill_binders_type := Paint_Binders_Type(Test_Fill_Binders, mln_style.Fill_P
 	populate                 = test_fill_binders_populate,
 	feature_state            = test_fill_binders_feature_state,
 	depends_on_feature_state = test_fill_binders_depends_on_feature_state,
+	is_dynamic               = test_fill_binders_is_dynamic,
+	step                     = test_fill_binders_step,
 	clone                    = test_fill_binders_clone,
 	destroy                  = test_fill_binders_destroy,
 	write                    = test_fill_binders_write,
@@ -233,6 +250,21 @@ test_line_binders_depends_on_feature_state :: proc(self: ^Test_Line_Binders) -> 
 	return paint_property_binder_base_depends_on_feature_state(&self.line_color.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+test_line_binders_is_dynamic :: proc(self: ^Test_Line_Binders) -> bool {
+	return paint_property_binder_base_is_dynamic(&self.line_color.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+test_line_binders_step :: proc(self: ^Test_Line_Binders, paint: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated)) -> (step: Paint_Step) {
+	{
+		value := &paint.line_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, paint_property_binder_base_step(&self.line_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // A deep copy, in memory from `allocator`.
 test_line_binders_clone :: proc(self: ^Test_Line_Binders, allocator := context.allocator) -> (out: Test_Line_Binders) {
 	out.features = row_features_clone(&self.features, allocator)
@@ -258,6 +290,8 @@ test_line_binders_type := Paint_Binders_Type(Test_Line_Binders, mln_style.Line_P
 	populate                 = test_line_binders_populate,
 	feature_state            = test_line_binders_feature_state,
 	depends_on_feature_state = test_line_binders_depends_on_feature_state,
+	is_dynamic               = test_line_binders_is_dynamic,
+	step                     = test_line_binders_step,
 	clone                    = test_line_binders_clone,
 	destroy                  = test_line_binders_destroy,
 	write                    = test_line_binders_write,
@@ -362,6 +396,21 @@ test_circle_binders_depends_on_feature_state :: proc(self: ^Test_Circle_Binders)
 	return paint_property_binder_base_depends_on_feature_state(&self.circle_color.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+test_circle_binders_is_dynamic :: proc(self: ^Test_Circle_Binders) -> bool {
+	return paint_property_binder_base_is_dynamic(&self.circle_color.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+test_circle_binders_step :: proc(self: ^Test_Circle_Binders, paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) -> (step: Paint_Step) {
+	{
+		value := &paint.circle_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, paint_property_binder_base_step(&self.circle_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // A deep copy, in memory from `allocator`.
 test_circle_binders_clone :: proc(self: ^Test_Circle_Binders, allocator := context.allocator) -> (out: Test_Circle_Binders) {
 	out.features = row_features_clone(&self.features, allocator)
@@ -387,6 +436,8 @@ test_circle_binders_type := Paint_Binders_Type(Test_Circle_Binders, mln_style.Ci
 	populate                 = test_circle_binders_populate,
 	feature_state            = test_circle_binders_feature_state,
 	depends_on_feature_state = test_circle_binders_depends_on_feature_state,
+	is_dynamic               = test_circle_binders_is_dynamic,
+	step                     = test_circle_binders_step,
 	clone                    = test_circle_binders_clone,
 	destroy                  = test_circle_binders_destroy,
 	write                    = test_circle_binders_write,
@@ -491,6 +542,21 @@ test_heatmap_binders_depends_on_feature_state :: proc(self: ^Test_Heatmap_Binder
 	return paint_property_binder_base_depends_on_feature_state(&self.heatmap_weight.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+test_heatmap_binders_is_dynamic :: proc(self: ^Test_Heatmap_Binders) -> bool {
+	return paint_property_binder_base_is_dynamic(&self.heatmap_weight.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+test_heatmap_binders_step :: proc(self: ^Test_Heatmap_Binders, paint: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated)) -> (step: Paint_Step) {
+	{
+		value := &paint.heatmap_weight
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, paint_property_binder_base_step(&self.heatmap_weight.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // A deep copy, in memory from `allocator`.
 test_heatmap_binders_clone :: proc(self: ^Test_Heatmap_Binders, allocator := context.allocator) -> (out: Test_Heatmap_Binders) {
 	out.features = row_features_clone(&self.features, allocator)
@@ -516,6 +582,8 @@ test_heatmap_binders_type := Paint_Binders_Type(Test_Heatmap_Binders, mln_style.
 	populate                 = test_heatmap_binders_populate,
 	feature_state            = test_heatmap_binders_feature_state,
 	depends_on_feature_state = test_heatmap_binders_depends_on_feature_state,
+	is_dynamic               = test_heatmap_binders_is_dynamic,
+	step                     = test_heatmap_binders_step,
 	clone                    = test_heatmap_binders_clone,
 	destroy                  = test_heatmap_binders_destroy,
 	write                    = test_heatmap_binders_write,
@@ -620,6 +688,21 @@ test_fill_extrusion_binders_depends_on_feature_state :: proc(self: ^Test_Fill_Ex
 	return paint_property_binder_base_depends_on_feature_state(&self.fill_extrusion_color.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+test_fill_extrusion_binders_is_dynamic :: proc(self: ^Test_Fill_Extrusion_Binders) -> bool {
+	return paint_property_binder_base_is_dynamic(&self.fill_extrusion_color.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+test_fill_extrusion_binders_step :: proc(self: ^Test_Fill_Extrusion_Binders, paint: ^mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated)) -> (step: Paint_Step) {
+	{
+		value := &paint.fill_extrusion_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, paint_property_binder_base_step(&self.fill_extrusion_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // A deep copy, in memory from `allocator`.
 test_fill_extrusion_binders_clone :: proc(self: ^Test_Fill_Extrusion_Binders, allocator := context.allocator) -> (out: Test_Fill_Extrusion_Binders) {
 	out.features = row_features_clone(&self.features, allocator)
@@ -645,6 +728,8 @@ test_fill_extrusion_binders_type := Paint_Binders_Type(Test_Fill_Extrusion_Binde
 	populate                 = test_fill_extrusion_binders_populate,
 	feature_state            = test_fill_extrusion_binders_feature_state,
 	depends_on_feature_state = test_fill_extrusion_binders_depends_on_feature_state,
+	is_dynamic               = test_fill_extrusion_binders_is_dynamic,
+	step                     = test_fill_extrusion_binders_step,
 	clone                    = test_fill_extrusion_binders_clone,
 	destroy                  = test_fill_extrusion_binders_destroy,
 	write                    = test_fill_extrusion_binders_write,
@@ -749,6 +834,21 @@ test_symbol_binders_depends_on_feature_state :: proc(self: ^Test_Symbol_Binders)
 	return paint_property_binder_base_depends_on_feature_state(&self.text_color.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+test_symbol_binders_is_dynamic :: proc(self: ^Test_Symbol_Binders) -> bool {
+	return paint_property_binder_base_is_dynamic(&self.text_color.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+test_symbol_binders_step :: proc(self: ^Test_Symbol_Binders, paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> (step: Paint_Step) {
+	{
+		value := &paint.text_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, paint_property_binder_base_step(&self.text_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // A deep copy, in memory from `allocator`.
 test_symbol_binders_clone :: proc(self: ^Test_Symbol_Binders, allocator := context.allocator) -> (out: Test_Symbol_Binders) {
 	out.features = row_features_clone(&self.features, allocator)
@@ -774,6 +874,8 @@ test_symbol_binders_type := Paint_Binders_Type(Test_Symbol_Binders, mln_style.Sy
 	populate                 = test_symbol_binders_populate,
 	feature_state            = test_symbol_binders_feature_state,
 	depends_on_feature_state = test_symbol_binders_depends_on_feature_state,
+	is_dynamic               = test_symbol_binders_is_dynamic,
+	step                     = test_symbol_binders_step,
 	clone                    = test_symbol_binders_clone,
 	destroy                  = test_symbol_binders_destroy,
 	write                    = test_symbol_binders_write,

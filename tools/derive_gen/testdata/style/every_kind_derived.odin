@@ -143,30 +143,14 @@ every_kind_paint_collect_global_state_refs :: proc(self: ^Every_Kind_Paint($S), 
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.fill_pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.dasharray); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.gradient); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.floor_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.opacity, refs)
+		evaluated_collect_global_state_refs(&self.width, refs)
+		evaluated_collect_global_state_refs(&self.offset, refs)
+		evaluated_collect_global_state_refs(&self.pattern, refs)
+		evaluated_collect_global_state_refs(&self.fill_pattern, refs)
+		evaluated_collect_global_state_refs(&self.dasharray, refs)
+		evaluated_collect_global_state_refs(&self.gradient, refs)
+		evaluated_collect_global_state_refs(&self.floor_width, refs)
 	}
 }
 
@@ -198,30 +182,14 @@ every_kind_paint_collect_host_function_refs :: proc(self: ^Every_Kind_Paint($S),
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.offset); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.fill_pattern); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.dasharray); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.gradient); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.floor_width); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.opacity, refs)
+		evaluated_collect_host_function_refs(&self.width, refs)
+		evaluated_collect_host_function_refs(&self.offset, refs)
+		evaluated_collect_host_function_refs(&self.pattern, refs)
+		evaluated_collect_host_function_refs(&self.fill_pattern, refs)
+		evaluated_collect_host_function_refs(&self.dasharray, refs)
+		evaluated_collect_host_function_refs(&self.gradient, refs)
+		evaluated_collect_host_function_refs(&self.floor_width, refs)
 	}
 }
 
@@ -233,6 +201,26 @@ every_kind_paint_constants_mask :: proc(self: ^Every_Kind_Paint(.Possibly_Evalua
 	mask |= u64(evaluated_is_constant(&self.dasharray)) << 3
 	mask |= u64(evaluated_is_constant(&self.floor_width)) << 4
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+every_kind_paint_has_feature_transition :: proc(self: ^Every_Kind_Paint(.Possibly_Evaluated)) -> bool {
+	if _, ok := evaluated_transition_progress(&self.width); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.offset); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.fill_pattern); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.dasharray); ok {
+		return true
+	}
+	if _, ok := evaluated_transition_progress(&self.floor_width); ok {
+		return true
+	}
+	return false
 }
 
 // The set's properties, by slot.
@@ -444,9 +432,7 @@ every_kind_layout_collect_global_state_refs :: proc(self: ^Every_Kind_Layout($S)
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.sort_key, refs)
 	}
 }
 
@@ -460,9 +446,7 @@ every_kind_layout_collect_host_function_refs :: proc(self: ^Every_Kind_Layout($S
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.sort_key); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.sort_key, refs)
 	}
 }
 

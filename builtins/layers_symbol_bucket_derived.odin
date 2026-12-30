@@ -39,11 +39,27 @@ symbol_icon_binders_source_rows :: proc(self: ^Symbol_Icon_Binders) -> bool {
 // Whether the rows of binders of `paint`'s values hold one stop per field.
 @(private)
 symbol_icon_binders_source_rows_for :: proc(paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> bool {
-	return mln_style.evaluated_is_zoom_constant(&paint.icon_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.icon_halo_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.icon_opacity) &&
-		mln_style.evaluated_is_zoom_constant(&paint.icon_halo_width) &&
-		mln_style.evaluated_is_zoom_constant(&paint.icon_halo_blur)
+	if _, animates := mln_style.evaluated_transition_progress(&paint.icon_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.icon_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.icon_halo_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.icon_halo_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.icon_opacity); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.icon_opacity) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.icon_halo_width); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.icon_halo_width) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.icon_halo_blur); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.icon_halo_blur) {
+		return false
+	}
+	return true
 }
 
 // Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
@@ -141,6 +157,47 @@ symbol_icon_binders_depends_on_feature_state :: proc(self: ^Symbol_Icon_Binders)
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.icon_halo_blur.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+@(private)
+symbol_icon_binders_is_dynamic :: proc(self: ^Symbol_Icon_Binders) -> bool {
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.icon_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.icon_halo_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.icon_opacity.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.icon_halo_width.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.icon_halo_blur.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+@(private)
+symbol_icon_binders_step :: proc(self: ^Symbol_Icon_Binders, paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := &paint.icon_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.icon_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.icon_halo_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.icon_halo_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.icon_opacity
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.icon_opacity.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.icon_halo_width
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.icon_halo_width.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.icon_halo_blur
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.icon_halo_blur.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
 // one has values per vertex: the constant ones.
 @(private)
@@ -226,6 +283,8 @@ symbol_icon_binders_type := mln_engine.Paint_Binders_Type(Symbol_Icon_Binders, m
 	populate                 = symbol_icon_binders_populate,
 	feature_state            = symbol_icon_binders_feature_state,
 	depends_on_feature_state = symbol_icon_binders_depends_on_feature_state,
+	is_dynamic               = symbol_icon_binders_is_dynamic,
+	step                     = symbol_icon_binders_step,
 	clone                    = symbol_icon_binders_clone,
 	destroy                  = symbol_icon_binders_destroy,
 	write                    = symbol_icon_binders_write,
@@ -292,11 +351,27 @@ symbol_text_binders_source_rows :: proc(self: ^Symbol_Text_Binders) -> bool {
 // Whether the rows of binders of `paint`'s values hold one stop per field.
 @(private)
 symbol_text_binders_source_rows_for :: proc(paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> bool {
-	return mln_style.evaluated_is_zoom_constant(&paint.text_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.text_halo_color) &&
-		mln_style.evaluated_is_zoom_constant(&paint.text_opacity) &&
-		mln_style.evaluated_is_zoom_constant(&paint.text_halo_width) &&
-		mln_style.evaluated_is_zoom_constant(&paint.text_halo_blur)
+	if _, animates := mln_style.evaluated_transition_progress(&paint.text_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.text_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.text_halo_color); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.text_halo_color) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.text_opacity); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.text_opacity) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.text_halo_width); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.text_halo_width) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(&paint.text_halo_blur); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(&paint.text_halo_blur) {
+		return false
+	}
+	return true
 }
 
 // Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
@@ -394,6 +469,47 @@ symbol_text_binders_depends_on_feature_state :: proc(self: ^Symbol_Text_Binders)
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.text_halo_blur.paint_property_binder_base)
 }
 
+// Whether time or feature state can change a value in place.
+@(private)
+symbol_text_binders_is_dynamic :: proc(self: ^Symbol_Text_Binders) -> bool {
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.text_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.text_halo_color.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.text_opacity.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.text_halo_width.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.text_halo_blur.paint_property_binder_base)
+}
+
+// Advances the values' transitions to `paint`'s in the rows as they are.
+@(private)
+symbol_text_binders_step :: proc(self: ^Symbol_Text_Binders, paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := &paint.text_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.text_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.text_halo_color
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.text_halo_color.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.text_opacity
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.text_opacity.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.text_halo_width
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.text_halo_width.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := &paint.text_halo_blur
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.text_halo_blur.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	return
+}
+
 // The properties of `evaluated` that a program reads from uniforms where every data-driven
 // one has values per vertex: the constant ones.
 @(private)
@@ -479,6 +595,8 @@ symbol_text_binders_type := mln_engine.Paint_Binders_Type(Symbol_Text_Binders, m
 	populate                 = symbol_text_binders_populate,
 	feature_state            = symbol_text_binders_feature_state,
 	depends_on_feature_state = symbol_text_binders_depends_on_feature_state,
+	is_dynamic               = symbol_text_binders_is_dynamic,
+	step                     = symbol_text_binders_step,
 	clone                    = symbol_text_binders_clone,
 	destroy                  = symbol_text_binders_destroy,
 	write                    = symbol_text_binders_write,

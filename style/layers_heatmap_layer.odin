@@ -49,6 +49,7 @@ heatmap_style_layer_type := Style_Layer_Type_Type(Heatmap) {
 		dependencies = heatmap_paint_properties_dependencies,
 		evaluated_dependencies = heatmap_paint_properties_dependencies,
 		constants_mask = heatmap_paint_properties_constants_mask,
+		has_feature_transition = heatmap_paint_properties_has_feature_transition,
 		collect_evaluated_global_state_refs = heatmap_paint_properties_collect_global_state_refs,
 		collect_evaluated_host_function_refs = heatmap_paint_properties_collect_host_function_refs,
 		write = heatmap_paint_properties_write,

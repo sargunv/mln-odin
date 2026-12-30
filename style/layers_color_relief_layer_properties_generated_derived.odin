@@ -82,18 +82,10 @@ color_relief_paint_properties_collect_global_state_refs :: proc(self: ^Color_Rel
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_global_state_refs(&self.color_relief_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.color_relief_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.color_relief_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_global_state_refs(&self.resampling); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_global_state_refs(&self.color_relief_color, refs)
+		evaluated_collect_global_state_refs(&self.color_relief_opacity, refs)
+		evaluated_collect_global_state_refs(&self.color_relief_lighting_mix, refs)
+		evaluated_collect_global_state_refs(&self.resampling, refs)
 	}
 }
 
@@ -113,24 +105,21 @@ color_relief_paint_properties_collect_host_function_refs :: proc(self: ^Color_Re
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
-		if property_refs := evaluated_host_function_refs(&self.color_relief_color); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.color_relief_opacity); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.color_relief_lighting_mix); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
-		if property_refs := evaluated_host_function_refs(&self.resampling); property_refs != nil {
-			sorted_set_extend(refs, sorted_set_iter(property_refs))
-		}
+		evaluated_collect_host_function_refs(&self.color_relief_color, refs)
+		evaluated_collect_host_function_refs(&self.color_relief_opacity, refs)
+		evaluated_collect_host_function_refs(&self.color_relief_lighting_mix, refs)
+		evaluated_collect_host_function_refs(&self.resampling, refs)
 	}
 }
 
 // Bit i is set when the i-th data-driven property is the same for every feature.
 color_relief_paint_properties_constants_mask :: proc(self: ^Color_Relief_Paint_Properties(.Possibly_Evaluated)) -> (mask: u64) {
 	return
+}
+
+// Whether any value blends the features' values on its way to another.
+color_relief_paint_properties_has_feature_transition :: proc(self: ^Color_Relief_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	return false
 }
 
 // The set's properties, by slot.

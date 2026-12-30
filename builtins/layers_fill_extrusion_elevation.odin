@@ -622,6 +622,8 @@ fill_extrusion_color_binder_vtable := mln_engine.Paint_Property_Binder_Base_VTab
 	populate                 = fill_extrusion_color_binder_populate,
 	update_vectors           = fill_extrusion_color_binder_update_vectors,
 	depends_on_feature_state = fill_extrusion_color_binder_depends_on_feature_state,
+	is_dynamic               = fill_extrusion_color_binder_is_dynamic,
+	step                     = fill_extrusion_color_binder_step,
 	binder_vertex_count      = fill_extrusion_color_binder_binder_vertex_count,
 	attribute                = fill_extrusion_color_binder_attribute,
 }
@@ -643,8 +645,8 @@ fill_extrusion_color_binder_set_interleaved :: proc(
 	}
 }
 
-// Writes a plain binder's values. The colors by elevation are written
-// once the extrusion's height is known (`add_elevation_colors`).
+// The colors by elevation need the extrusion's height, which only the layout
+// knows.
 @(private = "file")
 fill_extrusion_color_binder_repopulates :: proc(base: ^mln_engine.Paint_Property_Binder_Base) -> bool {
 	self := container_of(base, Fill_Extrusion_Color_Binder, "paint_property_binder_base")
@@ -652,6 +654,8 @@ fill_extrusion_color_binder_repopulates :: proc(base: ^mln_engine.Paint_Property
 	return plain
 }
 
+// Writes a plain binder's values. The colors by elevation are written
+// once the extrusion's height is known (`add_elevation_colors`).
 @(private = "file")
 fill_extrusion_color_binder_populate :: proc(
 	base: ^mln_engine.Paint_Property_Binder_Base,
@@ -682,6 +686,26 @@ fill_extrusion_color_binder_depends_on_feature_state :: proc(base: ^mln_engine.P
 	self := container_of(base, Fill_Extrusion_Color_Binder, "paint_property_binder_base")
 	binder, ok := &self.variant.(mln_engine.Paint_Property_Binder(mln_style.Color))
 	return ok && mln_engine.paint_property_binder_base_depends_on_feature_state(&binder.paint_property_binder_base)
+}
+
+@(private = "file")
+fill_extrusion_color_binder_is_dynamic :: proc(base: ^mln_engine.Paint_Property_Binder_Base) -> bool {
+	self := container_of(base, Fill_Extrusion_Color_Binder, "paint_property_binder_base")
+	binder, ok := &self.variant.(mln_engine.Paint_Property_Binder(mln_style.Color))
+	return ok && mln_engine.paint_property_binder_base_is_dynamic(&binder.paint_property_binder_base)
+}
+
+@(private = "file")
+fill_extrusion_color_binder_step :: proc(
+	base: ^mln_engine.Paint_Property_Binder_Base,
+	value: any,
+	buffer: ^mln_engine.Interleaved_Vertex_Buffer,
+) -> mln_engine.Paint_Step {
+	self := container_of(base, Fill_Extrusion_Color_Binder, "paint_property_binder_base")
+	if binder, ok := &self.variant.(mln_engine.Paint_Property_Binder(mln_style.Color)); ok {
+		return mln_engine.paint_property_binder_base_step(&binder.paint_property_binder_base, value, buffer)
+	}
+	return .Unchanged
 }
 
 @(private = "file")

@@ -199,9 +199,8 @@ when ODIN_TEST {
 }
 
 // The value at `parameters.now`, as `evaluation` says, with `default` for
-// an undefined value. A transition drops the value it came from once it has
-// ended, when it ends in a data-driven value, and when it starts to run with
-// nothing to ease.
+// an undefined value. A transition drops the value it came from when it ends or
+// starts with nothing to ease.
 //
 // Takes ownership of `default`, which came from `allocator`. Returns memory
 // from `allocator`; free it with `evaluated_destroy`.
@@ -223,10 +222,8 @@ transitioning_value_evaluate :: proc(
 	cloned_default, _ := evaluated_constant(&borrowed_default, allocator)
 	final_value := style_value_evaluate(&self.value, evaluation, parameters, cloned_default, allocator)
 	stage := timing_stage(&prior.timing, parameters.now)
-	if _, ended := stage.(Stage_Ended); ended || style_value_is_data_driven(&self.value) {
-		// Transitions to data-driven properties are not supported: snap
-		// to the data-driven value, so that layout sees the expression
-		// and populates vertex buffers from it.
+	_, ended := stage.(Stage_Ended)
+	if ended || (style_value_is_data_driven(&self.value) && !interpolates_per_feature(T)) {
 		prior_destroy(prior)
 		self.prior = nil
 		converted_value_destroy(&default, allocator)
@@ -235,10 +232,14 @@ transitioning_value_evaluate :: proc(
 	prior_value := transitioning_value_evaluate(&prior.value, evaluation, parameters, default, allocator)
 	t, running := stage.(f64)
 	if !running {
+		if !evaluated_is_constant(&prior_value) || !evaluated_is_constant(&final_value) {
+			// Tiles prepare the rows during the delay, which show the prior
+			// value.
+			return evaluated_transition_to(prior_value, final_value, 0.0, parameters.z, allocator)
+		}
 		evaluated_destroy(&final_value, allocator)
 		return prior_value
 	}
-	defer evaluated_destroy(&prior_value, allocator)
 	if !prior.eases {
 		// Values that read nothing but the style evaluate the same for
 		// as long as the transition runs. Between two of them, a
@@ -253,6 +254,7 @@ transitioning_value_evaluate :: proc(
 			first := evaluated_interpolate(prior_value, final_value, 0.0, allocator)
 			defer evaluated_destroy(&first, allocator)
 			if evaluated_equal(&first, &final_value) {
+				evaluated_destroy(&prior_value, allocator)
 				prior_destroy(prior)
 				self.prior = nil
 				return final_value
@@ -260,8 +262,8 @@ transitioning_value_evaluate :: proc(
 		}
 		prior.eases = true
 	}
-	defer evaluated_destroy(&final_value, allocator)
-	return evaluated_interpolate(prior_value, final_value, timing_solve(&prior.timing, t), allocator)
+	eased := timing_solve(&prior.timing, t)
+	return evaluated_transition_to(prior_value, final_value, eased, parameters.z, allocator)
 }
 
 @(require_results)
