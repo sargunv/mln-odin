@@ -928,3 +928,18 @@ port__numeric__is_finite_refuses_nan_and_infinities_in_any_component :: proc(t: 
 	}
 	testing.expect(t, is_finite([3]f64{1, 2, 3}) && is_finite([2]f32{1, 2}))
 }
+
+@(test)
+port__numeric__round_ties_even_takes_the_even_neighbor_of_a_half :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	testing.expect_value(t, round_ties_even(0.5), 0.0)
+	testing.expect_value(t, round_ties_even(1.5), 2.0)
+	testing.expect_value(t, round_ties_even(2.5), 2.0)
+	testing.expect_value(t, round_ties_even(-1.5), -2.0)
+	testing.expect_value(t, round_ties_even(-2.5), -2.0)
+	testing.expect_value(t, round_ties_even(0.49999999999999994), 0.0)
+	testing.expect_value(t, round_ties_even(2.6), 3.0)
+	testing.expect_value(t, round_ties_even(-0.75), -1.0)
+	testing.expect_value(t, round_ties_even(4503599627370497.0), 4503599627370497.0)
+	testing.expect(t, math.is_nan(round_ties_even(math.nan_f64())))
+}

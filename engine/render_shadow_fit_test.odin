@@ -140,7 +140,7 @@ render__shadow__fit__tests__compact_tile_receiver_matches_world_receiver_matrice
 
 		if view_is_globe(&view) {
 			offset := [3]f32{1e-4, -2e-4, 3e-4}
-			anchor := tile_sphere_anchor(tile)
+			anchor := tile_sphere_anchor(&view, tile)
 			full := ([3]f32)(glam.d_mat4_transform_point3(fit.globe_receiver_matrix, anchor + ([3]f64)(offset)))
 			compact :=
 				tile_rx.globe.xyz +
@@ -914,13 +914,13 @@ port__render__sky_pass__mercator_passes_match_rust :: proc(t: ^testing.T) {
 @(test)
 port__render__sky_pass__globe_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x1da3a07eb10cdde4, 0x22fe3a4b1023b43b, 0xc9d205874cd77b8f, 22, globe)
+	expect_passes(t, 0x1da3a07eb10cdde4, 0xd829f5107edfbdbe, 0xaa3e46dd5da4add8, 22, globe)
 }
 
 @(test)
 port__render__sky_pass__transition_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0xbf36ca27040be0ef, 0xa1ab5d7ac9312d11, 0xb56d4a5914eb001c, 5, transition)
+	expect_passes(t, 0xbf36ca27040be0ef, 0xb847e8e5e20e6bb3, 0x3eaeebb464473e25, 5, transition)
 }
 
 @(test)

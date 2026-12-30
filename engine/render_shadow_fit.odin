@@ -612,7 +612,7 @@ shadow_fit_tile_receiver :: proc(
 	}
 	globe: [4]f32
 	if is_globe {
-		origin := glam.d_mat4_transform_point3(self.globe_receiver_matrix, tile_sphere_anchor(tile_id))
+		origin := glam.d_mat4_transform_point3(self.globe_receiver_matrix, tile_sphere_anchor(view, tile_id))
 		globe = {f32(origin.x), f32(origin.y), f32(origin.z), 0.0}
 	}
 	return {flat = flat, globe = globe}
@@ -633,12 +633,11 @@ shadow_fit_flat_tile_for_world_matrix :: proc(self: ^Shadow_Fit, tile_to_world: 
 	return {f32(ru * ox + tu), f32(rv * oy + tv), f32(ru * sx), f32(rv * sy)}
 }
 
-// Unit-sphere center anchor of `tile_id`, matching the globe's
-// `projection_data`.
+// The anchor on the unit sphere of `tile_id`'s geometry in `view`.
 @(private)
-tile_sphere_anchor :: proc(tile_id: Unwrapped_Tile_ID) -> [3]f64 {
-	middle := [2]f64{f64(mln_style.EXTENT) / 2.0, f64(mln_style.EXTENT) / 2.0}
-	return vertical_perspective_projection_tile_coordinates_to_sphere(&middle, tile_id)
+tile_sphere_anchor :: proc(view: ^View, tile_id: Unwrapped_Tile_ID) -> [3]f64 {
+	anchor := vertical_perspective_projection_tile_anchor(view, tile_id)
+	return vertical_perspective_projection_tile_coordinates_to_sphere(&anchor, tile_id)
 }
 
 // Maps light NDC (`x, y ∈ [-1, 1]`, `z ∈ [0, 1]`) to shadow texture `(u, v, depth)`.

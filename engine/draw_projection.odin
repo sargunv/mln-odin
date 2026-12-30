@@ -286,15 +286,17 @@ projection_data_ubo :: proc(self: ^Projection_Data) -> mln_gfx.Projection_UBO {
 		anchor_vec = {f32(anchor.x), f32(anchor.y), f32(anchor.z), f32(w)}
 	}
 	return {
-		matrix_ = matrix_,
-		fallback_matrix = cast_matrix(&self.fallback_matrix),
-		tile_mercator_coords = ([4]f32)(self.tile_mercator_coords),
-		clipping_plane = ([4]f32)(plane),
+		matrix_               = matrix_,
+		fallback_matrix       = cast_matrix(&self.fallback_matrix),
+		tile_mercator_coords  = ([4]f32)(self.tile_mercator_coords),
+		clipping_plane        = ([4]f32)(plane),
 		projection_transition = f32(self.projection_transition),
-		depth_offset = f32(self.depth_offset),
-		translate = ([2]f32)(self.translate),
-		anchor = anchor_vec,
-		anchor_angles = ([4]f32)(self.sphere_anchor_angles),
+		depth_offset          = f32(self.depth_offset),
+		// The sphere shader subtracts the tile midpoint. Translate into that
+		// frame so the result is relative to the anchor.
+		translate             = ([2]f32)(self.translate + self.anchor_shift),
+		anchor                = anchor_vec,
+		anchor_angles         = ([4]f32)(self.sphere_anchor_angles),
 	}
 }
 

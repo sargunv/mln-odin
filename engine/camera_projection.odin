@@ -20,9 +20,10 @@ Projection_Data :: struct {
 	// The camera on the unit sphere's scale, for the line of sight to points
 	// above the surface.
 	camera_position:       [3]f64,
-	// On the globe, the point on the unit sphere under the middle of the
-	// tile, which the shaders place the tile's geometry relative to; zero on
-	// Mercator.
+	// Tile units from the sphere anchor to the tile center.
+	anchor_shift:          [2]f64,
+	// On the globe, the origin on the unit sphere for the tile's geometry.
+	// Zero on Mercator.
 	sphere_anchor:         [3]f64,
 	// The sine and cosine of the anchor's longitude, then of its latitude,
 	// in the angles of

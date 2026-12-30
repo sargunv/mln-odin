@@ -1523,6 +1523,27 @@ zoom_turning_the_planet :: proc(
 	return center_and_bearing(weighed, &center)
 }
 
+// The point of the tile, in tile units, that the shaders place its geometry
+// relative to: its center, or, to keep the offsets small on an overscaled
+// tile, the point nearest the view's center. The anchor snaps to a whole
+// tile unit so that subtraction stays exact on the grid.
+@(private, require_results)
+vertical_perspective_projection_tile_anchor :: proc(view: ^View, tile_id: Unwrapped_Tile_ID) -> [2]f64 {
+	EXTENT :: f64(mln_style.EXTENT)
+	tile := tile_id.canonical
+	tiles := f64(u64(1) << tile.z)
+	if view_scale(view) < 2.0 * tiles {
+		return {EXTENT * 0.5, EXTENT * 0.5}
+	}
+	place := view_center_world(view) * tiles - [2]f64{f64(tile.x), f64(tile.y)}
+	// Pick the copy of the tile nearest the view across the antimeridian.
+	place.x -= support.round_ties_even((place.x - 0.5) / tiles) * tiles
+	return {
+		support.round(support.clamp_nan(place.x, 0.0, 1.0) * EXTENT),
+		support.round(support.clamp_nan(place.y, 0.0, 1.0) * EXTENT),
+	}
+}
+
 // `projection_projection_data` on the globe.
 @(private)
 vertical_perspective_projection_projection_data :: proc(
@@ -1530,11 +1551,11 @@ vertical_perspective_projection_projection_data :: proc(
 	tile_id: Unwrapped_Tile_ID,
 	mercator_matrix: ^matrix[4, 4]f64,
 ) -> Projection_Data {
-	// The middle of the tile; the shaders' `GLOBE_ANCHOR`.
-	middle := [2]f64{f64(mln_style.EXTENT) / 2.0, f64(mln_style.EXTENT) / 2.0}
+	anchor := vertical_perspective_projection_tile_anchor(view, tile_id)
 	data := PROJECTION_DATA_DEFAULT
-	data.sphere_anchor = vertical_perspective_projection_tile_coordinates_to_sphere(&middle, tile_id)
-	data.sphere_anchor_angles = vertical_perspective_projection_tile_coordinates_to_angles(&middle, tile_id)
+	data.anchor_shift = f64(mln_style.EXTENT) * 0.5 - anchor
+	data.sphere_anchor = vertical_perspective_projection_tile_coordinates_to_sphere(&anchor, tile_id)
+	data.sphere_anchor_angles = vertical_perspective_projection_tile_coordinates_to_angles(&anchor, tile_id)
 	data.main_matrix = view_globe_view_projection_matrix(view)
 	data.tile_mercator_coords = mercator_tile_coords(tile_id)
 	data.clipping_plane = view_globe_clipping_plane(view)

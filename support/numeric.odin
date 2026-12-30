@@ -63,6 +63,18 @@ foreign _ {
 	saturating_u64 :: proc(x: f64) -> u64 ---
 }
 
+// The integer nearest to `x`; a half goes to the even one.
+@(require_results)
+round_ties_even :: proc "contextless" (x: f64) -> f64 {
+	// From here on, every float is an integer.
+	INTEGERS :: f64(1 << 52)
+	if abs(x) >= INTEGERS {
+		return x
+	}
+	shift := math.copy_sign(INTEGERS, x)
+	return (x + shift) - shift
+}
+
 // The integer `x`, truncated toward zero, or the bound of `T` that it is past;
 // 0 for NaN. An Odin conversion of a float that doesn't fit is undefined.
 @(require_results)

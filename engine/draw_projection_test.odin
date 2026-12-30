@@ -361,9 +361,9 @@ port__draw__projection__globe_tiles_match_rust :: proc(t: ^testing.T) {
 		0x2234_5678_9abc_def1,
 		proc(r: ^Rng) -> View_Projection {return view_projection_vertical_perspective()},
 		{
-			.Data = 0x0d84a3ba5d5fbe0d,
-			.Ubo = 0x0501d55db87bceb8,
-			.Ubo_With_Depth = 0xe546c17f9bb00f93,
+			.Data = 0x90e3748fd53012d5,
+			.Ubo = 0x9c867b8f58d49b50,
+			.Ubo_With_Depth = 0x2c6edf0c39e3b472,
 			.Extrude = 0x862444ecec1eb1f1,
 			.Relative = 0x011277a3bf49d793,
 			.Inv_W = 0x61abc971625950ae,
@@ -384,9 +384,9 @@ port__draw__projection__transition_tiles_match_rust :: proc(t: ^testing.T) {
 		assert(err == nil)
 		return between
 	}, {
-		.Data = 0x492659938f9292cb,
-		.Ubo = 0x3680100df3b8fbc4,
-		.Ubo_With_Depth = 0xcb6a9834063850bd,
+		.Data = 0xcc58a908c7333700,
+		.Ubo = 0xa57f3ab8b45f4312,
+		.Ubo_With_Depth = 0xd8f357aaa2f9a02b,
 		.Extrude = 0x51eb32fb6450335f,
 		.Relative = 0x0b2671ba1b155c4c,
 		.Inv_W = 0x8d76a89d8df9e9c9,
