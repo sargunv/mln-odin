@@ -71,7 +71,7 @@ when FEATURE_SYSTEM_FONTS {
 		if !testing.expect(t, has_data, "a device face holds its file") {
 			return
 		}
-		shaper := shaper_at_style(Glyph_Font(1), font_data_clone(data), f32(face.weight), face.italic)
+		shaper := shaper_with_options(face.font, font_data_clone(data), &face.options)
 		defer support.arc_release(shaper)
 		id, has_glyph := shaper_glyph_of(shaper, c_)
 		if !testing.expectf(t, has_glyph, "no glyph for %v in %s", c_, face.url) {

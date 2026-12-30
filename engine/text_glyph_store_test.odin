@@ -3201,8 +3201,8 @@ script_face :: proc(
 ) -> Font_Face {
 	face := font_face_make(name, url, slice.clone_to_dynamic(ranges, allocator), allocator)
 	face.font = font
-	face.weight = weight
-	face.italic = italic
+	face.options.weight = weight
+	face.options.italic = italic
 	if data != "" {
 		file := font_data_from_dynamic(slice.clone_to_dynamic(transmute([]u8)data, allocator), allocator)
 		face = font_face_with_data(face, file)

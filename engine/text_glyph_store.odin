@@ -1001,20 +1001,16 @@ glyph_store_engine_is_ready :: proc(self: ^Glyph_Store) -> bool {
 	return reported && result.err == nil
 }
 
-// What the face of `font` loads with: the default without a face. Borrowed:
-// valid until the store's faces change.
+// What the face of `font` loads with: the default without a face. Returns
+// memory from `allocator`; free it with `font_face_load_options_destroy`.
 @(private = "file", require_results)
-glyph_store_load_options :: proc(self: ^Glyph_Store, font: Glyph_Font) -> Font_Face_Load_Options {
+glyph_store_load_options :: proc(
+	self: ^Glyph_Store,
+	font: Glyph_Font,
+	allocator: runtime.Allocator,
+) -> Font_Face_Load_Options {
 	face := glyph_store_face(self, font)
-	if face == nil {
-		return font_face_load_options_default()
-	}
-	return {
-		weight = face.weight,
-		italic = face.italic,
-		palette = face.palette,
-		palette_overrides = face.palette_overrides[:],
-	}
+	return font_face_load_options_default() if face == nil else font_face_load_options_clone(&face.options, allocator)
 }
 
 // Sets the URL that glyph PBFs load from. What the store resolved under
@@ -2231,18 +2227,6 @@ Request_Font_Pool :: struct {
 	options: Font_Face_Load_Options, // Owned, from `support.process_allocator()`.
 }
 
-// The options with their colors cloned from `allocator`; the caller frees
-// `palette_overrides` with `delete`.
-@(private = "file", require_results)
-font_face_load_options_clone :: proc(
-	self: Font_Face_Load_Options,
-	allocator := context.allocator,
-) -> Font_Face_Load_Options {
-	options := self
-	options.palette_overrides = slice.clone(self.palette_overrides, allocator)
-	return options
-}
-
 // What the callback of a range's request captures. Crosses threads.
 @(private = "file")
 Request_Captures :: struct {
@@ -2268,7 +2252,7 @@ request_captures_destroy :: proc(self: ^Request_Captures) {
 	if pool, ok := &self.font_pool.?; ok {
 		task_group_destroy(&pool.tasks)
 		font_face_engine_release(pool.engine)
-		delete(pool.options.palette_overrides, support.process_allocator())
+		font_face_load_options_destroy(&pool.options)
 	}
 	self^ = {}
 }
@@ -2296,7 +2280,7 @@ load_captures_destroy :: proc(self: ^Load_Captures) {
 	font_data_destroy(&self.data)
 	support.arc_release(self.cache)
 	font_face_engine_release(self.engine)
-	delete(self.options.palette_overrides, support.process_allocator())
+	font_face_load_options_destroy(&self.options)
 	self^ = {}
 }
 
@@ -2316,7 +2300,7 @@ load_font_run :: proc(captures: ^Load_Captures) {
 		captures.engine,
 		captures.range.font,
 		data,
-		captures.options,
+		&captures.options,
 		support.process_allocator(),
 	)
 	load_send(captures, Glyph_Result{value = Glyph_Data(Glyph_Data_Shaper(shaper))})
@@ -2366,7 +2350,8 @@ request_answer :: proc(env: rawptr, response: Response) {
 		if pool, loads := &self.font_pool.?; loads {
 			captures.inbox = inbox_sender_clone(&self.inbox)
 			captures.engine = font_face_engine_retain(pool.engine)
-			captures.options = font_face_load_options_clone(pool.options, allocator)
+			captures.options = pool.options // Moved: only the first answer loads.
+			pool.options = {}
 			task_group_spawn(&pool.tasks, support.job_make(captures, load_font_run, load_captures_destroy, allocator))
 			return
 		}
@@ -2423,7 +2408,7 @@ glyph_store_request_range :: proc(
 		captures.font_pool = Request_Font_Pool {
 			task_group_clone(&self.pool),
 			font_face_engine_retain(self.engine),
-			font_face_load_options_clone(glyph_store_load_options(self, range.font), allocator),
+			glyph_store_load_options(self, range.font, allocator),
 		}
 	}
 	request, responder := request_make(
@@ -2758,8 +2743,8 @@ glyph_store_load_shaper :: proc(self: ^Glyph_Store, font: Glyph_Font, data: Font
 		font_data_destroy(&data)
 		return
 	}
-	options := glyph_store_load_options(self, font)
-	if shaper := font_face_engine_load_with_options(self.engine, font, data, options, self.allocator); shaper != nil {
+	options := glyph_store_load_options(self, font, context.temp_allocator)
+	if shaper := font_face_engine_load_with_options(self.engine, font, data, &options, self.allocator); shaper != nil {
 		mln_style.sorted_map_insert(&self.shapers, font, shaper)
 	}
 }

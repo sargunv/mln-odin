@@ -787,10 +787,7 @@ parse_font_palette_overrides :: proc(
 	for key, entry in members_next(&it) {
 		index, index_ok := u16_from_decimal(key)
 		if !index_ok || index == max(u16) {
-			append(
-				warnings,
-				fmt.aprintf("Invalid override-colors index in font-face: %s", key, allocator = allocator),
-			)
+			append(warnings, fmt.aprintf("Invalid override-colors index in font-face: %s", key, allocator = allocator))
 			continue
 		}
 		text, is_text := json_as_str(entry)
@@ -807,9 +804,49 @@ parse_font_palette_overrides :: proc(
 	return palette_overrides(colors[:], allocator)
 }
 
+// The axes that a variable font draws at, by their tags.
+@(private = "file")
+VARIATION_SETTINGS_OPTION :: "org.maplibre.mlnrs:font-variation-settings"
+
+// Reads the option `name`, an object of settings by OpenType tag that `parse`
+// reads; adds a warning for each entry it can't read, and skips the entry. The
+// result, in the object's order, and the warnings come from `allocator`.
+@(private = "file", require_results)
+parse_font_settings :: proc(
+	name: string,
+	settings: ^Json,
+	warnings: ^[dynamic]string,
+	allocator: runtime.Allocator,
+	parse: proc(tag: [4]u8, value: ^Json) -> (setting: $T, ok: bool),
+) -> [dynamic]T {
+	object, is_object := &settings.(serde_json.Object)
+	if !is_object {
+		append(warnings, fmt.aprintf("Invalid %s in font-face: must be an object", name, allocator = allocator))
+		return nil
+	}
+	values := make([dynamic]T, allocator)
+	it := members(object)
+	for key, value in members_next(&it) {
+		if len(key) == 4 {
+			if setting, ok := parse({key[0], key[1], key[2], key[3]}, value); ok {
+				append(&values, setting)
+				continue
+			}
+		}
+		append(warnings, fmt.aprintf("Invalid %s entry: %s", name, key, allocator = allocator))
+	}
+	return values
+}
+
+@(private = "file", require_results)
+font_tag_less :: proc(a, b: [4]u8) -> bool {
+	a, b := a, b
+	return string(a[:]) < string(b[:])
+}
+
 // Parses a font file of a font face: an object with a `url`, with an optional
 // `unicode-range` that limits the code points the font draws, and with
-// `experimental`, with options for the palette of its color glyphs. Adds a
+// `experimental`, with options for its axes and the palette of its color glyphs. Adds a
 // warning for each option and range that it can't read or that isn't enabled,
 // and skips it. The face, and each warning, come from `allocator`.
 @(private = "file")
@@ -834,6 +871,24 @@ parse_font_file :: proc(
 
 	palette := experimental_font_option(font_file, PALETTE_OPTION, experimental, warnings, allocator)
 	overrides := experimental_font_option(font_file, PALETTE_OVERRIDES_OPTION, experimental, warnings, allocator)
+	// The settings are sorted, as the object's order doesn't affect the font's
+	// identity.
+	variations := experimental_font_option(font_file, VARIATION_SETTINGS_OPTION, experimental, warnings, allocator)
+	if variations != nil {
+		font_face.variations = parse_font_settings(
+			"font-variation-settings",
+			variations,
+			warnings,
+			allocator,
+			proc(tag: [4]u8, value: ^Json) -> (setting: Font_Variation, ok: bool) {
+				number := serde_json.value_as_f64((^serde_json.Value)(value)^) or_return
+				return font_variation_make(tag, f32(number))
+			},
+		)
+		slice.sort_by(font_face.variations[:], proc(a, b: Font_Variation) -> bool {
+			return font_tag_less(a.tag, b.tag)
+		})
+	}
 	if palette != nil {
 		font_face.palette = parse_font_palette(palette, warnings, allocator)
 	}

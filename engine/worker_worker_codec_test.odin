@@ -2267,12 +2267,11 @@ full_style :: proc(layers: []^Erased_Evaluated_Layer) -> ^Source_Style {
 	)
 	face :: proc(name, url: string, ranges: []mln_style.Font_Face_Range) -> Font_Face {
 		made := Font_Face {
-			font      = Glyph_Font_Font_PBF,
-			name      = strings.clone(name),
-			url       = strings.clone(url),
-			ranges    = make([dynamic]mln_style.Font_Face_Range),
-			weight    = 700,
-			italic    = true,
+			font = Glyph_Font_Font_PBF,
+			name = strings.clone(name),
+			url = strings.clone(url),
+			ranges = make([dynamic]mln_style.Font_Face_Range),
+			options = {weight = 700, italic = true},
 			allocator = context.allocator,
 		}
 		append(&made.ranges, ..ranges)
@@ -2511,8 +2510,8 @@ port__worker__worker_codec__fields__a_style_crosses_whole_until_forgotten :: pro
 		testing.expect_value(t, len(faces[0].ranges), 2)
 		testing.expect_value(t, faces[0].ranges[1], mln_style.Font_Face_Range{0x19e0, 0x19ff})
 		// What workers don't get.
-		testing.expect_value(t, faces[0].weight, 400)
-		testing.expect_value(t, faces[0].italic, false)
+		testing.expect_value(t, faces[0].options.weight, 400)
+		testing.expect_value(t, faces[0].options.italic, false)
 		testing.expect_value(t, faces[1].url, "fallback")
 	}
 

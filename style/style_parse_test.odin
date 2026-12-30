@@ -362,24 +362,28 @@ style__parse__tests__fallback_font_faces_need_a_url_and_valid_ranges :: proc(t: 
 }
 
 @(test)
-style__parse__tests__palette_options_require_the_experimental_registry_and_prefix :: proc(t: ^testing.T) {
+style__parse__tests__font_options_require_the_experimental_registry_and_prefix :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	JSON :: `{
 		"version": 8,
 		"font-faces": {
 			"Light": [{"url": "a.ttf", "org.maplibre.mlnrs:base-palette": "light"}],
 			"Dark": [{"url": "a.ttf", "org.maplibre.mlnrs:base-palette": "dark",
+				"org.maplibre.mlnrs:font-variation-settings": {
+					"wght": 550, "slnt": -7.5, "FILL": 1, "longer": 1, "a\tbz": 1, "GRAD": "2", "opsz": 1e50
+				},
 				"org.maplibre.mlnrs:override-colors": {"2": "#00ff00", "65535": "#ffaa00", "0": "rgba(255, 0, 0, 0.5)"}}],
 			"Index": [{"url": "a.ttf", "org.maplibre.mlnrs:base-palette": 3}],
-			"Plain": [{"url": "a.ttf", "base-palette": 1, "override-colors": {"0": "red"}}],
+			"Plain": [{"url": "a.ttf", "font-variation-settings": {"wght": 700}, "base-palette": 1, "override-colors": {"0": "red"}}],
 			"Invalid": {"url": "a.ttf"}
 		}
 	}`
 
 	Expected :: struct {
-		name:      string,
-		palette:   Font_Palette,
-		overrides: []Palette_Override,
+		name:       string,
+		palette:    Font_Palette,
+		overrides:  []Palette_Override,
+		variations: []Font_Variation,
 	}
 	check :: proc(t: ^testing.T, registry: ^Style_Registry, expected: []Expected, loc := #caller_location) {
 		parser := parser_make(registry)
@@ -404,24 +408,37 @@ style__parse__tests__palette_options_require_the_experimental_registry_and_prefi
 						face.palette_overrides,
 						loc = loc,
 					)
+					testing.expectf(
+						t,
+						slice.equal(face.variations[:], want.variations),
+						"%s: %v",
+						face.name,
+						face.variations,
+						loc = loc,
+					)
 				}
 			}
 			testing.expectf(t, found, "no face %s", want.name, loc = loc)
 		}
 	}
-	check(
-		t,
-		style_registry_with_builtins(),
-		{{"Light", {}, nil}, {"Dark", {}, nil}, {"Index", {}, nil}, {"Plain", {}, nil}},
-	)
+	check(t, style_registry_with_builtins(), {{name = "Light"}, {name = "Dark"}, {name = "Index"}, {name = "Plain"}})
 	check(
 		t,
 		style_registry_experimental_builtins(),
 		{
-			{"Light", {kind = .Light}, nil},
-			{"Dark", {kind = .Dark}, {{0, {255, 0, 0, 128}}, {2, {0, 255, 0, 255}}}},
-			{"Index", {kind = .Index, index = 3}, nil},
-			{"Plain", {}, nil},
+			{name = "Light", palette = {kind = .Light}},
+			{
+				name = "Dark",
+				palette = {kind = .Dark},
+				overrides = {{0, {255, 0, 0, 128}}, {2, {0, 255, 0, 255}}},
+				variations = {
+					{tag = {'F', 'I', 'L', 'L'}, value = 1},
+					{tag = {'s', 'l', 'n', 't'}, value = -7.5},
+					{tag = {'w', 'g', 'h', 't'}, value = 550},
+				},
+			},
+			{name = "Index", palette = {kind = .Index, index = 3}},
+			{name = "Plain"},
 		},
 	)
 }

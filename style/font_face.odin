@@ -14,6 +14,34 @@ Font_Face_Range :: struct {
 	end:   u32, // the last code point
 }
 
+// A finite value on an OpenType variation axis, such as `wght` or `FILL`. Make
+// one with `font_variation_make`.
+Font_Variation :: struct {
+	tag:   [4]u8,
+	value: f32,
+}
+
+// The axis `tag` at `value`; not ok when `value` isn't finite or `tag` isn't
+// printable ASCII.
+@(require_results)
+font_variation_make :: proc(tag: [4]u8, value: f32) -> (variation: Font_Variation, ok: bool) {
+	if !support.is_finite(value) || !valid_font_tag(tag) {
+		return
+	}
+	return {tag = tag, value = value}, true
+}
+
+// Whether `tag` is printable ASCII, as OpenType's tags are.
+@(private, require_results)
+valid_font_tag :: proc(tag: [4]u8) -> bool {
+	for b in tag {
+		if b < ' ' || b > '~' {
+			return false
+		}
+	}
+	return true
+}
+
 // Which OpenType `CPAL` palette a font face draws color glyphs with. The zero
 // value is palette 0. Compare with `==`.
 Font_Palette :: struct {
@@ -92,6 +120,8 @@ Font_Face :: struct {
 	url:               string, // Owned.
 	// The code points it draws.
 	ranges:            [dynamic]Font_Face_Range, // Owned.
+	// Explicit variation coordinates, sorted by axis tag.
+	variations:        [dynamic]Font_Variation, // Owned.
 	// The palette its color glyphs draw with.
 	palette:           Font_Palette,
 	// The colors that replace the palette's, as `palette_overrides` sorts them.
@@ -105,6 +135,7 @@ font_face_clone :: proc(face: ^Font_Face, allocator := context.allocator) -> Fon
 		name = strings.clone(face.name, allocator),
 		url = strings.clone(face.url, allocator),
 		ranges = slice.clone_to_dynamic(face.ranges[:], allocator),
+		variations = slice.clone_to_dynamic(face.variations[:], allocator),
 		palette = face.palette,
 		palette_overrides = slice.clone_to_dynamic(face.palette_overrides[:], allocator),
 	}
@@ -115,6 +146,7 @@ font_face_destroy :: proc(face: ^Font_Face, allocator := context.allocator) {
 	delete(face.name, allocator)
 	delete(face.url, allocator)
 	delete(face.ranges)
+	delete(face.variations)
 	delete(face.palette_overrides)
 	face^ = {}
 }
@@ -125,6 +157,7 @@ font_face_equal :: proc(a, b: ^Font_Face) -> bool {
 		a.name == b.name &&
 		a.url == b.url &&
 		slice.equal(a.ranges[:], b.ranges[:]) &&
+		slice.equal(a.variations[:], b.variations[:]) &&
 		a.palette == b.palette &&
 		slice.equal(a.palette_overrides[:], b.palette_overrides[:]) \
 	)

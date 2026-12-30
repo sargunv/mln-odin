@@ -19,8 +19,7 @@ import "mln:support"
 //   shape only through `morx`;
 // - the glyph extents of the face's outlines, which a font without mark
 //   positioning of its own stacks its marks around their bases with.
-// A variable font shapes at its weight (regular unless made
-// `shaper_at_weight`), with its GSUB/GPOS feature variations.
+// Shaping and drawing use the same variable font instance.
 
 // Where a shaped glyph goes, in pixels at 24 px: its offset from the pen,
 // and how far it moves the pen. A glyph shaped top to bottom has no offset,
@@ -202,6 +201,30 @@ when FEATURE_FONT_FACE_SHAPER {
 		allocator := context.allocator,
 	) -> ^Shaper {
 		return shaper_with_palette(font, data, weight, italic, {}, nil, allocator)
+	}
+
+	// A shaper that shapes and draws with one font instance, that of `options`,
+	// which it borrows for the call. As `shaper_create`.
+	@(require_results)
+	shaper_with_options :: proc(
+		font: Glyph_Font,
+		data: Font_Data,
+		options: ^Font_Face_Load_Options,
+		allocator := context.allocator,
+	) -> ^Shaper {
+		data := data
+		if len(options.variations) > 0 {
+			data = font_data_with_variations(data, slice.clone_to_dynamic(options.variations[:], allocator))
+		}
+		return shaper_with_palette(
+			font,
+			data,
+			f32(options.weight),
+			options.italic,
+			options.palette,
+			options.palette_overrides[:],
+			allocator,
+		)
 	}
 
 	// `shaper_at_style`, whose color glyphs draw with `palette` of the font, with

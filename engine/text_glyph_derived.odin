@@ -111,7 +111,7 @@ font_face_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) 
 		for &item0 in value.ranges {
 			item0 = mln_style.font_face_range_read(type_of(item0), r) or_break read
 		}
-		value.weight = regular_weight()
+		value.options = font_face_load_options_default()
 		value.allocator = context.allocator
 		return value, true
 	}

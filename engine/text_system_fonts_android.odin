@@ -13,6 +13,8 @@ package mln_engine
 @(require) import "core:unicode/utf16"
 
 // feature: system-fonts
+@(require) import mln_style "mln:style"
+// feature: system-fonts
 @(require) import "mln:support"
 // feature: system-fonts
 @(require) import "mln:sys/jni"
@@ -205,10 +207,10 @@ when FEATURE_SYSTEM_FONTS {
 	// The font file, face, and variation coordinates of `font`, in temp memory.
 	@(private = "file", require_results)
 	font_source :: proc(font: ^android.AFont) -> System_Fonts_Source {
-		variations := make([dynamic]Variation, context.temp_allocator)
+		variations := make([dynamic]mln_style.Font_Variation, context.temp_allocator)
 		for axis in 0 ..< u32(android.AFont_getAxisCount(font)) {
 			tag := transmute([4]u8)u32be(android.AFont_getAxisTag(font, axis))
-			if variation, ok := variation_make(tag, android.AFont_getAxisValue(font, axis)); ok {
+			if variation, ok := mln_style.font_variation_make(tag, android.AFont_getAxisValue(font, axis)); ok {
 				append(&variations, variation)
 			}
 		}

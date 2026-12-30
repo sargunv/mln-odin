@@ -1,6 +1,7 @@
 package mln_engine
 
 import "base:runtime"
+import "core:slice"
 
 import mln_style "mln:style"
 import "mln:support"
@@ -15,23 +16,56 @@ import "mln:support"
 // as a second wasm module the first time a style declares font faces
 // (ffi/web-shaper).
 
-// The style and the palette to open a font file with. Make one with
-// `font_face_load_options_default`.
+// The settings of a font face, which all text that it shapes and draws shares.
+// Make one with `font_face_load_options_default`, and free it with
+// `font_face_load_options_destroy`.
 Font_Face_Load_Options :: struct {
-	// The OpenType weight of a variable font.
+	// The OpenType weight a variable font loads at, unless `variations` sets it.
 	weight:            u16,
+	// Whether a variable font loads at its italic instance.
 	italic:            bool,
+	// Explicit variation coordinates, sorted by axis tag.
+	variations:        [dynamic]mln_style.Font_Variation, // Owned.
 	// The `CPAL` palette that color glyphs draw with.
 	palette:           mln_style.Font_Palette,
 	// The colors in place of the palette's, as `mln_style.palette_overrides`
-	// sorts them. Borrowed: valid during the call that takes the options.
-	palette_overrides: []mln_style.Palette_Override,
+	// sorts them.
+	palette_overrides: [dynamic]mln_style.Palette_Override, // Owned.
 }
 
 // The regular weight, upright, with the font's first palette.
 @(require_results)
 font_face_load_options_default :: proc() -> Font_Face_Load_Options {
-	return {weight = regular_weight()}
+	return {weight = support.saturating_cast(u16, REGULAR_WEIGHT)}
+}
+
+// Returns memory from `allocator`; free it with `font_face_load_options_destroy`.
+@(require_results)
+font_face_load_options_clone :: proc(
+	self: ^Font_Face_Load_Options,
+	allocator := context.allocator,
+) -> Font_Face_Load_Options {
+	options := self^
+	options.variations = slice.clone_to_dynamic(self.variations[:], allocator)
+	options.palette_overrides = slice.clone_to_dynamic(self.palette_overrides[:], allocator)
+	return options
+}
+
+font_face_load_options_destroy :: proc(self: ^Font_Face_Load_Options) {
+	delete(self.variations)
+	delete(self.palette_overrides)
+	self^ = {}
+}
+
+@(require_results)
+font_face_load_options_equal :: proc(a, b: ^Font_Face_Load_Options) -> bool {
+	return(
+		a.weight == b.weight &&
+		a.italic == b.italic &&
+		slice.equal(a.variations[:], b.variations[:]) &&
+		a.palette == b.palette &&
+		slice.equal(a.palette_overrides[:], b.palette_overrides[:]) \
+	)
 }
 
 // A color glyph and the scale to draw it at, one of `COLOR_SCALE_BUCKETS`, for
@@ -251,7 +285,7 @@ Font_Face_Engine_VTable :: struct {
 		self: ^Font_Face_Engine,
 		font: Glyph_Font,
 		data: Font_Data,
-		options: Font_Face_Load_Options,
+		options: ^Font_Face_Load_Options,
 		allocator: runtime.Allocator,
 	) -> ^Font_Face_Shaper,
 	// nil: false.
@@ -270,7 +304,7 @@ Font_Face_Engine_VTable :: struct {
 		self: ^Font_Face_Engine,
 		font: Glyph_Font,
 		data: Font_Data,
-		options: Font_Face_Load_Options,
+		options: ^Font_Face_Load_Options,
 		allocator: runtime.Allocator,
 	) -> ^Font_Face_Shaper,
 }
@@ -317,14 +351,14 @@ font_face_engine_load :: proc(
 	return self.vtable.load(self, font, data, weight, italic, allocator)
 }
 
-// `font_face_engine_load` with the style and the palette of `options`, which an
-// engine without palettes ignores.
+// `font_face_engine_load` with all of `options`, of which an engine without
+// `load_with_options` takes only the weight and style.
 @(require_results)
 font_face_engine_load_with_options :: proc(
 	self: ^Font_Face_Engine,
 	font: Glyph_Font,
 	data: Font_Data,
-	options: Font_Face_Load_Options,
+	options: ^Font_Face_Load_Options,
 	allocator := context.allocator,
 ) -> ^Font_Face_Shaper {
 	if self.vtable.load_with_options != nil {
@@ -365,14 +399,14 @@ font_face_engine_load_background :: proc(
 	return self.vtable.load_background(self, font, data, weight, italic, allocator)
 }
 
-// `font_face_engine_load_background` with the style and the palette of
-// `options`, which an engine without palettes ignores.
+// `font_face_engine_load_background` with all of `options`, of which an engine
+// without `load_background_with_options` takes only the weight and style.
 @(require_results)
 font_face_engine_load_background_with_options :: proc(
 	self: ^Font_Face_Engine,
 	font: Glyph_Font,
 	data: Font_Data,
-	options: Font_Face_Load_Options,
+	options: ^Font_Face_Load_Options,
 	allocator := context.allocator,
 ) -> ^Font_Face_Shaper {
 	if self.vtable.load_background_with_options != nil {
@@ -442,13 +476,11 @@ when FEATURE_FONT_FACE_SHAPER {
 		italic: bool,
 		allocator: runtime.Allocator,
 	) -> ^Font_Face_Shaper {
-		return in_process_shaper_engine_load_with_options(
-			self,
-			font,
-			data,
-			{weight = weight, italic = italic},
-			allocator,
-		)
+		options := Font_Face_Load_Options {
+			weight = weight,
+			italic = italic,
+		}
+		return in_process_shaper_engine_load_with_options(self, font, data, &options, allocator)
 	}
 
 	@(private = "file")
@@ -456,18 +488,10 @@ when FEATURE_FONT_FACE_SHAPER {
 		self: ^Font_Face_Engine,
 		font: Glyph_Font,
 		data: Font_Data,
-		options: Font_Face_Load_Options,
+		options: ^Font_Face_Load_Options,
 		allocator: runtime.Allocator,
 	) -> ^Font_Face_Shaper {
-		shaper := shaper_with_palette(
-			font,
-			data,
-			f32(options.weight),
-			options.italic,
-			options.palette,
-			options.palette_overrides,
-			allocator,
-		)
+		shaper := shaper_with_options(font, data, options, allocator)
 		if !shaper_valid(shaper) {
 			support.arc_release(shaper)
 			return nil

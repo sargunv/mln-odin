@@ -7,6 +7,7 @@ package mln_engine
 @(require) import "core:slice" // feature: font-face-shaper
 @(require) import "core:testing" // feature: font-face-shaper
 
+@(require) import mln_style "mln:style" // feature: font-face-shaper
 @(require) import "mln:support" // feature: font-face-shaper
 @(require) import "mln:support/testkit" // feature: font-face-shaper
 @(require) import font_types "mln:third_party/font_types" // feature: font-face-shaper
@@ -198,8 +199,8 @@ when FEATURE_FONT_FACE_SHAPER {
 	}
 
 	// A variation to `value`, which must be finite.
-	variation :: proc(t: ^testing.T, tag: [4]u8, value: f32, loc := #caller_location) -> Variation {
-		variation, ok := variation_make(tag, value)
+	variation :: proc(t: ^testing.T, tag: [4]u8, value: f32, loc := #caller_location) -> mln_style.Font_Variation {
+		variation, ok := mln_style.font_variation_make(tag, value)
 		testing.expect(t, ok, "a finite value", loc = loc)
 		return variation
 	}
@@ -211,7 +212,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		WGHT :: [4]u8{'w', 'g', 'h', 't'}
 		// The ink of the glyph drawn with `variations` when the weight
 		// `requested` is asked for. Copies `variations`.
-		draw :: proc(t: ^testing.T, variations: []Variation, requested: u16) -> u64 {
+		draw :: proc(t: ^testing.T, variations: []mln_style.Font_Variation, requested: u16) -> u64 {
 			data := font_data_with_variations(
 				font_data_from_dynamic(slice.clone_to_dynamic(VARIABLE)),
 				slice.clone_to_dynamic(variations),
@@ -224,8 +225,8 @@ when FEATURE_FONT_FACE_SHAPER {
 			defer glyph_destroy(&glyph)
 			return ink(&glyph)
 		}
-		thin_var := []Variation{variation(t, WGHT, 100.0)}
-		regular_var := []Variation{variation(t, WGHT, 400.0)}
+		thin_var := []mln_style.Font_Variation{variation(t, WGHT, 100.0)}
+		regular_var := []mln_style.Font_Variation{variation(t, WGHT, 400.0)}
 		testing.expect(t, close(draw(t, thin_var, 400), ink_at(t, THIN, 100)))
 		testing.expect(t, close(draw(t, regular_var, 900), ink_at(t, REGULAR, 400)))
 		// Setting `wght` to the font's default needs no variation location even
@@ -233,15 +234,15 @@ when FEATURE_FONT_FACE_SHAPER {
 		font := open_font(t, VARIABLE)
 		expect_coords(t, with_variations(read_fonts.font_clone(&font), REGULAR_WEIGHT, false, thin_var), {})
 		// A variation on another axis leaves `wght` to the requested weight.
-		width_only := []Variation{variation(t, {'w', 'd', 't', 'h'}, 100.0)}
+		width_only := []mln_style.Font_Variation{variation(t, {'w', 'd', 't', 'h'}, 100.0)}
 		expect_located(t, with_variations(font, REGULAR_WEIGHT, false, width_only))
-		testing.expect_value(t, testkit.maybe(variation_make(WGHT, math.nan_f32())), nil)
-		testing.expect_value(t, testkit.maybe(variation_make(WGHT, math.inf_f32(1))), nil)
+		testing.expect_value(t, testkit.maybe(mln_style.font_variation_make(WGHT, math.nan_f32())), nil)
+		testing.expect_value(t, testkit.maybe(mln_style.font_variation_make(WGHT, math.inf_f32(1))), nil)
 		// -0.0, which Odin folds to 0.0 as a literal.
 		testing.expect_value(
 			t,
-			testkit.maybe(variation_make(WGHT, transmute(f32)u32(0x8000_0000))),
-			testkit.maybe(variation_make(WGHT, 0.0)),
+			testkit.maybe(mln_style.font_variation_make(WGHT, transmute(f32)u32(0x8000_0000))),
+			testkit.maybe(mln_style.font_variation_make(WGHT, 0.0)),
 		)
 	}
 
@@ -281,7 +282,7 @@ when FEATURE_FONT_FACE_SHAPER {
 			{font_types.f2_dot14_from_f32(1.0)},
 		)
 		// A platform `ital` variation overrides the requested italic flag.
-		upright_var := []Variation{variation(t, ITAL, 0.0)}
+		upright_var := []mln_style.Font_Variation{variation(t, ITAL, 0.0)}
 		expect_coords(t, with_variations(ital, REGULAR_WEIGHT, true, upright_var), {})
 
 		// A `slnt` axis uses CSS's -14° default, clamped to the axis range.
@@ -299,7 +300,7 @@ when FEATURE_FONT_FACE_SHAPER {
 			{font_types.f2_dot14_from_f32(f32(-14.0) / f32(20.0))},
 		)
 		// A platform `slnt` variation overrides the requested italic flag.
-		mild_slant := []Variation{variation(t, SLNT, -5.0)}
+		mild_slant := []mln_style.Font_Variation{variation(t, SLNT, -5.0)}
 		expect_coords(
 			t,
 			with_variations(slnt_ten, REGULAR_WEIGHT, true, mild_slant),

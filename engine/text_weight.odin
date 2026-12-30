@@ -1,39 +1,18 @@
 package mln_engine
 
+@(require) import mln_style "mln:style" // feature: font-face-shaper
 @(require) import "mln:support" // feature: font-face-shaper
 @(require) import font_types "mln:third_party/font_types" // feature: font-face-shaper
 @(require) import read_fonts "mln:third_party/read_fonts" // feature: font-face-shaper
 
 // The weight, style and variation coordinates the map draws a variable font at.
 
-// The weight the map shapes and draws a variable font at: regular, within
-// the range of the font's `wght` axis. Every label that a font draws comes
-// out at this one weight, so a font whose default instance is far from
-// regular (the variable Noto Sans CJK defaults to Thin, 100) still draws as
-// body text. A device font loads at its face's `weight` instead
-// (`font_face_device`).
+// The weight of a variable font without an explicit one. Some fonts, such as
+// Noto Sans CJK, default to Thin instead of regular text.
 @(private)
 REGULAR_WEIGHT :: f32(400.0)
 
 when FEATURE_FONT_FACE_SHAPER {
-	// A coordinate on an OpenType variation axis (`tag`, such as `wght`, and
-	// its finite value).
-	@(private)
-	Variation :: struct {
-		tag:   [4]u8,
-		value: f32,
-	}
-
-	// A variation coordinate on `tag` at `value`; `ok` is false when
-	// `value` isn't finite.
-	@(private, require_results)
-	variation_make :: proc(tag: [4]u8, value: f32) -> (variation: Variation, ok: bool) {
-		if !support.is_finite(value) {
-			return
-		}
-		return {tag = tag, value = value}, true
-	}
-
 	// `weight` within the axis; `ok` is false for an inverted weight range, which is
 	// unusable, just like a missing axis.
 	@(private, require_results)
@@ -76,7 +55,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		font: read_fonts.Font,
 		weight: f32,
 		italic: bool,
-		variations: []Variation,
+		variations: []mln_style.Font_Variation,
 		allocator := context.allocator,
 	) -> read_fonts.Font {
 		WGHT :: font_types.Tag{'w', 'g', 'h', 't'}

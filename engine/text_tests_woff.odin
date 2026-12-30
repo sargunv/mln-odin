@@ -9,6 +9,7 @@ package mln_engine
 @(require) import "core:testing" // feature: font-face-shaper
 @(require) import "core:unicode/utf8" // feature: font-face-shaper
 
+@(require) import mln_style "mln:style" // feature: font-face-shaper
 @(require) import "mln:support" // feature: font-face-shaper
 @(require) import "mln:support/testkit" // feature: font-face-shaper
 @(require) import font_types "mln:third_party/font_types" // feature: font-face-shaper
@@ -307,19 +308,19 @@ when FEATURE_FONT_FACE_SHAPER {
 	@(test)
 	port__text__woff__a_decoded_font_keeps_its_face_and_variations :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		heavy, ok := variation_make({'w', 'g', 'h', 't'}, 900)
+		heavy, ok := mln_style.font_variation_make({'w', 'g', 'h', 't'}, 900)
 		testing.expect(t, ok)
 		for font in ([2][]u8{WOFF, WOFF2}) {
 			data := font_data_with_variations(
 				font_data_with_face_index(font_data_from_dynamic(slice.clone_to_dynamic(font)), 3),
-				slice.clone_to_dynamic([]Variation{heavy}),
+				slice.clone_to_dynamic([]mln_style.Font_Variation{heavy}),
 			)
 			sfnt, err := to_sfnt(data)
 			defer font_data_destroy(&sfnt)
 			testing.expect_value(t, err, Woff_Error.None)
 			testing.expect(t, !is_woff(font_data_as_bytes(&sfnt)))
 			testing.expect_value(t, sfnt.face_index, 3)
-			testing.expect(t, slice.equal(sfnt.variations[:], []Variation{heavy}))
+			testing.expect(t, slice.equal(sfnt.variations[:], []mln_style.Font_Variation{heavy}))
 		}
 		b := strings.builder_make(context.temp_allocator)
 		woff_error_format(&b, .None)

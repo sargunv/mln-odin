@@ -61,6 +61,24 @@ text__glyph__tests__non_ideograph_ranges_are_the_ranges_local_fonts_dont_draw ::
 }
 
 @(test)
+text__glyph__tests__changing_axes_on_the_same_face_selects_different_cached_glyphs :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	style_face := mln_style.Font_Face {
+		name       = "Pin",
+		url        = "pin.ttf",
+		variations = make([dynamic]mln_style.Font_Variation, context.temp_allocator),
+	}
+	outline := font_face_from_font_face(&style_face)
+	defer font_face_destroy(&outline)
+	fill, ok := mln_style.font_variation_make({'F', 'I', 'L', 'L'}, 1.0)
+	testing.expect(t, ok)
+	append(&style_face.variations, fill)
+	filled := font_face_from_font_face(&style_face)
+	defer font_face_destroy(&filled)
+	testing.expect(t, outline.font != filled.font)
+}
+
+@(test)
 text__glyph__tests__face_types_are_stable_per_key :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	fs := "Noto Sans Regular"
@@ -314,8 +332,8 @@ port__text__glyph__font_data_shares_its_bytes :: proc(t: ^testing.T) {
 	font_data_destroy(&b)
 
 	face := font_face_device("file:///font.ttf#0", 700, true, a)
-	testing.expect_value(t, face.weight, 700)
-	testing.expect(t, face.italic)
+	testing.expect_value(t, face.options.weight, 700)
+	testing.expect(t, face.options.italic)
 	upright := font_face_device("file:///font.ttf#0", 700, false, font_data_default())
 	defer font_face_destroy(&upright)
 	testing.expect(t, face.font != upright.font)
@@ -380,7 +398,7 @@ face_named :: proc(name: string, bytes_: ^mln_wire.Shared_Bytes) -> Font_Face {
 		font_face_make(name, "local://a.ttf", ranges),
 		font_data_from_shared_bytes(support.arc_clone(bytes_)),
 	)
-	face.weight = 700
+	face.options.weight = 700
 	return face
 }
 
@@ -414,9 +432,17 @@ port__text__glyph__faces_compare_by_every_field :: proc(t: ^testing.T) {
 		case 6:
 			(&face.data.?).face_index = 1
 		case 7:
-			face.weight = 400
+			face.options.weight = 400
 		case 8:
-			face.italic = true
+			face.options.italic = true
+		case 9:
+			append(&face.options.variations, mln_style.Font_Variation{tag = {'F', 'I', 'L', 'L'}, value = 1})
+		case 10:
+			face.options.palette = {
+				kind = .Dark,
+			}
+		case 11:
+			append(&face.options.palette_overrides, mln_style.Palette_Override{index = 1})
 		case:
 			return false
 		}
@@ -510,14 +536,14 @@ port__text__glyph__font_data_keeps_its_variations :: proc(t: ^testing.T) {
 	font_data_debug_format(&b, &data)
 	testing.expect_value(t, strings.to_string(b), "FontData { face_index: 2, .. }")
 	when FEATURE_FONT_FACE_SHAPER {
-		heavy, ok := variation_make({'w', 'g', 'h', 't'}, 900)
+		heavy, ok := mln_style.font_variation_make({'w', 'g', 'h', 't'}, 900)
 		testing.expect(t, ok)
 		plain := font_data_clone(&data)
 		defer font_data_destroy(&plain)
-		data = font_data_with_variations(data, slice.clone_to_dynamic([]Variation{heavy}))
+		data = font_data_with_variations(data, slice.clone_to_dynamic([]mln_style.Font_Variation{heavy}))
 		clone := font_data_clone(&data)
 		defer font_data_destroy(&clone)
-		testing.expect(t, slice.equal(clone.variations[:], []Variation{heavy}))
+		testing.expect(t, slice.equal(clone.variations[:], []mln_style.Font_Variation{heavy}))
 		testing.expect(t, font_data_equal(&clone, &data))
 		testing.expect(t, !font_data_equal(&plain, &data))
 	}

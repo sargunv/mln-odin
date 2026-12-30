@@ -85,7 +85,7 @@ when FEATURE_SYSTEM_FONTS {
 				glyph, _ := skrifa.charmap_map(&charmap, u32(c_))
 				append(&nominal, u16(glyph))
 			}
-			shaper := shaper_at_style(face.font, font_data_clone(data), f32(face.weight), face.italic)
+			shaper := shaper_with_options(face.font, font_data_clone(data), &face.options)
 			defer support.arc_release(shaper)
 			shaped := shaped_text_default()
 			defer shaped_text_destroy(&shaped)
@@ -134,11 +134,11 @@ when FEATURE_SYSTEM_FONTS {
 			if !testing.expect(t, has_data, "a device face holds its file") do return
 			font, font_err := read_fonts.font_ref_from_index(font_data_as_bytes(data), data.face_index)
 			if !testing.expectf(t, font_err == nil, "%v", font_err) do return
-			fmt.printfln("%v: %s at %d", c_, face.url, face.weight)
+			fmt.printfln("%v: %s at %d", c_, face.url, face.options.weight)
 			charmap := skrifa.font_ref_charmap(&font)
 			_, mapped := skrifa.charmap_map(&charmap, u32(c_))
 			testing.expectf(t, mapped, "%v in %s", c_, face.url)
-			testing.expect_value(t, face.weight, 700)
+			testing.expect_value(t, face.options.weight, 700)
 		}
 	}
 }

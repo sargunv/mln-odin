@@ -13,6 +13,8 @@ package mln_engine
 @(require) import "core:unicode/utf16"
 
 // feature: system-fonts
+@(require) import mln_style "mln:style"
+// feature: system-fonts
 @(require) import "mln:support"
 // feature: system-fonts
 @(require) import "mln:support/testkit"
@@ -234,9 +236,9 @@ when FEATURE_SYSTEM_FONTS {
 	text__system_fonts__source__tests__platform_variations_make_a_source_of_their_own :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		with_wght :: proc(t: ^testing.T, value: f32) -> System_Fonts_Source {
-			variations := make([dynamic]Variation)
-			width, width_ok := variation_make({'w', 'd', 't', 'h'}, 100.0)
-			weight, weight_ok := variation_make({'w', 'g', 'h', 't'}, value)
+			variations := make([dynamic]mln_style.Font_Variation)
+			width, width_ok := mln_style.font_variation_make({'w', 'd', 't', 'h'}, 100.0)
+			weight, weight_ok := mln_style.font_variation_make({'w', 'g', 'h', 't'}, value)
 			testing.expect(t, width_ok && weight_ok)
 			append(&variations, width, weight)
 			return system_fonts_source_with_variations(system_fonts_source_file("/fonts/Khmer-VF.ttf", 0), variations)
@@ -311,10 +313,10 @@ when FEATURE_SYSTEM_FONTS {
 	port__text__system_fonts__source__a_url_names_every_part :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		make_ :: proc(path: string, index: u32, slant: f32) -> System_Fonts_Source {
-			variations := make([dynamic]Variation)
-			append(&variations, variation_make({'w', 'd', 't', 'h'}, 87.5) or_else {})
-			append(&variations, variation_make({'w', 'g', 'h', 't'}, 400) or_else {})
-			append(&variations, variation_make({'s', 'l', 'n', 't'}, slant) or_else {})
+			variations := make([dynamic]mln_style.Font_Variation)
+			append(&variations, mln_style.font_variation_make({'w', 'd', 't', 'h'}, 87.5) or_else {})
+			append(&variations, mln_style.font_variation_make({'w', 'g', 'h', 't'}, 400) or_else {})
+			append(&variations, mln_style.font_variation_make({'s', 'l', 'n', 't'}, slant) or_else {})
 			return system_fonts_source_with_variations(system_fonts_source_file(path, index), variations)
 		}
 		source := make_("/fonts/\u00e9 a.ttc", 2, -0.1)

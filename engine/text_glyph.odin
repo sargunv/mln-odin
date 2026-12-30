@@ -13,7 +13,7 @@ import read_fonts "mln:third_party/read_fonts"
 import mln_wire "mln:wire"
 
 // Where a glyph comes from: glyph PBFs, or a font file that shapes text,
-// numbered at runtime (`face_type`).
+// numbered at runtime.
 //
 // It is a number, not a union, to stay two bytes: layouts compare and hash
 // glyph IDs by the million. 0 is `Glyph_Font_Font_PBF`, which the zero value
@@ -738,7 +738,7 @@ shaping_is_empty :: proc(self: ^Shaping) -> bool {
 
 when FEATURE_FONT_FACE_SHAPER {
 	@(private = "file")
-	Font_Data_Variations :: [dynamic]Variation
+	Font_Data_Variations :: [dynamic]mln_style.Font_Variation
 } else {
 	@(private = "file")
 	Font_Data_Variations :: struct {}
@@ -760,8 +760,7 @@ Font_Data :: struct {
 	// Fonts opened on them read them too.
 	bytes:              ^read_fonts.Blob_Owner, // Strong.
 	face_index:         u32,
-	// Variation coordinates supplied by the platform's font configuration,
-	// applied instead of clamping a CSS weight onto `wght` when they set
+	// Explicit variation coordinates for this font instance, applied instead of clamping a CSS weight onto `wght` when they set
 	// `wght`. feature: font-face-shaper
 	variations:         Font_Data_Variations, // Owned.
 	// The CoreText font that draws the glyph outlines, for a system font
@@ -779,10 +778,10 @@ font_data_make :: proc(bytes_: ^read_fonts.Blob_Owner) -> Font_Data {
 }
 
 when FEATURE_FONT_FACE_SHAPER {
-	// The font, with explicit variation coordinates from the platform. Takes
+	// The font, with explicit variation coordinates. Takes
 	// ownership of `self` and `variations`.
 	@(private, require_results)
-	font_data_with_variations :: proc(self: Font_Data, variations: [dynamic]Variation) -> Font_Data {
+	font_data_with_variations :: proc(self: Font_Data, variations: [dynamic]mln_style.Font_Variation) -> Font_Data {
 		self := self
 		delete(self.variations)
 		self.variations = variations
@@ -967,51 +966,33 @@ font_data_equal :: proc(a, b: ^Font_Data) -> bool {
 // derive(Wire)
 Font_Face :: struct {
 	// The font of the face's glyphs.
-	font:              Glyph_Font,
+	font:      Glyph_Font,
 	// The `text-font` name it draws, or "" for a fallback.
-	name:              string, // Owned.
-	url:               string, // Owned.
+	name:      string, // Owned.
+	url:       string, // Owned.
 	// The code points it draws, first and last.
-	ranges:            [dynamic]mln_style.Font_Face_Range, // Owned.
+	ranges:    [dynamic]mln_style.Font_Face_Range, // Owned.
 	// The font file itself, which the map then uses instead of fetching
 	// `url`. Left out of the faces that workers get, which don't read
 	// font files.
-	data:              Maybe(Font_Data) `wire:"skip"`, // Owned.
-	// The OpenType weight a variable font loads at: regular (400) unless
-	// made at another. Left out of the faces that workers get, like `data`.
-	weight:            u16 `wire:"skip,default=regular_weight"`,
-	// Whether a variable font loads at its italic instance. Left out of the
-	// faces that workers get, like `data`.
-	italic:            bool `wire:"skip"`,
-	// The palette that color glyphs draw with. Left out of the faces that
-	// workers get, like `data`.
-	palette:           mln_style.Font_Palette `wire:"skip"`,
-	// The colors that replace the palette's, as `mln_style.palette_overrides`
-	// sorts them. Left out of the faces that workers get, like `data`.
-	palette_overrides: [dynamic]mln_style.Palette_Override `wire:"skip"`, // Owned.
+	data:      Maybe(Font_Data) `wire:"skip"`, // Owned.
+	// The settings to open the file with. Only the shaper opens it: tile
+	// workers use the resulting glyph type.
+	options:   Font_Face_Load_Options `wire:"skip,default=font_face_load_options_default"`, // Owned.
 	// What `name` and `url` are from; a read face's is `context.allocator`.
-	allocator:         runtime.Allocator,
-}
-
-// `REGULAR_WEIGHT` (text_weight.odin) as an OpenType weight.
-@(private, require_results)
-regular_weight :: proc() -> u16 {
-	return support.saturating_cast(u16, REGULAR_WEIGHT)
+	allocator: runtime.Allocator,
 }
 
 // Returns memory from `allocator`; free it with `font_face_destroy`.
 @(require_results)
 font_face_clone :: proc(self: ^Font_Face, allocator := context.allocator) -> Font_Face {
 	face := Font_Face {
-		font              = self.font,
-		name              = strings.clone(self.name, allocator),
-		url               = strings.clone(self.url, allocator),
-		ranges            = slice.clone_to_dynamic(self.ranges[:], allocator),
-		weight            = self.weight,
-		italic            = self.italic,
-		palette           = self.palette,
-		palette_overrides = slice.clone_to_dynamic(self.palette_overrides[:], allocator),
-		allocator         = allocator,
+		font      = self.font,
+		name      = strings.clone(self.name, allocator),
+		url       = strings.clone(self.url, allocator),
+		ranges    = slice.clone_to_dynamic(self.ranges[:], allocator),
+		options   = font_face_load_options_clone(&self.options, allocator),
+		allocator = allocator,
 	}
 	if data, ok := &self.data.?; ok {
 		face.data = font_data_clone(data, allocator)
@@ -1027,7 +1008,7 @@ font_face_destroy :: proc(self: ^Font_Face) {
 	delete(self.name, allocator)
 	delete(self.url, allocator)
 	delete(self.ranges)
-	delete(self.palette_overrides)
+	font_face_load_options_destroy(&self.options)
 	if data, ok := &self.data.?; ok {
 		font_data_destroy(data)
 	}
@@ -1041,12 +1022,7 @@ font_face_equal :: proc(a, b: ^Font_Face) -> bool {
 	a_data, a_some := &a.data.?
 	b_data, b_some := &b.data.?
 	(a_some == b_some && (!a_some || font_data_equal(a_data, b_data))) or_return
-	return(
-		a.weight == b.weight &&
-		a.italic == b.italic &&
-		a.palette == b.palette &&
-		slice.equal(a.palette_overrides[:], b.palette_overrides[:]) \
-	)
+	return font_face_load_options_equal(&a.options, &b.options)
 }
 
 // Uses the font file at `url` for the characters in `ranges`. Only applies to
@@ -1061,7 +1037,7 @@ font_face_make :: proc(
 	ranges: [dynamic]mln_style.Font_Face_Range,
 	allocator := context.allocator,
 ) -> Font_Face {
-	return font_face_with_type(face_type(url, name, ranges[:]), name, url, ranges, allocator)
+	return font_face_with_options(name, url, ranges, font_face_load_options_default(), allocator)
 }
 
 // Like `font_face_make`, but works as a fallback for any `text-font`.
@@ -1079,7 +1055,7 @@ font_face_fallback :: proc(
 @(require_results)
 font_face_with_palette :: proc(self: Font_Face, palette: mln_style.Font_Palette) -> Font_Face {
 	self := self
-	self.palette = palette
+	self.options.palette = palette
 	font_face_refresh_font(&self)
 	return self
 }
@@ -1090,8 +1066,8 @@ font_face_with_palette :: proc(self: Font_Face, palette: mln_style.Font_Palette)
 @(require_results)
 font_face_with_palette_overrides :: proc(self: Font_Face, colors: []mln_style.Palette_Color) -> Font_Face {
 	self := self
-	delete(self.palette_overrides)
-	self.palette_overrides = mln_style.palette_overrides(colors, self.allocator)
+	delete(self.options.palette_overrides)
+	self.options.palette_overrides = mln_style.palette_overrides(colors, self.allocator)
 	font_face_refresh_font(&self)
 	return self
 }
@@ -1100,32 +1076,26 @@ font_face_with_palette_overrides :: proc(self: Font_Face, colors: []mln_style.Pa
 @(private = "file")
 font_face_refresh_font :: proc(self: ^Font_Face) {
 	if self.font != Glyph_Font_Font_PBF && self.font != GLYPH_FONT_SYSTEM {
-		self.font = face_type_with_palette(
-			self.url,
-			self.name,
-			self.ranges[:],
-			self.palette,
-			self.palette_overrides[:],
-			self.weight,
-			self.italic,
-		)
+		self.font = face_type_with_options(self.url, self.name, self.ranges[:], &self.options)
 	}
 }
 
+// `font_face_make` with `options`, which it takes ownership of.
 @(private = "file", require_results)
-font_face_with_type :: proc(
-	font: Glyph_Font,
+font_face_with_options :: proc(
 	name: string,
 	url: string,
 	ranges: [dynamic]mln_style.Font_Face_Range,
+	options: Font_Face_Load_Options,
 	allocator: runtime.Allocator,
 ) -> Font_Face {
+	options := options
 	return {
-		font = font,
+		font = face_type_with_options(url, name, ranges[:], &options),
 		name = strings.clone(name, allocator),
 		url = strings.clone(url, allocator),
 		ranges = ranges,
-		weight = regular_weight(),
+		options = options,
 		allocator = allocator,
 	}
 }
@@ -1138,7 +1108,12 @@ font_face_with_type :: proc(
 // Takes ownership of `ranges`. Free it with `font_face_destroy`.
 @(require_results)
 font_face_system :: proc(ranges: [dynamic]mln_style.Font_Face_Range, allocator := context.allocator) -> Font_Face {
-	return font_face_with_type(GLYPH_FONT_SYSTEM, "", "", ranges, allocator)
+	return {
+		font = GLYPH_FONT_SYSTEM,
+		ranges = ranges,
+		options = font_face_load_options_default(),
+		allocator = allocator,
+	}
 }
 
 // One of the device's fonts, which a `Font_Chooser` chose, at the
@@ -1158,14 +1133,12 @@ font_face_device :: proc(
 	data: Font_Data,
 	allocator := context.allocator,
 ) -> Font_Face {
-	font := face_type_with_palette(url, "", nil, {}, nil, weight, italic)
-	face := font_face_with_data(
-		font_face_with_type(font, "", url, make([dynamic]mln_style.Font_Face_Range, allocator), allocator),
-		data,
-	)
-	face.weight = weight
-	face.italic = italic
-	return face
+	options := Font_Face_Load_Options {
+		weight = weight,
+		italic = italic,
+	}
+	ranges := make([dynamic]mln_style.Font_Face_Range, allocator)
+	return font_face_with_data(font_face_with_options("", url, ranges, options, allocator), data)
 }
 
 // Uses `data` as the font file instead of downloading it. The URL is still used
@@ -1186,19 +1159,12 @@ font_face_with_data :: proc(self: Font_Face, data: Font_Data) -> Font_Face {
 // type. Returns memory from `allocator`; free it with `font_face_destroy`.
 @(require_results)
 font_face_from_font_face :: proc(face: ^mln_style.Font_Face, allocator := context.allocator) -> Font_Face {
-	font := face_type_with_palette(
-		face.url,
-		face.name,
-		face.ranges[:],
-		face.palette,
-		face.palette_overrides[:],
-		regular_weight(),
-		false,
-	)
-	out := font_face_with_type(font, face.name, face.url, slice.clone_to_dynamic(face.ranges[:], allocator), allocator)
-	out.palette = face.palette
-	out.palette_overrides = slice.clone_to_dynamic(face.palette_overrides[:], allocator)
-	return out
+	options := font_face_load_options_default()
+	options.variations = slice.clone_to_dynamic(face.variations[:], allocator)
+	options.palette = face.palette
+	options.palette_overrides = slice.clone_to_dynamic(face.palette_overrides[:], allocator)
+	ranges := slice.clone_to_dynamic(face.ranges[:], allocator)
+	return font_face_with_options(face.name, face.url, ranges, options, allocator)
 }
 
 // `Font_Coverage_VTable.covers` for a `^Font_Face`.
@@ -2101,13 +2067,10 @@ color_glyph_positions_read :: proc(
 // for.
 @(private = "file")
 Face_Key :: struct {
-	url:       string, // Owned.
-	font:      string, // Owned.
-	ranges:    [dynamic]mln_style.Font_Face_Range, // Owned.
-	palette:   mln_style.Font_Palette,
-	overrides: [dynamic]mln_style.Palette_Override, // Owned.
-	weight:    u16,
-	italic:    bool,
+	url:     string, // Owned.
+	font:    string, // Owned.
+	ranges:  [dynamic]mln_style.Font_Face_Range, // Owned.
+	options: Font_Face_Load_Options, // Owned.
 }
 
 // The glyph types handed out, a few for each style: by what they were for,
@@ -2136,22 +2099,20 @@ face_types: struct {
 // `ranges`, at the regular weight with the font's first palette.
 @(private, require_results)
 face_type :: proc(url: string, font: string, ranges: []mln_style.Font_Face_Range) -> Glyph_Font {
-	return face_type_with_palette(url, font, ranges, {}, nil, regular_weight(), false)
+	options := font_face_load_options_default()
+	return face_type_with_options(url, font, ranges, &options)
 }
 
 // The glyph type of the face of the font file at `url` that draws `font`'s
-// `ranges` with these colors, at this weight and style: the same for the same
+// `ranges` with `options`: the same for the same
 // arguments for the life of the process, and a new one otherwise, which after
 // `max(u16) - 1` types repeats the first.
 @(private = "file", require_results)
-face_type_with_palette :: proc(
+face_type_with_options :: proc(
 	url: string,
 	font: string,
 	ranges: []mln_style.Font_Face_Range,
-	palette: mln_style.Font_Palette,
-	overrides: []mln_style.Palette_Override,
-	weight: u16,
-	italic: bool,
+	options: ^Font_Face_Load_Options,
 ) -> Glyph_Font {
 	sync.guard(&face_types.mutex)
 	types := &face_types.face_types
@@ -2160,10 +2121,7 @@ face_type_with_palette :: proc(
 		if key.url == url &&
 		   key.font == font &&
 		   slice.equal(key.ranges[:], ranges) &&
-		   key.palette == palette &&
-		   slice.equal(key.overrides[:], overrides) &&
-		   key.weight == weight &&
-		   key.italic == italic {
+		   font_face_load_options_equal(&key.options, options) {
 			return Glyph_Font_Face(type.id)
 		}
 	}
@@ -2175,13 +2133,10 @@ face_type_with_palette :: proc(
 		types.types.allocator = allocator
 	}
 	key := Face_Key {
-		url       = strings.clone(url, allocator),
-		font      = strings.clone(font, allocator),
-		ranges    = slice.clone_to_dynamic(ranges, allocator),
-		palette   = palette,
-		overrides = slice.clone_to_dynamic(overrides, allocator),
-		weight    = weight,
-		italic    = italic,
+		url     = strings.clone(url, allocator),
+		font    = strings.clone(font, allocator),
+		ranges  = slice.clone_to_dynamic(ranges, allocator),
+		options = font_face_load_options_clone(options, allocator),
 	}
 	append(&types.types, Face_Types_Type{key = key, id = id})
 	return Glyph_Font_Face(id)

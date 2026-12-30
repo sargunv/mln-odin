@@ -8,6 +8,8 @@ package mln_engine
 @(require) import "core:strings"
 
 // feature: system-fonts
+@(require) import mln_style "mln:style"
+// feature: system-fonts
 @(require) import "mln:support"
 // feature: system-fonts
 @(require) import "mln:sys/platform"
@@ -36,7 +38,7 @@ when FEATURE_SYSTEM_FONTS {
 	System_Fonts_Source_File :: struct {
 		path:       string, // Owned.
 		index:      u32,
-		variations: [dynamic]Variation, // Owned.
+		variations: [dynamic]mln_style.Font_Variation, // Owned.
 		allocator:  runtime.Allocator, // what `path` is from
 	}
 
@@ -100,7 +102,7 @@ when FEATURE_SYSTEM_FONTS {
 		return System_Fonts_Source_File {
 			path = strings.clone(path, allocator),
 			index = index,
-			variations = make([dynamic]Variation, allocator),
+			variations = make([dynamic]mln_style.Font_Variation, allocator),
 			allocator = allocator,
 		}
 	}
@@ -110,7 +112,7 @@ when FEATURE_SYSTEM_FONTS {
 	@(private, require_results)
 	system_fonts_source_with_variations :: proc(
 		self: System_Fonts_Source,
-		variations: [dynamic]Variation,
+		variations: [dynamic]mln_style.Font_Variation,
 	) -> System_Fonts_Source {
 		self := self
 		switch &source in self {
