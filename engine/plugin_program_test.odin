@@ -904,6 +904,11 @@ port__plugin__layer__validate__invalid_properties_are_named_in_the_error :: proc
 				paint_lays_out = true,
 				default = mln_plugin.Property_Default_Resource{usage = mln_plugin.RESOURCE_USE_ALL},
 			},
+			"property 'p': layout properties cannot set paint_lays_out",
+			.Geometry_Tiles,
+		},
+		{
+			{name = "p", paint_lays_out = true, default = mln_plugin.Property_Default_Resource{usage = {.Draw}}},
 			"property 'p': resource properties take no attribute and don't lay out paint",
 			.Geometry_Tiles,
 		},
@@ -914,6 +919,11 @@ port__plugin__layer__validate__invalid_properties_are_named_in_the_error :: proc
 				transitions = true,
 				default = mln_plugin.Property_Default_Resource{usage = mln_plugin.RESOURCE_USE_ALL},
 			},
+			"property 'p': layout properties do not support transitions",
+			.Geometry_Data,
+		},
+		{
+			{name = "p", transitions = true, default = mln_plugin.Property_Default_Resource{usage = {.Draw}}},
 			"property 'p': resource properties do not support transitions",
 			.Geometry_Data,
 		},

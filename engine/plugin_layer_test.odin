@@ -153,6 +153,33 @@ plugin__layer__layer_test__validate_layer_desc_rejects_invalid_map_properties ::
 	testing.expect(t, is_rejected(.Geometry_Tiles, res_map))
 }
 
+@(test)
+plugin__layer__layer_test__validate_layer_desc_rejects_paint_flags_on_layout_properties :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The error of a layer with the one property `property`, "" for none. In temp
+	// memory.
+	error :: proc(property: mln_plugin.Property_Desc) -> string {
+		properties := [1]mln_plugin.Property_Desc{property}
+		desc := mln_plugin.Layer_Desc {
+			name       = "test",
+			input      = .Geometry_Tiles,
+			properties = properties[:],
+		}
+		validated, err := validate_layer_desc(&desc)
+		defer validated_layer_desc_destroy(&validated)
+		return error_message(err)
+	}
+	size := mln_plugin.property_desc_layout("size", mln_plugin.Property_Default_Float(1.0))
+	transitions := size
+	transitions.transitions = true
+	lays_out := size
+	lays_out.paint_lays_out = true
+
+	testing.expect_value(t, error(size), "")
+	testing.expect_value(t, error(transitions), "property 'size': layout properties do not support transitions")
+	testing.expect_value(t, error(lays_out), "property 'size': layout properties cannot set paint_lays_out")
+}
+
 // "" for nil. Borrowed from `err`.
 error_message :: proc(err: mln_plugin.Error) -> string {
 	return err.message if err != nil else ""

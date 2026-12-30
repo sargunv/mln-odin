@@ -18,7 +18,7 @@ import mln_wire "mln:wire"
 // result with `dynamic_property_desc_destroy`.
 prop :: proc(name: string, scope: Property_Scope, default: Dynamic_Default) -> Dynamic_Property_Desc {
 	default := default
-	transitions := dynamic_default_default_transitions(&default)
+	transitions := scope == .Paint && dynamic_default_default_transitions(&default)
 	return Dynamic_Property_Desc {
 		name = strings.clone(name),
 		scope = scope,
@@ -124,11 +124,15 @@ layer__dynamic__tests__validation_rejects_invalid_descriptors :: proc(t: ^testin
 	}
 	resource_attribute := resource(.Layout, strings.clone(""))
 	resource_attribute.attribute = "a_model"
+	layout_transitions := prop("size", .Layout, f32(1.0))
+	layout_transitions.transitions = true
+	layout_lays_out := prop("size", .Layout, f32(1.0))
+	layout_lays_out.paint_lays_out = true
 	resource_transitions := resource(.Paint, strings.clone(""))
 	resource_transitions.data_driven = false
 	resource_transitions.transitions = true
 
-	cases := [20]Validation_Case {
+	cases := [22]Validation_Case {
 		{
 			"empty layer name",
 			Dynamic_Layer_Desc {
@@ -203,6 +207,22 @@ layer__dynamic__tests__validation_rejects_invalid_descriptors :: proc(t: ^testin
 			"duplicate attribute name",
 			base_desc(props(attribute_duplicate_a, attribute_duplicate_b)),
 			Dynamic_Layer_Error_Duplicate_Attribute_Name("a_val"),
+		},
+		{
+			"layout property with transitions enabled",
+			base_desc(props(layout_transitions)),
+			Dynamic_Layer_Error_Invalid_Layout_Property {
+				property = "size",
+				reason = "layout properties do not support transitions",
+			},
+		},
+		{
+			"layout property that lays out paint",
+			base_desc(props(layout_lays_out)),
+			Dynamic_Layer_Error_Invalid_Layout_Property {
+				property = "size",
+				reason = "layout properties cannot set paint_lays_out",
+			},
 		},
 		{
 			"resource with empty usage",
@@ -1512,6 +1532,10 @@ port__layer_dynamic__an_error_reads_as_its_message :: proc(t: ^testing.T) {
 		},
 		{Dynamic_Layer_Error_Duplicate_Attribute_Name("a"), "duplicate paint attribute name 'a'"},
 		{Dynamic_Layer_Error_Invalid_Resource{property = "a", reason = "why"}, "invalid resource property 'a': why"},
+		{
+			Dynamic_Layer_Error_Invalid_Layout_Property{property = "a", reason = "why"},
+			"invalid layout property 'a': why",
+		},
 		{Dynamic_Layer_Error_Invalid_Map_Property{property = "a", reason = "why"}, "invalid map property 'a': why"},
 	}
 	for c in cases {
@@ -1847,8 +1871,10 @@ port__layer_dynamic__the_limits_are_valid_and_inner_defaults_are_checked :: proc
 	inner :: proc(default: Dynamic_Default) -> [dynamic]Dynamic_Property_Desc {
 		return props(prop("m", .Paint, new_clone(default)))
 	}
-	laid_out := prop("model", .Layout, strings.clone(""))
-	laid_out.resource = Resource_Spec{{.Layout}, 0}
+	laid_out := prop("model", .Paint, strings.clone(""))
+	laid_out.data_driven = false
+	laid_out.transitions = false
+	laid_out.resource = Resource_Spec{{.Draw}, 0}
 	laid_out.paint_lays_out = true
 	Case :: struct {
 		properties: [dynamic]Dynamic_Property_Desc,

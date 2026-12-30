@@ -457,6 +457,15 @@ validate_layer_desc :: proc(
 			property.default = validate_scalar_default(p.name, p.default, allocator) or_return
 		}
 
+		if property.scope == .Layout {
+			if p.transitions {
+				return {}, invalid_argument("property '%s': layout properties do not support transitions", p.name)
+			}
+			if p.paint_lays_out {
+				return {}, invalid_argument("property '%s': layout properties cannot set paint_lays_out", p.name)
+			}
+		}
+
 		if p.attribute_name != "" {
 			attr := p.attribute_name
 			if property.scope != .Paint {

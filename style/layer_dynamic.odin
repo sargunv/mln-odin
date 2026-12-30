@@ -568,6 +568,7 @@ Dynamic_Layer_Error :: union {
 	Dynamic_Layer_Error_Invalid_Attribute,
 	Dynamic_Layer_Error_Duplicate_Attribute_Name,
 	Dynamic_Layer_Error_Invalid_Resource,
+	Dynamic_Layer_Error_Invalid_Layout_Property,
 	Dynamic_Layer_Error_Invalid_Map_Property,
 }
 
@@ -608,6 +609,11 @@ Dynamic_Layer_Error_Invalid_Attribute :: struct {
 Dynamic_Layer_Error_Duplicate_Attribute_Name :: distinct string
 // "invalid resource property '{property}': {reason}"
 Dynamic_Layer_Error_Invalid_Resource :: struct {
+	property: string,
+	reason:   string, // a constant
+}
+// "invalid layout property '{property}': {reason}"
+Dynamic_Layer_Error_Invalid_Layout_Property :: struct {
 	property: string,
 	reason:   string, // a constant
 }
@@ -653,6 +659,11 @@ dynamic_layer_error_clone :: proc(e: Dynamic_Layer_Error, allocator := context.a
 		return Dynamic_Layer_Error_Duplicate_Attribute_Name(strings.clone(string(v), allocator))
 	case Dynamic_Layer_Error_Invalid_Resource:
 		return Dynamic_Layer_Error_Invalid_Resource{property = strings.clone(v.property, allocator), reason = v.reason}
+	case Dynamic_Layer_Error_Invalid_Layout_Property:
+		return Dynamic_Layer_Error_Invalid_Layout_Property {
+			property = strings.clone(v.property, allocator),
+			reason = v.reason,
+		}
 	case Dynamic_Layer_Error_Invalid_Map_Property:
 		return Dynamic_Layer_Error_Invalid_Map_Property {
 			property = strings.clone(v.property, allocator),
@@ -686,6 +697,8 @@ dynamic_layer_error_destroy :: proc(e: ^Dynamic_Layer_Error, allocator := contex
 	case Dynamic_Layer_Error_Duplicate_Attribute_Name:
 		delete(string(v), allocator)
 	case Dynamic_Layer_Error_Invalid_Resource:
+		delete(v.property, allocator)
+	case Dynamic_Layer_Error_Invalid_Layout_Property:
 		delete(v.property, allocator)
 	case Dynamic_Layer_Error_Invalid_Map_Property:
 		delete(v.property, allocator)
@@ -741,6 +754,8 @@ dynamic_layer_error_format :: proc(b: ^strings.Builder, err: Dynamic_Layer_Error
 		fmt.sbprintf(b, "duplicate paint attribute name '%s'", string(e))
 	case Dynamic_Layer_Error_Invalid_Resource:
 		fmt.sbprintf(b, "invalid resource property '%s': %s", e.property, e.reason)
+	case Dynamic_Layer_Error_Invalid_Layout_Property:
+		fmt.sbprintf(b, "invalid layout property '%s': %s", e.property, e.reason)
 	case Dynamic_Layer_Error_Invalid_Map_Property:
 		fmt.sbprintf(b, "invalid map property '%s': %s", e.property, e.reason)
 	}
@@ -810,6 +825,20 @@ validate_dynamic_layer_desc :: proc(desc: ^Dynamic_Layer_Desc) -> Dynamic_Layer_
 			}
 			if e, ok := &inner.(Dynamic_Default_Enum); ok {
 				validate_enum(prop_name, e.variants[:], e.default) or_return
+			}
+		}
+		if prop.scope == .Layout {
+			if prop.transitions {
+				return Dynamic_Layer_Error_Invalid_Layout_Property {
+					property = strings.clone(prop_name, context.temp_allocator),
+					reason = "layout properties do not support transitions",
+				}
+			}
+			if prop.paint_lays_out {
+				return Dynamic_Layer_Error_Invalid_Layout_Property {
+					property = strings.clone(prop_name, context.temp_allocator),
+					reason = "layout properties cannot set paint_lays_out",
+				}
 			}
 		}
 		if prop.resource != nil {

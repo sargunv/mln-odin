@@ -1921,6 +1921,78 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 		)
 	}
 
+	Layout_Transitions_Ctx :: struct {
+		statuses: [dynamic]mln_plugin_abi.Status, // Owned.
+		messages: [dynamic]string, // Owned, from the array's allocator.
+	}
+
+	// Registers a layer with a float layout property for each `transitions` in
+	// the JSON descriptor: unset, false and true.
+	layout_transitions_entry :: proc "c" (
+		host: ^mln_plugin_host,
+		user_data: rawptr,
+		_: mln_buffer_view,
+		_: ^mln_diagnostic,
+	) -> mln_status {
+		context = library_context()
+		raw_host := (^mln_plugin_abi.Plugin_Host)(host)
+		results := (^Layout_Transitions_Ctx)(user_data)
+		cases := [?]struct {
+			name:        string,
+			transitions: Maybe(bool),
+		}{{"test.unset", nil}, {"test.false", false}, {"test.true", true}}
+		for c in cases {
+			desc := mln_plugin_abi.Layer_Desc_Json {
+				name       = c.name,
+				properties = list_of(
+					[]mln_plugin_abi.Property_Desc_Json {
+						{
+							name = "size",
+							scope = .Layout,
+							default = mln_plugin_abi.Property_Default_Json_Float{value = 1.0},
+							transitions = c.transitions,
+						},
+					},
+				),
+			}
+			cbs := callbacks_of(rollback_noop_invoke, nil, nil)
+			_, status_, message_ := host_call(
+				raw_host,
+				.Register_Layer,
+				0,
+				json_bytes(&desc),
+				register_callbacks_payload(&cbs),
+			)
+			append(&results.statuses, status_)
+			append(&results.messages, strings.clone(message_, results.messages.allocator))
+		}
+		return .OK
+	}
+
+	@(test)
+	plugin_host__tests__layout_property_that_asks_for_transitions_is_rejected :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		results := Layout_Transitions_Ctx{make([dynamic]mln_plugin_abi.Status), make([dynamic]string)}
+		defer {
+			delete(results.statuses)
+			for message_ in results.messages {
+				delete(message_)
+			}
+			delete(results.messages)
+		}
+		builder := new_builder()
+		testing.expect_value(t, load_entry(builder, layout_transitions_entry, &results), mln_status.OK)
+		tests_dispose(builder)
+
+		if !testing.expect_value(t, len(results.statuses), 3) {
+			return
+		}
+		testing.expect_value(t, results.statuses[0], mln_plugin_abi.Status.Ok)
+		testing.expect_value(t, results.statuses[1], mln_plugin_abi.Status.Ok)
+		testing.expect_value(t, results.statuses[2], mln_plugin_abi.Status.Invalid_Argument)
+		testing.expect_value(t, results.messages[2], "property 'size': layout properties do not support transitions")
+	}
+
 	failing_reply_writer :: proc "c" (
 		_: rawptr,
 		_: mln_plugin_abi.Buffer_View,

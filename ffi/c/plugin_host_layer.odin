@@ -1092,7 +1092,7 @@ when FEATURE_PLUGINS {
 					paint_lays_out = p.paint_lays_out,
 					attribute_name = p.attribute_name,
 					default = default,
-					transitions = scope == .Paint && mln_plugin_abi.property_desc_json_effective_transitions(&p),
+					transitions = mln_plugin_abi.property_desc_json_effective_transitions(&p),
 				},
 			)
 		}
