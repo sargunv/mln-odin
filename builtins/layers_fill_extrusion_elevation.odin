@@ -618,6 +618,7 @@ fill_extrusion_color_binder_interpolation_factor :: proc(self: ^Fill_Extrusion_C
 @(private = "file", rodata)
 fill_extrusion_color_binder_vtable := mln_engine.Paint_Property_Binder_Base_VTable {
 	set_interleaved          = fill_extrusion_color_binder_set_interleaved,
+	repopulates              = fill_extrusion_color_binder_repopulates,
 	populate                 = fill_extrusion_color_binder_populate,
 	update_vectors           = fill_extrusion_color_binder_update_vectors,
 	depends_on_feature_state = fill_extrusion_color_binder_depends_on_feature_state,
@@ -644,6 +645,13 @@ fill_extrusion_color_binder_set_interleaved :: proc(
 
 // Writes a plain binder's values. The colors by elevation are written
 // once the extrusion's height is known (`add_elevation_colors`).
+@(private = "file")
+fill_extrusion_color_binder_repopulates :: proc(base: ^mln_engine.Paint_Property_Binder_Base) -> bool {
+	self := container_of(base, Fill_Extrusion_Color_Binder, "paint_property_binder_base")
+	_, plain := self.variant.(mln_engine.Paint_Property_Binder(mln_style.Color))
+	return plain
+}
+
 @(private = "file")
 fill_extrusion_color_binder_populate :: proc(
 	base: ^mln_engine.Paint_Property_Binder_Base,

@@ -23,6 +23,7 @@ HEATMAP_INFO :: Layer_Type_Info {
 // The type of a `heatmap` layer. Not written after start.
 heatmap_style_layer_type := Style_Layer_Type_Type(Heatmap) {
 	INFO = HEATMAP_INFO,
+	REPAINT_ROWS = true,
 	clone_layout = heatmap_layout_properties_clone,
 	destroy_layout = heatmap_layout_properties_destroy,
 	clone_paint = heatmap_paint_properties_clone,

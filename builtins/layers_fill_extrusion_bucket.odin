@@ -17,6 +17,7 @@ import mln_wire "mln:wire"
 // derive(PaintPropertyBinders(mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Fill_Extrusion_Binders :: struct {
+	features:                   mln_engine.Row_Features,
 	interleaved_vertex_buffer:  mln_engine.Interleaved_Vertex_Buffer,
 	fill_extrusion_color:       Fill_Extrusion_Color_Binder `attributes:"color"`,
 	fill_extrusion_roof_color:  mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"roof_color"`,

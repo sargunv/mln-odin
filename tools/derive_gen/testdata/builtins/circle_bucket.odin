@@ -7,6 +7,7 @@ import mln_style "../style"
 
 // derive(PaintPropertyBinders(mln_style.Circle_Paint_Properties(.Possibly_Evaluated)))
 Circle_Binders :: struct {
+	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	circle_blur:               mln_engine.Paint_Property_Binder(f32) `attributes:"blur"`,
 	circle_color:              mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
@@ -19,6 +20,7 @@ Circle_Binders :: struct {
 
 // derive(PaintPropertyBinders(mln_style.Circle_Paint_Properties(.Possibly_Evaluated), rows))
 Circle_Row_Binders :: struct {
+	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	circle_color:              mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
 	circle_radius:             mln_engine.Paint_Property_Binder(f32) `attributes:"radius"`,
@@ -26,6 +28,7 @@ Circle_Row_Binders :: struct {
 
 // derive(PaintPropertyBinders(mln_style.Circle_Paint_Properties(.Possibly_Evaluated), fixed_rows))
 Circle_Fixed_Row_Binders :: struct {
+	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	circle_radius:             mln_engine.Paint_Property_Binder(f32) `attributes:"radius"`,
 	circle_blur:               mln_engine.Paint_Property_Binder(f32) `attributes:"blur"`,

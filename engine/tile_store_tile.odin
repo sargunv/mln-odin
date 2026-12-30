@@ -211,12 +211,18 @@ tile_dependencies :: proc(self: ^Tile) -> (shown, under_way: ^Dependencies) {
 	return
 }
 
-// Returns whether the tile draws the layer. Borrows `layer_properties`, and
-// retains it if the contents take it.
+// Gives the tile's contents a layer's new values, which its buckets write again
+// from its data at `place` where they changed
+// (`contents_layer_properties_updated`). Borrows `layer_properties`, and retains
+// it if the contents take it.
 @(private)
-tile_layer_properties_updated :: proc(self: ^Tile, layer_properties: ^Erased_Evaluated_Layer) -> bool {
+tile_layer_properties_updated :: proc(
+	self: ^Tile,
+	layer_properties: ^Erased_Evaluated_Layer,
+	place: ^Repaint_Place,
+) -> Layer_Update {
 	shown, ok := &self.shown.?
-	return ok && contents_layer_properties_updated(&shown.contents, layer_properties)
+	return contents_layer_properties_updated(&shown.contents, layer_properties, place) if ok else {}
 }
 
 @(private)

@@ -22,6 +22,7 @@ FILL_INFO :: Layer_Type_Info {
 // The type of a `fill` layer. Not written after start.
 fill_style_layer_type := Style_Layer_Type_Type(Fill) {
 	INFO = FILL_INFO,
+	REPAINT_ROWS = true,
 	paint_lays_out = fill_paint_lays_out,
 	layer_blend = fill_layer_blend,
 	clone_layout = fill_layout_properties_clone,

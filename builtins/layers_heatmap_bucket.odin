@@ -13,6 +13,7 @@ import mln_wire "mln:wire"
 // derive(PaintPropertyBinders(mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated), fixed_rows))
 @(private)
 Heatmap_Binders :: struct {
+	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	heatmap_radius:            mln_engine.Paint_Property_Binder(f32) `attributes:"radius"`,
 	heatmap_weight:            mln_engine.Paint_Property_Binder(f32) `attributes:"weight"`,

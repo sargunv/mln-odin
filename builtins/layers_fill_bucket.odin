@@ -13,6 +13,7 @@ import mln_wire "mln:wire"
 // derive(PaintPropertyBinders(mln_style.Fill_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Fill_Binders :: struct {
+	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	fill_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
 	fill_outline_color:        mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"outline_color"`,

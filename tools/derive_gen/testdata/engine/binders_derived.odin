@@ -35,3 +35,23 @@ interleaved_vertex_buffer_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (valu
 	interleaved_vertex_buffer_destroy(&value)
 	return {}, false
 }
+
+row_features_write :: proc(self: ^Row_Features, w: ^mln_wire.Writer) {
+	mln_wire.write_varint(w, u64(len(self.indexes)))
+	for &item0 in self.indexes {
+		mln_wire.u32_write(&item0, w)
+	}
+}
+
+row_features_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Row_Features {
+	read: {
+		len0 := mln_wire.reader_length(r) or_break read
+		value.indexes = make(type_of(value.indexes), len0)
+		for &item0 in value.indexes {
+			item0 = mln_wire.u32_read(type_of(item0), r) or_break read
+		}
+		return value, true
+	}
+	row_features_destroy(&value)
+	return {}, false
+}

@@ -17,7 +17,8 @@ Layer_Change :: enum {
 	Removed,
 	// In both, as another type: a removal and an addition.
 	Replaced,
-	// In both, with other values that only need evaluating again.
+	// In both, with other values that only need evaluating again, or data-driven
+	// paint values that the tiles' buckets write anew.
 	Restyled,
 	// In both, with other values that tiles are laid out with, so its
 	// source lays them out again.
@@ -59,7 +60,7 @@ diff_matched_layer :: proc(before, after: ^Layer) -> (change: Layer_Change, ok: 
 	if erased_layer_style_info(before_style).name != erased_layer_style_info(after_style).name {
 		return .Replaced, true
 	}
-	return .Relaid if erased_layer_style_layout_difference(before_style, after_style) else .Restyled, true
+	return .Relaid if erased_layer_style_relayout_difference(before_style, after_style) else .Restyled, true
 }
 
 // A layer's index in the new list and its change.

@@ -220,11 +220,12 @@ The asserts are always written.
 
 # derive(PaintPropertyBinders(<props type>[, rows | fixed_rows]))
 
-The struct starts with `interleaved_vertex_buffer: <..>Interleaved_Vertex_Buffer`; each other field
-is a binder with an `attributes` tag. It derives Wire and writes `make`, `vertices`, `populate`,
-`feature_state`, `depends_on_feature_state`, `uniforms`, `paint`, `bind_paint`, `clone`,
-`destroy`, and the typed table `<binders>_type` (mln_engine's `Paint_Binders_Type(B, P)`,
-`@(private, rodata)`) that generic code reaches them through.
+The struct starts with `features: <..>Row_Features` and
+`interleaved_vertex_buffer: <..>Interleaved_Vertex_Buffer`; each other field is a binder with an
+`attributes` tag. It derives Wire and writes `make`, `repaint`, `replace_rows`, `vertices`,
+`populate`, `write_row`, `feature_state`, `depends_on_feature_state`, `uniforms`, `paint`,
+`bind_paint`, `clone`, `destroy`, and the typed table `<binders>_type` (mln_engine's
+`Paint_Binders_Type(B, P)`, `@(private, rodata)`) that generic code reaches them through.
 
 With `rows`, `make` places the numeric and color fields in feature rows of whole texels, through
 the binder type's `set_row_field`; where no expression is composite, a row holds one stop per

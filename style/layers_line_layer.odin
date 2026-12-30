@@ -22,6 +22,7 @@ LINE_INFO :: Layer_Type_Info {
 // The type of a `line` layer. Not written after start.
 line_style_layer_type := Style_Layer_Type_Type(Line) {
 	INFO = LINE_INFO,
+	REPAINT_ROWS = true,
 	layer_blend = line_layer_blend,
 	clone_layout = line_layout_properties_clone,
 	destroy_layout = line_layout_properties_destroy,

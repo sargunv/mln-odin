@@ -25,10 +25,41 @@ test_props_ubo_block := mln_gfx.Block {
 
 // The binders of `properties`' values at zoom `z`.
 test_fill_binders_make :: proc(properties: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Test_Fill_Binders) {
+	result.features = row_features_default()
 	result.interleaved_vertex_buffer = interleaved_vertex_buffer_default()
 	result.fill_color = paint_property_binder_make(mln_style.Color, &properties.fill_color, z)
 	paint_property_binder_base_set_interleaved(&result.fill_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
 	return
+}
+
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+test_fill_binders_repaint :: proc(self: ^Test_Fill_Binders, paint: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated), tile: ^Repaint_Tile) -> (next: Test_Fill_Binders, ok: bool) {
+	next = test_fill_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !paint_property_binder_base_repopulates(&next.fill_color.paint_property_binder_base) {
+			break repaint
+		}
+		row_features_visit(&self.features, tile, test_fill_binders_write_row, &next) or_break repaint
+		if tile.states != nil && test_fill_binders_depends_on_feature_state(&next) {
+			test_fill_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	test_fill_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `test_fill_binders_repaint` made, and keeps the rows' features.
+test_fill_binders_replace_rows :: proc(self: ^Test_Fill_Binders, next: Test_Fill_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	test_fill_binders_destroy(self)
+	self^ = next
 }
 
 // The paint values' vertices. Borrowed.
@@ -38,6 +69,12 @@ test_fill_binders_vertices :: proc(self: ^Test_Fill_Binders) -> ^Interleaved_Ver
 
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 test_fill_binders_populate :: proc(self: ^Test_Fill_Binders, cx: ^Populate_Context) {
+	row_features_record(&self.features, cx)
+	test_fill_binders_write_row(self, cx)
+}
+
+// Writes the values as `test_fill_binders_populate` does, without recording the feature.
+test_fill_binders_write_row :: proc(self: ^Test_Fill_Binders, cx: ^Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -69,6 +106,7 @@ test_fill_binders_depends_on_feature_state :: proc(self: ^Test_Fill_Binders) -> 
 
 // A deep copy, in memory from `allocator`.
 test_fill_binders_clone :: proc(self: ^Test_Fill_Binders, allocator := context.allocator) -> (out: Test_Fill_Binders) {
+	out.features = row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.fill_color = paint_property_binder_clone(&self.fill_color, allocator)
 	return
@@ -76,6 +114,7 @@ test_fill_binders_clone :: proc(self: ^Test_Fill_Binders, allocator := context.a
 
 // Frees the binders and their vertices, in declaration order.
 test_fill_binders_destroy :: proc(self: ^Test_Fill_Binders) {
+	row_features_destroy(&self.features)
 	interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	paint_property_binder_destroy(&self.fill_color)
 }
@@ -84,6 +123,8 @@ test_fill_binders_destroy :: proc(self: ^Test_Fill_Binders) {
 @(private, rodata)
 test_fill_binders_type := Paint_Binders_Type(Test_Fill_Binders, mln_style.Fill_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = test_fill_binders_make,
+	repaint                  = test_fill_binders_repaint,
+	replace_rows             = test_fill_binders_replace_rows,
 	vertices                 = test_fill_binders_vertices,
 	populate                 = test_fill_binders_populate,
 	feature_state            = test_fill_binders_feature_state,
@@ -95,12 +136,14 @@ test_fill_binders_type := Paint_Binders_Type(Test_Fill_Binders, mln_style.Fill_P
 }
 
 test_fill_binders_write :: proc(self: ^Test_Fill_Binders, w: ^mln_wire.Writer) {
+	row_features_write(&self.features, w)
 	interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	paint_property_binder_write(&self.fill_color, w)
 }
 
 test_fill_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Test_Fill_Binders {
 	read: {
+		value.features = row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.fill_color = paint_property_binder_read(type_of(value.fill_color), r) or_break read
 		return value, true
@@ -111,10 +154,41 @@ test_fill_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok
 
 // The binders of `properties`' values at zoom `z`.
 test_line_binders_make :: proc(properties: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Test_Line_Binders) {
+	result.features = row_features_default()
 	result.interleaved_vertex_buffer = interleaved_vertex_buffer_default()
 	result.line_color = paint_property_binder_make(mln_style.Color, &properties.line_color, z)
 	paint_property_binder_base_set_interleaved(&result.line_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
 	return
+}
+
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+test_line_binders_repaint :: proc(self: ^Test_Line_Binders, paint: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated), tile: ^Repaint_Tile) -> (next: Test_Line_Binders, ok: bool) {
+	next = test_line_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !paint_property_binder_base_repopulates(&next.line_color.paint_property_binder_base) {
+			break repaint
+		}
+		row_features_visit(&self.features, tile, test_line_binders_write_row, &next) or_break repaint
+		if tile.states != nil && test_line_binders_depends_on_feature_state(&next) {
+			test_line_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	test_line_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `test_line_binders_repaint` made, and keeps the rows' features.
+test_line_binders_replace_rows :: proc(self: ^Test_Line_Binders, next: Test_Line_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	test_line_binders_destroy(self)
+	self^ = next
 }
 
 // The paint values' vertices. Borrowed.
@@ -124,6 +198,12 @@ test_line_binders_vertices :: proc(self: ^Test_Line_Binders) -> ^Interleaved_Ver
 
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 test_line_binders_populate :: proc(self: ^Test_Line_Binders, cx: ^Populate_Context) {
+	row_features_record(&self.features, cx)
+	test_line_binders_write_row(self, cx)
+}
+
+// Writes the values as `test_line_binders_populate` does, without recording the feature.
+test_line_binders_write_row :: proc(self: ^Test_Line_Binders, cx: ^Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -155,6 +235,7 @@ test_line_binders_depends_on_feature_state :: proc(self: ^Test_Line_Binders) -> 
 
 // A deep copy, in memory from `allocator`.
 test_line_binders_clone :: proc(self: ^Test_Line_Binders, allocator := context.allocator) -> (out: Test_Line_Binders) {
+	out.features = row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.line_color = paint_property_binder_clone(&self.line_color, allocator)
 	return
@@ -162,6 +243,7 @@ test_line_binders_clone :: proc(self: ^Test_Line_Binders, allocator := context.a
 
 // Frees the binders and their vertices, in declaration order.
 test_line_binders_destroy :: proc(self: ^Test_Line_Binders) {
+	row_features_destroy(&self.features)
 	interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	paint_property_binder_destroy(&self.line_color)
 }
@@ -170,6 +252,8 @@ test_line_binders_destroy :: proc(self: ^Test_Line_Binders) {
 @(private, rodata)
 test_line_binders_type := Paint_Binders_Type(Test_Line_Binders, mln_style.Line_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = test_line_binders_make,
+	repaint                  = test_line_binders_repaint,
+	replace_rows             = test_line_binders_replace_rows,
 	vertices                 = test_line_binders_vertices,
 	populate                 = test_line_binders_populate,
 	feature_state            = test_line_binders_feature_state,
@@ -181,12 +265,14 @@ test_line_binders_type := Paint_Binders_Type(Test_Line_Binders, mln_style.Line_P
 }
 
 test_line_binders_write :: proc(self: ^Test_Line_Binders, w: ^mln_wire.Writer) {
+	row_features_write(&self.features, w)
 	interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	paint_property_binder_write(&self.line_color, w)
 }
 
 test_line_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Test_Line_Binders {
 	read: {
+		value.features = row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.line_color = paint_property_binder_read(type_of(value.line_color), r) or_break read
 		return value, true
@@ -197,10 +283,41 @@ test_line_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok
 
 // The binders of `properties`' values at zoom `z`.
 test_circle_binders_make :: proc(properties: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Test_Circle_Binders) {
+	result.features = row_features_default()
 	result.interleaved_vertex_buffer = interleaved_vertex_buffer_default()
 	result.circle_color = paint_property_binder_make(mln_style.Color, &properties.circle_color, z)
 	paint_property_binder_base_set_interleaved(&result.circle_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
 	return
+}
+
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+test_circle_binders_repaint :: proc(self: ^Test_Circle_Binders, paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated), tile: ^Repaint_Tile) -> (next: Test_Circle_Binders, ok: bool) {
+	next = test_circle_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !paint_property_binder_base_repopulates(&next.circle_color.paint_property_binder_base) {
+			break repaint
+		}
+		row_features_visit(&self.features, tile, test_circle_binders_write_row, &next) or_break repaint
+		if tile.states != nil && test_circle_binders_depends_on_feature_state(&next) {
+			test_circle_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	test_circle_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `test_circle_binders_repaint` made, and keeps the rows' features.
+test_circle_binders_replace_rows :: proc(self: ^Test_Circle_Binders, next: Test_Circle_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	test_circle_binders_destroy(self)
+	self^ = next
 }
 
 // The paint values' vertices. Borrowed.
@@ -210,6 +327,12 @@ test_circle_binders_vertices :: proc(self: ^Test_Circle_Binders) -> ^Interleaved
 
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 test_circle_binders_populate :: proc(self: ^Test_Circle_Binders, cx: ^Populate_Context) {
+	row_features_record(&self.features, cx)
+	test_circle_binders_write_row(self, cx)
+}
+
+// Writes the values as `test_circle_binders_populate` does, without recording the feature.
+test_circle_binders_write_row :: proc(self: ^Test_Circle_Binders, cx: ^Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -241,6 +364,7 @@ test_circle_binders_depends_on_feature_state :: proc(self: ^Test_Circle_Binders)
 
 // A deep copy, in memory from `allocator`.
 test_circle_binders_clone :: proc(self: ^Test_Circle_Binders, allocator := context.allocator) -> (out: Test_Circle_Binders) {
+	out.features = row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.circle_color = paint_property_binder_clone(&self.circle_color, allocator)
 	return
@@ -248,6 +372,7 @@ test_circle_binders_clone :: proc(self: ^Test_Circle_Binders, allocator := conte
 
 // Frees the binders and their vertices, in declaration order.
 test_circle_binders_destroy :: proc(self: ^Test_Circle_Binders) {
+	row_features_destroy(&self.features)
 	interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	paint_property_binder_destroy(&self.circle_color)
 }
@@ -256,6 +381,8 @@ test_circle_binders_destroy :: proc(self: ^Test_Circle_Binders) {
 @(private, rodata)
 test_circle_binders_type := Paint_Binders_Type(Test_Circle_Binders, mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = test_circle_binders_make,
+	repaint                  = test_circle_binders_repaint,
+	replace_rows             = test_circle_binders_replace_rows,
 	vertices                 = test_circle_binders_vertices,
 	populate                 = test_circle_binders_populate,
 	feature_state            = test_circle_binders_feature_state,
@@ -267,12 +394,14 @@ test_circle_binders_type := Paint_Binders_Type(Test_Circle_Binders, mln_style.Ci
 }
 
 test_circle_binders_write :: proc(self: ^Test_Circle_Binders, w: ^mln_wire.Writer) {
+	row_features_write(&self.features, w)
 	interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	paint_property_binder_write(&self.circle_color, w)
 }
 
 test_circle_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Test_Circle_Binders {
 	read: {
+		value.features = row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.circle_color = paint_property_binder_read(type_of(value.circle_color), r) or_break read
 		return value, true
@@ -283,10 +412,41 @@ test_circle_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, 
 
 // The binders of `properties`' values at zoom `z`.
 test_heatmap_binders_make :: proc(properties: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Test_Heatmap_Binders) {
+	result.features = row_features_default()
 	result.interleaved_vertex_buffer = interleaved_vertex_buffer_default()
 	result.heatmap_weight = paint_property_binder_make(f32, &properties.heatmap_weight, z)
 	paint_property_binder_base_set_interleaved(&result.heatmap_weight.paint_property_binder_base, &result.interleaved_vertex_buffer)
 	return
+}
+
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+test_heatmap_binders_repaint :: proc(self: ^Test_Heatmap_Binders, paint: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated), tile: ^Repaint_Tile) -> (next: Test_Heatmap_Binders, ok: bool) {
+	next = test_heatmap_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !paint_property_binder_base_repopulates(&next.heatmap_weight.paint_property_binder_base) {
+			break repaint
+		}
+		row_features_visit(&self.features, tile, test_heatmap_binders_write_row, &next) or_break repaint
+		if tile.states != nil && test_heatmap_binders_depends_on_feature_state(&next) {
+			test_heatmap_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	test_heatmap_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `test_heatmap_binders_repaint` made, and keeps the rows' features.
+test_heatmap_binders_replace_rows :: proc(self: ^Test_Heatmap_Binders, next: Test_Heatmap_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	test_heatmap_binders_destroy(self)
+	self^ = next
 }
 
 // The paint values' vertices. Borrowed.
@@ -296,6 +456,12 @@ test_heatmap_binders_vertices :: proc(self: ^Test_Heatmap_Binders) -> ^Interleav
 
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 test_heatmap_binders_populate :: proc(self: ^Test_Heatmap_Binders, cx: ^Populate_Context) {
+	row_features_record(&self.features, cx)
+	test_heatmap_binders_write_row(self, cx)
+}
+
+// Writes the values as `test_heatmap_binders_populate` does, without recording the feature.
+test_heatmap_binders_write_row :: proc(self: ^Test_Heatmap_Binders, cx: ^Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -327,6 +493,7 @@ test_heatmap_binders_depends_on_feature_state :: proc(self: ^Test_Heatmap_Binder
 
 // A deep copy, in memory from `allocator`.
 test_heatmap_binders_clone :: proc(self: ^Test_Heatmap_Binders, allocator := context.allocator) -> (out: Test_Heatmap_Binders) {
+	out.features = row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.heatmap_weight = paint_property_binder_clone(&self.heatmap_weight, allocator)
 	return
@@ -334,6 +501,7 @@ test_heatmap_binders_clone :: proc(self: ^Test_Heatmap_Binders, allocator := con
 
 // Frees the binders and their vertices, in declaration order.
 test_heatmap_binders_destroy :: proc(self: ^Test_Heatmap_Binders) {
+	row_features_destroy(&self.features)
 	interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	paint_property_binder_destroy(&self.heatmap_weight)
 }
@@ -342,6 +510,8 @@ test_heatmap_binders_destroy :: proc(self: ^Test_Heatmap_Binders) {
 @(private, rodata)
 test_heatmap_binders_type := Paint_Binders_Type(Test_Heatmap_Binders, mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = test_heatmap_binders_make,
+	repaint                  = test_heatmap_binders_repaint,
+	replace_rows             = test_heatmap_binders_replace_rows,
 	vertices                 = test_heatmap_binders_vertices,
 	populate                 = test_heatmap_binders_populate,
 	feature_state            = test_heatmap_binders_feature_state,
@@ -353,12 +523,14 @@ test_heatmap_binders_type := Paint_Binders_Type(Test_Heatmap_Binders, mln_style.
 }
 
 test_heatmap_binders_write :: proc(self: ^Test_Heatmap_Binders, w: ^mln_wire.Writer) {
+	row_features_write(&self.features, w)
 	interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	paint_property_binder_write(&self.heatmap_weight, w)
 }
 
 test_heatmap_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Test_Heatmap_Binders {
 	read: {
+		value.features = row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.heatmap_weight = paint_property_binder_read(type_of(value.heatmap_weight), r) or_break read
 		return value, true
@@ -369,10 +541,41 @@ test_heatmap_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T,
 
 // The binders of `properties`' values at zoom `z`.
 test_fill_extrusion_binders_make :: proc(properties: ^mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Test_Fill_Extrusion_Binders) {
+	result.features = row_features_default()
 	result.interleaved_vertex_buffer = interleaved_vertex_buffer_default()
 	result.fill_extrusion_color = paint_property_binder_make(mln_style.Color, &properties.fill_extrusion_color, z)
 	paint_property_binder_base_set_interleaved(&result.fill_extrusion_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
 	return
+}
+
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+test_fill_extrusion_binders_repaint :: proc(self: ^Test_Fill_Extrusion_Binders, paint: ^mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated), tile: ^Repaint_Tile) -> (next: Test_Fill_Extrusion_Binders, ok: bool) {
+	next = test_fill_extrusion_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !paint_property_binder_base_repopulates(&next.fill_extrusion_color.paint_property_binder_base) {
+			break repaint
+		}
+		row_features_visit(&self.features, tile, test_fill_extrusion_binders_write_row, &next) or_break repaint
+		if tile.states != nil && test_fill_extrusion_binders_depends_on_feature_state(&next) {
+			test_fill_extrusion_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	test_fill_extrusion_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `test_fill_extrusion_binders_repaint` made, and keeps the rows' features.
+test_fill_extrusion_binders_replace_rows :: proc(self: ^Test_Fill_Extrusion_Binders, next: Test_Fill_Extrusion_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	test_fill_extrusion_binders_destroy(self)
+	self^ = next
 }
 
 // The paint values' vertices. Borrowed.
@@ -382,6 +585,12 @@ test_fill_extrusion_binders_vertices :: proc(self: ^Test_Fill_Extrusion_Binders)
 
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 test_fill_extrusion_binders_populate :: proc(self: ^Test_Fill_Extrusion_Binders, cx: ^Populate_Context) {
+	row_features_record(&self.features, cx)
+	test_fill_extrusion_binders_write_row(self, cx)
+}
+
+// Writes the values as `test_fill_extrusion_binders_populate` does, without recording the feature.
+test_fill_extrusion_binders_write_row :: proc(self: ^Test_Fill_Extrusion_Binders, cx: ^Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -413,6 +622,7 @@ test_fill_extrusion_binders_depends_on_feature_state :: proc(self: ^Test_Fill_Ex
 
 // A deep copy, in memory from `allocator`.
 test_fill_extrusion_binders_clone :: proc(self: ^Test_Fill_Extrusion_Binders, allocator := context.allocator) -> (out: Test_Fill_Extrusion_Binders) {
+	out.features = row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.fill_extrusion_color = paint_property_binder_clone(&self.fill_extrusion_color, allocator)
 	return
@@ -420,6 +630,7 @@ test_fill_extrusion_binders_clone :: proc(self: ^Test_Fill_Extrusion_Binders, al
 
 // Frees the binders and their vertices, in declaration order.
 test_fill_extrusion_binders_destroy :: proc(self: ^Test_Fill_Extrusion_Binders) {
+	row_features_destroy(&self.features)
 	interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	paint_property_binder_destroy(&self.fill_extrusion_color)
 }
@@ -428,6 +639,8 @@ test_fill_extrusion_binders_destroy :: proc(self: ^Test_Fill_Extrusion_Binders) 
 @(private, rodata)
 test_fill_extrusion_binders_type := Paint_Binders_Type(Test_Fill_Extrusion_Binders, mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = test_fill_extrusion_binders_make,
+	repaint                  = test_fill_extrusion_binders_repaint,
+	replace_rows             = test_fill_extrusion_binders_replace_rows,
 	vertices                 = test_fill_extrusion_binders_vertices,
 	populate                 = test_fill_extrusion_binders_populate,
 	feature_state            = test_fill_extrusion_binders_feature_state,
@@ -439,12 +652,14 @@ test_fill_extrusion_binders_type := Paint_Binders_Type(Test_Fill_Extrusion_Binde
 }
 
 test_fill_extrusion_binders_write :: proc(self: ^Test_Fill_Extrusion_Binders, w: ^mln_wire.Writer) {
+	row_features_write(&self.features, w)
 	interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	paint_property_binder_write(&self.fill_extrusion_color, w)
 }
 
 test_fill_extrusion_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Test_Fill_Extrusion_Binders {
 	read: {
+		value.features = row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.fill_extrusion_color = paint_property_binder_read(type_of(value.fill_extrusion_color), r) or_break read
 		return value, true
@@ -455,10 +670,41 @@ test_fill_extrusion_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (va
 
 // The binders of `properties`' values at zoom `z`.
 test_symbol_binders_make :: proc(properties: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Test_Symbol_Binders) {
+	result.features = row_features_default()
 	result.interleaved_vertex_buffer = interleaved_vertex_buffer_default()
 	result.text_color = paint_property_binder_make(mln_style.Color, &properties.text_color, z)
 	paint_property_binder_base_set_interleaved(&result.text_color.paint_property_binder_base, &result.interleaved_vertex_buffer)
 	return
+}
+
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+test_symbol_binders_repaint :: proc(self: ^Test_Symbol_Binders, paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), tile: ^Repaint_Tile) -> (next: Test_Symbol_Binders, ok: bool) {
+	next = test_symbol_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !paint_property_binder_base_repopulates(&next.text_color.paint_property_binder_base) {
+			break repaint
+		}
+		row_features_visit(&self.features, tile, test_symbol_binders_write_row, &next) or_break repaint
+		if tile.states != nil && test_symbol_binders_depends_on_feature_state(&next) {
+			test_symbol_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	test_symbol_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `test_symbol_binders_repaint` made, and keeps the rows' features.
+test_symbol_binders_replace_rows :: proc(self: ^Test_Symbol_Binders, next: Test_Symbol_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	test_symbol_binders_destroy(self)
+	self^ = next
 }
 
 // The paint values' vertices. Borrowed.
@@ -468,6 +714,12 @@ test_symbol_binders_vertices :: proc(self: ^Test_Symbol_Binders) -> ^Interleaved
 
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 test_symbol_binders_populate :: proc(self: ^Test_Symbol_Binders, cx: ^Populate_Context) {
+	row_features_record(&self.features, cx)
+	test_symbol_binders_write_row(self, cx)
+}
+
+// Writes the values as `test_symbol_binders_populate` does, without recording the feature.
+test_symbol_binders_write_row :: proc(self: ^Test_Symbol_Binders, cx: ^Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -499,6 +751,7 @@ test_symbol_binders_depends_on_feature_state :: proc(self: ^Test_Symbol_Binders)
 
 // A deep copy, in memory from `allocator`.
 test_symbol_binders_clone :: proc(self: ^Test_Symbol_Binders, allocator := context.allocator) -> (out: Test_Symbol_Binders) {
+	out.features = row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.text_color = paint_property_binder_clone(&self.text_color, allocator)
 	return
@@ -506,6 +759,7 @@ test_symbol_binders_clone :: proc(self: ^Test_Symbol_Binders, allocator := conte
 
 // Frees the binders and their vertices, in declaration order.
 test_symbol_binders_destroy :: proc(self: ^Test_Symbol_Binders) {
+	row_features_destroy(&self.features)
 	interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	paint_property_binder_destroy(&self.text_color)
 }
@@ -514,6 +768,8 @@ test_symbol_binders_destroy :: proc(self: ^Test_Symbol_Binders) {
 @(private, rodata)
 test_symbol_binders_type := Paint_Binders_Type(Test_Symbol_Binders, mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = test_symbol_binders_make,
+	repaint                  = test_symbol_binders_repaint,
+	replace_rows             = test_symbol_binders_replace_rows,
 	vertices                 = test_symbol_binders_vertices,
 	populate                 = test_symbol_binders_populate,
 	feature_state            = test_symbol_binders_feature_state,
@@ -525,12 +781,14 @@ test_symbol_binders_type := Paint_Binders_Type(Test_Symbol_Binders, mln_style.Sy
 }
 
 test_symbol_binders_write :: proc(self: ^Test_Symbol_Binders, w: ^mln_wire.Writer) {
+	row_features_write(&self.features, w)
 	interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	paint_property_binder_write(&self.text_color, w)
 }
 
 test_symbol_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Test_Symbol_Binders {
 	read: {
+		value.features = row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.text_color = paint_property_binder_read(type_of(value.text_color), r) or_break read
 		return value, true

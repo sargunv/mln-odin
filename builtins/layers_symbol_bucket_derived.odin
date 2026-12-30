@@ -9,6 +9,7 @@ import mln_wire "mln:wire"
 // The binders of `properties`' values at zoom `z`.
 @(private)
 symbol_icon_binders_make :: proc(properties: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Symbol_Icon_Binders) {
+	result.features = mln_engine.row_features_default()
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
 	result.icon_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.icon_color, z)
 	result.icon_halo_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.icon_halo_color, z)
@@ -45,6 +46,42 @@ symbol_icon_binders_source_rows_for :: proc(paint: ^mln_style.Symbol_Paint_Prope
 		mln_style.evaluated_is_zoom_constant(&paint.icon_halo_blur)
 }
 
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+@(private)
+symbol_icon_binders_repaint :: proc(self: ^Symbol_Icon_Binders, paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), tile: ^mln_engine.Repaint_Tile) -> (next: Symbol_Icon_Binders, ok: bool) {
+	next = symbol_icon_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !mln_engine.paint_property_binder_base_repopulates(&next.icon_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.icon_halo_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.icon_opacity.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.icon_halo_width.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.icon_halo_blur.paint_property_binder_base) {
+			break repaint
+		}
+		mln_engine.row_features_visit(&self.features, tile, symbol_icon_binders_write_row, &next) or_break repaint
+		if tile.states != nil && symbol_icon_binders_depends_on_feature_state(&next) {
+			symbol_icon_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	symbol_icon_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `symbol_icon_binders_repaint` made, and keeps the rows' features.
+@(private)
+symbol_icon_binders_replace_rows :: proc(self: ^Symbol_Icon_Binders, next: Symbol_Icon_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	symbol_icon_binders_destroy(self)
+	self^ = next
+}
+
 // The paint values' vertices. Borrowed.
 @(private)
 symbol_icon_binders_vertices :: proc(self: ^Symbol_Icon_Binders) -> ^mln_engine.Interleaved_Vertex_Buffer {
@@ -54,6 +91,13 @@ symbol_icon_binders_vertices :: proc(self: ^Symbol_Icon_Binders) -> ^mln_engine.
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 @(private)
 symbol_icon_binders_populate :: proc(self: ^Symbol_Icon_Binders, cx: ^mln_engine.Populate_Context) {
+	mln_engine.row_features_record(&self.features, cx)
+	symbol_icon_binders_write_row(self, cx)
+}
+
+// Writes the values as `symbol_icon_binders_populate` does, without recording the feature.
+@(private)
+symbol_icon_binders_write_row :: proc(self: ^Symbol_Icon_Binders, cx: ^mln_engine.Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -150,6 +194,7 @@ symbol_icon_binders_row_uniforms :: proc(self: ^Symbol_Icon_Binders, evaluated: 
 // A deep copy, in memory from `allocator`.
 @(private)
 symbol_icon_binders_clone :: proc(self: ^Symbol_Icon_Binders, allocator := context.allocator) -> (out: Symbol_Icon_Binders) {
+	out.features = mln_engine.row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.icon_color = mln_engine.paint_property_binder_clone(&self.icon_color, allocator)
 	out.icon_halo_color = mln_engine.paint_property_binder_clone(&self.icon_halo_color, allocator)
@@ -162,6 +207,7 @@ symbol_icon_binders_clone :: proc(self: ^Symbol_Icon_Binders, allocator := conte
 // Frees the binders and their vertices, in declaration order.
 @(private)
 symbol_icon_binders_destroy :: proc(self: ^Symbol_Icon_Binders) {
+	mln_engine.row_features_destroy(&self.features)
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	mln_engine.paint_property_binder_destroy(&self.icon_color)
 	mln_engine.paint_property_binder_destroy(&self.icon_halo_color)
@@ -174,6 +220,8 @@ symbol_icon_binders_destroy :: proc(self: ^Symbol_Icon_Binders) {
 @(private, rodata)
 symbol_icon_binders_type := mln_engine.Paint_Binders_Type(Symbol_Icon_Binders, mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = symbol_icon_binders_make,
+	repaint                  = symbol_icon_binders_repaint,
+	replace_rows             = symbol_icon_binders_replace_rows,
 	vertices                 = symbol_icon_binders_vertices,
 	populate                 = symbol_icon_binders_populate,
 	feature_state            = symbol_icon_binders_feature_state,
@@ -186,6 +234,7 @@ symbol_icon_binders_type := mln_engine.Paint_Binders_Type(Symbol_Icon_Binders, m
 
 @(private)
 symbol_icon_binders_write :: proc(self: ^Symbol_Icon_Binders, w: ^mln_wire.Writer) {
+	mln_engine.row_features_write(&self.features, w)
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	mln_engine.paint_property_binder_write(&self.icon_color, w)
 	mln_engine.paint_property_binder_write(&self.icon_halo_color, w)
@@ -197,6 +246,7 @@ symbol_icon_binders_write :: proc(self: ^Symbol_Icon_Binders, w: ^mln_wire.Write
 @(private)
 symbol_icon_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Symbol_Icon_Binders {
 	read: {
+		value.features = mln_engine.row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.icon_color = mln_engine.paint_property_binder_read(type_of(value.icon_color), r) or_break read
 		value.icon_halo_color = mln_engine.paint_property_binder_read(type_of(value.icon_halo_color), r) or_break read
@@ -212,6 +262,7 @@ symbol_icon_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, 
 // The binders of `properties`' values at zoom `z`.
 @(private)
 symbol_text_binders_make :: proc(properties: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Symbol_Text_Binders) {
+	result.features = mln_engine.row_features_default()
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
 	result.text_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.text_color, z)
 	result.text_halo_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.text_halo_color, z)
@@ -248,6 +299,42 @@ symbol_text_binders_source_rows_for :: proc(paint: ^mln_style.Symbol_Paint_Prope
 		mln_style.evaluated_is_zoom_constant(&paint.text_halo_blur)
 }
 
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+@(private)
+symbol_text_binders_repaint :: proc(self: ^Symbol_Text_Binders, paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), tile: ^mln_engine.Repaint_Tile) -> (next: Symbol_Text_Binders, ok: bool) {
+	next = symbol_text_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !mln_engine.paint_property_binder_base_repopulates(&next.text_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.text_halo_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.text_opacity.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.text_halo_width.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.text_halo_blur.paint_property_binder_base) {
+			break repaint
+		}
+		mln_engine.row_features_visit(&self.features, tile, symbol_text_binders_write_row, &next) or_break repaint
+		if tile.states != nil && symbol_text_binders_depends_on_feature_state(&next) {
+			symbol_text_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	symbol_text_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `symbol_text_binders_repaint` made, and keeps the rows' features.
+@(private)
+symbol_text_binders_replace_rows :: proc(self: ^Symbol_Text_Binders, next: Symbol_Text_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	symbol_text_binders_destroy(self)
+	self^ = next
+}
+
 // The paint values' vertices. Borrowed.
 @(private)
 symbol_text_binders_vertices :: proc(self: ^Symbol_Text_Binders) -> ^mln_engine.Interleaved_Vertex_Buffer {
@@ -257,6 +344,13 @@ symbol_text_binders_vertices :: proc(self: ^Symbol_Text_Binders) -> ^mln_engine.
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 @(private)
 symbol_text_binders_populate :: proc(self: ^Symbol_Text_Binders, cx: ^mln_engine.Populate_Context) {
+	mln_engine.row_features_record(&self.features, cx)
+	symbol_text_binders_write_row(self, cx)
+}
+
+// Writes the values as `symbol_text_binders_populate` does, without recording the feature.
+@(private)
+symbol_text_binders_write_row :: proc(self: ^Symbol_Text_Binders, cx: ^mln_engine.Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -353,6 +447,7 @@ symbol_text_binders_row_uniforms :: proc(self: ^Symbol_Text_Binders, evaluated: 
 // A deep copy, in memory from `allocator`.
 @(private)
 symbol_text_binders_clone :: proc(self: ^Symbol_Text_Binders, allocator := context.allocator) -> (out: Symbol_Text_Binders) {
+	out.features = mln_engine.row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.text_color = mln_engine.paint_property_binder_clone(&self.text_color, allocator)
 	out.text_halo_color = mln_engine.paint_property_binder_clone(&self.text_halo_color, allocator)
@@ -365,6 +460,7 @@ symbol_text_binders_clone :: proc(self: ^Symbol_Text_Binders, allocator := conte
 // Frees the binders and their vertices, in declaration order.
 @(private)
 symbol_text_binders_destroy :: proc(self: ^Symbol_Text_Binders) {
+	mln_engine.row_features_destroy(&self.features)
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	mln_engine.paint_property_binder_destroy(&self.text_color)
 	mln_engine.paint_property_binder_destroy(&self.text_halo_color)
@@ -377,6 +473,8 @@ symbol_text_binders_destroy :: proc(self: ^Symbol_Text_Binders) {
 @(private, rodata)
 symbol_text_binders_type := mln_engine.Paint_Binders_Type(Symbol_Text_Binders, mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = symbol_text_binders_make,
+	repaint                  = symbol_text_binders_repaint,
+	replace_rows             = symbol_text_binders_replace_rows,
 	vertices                 = symbol_text_binders_vertices,
 	populate                 = symbol_text_binders_populate,
 	feature_state            = symbol_text_binders_feature_state,
@@ -389,6 +487,7 @@ symbol_text_binders_type := mln_engine.Paint_Binders_Type(Symbol_Text_Binders, m
 
 @(private)
 symbol_text_binders_write :: proc(self: ^Symbol_Text_Binders, w: ^mln_wire.Writer) {
+	mln_engine.row_features_write(&self.features, w)
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	mln_engine.paint_property_binder_write(&self.text_color, w)
 	mln_engine.paint_property_binder_write(&self.text_halo_color, w)
@@ -400,6 +499,7 @@ symbol_text_binders_write :: proc(self: ^Symbol_Text_Binders, w: ^mln_wire.Write
 @(private)
 symbol_text_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Symbol_Text_Binders {
 	read: {
+		value.features = mln_engine.row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.text_color = mln_engine.paint_property_binder_read(type_of(value.text_color), r) or_break read
 		value.text_halo_color = mln_engine.paint_property_binder_read(type_of(value.text_halo_color), r) or_break read

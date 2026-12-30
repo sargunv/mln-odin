@@ -37,6 +37,7 @@ wire_read :: proc {
 	mln_wire.u32_read,
 	mln_wire.u8_read,
 	paint_property_binder_read,
+	row_features_read,
 }
 
 wire_write :: proc {
@@ -72,4 +73,5 @@ wire_write :: proc {
 	mln_wire.u32_write,
 	mln_wire.u8_write,
 	paint_property_binder_write,
+	row_features_write,
 }

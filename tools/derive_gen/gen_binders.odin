@@ -24,8 +24,18 @@ Binder_Set :: struct {
 }
 
 BUFFER_FIELD :: "interleaved_vertex_buffer"
+FEATURES_FIELD :: "features"
 
-BINDERS_METHODS :: []string{"make", "vertices", "populate", "feature_state", "depends_on_feature_state"}
+BINDERS_METHODS :: []string {
+	"make",
+	"repaint",
+	"replace_rows",
+	"vertices",
+	"populate",
+	"write_row",
+	"feature_state",
+	"depends_on_feature_state",
+}
 
 binders_procs :: proc(decl: ^Type_Decl) -> []string {
 	snake := odin_snake(decl.name)
@@ -61,18 +71,26 @@ parse_binders :: proc(pkg: ^Package, decl: ^Type_Decl) -> (set: Binder_Set, ok: 
 		)
 		return
 	}
-	first := true
+	leading := 0
 	for field in st.fields.list {
 		for name in field.names {
 			ident := name.derived_expr.(^ast.Ident) or_continue
-			if first {
-				first = false
+			switch leading {
+			case 0:
+				leading += 1
+				if ident.name != FEATURES_FIELD || last_name(field.type) != "Row_Features" {
+					error_at(pkg, src.path, ident.pos, "the binders' first field is `features: Row_Features`")
+					return
+				}
+				continue
+			case 1:
+				leading += 1
 				if ident.name != BUFFER_FIELD || last_name(field.type) != "Interleaved_Vertex_Buffer" {
 					error_at(
 						pkg,
 						src.path,
 						ident.pos,
-						"the binders' first field is `interleaved_vertex_buffer: Interleaved_Vertex_Buffer`",
+						"the binders' second field is `interleaved_vertex_buffer: Interleaved_Vertex_Buffer`",
 					)
 					return
 				}
@@ -172,6 +190,9 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	emit_attr(o, attr)
 	ln(o, 0, snake, "_make :: proc(properties: ^", props, ", z: f32) -> (result: ", name, ") {")
 	engine := api_aliases[.Engine]
+	if declares(o.pkg, engine, "row_features_default") {
+		ln(o, 1, "result.", FEATURES_FIELD, " = ", qual(o, .Engine), "row_features_default()")
+	}
 	if declares(o.pkg, engine, "interleaved_vertex_buffer_default") {
 		ln(o, 1, "result.", BUFFER_FIELD, " = ", qual(o, .Engine), "interleaved_vertex_buffer_default()")
 	}
@@ -274,6 +295,80 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 		ln(o, 0, "}")
 	}
 
+	start_decl(o, strings.concatenate({snake, "_repaint"}))
+	ln(o, 0, "// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what")
+	ln(o, 0, "// the values need.")
+	emit_attr(o, attr)
+	ln(
+		o,
+		0,
+		snake,
+		"_repaint :: proc(self: ^",
+		name,
+		", paint: ^",
+		props,
+		", tile: ^",
+		api(o, .Engine, "Repaint_Tile"),
+		") -> (next: ",
+		name,
+		", ok: bool) {",
+	)
+	ln(o, 1, "next = ", snake, "_make(paint, tile.zoom)")
+	ln(o, 1, "rows, next_rows := ", buffer, ", &next.", BUFFER_FIELD)
+	ln(o, 1, "repaint: {")
+	ln(o, 2, "if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {")
+	ln(o, 3, "break repaint")
+	ln(o, 2, "}")
+	for b, i in set.binders {
+		last := i == len(set.binders) - 1
+		ln(
+			o,
+			i == 0 ? 2 : 3,
+			i == 0 ? "if !" : "!",
+			api(o, .Engine, "paint_property_binder_base_repopulates"),
+			"(",
+			base(b, "next"),
+			")",
+			last ? " {" : " ||",
+		)
+	}
+	ln(o, 3, "break repaint")
+	ln(o, 2, "}")
+	ln(
+		o,
+		2,
+		api(o, .Engine, "row_features_visit"),
+		"(&self.",
+		FEATURES_FIELD,
+		", tile, ",
+		snake,
+		"_write_row, &next) or_break repaint",
+	)
+	ln(o, 2, "if tile.states != nil && ", snake, "_depends_on_feature_state(&next) {")
+	ln(o, 3, snake, "_feature_state(&next, tile.states, tile.layer)")
+	ln(o, 2, "}")
+	ln(o, 2, "return next, true")
+	ln(o, 1, "}")
+	ln(o, 1, snake, "_destroy(&next)")
+	ln(o, 1, "return {}, false")
+	ln(o, 0, "}")
+
+	start_decl(o, strings.concatenate({snake, "_replace_rows"}))
+	ln(
+		o,
+		0,
+		"// Takes ownership of `next`, the binders that `",
+		snake,
+		"_repaint` made, and keeps the rows' features.",
+	)
+	emit_attr(o, attr)
+	ln(o, 0, snake, "_replace_rows :: proc(self: ^", name, ", next: ", name, ") {")
+	ln(o, 1, "next := next")
+	ln(o, 1, "next.", FEATURES_FIELD, ", self.", FEATURES_FIELD, " = self.", FEATURES_FIELD, ", next.", FEATURES_FIELD)
+	ln(o, 1, snake, "_destroy(self)")
+	ln(o, 1, "self^ = next")
+	ln(o, 0, "}")
+
 	start_decl(o, strings.concatenate({snake, "_vertices"}))
 	ln(o, 0, "// The paint values' vertices. Borrowed.")
 	emit_attr(o, attr)
@@ -285,6 +380,14 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	ln(o, 0, "// Writes the values of `cx.feature` up to vertex `cx.length`.")
 	emit_attr(o, attr)
 	ln(o, 0, snake, "_populate :: proc(self: ^", name, ", cx: ^", api(o, .Engine, "Populate_Context"), ") {")
+	ln(o, 1, api(o, .Engine, "row_features_record"), "(&self.", FEATURES_FIELD, ", cx)")
+	ln(o, 1, snake, "_write_row(self, cx)")
+	ln(o, 0, "}")
+
+	start_decl(o, strings.concatenate({snake, "_write_row"}))
+	ln(o, 0, "// Writes the values as `", snake, "_populate` does, without recording the feature.")
+	emit_attr(o, attr)
+	ln(o, 0, snake, "_write_row :: proc(self: ^", name, ", cx: ^", api(o, .Engine, "Populate_Context"), ") {")
 	ln(o, 1, "{")
 	ln(o, 2, "buffer := ", buffer)
 	ln(o, 2, "added := (cx.length - buffer.vertex_count) * buffer.stride")
@@ -494,6 +597,17 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	ln(o, 0, "// A deep copy, in memory from `allocator`.")
 	emit_attr(o, attr)
 	ln(o, 0, snake, "_clone :: proc(self: ^", name, ", allocator := context.allocator) -> (out: ", name, ") {")
+	ln(
+		o,
+		1,
+		"out.",
+		FEATURES_FIELD,
+		" = ",
+		qual(o, .Engine),
+		"row_features_clone(&self.",
+		FEATURES_FIELD,
+		", allocator)",
+	)
 	ln(o, 1, "out.", BUFFER_FIELD, " = ", qual(o, .Engine), "interleaved_vertex_buffer_clone(", buffer, ", allocator)")
 	for b in set.binders {
 		ln(o, 1, "out.", b.field, " = ", b.procs, "_clone(&self.", b.field, ", allocator)")
@@ -505,6 +619,7 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	ln(o, 0, "// Frees the binders and their vertices, in declaration order.")
 	emit_attr(o, attr)
 	ln(o, 0, snake, "_destroy :: proc(self: ^", name, ") {")
+	ln(o, 1, qual(o, .Engine), "row_features_destroy(&self.", FEATURES_FIELD, ")")
 	ln(o, 1, qual(o, .Engine), "interleaved_vertex_buffer_destroy(", buffer, ")")
 	for b in set.binders {
 		ln(o, 1, b.procs, "_destroy(&self.", b.field, ")")
@@ -520,6 +635,8 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	ln(o, 0, table, " := ", api(o, .Engine, "Paint_Binders_Type"), "(", name, ", ", props, ") {")
 	fields := [][2]string {
 		{"new", "_make"},
+		{"repaint", "_repaint"},
+		{"replace_rows", "_replace_rows"},
 		{"vertices", "_vertices"},
 		{"populate", "_populate"},
 		{"feature_state", "_feature_state"},

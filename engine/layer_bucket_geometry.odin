@@ -329,6 +329,14 @@ bucket_geometry_vertices :: proc(self: ^Bucket_Geometry, list: ^Geometry_List($V
 	return kept_get(&self.vertices, list.key)
 }
 
+// Lets go of the vertices or the texture that the values of `buffer`, a layer's
+// paint, moved into.
+@(private)
+bucket_geometry_release_paint :: proc(self: ^Bucket_Geometry, buffer: ^Interleaved_Vertex_Buffer) {
+	kept_remove(&self.vertices, buffer.shared_vertex_vector.key)
+	kept_remove(&self.row_textures, buffer.shared_vertex_vector.key)
+}
+
 // Frees the room that the entries' lists keep for more, where it is
 // over a quarter of what they keep, once a tile's buckets uploaded.
 @(private)
@@ -416,6 +424,19 @@ kept_insert :: proc(self: ^Kept($T), key: Simple_Identity, value: T) {
 	} else {
 		inject_at(&self.entries, at, Kept_Entry(T){key, value})
 	}
+}
+
+// Frees the value of `key`, if there is one.
+@(private = "file")
+kept_remove :: proc(self: ^Kept($T), key: Simple_Identity) {
+	at, found := kept_search(self, key)
+	if !found {
+		return
+	}
+	if self.destroy_t != nil {
+		self.destroy_t(&self.entries[at].item)
+	}
+	ordered_remove(&self.entries, at)
 }
 
 @(private = "file")

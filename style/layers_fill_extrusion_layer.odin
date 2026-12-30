@@ -23,6 +23,7 @@ FILL_EXTRUSION_INFO :: Layer_Type_Info {
 // The type of a `fill-extrusion` layer. Not written after start.
 fill_extrusion_style_layer_type := Style_Layer_Type_Type(Fill_Extrusion) {
 	INFO = FILL_EXTRUSION_INFO,
+	REPAINT_ROWS = true,
 	paint_lays_out = fill_extrusion_paint_lays_out,
 	paint_layout_global_state_refs = fill_extrusion_paint_layout_global_state_refs,
 	paint_layout_host_function_refs = fill_extrusion_paint_layout_host_function_refs,

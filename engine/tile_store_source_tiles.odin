@@ -748,7 +748,7 @@ source_tiles_update_cover :: proc(self: ^Source_Tiles, update: ^Cover_Update, ct
 	self.scratch = {}
 	source_tiles_apply_cover(self, update, &desired, relayout, fade, &scratch, ctx)
 	source_tiles_reconcile_cache_and_stale_tiles(self, update, &desired, &scratch, relayout, ctx)
-	source_tiles_update_rendered_layers_and_masks(self, update.layers, &scratch)
+	source_tiles_update_rendered_layers_and_masks(self, update, ctx, &scratch)
 	self.scratch = scratch
 }
 
@@ -1196,19 +1196,43 @@ source_tiles_reconcile_cache_and_stale_tiles :: proc(
 @(private = "file")
 source_tiles_update_rendered_layers_and_masks :: proc(
 	self: ^Source_Tiles,
-	layers: []^Erased_Evaluated_Layer,
+	update: ^Cover_Update,
+	ctx: ^Store_Context,
 	scratch: ^Cover_Scratch,
 ) {
+	parameters := update.parameters
+	relayout := make([dynamic]Data_Tile_ID, context.temp_allocator)
 	for &entry in mln_style.sorted_map_values(&self.rendered) {
 		entry.needs_rendering = false
 		slot := mln_style.sorted_map_get(&self.tiles, entry.key) or_continue
 		assert(tile_is_renderable(&slot.tile))
-		for layer_properties in layers {
+		place := Repaint_Place {
+			tile       = &entry.key,
+			world      = view_world(parameters.view),
+			states     = &self.info.feature_state.current_states,
+			transforms = update.transforms,
+		}
+		for layer_properties in update.layers {
 			if rendered_is_held(&entry) &&
 			   !erased_layer_type_fades_tiles(erased_evaluated_layer_entry(layer_properties)) {
 				continue
 			}
-			entry.needs_rendering |= tile_layer_properties_updated(&slot.tile, layer_properties)
+			updated := tile_layer_properties_updated(&slot.tile, layer_properties, &place)
+			entry.needs_rendering |= updated.draws
+			if updated.relayout {
+				append(&relayout, entry.key)
+			}
+		}
+	}
+	// A tile whose buckets couldn't write a layer's new values lays out with
+	// them.
+	if len(relayout) != 0 {
+		style := source_tiles_source_style(self, update.layers, update.transforms, parameters)
+		defer support.arc_release(style)
+		for key in relayout {
+			tile := source_tiles_begin_update(self, key, ctx) or_continue
+			defer source_tiles_end_update(self, &tile)
+			tile_update_set_style(&tile, style, parameters.pixel_ratio, parameters.subdivision_granularity)
 		}
 	}
 

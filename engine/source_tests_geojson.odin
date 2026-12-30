@@ -331,10 +331,8 @@ source__tests__geojson__geojson_tiles_keep_their_layout_until_new_data_lays_out 
 		source_tiles_end_update(source, &tile)
 	}
 	shows_layout :: proc(tiles: ^One_Tile, id: Data_Tile_ID, layer_: ^Erased_Evaluated_Layer) -> bool {
-		tile, source := one_tile_begin_at(tiles, id)
-		defer source_tiles_end_update(source, &tile)
-		_, tile_ := tile_update_parts(&tile)
-		return tile_layer_properties_updated(tile_, layer_)
+		contents := tile_contents(one_tile_tile_at(tiles, id))
+		return contents != nil && contents_bucket(contents, erased_evaluated_layer_style(layer_)) != nil
 	}
 
 	thread_pool: Task_Group

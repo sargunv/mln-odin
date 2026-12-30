@@ -8,6 +8,7 @@ import mln_wire "mln:wire"
 // The binders of `properties`' values at zoom `z`.
 @(private)
 line_binders_make :: proc(properties: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Line_Binders) {
+	result.features = mln_engine.row_features_default()
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
 	result.line_dasharray = dash_array_binder_make(&properties.line_dasharray, z)
 	result.line_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.line_color, z)
@@ -60,6 +61,46 @@ line_binders_source_rows_for :: proc(paint: ^mln_style.Line_Paint_Properties(.Po
 		mln_style.evaluated_is_zoom_constant(&paint.line_pattern)
 }
 
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+@(private)
+line_binders_repaint :: proc(self: ^Line_Binders, paint: ^mln_style.Line_Paint_Properties(.Possibly_Evaluated), tile: ^mln_engine.Repaint_Tile) -> (next: Line_Binders, ok: bool) {
+	next = line_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !mln_engine.paint_property_binder_base_repopulates(&next.line_dasharray.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.line_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.line_blur.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.line_opacity.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.line_gap_width.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.line_offset.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.line_width.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.line_floor_width.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.line_pattern.paint_property_binder_base) {
+			break repaint
+		}
+		mln_engine.row_features_visit(&self.features, tile, line_binders_write_row, &next) or_break repaint
+		if tile.states != nil && line_binders_depends_on_feature_state(&next) {
+			line_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	line_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `line_binders_repaint` made, and keeps the rows' features.
+@(private)
+line_binders_replace_rows :: proc(self: ^Line_Binders, next: Line_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	line_binders_destroy(self)
+	self^ = next
+}
+
 // The paint values' vertices. Borrowed.
 @(private)
 line_binders_vertices :: proc(self: ^Line_Binders) -> ^mln_engine.Interleaved_Vertex_Buffer {
@@ -69,6 +110,13 @@ line_binders_vertices :: proc(self: ^Line_Binders) -> ^mln_engine.Interleaved_Ve
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 @(private)
 line_binders_populate :: proc(self: ^Line_Binders, cx: ^mln_engine.Populate_Context) {
+	mln_engine.row_features_record(&self.features, cx)
+	line_binders_write_row(self, cx)
+}
+
+// Writes the values as `line_binders_populate` does, without recording the feature.
+@(private)
+line_binders_write_row :: proc(self: ^Line_Binders, cx: ^mln_engine.Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -207,6 +255,7 @@ line_binders_row_uniforms :: proc(self: ^Line_Binders, evaluated: ^mln_style.Lin
 // A deep copy, in memory from `allocator`.
 @(private)
 line_binders_clone :: proc(self: ^Line_Binders, allocator := context.allocator) -> (out: Line_Binders) {
+	out.features = mln_engine.row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.line_dasharray = dash_array_binder_clone(&self.line_dasharray, allocator)
 	out.line_color = mln_engine.paint_property_binder_clone(&self.line_color, allocator)
@@ -223,6 +272,7 @@ line_binders_clone :: proc(self: ^Line_Binders, allocator := context.allocator) 
 // Frees the binders and their vertices, in declaration order.
 @(private)
 line_binders_destroy :: proc(self: ^Line_Binders) {
+	mln_engine.row_features_destroy(&self.features)
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	dash_array_binder_destroy(&self.line_dasharray)
 	mln_engine.paint_property_binder_destroy(&self.line_color)
@@ -239,6 +289,8 @@ line_binders_destroy :: proc(self: ^Line_Binders) {
 @(private, rodata)
 line_binders_type := mln_engine.Paint_Binders_Type(Line_Binders, mln_style.Line_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = line_binders_make,
+	repaint                  = line_binders_repaint,
+	replace_rows             = line_binders_replace_rows,
 	vertices                 = line_binders_vertices,
 	populate                 = line_binders_populate,
 	feature_state            = line_binders_feature_state,
@@ -251,6 +303,7 @@ line_binders_type := mln_engine.Paint_Binders_Type(Line_Binders, mln_style.Line_
 
 @(private)
 line_binders_write :: proc(self: ^Line_Binders, w: ^mln_wire.Writer) {
+	mln_engine.row_features_write(&self.features, w)
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	dash_array_binder_write(&self.line_dasharray, w)
 	mln_engine.paint_property_binder_write(&self.line_color, w)
@@ -266,6 +319,7 @@ line_binders_write :: proc(self: ^Line_Binders, w: ^mln_wire.Writer) {
 @(private)
 line_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Line_Binders {
 	read: {
+		value.features = mln_engine.row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.line_dasharray = dash_array_binder_read(type_of(value.line_dasharray), r) or_break read
 		value.line_color = mln_engine.paint_property_binder_read(type_of(value.line_color), r) or_break read

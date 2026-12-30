@@ -115,10 +115,8 @@ is_empty :: proc(contents: ^Contents) -> bool {
 shows_data :: proc(tiles: ^One_Tile, kind: mln_style.Source_Kind, layer_: ^Erased_Evaluated_Layer) -> bool {
 	#partial switch kind {
 	case .Geometry:
-		tile, source := one_tile_begin(tiles)
-		defer source_tiles_end_update(source, &tile)
-		_, tile_ := tile_update_parts(&tile)
-		return tile_layer_properties_updated(tile_, layer_)
+		contents := tile_contents(one_tile_tile(tiles))
+		return contents != nil && contents_bucket(contents, erased_evaluated_layer_style(layer_)) != nil
 	case:
 		return is_image(tile_contents(one_tile_tile(tiles)))
 	}

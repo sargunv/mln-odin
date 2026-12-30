@@ -10,6 +10,7 @@ import "base:runtime"
 import "core:fmt"
 import "core:mem"
 import "core:os"
+import "core:slice"
 import "core:strings"
 import "core:testing"
 import "mln:support/testkit"
@@ -964,13 +965,20 @@ port__derive_gen__a_bad_binders_struct_is_an_error :: proc(t: ^testing.T) {
 		t,
 		"package p\n\n// derive(PaintPropertyBinders(Props))\nB :: struct {\n\tblur: Paint_Property_Binder(f32) `attributes:\"blur\"`,\n}\n",
 		5,
-		"the binders' first field is `interleaved_vertex_buffer: Interleaved_Vertex_Buffer`",
+		"the binders' first field is `features: Row_Features`",
 		set = false,
 	)
 	expect_error(
 		t,
-		"package p\n\n// derive(PaintPropertyBinders(Props))\nB :: struct {\n\tinterleaved_vertex_buffer: Interleaved_Vertex_Buffer,\n\tblur: Paint_Property_Binder(f32),\n}\n",
+		"package p\n\n// derive(PaintPropertyBinders(Props))\nB :: struct {\n\tfeatures: Row_Features,\n\tblur: Paint_Property_Binder(f32) `attributes:\"blur\"`,\n}\n",
 		6,
+		"the binders' second field is `interleaved_vertex_buffer: Interleaved_Vertex_Buffer`",
+		set = false,
+	)
+	expect_error(
+		t,
+		"package p\n\n// derive(PaintPropertyBinders(Props))\nB :: struct {\n\tfeatures: Row_Features,\n\tinterleaved_vertex_buffer: Interleaved_Vertex_Buffer,\n\tblur: Paint_Property_Binder(f32),\n}\n",
+		7,
 		"a binder needs the attributes a program reads its values from: `attributes:\"a,b\"`",
 		set = false,
 	)
@@ -1976,6 +1984,46 @@ port__derive_gen__binders_make_feature_rows_of_whole_texels :: proc(t: ^testing.
 	uniforms := mln_builtins.circle_fixed_row_binders_row_uniforms(&fixed, &properties)
 	defer delete(uniforms.names)
 	testing.expect(t, len(uniforms.names) == 1 && uniforms.names[0] == "blur")
+}
+
+@(test)
+port__derive_gen__binders_repaint_the_rows_of_their_features :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	properties := circle_evaluated()
+	defer mln_style.circle_paint_properties_destroy(&properties)
+	rows := mln_builtins.circle_row_binders_make(&properties, 10)
+	defer mln_builtins.circle_row_binders_destroy(&rows)
+	for index, row in ([?]int{4, 2}) {
+		cx := mln_engine.Populate_Context {
+			length = row + 1,
+			index  = index,
+		}
+		mln_builtins.circle_row_binders_populate(&rows, &cx)
+	}
+	testing.expect(t, slice.equal(rows.features.indexes[:], []u32{4, 2}))
+
+	unreadable := mln_engine.Repaint_Tile {
+		zoom     = 10,
+		features = 4,
+	}
+	_, ok := mln_builtins.circle_row_binders_repaint(&rows, &properties, &unreadable)
+	testing.expect(t, !ok)
+
+	properties.circle_radius.constant = 7
+	tile := mln_engine.Repaint_Tile {
+		zoom     = 10,
+		features = 5,
+	}
+	next, repainted := mln_builtins.circle_row_binders_repaint(&rows, &properties, &tile)
+	testing.expect(t, repainted && len(next.features.indexes) == 0)
+	mln_builtins.circle_row_binders_replace_rows(&rows, next)
+	testing.expect(t, slice.equal(rows.features.indexes[:], []u32{4, 2}))
+	buffer := &rows.interleaved_vertex_buffer
+	testing.expect_value(t, buffer.vertex_count, 2)
+	for row in 0 ..< 2 {
+		radius := buffer.shared_vertex_vector.data[row * buffer.stride + rows.circle_radius.offset:][:4]
+		testing.expect_value(t, (^f32)(raw_data(radius))^, 7)
+	}
 }
 
 @(test)

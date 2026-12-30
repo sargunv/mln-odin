@@ -8,6 +8,7 @@ import mln_wire "mln:wire"
 // The binders of `properties`' values at zoom `z`.
 @(private)
 fill_binders_make :: proc(properties: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Fill_Binders) {
+	result.features = mln_engine.row_features_default()
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
 	result.fill_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.fill_color, z)
 	result.fill_outline_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.fill_outline_color, z)
@@ -40,6 +41,41 @@ fill_binders_source_rows_for :: proc(paint: ^mln_style.Fill_Paint_Properties(.Po
 		mln_style.evaluated_is_zoom_constant(&paint.fill_opacity)
 }
 
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+@(private)
+fill_binders_repaint :: proc(self: ^Fill_Binders, paint: ^mln_style.Fill_Paint_Properties(.Possibly_Evaluated), tile: ^mln_engine.Repaint_Tile) -> (next: Fill_Binders, ok: bool) {
+	next = fill_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !mln_engine.paint_property_binder_base_repopulates(&next.fill_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.fill_outline_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.fill_pattern.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.fill_opacity.paint_property_binder_base) {
+			break repaint
+		}
+		mln_engine.row_features_visit(&self.features, tile, fill_binders_write_row, &next) or_break repaint
+		if tile.states != nil && fill_binders_depends_on_feature_state(&next) {
+			fill_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	fill_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `fill_binders_repaint` made, and keeps the rows' features.
+@(private)
+fill_binders_replace_rows :: proc(self: ^Fill_Binders, next: Fill_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	fill_binders_destroy(self)
+	self^ = next
+}
+
 // The paint values' vertices. Borrowed.
 @(private)
 fill_binders_vertices :: proc(self: ^Fill_Binders) -> ^mln_engine.Interleaved_Vertex_Buffer {
@@ -49,6 +85,13 @@ fill_binders_vertices :: proc(self: ^Fill_Binders) -> ^mln_engine.Interleaved_Ve
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 @(private)
 fill_binders_populate :: proc(self: ^Fill_Binders, cx: ^mln_engine.Populate_Context) {
+	mln_engine.row_features_record(&self.features, cx)
+	fill_binders_write_row(self, cx)
+}
+
+// Writes the values as `fill_binders_populate` does, without recording the feature.
+@(private)
+fill_binders_write_row :: proc(self: ^Fill_Binders, cx: ^mln_engine.Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -139,6 +182,7 @@ fill_binders_row_uniforms :: proc(self: ^Fill_Binders, evaluated: ^mln_style.Fil
 // A deep copy, in memory from `allocator`.
 @(private)
 fill_binders_clone :: proc(self: ^Fill_Binders, allocator := context.allocator) -> (out: Fill_Binders) {
+	out.features = mln_engine.row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.fill_color = mln_engine.paint_property_binder_clone(&self.fill_color, allocator)
 	out.fill_outline_color = mln_engine.paint_property_binder_clone(&self.fill_outline_color, allocator)
@@ -150,6 +194,7 @@ fill_binders_clone :: proc(self: ^Fill_Binders, allocator := context.allocator) 
 // Frees the binders and their vertices, in declaration order.
 @(private)
 fill_binders_destroy :: proc(self: ^Fill_Binders) {
+	mln_engine.row_features_destroy(&self.features)
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	mln_engine.paint_property_binder_destroy(&self.fill_color)
 	mln_engine.paint_property_binder_destroy(&self.fill_outline_color)
@@ -161,6 +206,8 @@ fill_binders_destroy :: proc(self: ^Fill_Binders) {
 @(private, rodata)
 fill_binders_type := mln_engine.Paint_Binders_Type(Fill_Binders, mln_style.Fill_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = fill_binders_make,
+	repaint                  = fill_binders_repaint,
+	replace_rows             = fill_binders_replace_rows,
 	vertices                 = fill_binders_vertices,
 	populate                 = fill_binders_populate,
 	feature_state            = fill_binders_feature_state,
@@ -173,6 +220,7 @@ fill_binders_type := mln_engine.Paint_Binders_Type(Fill_Binders, mln_style.Fill_
 
 @(private)
 fill_binders_write :: proc(self: ^Fill_Binders, w: ^mln_wire.Writer) {
+	mln_engine.row_features_write(&self.features, w)
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	mln_engine.paint_property_binder_write(&self.fill_color, w)
 	mln_engine.paint_property_binder_write(&self.fill_outline_color, w)
@@ -183,6 +231,7 @@ fill_binders_write :: proc(self: ^Fill_Binders, w: ^mln_wire.Writer) {
 @(private)
 fill_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Fill_Binders {
 	read: {
+		value.features = mln_engine.row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.fill_color = mln_engine.paint_property_binder_read(type_of(value.fill_color), r) or_break read
 		value.fill_outline_color = mln_engine.paint_property_binder_read(type_of(value.fill_outline_color), r) or_break read

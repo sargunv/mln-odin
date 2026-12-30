@@ -32,6 +32,7 @@ SYMBOL_FILTER_READS_CAMERA :: true
 // The type of a `symbol` layer. Not written after start.
 symbol_style_layer_type := Style_Layer_Type_Type(Symbol) {
 	INFO = SYMBOL_INFO,
+	REPAINT_ROWS = true,
 	FILTER_READS_CAMERA = SYMBOL_FILTER_READS_CAMERA,
 	has_section_overrides = symbol_has_section_overrides,
 	content_elevation = symbol_content_elevation,

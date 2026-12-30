@@ -155,18 +155,22 @@ kept_section :: proc(
 	section: ^mln_style.Expression_Value,
 	allocator := context.allocator,
 ) -> ^mln_style.Expression_Value {
+	return optional_section_clone(section, allocator) if section_overrides(section) else nil
+}
+
+// Whether `section` overrides anything. Nil is allowed.
+@(private = "file")
+section_overrides :: proc(section: ^mln_style.Expression_Value) -> bool {
 	if section == nil {
-		return nil
+		return false
 	}
 	#partial switch options in section {
 	case mln_style.Expression_Value_Null:
-		return nil
+		return false
 	case ^mln_style.Object_Type:
-		if mln_style.sorted_map_len(options) == 0 {
-			return nil
-		}
+		return mln_style.sorted_map_len(options) != 0
 	}
-	return optional_section_clone(section, allocator)
+	return true
 }
 
 // Records the vertices from `start` to `cx.length` of `cx.feature`, to evaluate
@@ -1588,6 +1592,17 @@ cross_faded_paint_property_binder_binder_vertex_count :: proc(
 // Writes the pattern of `cx.feature` into `buffer` for the vertices up to
 // `cx.length`; `cx.pattern_dependencies` is nil for a feature without one.
 @(private = "file")
+cross_faded_paint_property_binder_repopulates :: proc(base: ^Paint_Property_Binder_Base) -> bool {
+	self := container_of(
+		base,
+		Cross_Faded_Paint_Property_Binder(mln_style.Expression_Image),
+		"paint_property_binder_base",
+	)
+	_, constant := self.kind.(Cross_Faded_Paint_Property_Binder_Kind_Constant(mln_style.Expression_Image))
+	return constant
+}
+
+@(private = "file")
 cross_faded_paint_property_binder_populate :: proc(
 	base: ^Paint_Property_Binder_Base,
 	buffer: ^Interleaved_Vertex_Buffer,
@@ -1685,6 +1700,112 @@ Populate_Context :: struct {
 	formatted_section:    ^mln_style.Expression_Value, // Borrowed: valid until the call it is passed to returns.
 }
 
+// Where a tile's binders write their values again. Stack-built; never stored.
+Repaint_Tile :: struct {
+	// The tile's zoom.
+	zoom:      f32,
+	canonical: ^mln_style.Canonical_Tile_ID, // Borrowed: valid until the call it is passed to returns.
+	world:     ^mln_style.World_Mapping, // Borrowed: valid until the call it is passed to returns.
+	// The layer of the tile's data that has the features.
+	layer:     ^Tile_Layer, // Borrowed: valid until the call it is passed to returns.
+	// The states of the layer's features; nil for none.
+	states:    ^Feature_States, // Borrowed: valid until the call it is passed to returns.
+}
+
+// The source feature of each indexed row, including formatted text overrides.
+//
+// Free it with `row_features_destroy`.
+// derive(Wire)
+Row_Features :: struct {
+	indexes:  [dynamic]u32, // Owned.
+	sections: [dynamic]Row_Section, // Owned, each from the array's allocator.
+}
+
+// The overrides of the formatted section that the row `row` is of.
+// derive(Wire)
+Row_Section :: struct {
+	row:   u32,
+	value: mln_style.Expression_Value, // Owned.
+}
+
+// The features of no row, whose lists grow in memory from `allocator`.
+@(require_results)
+row_features_default :: proc(allocator := context.allocator) -> Row_Features {
+	return {indexes = make([dynamic]u32, allocator), sections = make([dynamic]Row_Section, allocator)}
+}
+
+// Returns memory from `allocator`; free it with `row_features_destroy`.
+@(require_results)
+row_features_clone :: proc(self: ^Row_Features, allocator := context.allocator) -> Row_Features {
+	clone := Row_Features {
+		indexes  = slice.clone_to_dynamic(self.indexes[:], allocator),
+		sections = make([dynamic]Row_Section, 0, len(self.sections), allocator),
+	}
+	for &section in self.sections {
+		append(&clone.sections, Row_Section{section.row, mln_style.expression_value_clone(&section.value, allocator)})
+	}
+	return clone
+}
+
+row_features_destroy :: proc(self: ^Row_Features) {
+	delete(self.indexes)
+	for &section in self.sections {
+		mln_style.expression_value_destroy(&section.value, self.sections.allocator)
+	}
+	delete(self.sections)
+	self^ = {}
+}
+
+// Records `cx`'s feature and section as those of the next row.
+row_features_record :: proc(self: ^Row_Features, cx: ^Populate_Context) {
+	if section_overrides(cx.formatted_section) {
+		append(
+			&self.sections,
+			Row_Section {
+				u32(len(self.indexes)),
+				mln_style.expression_value_clone(cx.formatted_section, self.sections.allocator),
+			},
+		)
+	}
+	append(&self.indexes, u32(cx.index))
+}
+
+// Calls `write` for the feature of each row in order, read again from `tile`'s
+// data, with the row as `Populate_Context.length` and no pattern. False: a
+// feature can't be read, and `write` wasn't called for its row or later ones.
+@(require_results)
+row_features_visit :: proc(
+	self: ^Row_Features,
+	tile: ^Repaint_Tile,
+	write: proc(data: ^$D, cx: ^Populate_Context),
+	data: ^D,
+) -> bool {
+	positions: Image_Positions
+	section := 0
+	for index, row in self.indexes {
+		cx := Populate_Context {
+			length            = row + 1,
+			index             = int(index),
+			pattern_positions = &positions,
+			canonical         = tile.canonical,
+			world             = tile.world,
+		}
+		if section < len(self.sections) && int(self.sections[section].row) == row {
+			cx.formatted_section = &self.sections[section].value
+			section += 1
+		}
+		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+		feature, err := tile_layer_feature(tile.layer, int(index), context.temp_allocator)
+		if err != nil {
+			return false
+		}
+		defer tile_data_feature_destroy(&feature)
+		cx.feature = &feature.geometry_tile_feature
+		write(data, &cx)
+	}
+	return true
+}
+
 // What a layer's set of binders and `bind_paint_property` do
 // with either binder enum.
 //
@@ -1698,6 +1819,8 @@ Paint_Property_Binder_Base :: struct {
 
 Paint_Property_Binder_Base_VTable :: struct {
 	set_interleaved:          proc(self: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer),
+	// nil: true.
+	repopulates:              proc(self: ^Paint_Property_Binder_Base) -> bool,
 	populate:                 proc(
 		self: ^Paint_Property_Binder_Base,
 		buffer: ^Interleaved_Vertex_Buffer,
@@ -1730,6 +1853,12 @@ paint_property_binder_base_set_interleaved :: proc(
 	buffer: ^Interleaved_Vertex_Buffer,
 ) {
 	self.vtable.set_interleaved(self, buffer)
+}
+
+// Whether the binder needs only the source feature to populate a row.
+@(require_results)
+paint_property_binder_base_repopulates :: proc(self: ^Paint_Property_Binder_Base) -> bool {
+	return self.vtable.repopulates == nil || self.vtable.repopulates(self)
 }
 
 // Writes the values of `cx.feature`, the feature at `cx.index`, into
@@ -1922,6 +2051,7 @@ paint_property_binder_vtable :: proc($T: typeid) -> ^Paint_Property_Binder_Base_
 @(private = "file", rodata)
 cross_faded_paint_property_binder_vtable := Paint_Property_Binder_Base_VTable {
 	set_interleaved     = cross_faded_paint_property_binder_set_interleaved,
+	repopulates         = cross_faded_paint_property_binder_repopulates,
 	populate            = cross_faded_paint_property_binder_populate,
 	binder_vertex_count = cross_faded_paint_property_binder_binder_vertex_count,
 	attribute           = cross_faded_paint_property_binder_attribute,
@@ -2071,6 +2201,13 @@ Paint_Binders_Type :: struct($B, $P: typeid) {
 	// The binders of `paint` in a tile at `zoom`, whose memory is from
 	// `context.allocator`.
 	new:                      proc(paint: ^P, zoom: f32) -> B `debug:"new"`,
+	// Binders of `paint`'s values, with rows of the same features read again from
+	// `tile`'s data; not ok where layout owns what the values need. Their memory is
+	// from `context.allocator`. nil: never ok.
+	repaint:                  proc(self: ^B, paint: ^P, tile: ^Repaint_Tile) -> (next: B, ok: bool),
+	// Takes ownership of `next`, which `repaint` made, and keeps the features of
+	// the geometry's rows. nil where `repaint` is.
+	replace_rows:             proc(self: ^B, next: B),
 	// The interleaved values in the order the layout populated them. Borrowed:
 	// valid while the binders live.
 	vertices:                 proc(self: ^B) -> ^Interleaved_Vertex_Buffer,

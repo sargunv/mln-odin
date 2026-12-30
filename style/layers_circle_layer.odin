@@ -22,6 +22,7 @@ CIRCLE_INFO :: Layer_Type_Info {
 // The type of a `circle` layer. Not written after start.
 circle_style_layer_type := Style_Layer_Type_Type(Circle) {
 	INFO = CIRCLE_INFO,
+	REPAINT_ROWS = true,
 	clone_layout = circle_layout_properties_clone,
 	destroy_layout = circle_layout_properties_destroy,
 	clone_paint = circle_paint_properties_clone,

@@ -17,6 +17,7 @@ import mln_wire "mln:wire"
 // derive(PaintPropertyBinders(mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Symbol_Icon_Binders :: struct {
+	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	icon_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"fill_color"`,
 	icon_halo_color:           mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"halo_color"`,
@@ -44,6 +45,7 @@ symbol_icon_binders_row_layout :: proc(self: ^Symbol_Icon_Binders) -> u32 {
 // derive(PaintPropertyBinders(mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Symbol_Text_Binders :: struct {
+	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	text_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"fill_color"`,
 	text_halo_color:           mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"halo_color"`,

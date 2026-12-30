@@ -24,6 +24,42 @@ circle_binders_make :: proc(properties: ^mln_style.Circle_Paint_Properties(.Poss
 	return
 }
 
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+circle_binders_repaint :: proc(self: ^Circle_Binders, paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated), tile: ^mln_engine.Repaint_Tile) -> (next: Circle_Binders, ok: bool) {
+	next = circle_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !mln_engine.paint_property_binder_base_repopulates(&next.circle_blur.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.circle_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.circle_opacity.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.circle_radius.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.circle_stroke_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.circle_stroke_opacity.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.circle_stroke_width.paint_property_binder_base) {
+			break repaint
+		}
+		mln_engine.row_features_visit(&self.features, tile, circle_binders_write_row, &next) or_break repaint
+		if tile.states != nil && circle_binders_depends_on_feature_state(&next) {
+			circle_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	circle_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `circle_binders_repaint` made, and keeps the rows' features.
+circle_binders_replace_rows :: proc(self: ^Circle_Binders, next: Circle_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	circle_binders_destroy(self)
+	self^ = next
+}
+
 // The paint values' vertices. Borrowed.
 circle_binders_vertices :: proc(self: ^Circle_Binders) -> ^mln_engine.Interleaved_Vertex_Buffer {
 	return &self.interleaved_vertex_buffer
@@ -31,6 +67,12 @@ circle_binders_vertices :: proc(self: ^Circle_Binders) -> ^mln_engine.Interleave
 
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 circle_binders_populate :: proc(self: ^Circle_Binders, cx: ^mln_engine.Populate_Context) {
+	mln_engine.row_features_record(&self.features, cx)
+	circle_binders_write_row(self, cx)
+}
+
+// Writes the values as `circle_binders_populate` does, without recording the feature.
+circle_binders_write_row :: proc(self: ^Circle_Binders, cx: ^mln_engine.Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -131,6 +173,7 @@ circle_binders_bind_paint :: proc(self: ^Circle_Binders, res: ^mln_engine.Resour
 
 // A deep copy, in memory from `allocator`.
 circle_binders_clone :: proc(self: ^Circle_Binders, allocator := context.allocator) -> (out: Circle_Binders) {
+	out.features = mln_engine.row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.circle_blur = mln_engine.paint_property_binder_clone(&self.circle_blur, allocator)
 	out.circle_color = mln_engine.paint_property_binder_clone(&self.circle_color, allocator)
@@ -144,6 +187,7 @@ circle_binders_clone :: proc(self: ^Circle_Binders, allocator := context.allocat
 
 // Frees the binders and their vertices, in declaration order.
 circle_binders_destroy :: proc(self: ^Circle_Binders) {
+	mln_engine.row_features_destroy(&self.features)
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	mln_engine.paint_property_binder_destroy(&self.circle_blur)
 	mln_engine.paint_property_binder_destroy(&self.circle_color)
@@ -158,6 +202,8 @@ circle_binders_destroy :: proc(self: ^Circle_Binders) {
 @(private, rodata)
 circle_binders_type := mln_engine.Paint_Binders_Type(Circle_Binders, mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = circle_binders_make,
+	repaint                  = circle_binders_repaint,
+	replace_rows             = circle_binders_replace_rows,
 	vertices                 = circle_binders_vertices,
 	populate                 = circle_binders_populate,
 	feature_state            = circle_binders_feature_state,
@@ -169,6 +215,7 @@ circle_binders_type := mln_engine.Paint_Binders_Type(Circle_Binders, mln_style.C
 }
 
 circle_binders_write :: proc(self: ^Circle_Binders, w: ^mln_wire.Writer) {
+	mln_engine.row_features_write(&self.features, w)
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	mln_engine.paint_property_binder_write(&self.circle_blur, w)
 	mln_engine.paint_property_binder_write(&self.circle_color, w)
@@ -181,6 +228,7 @@ circle_binders_write :: proc(self: ^Circle_Binders, w: ^mln_wire.Writer) {
 
 circle_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Circle_Binders {
 	read: {
+		value.features = mln_engine.row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.circle_blur = mln_engine.paint_property_binder_read(type_of(value.circle_blur), r) or_break read
 		value.circle_color = mln_engine.paint_property_binder_read(type_of(value.circle_color), r) or_break read
@@ -218,6 +266,37 @@ circle_row_binders_source_rows_for :: proc(paint: ^mln_style.Circle_Paint_Proper
 		mln_style.evaluated_is_zoom_constant(&paint.circle_radius)
 }
 
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+circle_row_binders_repaint :: proc(self: ^Circle_Row_Binders, paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated), tile: ^mln_engine.Repaint_Tile) -> (next: Circle_Row_Binders, ok: bool) {
+	next = circle_row_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !mln_engine.paint_property_binder_base_repopulates(&next.circle_color.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.circle_radius.paint_property_binder_base) {
+			break repaint
+		}
+		mln_engine.row_features_visit(&self.features, tile, circle_row_binders_write_row, &next) or_break repaint
+		if tile.states != nil && circle_row_binders_depends_on_feature_state(&next) {
+			circle_row_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	circle_row_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `circle_row_binders_repaint` made, and keeps the rows' features.
+circle_row_binders_replace_rows :: proc(self: ^Circle_Row_Binders, next: Circle_Row_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	circle_row_binders_destroy(self)
+	self^ = next
+}
+
 // The paint values' vertices. Borrowed.
 circle_row_binders_vertices :: proc(self: ^Circle_Row_Binders) -> ^mln_engine.Interleaved_Vertex_Buffer {
 	return &self.interleaved_vertex_buffer
@@ -225,6 +304,12 @@ circle_row_binders_vertices :: proc(self: ^Circle_Row_Binders) -> ^mln_engine.In
 
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 circle_row_binders_populate :: proc(self: ^Circle_Row_Binders, cx: ^mln_engine.Populate_Context) {
+	mln_engine.row_features_record(&self.features, cx)
+	circle_row_binders_write_row(self, cx)
+}
+
+// Writes the values as `circle_row_binders_populate` does, without recording the feature.
+circle_row_binders_write_row :: proc(self: ^Circle_Row_Binders, cx: ^mln_engine.Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -305,6 +390,7 @@ circle_row_binders_bind_paint :: proc(self: ^Circle_Row_Binders, res: ^mln_engin
 
 // A deep copy, in memory from `allocator`.
 circle_row_binders_clone :: proc(self: ^Circle_Row_Binders, allocator := context.allocator) -> (out: Circle_Row_Binders) {
+	out.features = mln_engine.row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.circle_color = mln_engine.paint_property_binder_clone(&self.circle_color, allocator)
 	out.circle_radius = mln_engine.paint_property_binder_clone(&self.circle_radius, allocator)
@@ -313,6 +399,7 @@ circle_row_binders_clone :: proc(self: ^Circle_Row_Binders, allocator := context
 
 // Frees the binders and their vertices, in declaration order.
 circle_row_binders_destroy :: proc(self: ^Circle_Row_Binders) {
+	mln_engine.row_features_destroy(&self.features)
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	mln_engine.paint_property_binder_destroy(&self.circle_color)
 	mln_engine.paint_property_binder_destroy(&self.circle_radius)
@@ -322,6 +409,8 @@ circle_row_binders_destroy :: proc(self: ^Circle_Row_Binders) {
 @(private, rodata)
 circle_row_binders_type := mln_engine.Paint_Binders_Type(Circle_Row_Binders, mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = circle_row_binders_make,
+	repaint                  = circle_row_binders_repaint,
+	replace_rows             = circle_row_binders_replace_rows,
 	vertices                 = circle_row_binders_vertices,
 	populate                 = circle_row_binders_populate,
 	feature_state            = circle_row_binders_feature_state,
@@ -333,6 +422,7 @@ circle_row_binders_type := mln_engine.Paint_Binders_Type(Circle_Row_Binders, mln
 }
 
 circle_row_binders_write :: proc(self: ^Circle_Row_Binders, w: ^mln_wire.Writer) {
+	mln_engine.row_features_write(&self.features, w)
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	mln_engine.paint_property_binder_write(&self.circle_color, w)
 	mln_engine.paint_property_binder_write(&self.circle_radius, w)
@@ -340,6 +430,7 @@ circle_row_binders_write :: proc(self: ^Circle_Row_Binders, w: ^mln_wire.Writer)
 
 circle_row_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Circle_Row_Binders {
 	read: {
+		value.features = mln_engine.row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.circle_color = mln_engine.paint_property_binder_read(type_of(value.circle_color), r) or_break read
 		value.circle_radius = mln_engine.paint_property_binder_read(type_of(value.circle_radius), r) or_break read
@@ -362,6 +453,37 @@ circle_fixed_row_binders_make :: proc(properties: ^mln_style.Circle_Paint_Proper
 	return
 }
 
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+circle_fixed_row_binders_repaint :: proc(self: ^Circle_Fixed_Row_Binders, paint: ^mln_style.Circle_Paint_Properties(.Possibly_Evaluated), tile: ^mln_engine.Repaint_Tile) -> (next: Circle_Fixed_Row_Binders, ok: bool) {
+	next = circle_fixed_row_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !mln_engine.paint_property_binder_base_repopulates(&next.circle_radius.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.circle_blur.paint_property_binder_base) {
+			break repaint
+		}
+		mln_engine.row_features_visit(&self.features, tile, circle_fixed_row_binders_write_row, &next) or_break repaint
+		if tile.states != nil && circle_fixed_row_binders_depends_on_feature_state(&next) {
+			circle_fixed_row_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	circle_fixed_row_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `circle_fixed_row_binders_repaint` made, and keeps the rows' features.
+circle_fixed_row_binders_replace_rows :: proc(self: ^Circle_Fixed_Row_Binders, next: Circle_Fixed_Row_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	circle_fixed_row_binders_destroy(self)
+	self^ = next
+}
+
 // The paint values' vertices. Borrowed.
 circle_fixed_row_binders_vertices :: proc(self: ^Circle_Fixed_Row_Binders) -> ^mln_engine.Interleaved_Vertex_Buffer {
 	return &self.interleaved_vertex_buffer
@@ -369,6 +491,12 @@ circle_fixed_row_binders_vertices :: proc(self: ^Circle_Fixed_Row_Binders) -> ^m
 
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 circle_fixed_row_binders_populate :: proc(self: ^Circle_Fixed_Row_Binders, cx: ^mln_engine.Populate_Context) {
+	mln_engine.row_features_record(&self.features, cx)
+	circle_fixed_row_binders_write_row(self, cx)
+}
+
+// Writes the values as `circle_fixed_row_binders_populate` does, without recording the feature.
+circle_fixed_row_binders_write_row :: proc(self: ^Circle_Fixed_Row_Binders, cx: ^mln_engine.Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -449,6 +577,7 @@ circle_fixed_row_binders_bind_paint :: proc(self: ^Circle_Fixed_Row_Binders, res
 
 // A deep copy, in memory from `allocator`.
 circle_fixed_row_binders_clone :: proc(self: ^Circle_Fixed_Row_Binders, allocator := context.allocator) -> (out: Circle_Fixed_Row_Binders) {
+	out.features = mln_engine.row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.circle_radius = mln_engine.paint_property_binder_clone(&self.circle_radius, allocator)
 	out.circle_blur = mln_engine.paint_property_binder_clone(&self.circle_blur, allocator)
@@ -457,6 +586,7 @@ circle_fixed_row_binders_clone :: proc(self: ^Circle_Fixed_Row_Binders, allocato
 
 // Frees the binders and their vertices, in declaration order.
 circle_fixed_row_binders_destroy :: proc(self: ^Circle_Fixed_Row_Binders) {
+	mln_engine.row_features_destroy(&self.features)
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	mln_engine.paint_property_binder_destroy(&self.circle_radius)
 	mln_engine.paint_property_binder_destroy(&self.circle_blur)
@@ -466,6 +596,8 @@ circle_fixed_row_binders_destroy :: proc(self: ^Circle_Fixed_Row_Binders) {
 @(private, rodata)
 circle_fixed_row_binders_type := mln_engine.Paint_Binders_Type(Circle_Fixed_Row_Binders, mln_style.Circle_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = circle_fixed_row_binders_make,
+	repaint                  = circle_fixed_row_binders_repaint,
+	replace_rows             = circle_fixed_row_binders_replace_rows,
 	vertices                 = circle_fixed_row_binders_vertices,
 	populate                 = circle_fixed_row_binders_populate,
 	feature_state            = circle_fixed_row_binders_feature_state,
@@ -477,6 +609,7 @@ circle_fixed_row_binders_type := mln_engine.Paint_Binders_Type(Circle_Fixed_Row_
 }
 
 circle_fixed_row_binders_write :: proc(self: ^Circle_Fixed_Row_Binders, w: ^mln_wire.Writer) {
+	mln_engine.row_features_write(&self.features, w)
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	mln_engine.paint_property_binder_write(&self.circle_radius, w)
 	mln_engine.paint_property_binder_write(&self.circle_blur, w)
@@ -484,6 +617,7 @@ circle_fixed_row_binders_write :: proc(self: ^Circle_Fixed_Row_Binders, w: ^mln_
 
 circle_fixed_row_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Circle_Fixed_Row_Binders {
 	read: {
+		value.features = mln_engine.row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.circle_radius = mln_engine.paint_property_binder_read(type_of(value.circle_radius), r) or_break read
 		value.circle_blur = mln_engine.paint_property_binder_read(type_of(value.circle_blur), r) or_break read

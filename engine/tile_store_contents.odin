@@ -245,18 +245,6 @@ layout_buckets_bucket :: proc(self: ^Layout_Buckets, index: int) -> ^Erased_Buck
 	return self.buckets[index] if index >= 0 && index < len(self.buckets) else nil
 }
 
-// The values the layout laid the layer `layer_id` out with, in place, whose
-// strong reference the caller may replace; nil for a layer it didn't lay out.
-// Borrowed: valid while `self` is unchanged.
-@(private)
-layout_buckets_layer :: proc(self: ^Layout_Buckets, layer_id: string) -> ^^Erased_Evaluated_Layer {
-	index, found := self.layers[layer_id]
-	if !found || index >= len(self.laid) {
-		return nil
-	}
-	return &self.laid[index].layer
-}
-
 // A layout: each layer's bucket, and the feature index. Free it with
 // `layout_result_destroy`. Crosses threads.
 @(private)
@@ -725,9 +713,34 @@ Geometry_Contents :: struct {
 	textures:        Tile_Atlas_Textures, // Owned.
 	// The geometry the buckets' uploads moved into the context's stores.
 	bucket_geometry: Bucket_Geometry, // Owned.
+	// Whether a layer's new values asked for a layout, which these contents'
+	// buckets couldn't repaint to (`contents_layer_properties_updated`): it asks
+	// once.
+	relayout_asked:  bool,
 	// The allocator of `deps`, `textures`, `bucket_geometry` and of the box a
 	// `Contents` holds.
 	allocator:       runtime.Allocator,
+}
+
+// Where a tile's buckets write their values again, when a layer's values change
+// (`Paint_Binders_Type.repaint`). Built on the caller's stack.
+@(private)
+Repaint_Place :: struct {
+	tile:       ^Data_Tile_ID, // Borrowed: valid during the call it is passed to.
+	world:      ^mln_style.World_Mapping, // Borrowed: valid during the call it is passed to.
+	// The source's feature states.
+	states:     ^Layer_Feature_States, // Borrowed: valid during the call it is passed to.
+	transforms: ^Source_Transforms, // Borrowed: valid during the call it is passed to.
+}
+
+// What a layer's new values did to a tile's contents
+// (`contents_layer_properties_updated`).
+@(private)
+Layer_Update :: struct {
+	// Whether the tile draws the layer.
+	draws:    bool,
+	// Whether the tile needs laying out again for them.
+	relayout: bool,
 }
 
 // Shared camera, layer, ground, and option context for a rendered-feature query.
@@ -1050,32 +1063,113 @@ contents_bucket :: proc(self: ^Contents, layer_impl: ^mln_style.Erased_Layer_Sty
 
 // Whether a layer with `layer_properties` draws from these contents: for a
 // geometry tile, whether its layout has the layer, whose render data then takes
-// the new properties if only their values changed. Borrows `layer_properties`,
-// and retains it where it takes it.
+// the new properties. Where their data-driven values changed, its bucket writes
+// them again from the tile's data at `place` (`geometry_contents_repaint`), or the
+// tile lays out again. Borrows `layer_properties`, and retains it where it takes
+// it.
 @(private)
-contents_layer_properties_updated :: proc(self: ^Contents, layer_properties: ^Erased_Evaluated_Layer) -> bool {
-	contents, ok := self.(^Geometry_Contents)
-	if !ok {
-		_, empty := self.(Contents_Empty)
-		return !empty
+contents_layer_properties_updated :: proc(
+	self: ^Contents,
+	layer_properties: ^Erased_Evaluated_Layer,
+	place: ^Repaint_Place,
+) -> Layer_Update {
+	if contents, ok := self.(^Geometry_Contents); ok {
+		return geometry_contents_layer_properties_updated(contents, layer_properties, place)
 	}
-	layer_impl := erased_evaluated_layer_style(layer_properties)
-	layer := layout_buckets_layer(&contents.result.layer_render_data, mln_style.erased_layer_style_base(layer_impl).id)
-	if layer == nil {
-		return false
+	_, empty := self.(Contents_Empty)
+	return {draws = !empty}
+}
+
+// `contents_layer_properties_updated` of a geometry tile.
+@(private = "file")
+geometry_contents_layer_properties_updated :: proc(
+	self: ^Geometry_Contents,
+	layer_properties: ^Erased_Evaluated_Layer,
+	place: ^Repaint_Place,
+) -> (
+	update: Layer_Update,
+) {
+	style := erased_evaluated_layer_style(layer_properties)
+	buckets := &self.result.layer_render_data
+	index, found := buckets.layers[mln_style.erased_layer_style_base(style).id]
+	if !found || index >= len(buckets.laid) {
+		return
 	}
+	laid := &buckets.laid[index]
+	old_style := erased_evaluated_layer_style(laid.layer)
 	// A layer that changed type meanwhile isn't laid out (see
 	// `layout_result_layer_bucket`).
-	laid_type := mln_style.erased_layer_style_type_name(erased_evaluated_layer_style(layer^))
-	if laid_type != mln_style.erased_layer_style_type_name(layer_impl) {
+	if mln_style.erased_layer_style_type_name(old_style) != mln_style.erased_layer_style_type_name(style) {
+		return
+	}
+	update.draws = true
+	if laid.layer == layer_properties {
+		return
+	}
+	same_style := old_style == style
+	same_constants := erased_evaluated_layer_has_same_constants(laid.layer, layer_properties)
+	if !same_style && mln_style.erased_layer_style_relayout_difference(old_style, style) {
+		// The source already requested a new layout.
+		return
+	}
+	if mln_style.erased_layer_style_repaints_rows(old_style) &&
+	   (!same_constants || (!same_style && mln_style.erased_layer_style_layout_difference(old_style, style))) {
+		if self.relayout_asked {
+			return
+		}
+		if !geometry_contents_repaint(self, index, layer_properties, place) {
+			self.relayout_asked = true
+			update.relayout = true
+			return
+		}
+	} else if !same_constants {
+		return
+	}
+	previous := laid.layer
+	laid.layer = erased_evaluated_layer_retain(layer_properties)
+	erased_evaluated_layer_release(previous)
+	return
+}
+
+// Brings the bucket of the laid layer `index` to the paint values of
+// `layer_properties`, from the tile's data, at `place` (`erased_bucket_repaint`).
+// False: the tile needs a layout for them.
+@(private = "file", require_results)
+geometry_contents_repaint :: proc(
+	self: ^Geometry_Contents,
+	index: int,
+	layer_properties: ^Erased_Evaluated_Layer,
+	place: ^Repaint_Place,
+) -> bool {
+	data := query_feature_index_data(self.result.feature_index)
+	if data == nil {
 		return false
 	}
-	if layer^ != layer_properties && erased_evaluated_layer_has_same_constants(layer^, layer_properties) {
-		previous := layer^
-		layer^ = erased_evaluated_layer_retain(layer_properties)
-		erased_evaluated_layer_release(previous)
+	base := mln_style.erased_layer_style_base(erased_evaluated_layer_style(layer_properties))
+	// A transform can replace or reorder the source features.
+	if source_transforms_for_layer(place.transforms, base.id) != nil {
+		return false
 	}
-	return true
+	source_layer, ok, err := tile_tile_data_layer(data, base.source_layer, self.allocator)
+	if err != nil || !ok {
+		return false
+	}
+	defer tile_layer_destroy(&source_layer)
+	tile := Repaint_Tile {
+		zoom      = f32(place.tile.overscaled_z),
+		canonical = &place.tile.canonical,
+		world     = place.world,
+		layer     = &source_layer,
+		states    = &place.states[base.source_layer],
+	}
+	buckets := &self.result.layer_render_data
+	return erased_bucket_repaint(
+		buckets.buckets[buckets.laid[index].bucket],
+		base.id,
+		erased_evaluated_layer_paint(layer_properties),
+		&tile,
+		&self.bucket_geometry,
+	)
 }
 
 // What `release` gives the workers to free. Crosses threads.

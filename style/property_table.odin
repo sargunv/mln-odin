@@ -777,6 +777,21 @@ layout_properties_differ :: proc(a, b: ^$S, section_overrides: bool) -> bool {
 		Properties{owner = a, vtable = vtable},
 		Properties{owner = b, vtable = vtable},
 		section_overrides,
+		include_paint = true,
+	)
+}
+
+// Whether properties other than ordinary per-feature paint require a new layout.
+@(private)
+@(require_results)
+relayout_properties_differ :: proc(a, b: ^$S, section_overrides: bool) -> bool {
+	vtable := properties_vtable(S)
+	return layout_properties_differ_in(
+		properties_table(S),
+		Properties{owner = a, vtable = vtable},
+		Properties{owner = b, vtable = vtable},
+		section_overrides,
+		include_paint = false,
 	)
 }
 
@@ -786,6 +801,7 @@ layout_properties_differ_in :: proc(
 	a: Properties,
 	b: Properties,
 	section_overrides: bool,
+	include_paint: bool,
 ) -> bool {
 	paint := set_table_len(&table.paint)
 	it := property_table_iter(table)
@@ -793,7 +809,7 @@ layout_properties_differ_in :: proc(
 		slot := it.slot - 1
 		checks := Value_Checks {
 			any         = info.scope == .Layout || info.cross_faded,
-			data_driven = info.data_driven,
+			data_driven = info.data_driven && include_paint,
 			constant    = section_overrides && info.overridable,
 		}
 		if !(checks.any || checks.data_driven || checks.constant) {

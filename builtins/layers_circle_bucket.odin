@@ -15,6 +15,7 @@ import mln_wire "mln:wire"
 // derive(PaintPropertyBinders(mln_style.Circle_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Circle_Binders :: struct {
+	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	circle_color:              mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
 	circle_stroke_color:       mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"stroke_color"`,

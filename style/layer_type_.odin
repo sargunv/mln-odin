@@ -188,6 +188,8 @@ Paint_Set_Type :: struct($P, $T, $E: typeid) {
 // proc is nil when a plain copy clones it.
 Style_Layer_Type_Type :: struct($T: typeid) {
 	INFO:                            Layer_Type_Info,
+	// Whether buckets can rebuild data-driven paint from indexed features.
+	REPAINT_ROWS:                    bool,
 	// Whether the type's filters may read the camera (`filter_reads_camera`):
 	// its layers evaluate that part of the filter where they place each symbol,
 	// as the camera moves.
@@ -760,6 +762,10 @@ Erased_Layer_Style_VTable :: struct {
 	info:                              proc(self: ^Erased_Layer_Style) -> Layer_Type_Info,
 	type_name:                         proc(self: ^Erased_Layer_Style) -> string,
 	layout_difference:                 proc(self, other: ^Erased_Layer_Style) -> bool,
+	// nil: false.
+	repaints_rows:                     proc(self: ^Erased_Layer_Style) -> bool,
+	// nil: `layout_difference`.
+	relayout_difference:               proc(self, other: ^Erased_Layer_Style) -> bool,
 	layout_dependencies:               proc(self: ^Erased_Layer_Style) -> Dependencies,
 	collect_layout_global_state_refs:  proc(self: ^Erased_Layer_Style, refs: ^Sorted_Set(string)),
 	// nil: adds nothing.
@@ -825,6 +831,23 @@ erased_layer_style_type_name :: proc(self: ^Erased_Layer_Style) -> string {
 @(require_results)
 erased_layer_style_layout_difference :: proc(self, other: ^Erased_Layer_Style) -> bool {
 	return self.vtable.layout_difference(self, other)
+}
+
+// Whether a tile can update paint without rebuilding its geometry.
+@(require_results)
+erased_layer_style_repaints_rows :: proc(self: ^Erased_Layer_Style) -> bool {
+	return self.vtable.repaints_rows != nil && self.vtable.repaints_rows(self)
+}
+
+// Whether going from `self` to `other` lays the layer's tiles out again:
+// `erased_layer_style_layout_difference`, but for data-driven values that the
+// tiles' buckets write anew without a layout.
+@(require_results)
+erased_layer_style_relayout_difference :: proc(self, other: ^Erased_Layer_Style) -> bool {
+	if self.vtable.relayout_difference == nil {
+		return self.vtable.layout_difference(self, other)
+	}
+	return self.vtable.relayout_difference(self, other)
 }
 
 // The dependencies of what affects tile layout: the filter and the layout
@@ -978,6 +1001,12 @@ layer_style_vtable :: proc($T: typeid) -> ^Erased_Layer_Style_VTable {
 		layout_difference = proc(s: ^Erased_Layer_Style, other: ^Erased_Layer_Style) -> bool {
 			return layer_style_layout_difference(layer_style_self(T, s), other)
 		},
+		repaints_rows = proc(s: ^Erased_Layer_Style) -> bool {
+			return layer_style_self(T, s).type.REPAINT_ROWS
+		},
+		relayout_difference = proc(s: ^Erased_Layer_Style, other: ^Erased_Layer_Style) -> bool {
+			return layer_style_relayout_difference(layer_style_self(T, s), other)
+		},
 		layout_dependencies = proc(s: ^Erased_Layer_Style) -> Dependencies {
 			return layer_style_layout_dependencies(layer_style_self(T, s))
 		},
@@ -1022,7 +1051,16 @@ layer_style_vtable :: proc($T: typeid) -> ^Erased_Layer_Style_VTable {
 @(private = "file")
 layer_style_layout_difference :: proc(self: ^Layer_Style($T), other: ^Erased_Layer_Style) -> bool {
 	other := layer_style_recover_ref(T, other)
-	return other == nil || layout_difference(self, other)
+	return other == nil || layout_difference(self, other, layout_properties_differ)
+}
+
+@(private = "file")
+layer_style_relayout_difference :: proc(self: ^Layer_Style($T), other: ^Erased_Layer_Style) -> bool {
+	if !self.type.REPAINT_ROWS {
+		return layer_style_layout_difference(self, other)
+	}
+	other := layer_style_recover_ref(T, other)
+	return other == nil || layout_difference(self, other, relayout_properties_differ)
 }
 
 @(private = "file")
@@ -1110,8 +1148,13 @@ layer_style_copy_without_paint :: proc(
 	return &layer_style_box(copy_, allocator).erased_layer_style
 }
 
+// `differ` compares the properties, with whether a section of `a` overrides the
+// overridable ones.
 @(private = "file")
-layout_difference :: proc(a, b: ^Layer_Style($T)) -> bool {
+layout_difference :: proc(
+	a, b: ^Layer_Style($T),
+	$differ: proc(a, b: ^Layer_Style(T), section_overrides: bool) -> bool,
+) -> bool {
 	if a.type.INFO.source != .Geometry {
 		return false
 	}
@@ -1120,7 +1163,7 @@ layout_difference :: proc(a, b: ^Layer_Style($T)) -> bool {
 		a.base.source_layer != b.base.source_layer ||
 		!filter_equal(&a.base.filter, &b.base.filter) ||
 		a.base.visibility != b.base.visibility ||
-		layout_properties_differ(a, b, a.type.has_section_overrides != nil && a.type.has_section_overrides(a)) ||
+		differ(a, b, a.type.has_section_overrides != nil && a.type.has_section_overrides(a)) ||
 		a.type.paint_lays_out != nil && a.type.paint_lays_out(a, b) \
 	)
 }

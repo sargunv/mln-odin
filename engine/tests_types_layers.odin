@@ -254,6 +254,7 @@ test_geometry_need :: proc(cx: ^Layout_Cx($S), feature: ^mln_style.Geometry_Tile
 // derive(PaintPropertyBinders(mln_style.Fill_Paint_Properties(.Possibly_Evaluated)))
 @(private)
 Test_Fill_Binders :: struct {
+	features:                  Row_Features,
 	interleaved_vertex_buffer: Interleaved_Vertex_Buffer,
 	fill_color:                Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
 }
@@ -261,6 +262,7 @@ Test_Fill_Binders :: struct {
 // derive(PaintPropertyBinders(mln_style.Line_Paint_Properties(.Possibly_Evaluated)))
 @(private)
 Test_Line_Binders :: struct {
+	features:                  Row_Features,
 	interleaved_vertex_buffer: Interleaved_Vertex_Buffer,
 	line_color:                Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
 }
@@ -268,6 +270,7 @@ Test_Line_Binders :: struct {
 // derive(PaintPropertyBinders(mln_style.Circle_Paint_Properties(.Possibly_Evaluated)))
 @(private)
 Test_Circle_Binders :: struct {
+	features:                  Row_Features,
 	interleaved_vertex_buffer: Interleaved_Vertex_Buffer,
 	circle_color:              Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
 }
@@ -275,6 +278,7 @@ Test_Circle_Binders :: struct {
 // derive(PaintPropertyBinders(mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated)))
 @(private)
 Test_Heatmap_Binders :: struct {
+	features:                  Row_Features,
 	interleaved_vertex_buffer: Interleaved_Vertex_Buffer,
 	heatmap_weight:            Paint_Property_Binder(f32) `attributes:"weight"`,
 }
@@ -282,6 +286,7 @@ Test_Heatmap_Binders :: struct {
 // derive(PaintPropertyBinders(mln_style.Fill_Extrusion_Paint_Properties(.Possibly_Evaluated)))
 @(private)
 Test_Fill_Extrusion_Binders :: struct {
+	features:                  Row_Features,
 	interleaved_vertex_buffer: Interleaved_Vertex_Buffer,
 	fill_extrusion_color:      Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
 }
@@ -289,6 +294,7 @@ Test_Fill_Extrusion_Binders :: struct {
 // derive(PaintPropertyBinders(mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)))
 @(private)
 Test_Symbol_Binders :: struct {
+	features:                  Row_Features,
 	interleaved_vertex_buffer: Interleaved_Vertex_Buffer,
 	text_color:                Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
 }

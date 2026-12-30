@@ -665,6 +665,7 @@ Fake_Bucket :: struct {
 	id:            Simple_Identity,
 	uploads:       int,
 	fresh:         bool, // It needs an upload.
+	repaints:      bool,
 	stateful:      bool, // It reads feature state.
 	states:        [dynamic]string, // Owned; the ids are borrowed.
 	dropped:       ^int, // Borrowed: valid while the test runs.
@@ -695,6 +696,16 @@ fake_bucket_vtable := Erased_Bucket_VTable {
 		assert(len(states) == 1 && tile_layer_name(layer_) == "water")
 		append(&fake_bucket_of(self).states, layer_id)
 		return fake_bucket_of(self).stateful
+	},
+	repaint = proc(
+		self: ^Erased_Bucket,
+		layer_id: string,
+		paint: any,
+		tile: ^Repaint_Tile,
+		_: ^Bucket_Geometry,
+	) -> bool {
+		assert(tile_layer_name(tile.layer) == "water" && tile.zoom == 0 && paint != nil)
+		return fake_bucket_of(self).repaints
 	},
 	destroy = proc(self: ^Erased_Bucket) {
 		bucket := fake_bucket_of(self)
@@ -763,14 +774,14 @@ port__tile_store__contents__each_layer_keeps_its_first_bucket :: proc(t: ^testin
 		testing.expect(t, ok && laid.bucket == &c_.bucket.erased_bucket && laid.layer == c_.layer)
 		testing.expect_value(t, laid.bucket_index, c_.index)
 		testing.expect(t, layout_buckets_bucket(&buckets, c_.index) == laid.bucket)
-		testing.expect(t, layout_buckets_layer(&buckets, c_.id)^ == c_.layer)
+		testing.expect(t, buckets.laid[buckets.layers[c_.id]].layer == c_.layer)
 		testing.expect(t, layout_buckets_contains_key(&buckets, c_.id))
 	}
 	_, ok := layout_buckets_get(&buckets, "d")
 	testing.expect(t, !ok && !layout_buckets_contains_key(&buckets, "d"))
 	_, ok = layout_buckets_laid(&buckets, 3)
 	testing.expect(t, !ok && layout_buckets_bucket(&buckets, 2) == nil)
-	testing.expect(t, layout_buckets_layer(&buckets, "d") == nil)
+	testing.expect(t, "d" not_in buckets.layers)
 	count := 0
 	for laid in buckets.laid {
 		id := laid.id
@@ -838,8 +849,23 @@ circles_destroy :: proc(self: ^Circles) {
 	erased_evaluated_layer_release(self.c)
 }
 
-// A changed layer draws from what is laid out while only constant values
-// changed, and from nothing once it changed its type.
+// What a `Repaint_Place` borrows. The zero value is the tile 0/0/0 on Mercator, of
+// a source without feature states or transforms.
+Repaint_Place_Parts :: struct {
+	tile:       Data_Tile_ID,
+	world:      mln_style.World_Mapping,
+	states:     Layer_Feature_States,
+	transforms: Source_Transforms,
+}
+
+// Borrows `parts`.
+repaint_place :: proc(parts: ^Repaint_Place_Parts) -> Repaint_Place {
+	return {tile = &parts.tile, world = &parts.world, states = &parts.states, transforms = &parts.transforms}
+}
+
+// A changed layer draws from what is laid out, asks once for a layout where its
+// bucket can't write its new data-driven values, and draws from nothing once it
+// changed its type.
 @(test)
 port__tile_store__contents__a_layer_takes_new_constants :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -847,38 +873,56 @@ port__tile_store__contents__a_layer_takes_new_constants :: proc(t: ^testing.T) {
 	circles_init(&circles)
 	defer circles_destroy(&circles)
 	contents := &circles.contents
+	parts: Repaint_Place_Parts
+	place := repaint_place(&parts)
 	style_of_layer :: erased_evaluated_layer_style
 	testing.expect(t, contents_bucket(contents, style_of_layer(circles.b)) == &circles.first.erased_bucket)
 
-	testing.expect(t, contents_layer_properties_updated(contents, circles.a))
+	testing.expect_value(t, contents_layer_properties_updated(contents, circles.a, &place), Layer_Update{draws = true})
 	testing.expect_value(t, support.arc_strong_count(circles.a.owner), 2)
 	larger := water_layer("a", rest = `, "paint": {"circle-radius": 9}`)
 	defer erased_evaluated_layer_release(larger)
-	testing.expect(t, contents_layer_properties_updated(contents, larger))
+	testing.expect_value(t, contents_layer_properties_updated(contents, larger, &place), Layer_Update{draws = true})
 	testing.expect_value(t, support.arc_strong_count(circles.a.owner), 1)
 	testing.expect_value(t, support.arc_strong_count(larger.owner), 2)
 	buckets := &contents_geometry(contents).result.layer_render_data
-	testing.expect(t, layout_buckets_layer(buckets, "a")^ == larger)
+	testing.expect(t, buckets.laid[buckets.layers["a"]].layer == larger)
+	// A bucket that can writes new data-driven values.
+	circles.second.repaints = true
+	by_feature_c := water_layer("c", rest = `, "paint": {"circle-radius": ["get", "r"]}`)
+	defer erased_evaluated_layer_release(by_feature_c)
+	testing.expect_value(
+		t,
+		contents_layer_properties_updated(contents, by_feature_c, &place),
+		Layer_Update{draws = true},
+	)
+	testing.expect(t, buckets.laid[buckets.layers["c"]].layer == by_feature_c)
 	// It draws, but with other values until its relayout arrives.
 	by_feature := water_layer("a", rest = `, "paint": {"circle-radius": ["get", "r"]}`)
 	defer erased_evaluated_layer_release(by_feature)
-	testing.expect(t, contents_layer_properties_updated(contents, by_feature))
-	testing.expect(t, layout_buckets_layer(buckets, "a")^ == larger)
+	asked := contents_layer_properties_updated(contents, by_feature, &place)
+	testing.expect_value(t, asked, Layer_Update{draws = true, relayout = true})
+	testing.expect_value(
+		t,
+		contents_layer_properties_updated(contents, by_feature, &place),
+		Layer_Update{draws = true},
+	)
+	testing.expect(t, buckets.laid[buckets.layers["a"]].layer == larger)
 
 	other_type := water_layer("a", type = "fill")
 	defer erased_evaluated_layer_release(other_type)
-	testing.expect(t, !contents_layer_properties_updated(contents, other_type))
+	testing.expect_value(t, contents_layer_properties_updated(contents, other_type, &place), Layer_Update{})
 	testing.expect(t, contents_bucket(contents, style_of_layer(other_type)) == nil)
 	missing := water_layer("d")
 	defer erased_evaluated_layer_release(missing)
-	testing.expect(t, !contents_layer_properties_updated(contents, missing))
+	testing.expect_value(t, contents_layer_properties_updated(contents, missing, &place), Layer_Update{})
 	testing.expect(t, contents_bucket(contents, style_of_layer(missing)) == nil)
 
 	// Every layer of a raster source draws its tiles, and none an empty tile.
 	raster: Contents = raster_contents_make(nil)
-	testing.expect(t, contents_layer_properties_updated(&raster, missing))
+	testing.expect_value(t, contents_layer_properties_updated(&raster, missing, &place), Layer_Update{draws = true})
 	empty: Contents = Contents_Empty{}
-	testing.expect(t, !contents_layer_properties_updated(&empty, missing))
+	testing.expect_value(t, contents_layer_properties_updated(&empty, missing, &place), Layer_Update{})
 	testing.expect(t, contents_bucket(&empty, style_of_layer(missing)) == nil)
 }
 
@@ -913,7 +957,9 @@ port__tile_store__contents__feature_state_and_uploads_reach_the_buckets :: proc(
 	testing.expect(t, !tile_fades_out(&tile))
 	pipeline_layout(&tile.pipeline).work = Layout_Work_Queued{}
 	testing.expect(t, tile_is_settled(&tile) && !tile_is_complete(&tile) && !tile_has_work(&tile))
-	testing.expect(t, tile_layer_properties_updated(&tile, circles.a))
+	parts: Repaint_Place_Parts
+	place := repaint_place(&parts)
+	testing.expect_value(t, tile_layer_properties_updated(&tile, circles.a, &place), Layer_Update{draws = true})
 
 	circles.first.stateful = true
 	states := make(Layer_Feature_States, context.temp_allocator)

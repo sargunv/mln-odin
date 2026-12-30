@@ -148,10 +148,13 @@ style__diff__tests__layer_changes_name_each_layer_and_how_it_changed :: proc(t: 
 	defer layer_destroy(&a_again)
 	a_fill := new_layer("fill", "a", "s")
 	defer layer_destroy(&a_fill)
-	a_wider := changed(t, layer_clone(&a), "line-width", `["get", "width"]`)
-	defer layer_destroy(&a_wider)
+	a_round := changed(t, layer_clone(&a), "line-cap", `"round"`)
+	defer layer_destroy(&a_round)
 	a_red := changed(t, layer_clone(&a), "line-color", `"#ff0000"`)
 	defer layer_destroy(&a_red)
+	// Buckets write data-driven values anew without a layout.
+	a_wider := changed(t, layer_clone(&a), "line-width", `["get", "width"]`)
+	defer layer_destroy(&a_wider)
 	Case :: struct {
 		name:          string,
 		old:           []^Layer,
@@ -169,8 +172,9 @@ style__diff__tests__layer_changes_name_each_layer_and_how_it_changed :: proc(t: 
 		{"an equal layer", {&a}, {&a_again}, {{"a", .Restyled}}, false},
 		{"a layer of another type", {&a, &b}, {&a_fill, &b}, {{"a", .Replaced}}, true},
 		{"a restyled layer", {&a}, {&a_red}, {{"a", .Restyled}}, false},
-		{"a relaid layer", {&a}, {&a_wider}, {{"a", .Relaid}}, false},
-		{"a moved layer that changed", {&a, &b}, {&b, &a_wider}, {{"a", .Relaid}}, true},
+		{"a data-driven value", {&a}, {&a_wider}, {{"a", .Restyled}}, false},
+		{"a relaid layer", {&a}, {&a_round}, {{"a", .Relaid}}, false},
+		{"a moved layer that changed", {&a, &b}, {&b, &a_round}, {{"a", .Relaid}}, true},
 		{"insert at front with matching suffix", {&b}, {&a, &b}, {{"a", .Added}}, true},
 		{"remove at front with matching suffix", {&a, &b}, {&b}, {{"a", .Removed}}, true},
 		{"replaced layer in suffix after front insert", {&a}, {&b, &a_fill}, {{"a", .Replaced}, {"b", .Added}}, true},

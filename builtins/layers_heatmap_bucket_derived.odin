@@ -8,6 +8,7 @@ import mln_wire "mln:wire"
 // The binders of `properties`' values at zoom `z`.
 @(private)
 heatmap_binders_make :: proc(properties: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Heatmap_Binders) {
+	result.features = mln_engine.row_features_default()
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
 	result.heatmap_radius = mln_engine.paint_property_binder_make(f32, &properties.heatmap_radius, z)
 	result.heatmap_weight = mln_engine.paint_property_binder_make(f32, &properties.heatmap_weight, z)
@@ -20,6 +21,39 @@ heatmap_binders_make :: proc(properties: ^mln_style.Heatmap_Paint_Properties(.Po
 	return
 }
 
+// Binders of `paint`'s values with rows of the same features, or not ok where layout owns what
+// the values need.
+@(private)
+heatmap_binders_repaint :: proc(self: ^Heatmap_Binders, paint: ^mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated), tile: ^mln_engine.Repaint_Tile) -> (next: Heatmap_Binders, ok: bool) {
+	next = heatmap_binders_make(paint, tile.zoom)
+	rows, next_rows := &self.interleaved_vertex_buffer, &next.interleaved_vertex_buffer
+	repaint: {
+		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
+			break repaint
+		}
+		if !mln_engine.paint_property_binder_base_repopulates(&next.heatmap_radius.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.heatmap_weight.paint_property_binder_base) {
+			break repaint
+		}
+		mln_engine.row_features_visit(&self.features, tile, heatmap_binders_write_row, &next) or_break repaint
+		if tile.states != nil && heatmap_binders_depends_on_feature_state(&next) {
+			heatmap_binders_feature_state(&next, tile.states, tile.layer)
+		}
+		return next, true
+	}
+	heatmap_binders_destroy(&next)
+	return {}, false
+}
+
+// Takes ownership of `next`, the binders that `heatmap_binders_repaint` made, and keeps the rows' features.
+@(private)
+heatmap_binders_replace_rows :: proc(self: ^Heatmap_Binders, next: Heatmap_Binders) {
+	next := next
+	next.features, self.features = self.features, next.features
+	heatmap_binders_destroy(self)
+	self^ = next
+}
+
 // The paint values' vertices. Borrowed.
 @(private)
 heatmap_binders_vertices :: proc(self: ^Heatmap_Binders) -> ^mln_engine.Interleaved_Vertex_Buffer {
@@ -29,6 +63,13 @@ heatmap_binders_vertices :: proc(self: ^Heatmap_Binders) -> ^mln_engine.Interlea
 // Writes the values of `cx.feature` up to vertex `cx.length`.
 @(private)
 heatmap_binders_populate :: proc(self: ^Heatmap_Binders, cx: ^mln_engine.Populate_Context) {
+	mln_engine.row_features_record(&self.features, cx)
+	heatmap_binders_write_row(self, cx)
+}
+
+// Writes the values as `heatmap_binders_populate` does, without recording the feature.
+@(private)
+heatmap_binders_write_row :: proc(self: ^Heatmap_Binders, cx: ^mln_engine.Populate_Context) {
 	{
 		buffer := &self.interleaved_vertex_buffer
 		added := (cx.length - buffer.vertex_count) * buffer.stride
@@ -95,6 +136,7 @@ heatmap_binders_row_uniforms :: proc(self: ^Heatmap_Binders, evaluated: ^mln_sty
 // A deep copy, in memory from `allocator`.
 @(private)
 heatmap_binders_clone :: proc(self: ^Heatmap_Binders, allocator := context.allocator) -> (out: Heatmap_Binders) {
+	out.features = mln_engine.row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
 	out.heatmap_radius = mln_engine.paint_property_binder_clone(&self.heatmap_radius, allocator)
 	out.heatmap_weight = mln_engine.paint_property_binder_clone(&self.heatmap_weight, allocator)
@@ -104,6 +146,7 @@ heatmap_binders_clone :: proc(self: ^Heatmap_Binders, allocator := context.alloc
 // Frees the binders and their vertices, in declaration order.
 @(private)
 heatmap_binders_destroy :: proc(self: ^Heatmap_Binders) {
+	mln_engine.row_features_destroy(&self.features)
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
 	mln_engine.paint_property_binder_destroy(&self.heatmap_radius)
 	mln_engine.paint_property_binder_destroy(&self.heatmap_weight)
@@ -113,6 +156,8 @@ heatmap_binders_destroy :: proc(self: ^Heatmap_Binders) {
 @(private, rodata)
 heatmap_binders_type := mln_engine.Paint_Binders_Type(Heatmap_Binders, mln_style.Heatmap_Paint_Properties(.Possibly_Evaluated)) {
 	new                      = heatmap_binders_make,
+	repaint                  = heatmap_binders_repaint,
+	replace_rows             = heatmap_binders_replace_rows,
 	vertices                 = heatmap_binders_vertices,
 	populate                 = heatmap_binders_populate,
 	feature_state            = heatmap_binders_feature_state,
@@ -125,6 +170,7 @@ heatmap_binders_type := mln_engine.Paint_Binders_Type(Heatmap_Binders, mln_style
 
 @(private)
 heatmap_binders_write :: proc(self: ^Heatmap_Binders, w: ^mln_wire.Writer) {
+	mln_engine.row_features_write(&self.features, w)
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
 	mln_engine.paint_property_binder_write(&self.heatmap_radius, w)
 	mln_engine.paint_property_binder_write(&self.heatmap_weight, w)
@@ -133,6 +179,7 @@ heatmap_binders_write :: proc(self: ^Heatmap_Binders, w: ^mln_wire.Writer) {
 @(private)
 heatmap_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Heatmap_Binders {
 	read: {
+		value.features = mln_engine.row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
 		value.heatmap_radius = mln_engine.paint_property_binder_read(type_of(value.heatmap_radius), r) or_break read
 		value.heatmap_weight = mln_engine.paint_property_binder_read(type_of(value.heatmap_weight), r) or_break read

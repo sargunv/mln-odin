@@ -250,3 +250,44 @@ cross_faded_paint_property_binder_read :: proc($V: typeid/Cross_Faded_Paint_Prop
 	cross_faded_paint_property_binder_destroy(&value)
 	return {}, false
 }
+
+row_features_write :: proc(self: ^Row_Features, w: ^mln_wire.Writer) {
+	mln_wire.write_varint(w, u64(len(self.indexes)))
+	for &item0 in self.indexes {
+		mln_wire.u32_write(&item0, w)
+	}
+	mln_wire.write_varint(w, u64(len(self.sections)))
+	for &item0 in self.sections {
+		row_section_write(&item0, w)
+	}
+}
+
+row_features_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Row_Features {
+	read: {
+		value = row_features_default()
+		len0 := mln_wire.reader_length(r) or_break read
+		value.indexes = make(type_of(value.indexes), len0)
+		for &item0 in value.indexes {
+			item0 = mln_wire.u32_read(type_of(item0), r) or_break read
+		}
+		len1 := mln_wire.reader_length(r) or_break read
+		value.sections = make(type_of(value.sections), len1)
+		for &item0 in value.sections {
+			item0 = row_section_read(type_of(item0), r) or_break read
+		}
+		return value, true
+	}
+	row_features_destroy(&value)
+	return {}, false
+}
+
+row_section_write :: proc(self: ^Row_Section, w: ^mln_wire.Writer) {
+	mln_wire.u32_write(&self.row, w)
+	mln_style.expression_value_write(&self.value, w)
+}
+
+row_section_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Row_Section {
+	value.row = mln_wire.u32_read(type_of(value.row), r) or_return
+	value.value = mln_style.expression_value_read(type_of(value.value), r) or_return
+	return value, true
+}

@@ -71,7 +71,21 @@ Upload :: struct {
 Kind :: union #no_nil {
 	// Moves the data into the context's stores.
 	Geometry_Upload,
+	Kind_Repaint,
 	Kind_Feature_State,
+}
+
+// Prepares all streams of the layer `layer_id` before changing any of them. Icon
+// and text rows, for instance, can require different layout resources.
+@(private = "file")
+Kind_Repaint :: struct {
+	layer_id: string, // Borrowed: valid until the upload returns.
+	paint:    any, // Borrowed: valid until the upload returns.
+	tile:     ^Repaint_Tile, // Borrowed: valid until the upload returns.
+	// What replaces the rows of each stream. Owned; in temp memory.
+	rows:     [dynamic]support.Task(^Bucket_Geometry),
+	// Whether a stream needs a layout.
+	failed:   bool,
 }
 
 // Rewrites the binders of the layer `layer_id` for `states`, the states of
@@ -93,7 +107,7 @@ upload_geometry :: proc(geometry: ^Bucket_Geometry, res: ^Resources) -> Upload {
 
 // What the context's device allows, where the upload moves data: a bucket names
 // only the vectors its draws read there. nil where the upload rewrites the
-// binders' values that read feature state, and moves nothing. Borrowed: valid
+// binders' values, and moves nothing. Borrowed: valid
 // until the upload returns.
 @(require_results)
 upload_caps :: proc(self: ^Upload) -> ^mln_gfx.Caps {
@@ -172,15 +186,59 @@ upload_rows :: proc(self: ^Upload, binders: ^Layer_Binders($P), binders_type: ^P
 // Names the rows of a single paint set, such as a symbol layer's icons, as
 // `upload_rows` names each layer's.
 upload_paint_rows :: proc(self: ^Upload, layer_id: string, binders: ^$P, binders_type: ^Paint_Binders_Type(P, $V)) {
-	if geometry, ok := &self.kind.(Geometry_Upload); ok && !geometry.context_.caps.binds_vertex_buffers {
-		geometry_upload_move_rows(
-			geometry,
-			binders_type.vertices(binders),
-			binders_type.depends_on_feature_state(binders),
-		)
-	} else {
-		upload_paint(self, layer_id, binders, binders_type)
+	#partial switch &kind in self.kind {
+	case Geometry_Upload:
+		if !kind.context_.caps.binds_vertex_buffers {
+			geometry_upload_move_rows(
+				&kind,
+				binders_type.vertices(binders),
+				binders_type.depends_on_feature_state(binders),
+			)
+			return
+		}
+	case Kind_Repaint:
+		if layer_id == kind.layer_id && !kind.failed {
+			repaint_rows(&kind, binders, binders_type)
+		}
+		return
 	}
+	upload_paint(self, layer_id, binders, binders_type)
+}
+
+// Prepares the rows of `binders` for `kind.paint`.
+@(private = "file")
+repaint_rows :: proc(kind: ^Kind_Repaint, binders: ^$P, binders_type: ^Paint_Binders_Type(P, $V)) {
+	Replacement :: struct {
+		binders: ^P, // Borrowed: valid until the repaint ends.
+		next:    P, // Owned.
+		type:    ^Paint_Binders_Type(P, V), // Borrowed: the table lives as long as the process.
+	}
+	next: P
+	ok: bool
+	if binders_type.repaint != nil && kind.paint.id == typeid_of(V) {
+		next, ok = binders_type.repaint(binders, (^V)(kind.paint.data), kind.tile)
+	}
+	if !ok {
+		kind.failed = true
+		return
+	}
+	append(
+		&kind.rows,
+		support.task_make(
+			Replacement{binders, next, binders_type},
+			proc(replacement: ^Replacement, geometry: ^Bucket_Geometry) {
+				bucket_geometry_release_paint(geometry, replacement.type.vertices(replacement.binders))
+				replacement.type.replace_rows(replacement.binders, replacement.next)
+				replacement.type = nil
+			},
+			proc(replacement: ^Replacement) {
+				if replacement.type != nil {
+					replacement.type.destroy(&replacement.next)
+				}
+			},
+			context.temp_allocator,
+		),
+	)
 }
 
 // Names `binders`, the layer `layer_id`'s, as `upload_binders` names each
@@ -199,6 +257,7 @@ upload_paint :: proc(self: ^Upload, layer_id: string, binders: ^$P, binders_type
 		} else {
 			geometry_upload_move_paint(&kind, binders_type.vertices(binders), depends_on_feature_state)
 		}
+	case Kind_Repaint:
 	case Kind_Feature_State:
 		if layer_id == kind.layer_id && depends_on_feature_state {
 			binders_type.feature_state(binders, kind.states, kind.layer)
@@ -320,6 +379,13 @@ Erased_Bucket_VTable :: struct {
 		layer: ^Tile_Layer,
 		layer_id: string,
 	) -> bool,
+	repaint:           proc(
+		self: ^Erased_Bucket,
+		layer_id: string,
+		paint: any,
+		tile: ^Repaint_Tile,
+		geometry: ^Bucket_Geometry,
+	) -> bool,
 	height_range:      proc(self: ^Erased_Bucket) -> Maybe(mln_style.Range(f32)),
 	max_elevation:     proc(self: ^Erased_Bucket) -> f32,
 	min_elevation:     proc(self: ^Erased_Bucket, layer_id: string) -> f32,
@@ -362,6 +428,20 @@ erased_bucket_set_feature_state :: proc(
 	layer_id: string,
 ) -> bool {
 	return self.vtable.set_feature_state(self, states, layer, layer_id)
+}
+
+// Rebuilds the paint of the layer `layer_id` from its indexed features for
+// `paint`, the layer's evaluated paint set. False, without a change, where the
+// tile needs a layout for that.
+@(private, require_results)
+erased_bucket_repaint :: proc(
+	self: ^Erased_Bucket,
+	layer_id: string,
+	paint: any,
+	tile: ^Repaint_Tile,
+	geometry: ^Bucket_Geometry,
+) -> bool {
+	return self.vtable.repaint(self, layer_id, paint, tile, geometry)
 }
 
 // `height_range` of the bucket's type.
@@ -434,6 +514,44 @@ bucket_stored_vtable :: proc($B: typeid) -> ^Erased_Bucket_VTable {
 			self.type.upload(&self.bucket, &upload)
 			state, ok := upload.kind.(Kind_Feature_State)
 			return ok && state.rewrote
+		},
+		repaint = proc(
+			self: ^Erased_Bucket,
+			layer_id: string,
+			paint: any,
+			tile: ^Repaint_Tile,
+			geometry: ^Bucket_Geometry,
+		) -> bool {
+			self := container_of(self, Bucket_Stored(B), "erased_bucket")
+			context.allocator = self.allocator // the binders' tables'
+			upload := Upload {
+				kind = Kind_Repaint {
+					layer_id = layer_id,
+					paint = paint,
+					tile = tile,
+					rows = make([dynamic]support.Task(^Bucket_Geometry), context.temp_allocator),
+				},
+			}
+			self.type.upload(&self.bucket, &upload)
+			repaint, ok := &upload.kind.(Kind_Repaint)
+			if !ok {
+				return false
+			}
+			if repaint.failed {
+				for &rows in repaint.rows {
+					support.task_discard(&rows)
+				}
+				return false
+			}
+			if len(repaint.rows) == 0 {
+				return false
+			}
+			for &rows in repaint.rows {
+				support.task_run(&rows, geometry)
+			}
+			self.id = simple_identity_make()
+			self.uploaded = false
+			return true
 		},
 		height_range = proc(self: ^Erased_Bucket) -> Maybe(mln_style.Range(f32)) {
 			self := container_of(self, Bucket_Stored(B), "erased_bucket")

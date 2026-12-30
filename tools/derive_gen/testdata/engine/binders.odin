@@ -12,6 +12,8 @@ import mln_wire "../wire"
 // writes as `<b>_type`.
 Paint_Binders_Type :: struct($B, $P: typeid) {
 	new:                      proc(paint: ^P, zoom: f32) -> B `debug:"new"`,
+	repaint:                  proc(self: ^B, paint: ^P, tile: ^Repaint_Tile) -> (next: B, ok: bool),
+	replace_rows:             proc(self: ^B, next: B),
 	vertices:                 proc(self: ^B) -> ^Interleaved_Vertex_Buffer,
 	populate:                 proc(self: ^B, cx: ^Populate_Context),
 	feature_state:            proc(self: ^B, states: ^Feature_States, layer: ^Tile_Layer),
@@ -76,6 +78,56 @@ interleaved_vertex_buffer_destroy :: proc(b: ^Interleaved_Vertex_Buffer) {
 
 Populate_Context :: struct {
 	length: int,
+	index:  int,
+}
+
+// Rust `layer::binders::RowFeatures`: the source feature of each row.
+// derive(Wire)
+Row_Features :: struct {
+	indexes: [dynamic]u32, // Owned.
+}
+
+row_features_clone :: proc(self: ^Row_Features, allocator := context.allocator) -> Row_Features {
+	out := Row_Features {
+		indexes = make([dynamic]u32, len(self.indexes), allocator),
+	}
+	copy(out.indexes[:], self.indexes[:])
+	return out
+}
+
+row_features_destroy :: proc(self: ^Row_Features) {
+	delete(self.indexes)
+}
+
+row_features_record :: proc(self: ^Row_Features, cx: ^Populate_Context) {
+	append(&self.indexes, u32(cx.index))
+}
+
+// Rust `layer::binders::RepaintTile`. A feature from `features` on can't be read.
+Repaint_Tile :: struct {
+	zoom:     f32,
+	features: int,
+	states:   ^Feature_States,
+	layer:    ^Tile_Layer,
+}
+
+row_features_visit :: proc(
+	self: ^Row_Features,
+	tile: ^Repaint_Tile,
+	write: proc(data: ^$D, cx: ^Populate_Context),
+	data: ^D,
+) -> bool {
+	for index, row in self.indexes {
+		if int(index) >= tile.features {
+			return false
+		}
+		cx := Populate_Context {
+			length = row + 1,
+			index  = int(index),
+		}
+		write(data, &cx)
+	}
+	return true
 }
 
 Feature_States :: struct {}
@@ -125,6 +177,7 @@ Paint_Property_Binder_Base :: struct {
 Paint_Property_Binder_Base_VTable :: struct {
 	set_interleaved:          proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer),
 	populate:                 proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer, cx: ^Populate_Context),
+	repopulates:              proc(b: ^Paint_Property_Binder_Base) -> bool,
 	binder_vertex_count:      proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer) -> int,
 	depends_on_feature_state: proc(b: ^Paint_Property_Binder_Base) -> bool,
 }
@@ -135,6 +188,10 @@ paint_property_binder_base_set_interleaved :: proc(b: ^Paint_Property_Binder_Bas
 
 paint_property_binder_base_populate :: proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer, cx: ^Populate_Context) {
 	b.vtable.populate(b, buffer, cx)
+}
+
+paint_property_binder_base_repopulates :: proc(b: ^Paint_Property_Binder_Base) -> bool {
+	return b.vtable.repopulates(b)
 }
 
 paint_property_binder_base_binder_vertex_count :: proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer) -> int {
@@ -199,6 +256,9 @@ binder_vtable :: proc($T: typeid) -> ^Paint_Property_Binder_Base_VTable {
 				start := vertex * buffer.stride + binder.offset
 				copy(buffer.shared_vertex_vector.data[start:start + size_of(T)], bytes)
 			}
+		},
+		repopulates = proc(b: ^Paint_Property_Binder_Base) -> bool {
+			return true
 		},
 		binder_vertex_count = proc(b: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer) -> int {
 			binder := container_of(b, Paint_Property_Binder(T), "paint_property_binder_base")

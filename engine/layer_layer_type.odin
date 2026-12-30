@@ -161,6 +161,8 @@ Erased_Evaluated_Layer_VTable :: struct {
 	style:                                proc(self: ^Erased_Evaluated_Layer) -> ^mln_style.Erased_Layer_Style,
 	shared_style:                         proc(self: ^Erased_Evaluated_Layer) -> ^mln_style.Erased_Layer_Style,
 	constants_mask:                       proc(self: ^Erased_Evaluated_Layer) -> u64,
+	// nil: none.
+	paint:                                proc(self: ^Erased_Evaluated_Layer) -> any,
 	// nil: compares the constants masks.
 	has_same_constants:                   proc(self, other: ^Erased_Evaluated_Layer) -> bool,
 	evaluated_dependencies:               proc(self: ^Erased_Evaluated_Layer) -> mln_style.Dependencies,
@@ -209,6 +211,13 @@ erased_evaluated_layer_shared_style :: proc(self: ^Erased_Evaluated_Layer) -> ^m
 @(private)
 erased_evaluated_layer_constants_mask :: proc(self: ^Erased_Evaluated_Layer) -> u64 {
 	return self.vtable.constants_mask(self)
+}
+
+// The evaluated paint set for a bucket's row binders; nil without one. Borrowed:
+// valid while `self` lives.
+@(private, require_results)
+erased_evaluated_layer_paint :: proc(self: ^Erased_Evaluated_Layer) -> any {
+	return self.vtable.paint(self) if self.vtable.paint != nil else nil
 }
 
 // Whether `self` and `other` have the same constant vs. per-feature paint
@@ -276,6 +285,10 @@ evaluated_layer_vtable :: proc($S: typeid) -> ^Erased_Evaluated_Layer_VTable {
 		},
 		constants_mask = proc(s: ^Erased_Evaluated_Layer) -> u64 {
 			return evaluated_layer_constants_mask(self_of(s))
+		},
+		paint = proc(s: ^Erased_Evaluated_Layer) -> any {
+			paint := &self_of(s).paint
+			return any{paint, typeid_of(type_of(paint^))}
 		},
 		evaluated_dependencies = proc(s: ^Erased_Evaluated_Layer) -> mln_style.Dependencies {
 			return evaluated_layer_evaluated_dependencies(self_of(s))

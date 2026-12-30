@@ -16,6 +16,7 @@ import mln_wire "mln:wire"
 // derive(PaintPropertyBinders(mln_style.Line_Paint_Properties(.Possibly_Evaluated), rows))
 @(private)
 Line_Binders :: struct {
+	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
 	line_dasharray:            Dash_Array_Binder `attributes:"dasharray"`,
 	line_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
@@ -264,6 +265,7 @@ dash_array_binder_vertex_offset :: proc(self: ^Dash_Array_Binder) -> (offset: in
 @(private = "file", rodata)
 dash_array_binder_vtable := mln_engine.Paint_Property_Binder_Base_VTable {
 	set_interleaved     = dash_array_binder_set_interleaved,
+	repopulates         = dash_array_binder_repopulates,
 	populate            = dash_array_binder_populate,
 	binder_vertex_count = dash_array_binder_binder_vertex_count,
 	attribute           = dash_array_binder_attribute,
@@ -287,6 +289,13 @@ dash_array_binder_set_interleaved :: proc(
 	if _, uninitialized := dashes.vertex_data.(mln_engine.Interleaved_Vertex_Data_Uninitialized); uninitialized {
 		dashes.vertex_data = mln_engine.Interleaved_Vertex_Data_Interleaved{new_vertex_offset}
 	}
+}
+
+@(private = "file")
+dash_array_binder_repopulates :: proc(base: ^mln_engine.Paint_Property_Binder_Base) -> bool {
+	self := container_of(base, Dash_Array_Binder, "paint_property_binder_base")
+	_, constant := self.variant.(Dash_Array_Binder_Constant)
+	return constant
 }
 
 @(private = "file")
