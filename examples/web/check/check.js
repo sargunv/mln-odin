@@ -3,7 +3,7 @@
 // page, reads each frame back in the page, and compares it with the render suite's runner's
 // render of the same view on this system's backend, as the render tests compare images. The
 // interaction views drag on the map before their frame, over a slow network. It fails when
-// a frame differs by more than its view allows, or when the page, its Web Worker or the
+// a frame differs by more than its view allows, or when the page, a Web Worker or the
 // runner reports an error.
 //
 // Then it has the map's module panic, and fails unless the page stops and shows that, and
@@ -154,6 +154,17 @@ async function compare(context) {
       // The interaction's frame is of the camera it left the map at.
       const [latitude, longitude, zoom, bearing, pitch] = camera;
       style = { ...style, center: [longitude, latitude], zoom, bearing, pitch };
+      if (view.interaction === "rotate") {
+        // The last swing came from a lower bearing, and a label keeps its reading direction
+        // until it is 5 degrees past the vertical. The runner's map turns from outside that
+        // margin too, so that every label ends as on the page.
+        const test = {
+          ...style.metadata.test,
+          fadeDuration: 0,
+          operations: [["wait"], ["setBearing", bearing], ["wait"]],
+        };
+        style = { ...style, bearing: bearing - 12, metadata: { test } };
+      }
     }
     await writeTest(output, view.name, style, frame, view.allowed[backend]);
     written.push(view);
