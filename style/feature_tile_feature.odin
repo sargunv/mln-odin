@@ -2,6 +2,7 @@ package mln_style
 
 import "base:runtime"
 import "core:slice"
+import mln_wire "mln:wire"
 
 // Normalized vector tile coordinates. Each geometry coordinate represents a
 // point in a bidimensional space, varying from -V...0...+V, where V is the
@@ -10,12 +11,43 @@ Geometry_Coordinate :: [2]i16
 
 Geometry_Coordinates :: [dynamic]Geometry_Coordinate
 
-// The rings or lines of a feature's geometry, with the triangles of a
-// pre-tessellated polygon.
+// Z coordinates in meters, in the order of the points across all rings,
+// including repeated points at the ends of closed rings.
+//
+// Free them with `heights_destroy`.
+// derive(Wire)
+Heights :: struct {
+	mode:   Height_Mode,
+	meters: [dynamic]f32, // Owned.
+}
+
+// Returns memory from `allocator`; free it with `heights_destroy`.
+@(require_results)
+heights_clone :: proc(self: ^Heights, allocator := context.allocator) -> Heights {
+	return {mode = self.mode, meters = slice.clone_to_dynamic(self.meters[:], allocator)}
+}
+
+heights_destroy :: proc(self: ^Heights) {
+	delete(self.meters)
+	self^ = {}
+}
+
+@(require_results)
+heights_equal :: proc(a, b: ^Heights) -> bool {
+	return a.mode == b.mode && slice.equal(a.meters[:], b.meters[:])
+}
+
+// A feature's lines or rings in tile coordinates. Equality compares their
+// positions, including heights, and ignores any tessellation. What adds,
+// removes or reorders points also sets or clears the heights, which stand for
+// the points by their order.
 //
 // Free it with `tile_feature_geometry_collection_destroy`.
 Tile_Feature_Geometry_Collection :: struct {
 	rings:     [dynamic]Geometry_Coordinates, // Owned.
+	// The heights of the points, nil if the positions carry no Z. Set them with
+	// `tile_feature_geometry_collection_set_heights`.
+	heights:   ^Heights, // Owned, from the allocator of its `meters`.
 	// The pre-tessellated triangles of an MLT polygon feature.
 	triangles: [dynamic]u32, // Owned.
 }
@@ -24,6 +56,38 @@ Tile_Feature_Geometry_Collection :: struct {
 @(require_results)
 tile_feature_geometry_collection_make :: proc(allocator := context.allocator) -> Tile_Feature_Geometry_Collection {
 	return {rings = make([dynamic]Geometry_Coordinates, allocator)}
+}
+
+// Attaches the heights, and frees the ones it had; fails unless there is one
+// per point. Takes ownership of `heights`, whose `meters` have an allocator.
+// The error lives in temp memory.
+tile_feature_geometry_collection_set_heights :: proc(
+	c_: ^Tile_Feature_Geometry_Collection,
+	heights: Heights,
+) -> Error {
+	heights := heights
+	points := 0
+	for ring in c_.rings {
+		points += len(ring)
+	}
+	if len(heights.meters) != points {
+		heights_destroy(&heights)
+		return error_invalid_argument("expected one height per geometry point")
+	}
+	tile_feature_geometry_collection_clear_heights(c_)
+	c_.heights = new_clone(heights, heights.meters.allocator)
+	return nil
+}
+
+// Frees the heights, which leaves the positions without Z.
+tile_feature_geometry_collection_clear_heights :: proc(c_: ^Tile_Feature_Geometry_Collection) {
+	if c_.heights == nil {
+		return
+	}
+	allocator := c_.heights.meters.allocator
+	heights_destroy(c_.heights)
+	free(c_.heights, allocator)
+	c_.heights = nil
 }
 
 // The triangles of a pre-tessellated polygon: three indices per
@@ -45,8 +109,8 @@ tile_feature_geometry_collection_set_triangles :: proc(
 	c_.triangles = triangles
 }
 
-// Whether the rings are equal. The triangles, a tessellation of them, don't
-// count.
+// Whether the rings and their heights are equal. The triangles, a tessellation
+// of them, don't count.
 @(require_results)
 tile_feature_geometry_collection_equal :: proc(a, b: ^Tile_Feature_Geometry_Collection) -> bool {
 	if len(a.rings) != len(b.rings) {
@@ -57,10 +121,13 @@ tile_feature_geometry_collection_equal :: proc(a, b: ^Tile_Feature_Geometry_Coll
 			return false
 		}
 	}
-	return true
+	if a.heights == nil || b.heights == nil {
+		return a.heights == b.heights
+	}
+	return heights_equal(a.heights, b.heights)
 }
 
-// Copies the rings and the triangles. Returns memory from `allocator`; free it
+// Copies the rings, the heights and the triangles. Returns memory from `allocator`; free it
 // with `tile_feature_geometry_collection_destroy`.
 @(require_results)
 tile_feature_geometry_collection_clone :: proc(
@@ -71,21 +138,71 @@ tile_feature_geometry_collection_clone :: proc(
 	for ring in c_.rings {
 		append(&rings, slice.clone_to_dynamic(ring[:], allocator))
 	}
-	triangles: [dynamic]u32
-	if len(c_.triangles) != 0 {
-		triangles = slice.clone_to_dynamic(c_.triangles[:], allocator)
+	copied := Tile_Feature_Geometry_Collection {
+		rings = rings,
 	}
-	return {rings = rings, triangles = triangles}
+	if c_.heights != nil {
+		copied.heights = new_clone(heights_clone(c_.heights, allocator), allocator)
+	}
+	if len(c_.triangles) != 0 {
+		copied.triangles = slice.clone_to_dynamic(c_.triangles[:], allocator)
+	}
+	return copied
 }
 
-// Frees the rings and the triangles.
+// Frees the rings, the heights and the triangles.
 tile_feature_geometry_collection_destroy :: proc(c_: ^Tile_Feature_Geometry_Collection) {
 	for ring in c_.rings {
 		delete(ring)
 	}
 	delete(c_.rings)
+	tile_feature_geometry_collection_clear_heights(c_)
 	delete(c_.triangles)
 	c_^ = {}
+}
+
+// impl(Wire)
+tile_feature_geometry_collection_write :: proc(self: ^Tile_Feature_Geometry_Collection, w: ^mln_wire.Writer) {
+	mln_wire.write_varint(w, u64(len(self.rings)))
+	for &ring in self.rings {
+		mln_wire.dynamic_write(&ring, w)
+	}
+	mln_wire.writer_push(w, u8(self.heights != nil))
+	if self.heights != nil {
+		heights_write(self.heights, w)
+	}
+	mln_wire.write_seq(w, self.triangles[:])
+}
+
+// What the collection owns comes from `context.allocator`; free it with
+// `tile_feature_geometry_collection_destroy`.
+// impl(Wire)
+tile_feature_geometry_collection_read :: proc(
+	$T: typeid,
+	r: ^mln_wire.Reader,
+) -> (
+	value: T,
+	ok: bool,
+) where T ==
+	Tile_Feature_Geometry_Collection {
+	defer if !ok {
+		tile_feature_geometry_collection_destroy(&value)
+	}
+	value.rings = mln_wire.dynamic_read([dynamic]Geometry_Coordinates, r) or_return
+	switch mln_wire.reader_byte(r) or_return {
+	case 0:
+	case 1:
+		heights := heights_read(Heights, r) or_return
+		if tile_feature_geometry_collection_set_heights(&value, heights) != nil {
+			mln_wire.reader_fail(r, "invalid geometry heights")
+			return
+		}
+	case:
+		mln_wire.reader_fail(r, "invalid option")
+		return
+	}
+	value.triangles = mln_wire.dynamic_read([dynamic]u32, r) or_return
+	return value, true
 }
 
 // The empty map that the default `properties` borrows.

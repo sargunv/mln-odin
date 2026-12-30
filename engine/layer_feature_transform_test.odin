@@ -46,18 +46,19 @@ layer__feature_transform__tests__transformed_features_and_source_transforms_roun
 	testkit.begin(t)
 
 	ring := slice.clone_to_dynamic([]mln_style.Geometry_Coordinate{{0, 0}, {100, 0}, {100, 100}, {0, 0}})
-	rings := slice.clone_to_dynamic([]mln_style.Geometry_Coordinates{ring})
+	rings := mln_style.Tile_Feature_Geometry_Collection {
+		rings = slice.clone_to_dynamic([]mln_style.Geometry_Coordinates{ring}),
+	}
+	heights_err := mln_style.tile_feature_geometry_collection_set_heights(
+		&rings,
+		{mode = .Ground, meters = slice.clone_to_dynamic([]f32{1, 2, 3, 1})},
+	)
+	testing.expect(t, heights_err == nil)
 	edits := transformed_features_from_edits(
 		slice.clone_to_dynamic(
 		[]Transformed_Features_Edit {
 			{5, Feature_Edit_Dropped{}},
-			{
-				2,
-				Feature_Edit_Geometry {
-					feature_type = .Polygon,
-					rings = mln_style.Tile_Feature_Geometry_Collection{rings = rings},
-				},
-			},
+			{2, Feature_Edit_Geometry{feature_type = .Polygon, rings = rings}},
 			{5, Feature_Edit_Dropped{}}, // duplicate index deduplicates cleanly
 		},
 		),
@@ -231,7 +232,7 @@ port__layer__feature_transform__edits_encode_as_in_rust_and_a_cut_message_is_ref
 	bytes_, write_err := mln_wire.writer_finish(w)
 	defer delete(bytes_)
 	testing.expect_value(t, write_err, nil)
-	expected := [?]u8{2, 2, 1, 3, 1, 4, 0, 0, 199, 1, 0, 199, 1, 199, 1, 0, 0, 172, 2, 0}
+	expected := [?]u8{2, 2, 1, 3, 1, 4, 0, 0, 199, 1, 0, 199, 1, 199, 1, 0, 0, 0, 0, 172, 2, 0}
 	testing.expect(t, slice.equal(bytes_[:], expected[:]))
 	for end in 0 ..< len(bytes_) {
 		r := mln_wire.Reader {

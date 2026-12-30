@@ -89,8 +89,8 @@ overlay_rings :: proc(
 }
 
 // Truncates `polygon` to its `max_holes` largest inner rings by absolute
-// area. The order of the kept rings is unspecified, and so is which of
-// several rings tied at the cut is kept.
+// area, without its heights. The order of the kept rings is unspecified, and
+// so is which of several rings tied at the cut is kept.
 limit_holes :: proc(polygon: ^mln_style.Tile_Feature_Geometry_Collection, max_holes: u32) {
 	keep := 1 + int(max_holes)
 	if len(polygon.rings) <= keep {
@@ -110,6 +110,7 @@ limit_holes :: proc(polygon: ^mln_style.Tile_Feature_Geometry_Collection, max_ho
 		delete(ring)
 	}
 	resize(&polygon.rings, keep)
+	mln_style.tile_feature_geometry_collection_clear_heights(polygon)
 }
 
 // Converts a feature of `tile_id` whose geometry is `geometries` to a

@@ -170,6 +170,31 @@ tile__cut__tests__a_cut_scales_and_moves_its_part_of_the_ancestor :: proc(t: ^te
 }
 
 @(test)
+tile__cut__tests__cutting_a_line_interpolates_heights_at_the_buffer :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	line := one_ring({{4000, 100}, {4448, 100}})
+	defer mln_style.tile_feature_geometry_collection_destroy(&line)
+	err := mln_style.tile_feature_geometry_collection_set_heights(
+		&line,
+		{mode = .Ground, meters = slice.clone_to_dynamic([]f32{-5, 15})},
+	)
+	testing.expect(t, err == nil)
+	cut := Cut {
+		dz = 1,
+		x  = 0,
+		y  = 0,
+	}
+	part := cut_geometry(cut, .Line_String, &line, 4096)
+	defer mln_style.tile_feature_geometry_collection_destroy(&part)
+	if !testing.expect(t, len(part.rings) == 1 && part.heights != nil) {
+		return
+	}
+	expect_ring(t, part.rings[0][:], {{8000, 200}, {8448, 200}})
+	testing.expect_value(t, part.heights.mode, mln_style.Height_Mode.Ground)
+	testing.expectf(t, slice.equal(part.heights.meters[:], []f32{-5, 5}), "%v", part.heights.meters)
+}
+
+@(test)
 tile__cut__tests__the_tiles_cut_from_an_ancestor_share_its_decoded_layer :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	half, quarter := i16(mln_style.EXTENT / 2), i16(mln_style.EXTENT / 4)

@@ -1151,7 +1151,7 @@ port__query__feature_index__indexes_cross_as_rust_writes_them :: proc(t: ^testin
 		defer delete(again)
 		testing.expect(t, slice.equal(again[:], encoded[:]))
 	}
-	testing.expectf(t, h == 0xf787e1dfe36e7976, "got %#16x", h)
+	testing.expectf(t, h == 0xbf9b5fd779bb3560, "got %#16x", h)
 }
 
 @(test)

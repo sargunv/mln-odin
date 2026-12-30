@@ -131,13 +131,42 @@ cut_geometry :: proc(
 	extent: u32,
 	allocator := context.allocator,
 ) -> mln_style.Tile_Feature_Geometry_Collection {
+	if geometry.heights != nil {
+		return cut_geometry_clip(self, kind, geometry, extent, 3, allocator)
+	}
+	return cut_geometry_clip(self, kind, geometry, extent, 2, allocator)
+}
+
+// `cut_geometry` with points of `N` coordinates: x and y, and with 3 the height.
+// Clips in floating point before rounding the positions into tile coordinates.
+@(private = "file", require_results)
+cut_geometry_clip :: proc(
+	self: Cut,
+	kind: mln_style.Feature_Type,
+	geometry: ^mln_style.Tile_Feature_Geometry_Collection,
+	extent: u32,
+	$N: int,
+	allocator: runtime.Allocator,
+) -> mln_style.Tile_Feature_Geometry_Collection {
 	scale := f64(u64(1) << self.dz)
-	offset := P{f64(self.x) * f64(mln_style.EXTENT), f64(self.y) * f64(mln_style.EXTENT)}
-	rings := make([dynamic][dynamic]P, 0, len(geometry.rings), allocator)
+	offset := [2]f64{f64(self.x), f64(self.y)} * f64(mln_style.EXTENT)
+	rings := make([dynamic][dynamic][N]f64, 0, len(geometry.rings), allocator)
+	when N == 3 {
+		rest := geometry.heights.meters[:]
+	}
 	for ring in geometry.rings {
-		points := make([dynamic]P, 0, len(ring), allocator)
+		points := make([dynamic][N]f64, 0, len(ring), allocator)
 		for p in ring {
-			append(&points, ([2]f64)(p) * scale - offset)
+			at := ([2]f64)(p) * scale - offset
+			when N == 3 {
+				meters: f32
+				if len(rest) > 0 {
+					meters, rest = rest[0], rest[1:]
+				}
+				append(&points, [3]f64{at.x, at.y, f64(meters)})
+			} else {
+				append(&points, at)
+			}
 		}
 		append(&rings, points)
 	}
@@ -145,7 +174,15 @@ cut_geometry :: proc(
 	start, end := f64(-buffer_), f64(i64(mln_style.EXTENT) + buffer_)
 	clipped := clip_on_axis(clip_on_axis(rings, kind, start, end, 0, allocator), kind, start, end, 1, allocator)
 	defer clip_rings_destroy(clipped)
-	cut_rings := make([dynamic]mln_style.Geometry_Coordinates, 0, len(clipped), allocator)
+	cut := mln_style.Tile_Feature_Geometry_Collection {
+		rings = make([dynamic]mln_style.Geometry_Coordinates, 0, len(clipped), allocator),
+	}
+	when N == 3 {
+		heights := mln_style.Heights {
+			mode   = geometry.heights.mode,
+			meters = make([dynamic]f32, allocator),
+		}
+	}
 	for ring in clipped {
 		points := make(mln_style.Geometry_Coordinates, 0, len(ring), allocator)
 		for p in ring {
@@ -157,43 +194,45 @@ cut_geometry :: proc(
 					support.saturating_cast(i16, support.round(p[1])),
 				},
 			)
+			when N == 3 {
+				append(&heights.meters, f32(p[2]))
+			}
 		}
-		append(&cut_rings, points)
+		append(&cut.rings, points)
 	}
-	return {rings = cut_rings}
+	when N == 3 {
+		cut.heights = new_clone(heights, allocator)
+	}
+	return cut
 }
 
 @(private = "file")
-clip_rings_destroy :: proc(rings: [dynamic][dynamic]P) {
+clip_rings_destroy :: proc(rings: [dynamic][dynamic][$N]f64) {
 	for ring in rings {
 		delete(ring)
 	}
 	delete(rings)
 }
 
-// A point, its `x` then `y`, for code that works on either axis.
-@(private = "file")
-P :: [2]f64
-
 // Clips `rings` to `start..=end` on `axis` (0 for `x`). Takes ownership of
 // `rings`. Returns memory from `allocator`.
 @(private, require_results)
 clip_on_axis :: proc(
-	rings: [dynamic][dynamic]P,
+	rings: [dynamic][dynamic][$N]f64,
 	kind: mln_style.Feature_Type,
 	start: f64,
 	end: f64,
 	axis: int,
 	allocator := context.allocator,
-) -> [dynamic][dynamic]P {
+) -> [dynamic][dynamic][N]f64 {
 	defer clip_rings_destroy(rings)
-	clipped := make([dynamic][dynamic]P, allocator)
+	clipped := make([dynamic][dynamic][N]f64, allocator)
 	switch kind {
 	case .Point:
 		for ring in rings {
 			for p in ring {
 				if start <= p[axis] && p[axis] <= end {
-					append(&clipped, slice.clone_to_dynamic([]P{p}, allocator))
+					append(&clipped, slice.clone_to_dynamic([][N]f64{p}, allocator))
 				}
 			}
 		}
@@ -215,7 +254,7 @@ clip_on_axis :: proc(
 clip_ring :: proc(ring: [][2]f64, bounds: [4]f64, allocator := context.allocator) -> [][2]f64 {
 	left, top, right, bottom := bounds[0], bounds[1], bounds[2], bounds[3]
 	// The one part, if any, that `clip_line` makes of a polygon's ring.
-	only_part :: proc(parts: [dynamic][dynamic]P) -> []P {
+	only_part :: proc(parts: [dynamic][dynamic][2]f64) -> [][2]f64 {
 		defer delete(parts)
 		return parts[0][:] if len(parts) > 0 else nil
 	}
@@ -229,19 +268,19 @@ clip_ring :: proc(ring: [][2]f64, bounds: [4]f64, allocator := context.allocator
 // memory from `allocator`.
 @(private, require_results)
 clip_line :: proc(
-	line: []P,
+	line: [][$N]f64,
 	start: f64,
 	end: f64,
 	axis: int,
 	polygon: bool,
 	allocator := context.allocator,
-) -> [dynamic][dynamic]P {
-	parts := make([dynamic][dynamic]P, allocator)
+) -> [dynamic][dynamic][N]f64 {
+	parts := make([dynamic][dynamic][N]f64, allocator)
 	if len(line) == 0 {
 		return parts
 	}
 	last := line[len(line) - 1]
-	slice_ := make([dynamic]P, allocator)
+	slice_ := make([dynamic][N]f64, allocator)
 	for i in 0 ..< len(line) - 1 {
 		p1, p2 := line[i], line[i + 1]
 		a, b := p1[axis], p2[axis]
@@ -267,7 +306,7 @@ clip_line :: proc(
 		}
 		if !polygon && exited {
 			append(&parts, slice_)
-			slice_ = make([dynamic]P, allocator)
+			slice_ = make([dynamic][N]f64, allocator)
 		}
 	}
 	if start <= last[axis] && last[axis] <= end {
@@ -288,12 +327,10 @@ clip_line :: proc(
 
 // The point of `p1`–`p2` whose `axis` coordinate is `at`.
 @(private = "file", require_results)
-intersection :: proc(p1, p2: P, at: f64, axis: int) -> P {
-	other := 1 - axis
+intersection :: proc(p1, p2: [$N]f64, at: f64, axis: int) -> [N]f64 {
 	t := (at - p1[axis]) / (p2[axis] - p1[axis])
-	p: P
+	p := p1 + (p2 - p1) * t
 	p[axis] = at
-	p[other] = p1[other] + (p2[other] - p1[other]) * t
 	return p
 }
 
@@ -737,7 +774,9 @@ cut_layer_whole_polygons :: proc(
 		} else {
 			clipped := cut_geometry(self.cut, .Polygon, &polygon, extent, allocator)
 			append(&rings, ..clipped.rings[:])
-			delete(clipped.rings)
+			// The rings live on in `rings`.
+			clear(&clipped.rings)
+			mln_style.tile_feature_geometry_collection_destroy(&clipped)
 		}
 	}
 	return {rings = rings}, true

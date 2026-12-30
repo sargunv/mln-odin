@@ -140,14 +140,7 @@ feature_edit_write :: proc(self: ^Feature_Edit, w: ^mln_wire.Writer) {
 	case Feature_Edit_Geometry:
 		mln_wire.writer_push(w, 1)
 		mln_wire.writer_push(w, u8(edit.feature_type))
-		mln_wire.write_varint(w, u64(len(edit.rings.rings)))
-		for ring in edit.rings.rings {
-			mln_wire.write_varint(w, u64(len(ring)))
-			for &p in ring {
-				mln_wire.i16_write(&p.x, w)
-				mln_wire.i16_write(&p.y, w)
-			}
-		}
+		mln_style.tile_feature_geometry_collection_write(&edit.rings, w)
 	}
 }
 
@@ -160,30 +153,11 @@ feature_edit_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: boo
 		return Feature_Edit_Dropped{}, true
 	case 1:
 		feature_type := feature_type_from_u8(mln_wire.reader_byte(r) or_return) or_return
-		ring_count := mln_wire.reader_length(r) or_return
-		rings := make([dynamic]mln_style.Geometry_Coordinates, 0, ring_count)
-		read: {
-			for _ in 0 ..< ring_count {
-				pt_count := mln_wire.reader_length(r) or_break read
-				append(&rings, make(mln_style.Geometry_Coordinates, 0, pt_count))
-				ring := &rings[len(rings) - 1]
-				for _ in 0 ..< pt_count {
-					x := mln_wire.i16_read(i16, r) or_break read
-					y := mln_wire.i16_read(i16, r) or_break read
-					append(ring, [2]i16{x, y})
-				}
-			}
-			return Feature_Edit_Geometry {
-					feature_type = feature_type,
-					rings = mln_style.Tile_Feature_Geometry_Collection{rings = rings},
-				},
-				true
-		}
-		for ring in rings {
-			delete(ring)
-		}
-		delete(rings)
-		return
+		rings := mln_style.tile_feature_geometry_collection_read(
+			mln_style.Tile_Feature_Geometry_Collection,
+			r,
+		) or_return
+		return Feature_Edit_Geometry{feature_type = feature_type, rings = rings}, true
 	case:
 		mln_wire.reader_fail_tag(r)
 		return

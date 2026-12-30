@@ -24,7 +24,7 @@ Style_Enum :: union {
 	Fill_Extrusion_Roof_Orientation_Type,
 	Translate_Anchor_Type,
 	Symbol_Placement_Type,
-	Symbol_Height_Anchor_Type,
+	Height_Mode,
 	Symbol_Z_Order_Type,
 	Alignment_Type,
 	Text_Rotation_Alignment_Type,
@@ -62,8 +62,8 @@ style_enum_names :: proc($E: typeid) -> []string where intrinsics.type_is_varian
 		return slice.enumerated_array(&translate_anchor_type_names)
 	} else when E == Symbol_Placement_Type {
 		return slice.enumerated_array(&symbol_placement_type_names)
-	} else when E == Symbol_Height_Anchor_Type {
-		return slice.enumerated_array(&symbol_height_anchor_type_names)
+	} else when E == Height_Mode {
+		return slice.enumerated_array(&height_mode_names)
 	} else when E == Symbol_Z_Order_Type {
 		return slice.enumerated_array(&symbol_z_order_type_names)
 	} else when E == Alignment_Type {
@@ -470,20 +470,22 @@ symbol_placement_type_names := [Symbol_Placement_Type]string {
 	.Line_Center = "line-center",
 }
 
-// `symbol-height-anchor`: what `symbol-height-offset` is measured from.
-Symbol_Height_Anchor_Type :: enum u8 {
-	// The ground under the symbol: the terrain's height there, or sea level
-	// without terrain.
+// What a height in meters is measured from.
+Height_Mode :: enum u8 {
+	// The terrain beneath the position, or zero without terrain.
 	Ground,
-	// Sea level.
+	// Zero, independently of the terrain.
 	Absolute,
 }
 
 @(private = "file", rodata)
-symbol_height_anchor_type_names := [Symbol_Height_Anchor_Type]string {
+height_mode_names := [Height_Mode]string {
 	.Ground   = "ground",
 	.Absolute = "absolute",
 }
+
+// What `symbol-height-offset` is measured from.
+Symbol_Height_Anchor_Type :: Height_Mode
 
 Symbol_Z_Order_Type :: enum u8 {
 	Auto,

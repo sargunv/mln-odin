@@ -44,6 +44,30 @@ feature__tile_feature__tests__a_feature_has_no_properties_id_or_geometry_by_defa
 	testing.expect(t, len(geometries.rings) == 0)
 }
 
+@(test)
+feature__tile_feature__tests__heights_correspond_to_the_points_across_rings :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	geometry := tile_feature_geometry_collection_make()
+	defer tile_feature_geometry_collection_destroy(&geometry)
+	append(&geometry.rings, slice.clone_to_dynamic([][2]i16{{1, 2}, {1, 2}}))
+	append(&geometry.rings, slice.clone_to_dynamic([][2]i16{{3, 4}}))
+	flat := tile_feature_geometry_collection_clone(&geometry)
+	defer tile_feature_geometry_collection_destroy(&flat)
+	heights :: proc(meters: ..f32) -> Heights {
+		return {mode = .Absolute, meters = slice.clone_to_dynamic(meters)}
+	}
+	testing.expect(t, tile_feature_geometry_collection_set_heights(&geometry, heights(0, 1)) != nil)
+	testing.expect(t, geometry.heights == nil)
+	testing.expect(t, tile_feature_geometry_collection_set_heights(&geometry, heights(-1, 1, 2)) == nil)
+	testing.expect(t, !tile_feature_geometry_collection_equal(&geometry, &flat))
+	copied := tile_feature_geometry_collection_clone(&geometry)
+	defer tile_feature_geometry_collection_destroy(&copied)
+	testing.expect(t, tile_feature_geometry_collection_equal(&copied, &geometry))
+	tile_feature_geometry_collection_clear_heights(&geometry)
+	testing.expect(t, tile_feature_geometry_collection_equal(&geometry, &flat))
+	testing.expect(t, slice.equal(copied.heights.meters[:], []f32{-1, 1, 2}))
+}
+
 // Clones keep the triangles, and equality ignores them.
 @(test)
 feature__tile_feature__tests__clones_keep_the_triangles_that_equality_ignores :: proc(t: ^testing.T) {
