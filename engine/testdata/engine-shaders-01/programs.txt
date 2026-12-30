@@ -58,7 +58,7 @@ member halo_color Vec4 96
 member rim_params Vec4 112
 properties 0
 defines []
-msl vertexMain fragmentMain true 6853 d6000157b5a04951
+msl vertexMain fragmentMain true 6864 2d6316b86fb35b15
 program LayerCompositeShader
 reads None None false
 attribute pos Short2 All

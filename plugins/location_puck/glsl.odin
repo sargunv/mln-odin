@@ -38,8 +38,10 @@ void main() {
 #endif
     if (MLN_drawableVector_ground.w > 0.5) {
         highp vec4 pos = projectTileWithElevation(MLN_drawableVector_center, height);
-        pos.xy += (MLN_drawableVector_axis_x * point.x + MLN_drawableVector_axis_y * point.y) * pos.w;
-        gl_Position = pos;
+        gl_Position = vec4(
+            pos.xy + (MLN_drawableVector_axis_x * point.x + MLN_drawableVector_axis_y * point.y) * pos.w,
+            pos.zw
+        );
     } else {
         highp vec2 ground = MLN_drawableVector_center + MLN_drawableVector_axis_x * point.x + MLN_drawableVector_axis_y * point.y;
 #ifdef PROJECTION_GLOBE

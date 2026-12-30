@@ -119,10 +119,10 @@ highp vec2 surface_slope(highp vec2 pos, highp vec4 dem_coords, highp vec4 dem_s
 }
 #endif
 
-MLN_LOC(0) out vec2 v_drape_pos;
+MLN_LOC(0) out highp vec2 v_drape_pos;
 // The position within the tile itself, 0 to 1 from its top left
 // corner, for custom surface shading.
-MLN_LOC(1) out vec2 v_tile_pos;
+MLN_LOC(1) out highp vec2 v_tile_pos;
 // Past 0 on a cap to a pole, whose vertex at the pole has 1.
 MLN_LOC(2) out float v_cap;
 #ifdef SHADOWS
@@ -182,8 +182,8 @@ void main() {
 `,
 		fragment = SHADOW_GLSL_SAMPLE + `
 
-MLN_LOC(0) in vec2 v_drape_pos;
-MLN_LOC(1) in vec2 v_tile_pos;
+MLN_LOC(0) in highp vec2 v_drape_pos;
+MLN_LOC(1) in highp vec2 v_tile_pos;
 MLN_LOC(2) in float v_cap;
 #ifdef SHADOWS
 MLN_LOC(3) in highp vec3 v_shadow_coord;
@@ -211,9 +211,9 @@ void main() {
     highp float direct = ndotl;
 #endif
     highp vec3 lit = min(vec3(1.0), terrain.light_ambient.rgb + terrain.light_direct.rgb * direct);
-    shaded.rgb *= mix(vec3(neutral), lit, terrain.light_dir.w);
+    shaded = vec4(shaded.rgb * mix(vec3(neutral), lit, terrain.light_dir.w), shaded.a);
 #else
-    shaded.rgb *= neutral;
+    shaded = vec4(shaded.rgb * neutral, shaded.a);
 #endif
     fragColor = mln_fog(shaded, gl_FragCoord.w);
 }
