@@ -233,6 +233,25 @@ when HAS_CACHE_DATABASE {
 		testing.expectf(t, response_is_no_content(&res), "%v", res)
 	}
 
+	// A tile never expires, so a map that has it doesn't request it again.
+	@(test)
+	storage__tests__mbtiles_file_source__a_tile_never_expires :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		fs := mbtiles_file_source()
+		defer support.arc_release(fs)
+		resource := tile("geography-class-png.mbtiles", 0)
+		loaded := answer(&fs.file_source, &resource)
+		defer response_destroy(&loaded)
+		testing.expect(t, response_data(&loaded) != nil)
+		testing.expect_value(t, loaded.caching, Caching{})
+
+		resource.prior = prior_from_response(&loaded, context.temp_allocator)
+		again := answer(&fs.file_source, &resource)
+		defer response_destroy(&again)
+		testing.expect(t, response_is_not_modified(&again))
+		testing.expect_value(t, again.caching, Caching{})
+	}
+
 	@(test)
 	storage__tests__mbtiles_file_source__a_tile_requested_with_its_etag_is_not_modified :: proc(t: ^testing.T) {
 		testkit.begin(t)
@@ -373,7 +392,7 @@ when HAS_CACHE_DATABASE {
 				continue
 			}
 			testing.expectf(t, string(data.bytes[:]) == c.expected, "%v: %q", c, string(data.bytes[:]))
-			testing.expect_value(t, res.caching.expires, Maybe(Timestamp)(Timestamp(max(i64))))
+			testing.expect_value(t, res.caching, Caching{})
 			testing.expect_value(t, res.etag, Maybe(string)(resource.url))
 		}
 
@@ -396,7 +415,7 @@ when HAS_CACHE_DATABASE {
 		unmodified := answer(&fs.file_source, &resource)
 		defer response_destroy(&unmodified)
 		testing.expect(t, response_is_not_modified(&unmodified))
-		testing.expect_value(t, unmodified.caching.expires, Maybe(Timestamp)(Timestamp(max(i64))))
+		testing.expect_value(t, unmodified.caching, Caching{})
 		testing.expect_value(t, unmodified.etag, Maybe(string)(resource.url))
 	}
 

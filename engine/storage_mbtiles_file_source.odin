@@ -412,7 +412,6 @@ when HAS_CACHE_DATABASE {
 		if prior, ok := resource.prior.?; ok {
 			if etag, has_etag := prior.etag.?; has_etag && etag == resource.url {
 				response = response_not_modified(allocator)
-				response.caching.expires = Timestamp(max(i64))
 				response.etag = strings.clone(resource.url, allocator)
 				return response, nil
 			}
@@ -478,8 +477,6 @@ when HAS_CACHE_DATABASE {
 			data := row
 			row = nil
 			response = response_ok(mln_wire.shared_bytes_create(data, allocator), allocator)
-			// A tile of a local archive never expires.
-			response.caching.expires = Timestamp(max(i64))
 			response.etag = strings.clone(resource.url, allocator)
 		}
 		return response, nil
