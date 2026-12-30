@@ -461,7 +461,7 @@ module runs on the page's own thread, where its frames keep the display's pace a
 the input at once, and starts the tile workers. Browsers offer WebGPU only to pages over
 HTTPS or from `localhost`.
 `.github/workflows/pages.yml` deploys the page to
-[GitHub Pages](https://sargunv.github.io/mln-odin/).
+[GitHub Pages](https://code.sargunv.dev/mln-odin/).
 
 `mise run web-check` checks that page in a headless Chrome (`examples/web/check`). It
 loads views of the render suite without a network, reads each frame back in the page, and

@@ -7,7 +7,7 @@ translated to Odin with the same architecture and the same C API. It isn't
 maintained, though the owner may update it from time to time, and it isn't an
 official MapLibre project.
 
-**[Try it in your browser](https://sargunv.github.io/mln-odin/)**: a map with a
+**[Try it in your browser](https://code.sargunv.dev/mln-odin/)**: a map with a
 choice of styles, drawn by this code as a WebAssembly module of about 3 MB
 compressed, with WebGPU or WebGL2.
 
