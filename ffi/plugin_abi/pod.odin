@@ -1525,3 +1525,35 @@ feature_transform_run_req_pod_from_bytes :: proc(
 	}
 	return {cx = read_u64(bytes_, 0), builder = read_u64(bytes_, 8)}, nil
 }
+
+// `mln_plugin_sprite_render_req` (24 bytes).
+Sprite_Render_Req_Pod :: struct {
+	resources: u64,
+	draws:     u64,
+	time_ns:   Maybe(i64), // nil crosses as the least `i64`.
+}
+
+SPRITE_RENDER_REQ_POD_BYTE_SIZE :: 24
+
+@(require_results)
+sprite_render_req_pod_to_bytes :: proc(self: Sprite_Render_Req_Pod) -> [SPRITE_RENDER_REQ_POD_BYTE_SIZE]u8 {
+	buf: [SPRITE_RENDER_REQ_POD_BYTE_SIZE]u8
+	write_u64(buf[:], 0, self.resources)
+	write_u64(buf[:], 8, self.draws)
+	write_i64(buf[:], 16, self.time_ns.? or_else min(i64))
+	return buf
+}
+
+sprite_render_req_pod_from_bytes :: proc(bytes_: []u8) -> (value: Sprite_Render_Req_Pod, err: Abi_Error) {
+	if len(bytes_) != SPRITE_RENDER_REQ_POD_BYTE_SIZE {
+		return {}, Abi_Error_Invalid_Pod_Length{expected = SPRITE_RENDER_REQ_POD_BYTE_SIZE, actual = len(bytes_)}
+	}
+	value = {
+		resources = read_u64(bytes_, 0),
+		draws     = read_u64(bytes_, 8),
+	}
+	if time_ns := read_i64(bytes_, 16); time_ns != min(i64) {
+		value.time_ns = time_ns
+	}
+	return value, nil
+}

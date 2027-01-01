@@ -516,6 +516,7 @@ when FEATURE_PLUGINS {
 	Staged_Load :: struct {
 		layers:             [dynamic]Staged_Layer, // Owned.
 		expressions:        [dynamic]Staged_Load_Expression, // Owned.
+		sprites:            [dynamic]^mln_engine.Sprite_Provider, // Owned. Each Strong.
 		projections:        [dynamic]mln_style.Crs, // Owned.
 		members:            [dynamic]^mln_style.Erased_Member, // Owned. Each Strong.
 		feature_transforms: [dynamic]^mln_engine.Feature_Transformer, // Owned. Each Strong.
@@ -541,6 +542,7 @@ when FEATURE_PLUGINS {
 		return Staged_Load {
 			layers = make([dynamic]Staged_Layer, allocator),
 			expressions = make([dynamic]Staged_Load_Expression, allocator),
+			sprites = make([dynamic]^mln_engine.Sprite_Provider, allocator),
 			projections = make([dynamic]mln_style.Crs, allocator),
 			members = make([dynamic]^mln_style.Erased_Member, allocator),
 			feature_transforms = make([dynamic]^mln_engine.Feature_Transformer, allocator),
@@ -569,6 +571,12 @@ when FEATURE_PLUGINS {
 			support.destroy_list(&expression.overloads, mln_style.dynamic_overload_destroy, self.allocator)
 		}
 		delete(self.expressions)
+		for provider in self.sprites {
+			if provider != nil {
+				support.arc_release(provider.owner)
+			}
+		}
+		delete(self.sprites)
 		support.destroy_list(&self.projections, mln_style.crs_destroy)
 		for member in self.members {
 			mln_style.erased_member_release(member)
@@ -613,6 +621,16 @@ when FEATURE_PLUGINS {
 	}
 
 	@(private, require_results)
+	staged_load_has_sprite :: proc(self: ^Staged_Load, name: string) -> bool {
+		for provider in self.sprites {
+			if provider.name == name {
+				return true
+			}
+		}
+		return false
+	}
+
+	@(private, require_results)
 	staged_load_has_member :: proc(self: ^Staged_Load, place: mln_style.Place, name: string) -> bool {
 		for m in self.members {
 			if mln_style.erased_member_place(m) == place && mln_style.erased_member_name(m) == name {
@@ -647,6 +665,17 @@ when FEATURE_PLUGINS {
 	) {
 		staged_load_add_name(self, &self.function_names, name)
 		append(&self.expressions, Staged_Load_Expression{name, overloads})
+		append(&self.targets, target)
+	}
+
+	// Takes ownership of the strong references `provider` and `target`.
+	@(private)
+	staged_load_stage_sprite :: proc(
+		self: ^Staged_Load,
+		provider: ^mln_engine.Sprite_Provider,
+		target: ^Shared_Guest_Target,
+	) {
+		append(&self.sprites, provider)
 		append(&self.targets, target)
 	}
 
@@ -723,6 +752,11 @@ when FEATURE_PLUGINS {
 				mln_style.functions_add_dynamic(&builder.functions, expression.name, overloads),
 			) or_return
 		}
+		for &provider in self.sprites {
+			moved := provider
+			provider = nil
+			plugin_error(mln_engine.registry_builder_add_sprite_provider(builder, moved)) or_return
+		}
 		for &crs in self.projections {
 			moved := crs
 			crs = {}
@@ -780,6 +814,7 @@ when FEATURE_PLUGINS {
 		Borrowed_Entry_Tile_Geometry,
 		^mln_engine.Resources,
 		^mln_engine.Draws,
+		^mln_engine.Group, // a sprite frame's
 		^mln_engine.Engine_Tile_Build_Cx,
 		Borrowed_Entry_Tile_Geometry_Builder,
 		^mln_engine.Resource_Decode_Builder,

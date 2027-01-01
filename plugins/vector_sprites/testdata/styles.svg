@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- an export -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+  <!ENTITY ns_svg "http://www.w3.org/2000/svg">
+]>
+<svg:svg xmlns:svg="&ns_svg;" xmlns:i="http://example.org/editor" version="1.1" width="32" height="32" color="#0d9488">
+  <svg:metadata><i:data><svg:rect width="32" height="32" fill="red"/></i:data></svg:metadata>
+  <svg:style type="text/css"><![CDATA[
+    /* classes */ .a { fill: #1e3a8a; stroke: orange } rect.a.b { stroke-width: 2px }
+    #c { fill: none; stroke: currentColor; } @media print { .a { fill: red } }
+    circle { fill: #f43f5e }
+  ]]></svg:style>
+  <svg:rect class="b a" x="3" y="3" width="10" height="10" fill="lime"/>
+  <svg:circle cx="23" cy="8" r="5" fill="lime"/>
+  <svg:circle id="c" cx="8" cy="23" r="5" fill="lime" style="stroke-width: 3"/>
+  <svg:g fill="purple" stroke="black" stroke-width=".1in"><svg:rect x="17" y="17" width="5mm" height="3em" style="stroke:none; font-size: 4px !important"/></svg:g>
+  <i:rect width="32" height="32" fill="red"/>
+</svg:svg>

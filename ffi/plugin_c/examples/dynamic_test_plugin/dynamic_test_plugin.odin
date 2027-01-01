@@ -11,16 +11,21 @@
 // - Expression plugin `"test.double"` (`(number) -> number`, `x * 2.0`).
 // - Expression plugin `"test.config-tag"` (`() -> string`, returns the `"tag"`
 //   string from the plugin's JSON config, or `"default"`).
+// - Sprite type `"test.pulse"`, whose image `"cpu"` is pixels and whose others are
+//   draws, in a color that the frame's time sets.
+// - Sprite type `"svg"` of `plugins/vector_sprites`.
 // - Projection plugin `"test:dynamic-planar"` (planar CRS on `[-90, 90]`,
 //   origin `(-90, 90)`, extent `180`).
 package mln_ffi_plugin_c_examples_dynamic_test_plugin
 
 import "base:runtime"
+import "core:math"
 import "core:slice"
 import "core:strings"
 import mln_plugin_abi "mln:ffi/plugin_abi"
 import mln_plugin_c "mln:ffi/plugin_c"
 import mln_plugin "mln:plugin_sdk"
+import mln_vector_sprites "mln:plugins/vector_sprites"
 import "mln:support"
 import serde_json "mln:third_party/serde_json"
 
@@ -100,29 +105,11 @@ push_vertex :: proc(out: ^[dynamic]u8, pos: [2]f32, color: [4]f32) {
 	}
 }
 
-// Not `rodata`: it points at the instance's table.
-@(private)
-dynamic_layer_plugin_type := mln_plugin.Layer_Plugin_Type(
-	Dynamic_Layer_Plugin,
-	Dynamic_Layer_Instance,
-	Dynamic_Tile_Resources,
-) {
-	instance_type       = &dynamic_layer_instance_type,
-	desc                = dynamic_layer_plugin_desc,
-	init                = dynamic_layer_plugin_init,
-	create_instance     = dynamic_layer_plugin_create_instance,
-	build_tile_geometry = dynamic_layer_plugin_build_tile_geometry,
-	destroy             = dynamic_layer_plugin_destroy,
-}
-
-@(private = "file")
-dynamic_layer_plugin_desc :: proc(plugin: ^Dynamic_Layer_Plugin) -> mln_plugin.Layer_Desc {
-	return {name = "test.dynamic-layer", input = .Geometry_Tiles}
-}
-
-@(private = "file")
-dynamic_layer_plugin_init :: proc(plugin: ^Dynamic_Layer_Plugin, host: ^mln_plugin.Host) -> (err: mln_plugin.Error) {
-	attributes := [?]mln_plugin.Attribute_Desc{{name = "pos", format = .Float2}, {name = "color", format = .Float4}}
+// The program that draws `push_vertex`'s vertices in clip space. The result borrows
+// `attributes`, which it fills.
+@(private = "file", require_results)
+quad_program_desc :: proc(attributes: ^[2]mln_plugin.Attribute_Desc) -> mln_plugin.Program_Desc {
+	attributes^ = {{name = "pos", format = .Float2}, {name = "color", format = .Float4}}
 	desc := mln_plugin.Program_Desc {
 		name = "test.dynamic-layer.program",
 		buffers = nil,
@@ -148,6 +135,34 @@ dynamic_layer_plugin_init :: proc(plugin: ^Dynamic_Layer_Plugin, host: ^mln_plug
 			fragment = #load("../../../../upstream/ffi/plugin-c/examples/quad.frag", string),
 		}
 	}
+	return desc
+}
+
+// Not `rodata`: it points at the instance's table.
+@(private)
+dynamic_layer_plugin_type := mln_plugin.Layer_Plugin_Type(
+	Dynamic_Layer_Plugin,
+	Dynamic_Layer_Instance,
+	Dynamic_Tile_Resources,
+) {
+	instance_type       = &dynamic_layer_instance_type,
+	desc                = dynamic_layer_plugin_desc,
+	init                = dynamic_layer_plugin_init,
+	create_instance     = dynamic_layer_plugin_create_instance,
+	build_tile_geometry = dynamic_layer_plugin_build_tile_geometry,
+	destroy             = dynamic_layer_plugin_destroy,
+}
+
+@(private = "file")
+dynamic_layer_plugin_desc :: proc(plugin: ^Dynamic_Layer_Plugin) -> mln_plugin.Layer_Desc {
+	return {name = "test.dynamic-layer", input = .Geometry_Tiles}
+}
+
+@(private = "file")
+dynamic_layer_plugin_init :: proc(plugin: ^Dynamic_Layer_Plugin, host: ^mln_plugin.Host) -> (err: mln_plugin.Error) {
+	// What `desc` points at.
+	attributes: [2]mln_plugin.Attribute_Desc
+	desc := quad_program_desc(&attributes)
 	program := mln_plugin.host_create_program(host, &desc) or_return
 	mln_plugin.program_destroy(plugin.program)
 	plugin.program = program
@@ -437,6 +452,140 @@ dynamic_planar_projection_inverse :: proc(
 }
 
 // ---------------------------------------------------------------------------
+// 4. Sprite plugin: `"test.pulse"`
+// ---------------------------------------------------------------------------
+
+// A clock-driven marker, which every feature that uses its name shares.
+@(private)
+Pulse :: struct {}
+
+@(private)
+Marker :: struct {
+	cpu:      bool,
+	side:     u32,
+	vertices: ^mln_plugin.Vertex_Buffer, // Owned; nil before the first draw.
+	mesh:     ^mln_plugin.Mesh, // Owned; nil before the first draw.
+}
+
+@(private = "file")
+marker_destroy :: proc(instance: ^Marker) {
+	if instance.mesh != nil {
+		mln_plugin.mesh_destroy(instance.mesh)
+		mln_plugin.vertex_buffer_destroy(instance.vertices)
+	}
+	instance^ = {}
+}
+
+// Not written after start, nor `rodata`: it points at the instance's table.
+@(private)
+pulse_type := mln_plugin.Sprite_Plugin_Type(Pulse, Marker) {
+	name            = "test.pulse",
+	instance_type   = &marker_type,
+	prepare         = pulse_prepare,
+	create_instance = pulse_create_instance,
+}
+
+@(private = "file")
+pulse_prepare :: proc(
+	_plugin: ^Pulse,
+	request: ^mln_plugin.Sprite_Request,
+	allocator: runtime.Allocator,
+) -> (
+	prepared: mln_plugin.Prepared_Sprite,
+	err: mln_plugin.Error,
+) {
+	side := 24 * support.saturating_cast(u32, request.density)
+	info := mln_plugin.Style_Image_Info {
+		width       = side,
+		height      = side,
+		pixel_ratio = request.density,
+	}
+	recipe := slice.clone(transmute([]u8)request.name, allocator)
+	return mln_plugin.Prepared_Sprite_Render{info = info, recipe = recipe}, nil
+}
+
+@(private = "file")
+pulse_create_instance :: proc(
+	_plugin: ^Pulse,
+	info: mln_plugin.Style_Image_Info,
+	recipe: []u8,
+) -> (
+	instance: Marker,
+	err: mln_plugin.Error,
+) {
+	return {cpu = string(recipe) == "cpu", side = info.width}, nil
+}
+
+@(private, rodata)
+marker_type := mln_plugin.Sprite_Instance_Type(Marker) {
+	render  = marker_render,
+	destroy = marker_destroy,
+}
+
+@(private = "file")
+marker_render :: proc(instance: ^Marker, cx: ^mln_plugin.Sprite_Render_Cx) -> (err: mln_plugin.Error) {
+	phase := f32(math.floor_mod(cx.time_point_ns.? or_else 0, 1_000_000_000)) * 1e-9
+	value := 0.75 + 0.25 * math.cos(phase * math.TAU)
+	if instance.cpu {
+		blue := support.saturating_cast(u8, 255 * value)
+		pixels := make([][4]u8, instance.side * instance.side)
+		defer delete(pixels)
+		slice.fill(pixels, [4]u8{0, 0, blue, 255})
+		mln_plugin.sprite_render_cx_write_pixels(cx, slice.to_bytes(pixels)) or_return
+		mln_plugin.sprite_render_cx_request_repaint_after_ns(cx, 100_000_000)
+		return nil
+	}
+	vertices := make([dynamic]u8, 0, 4 * int(VERTEX_STRIDE))
+	defer delete(vertices)
+	// The transparent bottom quarter makes the texture's orientation visible.
+	for pos in ([4][2]f32{{-1, -0.5}, {1, -0.5}, {1, 1}, {-1, 1}}) {
+		push_vertex(&vertices, pos, {0, value, value, 1})
+	}
+	res := cx.resources
+	if instance.mesh == nil {
+		marker_create_mesh(instance, res, vertices[:]) or_return
+	} else if !mln_plugin.resources_update_vertices(res, instance.vertices, vertices[:]) {
+		return mln_plugin.error_invalid_state("pulse vertex update failed")
+	}
+	mln_plugin.sprite_render_cx_draw(cx, instance.mesh, nil) or_return
+	mln_plugin.sprite_render_cx_request_repaint(cx)
+	return nil
+}
+
+@(private = "file")
+marker_create_mesh :: proc(instance: ^Marker, res: ^mln_plugin.Resources, vertices: []u8) -> (err: mln_plugin.Error) {
+	attributes: [2]mln_plugin.Attribute_Desc
+	program_desc := quad_program_desc(&attributes)
+	program := mln_plugin.resources_create_program(res, &program_desc) or_return
+	defer mln_plugin.program_destroy(program)
+	vb := mln_plugin.resources_create_dynamic_vertices(res, vertices, 4, VERTEX_STRIDE) or_return
+	defer if err != nil {
+		mln_plugin.vertex_buffer_destroy(vb)
+	}
+	ib := mln_plugin.resources_create_indexes(res, {0, 1, 2, 0, 2, 3}) or_return
+	defer mln_plugin.index_buffer_destroy(ib)
+	attrs := [?]mln_plugin.Vertex_Attribute{{"pos", .Float2, 0}, {"color", .Float4, 8}}
+	bindings := [?]mln_plugin.Vertex_Binding {
+		{buffer = vb, stride = VERTEX_STRIDE, first_vertex = 0, attributes = attrs[:]},
+	}
+	ranges := [?]mln_plugin.Draw_Range{mln_plugin.draw_range_indexes(6)}
+	desc := mln_plugin.Mesh_Desc {
+		program            = program,
+		projection_variant = .Mercator,
+		color_mode         = .Alpha_Blended,
+		cull_face_mode     = mln_plugin.CULL_FACE_MODE_DISABLED,
+		draw_mode          = mln_plugin.Draw_Mode_Triangles{},
+		vertex_bindings    = bindings[:],
+		vertex_count       = 4,
+		indexes            = ib,
+		ranges             = ranges[:],
+	}
+	instance.mesh = mln_plugin.resources_create_mesh(res, &desc) or_return
+	instance.vertices = vb
+	return nil
+}
+
+// ---------------------------------------------------------------------------
 // Plugin entry point
 // ---------------------------------------------------------------------------
 
@@ -485,6 +634,8 @@ register_dynamic_test_plugin :: proc(registrar: ^mln_plugin_c.Plugin_Registrar) 
 		Dynamic_Layer_Plugin{color = color, program = nil},
 		&dynamic_layer_plugin_type,
 	) or_return
+	mln_plugin_c.plugin_registrar_register_sprite(registrar, Pulse{}, &pulse_type) or_return
+	mln_vector_sprites.register(&registrar.plugin_registrar) or_return
 	mln_plugin_c.plugin_registrar_register_expression(registrar, Double_Expr{}, &double_expr_type) or_return
 	config_tag_expr := config_tag
 	config_tag = {} // Moved into the registration.

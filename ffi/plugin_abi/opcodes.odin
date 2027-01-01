@@ -10,6 +10,7 @@ Host_Op :: enum u32 {
 	Register_Projection                       = 0x0003,
 	Register_Member                           = 0x0004,
 	Register_Feature_Transform                = 0x0006,
+	Register_Sprite                           = 0x0007,
 	Clock_Now_Ns                              = 0x0010,
 
 	// 0x0100: Shader programs & ground-height caches
@@ -217,6 +218,12 @@ Guest_Op :: enum u32 {
 	Member_Destroy_Value         = 0x0402,
 	Feature_Transform_Plan       = 0x0404,
 	Feature_Transform_Run        = 0x0405,
+
+	// 0x0500: Sprites
+	Sprite_Prepare               = 0x0501,
+	Sprite_Create_Instance       = 0x0502,
+	Sprite_Render                = 0x0503,
+	Sprite_Destroy_Instance      = 0x0504,
 }
 
 @(require_results)
@@ -245,7 +252,11 @@ guest_op_from_u32 :: proc(raw: u32) -> (op: Guest_Op, ok: bool) {
 	     .Member_Parse,
 	     .Member_Destroy_Value,
 	     .Feature_Transform_Plan,
-	     .Feature_Transform_Run:
+	     .Feature_Transform_Run,
+	     .Sprite_Prepare,
+	     .Sprite_Create_Instance,
+	     .Sprite_Render,
+	     .Sprite_Destroy_Instance:
 		return op, true
 	}
 	return {}, false

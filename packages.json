@@ -399,6 +399,21 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "plugins/vector_sprites",
+    "kind": "plugin",
+    "layer": 3,
+    "rust_sources": ["crates/plugins/vector-sprites (mln_vector_sprites)"],
+    "depends_on": [
+      "plugin_sdk",
+      "support",
+      "support/testkit",
+      "third_party/kurbo",
+      "third_party/serde_json",
+      "third_party/vello_common"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
     "dir": "plugins/projections",
     "kind": "plugin",
     "layer": 2,
@@ -919,12 +934,25 @@
       "ffi/plugin_abi",
       "ffi/plugin_c",
       "plugin_sdk",
+      "plugins/vector_sprites",
       "support",
       "support/testkit",
       "third_party/serde_json",
       "wire"
     ],
     "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "ffi/plugin_c/examples/vector_sprites",
+    "kind": "ffi",
+    "layer": 5,
+    "depends_on": [
+      "ffi/plugin_abi",
+      "ffi/plugin_c",
+      "plugin_sdk",
+      "plugins/vector_sprites",
+      "support"
+    ]
   },
   {
     "dir": "tools/bench_snapshot",
@@ -2038,6 +2066,20 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "plugins/vector_sprites/tests/render_tests",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "engine",
+      "plugin_sdk",
+      "plugins/vector_sprites",
+      "support/testkit",
+      "tools/render_test"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
     "dir": "tools/render_test/main",
     "kind": "tool",
     "layer": 8,
@@ -2174,6 +2216,7 @@
       "plugins/ngon",
       "plugins/projections",
       "plugins/space",
+      "plugins/vector_sprites",
       "style",
       "support/testkit",
       "third_party/geojson",

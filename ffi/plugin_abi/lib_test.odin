@@ -24,6 +24,7 @@ tests__host_and_guest_opcodes_round_trip :: proc(t: ^testing.T) {
 		.Register_Layer,
 		.Register_Expression,
 		.Register_Projection,
+		.Register_Sprite,
 		.Register_Member,
 		.Register_Feature_Transform,
 		.Clock_Now_Ns,
@@ -192,6 +193,10 @@ tests__host_and_guest_opcodes_round_trip :: proc(t: ^testing.T) {
 		.Gpu_End,
 		.Expr_Eval,
 		.Projection_Forward,
+		.Sprite_Prepare,
+		.Sprite_Create_Instance,
+		.Sprite_Render,
+		.Sprite_Destroy_Instance,
 		.Projection_Inverse,
 		.Member_Parse,
 		.Member_Destroy_Value,
@@ -928,8 +933,8 @@ tests__c_header_opcodes_and_constants_match_rust_definitions :: proc(t: ^testing
 			guest_count += 1
 		}
 	}
-	testing.expectf(t, host_count == 143, "HostOp count drifted from maplibre_plugin_abi.h: %d", host_count)
-	testing.expectf(t, guest_count == 23, "GuestOp count drifted from maplibre_plugin_abi.h: %d", guest_count)
+	testing.expectf(t, host_count == 144, "HostOp count drifted from maplibre_plugin_abi.h: %d", host_count)
+	testing.expectf(t, guest_count == 27, "GuestOp count drifted from maplibre_plugin_abi.h: %d", guest_count)
 }
 
 // The golden `name` of testdata/wire-02; a file that can't be read fails the

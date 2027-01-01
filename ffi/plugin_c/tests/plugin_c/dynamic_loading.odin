@@ -17,6 +17,7 @@ import "core:testing"
 import mln_engine "mln:engine"
 import maplibre_native_c "mln:ffi/c"
 import mln_plugin "mln:plugin_sdk"
+import mln_location_puck "mln:plugins/location_puck"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/test_host"
@@ -251,6 +252,82 @@ port__dynamic_loading__a_loaded_library_registers_what_its_entry_defines :: proc
 		assert(resolved, "extract")
 		defer maplibre_native_c.extracted_registry_destroy(&extracted)
 		expect_dynamic_functions(t, &extracted, configuration.tag)
+	}
+}
+
+// The registry of the library, and of the built-ins. Free it with `registry_destroy`.
+dynamic_registry :: proc(with_puck := false) -> Registry {
+	builder, builder_err := registry_builder_with_builtins()
+	expect_ok(builder_err, "builder")
+	defer registry_builder_destroy(&builder)
+	if with_puck {
+		puck_err := registry_builder_register_layer(
+			&builder,
+			mln_location_puck.Location_Puck_Plugin{},
+			&mln_location_puck.location_puck_plugin_type,
+		)
+		expect_ok(puck_err, "register location-puck plugin")
+	}
+	load_err := registry_builder_load_library_path(&builder, locate_or_build_dynamic_test_plugin(), nil, {})
+	expect_ok(load_err, "load dynamic_test_plugin")
+	registry, build_err := registry_builder_build(builder)
+	builder = {}
+	expect_ok(build_err, "build")
+	return registry
+}
+
+@(test)
+dynamic_loading__a_still_captures_both_gpu_and_cpu_sprites_from_a_dynamic_module :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	registry := dynamic_registry(with_puck = true)
+	defer registry_destroy(&registry)
+	host := c_map_host_make(&registry, 128, 64)
+	defer c_map_host_destroy(&host)
+	c_map_host_set_style_json(
+		&host,
+		`{
+        "version":8,"zoom":0,"center":[0,0],
+        "sprite":[{"id":"marker","org.maplibre.mlnrs:type":"test.pulse","org.maplibre.mlnrs:assets":{"gpu":{},"cpu":{},"puck":{}}}],
+        "sources":{"pts":{"type":"geojson","data":{"type":"FeatureCollection","features":[
+            {"type":"Feature","properties":{"name":"gpu"},"geometry":{"type":"Point","coordinates":[-22.5,0]}},
+            {"type":"Feature","properties":{"name":"cpu"},"geometry":{"type":"Point","coordinates":[22.5,0]}}
+        ]}}},
+        "layers":[{"id":"bg","type":"background","paint":{"background-color":"#ff0000"}},
+            {"id":"puck","type":"org.maplibre.mlnrs.plugin.location-puck","paint":{"puck-position":[0,0],"puck-image":"marker:puck"}},
+            {"id":"icons","type":"symbol","source":"pts","layout":{"icon-image":["concat","marker:",["get","name"]],"icon-allow-overlap":true}}]
+    }`,
+	)
+	c_map_host_render_still(&host)
+	image := c_map_host_read_image(&host)
+	defer readback_image_destroy(&image)
+	testing.expect_value(t, readback_image_pixel(&image, 32, 23), [4]u8{0, 255, 255, 255})
+	testing.expect_value(t, readback_image_pixel(&image, 32, 41), [4]u8{255, 0, 0, 255})
+	testing.expect_value(t, readback_image_pixel(&image, 64, 32), [4]u8{0, 255, 255, 255})
+	testing.expect_value(t, readback_image_pixel(&image, 96, 32), [4]u8{0, 0, 255, 255})
+}
+
+@(test)
+dynamic_loading__a_still_waits_for_a_pattern_requested_without_any_source_tiles :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	registry := dynamic_registry()
+	defer registry_destroy(&registry)
+	host := c_map_host_make(&registry, 64, 64)
+	defer c_map_host_destroy(&host)
+	c_map_host_set_style_json(
+		&host,
+		`{
+        "version":8, "sources":{},
+        "sprite":[{"id":"marker","org.maplibre.mlnrs:type":"test.pulse","org.maplibre.mlnrs:assets":{"gpu":{}}}],
+        "layers":[{"id":"wall","type":"background","paint":{"background-pattern":"marker:gpu"}}]
+    }`,
+	)
+	c_map_host_render_still(&host)
+	image := c_map_host_read_image(&host)
+	defer readback_image_destroy(&image)
+	for x in 0 ..< u32(64) {
+		testing.expect_value(t, readback_image_pixel(&image, x, 32), [4]u8{0, 255, 255, 255})
 	}
 }
 

@@ -3565,6 +3565,12 @@ abi_draw_group_vtable := mln_plugin.Draw_Group_VTable {
 	set_composite = abi_draw_group_set_composite,
 }
 
+// The group of a sprite's frame, which `draws_handle` names itself.
+@(private, require_results)
+abi_draw_group_make_sprite :: proc(host: Host_Client, draws_handle: u64) -> Abi_Draw_Group {
+	return {draw_group_backend = {vtable = &abi_draw_group_vtable}, host = host, draws_handle = draws_handle}
+}
+
 // Queues one draw, with `blocks` one after the other as its payload.
 @(private = "file")
 abi_draw_group_push_impl :: proc(

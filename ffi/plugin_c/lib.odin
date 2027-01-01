@@ -3,9 +3,9 @@
 // ABI can load.
 //
 // It takes each kind of plugin that the SDK describes:
-// `mln_plugin.Layer_Plugin_Type`, `mln_plugin.Expression_Plugin_Type`,
-// `mln_plugin.Projection_Plugin_Type`, `mln_plugin.Style_Member_Type` and
-// `mln_plugin.Feature_Transform_Type`. The library and its host share no
+// `mln_plugin.Layer_Plugin_Type`, `mln_plugin.Sprite_Plugin_Type`,
+// `mln_plugin.Expression_Plugin_Type`, `mln_plugin.Projection_Plugin_Type`,
+// `mln_plugin.Style_Member_Type` and `mln_plugin.Feature_Transform_Type`. The library and its host share no
 // memory: what a plugin asks of its host crosses as bytes, through the function
 // table that the host hands over.
 //
@@ -44,6 +44,7 @@ Plugin_Registrar :: struct {
 
 @(private = "file", rodata)
 plugin_registrar_vtable := mln_plugin.Plugin_Registrar_VTable {
+	add_sprite_plugin            = plugin_registrar_add_sprite_plugin,
 	add_layer_plugin             = plugin_registrar_add_layer_plugin,
 	add_expression_plugin        = plugin_registrar_add_expression_plugin,
 	add_projection_plugin        = plugin_registrar_add_projection_plugin,
@@ -150,10 +151,34 @@ plugin_registrar_register_feature_transform :: proc(
 	return mln_plugin.plugin_registrar_add_feature_transform_plugin(&self.plugin_registrar, transform, table)
 }
 
+// Registers a sprite plugin `P`, described by `table`, with the host. Takes
+// ownership of `plugin`.
+plugin_registrar_register_sprite :: proc(
+	self: ^Plugin_Registrar,
+	plugin: $P,
+	table: ^mln_plugin.Sprite_Plugin_Type(P, $I),
+) -> (
+	err: mln_plugin.Error,
+) {
+	return mln_plugin.plugin_registrar_add_sprite_plugin(&self.plugin_registrar, plugin, table)
+}
+
 // Returns the host's current monotonic clock timestamp in nanoseconds on the
 // same epoch as `mln_plugin.Frame_Info.time_point_ns`.
 plugin_registrar_clock_now_ns :: proc(self: ^Plugin_Registrar) -> (now_ns: i64, err: mln_plugin.Error) {
 	return host_client_clock_now_ns(self.host)
+}
+
+@(private = "file")
+plugin_registrar_add_sprite_plugin :: proc(
+	registrar: ^mln_plugin.Plugin_Registrar,
+	plugin: support.Erased,
+	table: ^mln_plugin.Sprite_Plugin_Type(struct {}, support.Erased),
+) -> (
+	err: mln_plugin.Error,
+) {
+	self := container_of(registrar, Plugin_Registrar, "plugin_registrar")
+	return register_sprite(self.host, plugin, table)
 }
 
 @(private = "file")

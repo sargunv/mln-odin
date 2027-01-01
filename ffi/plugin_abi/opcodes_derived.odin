@@ -27,4 +27,8 @@ guest_op_debug_names := #sparse[Guest_Op]string {
 	.Member_Destroy_Value         = "MemberDestroyValue",
 	.Feature_Transform_Plan       = "FeatureTransformPlan",
 	.Feature_Transform_Run        = "FeatureTransformRun",
+	.Sprite_Prepare               = "SpritePrepare",
+	.Sprite_Create_Instance       = "SpriteCreateInstance",
+	.Sprite_Render                = "SpriteRender",
+	.Sprite_Destroy_Instance      = "SpriteDestroyInstance",
 }

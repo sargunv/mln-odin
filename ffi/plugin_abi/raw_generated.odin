@@ -63,6 +63,9 @@ mln_plugin_host_op :: enum u32 {
 	REGISTER_PROJECTION = 3,
 	REGISTER_MEMBER = 4,
 	REGISTER_FEATURE_TRANSFORM = 6,
+	// Registers a sprite type. The request is its UTF-8 name.
+	REGISTER_SPRITE = 7,
+	// Registers a sprite type. The request is its UTF-8 name.
 	CLOCK_NOW_NS = 16,
 	// For Vulkan, the JSON program descriptor supplies `spirv` as a
 	// base64-encoded pack from the offline compiler. `glsl_es` supplies OpenGL
@@ -669,6 +672,23 @@ mln_plugin_guest_op :: enum u32 {
 	MEMBER_DESTROY_VALUE = 1026,
 	FEATURE_TRANSFORM_PLAN = 1028,
 	FEATURE_TRANSFORM_RUN = 1029,
+	// Worker call on a registration. JSON request with local name, options
+	// (JSON string), density and file (whether the payload contains file bytes).
+	// Return JSON width, height, pixel_ratio, sdf and render. Payload holds
+	// top-first premultiplied RGBA8 pixels or, for render=true, a portable
+	// recipe.
+	SPRITE_PREPARE = 1281,
+	// Renderer call on a registration with the prepared JSON and recipe.
+	// Return a nonzero u64 instance handle. All calls on this instance,
+	// including destruction, run on the creating renderer thread.
+	SPRITE_CREATE_INSTANCE = 1282,
+	// Instance call with mln_plugin_sprite_render_req. Use DRAWS_PUSH with
+	// no target or tile to draw into this sprite, or return a complete RGBA8
+	// payload. Reply empty to stop, or return a u64 delay in nanoseconds
+	// (zero requests the next display frame).
+	SPRITE_RENDER = 1283,
+	// Release this instance. No request or reply.
+	SPRITE_DESTROY_INSTANCE = 1284,
 }
 
 // Render passes a layer draws in (bitmask).
@@ -850,6 +870,13 @@ mln_plugin_wasm_output :: struct {
 	payload_len: u32,
 	diag_ptr: u32,
 	diag_len: u32,
+}
+
+mln_plugin_sprite_render_req :: struct {
+	resources: u64,
+	draws: u64,
+	// INT64_MIN when the map supplies no time.
+	time_ns: i64,
 }
 
 // Per-frame placement parameters embedded in `mln_plugin_evaluation_result`.
@@ -1224,6 +1251,7 @@ when size_of(rawptr) == 8 {
 	#assert(i128(mln_plugin_host_op.REGISTER_PROJECTION) == 3)
 	#assert(i128(mln_plugin_host_op.REGISTER_MEMBER) == 4)
 	#assert(i128(mln_plugin_host_op.REGISTER_FEATURE_TRANSFORM) == 6)
+	#assert(i128(mln_plugin_host_op.REGISTER_SPRITE) == 7)
 	#assert(i128(mln_plugin_host_op.CLOCK_NOW_NS) == 16)
 	#assert(i128(mln_plugin_host_op.PROGRAM_CREATE) == 257)
 	#assert(i128(mln_plugin_host_op.PROGRAM_RELEASE) == 258)
@@ -1386,6 +1414,10 @@ when size_of(rawptr) == 8 {
 	#assert(i128(mln_plugin_guest_op.MEMBER_DESTROY_VALUE) == 1026)
 	#assert(i128(mln_plugin_guest_op.FEATURE_TRANSFORM_PLAN) == 1028)
 	#assert(i128(mln_plugin_guest_op.FEATURE_TRANSFORM_RUN) == 1029)
+	#assert(i128(mln_plugin_guest_op.SPRITE_PREPARE) == 1281)
+	#assert(i128(mln_plugin_guest_op.SPRITE_CREATE_INSTANCE) == 1282)
+	#assert(i128(mln_plugin_guest_op.SPRITE_RENDER) == 1283)
+	#assert(i128(mln_plugin_guest_op.SPRITE_DESTROY_INSTANCE) == 1284)
 	#assert(size_of(mln_plugin_render_pass_flag) == 4)
 	#assert(i128(mln_plugin_render_pass_flag.NONE) == 0)
 	#assert(i128(mln_plugin_render_pass_flag.OPAQUE) == 1)
@@ -1485,6 +1517,14 @@ when size_of(rawptr) == 8 {
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_wasm_output, "diag_ptr")) == 4)
 	#assert(offset_of(mln_plugin_wasm_output, diag_len) == 20)
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_wasm_output, "diag_len")) == 4)
+	#assert(size_of(mln_plugin_sprite_render_req) == 24)
+	#assert(align_of(mln_plugin_sprite_render_req) == 8)
+	#assert(offset_of(mln_plugin_sprite_render_req, resources) == 0)
+	#assert(size_of(intrinsics.type_field_type(mln_plugin_sprite_render_req, "resources")) == 8)
+	#assert(offset_of(mln_plugin_sprite_render_req, draws) == 8)
+	#assert(size_of(intrinsics.type_field_type(mln_plugin_sprite_render_req, "draws")) == 8)
+	#assert(offset_of(mln_plugin_sprite_render_req, time_ns) == 16)
+	#assert(size_of(intrinsics.type_field_type(mln_plugin_sprite_render_req, "time_ns")) == 8)
 	#assert(size_of(mln_plugin_placement_params) == 32)
 	#assert(align_of(mln_plugin_placement_params) == 4)
 	#assert(offset_of(mln_plugin_placement_params, size) == 0)

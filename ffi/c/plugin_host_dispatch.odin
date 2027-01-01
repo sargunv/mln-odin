@@ -29,6 +29,8 @@ when FEATURE_PLUGINS {
 			return register_member(owner, req, payload)
 		case .Register_Feature_Transform:
 			return register_feature_transform(owner, req, payload)
+		case .Register_Sprite:
+			return register_sprite(owner, req, payload)
 		case .Clock_Now_Ns:
 			now := mln_plugin_abi.encode_i64(mln_style.clock_now_ns())
 			return host_reply_from_slice(now[:]), nil

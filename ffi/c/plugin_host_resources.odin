@@ -903,9 +903,25 @@ when FEATURE_PLUGINS {
 
 	@(private)
 	draws_push :: proc(owner: Handle_Owner, handle: u64, req: []u8, payload: []u8) -> (reply: Host_Reply, err: Error) {
-		draws := borrow_draws(handle) or_return
 		push: mln_plugin_abi.Draws_Push_Ref
 		defer mln_plugin_abi.draws_push_ref_destroy(&push)
+		borrowed, _ := lookup_borrowed(handle)
+		if sprite, ok := borrowed.(^mln_engine.Group); ok {
+			abi_error(mln_plugin_abi.decode_draws_push_borrowed(req, payload, &push)) or_return
+			if push.target_handle != nil || push.tile != nil {
+				return {}, error_invalid_argument("sprite draws cannot target a layer or tile")
+			}
+			mesh := owned_handle_map_get(&render_handles().meshes, owner, push.mesh_handle)
+			if mesh == nil {
+				return {}, error_invalid_argument("unknown sprite mesh")
+			}
+			draw := mln_engine.Draw {
+				depth = mln_engine.Depth_Off{},
+			}
+			error_from_error(mln_engine.group_push_raw(sprite, mesh, draw, push.blocks)) or_return
+			return {}, nil
+		}
+		draws := borrow_draws(handle) or_return
 		abi_error(mln_plugin_abi.decode_draws_push_borrowed(req, payload, &push)) or_return
 		draw := to_draw_options(push.options) or_return
 		target := resolve_draw_group(owner, push.target_handle) or_return

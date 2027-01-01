@@ -20,7 +20,11 @@ call 0x0006 0 empty	-1 JSON codec failed: EOF while parsing a value at line 1 co
 call 0x0006 0 zeros8	-1 JSON codec failed: expected value at line 1 column 1
 call 0x0006 0 zeros256+64	-1 JSON codec failed: expected value at line 1 column 1
 call 0x0006 0 ones16	-1 JSON codec failed: expected value at line 1 column 1
-call 0x0007 0 empty	-4 unknown plugin host opcode 0x7
+call 0x0007 0 empty	-1 invalid sprite type name
+call 0x0007 0 zeros8	-1 invalid sprite type name
+call 0x0007 0 zeros256+64	-1 invalid sprite type name
+call 0x0007 0 ones16	-1 invalid sprite type
+call 0x0008 0 empty	-4 unknown plugin host opcode 0x8
 call 0x000f 0 empty	-4 unknown plugin host opcode 0xf
 call 0x0010 0 empty	0 *
 call 0x0010 0 zeros8	0 *

@@ -21,6 +21,7 @@ package mln_ffi_c
 @(require) import mln_engine "mln:engine" // feature: plugins
 @(require) import mln_plugin_abi "mln:ffi/plugin_abi" // feature: plugins
 @(require) import mln_gfx "mln:gfx" // feature: plugins
+@(require) import mln_plugin "mln:plugin_sdk" // feature: plugins
 @(require) import "mln:support" // feature: plugins
 @(require) import "mln:support/testkit" // feature: plugins
 
@@ -1869,6 +1870,8 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 			distance_metric = mln_plugin_abi.Distance_Metric_Json_Planar{},
 		}
 		stage(raw_host, ctx, .Register_Projection, json_bytes(&proj_desc), "stage projection")
+		sprite_type := "test-sprite"
+		stage(raw_host, ctx, .Register_Sprite, transmute([]u8)sprite_type, "stage sprite")
 
 		member_desc := mln_plugin_abi.Member_Desc_Json {
 			name  = "test:staged-rollback-member",
@@ -1895,8 +1898,8 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 		testing.expect_value(t, load_entry(builder, rollback_entry, &fail_ctx), mln_status.NATIVE_ERROR)
 		testing.expectf(
 			t,
-			shared_load(fail_ctx.releases) == 4,
-			"all 4 staged registrations must release their user_data on rollback, not %d",
+			shared_load(fail_ctx.releases) == 5,
+			"all staged registrations must release their user_data on rollback, not %d",
 			shared_load(fail_ctx.releases),
 		)
 
@@ -1915,10 +1918,148 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 		tests_dispose(registry)
 		testing.expectf(
 			t,
-			shared_load(retry_ctx.releases) == 4,
+			shared_load(retry_ctx.releases) == 5,
 			"committed registrations must release their user_data when the registry drops, not %d",
 			shared_load(retry_ctx.releases),
 		)
+	}
+
+	// What a guest's sprite type answers each call with.
+	Sprite_Guest :: struct {
+		reply:    string,
+		payload:  []u8,
+		last_op:  mln_plugin_abi.Guest_Op,
+		last_id:  u64,
+		request:  [dynamic]u8, // Owned.
+		released: int,
+	}
+
+	sprite_guest_invoke :: proc "c" (
+		user_data: rawptr,
+		opcode: u32,
+		handle: u64,
+		req: mln_plugin_abi.Buffer_View,
+		_: mln_plugin_abi.Buffer_View,
+		out_reply: ^mln_plugin_abi.Reply_Writer,
+		_: ^mln_plugin_abi.Diagnostic,
+	) -> mln_plugin_abi.Status {
+		context = library_context()
+		guest := (^Sprite_Guest)(user_data)
+		guest.last_op, guest.last_id = mln_plugin_abi.Guest_Op(opcode), handle
+		clear(&guest.request)
+		append(&guest.request, ..([^]u8)(req.data)[:req.size])
+		return write_reply_out(out_reply, transmute([]u8)guest.reply, guest.payload)
+	}
+
+	sprite_entry :: proc "c" (
+		host: ^mln_plugin_host,
+		user_data: rawptr,
+		_: mln_buffer_view,
+		_: ^mln_diagnostic,
+	) -> mln_status {
+		context = library_context()
+		raw_host := (^mln_plugin_abi.Plugin_Host)(host)
+		cbs := callbacks_of(
+			sprite_guest_invoke,
+			user_data,
+			proc "c" (user_data: rawptr) {(^Sprite_Guest)(user_data).released += 1},
+		)
+		payload := register_callbacks_payload(&cbs)
+		name := "test.sprite"
+		host_call_expect(raw_host, .Register_Sprite, 0, transmute([]u8)name, payload, "register sprite")
+		for c in ([?]struct {
+				name:    string,
+				status:  mln_plugin_abi.Status,
+				message: string,
+			}{{name, .Already_Exists, "sprite type 'test.sprite' already registered"}, {"font", .Invalid_Argument, "invalid sprite type name"}, {"\xff", .Invalid_Argument, "invalid sprite type"}}) {
+			_, status_, message_ := host_call(raw_host, .Register_Sprite, 0, transmute([]u8)c.name, payload)
+			fmt.assertf(status_ == c.status && message_ == c.message, "%q: (%v, %q)", c.name, status_, message_)
+		}
+		return .OK
+	}
+
+	@(test)
+	port__plugin_host__a_sprite_type_answers_over_the_abi_within_limits :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		guest := Sprite_Guest {
+			request = make([dynamic]u8, support.process_allocator()),
+		}
+		defer delete(guest.request)
+		defer testing.expect_value(t, guest.released, 1)
+		builder := new_builder()
+		testing.expect_value(t, load_entry(builder, sprite_entry, &guest), mln_status.OK)
+		registry := mln_registry(NULL)
+		testing.expect_value(t, _export_mln_registry_builder_build(builder, &registry, nil), mln_status.OK)
+		tests_dispose(builder)
+		defer tests_dispose(registry)
+		extracted, resolved := extract_registry(u64(registry))
+		assert(resolved)
+		defer extracted_registry_destroy(&extracted)
+		engine_registry := extracted_registry_registry(&extracted)
+		defer support.arc_release(engine_registry)
+		provider := mln_engine.registry_sprite_type(engine_registry, "test.sprite")
+
+		expect_sprite_error :: proc(t: ^testing.T, err: mln_plugin.Error, message: string, loc := #caller_location) {
+			testing.expectf(t, err != nil && err.message == message, "%v, not %s", err, message, loc = loc)
+		}
+
+		// A worker's.
+		request := mln_plugin.Sprite_Request {
+			name    = "a",
+			options = `{"b":1}`,
+			density = 2,
+		}
+		guest.reply = `{"width":1,"height":2,"pixel_ratio":2,"sdf":false,"render":true}`
+		recipe := [?]u8{7, 8, 9}
+		guest.payload = recipe[:]
+		prepared, err := provider->prepare(&request, context.allocator)
+		testing.expect(t, err == nil)
+		defer mln_plugin.prepared_sprite_destroy(&prepared)
+		testing.expect_value(
+			t,
+			string(guest.request[:]),
+			`{"name":"a","options":"{\"b\":1}","density":2.0,"file":false}`,
+		)
+		info := mln_plugin.Style_Image_Info{1, 2, 2, false}
+		render, is_render := prepared.(mln_plugin.Prepared_Sprite_Render)
+		testing.expect(t, is_render && render.info == info && slice.equal(render.recipe, recipe[:]))
+		large := make([]u8, 64 * 1024 * 1024 + 1)
+		defer delete(large)
+		guest.payload = large
+		_, err = provider->prepare(&request, context.allocator)
+		expect_sprite_error(t, err, "sprite payload too large")
+		guest.reply = "{}"
+		_, err = provider->prepare(&request, context.allocator)
+		testing.expect(t, err != nil)
+
+		// The render thread's. A handle and a delay are 8 bytes.
+		guest.payload = nil
+		guest.reply = "\x00\x00\x00\x00\x00\x00\x00\x00"
+		_, err = provider->create(info, recipe[:], context.allocator)
+		expect_sprite_error(t, err, "null sprite instance")
+		guest.reply = "\x05\x00\x00\x00\x00\x00\x00\x00"
+		renderer: ^mln_engine.Sprite_Renderer
+		renderer, err = provider->create(info, recipe[:], context.allocator)
+		if !testing.expect(t, err == nil) {
+			return
+		}
+		frame := [8]u8{1, 2, 3, 4, 5, 6, 7, 8}
+		guest.payload = frame[:]
+		result: mln_engine.Sprite_Result
+		result, err = renderer->render(nil, nil, nil, context.allocator)
+		testing.expect(t, err == nil)
+		testing.expect_value(t, guest.last_op, mln_plugin_abi.Guest_Op.Sprite_Render)
+		testing.expect_value(t, guest.last_id, 5)
+		testing.expect_value(t, result.delay_ns, 5)
+		pixels := result.pixels.? or_else nil
+		testing.expect(t, slice.equal(pixels, frame[:]))
+		delete(pixels)
+		guest.payload = frame[:7]
+		_, err = renderer->render(3, nil, nil, context.allocator)
+		expect_sprite_error(t, err, "invalid sprite frame size")
+		renderer->destroy()
+		testing.expect_value(t, guest.last_op, mln_plugin_abi.Guest_Op.Sprite_Destroy_Instance)
+		testing.expect_value(t, guest.last_id, 5)
 	}
 
 	Layout_Transitions_Ctx :: struct {

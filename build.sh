@@ -477,8 +477,10 @@ queue_runs() {
 				if (!exactly && !($i in on)) { on[$i]; every = every " " $i }
 			}
 			# Its tests import packages of its testdata/ with the names of the tree'\''s own,
-			# and a program has one package of a name.
-			key = $1 == "tools/derive_gen" ? $1 : exactly ? own : own != ""
+			# and a program has one package of a name. This example exports the name that
+			# dynamic_test_plugin does.
+			alone = $1 == "tools/derive_gen" || $1 == "ffi/plugin_c/examples/vector_sprites"
+			key = alone ? $1 : exactly ? own : own != ""
 			if (!(key in run)) { run[key] = ++n; given[n] = own }
 			r = run[key]
 			size[r]++; last[r] = $1

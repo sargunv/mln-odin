@@ -1125,7 +1125,35 @@ feature_transform_desc_json_equal :: proc(a, b: ^Feature_Transform_Desc_Json) ->
 	return a^ == b^
 }
 
-// Writes a descriptor that a plugin sends.
+// Request of `Guest_Op.Sprite_Prepare`. Free it with `sprite_request_json_destroy`.
+// derive(Json)
+Sprite_Request_Json :: struct {
+	name:    string, // Owned.
+	// The asset's options, as JSON.
+	options: string, // Owned.
+	density: f32,
+	// Whether the payload is the asset's file.
+	file:    bool,
+}
+
+sprite_request_json_destroy :: proc(self: ^Sprite_Request_Json, allocator := context.allocator) {
+	delete(self.name, allocator)
+	delete(self.options, allocator)
+	self^ = {}
+}
+
+// Reply of `Guest_Op.Sprite_Prepare`, and request of `Guest_Op.Sprite_Create_Instance`.
+// derive(Json)
+Sprite_Info_Json :: struct {
+	width:       u32,
+	height:      u32,
+	pixel_ratio: f32,
+	sdf:         bool,
+	// Whether the payload is a recipe that an instance draws from, not pixels.
+	render:      bool,
+}
+
+// Writes what crosses as JSON.
 @(private)
 descriptor_to_json :: proc {
 	layer_desc_json_to_json,
@@ -1135,9 +1163,11 @@ descriptor_to_json :: proc {
 	member_desc_json_to_json,
 	feature_transform_desc_json_to_json,
 	crs_bounds_json_to_json,
+	sprite_request_json_to_json,
+	sprite_info_json_to_json,
 }
 
-// Reads a `T`, one of the descriptors that a plugin sends.
+// Reads a `T`, one of the types that cross as JSON.
 @(private)
 descriptor_from_json :: proc(
 	$T: typeid,
@@ -1159,6 +1189,10 @@ descriptor_from_json :: proc(
 		return member_desc_json_from_json(source, allocator)
 	} else when T == Feature_Transform_Desc_Json {
 		return feature_transform_desc_json_from_json(source, allocator)
+	} else when T == Sprite_Request_Json {
+		return sprite_request_json_from_json(source, allocator)
+	} else when T == Sprite_Info_Json {
+		return sprite_info_json_from_json(source, allocator)
 	}
 }
 

@@ -306,3 +306,17 @@ port__lib__errors_format_as_rust_and_clone :: proc(t: ^testing.T) {
 	testing.expect_value(t, empty_err, nil)
 	testing.expect_value(t, empty.name, "")
 }
+
+@(test)
+port__pod__a_sprite_frame_without_a_time_crosses_as_the_least_time :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for time_ns in ([?]Maybe(i64){nil, 0, -5, max(i64)}) {
+		bytes_ := sprite_render_req_pod_to_bytes({resources = 1, draws = 2, time_ns = time_ns})
+		testing.expect(t, (bytes_[23] == 0x80) == (time_ns == nil))
+		value, err := sprite_render_req_pod_from_bytes(bytes_[:])
+		testing.expect(t, err == nil)
+		testing.expect_value(t, value, Sprite_Render_Req_Pod{1, 2, time_ns})
+		_, err = sprite_render_req_pod_from_bytes(bytes_[:23])
+		testing.expect_value(t, err, Abi_Error(Abi_Error_Invalid_Pod_Length{expected = 24, actual = 23}))
+	}
+}

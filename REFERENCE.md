@@ -510,8 +510,16 @@ animate them (`plugin_sdk/sprite.odin`). An app registers it with
 many features show it. An asset with a `url` gets that file, and a collection's own `url`
 with `{name}` in it serves the names that it doesn't list. An image that the app adds under
 the same name hides the plugin's. `prepare` runs on a worker and returns pixels, or a recipe
-from which the renderer's instance draws each frame. mln-rs's `docs/sprite-providers.md` has
-the rules for both.
+from which the renderer's instance draws each frame. A library adds one over the plugin ABI
+with `mln_plugin_c.plugin_registrar_register_sprite`; the draws and resources that a frame
+gets are valid only during its call. mln-rs's `docs/sprite-providers.md` has the rules for
+all of them.
+
+`plugins/vector_sprites` has the type `svg`, for SVG documents as `url` or `inline`. Register
+it with `mln_vector_sprites.register(&builder.plugin_registrar)`, or load
+`ffi/plugin_c/examples/vector_sprites` as a library. A document has at most 1 MiB and loads
+nothing else. It is drawn at the density that is asked for, up to 8 pixels for each of its
+own and 1024 a side.
 
 ## Logging from an Odin app
 
@@ -615,5 +623,9 @@ These are deliberate:
   comment in `examples/desktop/ui.odin` lists what its widgets leave out.
 - **Objective-C classes have names of their own**, so that one process can load
   this library and Rust's.
+- **`plugins/vector_sprites` draws less of SVG.** It has a renderer of its own in place of
+  resvg: shapes, paths, strokes, gradients, groups, `use`, clip paths, masks and simple style
+  sheets, but no text, images, patterns, markers, filters or blend modes. It leaves out an
+  element that it doesn't know, and the pixels at edges differ a little from resvg's.
 - **Some of `third_party` is partial.** A package leaves out what mln-rs doesn't
   reach, and is not a replacement for the crate.

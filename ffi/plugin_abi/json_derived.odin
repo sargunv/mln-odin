@@ -2211,3 +2211,108 @@ feature_transform_desc_json_from_json :: proc(
 	}
 	return result, nil
 }
+
+@(private)
+sprite_request_json_to_json :: proc(self: ^Sprite_Request_Json, s: ^serde_json.Serializer) {
+	serde_json.serializer_begin_object(s)
+	serde_json.serializer_key(s, "name")
+	serde_json.serializer_str(s, self.name)
+	serde_json.serializer_key(s, "options")
+	serde_json.serializer_str(s, self.options)
+	serde_json.serializer_key(s, "density")
+	serde_json.serializer_f32(s, self.density)
+	serde_json.serializer_key(s, "file")
+	serde_json.serializer_bool(s, self.file)
+	serde_json.serializer_end_object(s)
+}
+
+// Returns memory from `allocator`; free it with `sprite_request_json_destroy`.
+@(private)
+sprite_request_json_from_json :: proc(
+	source: serde_json.Source,
+	allocator := context.allocator,
+) -> (
+	result: Sprite_Request_Json,
+	err: serde_json.Error,
+) {
+	r := serde_json.struct_reader_begin(
+		source,
+		"struct SpriteRequestJson",
+		{
+			{"name", .Required},
+			{"options", .Required},
+			{"density", .Required},
+			{"file", .Required},
+		},
+	) or_return
+	for field, value in serde_json.struct_reader_next(&r) {
+		switch field {
+		case "name":
+			result.name, r.err = serde_json.read_string(value, allocator)
+		case "options":
+			result.options, r.err = serde_json.read_string(value, allocator)
+		case "density":
+			result.density, r.err = serde_json.read_f32(value)
+		case "file":
+			result.file, r.err = serde_json.read_bool(value)
+		}
+	}
+	if err = serde_json.struct_reader_end(&r); err != nil {
+		sprite_request_json_destroy(&result, allocator)
+		return {}, err
+	}
+	return result, nil
+}
+
+@(private)
+sprite_info_json_to_json :: proc(self: ^Sprite_Info_Json, s: ^serde_json.Serializer) {
+	serde_json.serializer_begin_object(s)
+	serde_json.serializer_key(s, "width")
+	serde_json.serializer_u64(s, u64(self.width))
+	serde_json.serializer_key(s, "height")
+	serde_json.serializer_u64(s, u64(self.height))
+	serde_json.serializer_key(s, "pixel_ratio")
+	serde_json.serializer_f32(s, self.pixel_ratio)
+	serde_json.serializer_key(s, "sdf")
+	serde_json.serializer_bool(s, self.sdf)
+	serde_json.serializer_key(s, "render")
+	serde_json.serializer_bool(s, self.render)
+	serde_json.serializer_end_object(s)
+}
+
+@(private)
+sprite_info_json_from_json :: proc(
+	source: serde_json.Source,
+	allocator := context.allocator,
+) -> (
+	result: Sprite_Info_Json,
+	err: serde_json.Error,
+) {
+	r := serde_json.struct_reader_begin(
+		source,
+		"struct SpriteInfoJson",
+		{
+			{"width", .Required},
+			{"height", .Required},
+			{"pixel_ratio", .Required},
+			{"sdf", .Required},
+			{"render", .Required},
+		},
+	) or_return
+	for field, value in serde_json.struct_reader_next(&r) {
+		switch field {
+		case "width":
+			result.width, r.err = serde_json.read_u32(value)
+		case "height":
+			result.height, r.err = serde_json.read_u32(value)
+		case "pixel_ratio":
+			result.pixel_ratio, r.err = serde_json.read_f32(value)
+		case "sdf":
+			result.sdf, r.err = serde_json.read_bool(value)
+		case "render":
+			result.render, r.err = serde_json.read_bool(value)
+		}
+	}
+	serde_json.struct_reader_end(&r) or_return
+	return result, nil
+}

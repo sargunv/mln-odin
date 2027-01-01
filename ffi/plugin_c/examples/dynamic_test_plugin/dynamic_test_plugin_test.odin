@@ -768,7 +768,7 @@ Abi_Host :: struct {
 	count:         int,
 	registrations: int,
 	refuse:        int,
-	callbacks:     [4]mln_plugin_abi.Registration_Callbacks, // Those it accepted.
+	callbacks:     [6]mln_plugin_abi.Registration_Callbacks, // Those it accepted.
 	accepted:      int,
 }
 
@@ -788,7 +788,7 @@ abi_host_call :: proc "c" (
 		host.count += 1
 	}
 	#partial switch op {
-	case .REGISTER_LAYER, .REGISTER_EXPRESSION, .REGISTER_PROJECTION:
+	case .REGISTER_LAYER, .REGISTER_SPRITE, .REGISTER_EXPRESSION, .REGISTER_PROJECTION:
 		host.registrations += 1
 		if host.registrations == host.refuse || host.accepted == len(host.callbacks) {
 			return .Invalid_State
@@ -888,11 +888,13 @@ port__entry__a_wrong_color_is_an_invalid_argument_before_any_registration :: pro
 }
 
 @(test)
-port__entry__registers_the_layer_the_expressions_and_the_projection_in_order :: proc(t: ^testing.T) {
+port__entry__registers_the_layer_the_sprites_the_expressions_and_the_projection_in_order :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	expected := [?]mln_plugin_abi.mln_plugin_host_op {
 		.PROGRAM_CREATE,
 		.REGISTER_LAYER,
+		.REGISTER_SPRITE,
+		.REGISTER_SPRITE,
 		.REGISTER_EXPRESSION,
 		.REGISTER_EXPRESSION,
 		.REGISTER_PROJECTION,
@@ -913,7 +915,7 @@ port__entry__registers_the_layer_the_expressions_and_the_projection_in_order :: 
 @(test)
 port__entry__stops_at_the_registration_the_host_refuses :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	for refuse in 1 ..= 4 {
+	for refuse in 1 ..= 6 {
 		host := Abi_Host {
 			refuse = refuse,
 		}

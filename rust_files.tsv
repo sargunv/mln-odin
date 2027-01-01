@@ -1326,6 +1326,7 @@ ffi/c/plugin_host_projection.odin	ffi/c/src/plugin_host/projection.rs
 ffi/c/plugin_host_query.odin	ffi/c/src/plugin_host/query.rs	
 ffi/c/plugin_host_resources.odin	ffi/c/src/plugin_host/resources.rs	
 ffi/c/plugin_host_resources_test.odin	ffi/c/src/plugin_host/resources.rs	
+ffi/c/plugin_host_sprite.odin	ffi/c/src/plugin_host/sprite.rs	
 ffi/c/plugin_host_test.odin	ffi/c/src/plugin_host/tests.rs	
 ffi/c/plugin_source.odin	ffi/c/src/plugin_source.rs	
 ffi/c/plugin_source_test.odin	ffi/c/src/plugin_source.rs	
@@ -1369,6 +1370,7 @@ ffi/plugin_abi/scratch_test.odin	ffi/plugin-abi/src/scratch.rs
 ffi/plugin_abi/wire.odin	ffi/plugin-abi/src/wire.rs	
 ffi/plugin_c/convert.odin	ffi/plugin-c/src/convert.rs	
 ffi/plugin_c/examples/dynamic_test_plugin/dynamic_test_plugin.odin	ffi/plugin-c/examples/dynamic_test_plugin.rs	
+ffi/plugin_c/examples/vector_sprites/vector_sprites.odin	ffi/plugin-c/examples/vector_sprites.rs	
 ffi/plugin_c/expression.odin	ffi/plugin-c/src/expression.rs	
 ffi/plugin_c/extension.odin	ffi/plugin-c/src/extension.rs	
 ffi/plugin_c/extension_test.odin	ffi/plugin-c/src/extension.rs	
@@ -1380,6 +1382,7 @@ ffi/plugin_c/lib.odin	ffi/plugin-c/src/lib.rs
 ffi/plugin_c/lib_test.odin	ffi/plugin-c/src/lib.rs	
 ffi/plugin_c/program.odin	ffi/plugin-c/src/program.rs	
 ffi/plugin_c/projection.odin	ffi/plugin-c/src/projection.rs	
+ffi/plugin_c/sprite.odin	ffi/plugin-c/src/sprite.rs	
 ffi/plugin_c/tests/plugin_c/clip_plugin.odin	ffi/plugin-c/tests/clip_plugin.rs	
 ffi/plugin_c/tests/plugin_c/common.odin	ffi/plugin-c/tests/common/mod.rs	
 ffi/plugin_c/tests/plugin_c/debug_overlays_plugin.odin	ffi/plugin-c/tests/debug_overlays_plugin.rs	
@@ -1398,6 +1401,7 @@ ffi/plugin_c/tests/plugin_c/render_frame_api.odin	ffi/plugin-c/tests/render_fram
 ffi/plugin_c/tests/plugin_c/resource_plugin.odin	ffi/plugin-c/tests/resource_plugin.rs	
 ffi/plugin_c/tests/plugin_c/source_plugin.odin	ffi/plugin-c/tests/source_plugin.rs	
 ffi/plugin_c/tests/plugin_c/space_plugin.odin	ffi/plugin-c/tests/space_plugin.rs	
+ffi/plugin_c/tests/plugin_c/sprite_plugin.odin	ffi/plugin-c/tests/sprite_plugin.rs	
 ffi/plugin_c/tests/plugin_c/tile_geometry_plugin.odin	ffi/plugin-c/tests/tile_geometry_plugin.rs	
 ffi/plugin_c/transport.odin	ffi/plugin-c/src/transport.rs	
 ffi/runtime/completion.odin	ffi/runtime/src/completion.rs	
@@ -1674,6 +1678,14 @@ plugins/space/sphere.odin	crates/plugins/space/src/sphere.rs
 plugins/space/starfield.odin	crates/plugins/space/src/starfield.rs	
 plugins/space/starfield_test.odin	crates/plugins/space/src/starfield.rs	
 plugins/space/tests/render_tests/render_tests.odin	crates/plugins/space/tests/render_tests.rs	
+plugins/vector_sprites/data_url.odin	crates/plugins/vector-sprites/src/lib.rs	
+plugins/vector_sprites/lib.odin	crates/plugins/vector-sprites/src/lib.rs	
+plugins/vector_sprites/path.odin	crates/plugins/vector-sprites/src/lib.rs	
+plugins/vector_sprites/raster.odin	crates/plugins/vector-sprites/src/lib.rs	
+plugins/vector_sprites/style.odin	crates/plugins/vector-sprites/src/lib.rs	
+plugins/vector_sprites/svg.odin	crates/plugins/vector-sprites/src/lib.rs	
+plugins/vector_sprites/tests/render_tests/render_tests.odin	crates/plugins/vector-sprites/tests/render_tests.rs	
+plugins/vector_sprites/xml.odin	crates/plugins/vector-sprites/src/lib.rs	
 style/bitmap.odin	crates/core/style/src/bitmap.rs	
 style/bitmap_test.odin	crates/core/style/src/bitmap.rs	
 style/collections.odin	crates/core/style/src/collections.rs	
