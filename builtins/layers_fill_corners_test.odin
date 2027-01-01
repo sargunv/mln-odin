@@ -59,33 +59,27 @@ when FEATURE_LAYER_FILL {
 			}
 			return abs(sum)
 		}
-		if len(polygon.outlines) == 0 {
+		if len(polygon.outlines.ends) == 0 {
 			testing.fail_now(t, "an outer ring", loc)
 		}
 		holes := 0.0
-		for hole in polygon.outlines[1:] {
-			holes += ring_area(polygon, hole[:], cut)
+		for hole in 1 ..< len(polygon.outlines.ends) {
+			holes += ring_area(polygon, rounded_ring(polygon.outlines, hole), cut)
 		}
-		return ring_area(polygon, polygon.outlines[0][:], cut) - holes
+		return ring_area(polygon, rounded_ring(polygon.outlines, 0), cut) - holes
 	}
 
 	// In temp memory.
 	core_triangles :: proc(polygon: ^Rounded_Polygon) -> [dynamic][3]u32 {
-		rings := make([dynamic][dynamic][2]f64, context.temp_allocator)
-		flat := make([dynamic]u32, context.temp_allocator)
-		for core_ring in polygon.core {
-			points := make([dynamic][2]f64, context.temp_allocator)
-			for i in core_ring {
-				p := moving_at_max(&polygon.vertices[i])
-				append(&points, p)
-				append(&flat, i)
-			}
-			append(&rings, points)
+		flat := polygon.core.indices[:]
+		points := make([dynamic][2]f64, context.temp_allocator)
+		for i in flat {
+			append(&points, moving_at_max(&polygon.vertices[i]))
 		}
 		tessellator := tessellator_default()
 		defer tessellator_destroy(&tessellator)
 		core_ := make([dynamic][3]u32, context.temp_allocator)
-		for t in tessellator_triangulate(&tessellator, rings[:]) {
+		for t in tessellator_triangulate_flat(&tessellator, points[:], polygon.core.ends[:]) {
 			append(&core_, [3]u32{flat[t[0]], flat[t[1]], flat[t[2]]})
 		}
 		return core_
@@ -271,11 +265,11 @@ when FEATURE_LAYER_FILL {
 		area := abs(sum)
 		mesh := area_at(&drawn, triangles(&rounded), 0.0)
 		testing.expectf(t, abs(mesh - area) < 1.0, "%v vs %v", mesh, area)
-		if !testing.expect(t, len(rounded.outlines) > 0) {
+		if !testing.expect(t, len(rounded.outlines.ends) > 0) {
 			return
 		}
 		// Each point of the outline lies on the polygon's edges.
-		for i in rounded.outlines[0] {
+		for i in rounded_ring(rounded.outlines, 0) {
 			p := drawn.vertices[i].base
 			off_edges := math.inf_f64(1)
 			for k in 0 ..< 3 {

@@ -171,19 +171,41 @@ when FEATURE_LAYER_FILL || FEATURE_LAYER_FILL_EXTRUSION || FEATURE_LAYER_HEATMAP
 		if len(polygon) == 0 || len(polygon[0]) == 0 {
 			return nil
 		}
-		clear(&self.holes)
-		n_vertices := u32(0)
+		n_vertices := 0
 		for ring in polygon {
-			append(&self.holes, n_vertices)
-			n_vertices += u32(len(ring))
+			n_vertices += len(ring)
 		}
-		points := make([dynamic][2]f64, 0, int(n_vertices), context.temp_allocator)
-		for ring in polygon {
+		clear(&self.holes)
+		points := make([dynamic][2]f64, 0, n_vertices, context.temp_allocator)
+		for ring, i in polygon {
+			if i > 0 {
+				append(&self.holes, u32(len(points)))
+			}
 			for p in ring {
 				append(&points, ([2]f64)(p))
 			}
 		}
-		earcut.earcut_earcut(&self.earcut, points[:], self.holes[1:], &self.indices)
+		return tessellator_earcut(self, points[:])
+	}
+
+	// `tessellator_triangulate` of rings whose points are one after the other in
+	// `points`, and end at `ends`.
+	@(private, require_results)
+	tessellator_triangulate_flat :: proc(self: ^Tessellator, points: [][2]f64, ends: []int) -> [][3]u32 {
+		if len(ends) == 0 || ends[0] == 0 {
+			return nil
+		}
+		clear(&self.holes)
+		for end in ends[:len(ends) - 1] {
+			append(&self.holes, u32(end))
+		}
+		return tessellator_earcut(self, points)
+	}
+
+	// The triangles of `points`, whose holes start at `self.holes`.
+	@(private = "file", require_results)
+	tessellator_earcut :: proc(self: ^Tessellator, points: [][2]f64) -> [][3]u32 {
+		earcut.earcut_earcut(&self.earcut, points, self.holes[:], &self.indices)
 		return slice.from_ptr(([^][3]u32)(raw_data(self.indices)), len(self.indices) / 3)
 	}
 }

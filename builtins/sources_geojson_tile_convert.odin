@@ -253,6 +253,13 @@ converter_polygons :: proc(self: ^Converter, polygons: []geo_types.Polygon(f64))
 		bbox_extend(&bbox, polygon_bbox)
 	}
 	if count := len(pool.vertices.coords) - first_vertex; count > 0 {
-		feature_pool_push(pool, &self.like, .Polygons, parts_range(first_polygon, len(pool.polygons)), bbox, u32(count))
+		feature_pool_push(
+			pool,
+			&self.like,
+			.Polygons,
+			parts_range(first_polygon, len(pool.polygons)),
+			bbox,
+			u32(count),
+		)
 	}
 }

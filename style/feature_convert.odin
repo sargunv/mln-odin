@@ -70,6 +70,53 @@ classify_rings_if :: proc {
 	classify_rings_if_data,
 }
 
+// The polygons of `classify_rings`, whose rings are `rings`' own: each polygon is
+// borrowed, valid while `rings` doesn't change, and isn't destroyed. The list is
+// in temp memory.
+@(require_results)
+classify_rings_borrowed :: proc(rings: ^Tile_Feature_Geometry_Collection) -> []Tile_Feature_Geometry_Collection {
+	if len(rings.rings) <= 1 {
+		only := make([]Tile_Feature_Geometry_Collection, 1, context.temp_allocator)
+		only[0] = {
+			rings     = support.list_view(rings.rings[:]),
+			heights   = rings.heights,
+			triangles = support.list_view(rings.triangles[:]),
+		}
+		return only
+	}
+	// Every ring with an area, and where each polygon's end among them.
+	kept := make([dynamic]Geometry_Coordinates, 0, len(rings.rings), context.temp_allocator)
+	polygons := make([dynamic]Tile_Feature_Geometry_Collection, context.temp_allocator)
+	exterior: Maybe(bool)
+	start := 0
+	end_polygon :: proc(
+		polygons: ^[dynamic]Tile_Feature_Geometry_Collection,
+		kept: []Geometry_Coordinates,
+		start: ^int,
+	) {
+		if len(kept) > start^ {
+			append(polygons, Tile_Feature_Geometry_Collection{rings = support.list_view(kept[start^:])})
+			start^ = len(kept)
+		}
+	}
+	for ring in rings.rings {
+		area := signed_area(ring[:])
+		if area == 0.0 {
+			continue
+		}
+		clockwise := area > 0.0
+		if exterior == nil {
+			exterior = clockwise
+		}
+		if exterior == clockwise {
+			end_polygon(&polygons, kept[:], &start)
+		}
+		append(&kept, ring)
+	}
+	end_polygon(&polygons, kept[:], &start)
+	return polygons[:]
+}
+
 classify_rings_if_plain :: proc(
 	rings: ^Tile_Feature_Geometry_Collection,
 	include: proc(ring: [][2]i16) -> bool,

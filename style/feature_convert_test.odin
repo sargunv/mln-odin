@@ -91,6 +91,12 @@ feature__convert__tests__classify_rings_groups_holes_under_their_exterior :: pro
 			append(&lens, len(p.rings))
 		}
 		testing.expectf(t, slice.equal(lens[:], c.expected), "%v", c.rings)
+		borrowed := classify_rings_borrowed(&rings)
+		if testing.expect_value(t, len(borrowed), len(polygons)) {
+			for &polygon, i in borrowed {
+				testing.expect(t, tile_feature_geometry_collection_equal(&polygon, &polygons[i]))
+			}
+		}
 		support.destroy_all(polygons[:], tile_feature_geometry_collection_destroy)
 		delete(polygons, context.allocator)
 		tile_feature_geometry_collection_destroy(&rings)

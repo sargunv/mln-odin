@@ -181,28 +181,38 @@ Rounded_Polygon :: struct {
 	vertices: [dynamic]Moving, // Owned.
 	// The core's rings, an outer ring and its holes, as indices of
 	// `vertices` that don't move.
-	core:     [dynamic][dynamic]u32, // Owned, each.
+	core:     Rounded_Rings, // Owned.
 	// The corners' triangles, each of vertices that move with one corner or
 	// not at all.
 	corners:  [dynamic][3]u32, // Owned.
 	// The outline of each ring along its arcs, which closes back to its
 	// first vertex.
-	outlines: [dynamic][dynamic]u32, // Owned, each.
+	outlines: Rounded_Rings, // Owned.
 }
 
 @(private)
 rounded_polygon_destroy :: proc(self: ^Rounded_Polygon) {
 	delete(self.vertices)
-	for ring in self.core {
-		delete(ring)
-	}
-	delete(self.core)
+	delete(self.core.indices)
+	delete(self.core.ends)
 	delete(self.corners)
-	for outline in self.outlines {
-		delete(outline)
-	}
-	delete(self.outlines)
+	delete(self.outlines.indices)
+	delete(self.outlines.ends)
 	self^ = {}
+}
+
+// Rings of vertices, one after the other.
+@(private)
+Rounded_Rings :: struct {
+	indices: [dynamic]u32, // Owned.
+	// Where each ring ends in `indices`.
+	ends:    [dynamic]int, // Owned.
+}
+
+// The ring `index`. Borrowed: valid while the rings don't change.
+@(private, require_results)
+rounded_ring :: proc(self: Rounded_Rings, index: int) -> []u32 {
+	return self.indices[self.ends[index - 1] if index > 0 else 0:self.ends[index]]
 }
 
 // The arc that rounds a corner, at a distance of one tile unit.
@@ -275,9 +285,15 @@ round_polygon :: proc(
 	}
 	rounded = {
 		vertices = make([dynamic]Moving, 0, total_points + 2 * rounding + len(offsets), allocator),
-		core     = make([dynamic][dynamic]u32, 0, len(rings), allocator),
-		corners  = make([dynamic][3]u32, 0, len(offsets), allocator),
-		outlines = make([dynamic][dynamic]u32, 0, len(rings), allocator),
+		core = {
+			indices = make([dynamic]u32, 0, total_points + 2 * rounding, allocator),
+			ends = make([dynamic]int, 0, len(rings), allocator),
+		},
+		corners = make([dynamic][3]u32, 0, len(offsets), allocator),
+		outlines = {
+			indices = make([dynamic]u32, 0, total_points + rounding + len(offsets), allocator),
+			ends = make([dynamic]int, 0, len(rings), allocator),
+		},
 	}
 	corners := u32(0)
 	arc_start := 0
@@ -655,29 +671,14 @@ add_arc_offsets :: proc(
 }
 
 // Adds the ring `points`, with the `arcs` of its corners and their
-// `offsets`, to `rounded`, numbering the corners on from `corners`. The lists
-// it adds to `rounded` come from `rounded.core`'s allocator.
+// `offsets`, to `rounded`, numbering the corners on from `corners`.
 @(private = "file")
 add_ring :: proc(rounded: ^Rounded_Polygon, points: [][2]f64, arcs: []Maybe(Arc), offsets: [][2]f64, corners: ^u32) {
-	n := len(points)
-	rounding, arc_vertex_count := 0, 0
-	for corner_arc_ in arcs {
-		if arc, rounds := corner_arc_.?; rounds {
-			rounding += 1
-			arc_vertex_count += arc.offsets.end - arc.offsets.start
-		}
-	}
-	allocator := rounded.core.allocator
-	ring := Ring {
-		vertices = &rounded.vertices,
-		core     = make([dynamic]u32, 0, n + 2 * rounding, allocator),
-		outline  = make([dynamic]u32, 0, n + rounding + arc_vertex_count, allocator),
-	}
-	defer ring_destroy(&ring)
+	core_start := len(rounded.core.indices)
 	for corner, i in points {
 		arc, rounds := arcs[i].?
 		if !rounds {
-			ring_push_core(&ring, moving_fixed(corner))
+			add_core_vertex(rounded, core_start, moving_fixed(corner))
 			continue
 		}
 		id := corners^
@@ -685,23 +686,23 @@ add_ring :: proc(rounded: ^Rounded_Polygon, points: [][2]f64, arcs: []Maybe(Arc)
 		reach := arc.max_cut + EDGE_MARGIN
 		arc_offsets := offsets[arc.offsets.start:arc.offsets.end]
 		first, last := arc_offsets[0], arc_offsets[len(arc_offsets) - 1]
-		before := ring_push_core(&ring, moving_along(corner, first, reach))
+		before := add_core_vertex(rounded, core_start, moving_along(corner, first, reach))
 		// The arc's vertices follow each other.
-		arc_start := u32(len(ring.vertices))
+		arc_start := u32(len(rounded.vertices))
 		for offset in arc_offsets {
-			ring_push(&ring, {base = corner, offset = offset, max_cut = arc.max_cut, corner = id})
+			add_vertex(&rounded.vertices, {base = corner, offset = offset, max_cut = arc.max_cut, corner = id})
 		}
-		arc_vertices := support.Range(u32){arc_start, u32(len(ring.vertices))}
+		arc_vertices := support.Range(u32){arc_start, u32(len(rounded.vertices))}
 		for vertex in arc_vertices.start ..< arc_vertices.end {
-			append(&ring.outline, vertex)
+			append(&rounded.outlines.indices, vertex)
 		}
 		concave_corner: Maybe(u32)
 		if !arc.convex {
-			vertex := ring_push(&ring, moving_fixed(corner))
-			append(&ring.core, vertex)
+			vertex := add_vertex(&rounded.vertices, moving_fixed(corner))
+			append(&rounded.core.indices, vertex)
 			concave_corner = vertex
 		}
-		after := ring_push_core(&ring, moving_along(corner, last, reach))
+		after := add_core_vertex(rounded, core_start, moving_along(corner, last, reach))
 		if vertex, concave := concave_corner.?; concave {
 			add_fan(&rounded.corners, vertex, arc_vertices)
 		} else {
@@ -711,47 +712,33 @@ add_ring :: proc(rounded: ^Rounded_Polygon, points: [][2]f64, arcs: []Maybe(Arc)
 			add_fan(&rounded.corners, after, {middle, arc_vertices.end})
 		}
 	}
-	append(&rounded.core, ring.core)
-	append(&rounded.outlines, ring.outline)
-	ring = {}
+	append(&rounded.core.ends, len(rounded.core.indices))
+	append(&rounded.outlines.ends, len(rounded.outlines.indices))
 }
 
-// A ring that `add_ring` is adding.
+// Adds `vertex`, and returns its index.
 @(private = "file")
-Ring :: struct {
-	vertices: ^[dynamic]Moving, // Borrowed: valid until `add_ring` returns.
-	core:     [dynamic]u32, // Owned.
-	outline:  [dynamic]u32, // Owned.
-}
-
-@(private = "file")
-ring_destroy :: proc(self: ^Ring) {
-	delete(self.core)
-	delete(self.outline)
-	self^ = {}
-}
-
-@(private = "file")
-ring_push :: proc(self: ^Ring, vertex: Moving) -> u32 {
-	append(self.vertices, vertex)
-	return u32(len(self.vertices) - 1)
+add_vertex :: proc(vertices: ^[dynamic]Moving, vertex: Moving) -> u32 {
+	append(vertices, vertex)
+	return u32(len(vertices) - 1)
 }
 
 // Adds `point_`, a point of the core that stays put, which the outline
-// runs through too, unless the core's last point is there, and returns
-// its vertex.
+// runs through too, unless the last point of the core's ring, which starts at
+// `core_start`, is there, and returns its vertex.
 @(private = "file")
-ring_push_core :: proc(self: ^Ring, point_: Moving) -> u32 {
+add_core_vertex :: proc(rounded: ^Rounded_Polygon, core_start: int, point_: Moving) -> u32 {
 	point_ := point_
-	if len(self.core) != 0 {
-		last := self.core[len(self.core) - 1]
-		if linalg.length(moving_at(&self.vertices[last], 0.0) - moving_at(&point_, 0.0)) < 1e-6 {
+	core := &rounded.core.indices
+	if len(core) > core_start {
+		last := core[len(core) - 1]
+		if linalg.length(moving_at(&rounded.vertices[last], 0.0) - moving_at(&point_, 0.0)) < 1e-6 {
 			return last
 		}
 	}
-	vertex := ring_push(self, point_)
-	append(&self.core, vertex)
-	append(&self.outline, vertex)
+	vertex := add_vertex(&rounded.vertices, point_)
+	append(core, vertex)
+	append(&rounded.outlines.indices, vertex)
 	return vertex
 }
 

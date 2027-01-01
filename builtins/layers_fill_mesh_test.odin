@@ -704,20 +704,15 @@ when FEATURE_LAYER_FILL {
 		if !testing.expectf(t, rounds, "%s: rounds", name) {
 			return
 		}
-		core_rings := make([dynamic][dynamic][2]f64, context.temp_allocator)
-		core_vertices := make([dynamic]u32, context.temp_allocator)
-		for ring in rounded.core {
-			points := make([dynamic][2]f64, context.temp_allocator)
-			for i in ring {
-				append(&points, moving_at_max(&rounded.vertices[i]))
-				append(&core_vertices, i)
-			}
-			append(&core_rings, points)
+		core_vertices := rounded.core.indices[:]
+		core_points := make([dynamic][2]f64, context.temp_allocator)
+		for i in core_vertices {
+			append(&core_points, moving_at_max(&rounded.vertices[i]))
 		}
 		tessellator := tessellator_default()
 		defer tessellator_destroy(&tessellator)
 		triangles := make([dynamic][3]u32, context.temp_allocator)
-		for corners in tessellator_triangulate(&tessellator, core_rings[:]) {
+		for corners in tessellator_triangulate_flat(&tessellator, core_points[:], rounded.core.ends[:]) {
 			append(&triangles, [3]u32{core_vertices[corners[0]], core_vertices[corners[1]], core_vertices[corners[2]]})
 		}
 		append(&triangles, ..rounded.corners[:])

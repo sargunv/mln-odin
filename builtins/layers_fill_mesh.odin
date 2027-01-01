@@ -1,5 +1,6 @@
 package mln_builtins
 
+@(require) import "base:runtime" // feature: layer-fill
 import "core:math/linalg"
 import "core:slice"
 @(require) import mln_engine "mln:engine" // feature: layer-fill
@@ -108,25 +109,21 @@ fill_buffers_add_polygons :: proc(
 		return
 	}
 	when FEATURE_LAYER_FILL {
-		polygons := mln_style.classify_rings(geometry)
-		defer {
-			support.destroy_all(polygons[:], mln_style.tile_feature_geometry_collection_destroy)
-			delete(polygons, context.allocator)
-		}
-		for &polygon in polygons {
+		// What a feature's mesh takes before it is in the buffers.
+		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+		temp := context.temp_allocator
+		for &polygon in mln_style.classify_rings_borrowed(geometry) {
 			// Bounds earcut's work on polygons with very many holes.
 			mln_engine.limit_holes(&polygon, 500)
 			if self.arcs != nil {
-				if rounded, rounds := round_polygon(polygon.rings[:]); rounds {
-					defer rounded_polygon_destroy(&rounded)
+				if rounded, rounds := round_polygon(polygon.rings[:], temp); rounds {
 					fill_buffers_add_rounded(self, &rounded, canonical, granularity, tessellator)
 					continue
 				}
 			}
 			first := len(self.vertices)
 			if granularity >= 2 {
-				mesh := subdivide_polygon(&polygon, canonical, granularity, self.lines != nil, tessellator)
-				defer subdivided_polygon_destroy(&mesh)
+				mesh := subdivide_polygon(&polygon, canonical, granularity, self.lines != nil, tessellator, temp)
 				add_tile_border_strips(&mesh, canonical, TILE_BORDER_STRIP_WIDTH)
 				if len(mesh.triangles) == 0 && len(mesh.lines) == 0 {
 					continue
@@ -171,7 +168,7 @@ fill_buffers_extend_arcs :: proc(self: ^Fill_Buffers) {
 
 // Adds the mesh of `rounded`, the polygon of the tile `canonical` with
 // its corners rounded, subdivided as `fill_buffers_add_polygons`
-// subdivides with `granularity`.
+// subdivides with `granularity`. Takes temp memory, as `rounded` is in.
 @(private = "file")
 fill_buffers_add_rounded :: proc(
 	self: ^Fill_Buffers,
@@ -181,63 +178,38 @@ fill_buffers_add_rounded :: proc(
 	tessellator: ^Tessellator,
 ) {
 	when FEATURE_LAYER_FILL {
-		core_rings := make([dynamic][dynamic][2]f64, 0, len(rounded.core))
-		defer {
-			for ring in core_rings {
-				delete(ring)
-			}
-			delete(core_rings)
+		temp := context.temp_allocator
+		core := rounded.core.indices[:]
+		core_points := make([][2]f64, len(core), temp)
+		for i, k in core {
+			core_points[k] = moving_at_max(&rounded.vertices[i])
 		}
-		core_vertex_count := 0
-		for core_ring in rounded.core {
-			ring := make([dynamic][2]f64, 0, len(core_ring))
-			for i in core_ring {
-				append(&ring, moving_at_max(&rounded.vertices[i]))
-			}
-			append(&core_rings, ring)
-			core_vertex_count += len(core_ring)
-		}
-		core_vertices := make([dynamic]u32, 0, core_vertex_count)
-		defer delete(core_vertices)
-		for core_ring in rounded.core {
-			append(&core_vertices, ..core_ring[:])
-		}
-		core_triangles := tessellator_triangulate(tessellator, core_rings[:])
-		triangles := make([dynamic][3]u32, 0, len(core_triangles) + len(rounded.corners))
-		defer delete(triangles)
+		core_triangles := tessellator_triangulate_flat(tessellator, core_points, rounded.core.ends[:])
+		triangles := make([dynamic][3]u32, 0, len(core_triangles) + len(rounded.corners), temp)
 		for t in core_triangles {
-			append(&triangles, [3]u32{core_vertices[t[0]], core_vertices[t[1]], core_vertices[t[2]]})
+			append(&triangles, [3]u32{core[t[0]], core[t[1]], core[t[2]]})
 		}
 		append(&triangles, ..rounded.corners[:])
 
 		needs_outlines := self.lines != nil
-		lines := make([dynamic][2]u32)
-		defer delete(lines)
-		// `rounded`'s own vertices, or `owned` once subdividing or splitting
-		// makes others.
-		vertices := rounded.vertices[:]
-		owned: [dynamic]Moving
-		defer delete(owned)
+		lines := make([dynamic][2]u32, temp)
+		vertices := &rounded.vertices
+		subdivided_vertices: [dynamic]Moving
 		if granularity < 2 {
 			if needs_outlines {
-				line_count := 0
-				for outline in rounded.outlines {
-					line_count += len(outline)
-				}
-				reserve(&lines, line_count)
-				for outline in rounded.outlines {
+				reserve(&lines, len(rounded.outlines.indices))
+				for _, ring in rounded.outlines.ends {
+					outline := rounded_ring(rounded.outlines, ring)
 					for i, k in outline {
 						append(&lines, [2]u32{i, outline[(k + 1) % len(outline)]})
 					}
 				}
 			}
 		} else {
-			subdivided: [dynamic][3]u32
-			owned, subdivided = subdivide_rounded(rounded, triangles[:], canonical, granularity)
-			delete(triangles)
-			triangles = subdivided
+			subdivided_vertices, triangles = subdivide_rounded(rounded, triangles[:], canonical, granularity, temp)
+			vertices = &subdivided_vertices
 			if needs_outlines {
-				add_subdivided_outlines(rounded, granularity, &owned, &lines)
+				add_subdivided_outlines(rounded, granularity, vertices, &lines)
 				if canonical.z == 0 {
 					inside :: proc(vertex: ^Moving) -> bool {
 						x := moving_at_max(vertex).x
@@ -245,7 +217,7 @@ fill_buffers_add_rounded :: proc(
 					}
 					kept := 0
 					for line in lines {
-						if inside(&owned[line[0]]) && inside(&owned[line[1]]) {
+						if inside(&vertices[line[0]]) && inside(&vertices[line[1]]) {
 							lines[kept] = line
 							kept += 1
 						}
@@ -253,12 +225,11 @@ fill_buffers_add_rounded :: proc(
 					resize(&lines, kept)
 				}
 			}
-			vertices = owned[:]
 		}
 		if len(triangles) == 0 && len(lines) == 0 {
 			return
 		}
-		split_shared_line_starts_of_slice(&vertices, &owned, lines[:])
+		split_shared_line_starts(vertices, lines[:])
 
 		fill_buffers_extend_arcs(self)
 		if self.arcs == nil {
@@ -331,8 +302,7 @@ fill_buffers_add_rings :: proc(
 		return
 	}
 	// A ring has at most as many lines as vertices.
-	lines := make([dynamic][2]u32, 0, len(self.vertices) - first)
-	defer delete(lines)
+	lines := make([dynamic][2]u32, 0, len(self.vertices) - first, context.temp_allocator)
 	start, end: u32
 	for ring in rings {
 		start, end = end, end + u32(len(ring))
@@ -361,8 +331,7 @@ split_shared_line_starts :: proc(vertices: ^[dynamic]$V, lines: [][2]u32) {
 	if len(lines) == 0 {
 		return
 	}
-	started := make([]u64, support.div_ceil(len(vertices), 64))
-	defer delete(started)
+	started := make([]u64, support.div_ceil(len(vertices), 64), context.temp_allocator)
 	for &line in lines {
 		i := int(line[0])
 		if i >= len(vertices) {
@@ -374,45 +343,6 @@ split_shared_line_starts :: proc(vertices: ^[dynamic]$V, lines: [][2]u32) {
 		if started[word] & mask != 0 {
 			line[0] = u32(len(vertices))
 			append(vertices, vertex)
-		} else {
-			started[word] |= mask
-		}
-	}
-}
-
-// `split_shared_line_starts` over a slice that may be borrowed, cloning only if
-// a vertex actually starts more than one line.
-//
-// `vertices` is a slice of `owned`, or borrowed while `owned` is nil. The clone
-// comes from `allocator`, and the caller frees `owned` with `delete` on either
-// path.
-@(private = "file")
-split_shared_line_starts_of_slice :: proc(
-	vertices: ^[]$V,
-	owned: ^[dynamic]V,
-	lines: [][2]u32,
-	allocator := context.allocator,
-) {
-	if len(lines) == 0 {
-		return
-	}
-	started := make([]u64, support.div_ceil(len(vertices), 64), allocator)
-	defer delete(started, allocator)
-	for &line in lines {
-		i := int(line[0])
-		if i >= len(vertices) {
-			continue
-		}
-		vertex := vertices[i]
-		word := i >> 6
-		mask := u64(1) << uint(i & 63)
-		if started[word] & mask != 0 {
-			if owned^ == nil {
-				owned^ = slice.clone_to_dynamic(vertices^, allocator)
-			}
-			line[0] = u32(len(owned))
-			append(owned, vertex)
-			vertices^ = owned[:]
 		} else {
 			started[word] |= mask
 		}
@@ -546,7 +476,8 @@ add_subdivided_outlines :: proc(
 	vertices: ^[dynamic]Moving,
 	lines: ^[dynamic][2]u32,
 ) {
-	for outline in rounded.outlines {
+	for _, ring in rounded.outlines.ends {
+		outline := rounded_ring(rounded.outlines, ring)
 		ring_first := u32(len(vertices))
 		for i, k in outline {
 			a, b := &rounded.vertices[i], &rounded.vertices[outline[(k + 1) % len(outline)]]
