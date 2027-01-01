@@ -1879,14 +1879,17 @@ tile_values :: proc(t: ^testing.T, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context, k
 	prepares = tile_log.prepares
 
 	// Without render passes, nothing is prepared; without found tiles, the
-	// layer's values go.
+	// layer's values stay for when they are found again, until the layer drops
+	// all that it draws.
 	hosted.values.evaluated.render_passes = {}
 	draw(layer, gpu, parameters, source, targets, stores)
 	testing.expect_value(t, tile_log.prepares, prepares)
 	render_layer_base_set_found(&hosted.base, {4, 4})
 	draw(layer, gpu, parameters, source, targets, stores)
-	testing.expect_value(t, tile_log.dropped, 13)
+	testing.expect_value(t, tile_log.dropped, 10)
 	draw(layer, gpu, parameters, nil, targets, stores)
+	render_layer_remove_all_draws(layer)
+	testing.expect_value(t, tile_log.dropped, 13)
 	testing.expect_value(t, tile_log.prepares, prepares)
 	testing.expect_value(t, resources_device_take_failure(&context_.device), nil)
 }

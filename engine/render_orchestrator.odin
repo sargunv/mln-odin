@@ -1065,6 +1065,19 @@ render_orchestrator_set_text_language :: proc(self: ^Render_Orchestrator, langua
 render_orchestrator_set_tile_cache_enabled :: proc(self: ^Render_Orchestrator, enable: bool) {
 	self.tile_cache_enabled = enable
 	tile_store_set_cache_enabled(&self.tile_store, enable)
+	if !enable {
+		render_orchestrator_clear_offscreen(self)
+	}
+}
+
+// Drops what the layers and the terrain keep for tiles that left the frame.
+@(private = "file")
+render_orchestrator_clear_offscreen :: proc(self: ^Render_Orchestrator) {
+	context.allocator = self.allocator
+	for layer in self.layers {
+		render_layer_clear_offscreen(layer)
+	}
+	render_terrain_clear_offscreen(&self.terrain)
 }
 
 @(private)
@@ -1077,6 +1090,7 @@ render_orchestrator_reduce_memory_use :: proc(self: ^Render_Orchestrator) {
 	shrink(&self.no_source_layers)
 	shrink(&self.layer_source_index)
 	shrink(&self.layer_placement)
+	render_orchestrator_clear_offscreen(self)
 	tile_store_reduce_memory_use(&self.tile_store)
 	used := tile_store_images_used(&self.tile_store, self.allocator)
 	defer delete(used)
@@ -1143,6 +1157,8 @@ render_orchestrator_wait_for_destroys :: proc(self: ^Render_Orchestrator) {
 @(private)
 Source_Contents :: struct {
 	source:   Maybe(int),
+	// The store's tiles of the source, nil without any.
+	tiles:    ^Source_Tiles, // Borrowed: valid until the phase ends.
 	contents: [dynamic]Maybe(Tile_Content), // Owned; the contents are borrowed: valid until the phase ends.
 }
 
@@ -1161,6 +1177,7 @@ source_contents_destroy :: proc(self: ^Source_Contents) {
 
 // What the render tiles of `source`, the render source at `index`, show, from
 // `sources`; none for nil. Borrowed from `self`: valid until the next call.
+// `self.tiles` is the source's.
 @(private, require_results)
 source_contents_of :: proc(
 	self: ^Source_Contents,
@@ -1175,6 +1192,8 @@ source_contents_of :: proc(
 		self.source = index
 		clear(&self.contents)
 		render_source_tile_contents(source, sources, &self.contents)
+		key, has_tiles := render_source_tiles(source)
+		self.tiles = &sources[key] if has_tiles else nil
 	}
 	return self.contents[:]
 }

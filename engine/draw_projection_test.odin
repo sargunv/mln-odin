@@ -289,6 +289,14 @@ ask :: proc(r: ^Rng, h: ^[Question]Hash, projection: View_Projection) {
 		hash_f64s(&h[.Data], ..data.sphere_anchor[:])
 		hash_f64s(&h[.Data], ..data.sphere_anchor_angles[:])
 		hash_ubo(&h[.Ubo], tile_projection_ubo(tile, &frame, transform))
+		// A frame's tile has its own, for a draw without a translation.
+		drawn := render_tile_of_tile_id(tile, unwrapped_tile_id_overscale_to(tile, tile.canonical.z), false)
+		render_tile_set_projection(&drawn, &transform_params)
+		assert(drawn.projection_ubo != nil)
+		assert(
+			frame_tile_projection_ubo(frame_tile_empty(No_Tiles, &drawn), &frame) ==
+			tile_projection_ubo(tile, &frame, TILE_TRANSFORM_NONE),
+		)
 		volume := rng_below(r, 2) == 0
 		setback := 0.0 if rng_below(r, 3) == 0 else rng_f64(r, -0.01, 0.01)
 		hash_ubo(&h[.Ubo_With_Depth], tile_projection_ubo_with_depth(tile, &frame, transform, volume, setback))

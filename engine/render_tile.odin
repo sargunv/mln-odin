@@ -2,6 +2,7 @@ package mln_engine
 
 import "base:intrinsics"
 import "core:time"
+import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
 import glam "mln:third_party/glam"
@@ -21,6 +22,8 @@ Render_Tile :: struct {
 	id:                 Unwrapped_Tile_ID,
 	// The projection contract for this tile; `matrix_` is its main matrix.
 	projection:         Projection_Data,
+	// The shader block of `projection`, nil until `render_tile_set_projection`.
+	projection_ubo:     Maybe(mln_gfx.Projection_UBO),
 	matrix_:            matrix[4, 4]f64 `debug:"matrix"`,
 	// The overscaled zoom level at which this tile's data was laid out
 	// (`>= id.canonical.z`).
@@ -137,6 +140,7 @@ render_tile_overscaled_tile_id :: proc(self: ^Render_Tile) -> Overscaled_Tile_ID
 @(private)
 render_tile_set_projection :: proc(self: ^Render_Tile, transform: ^Transform_Parameters) {
 	self.projection = view_projection_data_with(&transform.view, self.id, &transform.proj_matrix)
+	self.projection_ubo = projection_data_ubo(&self.projection)
 	self.matrix_ = self.projection.main_matrix
 }
 
@@ -455,4 +459,16 @@ frame_tile_draw_id :: proc(self: Frame_Tile($I)) -> Overscaled_Tile_ID {
 	id := frame_tile_id(self)
 	id.wrap = self.wrap
 	return id
+}
+
+// The tile's shader block of its projection in `frame`, without a translation,
+// as `tile_projection_ubo` gives it for `TILE_TRANSFORM_NONE`. The map's frame
+// has it from the tile, and doesn't look for it.
+@(require_results)
+frame_tile_projection_ubo :: proc(self: Frame_Tile($I), frame: ^Layer_Frame) -> mln_gfx.Projection_UBO {
+	if ubo, made := self.tile.projection_ubo.?;
+	   made && self.wrap == self.tile.id.wrap && !layer_frame_is_drape(frame) {
+		return ubo
+	}
+	return tile_projection_ubo(overscaled_tile_id_to_unwrapped(frame_tile_draw_id(self)), frame, TILE_TRANSFORM_NONE)
 }

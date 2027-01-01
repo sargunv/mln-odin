@@ -291,6 +291,200 @@ layer__layer_drawing__tests__caches_follow_their_tiles :: proc(t: ^testing.T) {
 	testing.expect(t, tile_map_get(&tiles, moved) == nil)
 }
 
+// A tile that leaves the frame keeps its value, its bucket and the changes of
+// it until it comes back, or is dropped.
+@(test)
+layer__layer_drawing__tests__offscreen_tiles_retain_values_and_changes_until_reentry :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	tile, other := overscaled_tile_id_with_zxy(4, 0, 4, 2, 3), overscaled_tile_id_with_zxy(4, 0, 4, 5, 3)
+	east := overscaled_tile_id_unwrap_to(other, 1)
+	bucket := simple_identity_make()
+	tiles := tile_map_default(u32, nil)
+	defer tile_map_destroy(&tiles)
+	tile_map_set_tiles(&tiles, {tile, other})
+	testing.expect(t, show(&tiles, tile, bucket))
+	testing.expect(t, set(&tiles, tile, 42))
+	entry := expect_entry(t, &tiles, tile)
+	tile_entry_mark_tile_built(&entry)
+
+	testing.expect(t, tile_map_set_tiles(&tiles, {other}))
+	testing.expect(t, !tile_map_has_tile(&tiles, tile))
+
+	// What changes off screen is no change of the frame's tiles.
+	changed := changed_buckets_default()
+	defer changed_buckets_destroy(&changed)
+	changed_buckets_mark(&changed, bucket, {dynamic_ = true})
+	testing.expect(t, !tile_map_mark_changed(&tiles, &changed))
+
+	testing.expect(t, tile_map_set_tiles(&tiles, {tile, other}))
+	testing.expect_value(t, copied(tile_map_get(&tiles, tile)), Maybe(u32)(42))
+	testing.expect_value(t, bucket_of(&tiles, tile), Maybe(Simple_Identity)(bucket))
+	testing.expect(t, expect_entry(t, &tiles, tile).state.tile_built)
+	testing.expect_value(t, take(&tiles, tile), Maybe(Bucket_Changes)(Bucket_Changes{dynamic_ = true}))
+
+	// Wrap jumps move the tiles off screen too.
+	testing.expect(t, tile_map_set_tiles(&tiles, {other}))
+	tile_map_shift_wraps(&tiles, 1)
+	shifted := overscaled_tile_id_unwrap_to(tile, 1)
+	testing.expect(t, tile_map_set_tiles(&tiles, {shifted, east}))
+	testing.expect_value(t, copied(tile_map_get(&tiles, shifted)), Maybe(u32)(42))
+
+	// What retires the values drops those off screen, which would be of another
+	// projection or style.
+	testing.expect(t, tile_map_set_tiles(&tiles, {east}))
+	tile_map_retire(&tiles)
+	testing.expect(t, tile_map_set_tiles(&tiles, {shifted, east}))
+	testing.expect(t, tile_map_get(&tiles, shifted) == nil)
+}
+
+// The map keeps a number of tiles off screen, those that left last.
+@(test)
+layer__layer_drawing__tests__offscreen_cache_evicts_least_recently_departed :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	ids: [MAX_OFFSCREEN_TILES + 10]Overscaled_Tile_ID
+	tiles := tile_map_default(int, nil)
+	defer tile_map_destroy(&tiles)
+	for &id, i in ids {
+		id = overscaled_tile_id_with_zxy(8, 0, 8, u32(i), 0)
+		tile_map_set_tiles(&tiles, {id})
+		testing.expect(t, set(&tiles, id, i))
+	}
+	tile_map_set_tiles(&tiles, {})
+	tile_map_set_tiles(&tiles, ids[:])
+	for id, i in ids {
+		testing.expect_value(t, copied(tile_map_get(&tiles, id)), Maybe(int)(i) if i >= 10 else nil)
+	}
+}
+
+// Tiles without a value take no place off screen.
+@(test)
+layer__layer_drawing__tests__offscreen_cache_skips_unpopulated_built_slots :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	populated := overscaled_tile_id_with_zxy(6, 0, 6, 0, 0)
+	empty := overscaled_tile_id_with_zxy(6, 0, 6, 1, 0)
+	tiles := tile_map_default(u32, nil)
+	defer tile_map_destroy(&tiles)
+	tile_map_set_tiles(&tiles, {populated})
+	testing.expect(t, set(&tiles, populated, 99))
+	tile_map_set_tiles(&tiles, {})
+	for i in 1 ..= MAX_OFFSCREEN_TILES + 8 {
+		id := overscaled_tile_id_with_zxy(6, 0, 6, u32(i), 0)
+		tile_map_set_tiles(&tiles, {id})
+		entry := expect_entry(t, &tiles, id)
+		tile_entry_mark_tile_built(&entry)
+		tile_map_set_tiles(&tiles, {})
+	}
+	tile_map_set_tiles(&tiles, {populated, empty})
+	testing.expect_value(t, copied(tile_map_get(&tiles, populated)), Maybe(u32)(99))
+	testing.expect(t, !expect_entry(t, &tiles, empty).state.tile_built)
+
+	// Clearing a map without tiles drops those off screen all the same.
+	tile_map_set_tiles(&tiles, {})
+	tile_map_clear(&tiles)
+	tile_map_set_tiles(&tiles, {populated})
+	testing.expect(t, tile_map_get(&tiles, populated) == nil)
+}
+
+// Dropping the tiles off screen leaves the frame's.
+@(test)
+layer__layer_drawing__tests__clear_offscreen_drops_cached_entries_and_keeps_active_tiles :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	active, departed := overscaled_tile_id_with_zxy(6, 0, 6, 0, 0), overscaled_tile_id_with_zxy(6, 0, 6, 1, 0)
+	tiles := tile_map_default(u32, nil)
+	defer tile_map_destroy(&tiles)
+	tile_map_set_tiles(&tiles, {active, departed})
+	testing.expect(t, set(&tiles, active, 1))
+	testing.expect(t, set(&tiles, departed, 2))
+
+	tile_map_set_tiles(&tiles, {active})
+	tile_map_clear_offscreen(&tiles)
+	testing.expect_value(t, copied(tile_map_get(&tiles, active)), Maybe(u32)(1))
+	tile_map_set_tiles(&tiles, {active, departed})
+	testing.expect_value(t, copied(tile_map_get(&tiles, active)), Maybe(u32)(1))
+	testing.expect(t, tile_map_get(&tiles, departed) == nil)
+}
+
+// Tiles set without retaining drop the ones that leave, and those off screen.
+@(test)
+layer__layer_drawing__tests__set_tiles_uncached_drops_departing_and_existing_offscreen_entries :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	a, b := overscaled_tile_id_with_zxy(6, 0, 6, 0, 0), overscaled_tile_id_with_zxy(6, 0, 6, 1, 0)
+	c_ := overscaled_tile_id_with_zxy(6, 0, 6, 2, 0)
+	tiles := tile_map_default(u32, nil)
+	defer tile_map_destroy(&tiles)
+	tile_map_set_tiles(&tiles, {a, b})
+	testing.expect(t, set(&tiles, a, 1))
+	testing.expect(t, set(&tiles, b, 2))
+	tile_map_set_tiles(&tiles, {b})
+	testing.expect_value(t, len(tiles.offscreen), 1)
+
+	tile_map_set_tiles(&tiles, {c_}, false)
+	testing.expect_value(t, len(tiles.offscreen), 0)
+	testing.expect(t, set(&tiles, c_, 3))
+	tile_map_set_tiles(&tiles, {a, b, c_}, false)
+	testing.expect(t, tile_map_get(&tiles, a) == nil)
+	testing.expect(t, tile_map_get(&tiles, b) == nil)
+	testing.expect_value(t, copied(tile_map_get(&tiles, c_)), Maybe(u32)(3))
+}
+
+// Tiles off screen go by what the caller keeps.
+@(test)
+layer__layer_drawing__tests__retain_offscreen_prunes_evicted_tiles_and_keeps_live_ones :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	active, kept := overscaled_tile_id_with_zxy(6, 0, 6, 0, 0), overscaled_tile_id_with_zxy(6, 0, 6, 1, 0)
+	evicted := overscaled_tile_id_with_zxy(6, 0, 6, 2, 0)
+	tiles := tile_map_default(u32, nil)
+	defer tile_map_destroy(&tiles)
+	tile_map_set_tiles(&tiles, {active, kept, evicted})
+	testing.expect(t, set(&tiles, active, 1))
+	testing.expect(t, set(&tiles, kept, 2))
+	testing.expect(t, set(&tiles, evicted, 3))
+
+	tile_map_set_tiles(&tiles, {active})
+	tile_map_retain_offscreen(
+		&tiles,
+		proc(tile_id: Overscaled_Tile_ID, evicted: ^Overscaled_Tile_ID) -> bool {return tile_id != evicted^},
+		&evicted,
+	)
+	tile_map_set_tiles(&tiles, {active, kept, evicted})
+	testing.expect_value(t, copied(tile_map_get(&tiles, active)), Maybe(u32)(1))
+	testing.expect_value(t, copied(tile_map_get(&tiles, kept)), Maybe(u32)(2))
+	testing.expect(t, tile_map_get(&tiles, evicted) == nil)
+}
+
+// An update drops the values of tiles off screen that the store lost, and looks
+// for them only after it lost some.
+@(test)
+port__layer__layer_drawing__values_go_with_the_stores_tiles :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	kept, lost := overscaled_tile_id_with_zxy(6, 0, 6, 1, 0), overscaled_tile_id_with_zxy(6, 0, 6, 2, 0)
+	tiles := tile_map_default(u32, nil)
+	defer tile_map_destroy(&tiles)
+	tile_map_set_tiles(&tiles, {kept, lost})
+	testing.expect(t, set(&tiles, kept, 1))
+	testing.expect(t, set(&tiles, lost, 2))
+	tile_map_set_tiles(&tiles, {})
+
+	stored := overscaled_tile_id_data_id(kept)
+	parameters := Layer_Update_Parameters {
+		stored = {removals = 3, has = {call = proc(env: rawptr, id: Data_Tile_ID) -> bool {
+					return id == (^Data_Tile_ID)(env)^
+				}, env = &stored}},
+	}
+	removals := u64(3)
+	layer_update_parameters_prune_offscreen(&parameters, &tiles, &removals)
+	testing.expect_value(t, len(tiles.offscreen), 2)
+	parameters.stored.removals = 4
+	layer_update_parameters_prune_offscreen(&parameters, &tiles, &removals)
+	testing.expect_value(t, removals, 4)
+	testing.expect_value(t, len(tiles.offscreen), 1)
+	testing.expect_value(t, tiles.offscreen[0].id, kept)
+	// Without a source with tiles, they stay.
+	parameters.stored = {}
+	layer_update_parameters_prune_offscreen(&parameters, &tiles, &removals)
+	testing.expect_value(t, len(tiles.offscreen), 1)
+}
+
 // A value that writes its number to `dropped` when it drops.
 Logged :: struct {
 	dropped: ^[dynamic]int, // Borrowed: valid until the test ends.
@@ -336,7 +530,7 @@ port__layer__layer_drawing__drops_each_value_once :: proc(t: ^testing.T) {
 		testing.expect(t, set(&tiles, id, Logged{&dropped, 10 + i}))
 	}
 	expect_drops(t, &dropped, {})
-	tile_map_set_tiles(&tiles, {ids[1]})
+	tile_map_set_tiles(&tiles, {ids[1]}, false)
 	expect_drops(t, &dropped, {10, 0, 12, 2})
 
 	// Retiring drops the previous value before, unless it is taken.
@@ -384,6 +578,30 @@ port__layer__layer_drawing__drops_each_value_once :: proc(t: ^testing.T) {
 	}
 	tile_map_destroy(&tiles)
 	expect_drops(t, &dropped, {})
+
+	// A tile that goes off screen keeps its value without its previous one, or the
+	// previous one that it has alone, and comes back with it.
+	tiles = tile_map_default(Logged, logged_destroy)
+	tile_map_set_tiles(&tiles, ids[:])
+	for id, i in ids {
+		testing.expect(t, set(&tiles, id, Logged{&dropped, 40 + i}))
+	}
+	tile_map_retire(&tiles)
+	testing.expect(t, set(&tiles, ids[0], Logged{&dropped, 50}))
+	tile_map_set_tiles(&tiles, {})
+	expect_drops(t, &dropped, {40})
+	tile_map_set_tiles(&tiles, ids[:2])
+	expect_drops(t, &dropped, {})
+	back := tile_map_get(&tiles, ids[0])
+	testing.expect(t, back != nil && back.number == 50)
+	testing.expect(t, tile_map_get(&tiles, ids[1]) == nil)
+	entry = expect_entry(t, &tiles, ids[1])
+	previous, ok = tile_entry_take_previous(&entry).?
+	testing.expect(t, ok && previous.number == 41)
+	logged_destroy(&previous)
+	expect_drops(t, &dropped, {41})
+	tile_map_destroy(&tiles)
+	expect_drops(t, &dropped, {50, 42})
 }
 
 // Marks reach the tiles that show the bucket, those of one world copy only that

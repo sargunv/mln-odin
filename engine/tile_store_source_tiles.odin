@@ -230,6 +230,9 @@ Source_Tiles :: struct {
 	pitched_cache_high_water:     int,
 	// Number of tiles currently in `Place_Cached`.
 	cached_count:                 int,
+	// Raised when `tiles` loses a tile, so that layers look for what they keep of
+	// it only then.
+	removals:                     u64,
 	// Whether the active world wraps horizontally across the antimeridian.
 	world_wraps:                  bool,
 	rendered:                     mln_style.Sorted_Map(Unwrapped_Tile_ID, Rendered), // Owned.
@@ -426,6 +429,18 @@ source_tiles_tile_range :: proc(
 source_tiles_tile :: proc(self: ^Source_Tiles, id: Data_Tile_ID) -> ^Tile {
 	slot, found := mln_style.sorted_map_get(&self.tiles, id)
 	return &slot.tile if found else nil
+}
+
+// What tells a layer which tiles `self`, or nil for no source with tiles, has.
+// Borrows `self`.
+@(private, require_results)
+source_tiles_stored :: proc(self: ^Source_Tiles) -> Stored_Tiles {
+	if self == nil {
+		return {}
+	}
+	return {removals = self.removals, has = {call = proc(env: rawptr, id: Data_Tile_ID) -> bool {
+				return source_tiles_tile((^Source_Tiles)(env), id) != nil
+			}, env = self}}
 }
 
 @(private)
@@ -1525,6 +1540,7 @@ source_tiles_release :: proc(self: ^Source_Tiles, id: Data_Tile_ID, ctx: ^Store_
 		if place_is_cached(slot.place) {
 			self.cached_count = max(self.cached_count - 1, 0)
 		}
+		self.removals += 1
 		retire(&self.info, slot.tile, ctx)
 	}
 }
@@ -1835,6 +1851,7 @@ source_tiles_clear_all :: proc(self: ^Source_Tiles, ctx: ^Store_Context) {
 	clear(&self.occluders)
 	clear(&self.clip_occluders)
 	self.last_tile_range = nil
+	self.removals += 1
 	tiles := self.tiles
 	self.tiles = source_tiles_tiles_default(self.allocator)
 	entries := mln_style.sorted_map_into_entries(tiles)

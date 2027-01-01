@@ -956,16 +956,20 @@ port__layer__render_layer__a_layer_keeps_the_values_of_its_tiles :: proc(t: ^tes
 	testing.expect_value(t, hosted.tiles.set.ids[1].wrap, 1)
 	render_layer_handle_wrap_jump(layer, -1)
 
-	// Without tiles or a source it drops its values, but not its tiles.
+	// Without tiles or a source it drops its draws, but not its values, until it
+	// drops all that it draws, but not its tiles.
 	draws_lend(&hosted.draws, .Pass)
 	append(&hosted.clip_occluders, tile_in(0, 0, 0, 0))
 	render_layer_base_set_found(&hosted.base, {1, 1})
 	probe_update_draws(&scene, layer, probe_tiles_source(&tiles))
 	expect_calls(t, &log_, "")
 	testing.expect(t, !hosted.draws.lends[.Pass] && len(hosted.clip_occluders) == 0)
-	testing.expect_value(t, log_.dropped, log_.made)
+	testing.expect_value(t, log_.dropped, log_.made - 1)
 	testing.expect_value(t, len(hosted.tiles.set.ids), 3)
 	testing.expect(t, hosted.draws_dirty)
+	render_layer_remove_all_draws(layer)
+	testing.expect_value(t, log_.dropped, log_.made)
+	testing.expect_value(t, len(hosted.tiles.set.ids), 3)
 	render_layer_base_set_found(&hosted.base, {0, 3})
 	probe_update_draws(&scene, layer, nil)
 	expect_calls(t, &log_, "")

@@ -830,14 +830,18 @@ render_line_layer_prepare :: proc(
 		if drawable {
 			// Keep zero-height lines above the globe and a stroke
 			// above the depth of a casing drawn before a volume.
-			bias := -mln_engine.SCENE_DEPTH_SETBACK if raised else 0.0
-			projection := mln_engine.tile_projection_ubo_with_depth(
-				uniform_tile.tile_id,
-				cx.frame,
-				transform,
-				raised,
-				bias,
-			)
+			projection: mln_gfx.Projection_UBO
+			if !raised && transform.translate == {} {
+				projection = mln_engine.frame_tile_projection_ubo(tile, cx.frame)
+			} else {
+				projection = mln_engine.tile_projection_ubo_with_depth(
+					uniform_tile.tile_id,
+					cx.frame,
+					transform,
+					raised,
+					-mln_engine.SCENE_DEPTH_SETBACK if raised else 0.0,
+				)
+			}
 			// The draws draw in the order their meshes were made.
 			draw := mln_engine.DRAW_DEFAULT
 			draw.order = mln_engine.objects_mesh_seq(&cached.mesh)

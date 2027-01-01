@@ -172,7 +172,7 @@ Tile_Set :: struct {
 	states:   [dynamic]Tile_State, // Owned.
 	// How the tiles' indexes last changed.
 	moves:    Tile_Moves, // Owned.
-	// The ids that `tile_set_set_tiles` makes the set's; after it, the ids the
+	// The ids that `tile_map_set_tiles` makes the set's; after it, the ids the
 	// set had, whose memory the next change reuses.
 	incoming: [dynamic]Overscaled_Tile_ID, // Owned.
 	// The index after the tile that `tile_set_find` last found,
@@ -191,7 +191,7 @@ Tile_Moves_Swap :: struct {
 // that move the values of the tiles that stay to their new indexes.
 @(private = "file")
 Tile_Moves :: struct {
-	// The swaps: `swaps[:split]` before the values beyond `kept` drop, and
+	// The swaps: `swaps[:split]` before the values beyond `kept` leave, and
 	// the others after the new tiles' values fill the indexes up to `len_`.
 	swaps: [dynamic]Tile_Moves_Swap, // Owned.
 	split: int,
@@ -207,7 +207,8 @@ tile_moves_destroy :: proc(self: ^Tile_Moves) {
 
 // Moves `values`, one at each index of the set's tiles before the change, so
 // that those of the tiles that stay come first, and returns those of the tiles
-// that left, in order, for the caller to destroy before `tile_moves_finish`.
+// that left, for the caller to move elsewhere or destroy before
+// `tile_moves_finish`.
 @(private = "file", require_results)
 tile_moves_begin :: proc(self: ^Tile_Moves, values: ^[dynamic]$V) -> []V {
 	for pair in self.swaps[:self.split] {
@@ -242,11 +243,10 @@ tile_set_destroy :: proc(self: ^Tile_Set) {
 	self^ = {}
 }
 
-// Makes `incoming` the set's tiles: keeps the states of those it has,
-// and drops the others. Returns whether that changed any tile's index,
-// which `moves` then says.
-@(private = "file")
-tile_set_set_tiles :: proc(self: ^Tile_Set) -> bool {
+// Says how the set's tiles become `incoming`, in `moves`, for the caller to move
+// the ids, the states and the values by. Returns whether they change.
+@(private = "file", require_results)
+tile_set_plan :: proc(self: ^Tile_Set) -> bool {
 	// The set's ids are sorted, so most frames' tiles need no sort to show that
 	// nothing changed.
 	if slice.equal(self.ids[:], self.incoming[:]) {
@@ -285,9 +285,6 @@ tile_set_set_tiles :: proc(self: ^Tile_Set) -> bool {
 		rank += 1
 	}
 	slice.reverse(moves.swaps[moves.split:])
-	_ = tile_moves_begin(moves, &self.states)
-	tile_moves_finish(moves, &self.states)
-	self.ids, self.incoming = self.incoming, self.ids
 	return true
 }
 
@@ -333,13 +330,19 @@ tile_set_clear :: proc(self: ^Tile_Set) {
 tile_set_mark_changed :: proc(self: ^Tile_Set, changed: ^Changed_Buckets) -> bool {
 	any_ := false
 	for id, i in self.ids {
-		state := &self.states[i]
-		made_from := state.made_from.? or_continue
-		changes := changed_buckets_get(changed, made_from.id, id.wrap) or_continue
-		bucket_changes_bitor_assign(&state.changes, changes)
-		any_ = true
+		any_ |= tile_state_mark_changed(&self.states[i], id, changed)
 	}
 	return any_
+}
+
+// Adds what changed of the bucket that the value of the tile `id` was made from.
+// Returns whether anything did.
+@(private = "file")
+tile_state_mark_changed :: proc(self: ^Tile_State, id: Overscaled_Tile_ID, changed: ^Changed_Buckets) -> bool {
+	made_from := self.made_from.? or_return
+	changes := changed_buckets_get(changed, made_from.id, id.wrap) or_return
+	bucket_changes_bitor_assign(&self.changes, changes)
+	return true
 }
 
 @(private = "file")
@@ -387,7 +390,11 @@ kept_tiles_next :: proc(it: ^Kept_Tiles_Iter) -> (old, new_: int, ok: bool) {
 // since, and the value, a `T` of the layer's type, from when the layer
 // makes one (`Layer_Type.tile`). A value that the map retires, rather
 // than drops, stays as the tile's previous value until the layer makes the
-// tile's next one, which takes it, or the tile leaves.
+// tile's next one, which takes it.
+//
+// The values of the last tiles that left the frame stay too, off screen, for
+// when their tiles come back, as those at the horizon of a tilted view do while
+// it turns.
 //
 // It owns the values, which `destroy_t` drops. Make one with `tile_map_default`;
 // free it with `tile_map_destroy`.
@@ -395,6 +402,10 @@ Tile_Map :: struct($T: typeid) {
 	set:       Tile_Set, // Owned.
 	// Each tile's values, at the tile's index in the set.
 	values:    [dynamic]Layer_Drawing_Slot(T), // Owned.
+	// The tiles that left with a value, in no order.
+	offscreen: [dynamic]Offscreen_Tile(T), // Owned.
+	// How often tiles left.
+	departure: u64,
 	// Drops a value the map drops; nil when `T` owns nothing.
 	destroy_t: proc(value: ^T),
 }
@@ -404,6 +415,23 @@ Tile_Map :: struct($T: typeid) {
 Layer_Drawing_Slot :: struct($T: typeid) {
 	value:    Maybe(T), // Owned.
 	previous: Maybe(T), // Owned.
+}
+
+// How many tiles that left the frame a map keeps the values of.
+@(private)
+MAX_OFFSCREEN_TILES :: 32
+
+// A tile that left the frame, with its value, or its previous one if it has no
+// other.
+@(private = "file")
+Offscreen_Tile :: struct($T: typeid) {
+	id:       Overscaled_Tile_ID,
+	state:    Tile_State,
+	// The map's `departure` at which it left.
+	left:     u64,
+	// Whether `value` is the tile's previous one.
+	previous: bool,
+	value:    T, // Owned.
 }
 
 // The value that `held` holds, nil for none. Borrowed: valid until `held`
@@ -476,6 +504,7 @@ tile_map_default :: proc($T: typeid, destroy_t: proc(value: ^T), allocator := co
 			incoming = make([dynamic]Overscaled_Tile_ID, allocator),
 		},
 		values = make([dynamic]Layer_Drawing_Slot(T), allocator),
+		offscreen = make([dynamic]Offscreen_Tile(T), allocator),
 		destroy_t = destroy_t,
 	}
 }
@@ -486,24 +515,127 @@ tile_map_destroy :: proc(self: ^Tile_Map($T), allocator := context.allocator) {
 		layer_drawing_slot_destroy(&slot, self.destroy_t, allocator)
 	}
 	delete(self.values)
+	tile_map_clear_offscreen(self, allocator)
+	delete(self.offscreen)
 	self^ = {}
 }
 
 // Makes `tiles`, the frame's tiles of the layer in any order, those the
-// map has entries for: it keeps the entries of those it had, and drops
-// the others. Returns whether the set of tiles changed. Copies the ids.
+// map has entries for. It keeps the entries of those it had, and brings back
+// those of the tiles that are off screen. The others leave, and stay off
+// screen if `retain`; otherwise every tile off screen drops. Returns whether the set
+// of tiles changed. Copies the ids.
 @(private)
-tile_map_set_tiles :: proc(self: ^Tile_Map($T), tiles: []Overscaled_Tile_ID) -> bool {
-	clear(&self.set.incoming)
-	append(&self.set.incoming, ..tiles)
-	if !tile_set_set_tiles(&self.set) {
+tile_map_set_tiles :: proc(self: ^Tile_Map($T), tiles: []Overscaled_Tile_ID, retain := true) -> bool {
+	if !retain {
+		tile_map_clear_offscreen(self)
+	}
+	set := &self.set
+	clear(&set.incoming)
+	append(&set.incoming, ..tiles)
+	if !tile_set_plan(set) {
 		return false
 	}
-	for &slot in tile_moves_begin(&self.set.moves, &self.values) {
+	moves := &set.moves
+	left_ids := tile_moves_begin(moves, &set.ids)
+	left_states := tile_moves_begin(moves, &set.states)
+	left := tile_moves_begin(moves, &self.values)
+	self.departure += 1
+	for &slot, i in left {
+		if retain {
+			tile_map_move_offscreen(self, left_ids[i], left_states[i], &slot)
+		}
 		layer_drawing_slot_destroy(&slot, self.destroy_t)
 	}
-	tile_moves_finish(&self.set.moves, &self.values)
+	tile_moves_finish(moves, &set.states)
+	tile_moves_finish(moves, &self.values)
+	set.ids, set.incoming = set.incoming, set.ids
+	if len(self.offscreen) == 0 {
+		return true
+	}
+	// The ids that the set had and keeps, in order.
+	kept := set.incoming[:moves.kept]
+	for id, i in set.ids {
+		if len(kept) != 0 && kept[0] == id {
+			kept = kept[1:]
+			continue
+		}
+		for &tile, at in self.offscreen {
+			if tile.id != id {
+				continue
+			}
+			set.states[i] = tile.state
+			slot := &self.values[i]
+			(&slot.previous if tile.previous else &slot.value)^ = tile.value
+			unordered_remove(&self.offscreen, at)
+			break
+		}
+	}
+	for len(self.offscreen) > MAX_OFFSCREEN_TILES {
+		oldest := 0
+		for tile, at in self.offscreen {
+			if tile.left < self.offscreen[oldest].left {
+				oldest = at
+			}
+		}
+		tile_map_drop_offscreen(self, oldest)
+	}
 	return true
+}
+
+// Takes a value from `slot`, of the tile `id` that leaves the frame, if it has
+// one.
+@(private = "file")
+tile_map_move_offscreen :: proc(
+	self: ^Tile_Map($T),
+	id: Overscaled_Tile_ID,
+	state: Tile_State,
+	slot: ^Layer_Drawing_Slot(T),
+) {
+	previous := slot.value == nil
+	held := &slot.previous if previous else &slot.value
+	value := held_value(held)
+	if value == nil {
+		return
+	}
+	append(
+		&self.offscreen,
+		Offscreen_Tile(T){id = id, state = state, left = self.departure, previous = previous, value = value^},
+	)
+	held^ = nil
+}
+
+@(private = "file")
+tile_map_drop_offscreen :: proc(self: ^Tile_Map($T), at: int) {
+	if self.destroy_t != nil {
+		self.destroy_t(&self.offscreen[at].value)
+	}
+	unordered_remove(&self.offscreen, at)
+}
+
+// Drops the values of the tiles off screen. Those of the frame's tiles stay.
+@(private)
+tile_map_clear_offscreen :: proc(self: ^Tile_Map($T), allocator := context.allocator) {
+	if self.destroy_t != nil {
+		for &tile in self.offscreen {
+			support.destroy_with(&tile.value, self.destroy_t, allocator)
+		}
+	}
+	clear(&self.offscreen)
+}
+
+// Drops the values of the tiles off screen that `keep` returns false for.
+@(private)
+tile_map_retain_offscreen :: proc(
+	self: ^Tile_Map($T),
+	keep: proc(tile_id: Overscaled_Tile_ID, data: ^$D) -> bool,
+	data: ^D,
+) {
+	#reverse for tile, at in self.offscreen {
+		if !keep(tile.id, data) {
+			tile_map_drop_offscreen(self, at)
+		}
+	}
 }
 
 // Whether the map has no tiles.
@@ -512,9 +644,10 @@ tile_map_is_empty :: proc(self: ^Tile_Map($T)) -> bool {
 	return len(self.set.ids) == 0
 }
 
-// Drops the entries of the tiles.
+// Drops the entries of the tiles, and those off screen.
 @(private)
 tile_map_clear_tiles :: proc(self: ^Tile_Map($T)) {
+	tile_map_clear_offscreen(self)
 	tile_set_clear(&self.set)
 	for &slot in self.values {
 		layer_drawing_slot_destroy(&slot, self.destroy_t)
@@ -527,12 +660,19 @@ tile_map_clear_tiles :: proc(self: ^Tile_Map($T)) {
 @(private)
 tile_map_shift_wraps :: proc(self: ^Tile_Map($T), wrap_delta: i16) {
 	tile_set_shift_wraps(&self.set, wrap_delta)
+	for &tile in self.offscreen {
+		tile.id = overscaled_tile_id_shifted(tile.id, wrap_delta)
+	}
 }
 
 // Adds `changed` to the changes of the tiles whose values were made from
-// a bucket in it. Returns whether any tile in this map was affected.
+// a bucket in it. Returns whether any of the frame's tiles in this map was
+// affected.
 @(private)
 tile_map_mark_changed :: proc(self: ^Tile_Map($T), changed: ^Changed_Buckets) -> bool {
+	for &tile in self.offscreen {
+		tile_state_mark_changed(&tile.state, tile.id, changed)
+	}
 	return tile_set_mark_changed(&self.set, changed)
 }
 
@@ -541,20 +681,26 @@ tile_map_mark_changed :: proc(self: ^Tile_Map($T), changed: ^Changed_Buckets) ->
 @(private)
 tile_map_reset_built :: proc(self: ^Tile_Map($T)) {
 	tile_set_reset_built(&self.set)
+	for &tile in self.offscreen {
+		tile.state.tile_built = false
+	}
 }
 
-// Drops the tiles' values and their previous ones. The tiles' entries
-// stay.
+// Drops the tiles' values and their previous ones, and those off screen. The
+// tiles' entries stay.
 tile_map_clear :: proc(self: ^Tile_Map($T)) {
+	tile_map_clear_offscreen(self)
 	for &slot in self.values {
 		layer_drawing_slot_destroy(&slot, self.destroy_t)
 	}
 	tile_set_reset_built(&self.set)
 }
 
-// Makes the tiles' values their previous ones. The tiles' entries stay.
+// Makes the tiles' values their previous ones, and drops those off screen. The
+// tiles' entries stay.
 @(private)
 tile_map_retire :: proc(self: ^Tile_Map($T)) {
+	tile_map_clear_offscreen(self)
 	for &slot in self.values {
 		layer_drawing_slot_retire(&slot, self.destroy_t)
 	}

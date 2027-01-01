@@ -476,6 +476,11 @@ Layer_Update_Parameters :: struct {
 	// The layer's source, nil for a layer without one or a source type
 	// the renderer has no render source for.
 	source:            ^Render_Source,
+	// Which tiles of the layer's source the store has.
+	stored:            Stored_Tiles,
+	// Whether layers keep their values of tiles that leave the frame: on a
+	// map whose camera moves, and that keeps the tiles themselves.
+	retain_offscreen:  bool,
 	// What each of the source's render tiles shows, at its index.
 	contents:          []Maybe(Tile_Content),
 	// Uncovered ideal regions overlapping a rendered ancestor, sorted by id.
@@ -490,6 +495,30 @@ Layer_Update_Parameters :: struct {
 	// The tiles of the frame's layers, as their updates find them, which
 	// the update adds the layer's to: those the encode draws.
 	found:             ^[dynamic]Found_Tile,
+}
+
+// Tells a layer which tiles of its source the store has. It isn't the
+// `Source_Tiles` itself, whose type would then be in a cycle with the layer's. The
+// zero value is of no source with tiles.
+@(private)
+Stored_Tiles :: struct {
+	// `Source_Tiles.removals`.
+	removals: u64,
+	has:      support.Closure(proc(env: rawptr, id: Data_Tile_ID) -> bool),
+}
+
+// Drops the values that `tiles` keeps of tiles off screen which the store no
+// longer has. `removals` is the source's `Source_Tiles.removals` at the last
+// call.
+@(private)
+layer_update_parameters_prune_offscreen :: proc(self: ^Layer_Update_Parameters, tiles: ^Tile_Map($T), removals: ^u64) {
+	if len(tiles.offscreen) == 0 || self.stored.has.call == nil || self.stored.removals == removals^ {
+		return
+	}
+	removals^ = self.stored.removals
+	tile_map_retain_offscreen(tiles, proc(tile_id: Overscaled_Tile_ID, stored: ^Stored_Tiles) -> bool {
+			return stored.has.call(stored.has.env, overscaled_tile_id_data_id(tile_id))
+		}, &self.stored)
 }
 
 // Shared read-only frame stores passed into layer draw updates. A copyable
@@ -1331,6 +1360,10 @@ Hosted :: struct($L, $S, $I, $T: typeid) {
 	// `shaders_added`, as the environments of the two may differ, by their
 	// shadows, in one frame.
 	shaders_ahead:   Maybe(Shaders_Added),
+	// The last update's `Layer_Update_Parameters.retain_offscreen`, and the
+	// `removals` of `layer_update_parameters_prune_offscreen`.
+	retains:         bool,
+	removals:        u64,
 	layer:           L, // Owned.
 	// What the layer and its containers come from, and the hooks'
 	// `context.allocator`.
@@ -1833,6 +1866,8 @@ Render_Layer_VTable :: struct {
 	paint_resources_revision: proc(self: ^Render_Layer) -> [2]u64,
 	remove_all_draws:         proc(self: ^Render_Layer),
 	remove_frame_draws:       proc(self: ^Render_Layer),
+	// nil: keeps none.
+	clear_offscreen:          proc(self: ^Render_Layer),
 	main_group:               proc(self: ^Render_Layer) -> ^Group,
 	draw_groups:              proc(self: ^Render_Layer) -> []Group,
 	shadow_group:             proc(self: ^Render_Layer) -> ^Group,
@@ -2228,6 +2263,15 @@ render_layer_remove_frame_draws :: proc(self: ^Render_Layer) {
 	self.vtable.remove_frame_draws(self)
 }
 
+// Drops the layer's values of tiles that left the frame. Those of the frame's
+// tiles stay.
+@(private)
+render_layer_clear_offscreen :: proc(self: ^Render_Layer) {
+	if self.vtable.clear_offscreen != nil {
+		self.vtable.clear_offscreen(self)
+	}
+}
+
 // The main draw group, where an isolated ground receiver takes its shadow.
 // Borrowed: valid while the layer lives.
 @(private, require_results)
@@ -2467,7 +2511,11 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 				draws_dirty = &self.draws_dirty,
 				picks_tiles = self.type.PICKS_TILES,
 			}
+			self.retains = parameters.retain_offscreen
 			if !has_tiles(I) {
+				if !self.retains {
+					tile_map_clear_offscreen(&self.tiles)
+				}
 				if self.type.update != nil {
 					self.type.update(&self.layer, &cx, nil)
 				}
@@ -2509,17 +2557,15 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 					if updates {
 						self.type.update(&self.layer, &cx, nil)
 					}
-					tile_map_clear_tiles(&self.tiles)
 					self.draws_dirty = true
 				}
-				return
-			}
-			if updates {
+			} else if updates {
 				self.type.update(&self.layer, &cx, tiles)
 			}
-			if tile_map_set_tiles(&self.tiles, ids) {
+			if tile_map_set_tiles(&self.tiles, ids, self.retains) {
 				self.draws_dirty = true
 			}
+			layer_update_parameters_prune_offscreen(parameters, &self.tiles, &self.removals)
 		},
 		add_shaders = proc(
 			s: ^Render_Layer,
@@ -2577,11 +2623,11 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			if !has_tiles(I) {
 				use_frame_projection(self, parameters)
 				// A layer that picks tiles draws those its update picked.
-				if self.type.PICKS_TILES && tile_map_set_tiles(&self.tiles, self.picked[:]) {
+				if self.type.PICKS_TILES && tile_map_set_tiles(&self.tiles, self.picked[:], self.retains) {
 					self.draws_dirty = true
 				}
 				if self.type.PICKS_TILES && tile_map_is_empty(&self.tiles) {
-					hosted_remove_all_draws(self)
+					hosted_remove_frame_draws(self)
 				} else {
 					hosted_draw(self, gpu, parameters, nil, nil, targets, stores)
 				}
@@ -2596,7 +2642,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 					return
 				}
 			}
-			hosted_remove_all_draws(self)
+			hosted_remove_frame_draws(self)
 		},
 		set_height_range = proc(s: ^Render_Layer, range: Maybe(mln_style.Range(f32)), under_volume: bool) {
 			self := self_of(s)
@@ -2745,11 +2791,11 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			hosted_remove_all_draws(self_of(s))
 		},
 		remove_frame_draws = proc(s: ^Render_Layer) {
+			hosted_remove_frame_draws(self_of(s))
+		},
+		clear_offscreen = proc(s: ^Render_Layer) {
 			self := self_of(s)
-			draws_clear(&self.draws)
-			self.draws_dirty = true
-			self.prepared_epochs = nil
-			clear(&self.clip_occluders)
+			tile_map_clear_offscreen(&self.tiles, self.allocator)
 		},
 		main_group = proc(s: ^Render_Layer) -> ^Group {
 			return &self_of(s).draws.main
@@ -2888,9 +2934,12 @@ hosted_draws_on_ground :: proc(self: ^Hosted($L, $S, $I, $T)) -> bool {
 
 @(private = "file")
 hosted_remove_all_draws :: proc(self: ^Hosted($L, $S, $I, $T)) {
-	if !tile_map_is_empty(&self.tiles) {
-		tile_map_clear(&self.tiles)
-	}
+	tile_map_clear(&self.tiles)
+	hosted_remove_frame_draws(self)
+}
+
+@(private = "file")
+hosted_remove_frame_draws :: proc(self: ^Hosted($L, $S, $I, $T)) {
 	draws_clear(&self.draws)
 	self.draws_dirty = true
 	self.prepared_epochs = nil

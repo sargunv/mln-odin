@@ -2891,6 +2891,10 @@ Dynamic_Hosted :: struct {
 	// The revision of `paint_resources` that the tiles' values were made
 	// with.
 	paint_revision:  [2]u64,
+	// The last update's `Layer_Update_Parameters.retain_offscreen`, and the
+	// `removals` of `layer_update_parameters_prune_offscreen`.
+	retains:         bool,
+	removals:        u64,
 	// What the layer's containers and its box come from.
 	allocator:       runtime.Allocator,
 }
@@ -3105,6 +3109,7 @@ dynamic_hosted_vtable := Render_Layer_VTable {
 	set_renderable = dynamic_hosted_set_renderable,
 	remove_all_draws = dynamic_hosted_remove_all_draws,
 	remove_frame_draws = dynamic_hosted_remove_frame_draws,
+	clear_offscreen = dynamic_hosted_clear_offscreen,
 	main_group = dynamic_hosted_main_group,
 	draw_groups = dynamic_hosted_draw_groups,
 	shadow_group = dynamic_hosted_shadow_group,
@@ -3263,7 +3268,11 @@ dynamic_hosted_update :: proc(self: ^Render_Layer, parameters: ^Layer_Update_Par
 		picks_tiles      = layer_type.config.picks_tiles,
 		elevation_bounds = &base.elevation_bounds,
 	}
+	hosted.retains = parameters.retain_offscreen
 	if !dynamic_layer_type_has_tiles(layer_type) {
+		if !hosted.retains {
+			tile_map_clear_offscreen(&hosted.tiles)
+		}
 		dynamic_layer_instance_update(hosted.instance, &cx, nil)
 		return
 	}
@@ -3307,7 +3316,8 @@ dynamic_hosted_update :: proc(self: ^Render_Layer, parameters: ^Layer_Update_Par
 	for &tile in frame_tiles {
 		append(&ids, dynamic_frame_tile_id(&tile))
 	}
-	tile_map_set_tiles(&hosted.tiles, ids[:])
+	tile_map_set_tiles(&hosted.tiles, ids[:], hosted.retains)
+	layer_update_parameters_prune_offscreen(parameters, &hosted.tiles, &hosted.removals)
 }
 
 @(private = "file")
@@ -3328,10 +3338,10 @@ dynamic_hosted_update_draws :: proc(
 	)
 	if !dynamic_layer_type_has_tiles(hosted.layer_type) {
 		if config.picks_tiles {
-			tile_map_set_tiles(&hosted.tiles, hosted.picked[:])
+			tile_map_set_tiles(&hosted.tiles, hosted.picked[:], hosted.retains)
 		}
 		if config.picks_tiles && tile_map_is_empty(&hosted.tiles) {
-			dynamic_hosted_remove_all_draws(self)
+			dynamic_hosted_remove_frame_draws(self)
 		} else {
 			dynamic_hosted_draw(hosted, gpu, parameters, nil, nil, targets, stores.images)
 		}
@@ -3342,7 +3352,7 @@ dynamic_hosted_update_draws :: proc(
 	source_tiles, ok := source.?
 	found := frame_source_tiles_found(source_tiles, found_range) if ok else nil
 	if len(found) == 0 {
-		dynamic_hosted_remove_all_draws(self)
+		dynamic_hosted_remove_frame_draws(self)
 		return
 	}
 	tiles := make([dynamic]Dynamic_Frame_Tile, 0, len(found), context.temp_allocator)
@@ -3565,6 +3575,11 @@ dynamic_hosted_remove_all_draws :: proc(self: ^Render_Layer) {
 @(private = "file")
 dynamic_hosted_remove_frame_draws :: proc(self: ^Render_Layer) {
 	draws_clear(&dynamic_hosted_self(self).draws)
+}
+
+@(private = "file")
+dynamic_hosted_clear_offscreen :: proc(self: ^Render_Layer) {
+	tile_map_clear_offscreen(&dynamic_hosted_self(self).tiles)
 }
 
 @(private = "file")

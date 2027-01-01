@@ -553,6 +553,15 @@ terrain_draws_update :: proc(
 	}
 }
 
+// Drops the draws' meshes of tiles that left the cover.
+@(private)
+terrain_draws_clear_offscreen :: proc(self: ^Terrain_Draws) {
+	it := sets(self.stacks[:], &self.depth, &self.ground)
+	for _, stack in sets_next(&it) {
+		tile_map_clear_offscreen(&stack.tiles, self.allocator)
+	}
+}
+
 // The surface's shader and the ground depth's in `view`'s projection,
 // made on `gpu` in `context_` the first time, keys of the caller's to drop
 // with `mln_gfx.shader_key_destroy`; false where the backend

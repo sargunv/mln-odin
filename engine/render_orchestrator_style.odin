@@ -270,6 +270,7 @@ render_orchestrator_update_layer_tiles :: proc(
 	defer source_contents_destroy(&contents)
 	clear(&self.found_tiles)
 	placements_begin_frame(&self.placements)
+	retain_offscreen := update_parameters.mode == .Continuous && self.tile_cache_enabled
 	for index in frame.layers {
 		index := int(index)
 		render_layer := self.layers[index]
@@ -281,6 +282,8 @@ render_orchestrator_update_layer_tiles :: proc(
 			view              = &frame.transform.view,
 			update_parameters = update_parameters,
 			source            = source,
+			stored            = source_tiles_stored(contents.tiles if source != nil else nil),
+			retain_offscreen  = retain_offscreen,
 			contents          = source_contents,
 			occluders         = occluders,
 			images            = &self.tile_store.ctx.images,

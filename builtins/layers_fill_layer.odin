@@ -790,12 +790,13 @@ Fill_Tile_Uniforms :: struct {
 fill_tile_uniforms_make :: proc(
 	layer_id: string,
 	layer: ^mln_engine.Evaluated_Layer(mln_style.Fill),
-	tile_id: mln_engine.Unwrapped_Tile_ID,
+	tile: mln_engine.Frame_Tile(Input),
 	bucket: mln_engine.Layer_Bucket(mln_style.Fill, Fill_Bucket),
 	binders: ^Fill_Binders,
 	cached: ^Fill_Tile,
 	frame: ^mln_engine.Layer_Frame,
 ) -> Fill_Tile_Uniforms {
+	tile_id := mln_engine.overscaled_tile_id_to_unwrapped(mln_engine.frame_tile_draw_id(tile))
 	evaluated := &layer.paint
 	zoom := f32(mln_engine.view_zoom(frame.view))
 	// An expression can evaluate below the property's minimum of 0.
@@ -808,7 +809,12 @@ fill_tile_uniforms_make :: proc(
 	transform := mln_engine.TILE_TRANSFORM_NONE
 	transform.translate = mln_style.evaluated_uniform(&evaluated.fill_translate)
 	transform.anchor = mln_style.evaluated_uniform(&evaluated.fill_translate_anchor)
-	projection := mln_engine.tile_projection_ubo(tile_id, frame, transform)
+	projection: mln_gfx.Projection_UBO
+	if transform.translate == {} {
+		projection = mln_engine.frame_tile_projection_ubo(tile, frame)
+	} else {
+		projection = mln_engine.tile_projection_ubo(tile_id, frame, transform)
+	}
 
 	pattern_blocks: Maybe(Fill_Blocks_Pattern)
 	// Without a layer type that draws patterns, a build has no
@@ -1167,15 +1173,7 @@ render_fill_layer_prepare :: proc(
 			}
 		}
 
-		uniforms := fill_tile_uniforms_make(
-			layer_id,
-			layer,
-			mln_engine.overscaled_tile_id_to_unwrapped(tile_id),
-			render_data,
-			binders,
-			cached,
-			cx.frame,
-		)
+		uniforms := fill_tile_uniforms_make(layer_id, layer, tile, render_data, binders, cached, cx.frame)
 		tile_draws := [?]Tile_Draw {
 			{&cached.fill, false, cached.opaque, tile_clip},
 			{&cached.outline, true, false, tile_clip && !cached.hardware_line_outline},
