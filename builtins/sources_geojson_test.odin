@@ -12,8 +12,8 @@ package mln_builtins
 
 import "base:intrinsics"
 import "core:fmt"
-import "core:mem"
 import "core:os"
+import "core:slice"
 import "core:strings"
 import "core:testing"
 import mln_engine "mln:engine"
@@ -739,30 +739,55 @@ port__sources__geojson__a_request_answers_once_whichever_thread_is_first :: proc
 	_ = cut_requests(t, mln_engine.Replier{}.inbox.sender, 2, 256)
 }
 
-// Most geometries of a source have one part, and a tile's features copy theirs.
+// A feature's parts are in the lists of its pool: where another pool's go after
+// them, its features find their own, at the heights that they had.
 @(test)
-port__sources__geojson__tile__geometry__one_part_takes_no_block_of_its_own :: proc(t: ^testing.T) {
+port__sources__geojson__tile__geometry__a_pool_goes_after_another :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	points := parts_of_one(vertex_make(1.0, 2.0, 0.0))
-	one: Geometry = points
-	copied := geometry_clone(&one, mem.panic_allocator())
-	defer geometry_destroy(&copied)
-	testing.expect_value(t, parts_slice(&copied.(Geometry_Points))[0], vertex_make(1.0, 2.0, 0.0))
-
-	for x in 3 ..= 7 {
-		parts_push(&points, vertex_make(f64(x), 0.0, 0.0), context.allocator)
-	}
-	several: Geometry = points
-	defer geometry_destroy(&several)
-	several_copied := geometry_clone(&several)
-	defer geometry_destroy(&several_copied)
-	for geometry in ([?]^Geometry{&several, &several_copied}) {
-		vertices := parts_slice(&geometry.(Geometry_Points))
-		if !testing.expect_value(t, len(vertices), 6) do return
-		testing.expect_value(t, vertices[0].x, 1.0)
-		for x in 3 ..= 7 {
-			testing.expect_value(t, vertices[x - 2].x, f64(x))
+	// A pool of a point, a line and a polygon whose x starts at `x`.
+	pool_at :: proc(x: f64) -> Feature_Pool {
+		raised :: proc(coords: [][2]f64) -> geo_types.Line_String(f64) {
+			return geo_types.line_string_from_iter(coords)
 		}
+		features := [3]mln_style.Feature(f64, mln_style.Property_Map) {
+			{geometry = geo_types.Geometry(f64)(geo_types.Point(f64){{x, 0}})},
+			{geometry = geo_types.Geometry(f64)(raised({{x, 0}, {x + 1, 1}}))},
+			{
+				geometry = geo_types.Geometry(f64)(
+					geo_types.polygon_make(raised({{x, 0}, {x + 1, 0}, {x + 1, 1}, {x, 0}}), nil),
+				),
+			},
+		}
+		defer for &feature in features {
+			geometry := &feature.geometry.?
+			geo_types.geometry_destroy(geometry)
+		}
+		heights: [3]mln_style.Heights
+		for &list, i in heights {
+			list.meters = slice.clone_to_dynamic([]f32{f32(x), 1, 2, 3}[:max(1, 2 * i)], context.temp_allocator)
+		}
+		world := mln_style.mercator
+		return convert(features[:], heights[:], &world, {0}, false)
+	}
+	pool := pool_at(1)
+	defer feature_pool_destroy(&pool)
+	feature_pool_append(&pool, pool_at(5))
+	if !testing.expect_value(t, len(pool.features), 6) do return
+	for feature, i in pool.features {
+		testing.expect_value(t, feature.kind, Geometry_Kind(i % 3))
+		vertex: u32
+		switch feature.kind {
+		case .Points:
+			vertex = feature.parts.start
+		case .Lines:
+			vertex = pool.lines[feature.parts.start].points.start
+		case .Polygons:
+			ring := pool.polygons[feature.parts.start].rings.start
+			vertex = pool.rings[ring].points.start
+		}
+		x := f64(1 if i < 3 else 5)
+		testing.expect_value(t, pool.vertices.coords[vertex], [2]f64{x, 0})
+		testing.expect_value(t, pool.vertices.meters[vertex], f32(x))
 	}
 }
 

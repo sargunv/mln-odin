@@ -2,6 +2,7 @@
 #+private file
 package mln_builtins
 
+import "core:slice"
 import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
@@ -113,10 +114,9 @@ sources__geojson__tile__simplify__tests__the_points_that_matter_at_a_tolerance_a
 		{0.85397, 0.47115},
 		{0.86636, 0.48077},
 	}
-	points: [len(positions)]Vertex
-	for position, i in positions {
-		points[i] = vertex_make(position.x, position.y, 0.0)
-	}
+	min_zoom: [len(positions)]u8
+	ranges := make([dynamic][2]int)
+	defer delete(ranges)
 
 	simplified := [?][2]f64 {
 		{0.22455, 0.25015},
@@ -155,11 +155,12 @@ sources__geojson__tile__simplify__tests__the_points_that_matter_at_a_tolerance_a
 		{0.86636, 0.48077},
 	}
 
-	simplify(points[:], {0.005 * 0.005, 0.001 * 0.001}, 0.0)
+	slice.fill(min_zoom[:], max(u8))
+	simplify(positions[:], min_zoom[:], nil, {0.005 * 0.005, 0.001 * 0.001}, 0.0, &ranges)
 
-	result := make([dynamic]Vertex, context.temp_allocator)
-	for p in points {
-		if p.min_zoom == 0 {
+	result := make([dynamic][2]f64, context.temp_allocator)
+	for p, i in positions {
+		if min_zoom[i] == 0 {
 			append(&result, p)
 		}
 	}
@@ -176,11 +177,12 @@ sources__geojson__tile__simplify__tests__a_point_just_beyond_the_tolerance_survi
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	points := [?]Vertex {
-		vertex_make(0.0, 0.0, 0.0),
-		vertex_make(0.5, support.next_up(f64(0.25)), 0.0),
-		vertex_make(1.0, 0.0, 0.0),
+	points := [3][2]f64{{0.0, 0.0}, {0.5, support.next_up(f64(0.25))}, {1.0, 0.0}}
+	min_zoom := [3]u8 {
+		0 ..= 2 = max(u8),
 	}
-	simplify(points[:], {0.25, 0.0625, 0.015_625}, 0.0)
-	testing.expect_value(t, points[1].min_zoom, 1)
+	ranges := make([dynamic][2]int)
+	defer delete(ranges)
+	simplify(points[:], min_zoom[:], nil, {0.25, 0.0625, 0.015_625}, 0.0, &ranges)
+	testing.expect_value(t, min_zoom[1], 1)
 }

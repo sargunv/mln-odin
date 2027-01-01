@@ -614,10 +614,9 @@ raised_index :: proc(t: ^testing.T, data: string, tile: Tile_Options, loc := #ca
 	}
 	world := mln_style.mercator
 	source = mln_style.source_features_into_world(source, &world)
-	defer mln_style.source_features_destroy(&source)
 	options := GEOJSON_TILE_OPTIONS_DEFAULT
 	options.tile = tile
-	return tile_index_from_source(&source, &world, options)
+	return tile_index_from_source(source, &world, options)
 }
 
 // Checks the heights of feature `feature` of `tile`.

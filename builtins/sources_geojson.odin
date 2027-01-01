@@ -451,7 +451,6 @@ create_geojson_index_data :: proc(
 	}
 	tile_options.wrap = mln_style.world_mapping_wraps(world)
 	features = mln_style.source_features_into_world(features, world, allocator)
-	defer mln_style.source_features_destroy(&features)
 	height_range: Maybe(mln_style.Range(f32))
 	if list, ok := features.heights.?; ok {
 		bounds: mln_style.Range(f32)
@@ -460,7 +459,7 @@ create_geojson_index_data :: proc(
 		}
 		height_range = bounds
 	}
-	index := tile_index_from_source(&features, world, tile_options, allocator)
+	index := tile_index_from_source(features, world, tile_options, allocator)
 	indexed := support.arc_create(
 		Index_Data{index = index, height_range = height_range, world = mln_style.world_mapping_clone(world)},
 		index_data_destroy,

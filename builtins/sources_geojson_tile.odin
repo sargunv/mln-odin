@@ -163,13 +163,41 @@ Node :: struct {
 	// Cutting the tiles below holds it, so that they're cut once.
 	mutex:     sync.Mutex,
 	// The features it was cut from, while the tiles below it aren't cut.
-	source:    [dynamic]Feature, // Owned; guarded by mutex.
+	source:    Feature_Pool, // Owned; guarded by mutex.
 }
 
 @(private = "file")
 node_destroy :: proc(self: ^Node) {
 	support.arc_release(self.features)
-	feature_list_destroy(&self.source)
+	feature_pool_destroy(&self.source)
+}
+
+// What cutting tiles takes, which the next tiles of the same zoom use again.
+//
+// Free it with `cut_scratch_destroy`.
+@(private = "file")
+Cut_Scratch :: struct {
+	// For each zoom, the pools that the tiles below a tile there are cut in.
+	levels: [int(TILE_MAX_ZOOM) + 1]^Cut_Level, // Owned.
+}
+
+@(private = "file")
+Cut_Level :: struct {
+	column:   Feature_Pool, // Owned.
+	quadrant: Feature_Pool, // Owned.
+}
+
+// Frees the levels, which come from `allocator`.
+@(private = "file")
+cut_scratch_destroy :: proc(self: ^Cut_Scratch, allocator: runtime.Allocator) {
+	for level in self.levels {
+		if level != nil {
+			feature_pool_destroy(&level.column)
+			feature_pool_destroy(&level.quadrant)
+			free(level, allocator)
+		}
+	}
+	self^ = {}
 }
 
 // GeoJSON features, cut into tiles up to a maximum zoom. Tiles can be cut
@@ -205,32 +233,36 @@ geojson_tile_index_make :: proc(
 	options: Geojson_Tile_Options,
 	allocator := context.allocator,
 ) -> Tile_Index {
-	return tile_index_build(features, nil, nil, options, allocator)
+	return tile_index_build(features, nil, nil, options, false, allocator)
 }
 
 // `geojson_tile_index_make` for a source in `world`'s square, retaining its
-// heights.
+// heights. Takes ownership of `features`, which come from `allocator`.
 @(private, require_results)
 tile_index_from_source :: proc(
-	features: ^mln_style.Source_Features,
+	features: mln_style.Source_Features,
 	world: ^mln_style.World_Mapping,
 	options: Geojson_Tile_Options,
 	allocator := context.allocator,
 ) -> Tile_Index {
+	features := features
+	defer mln_style.source_features_destroy(&features)
 	heights: []mln_style.Heights
 	if list, ok := features.heights.?; ok {
 		heights = list[:]
 	}
-	return tile_index_build(features.features[:], heights, world, options, allocator)
+	return tile_index_build(features.features[:], heights, world, options, true, allocator)
 }
 
 // `heights` are empty for two-dimensional features, whose `world` may be nil.
+// With `take` the properties move out of `features`, as `convert` says.
 @(private = "file", require_results)
 tile_index_build :: proc(
 	features: []mln_style.Feature(f64, mln_style.Property_Map),
 	heights: []mln_style.Heights,
 	world: ^mln_style.World_Mapping,
 	options: Geojson_Tile_Options,
+	take: bool,
 	allocator: runtime.Allocator,
 ) -> Tile_Index {
 	options := options
@@ -243,20 +275,22 @@ tile_index_build :: proc(
 		squared = tolerance * tolerance
 	}
 	buffer := f64(tile.buffer) / f64(tile.extent)
-	converted := convert(features, heights, world, tolerances, tile.line_metrics, allocator)
+	converted := convert(features, heights, world, tolerances, tile.line_metrics, take, allocator)
 	if options.wrap {
 		converted = wrap(converted, buffer, tile.line_metrics, allocator)
 	} else {
 		converted = clip_to_world(X, converted, buffer, tile.line_metrics, allocator)
 	}
 	converted = clip_to_world(Y, converted, buffer, tile.line_metrics, allocator)
-	defer feature_list_destroy(&converted)
+	defer feature_pool_destroy(&converted)
 	index := Tile_Index {
 		options   = options,
 		tiles     = make(map[Tile_Id]^Node, allocator),
 		allocator = allocator,
 	}
-	tile_index_add(&index, converted[:], &converted, TILE_ID_ROOT, nil)
+	scratch: Cut_Scratch
+	defer cut_scratch_destroy(&scratch, allocator)
+	tile_index_add(&index, &converted, true, feature_pool_bbox(&converted), TILE_ID_ROOT, nil, &scratch)
 	return index
 }
 
@@ -315,8 +349,8 @@ tile_index_parts :: proc(self: ^Tile_Index, z: u8, x, y: u32) -> (parts: ^mln_en
 			return feature_parts_default(self.allocator), nil
 		}
 		defer support.arc_release(node)
-		features: [dynamic]Feature
-		defer feature_list_destroy(&features)
+		features: Feature_Pool
+		defer feature_pool_destroy(&features)
 		if sync.guard(&node.mutex) {
 			// Another request may have cut the tiles below while this one
 			// waited for the lock: then it starts over from them.
@@ -324,8 +358,10 @@ tile_index_parts :: proc(self: ^Tile_Index, z: u8, x, y: u32) -> (parts: ^mln_en
 				continue
 			}
 			features, node.source = node.source, {}
-			if len(features) > 0 {
-				tile_index_cut_below(self, features[:], ancestor, node.bbox, id)
+			if len(features.features) > 0 {
+				scratch: Cut_Scratch
+				defer cut_scratch_destroy(&scratch, self.allocator)
+				tile_index_cut_below(self, &features, true, ancestor, node.bbox, id, &scratch)
 			}
 		}
 		sync.rw_mutex_shared_guard(&self.mutex)
@@ -355,19 +391,20 @@ feature_parts_default :: proc(allocator := context.allocator) -> ^mln_engine.Fea
 	return support.arc_create(parts, mln_engine.feature_parts_destroy, allocator)
 }
 
-// Adds tile `id`, cut from `features`, and cuts the tiles below it: down
-// to `target` with one, or down to the index's limits without.
+// Adds tile `id`, cut from `features`, which `bbox` bounds, and cuts the tiles
+// below it: down to `target` with one, or down to the index's limits without.
 //
-// `owned` is the list of `features`, from the index's allocator, which the tile
-// takes if it keeps them, leaving it empty; nil where they are borrowed, and
-// the tile copies them.
+// Where `owned`, the tile may take what `features` holds, from the index's
+// allocator, and leave the zero value; else it copies what it keeps.
 @(private = "file")
 tile_index_add :: proc(
 	self: ^Tile_Index,
-	features: []Feature,
-	owned: ^[dynamic]Feature,
+	features: ^Feature_Pool,
+	owned: bool,
+	bbox: Bbox,
 	id: Tile_Id,
 	target: Maybe(Tile_Id),
+	scratch: ^Cut_Scratch,
 ) {
 	options := &self.options
 	allocator := self.allocator
@@ -377,12 +414,8 @@ tile_index_add :: proc(
 	}
 	whole_under := tile_options_whole_polygon_tiles(&options.tile) / support.powi(f64(2.0), i32(id.z))
 	tile := tile_make(features, id, options.tile.extent, tolerance, whole_under, options.tile.line_metrics, allocator)
-	bbox := BBOX_EMPTY
-	for feature in features {
-		bbox_extend(&bbox, feature.bbox)
-	}
 
-	deeper := len(features) > 0 && id.z < options.max_zoom
+	deeper := len(features.features) > 0 && id.z < options.max_zoom
 	cut_below := deeper
 	if deeper {
 		if toward, ok := target.?; ok {
@@ -391,19 +424,13 @@ tile_index_add :: proc(
 			cut_below = id.z < options.index_max_zoom && tile.num_points > options.index_max_points
 		}
 	}
-	source: [dynamic]Feature
+	source: Feature_Pool
 	if deeper && !cut_below {
-		if owned != nil {
-			source, owned^ = owned^, {}
-			shrink(&source)
-			for &feature in source {
-				geometry_shrink(&feature.geometry)
-			}
+		if owned {
+			source, features^ = features^, {}
+			feature_pool_shrink(&source)
 		} else {
-			source = make([dynamic]Feature, 0, len(features), allocator)
-			for &feature in features {
-				append(&source, feature_clone(&feature, allocator))
-			}
+			source = feature_pool_clone(features, allocator)
 		}
 	}
 	parts := mln_engine.Feature_Parts {
@@ -435,67 +462,97 @@ tile_index_add :: proc(
 		self.tiles[id] = support.arc_clone(node)
 	}
 	if cut_below {
-		tile_index_cut_below(self, features, id, bbox, target)
+		tile_index_cut_below(self, features, owned, id, bbox, target, scratch)
 	}
 }
 
 // Cuts the four tiles below tile `id` from `features`, its features,
-// which `bbox` bounds.
+// which `bbox` bounds. Where `owned`, it frees them as soon as it has cut them
+// apart, and leaves the zero value.
 @(private = "file")
-tile_index_cut_below :: proc(self: ^Tile_Index, features: []Feature, id: Tile_Id, bbox: Bbox, target: Maybe(Tile_Id)) {
+tile_index_cut_below :: proc(
+	self: ^Tile_Index,
+	features: ^Feature_Pool,
+	owned: bool,
+	id: Tile_Id,
+	bbox: Bbox,
+	target: Maybe(Tile_Id),
+	scratch: ^Cut_Scratch,
+) {
 	line_metrics := self.options.tile.line_metrics
 	z2 := support.powi(f64(2.0), i32(id.z))
 	p := 0.5 * f64(self.options.tile.buffer) / f64(self.options.tile.extent)
 	// The tiles below are half as wide.
 	whole := 0.5 * tile_options_whole_polygon_tiles(&self.options.tile) / z2
+	level := scratch.levels[id.z]
+	if level == nil {
+		pools := Cut_Level{feature_pool_make(self.allocator), feature_pool_make(self.allocator)}
+		level = new_clone(pools, self.allocator)
+		scratch.levels[id.z] = level
+	}
+	none := Feature_Pool{}
 	for dx in u32(0) ..< 2 {
 		x := f64(id.x) + 0.5 * f64(dx)
 		x1, x2 := (x - p) / z2, (x + 0.5 + p) / z2
-		column, column_owned := tile_clip(
-			X,
-			features,
-			x1,
-			x2,
-			bbox.min.x,
-			bbox.max.x,
-			whole,
-			line_metrics,
-			self.allocator,
-		)
-		defer feature_list_destroy(&column)
-		in_column := column[:] if column_owned else features
+		column, column_bbox := clipped_pool(X, features, x1, x2, bbox, whole, line_metrics, &level.column, &none)
+		if dx == 1 && owned && column != features {
+			feature_pool_destroy(features)
+		}
 		for dy in u32(0) ..< 2 {
 			y := f64(id.y) + 0.5 * f64(dy)
 			y1, y2 := (y - p) / z2, (y + 0.5 + p) / z2
-			quadrant, quadrant_owned := tile_clip(
+			quadrant, quadrant_bbox := clipped_pool(
 				Y,
-				in_column,
+				column,
 				y1,
 				y2,
-				bbox.min.y,
-				bbox.max.y,
+				column_bbox,
 				whole,
 				line_metrics,
-				self.allocator,
+				&level.quadrant,
+				&none,
 			)
-			defer feature_list_destroy(&quadrant)
-			if quadrant_owned {
-				tile_index_add(self, quadrant[:], &quadrant, tile_id_child(id, dx, dy), target)
-			} else {
-				tile_index_add(self, in_column, nil, tile_id_child(id, dx, dy), target)
-			}
+			child := tile_id_child(id, dx, dy)
+			tile_index_add(self, quadrant, false, quadrant_bbox, child, target, scratch)
 		}
 	}
+}
+
+// The features that `tile_clip` leaves of `src`, and their bounds: `src`, `out`, or
+// `none`, an empty pool.
+@(private = "file", require_results)
+clipped_pool :: proc(
+	$AXIS: int,
+	src: ^Feature_Pool,
+	k1, k2: f64,
+	bbox: Bbox,
+	whole_under: f64,
+	line_metrics: bool,
+	out, none: ^Feature_Pool,
+) -> (
+	^Feature_Pool,
+	Bbox,
+) {
+	result, clipped := tile_clip(AXIS, src, k1, k2, bbox, whole_under, line_metrics, out)
+	switch result {
+	case .Borrowed:
+		return src, bbox
+	case .Empty:
+		return none, BBOX_EMPTY
+	case .Clipped:
+		return out, clipped
+	}
+	return none, BBOX_EMPTY
 }
 
 // `wrap`, under a name that `cut_tile`'s parameter doesn't hide.
 @(private = "file", require_results)
 wrap_features :: proc(
-	features: [dynamic]Feature,
+	features: Feature_Pool,
 	buffer: f64,
 	line_metrics: bool,
 	allocator: runtime.Allocator,
-) -> [dynamic]Feature {
+) -> Feature_Pool {
 	return wrap(features, buffer, line_metrics, allocator)
 }
 
@@ -523,11 +580,11 @@ cut_tile :: proc(
 	z2 := support.powi(f64(2.0), i32(z))
 	tolerance := options.tolerance / f64(options.extent) / z2
 	buffer := f64(options.buffer) / f64(options.extent)
-	converted := convert(features, nil, nil, {tolerance * tolerance}, options.line_metrics, allocator)
+	converted := convert(features, nil, nil, {tolerance * tolerance}, options.line_metrics, false, allocator)
 	if wrap {
 		converted = wrap_features(converted, buffer, options.line_metrics, allocator)
 	}
-	defer feature_list_destroy(&converted)
+	defer feature_pool_destroy(&converted)
 	// How far before and after the tile's edges a vertex holds a coordinate,
 	// in tiles: half an `i16`'s range, as a vertex keeps a flag beside it. A
 	// buffer wider than that is cut there too.
@@ -536,37 +593,17 @@ cut_tile :: proc(
 	if clip || options.line_metrics {
 		before, after = support.min_num(buffer, before), support.min_num(buffer, after)
 	}
-	bbox := BBOX_EMPTY
-	for feature in converted {
-		bbox_extend(&bbox, feature.bbox)
-	}
+	bbox := feature_pool_bbox(&converted)
 	line_metrics := options.line_metrics
 	x1, x2 := (f64(x) - before) / z2, (f64(x) + 1.0 + after) / z2
 	y1, y2 := (f64(y) - before) / z2, (f64(y) + 1.0 + after) / z2
-	column, column_owned := tile_clip(
-		X,
-		converted[:],
-		x1,
-		x2,
-		bbox.min.x,
-		bbox.max.x,
-		NONE_WHOLE,
-		line_metrics,
-		allocator,
-	)
-	defer feature_list_destroy(&column)
-	in_column := column[:] if column_owned else converted[:]
-	cut, cut_owned := tile_clip(Y, in_column, y1, y2, bbox.min.y, bbox.max.y, NONE_WHOLE, line_metrics, allocator)
-	defer feature_list_destroy(&cut)
-	tile := tile_make(
-		cut[:] if cut_owned else in_column,
-		{z = z, x = x, y = y},
-		options.extent,
-		tolerance,
-		NONE_WHOLE,
-		line_metrics,
-		allocator,
-	)
+	none, column_pool, cut_pool := Feature_Pool{}, feature_pool_make(allocator), feature_pool_make(allocator)
+	defer feature_pool_destroy(&column_pool)
+	defer feature_pool_destroy(&cut_pool)
+	column: ^Feature_Pool
+	column, bbox = clipped_pool(X, &converted, x1, x2, bbox, NONE_WHOLE, line_metrics, &column_pool, &none)
+	cut, _ := clipped_pool(Y, column, y1, y2, bbox, NONE_WHOLE, line_metrics, &cut_pool, &none)
+	tile := tile_make(cut, {z = z, x = x, y = y}, options.extent, tolerance, NONE_WHOLE, line_metrics, allocator)
 	delete(tile.whole_polygons) // Empty: `NONE_WHOLE` keeps none.
 	delete(tile.heights) // Empty: the features have none.
 	delete(tile.line_distances)

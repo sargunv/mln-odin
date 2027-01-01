@@ -159,12 +159,6 @@ geometry_pool_feature_points :: proc(self: ^Geometry_Pool, index: int) -> suppor
 	return {end_range(self.ring_ends[:], rings.start).start, int(self.ring_ends[rings.end - 1])}
 }
 
-// `items` as a list, which must neither grow nor be freed.
-@(private = "file", require_results)
-list_view :: proc(items: []$T) -> [dynamic]T {
-	return transmute([dynamic]T)runtime.Raw_Dynamic_Array{raw_data(items), len(items), len(items), {}}
-}
-
 // The geometry of the feature `index`, in temp memory but for the points and the
 // heights, which are borrowed: valid while the pool doesn't change.
 @(private = "file", require_results)
@@ -178,14 +172,14 @@ geometry_pool_feature :: proc(
 	range := end_range(self.feature_ends[:], index)
 	rings := make([]mln_style.Geometry_Coordinates, range.end - range.start, context.temp_allocator)
 	for &ring, i in rings {
-		ring = list_view(geometry_pool_ring(self, range.start + i))
+		ring = support.list_view(geometry_pool_ring(self, range.start + i))
 	}
-	geometry.rings = list_view(rings)
+	geometry.rings = support.list_view(rings)
 	if mode, ok := self.height_mode.?; ok {
 		points := geometry_pool_feature_points(self, index)
 		heights := mln_style.Heights {
 			mode   = mode,
-			meters = list_view(self.heights[points.start:points.end]),
+			meters = support.list_view(self.heights[points.start:points.end]),
 		}
 		geometry.heights = new_clone(heights, context.temp_allocator)
 	}
