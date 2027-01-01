@@ -1757,7 +1757,9 @@ port__layer__render_layer__an_image_overlaps_drapes_past_its_tile :: proc(t: ^te
 		render_tile_of_tile_id(tile_in(0, 1, 0, 0), overscaled_tile_id_from_zxy(1, 0, 0), false),
 		render_tile_of_tile_id(tile_in(0, 1, 0, 1), overscaled_tile_id_from_zxy(1, 0, 1), false),
 	}
-	tiles[1].mask = Tile_Mask_Empty{}
+	// The tile 1/0/1 but for its north-east quarter, whose west half is there.
+	parts := [?]mln_style.Canonical_Tile_ID{{1, 0, 0}, {1, 0, 1}, {1, 1, 1}, {2, 2, 0}, {2, 2, 1}}
+	tiles[1].mask = tile_mask_from_iter(parts[:], context.temp_allocator)
 	contents := [?]Maybe(Tile_Content){&image, &masked}
 	found := [?]Found_Tile{{tile = 0}, {tile = 1, view = View_Place_Own{}}}
 	source := Frame_Source_Tiles {
@@ -1812,6 +1814,33 @@ port__layer__render_layer__an_image_overlaps_drapes_past_its_tile :: proc(t: ^te
 		},
 	)
 	testing.expect(t, stamp.generations[0] != 0)
+
+	// A drape below the tile is drawn from the parts that overlap it alone.
+	expect_mask :: proc(
+		t: ^testing.T,
+		source: Frame_Source_Tiles,
+		drape: Unwrapped_Tile_ID,
+		want: Maybe(Tile_Mask),
+		loc := #caller_location,
+	) {
+		it := frame_source_tiles_stamps(source, {1, 2}, drape, false)
+		stamp, ok := frame_source_tiles_stamps_next(&it)
+		mask, draws := want.?
+		testing.expect_value(t, ok, draws, loc = loc)
+		if draws {
+			testing.expect_value(t, stamp.generations[0], tile_mask_stamp(&mask), loc = loc)
+		}
+	}
+	expect_mask(t, source, tile_in(0, 2, 0, 2), Tile_Mask_Whole{})
+	expect_mask(t, source, tile_in(0, 4, 0, 8), Tile_Mask_Whole{})
+	expect_mask(t, source, tile_in(0, 2, 1, 2), tile_mask_from_iter(parts[3:], context.temp_allocator))
+	expect_mask(t, source, tile_in(0, 3, 3, 4), nil)
+	// A tile that fades draws whatever its mask.
+	tiles[1].fade = Render_Fade{}
+	expect_mask(t, source, tile_in(0, 3, 3, 4), tiles[1].mask)
+	tiles[1].fade = nil
+	tiles[1].mask = Tile_Mask_Empty{}
+	expect_mask(t, source, tile_in(0, 2, 0, 2), nil)
 }
 
 // The update of a layer finds the source's tiles in the order the layer draws

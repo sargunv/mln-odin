@@ -253,6 +253,9 @@ Tile_Stamp :: struct {
 	source_wrap: i16,
 	bucket:      Maybe(Simple_Identity),
 	generations: [2]u64,
+	// Whether the source tile is fading, as a child tile with no bucket of its
+	// own may be.
+	fading:      bool,
 }
 
 // A layer's tile of a frame, as the frame's update found it: its index among

@@ -25,6 +25,9 @@ package mln_engine
 // otherwise it keeps its texels. A drape whose layers make no draw has no
 // texture, so a stack that draws nothing in a tile holds no memory there.
 //
+// The drapes of tiles that leave the view are kept for a while, up to
+// `MAX_CACHED_DRAPE_BYTES`, for tiles that come back (`Drapes.cached`).
+//
 // A drape's side is twice its tile's, and on a screen of a high pixel ratio up to
 // four times where the tile spans more pixels there (`drape_size_for_span`), but
 // no more than the device's largest texture. Where the map sets a byte cap
@@ -32,7 +35,8 @@ package mln_engine
 // farthest from the view's center, last in the cover, where the drapes'
 // textures and the depth and stencil they draw with would hold more; it never
 // drops a tile. The sides are settled before the layers update their draws, so
-// a drape that changes takes its tile's side at once. The cap counts as
+// a drape that changes takes its tile's side at once, but while the camera moves
+// the larger sides of a high pixel ratio wait until it rests. The cap counts as
 // holding a texture every drape that does, and every drape whose layers draw
 // from something new, which may draw something.
 //
@@ -85,6 +89,15 @@ MAX_DRAPES_PER_FRAME :: int(2)
 // terrain is actively panning or zooming.
 @(private = "file")
 MAX_POOLED_TEXTURES :: int(6)
+// The most bytes of textures kept of the drapes of tiles that left the view,
+// which a tile that comes back, as when a pan, a turn or a tilt goes back and
+// forth, shows again without a draw.
+@(private = "file")
+MAX_CACHED_DRAPE_BYTES :: u64(64 << 20)
+// How long after the camera's last move the drapes of tiles out of view are
+// kept, so that an idle map holds no memory for them.
+@(private = "file")
+CACHE_IDLE_DELAY :: 5 * time.Second
 // The most texels a side of a drape. With terrain tiles of at most 512 pixels,
 // it has a texel for each pixel of a screen of a pixel ratio of 2 at every zoom,
 // and stays sharp at 3.
@@ -524,9 +537,8 @@ drape_key_holds :: proc(self: ^Drape_Key, changed: ^Changed_Buckets) -> bool {
 	return false
 }
 
-// A drape texture from a recently retired ancestor tile, kept only while
-// active child drapes sample it as a stand-in while rendering their own. Free
-// it with `retired_stack_destroy`.
+// A drape's texture of a tile that left the cover, and what it was drawn from.
+// Free it with `retired_stack_destroy`.
 @(private = "file")
 Retired_Stack :: struct {
 	texture: Texture, // Owned.
@@ -541,11 +553,15 @@ retired_stack_destroy :: proc(self: ^Retired_Stack) {
 	self^ = {}
 }
 
-// Free it with `retired_drape_destroy`.
+// The drapes of a tile that left the cover. Free it with
+// `retired_drape_destroy`.
 @(private = "file")
 Retired_Drape :: struct {
-	tile:   Overscaled_Tile_ID,
-	stacks: [dynamic]Maybe(Retired_Stack), // Owned.
+	tile:        Overscaled_Tile_ID,
+	// What `Drape.target_size` was, so that the side of a tile that comes back
+	// keeps the hysteresis of `drape_size_for_span`.
+	target_size: u32,
+	stacks:      [dynamic]Maybe(Retired_Stack), // Owned.
 }
 
 @(private = "file")
@@ -608,6 +624,9 @@ Stack_Drape :: struct {
 	// Whether this drape deferred a redraw because zoom is within
 	// `ZOOM_DRAPE_STEP`.
 	zoom_deferred:   bool,
+	// Whether this drape waits for the camera to rest before it draws at its
+	// side.
+	size_deferred:   bool,
 	// Whether this drape deferred a redraw due to the per-frame budget
 	// (stale redraw or brand-new drape using a parent stand-in).
 	budget_deferred: bool,
@@ -723,42 +742,51 @@ targets_destroy :: proc(self: ^Targets) {
 // Made by `drapes_default`; free it with `drapes_destroy`.
 @(private)
 Drapes :: struct {
-	drapes:             [dynamic]Drape, // Owned.
+	drapes:               [dynamic]Drape, // Owned.
 	// The drapes' tiles, in id order.
-	tiles:              [dynamic]Overscaled_Tile_ID, // Owned.
+	tiles:                [dynamic]Overscaled_Tile_ID, // Owned.
 	// Whether the frame's view is on the globe, where a drape draws the
 	// tiles over its own whatever their world copy.
-	globe:              bool,
+	globe:                bool,
+	// The cover's tile size in logical pixels, and the device's largest texture.
+	tile_size:            u16,
+	max_texture_size:     u32,
 	// The most texels a side of a surface-lit hillshade drape
 	// (`lit_drape_size`).
-	largest_lit:        u32,
+	largest_lit:          u32,
 	// The most bytes the drapes' textures and depths and stencils hold
 	// before the tiles farthest from the view's center take fewer texels.
-	byte_cap:           u64,
+	byte_cap:             u64,
 	// What the drapes draw with, for each side that a drape's texture has.
-	targets:            [dynamic]Targets, // Owned.
+	targets:              [dynamic]Targets, // Owned.
 	// Recently dropped ancestor drapes retained only while active child
 	// drapes sample them as temporary stand-ins.
-	retired:            [dynamic]Retired_Drape, // Owned.
+	retired:              [dynamic]Retired_Drape, // Owned.
+	// The drapes of other tiles that left the cover, the last to leave last, of
+	// at most `MAX_CACHED_DRAPE_BYTES`.
+	cached:               [dynamic]Retired_Drape, // Owned.
+	// When `cached` is dropped if the camera stays at rest.
+	cache_deadline:       Maybe(time.Tick),
 	// Recently released drape textures kept briefly for same-side reuse during
 	// panning and zooming so GPU textures are not destroyed and reallocated
 	// every time a tile scrolls across the viewport edge.
-	pool:               [dynamic]Stack_Drape_Texture, // Owned.
+	pool:                 [dynamic]Stack_Drape_Texture, // Owned.
 	// Deadline by which unused textures in `pool` are released once motion
 	// pauses, ensuring an idle map retains no extra GPU memory.
-	pool_deadline:      Maybe(time.Tick),
+	pool_deadline:        Maybe(time.Tick),
 	// Frame clock passed to the most recent `drapes_choose` call.
-	last_time_point:    Maybe(time.Tick),
+	last_time_point:      Maybe(time.Tick),
 	// Camera state of the previous frame and motion tracking, to detect
 	// continuous camera/zoom movement even when driven by `jump_to`.
-	last_camera:        Maybe(Camera_Stamp),
-	was_camera_moving:  bool,
-	camera_changing:    bool,
-	zoom_changing:      bool,
-	last_zoom_moved_at: Maybe(time.Tick),
+	last_camera:          Maybe(Camera_Stamp),
+	was_camera_moving:    bool,
+	camera_changing:      bool,
+	zoom_changing:        bool,
+	last_camera_moved_at: Maybe(time.Tick),
+	last_zoom_moved_at:   Maybe(time.Tick),
 	// Follow-up repaint needed for any deferred drapes from the last frame.
-	repaint:            Repaint,
-	allocator:          runtime.Allocator,
+	repaint:              Repaint,
+	allocator:            runtime.Allocator,
 }
 
 // No drapes. Returns memory from `allocator`, which is what every update makes
@@ -770,6 +798,7 @@ drapes_default :: proc(allocator := context.allocator) -> Drapes {
 		tiles = make([dynamic]Overscaled_Tile_ID, allocator),
 		targets = make([dynamic]Targets, allocator),
 		retired = make([dynamic]Retired_Drape, allocator),
+		cached = make([dynamic]Retired_Drape, allocator),
 		pool = make([dynamic]Stack_Drape_Texture, allocator),
 		allocator = allocator,
 	}
@@ -780,18 +809,19 @@ drapes_destroy :: proc(self: ^Drapes) {
 	support.destroy_list(&self.drapes, drape_destroy)
 	delete(self.tiles)
 	support.destroy_list(&self.targets, targets_destroy)
-	drapes_clear_retired(self)
-	delete(self.retired)
+	support.destroy_list(&self.retired, retired_drape_destroy)
+	support.destroy_list(&self.cached, retired_drape_destroy)
 	drapes_clear_pool(self)
 	delete(self.pool)
 	self^ = {}
 }
 
-// Drops the retired ancestors.
+// Drops the drapes of tiles out of view.
 @(private = "file")
-drapes_clear_retired :: proc(self: ^Drapes) {
-	support.destroy_all(self.retired[:], retired_drape_destroy)
-	clear(&self.retired)
+drapes_clear_cached :: proc(self: ^Drapes) {
+	support.destroy_all(self.cached[:], retired_drape_destroy)
+	clear(&self.cached)
+	self.cache_deadline = nil
 }
 
 // Drops the pooled textures.
@@ -826,15 +856,15 @@ drapes_begin :: proc(
 	byte_cap: u64,
 	max_texture_size: u32,
 ) {
+	self.tile_size = cover.tile_size
+	self.max_texture_size = max_texture_size
 	self.largest_lit = lit_drape_size(cover.tile_size, max_texture_size)
 	self.globe = view_is_globe(view)
 	self.byte_cap = byte_cap
 	prev_stacks := drapes_stacks(self)
 	if prev_stacks != stacks {
-		for &retired in self.retired {
-			retired_drape_recycle(&retired, &self.pool)
-		}
-		clear(&self.retired)
+		retired_drapes_recycle(&self.retired, &self.pool)
+		retired_drapes_recycle(&self.cached, &self.pool)
 	}
 	kept := self.drapes
 	self.drapes = make([dynamic]Drape, 0, len(cover.tiles), self.allocator)
@@ -869,13 +899,30 @@ drapes_begin :: proc(
 			drape.target_size = drape_size_for_span(cover.tile_size, pixel_ratio, span, current, max_texture_size)
 		} else {
 			drape = Drape {
-				tile        = tile.id,
-				transform   = transform,
-				target_size = drape_size_for_span(cover.tile_size, pixel_ratio, span, nil, max_texture_size),
-				size        = 0,
-				clip_masks  = clip_masks_default(self.allocator),
-				stacks      = make([dynamic]Stack_Drape, self.allocator),
+				tile       = tile.id,
+				transform  = transform,
+				clip_masks = clip_masks_default(self.allocator),
+				stacks     = make([dynamic]Stack_Drape, self.allocator),
 			}
+			current: Maybe(u32)
+			if restored, out_of_view := drapes_take_offscreen(self, tile.id); out_of_view {
+				if restored.target_size > 0 {
+					current = restored.target_size
+				}
+				drape.size = restored.target_size
+				for &slot in restored.stacks {
+					stack_drape := stack_drape_default(self.allocator)
+					if stack, ok := slot.?; ok {
+						stack_drape.texture = Stack_Drape_Texture{stack.texture, stack.side}
+						stack_drape.size = stack.side
+						stack_drape.drawn = stack.drawn
+						slot = nil
+					}
+					append(&drape.stacks, stack_drape)
+				}
+				retired_drape_destroy(&restored)
+			}
+			drape.target_size = drape_size_for_span(cover.tile_size, pixel_ratio, span, current, max_texture_size)
 		}
 		for index in stacks ..< len(drape.stacks) {
 			stack_drape_destroy(&drape.stacks[index])
@@ -899,19 +946,22 @@ drapes_begin :: proc(
 			stack.by_zoom = false
 			stack.crossfading = false
 			stack.zoom_deferred = false
+			stack.size_deferred = false
 			stack.budget_deferred = false
 			stack_drape_destroy_stand_in(&stack)
 		}
 		append(&self.drapes, drape)
 	}
 	// Keep dropped tiles' textured drapes in `retired` as candidate
-	// ancestor stand-ins for any newly entered child tiles this frame, or
+	// ancestor stand-ins for any newly entered child tiles this frame, which
+	// `drapes_choose` moves into `cached` where none samples them, or
 	// recycle their textures into `pool` when stacks changed / undrawn.
 	if prev_stacks == stacks {
 		for &dropped in kept {
 			retired := Retired_Drape {
-				tile   = dropped.tile,
-				stacks = make([dynamic]Maybe(Retired_Stack), 0, len(dropped.stacks), self.allocator),
+				tile        = dropped.tile,
+				target_size = dropped.target_size,
+				stacks      = make([dynamic]Maybe(Retired_Stack), 0, len(dropped.stacks), self.allocator),
 			}
 			any_ := false
 			for &stack in dropped.stacks {
@@ -970,6 +1020,91 @@ drapes_begin :: proc(
 	resize(&self.tiles, len(slice.unique(self.tiles[:])))
 }
 
+// Empties `drapes`, whose textures go into `pool`.
+@(private = "file")
+retired_drapes_recycle :: proc(drapes: ^[dynamic]Retired_Drape, pool: ^[dynamic]Stack_Drape_Texture) {
+	for &drape in drapes {
+		retired_drape_recycle(&drape, pool)
+	}
+	clear(drapes)
+}
+
+// Takes the drapes of `tile`, if it left the cover with some, out of `cached` or
+// `retired`. The caller owns the result, and frees it with
+// `retired_drape_destroy`.
+@(private = "file", require_results)
+drapes_take_offscreen :: proc(self: ^Drapes, tile: Overscaled_Tile_ID) -> (drape: Retired_Drape, ok: bool) {
+	for candidate, index in self.cached {
+		if candidate.tile == tile {
+			ordered_remove(&self.cached, index)
+			return candidate, true
+		}
+	}
+	for candidate, index in self.retired {
+		if candidate.tile == tile {
+			unordered_remove(&self.retired, index)
+			return candidate, true
+		}
+	}
+	return
+}
+
+// Adds `entry` to `cached` as the last to leave the cover, with what `cached` has
+// of its tile's other stacks. Takes ownership of `entry`; the textures that it
+// replaces go into the pool.
+@(private = "file")
+drapes_cache :: proc(self: ^Drapes, entry: Retired_Drape) {
+	entry := entry
+	for &candidate, index in self.cached {
+		if candidate.tile != entry.tile {
+			continue
+		}
+		existing := candidate
+		ordered_remove(&self.cached, index)
+		if len(existing.stacks) == len(entry.stacks) {
+			for &slot, i in entry.stacks {
+				if slot == nil {
+					slot, existing.stacks[i] = existing.stacks[i], nil
+				}
+			}
+		}
+		retired_drape_recycle(&existing, &self.pool)
+		break
+	}
+	append(&self.cached, entry)
+}
+
+// Moves the textures of the drapes longest out of view into the pool, until the
+// textures of `cached` hold at most `budget` bytes.
+@(private = "file")
+drapes_evict_cached :: proc(self: ^Drapes, budget: u64) {
+	total: u64
+	for &entry in self.cached {
+		total = intrinsics.saturating_add(total, retired_drape_bytes(&entry))
+	}
+	evicted := 0
+	for &entry in self.cached {
+		if total <= budget {
+			break
+		}
+		total = intrinsics.saturating_sub(total, retired_drape_bytes(&entry))
+		retired_drape_recycle(&entry, &self.pool)
+		evicted += 1
+	}
+	remove_range(&self.cached, 0, evicted)
+}
+
+// The bytes of the drapes' textures.
+@(private = "file", require_results)
+retired_drape_bytes :: proc(self: ^Retired_Drape) -> u64 {
+	bytes_: u64
+	for slot in self.stacks {
+		stack := slot.? or_continue
+		bytes_ = intrinsics.saturating_add(bytes_, texture_bytes(stack.side))
+	}
+	return bytes_
+}
+
 // Drops a retired ancestor but for its textures, which go into `pool`.
 @(private = "file")
 retired_drape_recycle :: proc(self: ^Retired_Drape, pool: ^[dynamic]Stack_Drape_Texture) {
@@ -977,6 +1112,25 @@ retired_drape_recycle :: proc(self: ^Retired_Drape, pool: ^[dynamic]Stack_Drape_
 		retired_slot_recycle(&slot, pool)
 	}
 	retired_drape_destroy(self)
+}
+
+// Drops those of `drapes` without a texture.
+@(private = "file")
+retired_drapes_prune :: proc(drapes: ^[dynamic]Retired_Drape) {
+	kept := 0
+	for &drape in drapes {
+		textured := false
+		for slot in drape.stacks {
+			textured ||= slot != nil
+		}
+		if textured {
+			drapes[kept] = drape
+			kept += 1
+		} else {
+			retired_drape_destroy(&drape)
+		}
+	}
+	resize(drapes, kept)
 }
 
 // Empties a retired ancestor's slot, whose texture, if any, goes into `pool`.
@@ -1032,7 +1186,9 @@ drapes_key_layer :: proc(
 		stack_drape := &drape.stacks[stack]
 		key := &stack_drape.key
 		start := len(key.tiles)
-		// What the layer draws of each tile it draws the drape from.
+		// What the layer draws of each tile it draws the drape from, without
+		// what makes no difference to the drape, such as the tiles' order by
+		// their distance from the camera.
 		if has_source && has_found {
 			stamps := frame_source_tiles_stamps(
 				source_,
@@ -1043,6 +1199,7 @@ drapes_key_layer :: proc(
 			for stamp in frame_source_tiles_stamps_next(&stamps) {
 				append(&key.tiles, stamp)
 			}
+			canonicalize_layer_tiles(&key.tiles, start, self.globe)
 		}
 		if by_bearing {
 			key.bearing = -view_bearing_rad(&drape.transform.view)
@@ -1063,6 +1220,57 @@ drapes_key_layer :: proc(
 			},
 		)
 	}
+}
+
+// Leaves out those of the tiles from `start` on, a layer's in a drape, that
+// neither draw, fade nor cover part of a tile that draws, and sorts the others.
+@(private)
+canonicalize_layer_tiles :: proc(tiles: ^[dynamic]Tile_Stamp, start: int, globe: bool) {
+	layer_tiles := tiles[start:]
+	active := false
+	min_bucket_z := max(u8)
+	for stamp in layer_tiles {
+		active ||= stamp.fading || stamp.bucket != nil
+		if stamp.bucket != nil {
+			min_bucket_z = min(min_bucket_z, stamp.tile.canonical.z)
+		}
+	}
+	if !active {
+		resize(tiles, start)
+		return
+	}
+	if len(layer_tiles) == 1 {
+		return
+	}
+	// Whether a tile above `stamp`'s has a bucket, and so clips to it.
+	clips :: proc(layer_tiles: []Tile_Stamp, stamp: Tile_Stamp, globe: bool) -> bool {
+		for other in layer_tiles {
+			if other.bucket != nil &&
+			   (globe || other.tile.wrap == stamp.tile.wrap) &&
+			   mln_style.canonical_tile_id_is_child_of(stamp.tile.canonical, other.tile.canonical) {
+				return true
+			}
+		}
+		return false
+	}
+	// Tiles with a bucket only move towards `start`, so `clips` finds them all
+	// while the others go.
+	kept := 0
+	for stamp in layer_tiles {
+		if stamp.bucket != nil ||
+		   stamp.fading ||
+		   (stamp.tile.canonical.z > min_bucket_z && clips(layer_tiles, stamp, globe)) {
+			layer_tiles[kept] = stamp
+			kept += 1
+		}
+	}
+	resize(tiles, start + kept)
+	support.sort_unstable_by_cmp(tiles[start:], proc(a, b: Tile_Stamp) -> slice.Ordering {
+		if order := overscaled_tile_id_cmp(a.tile, b.tile); order != .Equal {
+			return order
+		}
+		return slice.cmp(a.source_wrap, b.source_wrap)
+	})
 }
 
 // Settles the side of each tile's drapes and chooses the drapes whose
@@ -1094,36 +1302,46 @@ drapes_choose :: proc(
 	if zoom_moved {
 		self.last_zoom_moved_at = time_point
 	}
-	// Keep zoom-deferred drapes deferred across brief gaps between input
-	// updates (< ZOOM_SETTLE_DELAY), unless `camera_moving` just dropped
-	// from true to false (gesture/animation ended: refine immediately).
-	motion_ended := self.was_camera_moving && !parameters.camera_moving
-	within_settle := false
-	if !motion_ended && self.zoom_changing {
-		if now, timed := time_point.?; timed {
-			if last, moved := self.last_zoom_moved_at.?; moved {
-				within_settle = time.tick_diff(last, now) < ZOOM_SETTLE_DELAY
-			}
-		}
+	if camera_moved {
+		self.last_camera_moved_at = time_point
 	}
+	// Keep zoom- and size-deferred drapes deferred across brief gaps between
+	// input updates (< ZOOM_SETTLE_DELAY), unless `camera_moving` just dropped
+	// from true to false (gesture/animation ended: refine immediately).
+	settling :: proc(last_moved_at, time_point: Maybe(time.Tick)) -> bool {
+		now := time_point.? or_return
+		last := last_moved_at.? or_return
+		return time.tick_diff(last, now) < ZOOM_SETTLE_DELAY
+	}
+	motion_ended := self.was_camera_moving && !parameters.camera_moving
+	within_settle := !motion_ended && self.zoom_changing && settling(self.last_zoom_moved_at, time_point)
+	within_camera_settle := !motion_ended && self.camera_changing && settling(self.last_camera_moved_at, time_point)
 	active_zoom := !motion_ended && (parameters.camera_moving || self.zoom_changing if zoom_moved else within_settle)
+	active_camera :=
+		!motion_ended && (parameters.camera_moving || self.camera_changing if camera_moved else within_camera_settle)
 	if !active_zoom {
 		self.last_zoom_moved_at = nil
 	}
+	if !active_camera {
+		self.last_camera_moved_at = nil
+	}
 	zooming := allow_defer && active_zoom
+	moving := allow_defer && active_camera
 	stagger :=
 		allow_defer &&
 		(parameters.camera_moving || self.camera_changing || self.zoom_changing || !is_idle(self.repaint))
 	self.was_camera_moving = parameters.camera_moving
 	self.zoom_changing = (zoom_moved && !motion_ended) || within_settle
-	self.camera_changing = camera_moved
+	self.camera_changing = (camera_moved && !motion_ended) || within_camera_settle
 	self.last_camera = camera
 	self.last_time_point = time_point
 	if camera_moved {
 		if now, timed := time_point.?; timed {
 			self.pool_deadline = time.tick_add(now, ZOOM_SETTLE_DELAY)
+			self.cache_deadline = time.tick_add(now, CACHE_IDLE_DELAY)
 		} else {
 			self.pool_deadline = nil
+			self.cache_deadline = nil
 		}
 	}
 	self.repaint = Repaint_Idle{}
@@ -1181,7 +1399,7 @@ drapes_choose :: proc(
 			if exact || zoom_defer {
 				// Kept.
 			} else if allow_defer && drape.texture == nil && !was_drawn {
-				// Brand-new drape with a compatible retired ancestor:
+				// Brand-new drape with a compatible ancestor out of the cover:
 				// render progressively while sampling the ancestor sub-rect.
 				ancestor, ancestor_tile, coords := drapes_best_ancestor(self, tile_drape.tile, stack_idx, &drape.key)
 				if ancestor != nil {
@@ -1197,7 +1415,7 @@ drapes_choose :: proc(
 						budget_defer = true
 					}
 				} else {
-					// A brand-new drape with no retired ancestor stand-in
+					// A brand-new drape with no ancestor stand-in
 					// (e.g. zooming out to parent tiles or panning onto new
 					// ground) has nothing to display if deferred, so draw
 					// it immediately while still counting it against this
@@ -1240,19 +1458,39 @@ drapes_choose :: proc(
 		sizes[i] = drape.target_size
 	}
 	cap_sizes_with_lit(sizes, held_plain, held_lit, self.largest_lit, self.byte_cap)
-	// Prune retired stacks not referenced by any stand-in (recycling their
-	// textures into `pool`), and drop all stand-ins only if the textures
-	// and attachments that actually coexist this frame (`live` +
-	// `retired_bytes`) would exceed `byte_cap`. `held` already counts
-	// waiting children, so `sizes` remains unchanged.
+	// Keep in `retired` the textures that a stand-in samples, and in `cached`
+	// the others, and drop all stand-ins only if the textures and attachments
+	// that actually coexist this frame (`live` + `retired_bytes`) would exceed
+	// `byte_cap`. `held` already counts waiting children, so `sizes` remains
+	// unchanged. `cached` takes what is left, so it goes before the drapes of
+	// the view shrink.
+	for index := 0; index < len(self.cached); {
+		if drapes_stands_in(self, self.cached[index].tile) {
+			append(&self.retired, self.cached[index])
+			ordered_remove(&self.cached, index)
+		} else {
+			index += 1
+		}
+	}
 	retired_bytes: u64
 	for &ancestor in self.retired {
+		out_of_view := Retired_Drape {
+			tile        = ancestor.tile,
+			target_size = ancestor.target_size,
+		}
 		for &slot, stack_idx in ancestor.stacks {
-			if !drapes_stands_in(self, ancestor.tile, stack_idx) {
-				retired_slot_recycle(&slot, &self.pool)
-			} else if stack, ok := &slot.?; ok {
+			stack := slot.? or_continue
+			if drapes_stands_in(self, ancestor.tile, stack_idx) {
 				retired_bytes = intrinsics.saturating_add(retired_bytes, texture_bytes(stack.side))
+				continue
 			}
+			if out_of_view.stacks == nil {
+				out_of_view.stacks = make([dynamic]Maybe(Retired_Stack), len(ancestor.stacks), self.allocator)
+			}
+			out_of_view.stacks[stack_idx], slot = stack, nil
+		}
+		if out_of_view.stacks != nil {
+			drapes_cache(self, out_of_view)
 		}
 	}
 	live_bytes := held_bytes_with_lit(sizes, live_plain, live_lit, self.largest_lit)
@@ -1268,26 +1506,23 @@ drapes_choose :: proc(
 				}
 			}
 		}
-		drapes_clear_retired(self)
+		retired_drapes_recycle(&self.retired, &self.pool)
+		retired_bytes = 0
 	} else {
-		waiting := 0
-		for &ancestor in self.retired {
-			any_ := false
-			for slot in ancestor.stacks {
-				any_ ||= slot != nil
-			}
-			if any_ {
-				self.retired[waiting] = ancestor
-				waiting += 1
-			} else {
-				retired_drape_destroy(&ancestor)
-			}
-		}
-		resize(&self.retired, waiting)
+		retired_drapes_prune(&self.retired)
 	}
 	under_cap := self.byte_cap < max(u64)
+	cache_budget := MAX_CACHED_DRAPE_BYTES
+	if under_cap {
+		used := intrinsics.saturating_add(live_bytes, retired_bytes)
+		cache_budget = min(intrinsics.saturating_sub(self.byte_cap, used), cache_budget)
+	}
+	drapes_evict_cached(self, cache_budget)
+	// The side that new drapes take while the camera moves.
+	min_motion_side := max(min(u32(self.tile_size) * 2, self.max_texture_size), 1)
 	any_budget_deferred := false
 	any_zoom_deferred := false
+	any_size_deferred := false
 	for tile_idx in order {
 		size := sizes[tile_idx]
 		drape := &self.drapes[tile_idx]
@@ -1297,9 +1532,15 @@ drapes_choose :: proc(
 			stack.size = stack_size
 			if texture, textured := stack.texture.?; textured && texture.size != stack_size && !stack.updated {
 				// Shrinking under a byte cap must happen immediately to stay
-				// within it; growing, and shrinking without a cap, can stagger
-				// behind the per-frame budget during active motion.
-				if (texture.size < stack_size || !under_cap) && allow_defer && stagger {
+				// within it. Otherwise a drape keeps its side while the camera
+				// moves, as a tile's span can go back and forth over the edge
+				// between two sides, and then takes its own behind the
+				// per-frame budget.
+				if under_cap && texture.size > stack_size {
+					stack.updated = true
+				} else if moving {
+					stack.size_deferred = true
+				} else if allow_defer && stagger {
 					if budget > 0 {
 						budget -= 1
 						stack.updated = true
@@ -1308,6 +1549,15 @@ drapes_choose :: proc(
 					}
 				} else {
 					stack.updated = true
+				}
+			}
+			// A drape that draws while the camera moves takes no more than the
+			// side of a screen of a ratio of 1, where it has no larger texture
+			// yet: four times the texels wait until the camera rests.
+			if stack.updated && moving && !stack.key.lit && stack_size > min_motion_side {
+				if texture, textured := stack.texture.?; !textured || texture.size <= min_motion_side {
+					stack.size = min_motion_side
+					stack.size_deferred = true
 				}
 			}
 			if stack.updated {
@@ -1319,13 +1569,24 @@ drapes_choose :: proc(
 			}
 			any_budget_deferred ||= stack.budget_deferred
 			any_zoom_deferred ||= stack.zoom_deferred
+			any_size_deferred ||= stack.size_deferred
 		}
 	}
 	if any_budget_deferred {
 		self.repaint = Repaint_Now{}
-	} else if any_zoom_deferred {
+	} else if any_zoom_deferred || any_size_deferred {
 		if now, timed := time_point.?; timed {
-			self.repaint = Repaint_At(time.tick_add(self.last_zoom_moved_at.? or_else now, ZOOM_SETTLE_DELAY))
+			moved_at := now
+			if any_zoom_deferred {
+				moved_at = self.last_zoom_moved_at.? or_else now
+			}
+			if any_size_deferred {
+				camera_moved_at := self.last_camera_moved_at.? or_else now
+				if !any_zoom_deferred || time.tick_diff(camera_moved_at, moved_at) > 0 {
+					moved_at = camera_moved_at
+				}
+			}
+			self.repaint = Repaint_At(time.tick_add(moved_at, ZOOM_SETTLE_DELAY))
 		} else {
 			self.repaint = Repaint_Now{}
 		}
@@ -1335,9 +1596,9 @@ drapes_choose :: proc(
 }
 
 // The drape of the stack `stack_idx` that can stand in for one of `tile` that
-// would be drawn from `key`: of the retired ancestors that have one, the
-// deepest's, with its tile and where `tile` is in it; nil for none. Borrowed:
-// valid until `retired` changes.
+// would be drawn from `key`: of the ancestors out of the cover that have one,
+// the deepest's, with its tile and where `tile` is in it; nil for none.
+// Borrowed: valid until `retired` or `cached` changes.
 @(private = "file", require_results)
 drapes_best_ancestor :: proc(
 	self: ^Drapes,
@@ -1349,33 +1610,37 @@ drapes_best_ancestor :: proc(
 	best_tile: Overscaled_Tile_ID,
 	best_coords: [4]f32,
 ) {
-	for &ancestor in self.retired {
-		coords := ancestor_drape_coords(tile, ancestor.tile, self.globe) or_continue
-		if stack_idx >= len(ancestor.stacks) {
-			continue
-		}
-		stack := (&ancestor.stacks[stack_idx].?) or_continue
-		if !drape_key_can_stand_in(key, &stack.drawn) {
-			continue
-		}
-		// The last of the deepest.
-		if best == nil || ancestor.tile.canonical.z >= best_tile.canonical.z {
-			best, best_tile, best_coords = stack, ancestor.tile, coords
+	for ancestors in ([2][]Retired_Drape{self.retired[:], self.cached[:]}) {
+		for &ancestor in ancestors {
+			coords := ancestor_drape_coords(tile, ancestor.tile, self.globe) or_continue
+			if stack_idx >= len(ancestor.stacks) {
+				continue
+			}
+			stack := (&ancestor.stacks[stack_idx].?) or_continue
+			if !drape_key_can_stand_in(key, &stack.drawn) {
+				continue
+			}
+			// The last of the deepest.
+			if best == nil || ancestor.tile.canonical.z >= best_tile.canonical.z {
+				best, best_tile, best_coords = stack, ancestor.tile, coords
+			}
 		}
 	}
 	return best, best_tile, best_coords
 }
 
-// Whether a drape of the stack `stack_idx` samples the retired drape of `tile`
-// as its stand-in.
+// Whether a drape of the stack `stack_idx`, or of any stack for nil, samples the
+// drape of `tile`, which left the cover, as its stand-in.
 @(private = "file", require_results)
-drapes_stands_in :: proc(self: ^Drapes, tile: Overscaled_Tile_ID, stack_idx: int) -> bool {
+drapes_stands_in :: proc(self: ^Drapes, tile: Overscaled_Tile_ID, stack_idx: Maybe(int) = nil) -> bool {
 	for drape in self.drapes {
-		if stack_idx >= len(drape.stacks) {
-			continue
-		}
-		if stand_in, ok := drape.stacks[stack_idx].stand_in.?; ok && stand_in.tile_id == tile {
-			return true
+		for stack, index in drape.stacks {
+			if stack_idx != nil && stack_idx != index {
+				continue
+			}
+			if stand_in, ok := stack.stand_in.?; ok && stand_in.tile_id == tile {
+				return true
+			}
 		}
 	}
 	return false
@@ -1444,7 +1709,7 @@ drapes_update_layer :: proc(
 // A layer can first request a repaint in prepare, after this frame's
 // stand-ins were chosen. Keep those textures for this frame, but prevent
 // them from standing in for the layer's next evaluation.
-@(private = "file")
+@(private)
 drapes_mark_repainting :: proc(self: ^Drapes, stack: int) {
 	for &drape in self.drapes {
 		if stack >= len(drape.stacks) {
@@ -1457,12 +1722,14 @@ drapes_mark_repainting :: proc(self: ^Drapes, stack: int) {
 			drawn.has_transition = true
 		}
 	}
-	for &ancestor in self.retired {
-		if stack >= len(ancestor.stacks) {
-			continue
-		}
-		if slot, ok := &ancestor.stacks[stack].?; ok {
-			slot.drawn.has_transition = true
+	for ancestors in ([2][]Retired_Drape{self.retired[:], self.cached[:]}) {
+		for &ancestor in ancestors {
+			if stack >= len(ancestor.stacks) {
+				continue
+			}
+			if slot, ok := &ancestor.stacks[stack].?; ok {
+				slot.drawn.has_transition = true
+			}
 		}
 	}
 }
@@ -1508,12 +1775,41 @@ drapes_finish_update :: proc(self: ^Drapes, context_: ^Draw_Context) {
 			self.pool_deadline = nil
 		}
 	}
-	active_motion := self.was_camera_moving || self.camera_changing || self.zoom_changing || !is_idle(self.repaint)
-	if !active_motion {
+	if !(self.was_camera_moving || self.camera_changing || self.zoom_changing || !is_idle(self.repaint)) {
 		drapes_clear_pool(self)
 		self.pool_deadline = nil
-		return
+	} else {
+		drapes_trim_pool(self)
 	}
+	// The drapes of tiles out of view go once the camera has been at rest, or at
+	// once without a clock to tell when.
+	if len(self.cached) == 0 {
+		self.cache_deadline = nil
+	} else if now, timed := self.last_time_point.?; timed {
+		deadline := self.cache_deadline.? or_else time.tick_add(now, CACHE_IDLE_DELAY)
+		self.cache_deadline = deadline
+		if !self.camera_changing && !self.zoom_changing && time.tick_diff(deadline, now) >= 0 {
+			drapes_clear_cached(self)
+		} else {
+			switch requested in self.repaint {
+			case Repaint_Idle:
+				self.repaint = Repaint_At(deadline)
+			case Repaint_At:
+				if time.tick_diff(deadline, time.Tick(requested)) > 0 {
+					self.repaint = Repaint_At(deadline)
+				}
+			case Repaint_Now:
+			}
+		}
+	} else if is_idle(self.repaint) {
+		drapes_clear_cached(self)
+	}
+}
+
+// Keeps the pooled textures within the byte cap while the map moves, and drops
+// them once it rests, for which it asks for a repaint.
+@(private = "file")
+drapes_trim_pool :: proc(self: ^Drapes) {
 	// Keep pooled textures within the configured byte cap.
 	if self.byte_cap < max(u64) && len(self.pool) > 0 {
 		sides := make([dynamic]u32, context.temp_allocator)
@@ -1527,10 +1823,9 @@ drapes_finish_update :: proc(self: ^Drapes, context_: ^Draw_Context) {
 				}
 			}
 		}
-		for retired in self.retired {
-			for slot in retired.stacks {
-				stack := slot.? or_continue
-				used = intrinsics.saturating_add(used, texture_bytes(stack.side))
+		for drapes in ([2][]Retired_Drape{self.retired[:], self.cached[:]}) {
+			for &drape in drapes {
+				used = intrinsics.saturating_add(used, retired_drape_bytes(&drape))
 			}
 		}
 		for side in sides {
@@ -1657,6 +1952,28 @@ when ODIN_TEST {
 		return results[:]
 	}
 
+	// The side of a drape's texture.
+	@(private)
+	Drapes_Texture_Sides_Result :: struct {
+		tile_id: Overscaled_Tile_ID,
+		stack:   int,
+		side:    u32,
+	}
+
+	// The tile, stack and side of each texture, in the cover's order. Returns
+	// memory from `allocator`; free it with `delete`.
+	@(private, require_results)
+	drapes_texture_sides :: proc(self: ^Drapes, allocator := context.allocator) -> []Drapes_Texture_Sides_Result {
+		results := make([dynamic]Drapes_Texture_Sides_Result, allocator)
+		for drape in self.drapes {
+			for stack, index in drape.stacks {
+				texture := stack.texture.? or_continue
+				append(&results, Drapes_Texture_Sides_Result{drape.tile, index, texture.size})
+			}
+		}
+		return results[:]
+	}
+
 	// A drape's tile and stack, and the UV transform of its stand-in.
 	@(private)
 	Drapes_Stand_Ins_Result :: struct {
@@ -1733,13 +2050,19 @@ drapes_mark_changed :: proc(self: ^Drapes, changed: ^Changed_Buckets) {
 			}
 		}
 	}
-	for &retired in self.retired {
-		for &slot in retired.stacks {
-			if stack, ok := &slot.?; ok && drape_key_holds(&stack.drawn, changed) {
-				retired_stack_destroy(stack)
-				slot = nil
+	for drapes in ([2][]Retired_Drape{self.retired[:], self.cached[:]}) {
+		for &retired in drapes {
+			for &slot in retired.stacks {
+				if stack, ok := &slot.?; ok && drape_key_holds(&stack.drawn, changed) {
+					retired_stack_destroy(stack)
+					slot = nil
+				}
 			}
 		}
+	}
+	retired_drapes_prune(&self.cached)
+	if len(self.cached) == 0 {
+		self.cache_deadline = nil
 	}
 }
 
@@ -1753,7 +2076,10 @@ drapes_redraw :: proc(self: ^Drapes) {
 		self.repaint = Repaint_At(deadline)
 	}
 	self.last_zoom_moved_at = nil
-	drapes_clear_retired(self)
+	self.last_camera_moved_at = nil
+	support.destroy_all(self.retired[:], retired_drape_destroy)
+	clear(&self.retired)
+	drapes_clear_cached(self)
 	for &tile_drape in self.drapes {
 		for &drape in tile_drape.stacks {
 			stack_drape_destroy_drawn(&drape)
@@ -1768,11 +2094,17 @@ when ODIN_TEST {
 	drapes_pooled_count :: proc(self: ^Drapes) -> int {
 		return len(self.pool)
 	}
+
+	// Of how many tiles out of view there are drapes.
+	@(private, require_results)
+	drapes_cached_count :: proc(self: ^Drapes) -> int {
+		return len(self.cached)
+	}
 }
 
 // Counts in the rendering stats of `context_` the drapes whose textures
-// are made, and the bytes of their textures (including any pooled drape
-// textures still resident on the GPU) and of the depths, stencils and
+// are made, and the bytes of their textures (including those of tiles out of view
+// and pooled ones, if still resident on the GPU) and of the depths, stencils and
 // composites they draw with.
 @(private)
 drapes_count :: proc(self: ^Drapes, context_: ^Draw_Context) {
@@ -1798,6 +2130,13 @@ drapes_count :: proc(self: ^Drapes, context_: ^Draw_Context) {
 			stack := (&slot.?) or_continue
 			texture_bytes_ := made_bytes(context_, &stack.texture) or_continue
 			drapes += 1
+			bytes_ = intrinsics.saturating_add(bytes_, texture_bytes_)
+		}
+	}
+	for &entry in self.cached {
+		for &slot in entry.stacks {
+			stack := (&slot.?) or_continue
+			texture_bytes_ := made_bytes(context_, &stack.texture) or_continue
 			bytes_ = intrinsics.saturating_add(bytes_, texture_bytes_)
 		}
 	}

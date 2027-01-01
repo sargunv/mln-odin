@@ -317,7 +317,9 @@ Frame_Source_Tiles_Stamps_Iter :: struct {
 }
 
 // What a layer draws of the tiles that `frame_source_tiles_overlapping` gives,
-// in its order, under the ids it draws them in.
+// in its order, under the ids it draws them in. A tile's mask counts only where
+// it overlaps `tile`, so that a distant sub-tile's change doesn't change the
+// key of a drape. A tile that draws nothing there has no stamp.
 @(private)
 frame_source_tiles_stamps :: proc(
 	self: Frame_Source_Tiles,
@@ -335,14 +337,23 @@ frame_source_tiles_stamps :: proc(
 // The next stamp.
 @(private)
 frame_source_tiles_stamps_next :: proc(it: ^Frame_Source_Tiles_Stamps_Iter) -> (stamp: Tile_Stamp, ok: bool) {
-	if found, render_tile, wrap, overlaps := frame_source_tiles_overlaps_next(&it.overlaps); overlaps {
+	for found, render_tile, wrap in frame_source_tiles_overlaps_next(&it.overlaps) {
+		mask := render_tile.mask
+		if !tile_mask_is_whole(&mask) && render_tile.fade == nil {
+			mask = restrict_mask_to_drape(
+				render_tile.id.canonical,
+				&render_tile.mask,
+				it.overlaps.tile.canonical,
+			) or_continue
+		}
 		stamp.tile = render_tile_overscaled_tile_id(render_tile)
 		stamp.tile.wrap = wrap
 		stamp.source_wrap = render_tile.id.wrap
+		stamp.fading = render_tile.fade != nil
 		content, has_content := frame_source_tiles_content(it.overlaps.tiles, found.tile).?
 		place, has_place := found.view.?
 		if has_content && has_place {
-			if from, stamped := tile_content_stamp(content, place, &render_tile.mask).?; stamped {
+			if from, stamped := tile_content_stamp(content, place, &mask).?; stamped {
 				stamp.bucket = from.id
 				stamp.generations = from.generations
 			}
@@ -351,6 +362,45 @@ frame_source_tiles_stamps_next :: proc(it: ^Frame_Source_Tiles_Stamps_Iter) -> (
 	}
 	occ := frame_source_tiles_overlapping_occluders_next(&it.occluders) or_return
 	return {tile = unwrapped_tile_id_overscale_to(occ, occ.canonical.z), source_wrap = occ.wrap}, true
+}
+
+// The parts of `mask`, a mask of `tile`, that overlap `drape`: whole where one of
+// them covers all of it, and false where none does. Returns temp memory.
+@(private = "file", require_results)
+restrict_mask_to_drape :: proc(
+	tile: mln_style.Canonical_Tile_ID,
+	mask: ^Tile_Mask,
+	drape: mln_style.Canonical_Tile_ID,
+) -> (
+	restricted: Tile_Mask,
+	ok: bool,
+) {
+	if tile_mask_is_whole(mask) {
+		return Tile_Mask_Whole{}, true
+	}
+	overlapping := make([dynamic]mln_style.Canonical_Tile_ID, context.temp_allocator)
+	for part in tile_mask_parts(mask) {
+		z := int(tile.z) + int(part.z)
+		if z > 31 {
+			continue
+		}
+		covered := mln_style.Canonical_Tile_ID {
+			z = u8(z),
+			x = (tile.x << part.z) + part.x,
+			y = (tile.y << part.z) + part.y,
+		}
+		if covered.z <= drape.z {
+			if mln_style.canonical_tile_id_scaled_to(drape, covered.z) == covered {
+				return Tile_Mask_Whole{}, true
+			}
+		} else if mln_style.canonical_tile_id_is_child_of(covered, drape) {
+			append(&overlapping, part)
+		}
+	}
+	if len(overlapping) == 0 {
+		return {}, false
+	}
+	return tile_mask_from_parts(overlapping), true
 }
 
 // `frame_source_tiles_overlaps`'s iterator. Borrows the frame's tiles.

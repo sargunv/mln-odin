@@ -773,12 +773,12 @@ port__render__terrain__drapes__lifecycle_defers_stands_in_and_recycles :: proc(t
 			testing.expect(t, ok && texture != nil)
 			testing.expect_value(t, coords, [4]f32{0.5, 0.5, 0.0, 0.0})
 
-			// They draw in the next, one of them into the texture that the retired
-			// tile then gives back.
+			// They draw in the next, after which the parent's is kept.
 			desc.now = at(t0, 164)
 			lifecycle_frame(t, self, gpu, context_, desc)
 			expect_drapes(t, self, children[:], children[:2])
 			testing.expect_value(t, drapes_retired_count(drapes), 0)
+			testing.expect_value(t, drapes_cached_count(drapes), 1)
 			testing.expect_value(t, drapes_pooled_count(drapes), 0)
 
 			// Another state of the style draws them all again, two a frame.
@@ -790,16 +790,17 @@ port__render__terrain__drapes__lifecycle_defers_stands_in_and_recycles :: proc(t
 			lifecycle_frame(t, self, gpu, context_, desc)
 			expect_drapes(t, self, children[:], children[:])
 
-			// The tiles that leave give their textures to the pool, while the
-			// camera moves, until its deadline.
+			// The drapes of the tiles that leave are kept.
 			desc.now, desc.tiles, desc.zoom = at(t0, 196), children[2:3], 3.3
 			lifecycle_frame(t, self, gpu, context_, desc)
 			testing.expect_value(t, drapes_retired_count(drapes), 0)
-			testing.expect_value(t, drapes_pooled_count(drapes), 3)
+			testing.expect_value(t, drapes_cached_count(drapes), 3)
+			testing.expect_value(t, drapes_pooled_count(drapes), 0)
 
 			// A byte cap that they are over drops them.
 			desc.now, desc.byte_cap = at(t0, 212), held_bytes({1024}, {1})
 			lifecycle_frame(t, self, gpu, context_, desc)
+			testing.expect_value(t, drapes_cached_count(drapes), 0)
 			testing.expect_value(t, drapes_pooled_count(drapes), 0)
 
 			// A layer that draws nothing any more leaves no texture.
@@ -1160,8 +1161,8 @@ port__render__terrain__drapes__a_frame_begins_with_fresh_keys :: proc(t: ^testin
 	)
 }
 
-// A tile that leaves again while its retired drape still stands in takes that
-// one's place.
+// A tile that comes back while its retired drape still stands in takes it, and
+// retires it again.
 @(test)
 port__render__terrain__drapes__a_tile_retires_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -1177,11 +1178,12 @@ port__render__terrain__drapes__a_tile_retires_once :: proc(t: ^testing.T) {
 			byte_cap = max(u64),
 		}
 		expect_updates(t, self, gpu, context_, desc, 32, 2)
-		testing.expect_value(t, drapes_retired_count(drapes), 1)
+		testing.expect_value(t, drapes_retired_count(drapes), 0)
+		testing.expect_value(t, drapes_cached_count(drapes), 2)
 		testing.expect_value(t, drapes_pooled_count(drapes), 0)
 		begin_drapes(t, self, children[:2])
 		testing.expect_value(t, drapes_retired_count(drapes), 1)
-		testing.expect_value(t, drapes_pooled_count(drapes), 1)
+		testing.expect_value(t, drapes_pooled_count(drapes), 0)
 	})
 }
 
@@ -1277,7 +1279,7 @@ port__render__terrain__drapes__stale_drapes_stagger_while_something_moves :: pro
 			desc.zoom = 3.2
 			f(t, self, gpu, context_, desc, 510, 0)
 			f(t, self, gpu, context_, desc, 520, 0)
-			testing.expect(t, drapes.zoom_changing && !drapes.camera_changing)
+			testing.expect(t, drapes.zoom_changing && drapes.camera_changing)
 			make_stale(self)
 			f(t, self, gpu, context_, desc, 640, 2)
 			f(t, self, gpu, context_, desc, 650, 1)
@@ -1461,6 +1463,83 @@ port__render__terrain__drapes__the_byte_cap_sizes_and_drops :: proc(t: ^testing.
 	)
 }
 
+// The drapes of the last tiles that left the view are kept until the camera has
+// been at rest for a while, and a tile that comes back shows its own again.
+@(test)
+port__render__terrain__drapes__tiles_out_of_view_keep_their_drapes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	with_lifecycle(
+		t,
+		proc(t: ^testing.T, self: ^Lifecycle, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
+			drapes := &self.drapes
+			row: [15]Overscaled_Tile_ID
+			for &id, x in row {
+				id = tile_of(4, u32(x), 0, 0)
+			}
+			desc := Lifecycle_Frame {
+				tiles    = row[:],
+				stacks   = 1,
+				zoom     = 3.0,
+				moving   = true,
+				byte_cap = max(u64),
+			}
+			f :: expect_updates
+			f(t, self, gpu, context_, desc, 0, 15)
+			// Twelve drapes of 1024 texels a side are what 64 MiB hold: two of the
+			// fourteen go.
+			desc.tiles = row[:1]
+			desc.east = 1.0
+			f(t, self, gpu, context_, desc, 1000, 0)
+			testing.expect_value(t, drapes_cached_count(drapes), 12)
+			testing.expect_value(t, drapes_pooled_count(drapes), 2)
+			testing.expect_value(t, drapes.repaint, Repaint(Repaint_At(lifecycle_time(1100))))
+
+			// The last to leave comes back without a draw, and one that went draws.
+			kept := drapes.cached[11].tile
+			gone: Overscaled_Tile_ID
+			find: for id in row[1:] {
+				for entry in drapes.cached {
+					if entry.tile == id {
+						continue find
+					}
+				}
+				gone = id
+			}
+			desc.tiles = {row[0], kept}
+			f(t, self, gpu, context_, desc, 1010, 0)
+			testing.expect_value(t, drapes_cached_count(drapes), 11)
+			desc.tiles = {row[0], gone}
+			f(t, self, gpu, context_, desc, 1020, 1)
+			testing.expect_value(t, drapes_cached_count(drapes), 12)
+			testing.expect_value(t, drapes.cached[11].tile, kept)
+
+			// A changed bucket takes the drapes that show it with it, and a repaint that
+			// a layer asks for keeps the others from standing in.
+			bucket := simple_identity_make()
+			drawn, _ := &drapes.cached[0].stacks[0].?
+			append(&drawn.drawn.tiles, Tile_Stamp{bucket = bucket})
+			changed := changed_buckets_default()
+			defer changed_buckets_destroy(&changed)
+			changed_buckets_mark(&changed, bucket, BUCKET_CHANGES_ALL)
+			drapes_mark_changed(drapes, &changed)
+			testing.expect_value(t, drapes_cached_count(drapes), 11)
+			drapes_mark_repainting(drapes, 0)
+			for entry in drapes.cached {
+				slot, _ := entry.stacks[0].?
+				testing.expect(t, slot.drawn.has_transition)
+			}
+
+			// They go 5 s after the camera moved last.
+			f(t, self, gpu, context_, desc, 5990, 0)
+			testing.expect_value(t, drapes_cached_count(drapes), 11)
+			testing.expect_value(t, drapes.repaint, Repaint(Repaint_At(lifecycle_time(6000))))
+			f(t, self, gpu, context_, desc, 6000, 0)
+			testing.expect_value(t, drapes_cached_count(drapes), 0)
+			testing.expect_value(t, drapes.repaint, Repaint(Repaint_Idle{}))
+		},
+	)
+}
+
 // A few textures wait in the pool for another drape while the camera moves.
 @(test)
 port__render__terrain__drapes__the_pool_keeps_a_few_textures_for_a_moment :: proc(t: ^testing.T) {
@@ -1483,7 +1562,10 @@ port__render__terrain__drapes__the_pool_keeps_a_few_textures_for_a_moment :: pro
 			f :: expect_updates
 			f(t, self, gpu, context_, desc, 0, 8)
 			desc.tiles = {tile_of(3, 2, 2, 0)}
+			// What the drapes show is out of date, so none is kept for its tile.
+			drapes_redraw(drapes)
 			f(t, self, gpu, context_, desc, 10, 1)
+			testing.expect_value(t, drapes_cached_count(drapes), 0)
 			// Six of the eight, less the one that the new drape took.
 			testing.expect_value(t, drapes_pooled_count(drapes), 5)
 			testing.expect_value(t, drapes.repaint, Repaint(Repaint_At(lifecycle_time(110))))
@@ -1900,4 +1982,62 @@ replay_u64 :: proc(v: serde_json.Value) -> u64 {
 	text, _ := serde_json.value_as_str(v)
 	value, _ := strconv.parse_u64_of_base(text, 10)
 	return value
+}
+
+// A layer's tiles in a drape's key are those that change what it draws, in the
+// order of their ids.
+@(test)
+port__render__terrain__drapes__a_key_has_the_tiles_that_draw :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	id :: proc(wrap: i16, z: u8, x, y: u32) -> Overscaled_Tile_ID {
+		return overscaled_tile_id_make(z, wrap, mln_style.canonical_tile_id_make(z, x, y))
+	}
+	bucket := simple_identity_make()
+	first := Tile_Stamp{}
+	above := Tile_Stamp {
+		tile   = id(0, 2, 1, 1),
+		bucket = bucket,
+	}
+	beside := Tile_Stamp {
+		tile   = id(0, 2, 0, 1),
+		bucket = bucket,
+	}
+	fading := Tile_Stamp {
+		tile   = id(0, 3, 0, 2),
+		fading = true,
+	}
+	covering := Tile_Stamp {
+		tile = id(0, 3, 2, 2),
+	}
+	covering_copy := Tile_Stamp {
+		tile = id(1, 3, 2, 2),
+	}
+	empty := Tile_Stamp {
+		tile = id(0, 3, 7, 7),
+	}
+	Case :: struct {
+		tiles, flat, globe: []Tile_Stamp,
+	}
+	cases := [?]Case {
+		{},
+		{tiles = {empty}},
+		{tiles = {fading}, flat = {fading}, globe = {fading}},
+		{tiles = {empty, covering}},
+		{
+			tiles = {covering_copy, empty, covering, above, fading, beside},
+			flat = {beside, above, fading, covering},
+			globe = {beside, above, fading, covering, covering_copy},
+		},
+	}
+	for &case_, index in cases {
+		for globe in ([2]bool{false, true}) {
+			tiles := make([dynamic]Tile_Stamp, context.temp_allocator)
+			append(&tiles, first)
+			append(&tiles, ..case_.tiles)
+			canonicalize_layer_tiles(&tiles, 1, globe)
+			want := case_.globe if globe else case_.flat
+			testing.expectf(t, slice.equal(tiles[1:], want), "%d, %v: %v, not %v", index, globe, tiles[1:], want)
+			testing.expect_value(t, tiles[0], first)
+		}
+	}
 }

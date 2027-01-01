@@ -501,6 +501,12 @@ draped_map_sides :: proc(self: ^Draped_Map) -> []Drapes_Sizes_Result {
 	return drapes_sizes(draped_map_drapes(self), mem.dynamic_arena_allocator(self.sets))
 }
 
+// The sides of the drapes' textures, by tile and stack, in the cover's order.
+@(require_results)
+draped_map_texture_sides :: proc(self: ^Draped_Map) -> []Drapes_Texture_Sides_Result {
+	return drapes_texture_sides(draped_map_drapes(self), mem.dynamic_arena_allocator(self.sets))
+}
+
 // The drapes of the map's terrain. Borrowed: valid while the map stays in
 // place.
 @(require_results)
@@ -1623,9 +1629,10 @@ render__tests__drape_redraws__surface_lit_hillshade_drapes_use_tile_resolution :
 	testing.expect_value(t, u64(stats.mem_drapes), plain_bytes + lit_bytes + ds_bytes)
 }
 
-// Pooled drape textures are counted in `mem_drapes` while retained during
-// active motion, schedule a settle cleanup when motion pauses, and are
-// released once the cleanup deadline passes so an idle map retains none.
+// The drapes of tiles out of view are counted in `mem_drapes`, shown again
+// without a draw when their tiles come back, and released once the map was idle
+// until their deadline; the pool, which takes the textures of drapes that
+// changed or were evicted, has a shorter one.
 @(test)
 render__tests__drape_redraws__pooled_drape_textures_are_counted_and_released_when_idle :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -1636,58 +1643,56 @@ render__tests__drape_redraws__pooled_drape_textures_are_counted_and_released_whe
 	transform_jump_to(&map_.transform, &Camera_Options{center = lat_lng(0.0, 90.0), zoom = 3.0})
 	draped_map_settle(&map_)
 	testing.expect_value(t, drapes_pooled_count(draped_map_drapes(&map_)), 0)
+	testing.expect_value(t, drapes_cached_count(draped_map_drapes(&map_)), 0)
 
 	// Pan onto the interior of one of those 4 tiles while `camera_moving` stays
-	// true: 3 tiles leave the viewport into the pool, remain counted in
-	// `mem_drapes`, and schedule a settle cleanup deadline.
+	// true: the drapes of 3 tiles leave the viewport, remain counted in
+	// `mem_drapes`, and schedule the deadline of an idle map.
 	map_.camera_moving = true
 	pause_at := time.tick_add(start, 1 * time.Second)
 	map_.time_point = pause_at
 	transform_jump_to(&map_.transform, &Camera_Options{center = lat_lng(21.0, 67.5), zoom = 3.0})
 	_, _, _, drawn_after_drop := draped_map_frame_info(&map_)
 	expect_none(t, drawn_after_drop)
-	pooled_now := drapes_pooled_count(draped_map_drapes(&map_))
-	testing.expectf(t, pooled_now == 3, "dropped tile textures enter the pool during motion: %d", pooled_now)
-	expected_deadline := after(pause_at, 100)
+	cached_now := drapes_cached_count(draped_map_drapes(&map_))
+	testing.expectf(t, cached_now == 3, "the drapes of tiles out of view are kept: %d", cached_now)
+	expected_deadline := time.tick_add(pause_at, 5 * time.Second)
 	expect_repaint(
 		t,
 		Repaint_At(expected_deadline),
 		&map_,
-		"drapes schedule idle cleanup rather than immediate repaint",
+		"kept drapes schedule idle cleanup rather than immediate repaint",
 	)
-	stats_pooled := draped_map_stats(&map_)
-	testing.expect_value(t, stats_pooled.drapes, 1)
-	counted := u64(stats_pooled.drapes + pooled_now) * DRAPE_BYTES + DEPTH_STENCIL_BYTES
+	stats_cached := draped_map_stats(&map_)
+	testing.expect_value(t, stats_cached.drapes, 1)
+	counted := u64(stats_cached.drapes + cached_now) * DRAPE_BYTES + DEPTH_STENCIL_BYTES
 	testing.expectf(
 		t,
-		u64(stats_pooled.mem_drapes) == counted,
-		"mem_drapes includes pooled GPU textures: %d, not %d",
-		stats_pooled.mem_drapes,
+		u64(stats_cached.mem_drapes) == counted,
+		"mem_drapes includes the kept GPU textures: %d, not %d",
+		stats_cached.mem_drapes,
 		counted,
 	)
 
-	// Moving back over all 4 tiles before the deadline reuses the 3 pooled textures.
+	// Moving back over all 4 tiles before the deadline shows the 3 kept drapes without
+	// a draw.
 	map_.time_point = after(pause_at, 16)
 	transform_jump_to(&map_.transform, &Camera_Options{center = lat_lng(0.0, 90.0), zoom = 3.0})
 	_, _, _, drawn_reuse := draped_map_frame_info(&map_)
-	testing.expect_value(t, len(drawn_reuse), 3)
-	testing.expect_value(t, drapes_pooled_count(draped_map_drapes(&map_)), 0)
+	expect_none(t, drawn_reuse, "tiles that come back draw again")
+	testing.expect_value(t, drapes_cached_count(draped_map_drapes(&map_)), 0)
 
-	// Dropping 3 tiles again schedules the cleanup deadline: once the dropped
-	// source tiles finish fading out while `camera_moving` stays true,
-	// `Renderer_Event_Render_Frame_Finished` carries `Repaint_At(second_deadline)`
-	// directly, and advancing to the deadline releases the pool.
+	// Dropping 3 tiles again schedules the deadline: once immediate repaints
+	// settle, `Renderer_Event_Render_Frame_Finished` carries it, and advancing to it
+	// releases the textures.
 	second_pause := after(pause_at, 32)
 	map_.time_point = second_pause
 	transform_jump_to(&map_.transform, &Camera_Options{center = lat_lng(21.0, 67.5), zoom = 3.0})
 	draped_map_frame_info(&map_)
-	second_deadline := after(second_pause, 100)
+	second_deadline := time.tick_add(second_pause, 5 * time.Second)
 	expect_repaint(t, Repaint_At(second_deadline), &map_)
-	testing.expect_value(t, drapes_pooled_count(draped_map_drapes(&map_)), 3)
+	testing.expect_value(t, drapes_cached_count(draped_map_drapes(&map_)), 3)
 
-	// Drain any immediate repaints (such as dropped source tiles finishing fade)
-	// before the cleanup deadline; the settled frame must report the deadline
-	// on `Renderer_Event_Render_Frame_Finished`.
 	now := second_pause
 	repaint_at_settled: Maybe(time.Tick)
 	for {
@@ -1707,16 +1712,100 @@ render__tests__drape_redraws__pooled_drape_textures_are_counted_and_released_whe
 		}
 	}
 	testing.expect_value(t, repaint_at_settled, second_deadline)
-	testing.expect_value(t, drapes_pooled_count(draped_map_drapes(&map_)), 3)
+	testing.expect_value(t, drapes_cached_count(draped_map_drapes(&map_)), 3)
 
 	map_.time_point = second_deadline
 	_, repaint_done, repaint_at_done, _ := draped_map_frame_info(&map_)
 	testing.expect(t, !repaint_done)
 	expect_repaint(t, Repaint_Idle{}, &map_)
 	testing.expect(t, repaint_at_done == nil)
-	pooled := drapes_pooled_count(draped_map_drapes(&map_))
-	testing.expectf(t, pooled == 0, "pool cleared at deadline: %d", pooled)
+	cached := drapes_cached_count(draped_map_drapes(&map_))
+	testing.expectf(t, cached == 0, "the kept drapes are released at the deadline: %d", cached)
+	testing.expect_value(t, drapes_pooled_count(draped_map_drapes(&map_)), 0)
 }
+
+// Under a memory limit the drapes of tiles out of view go before those of the
+// view shrink, and `mem_drapes` stays within the limit.
+@(test)
+render__tests__drape_redraws__off_screen_drape_cache_respects_byte_cap :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	map_ := draped_map_make(tiles_default())
+	defer draped_map_destroy(&map_)
+	start := start_time()
+	map_.time_point = start
+	transform_jump_to(&map_.transform, &Camera_Options{center = lat_lng(0.0, 90.0), zoom = 3.0})
+	draped_map_settle(&map_)
+
+	// The limit fits 2 drapes of the full side with their depth and stencil: when
+	// 3 of the 4 tiles leave the view, the drapes of one at most are kept, and the
+	// tile that stays keeps its 1024 texels.
+	limit := 2 * DRAPE_BYTES + DEPTH_STENCIL_BYTES
+	map_.terrain.drape_memory_limit = limit
+	map_.camera_moving = true
+	map_.time_point = time.tick_add(start, 1 * time.Second)
+	transform_jump_to(&map_.transform, &Camera_Options{center = lat_lng(21.0, 67.5), zoom = 3.0})
+	draped_map_frame_info(&map_)
+	stats := draped_map_stats(&map_)
+	testing.expect_value(t, stats.drapes, 1)
+	testing.expect(t, drapes_cached_count(draped_map_drapes(&map_)) <= 1)
+	testing.expectf(t, u64(stats.mem_drapes) <= limit, "mem_drapes exceeded the limit: %v > %d", stats, limit)
+	expect_side(t, &map_, 1024, "the tile in view keeps its full resolution")
+}
+
+// Every drape's texture, one for each of the map's four tiles, has a side of
+// `side` texels.
+expect_texture_sides :: proc(t: ^testing.T, map_: ^Draped_Map, side: u32, loc := #caller_location) {
+	sides := draped_map_texture_sides(map_)
+	testing.expect_value(t, len(sides), 4, loc = loc)
+	for drape in sides {
+		testing.expectf(t, drape.side == side, "%v, not %v", drape, side, loc = loc)
+	}
+}
+
+// On a screen of ratio 2, a drape doesn't grow from 1024 to 2048 texels while the
+// camera moves, and every one does once it rests.
+@(test)
+render__tests__drape_redraws__mid_motion_hidpi_drape_resize_defers_until_settled :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	map_ := draped_map_make(tiles_default())
+	defer draped_map_destroy(&map_)
+	start := start_time()
+	map_.time_point = start
+	draped_map_set_pixel_ratio(&map_, 2.0)
+	draped_map_settle(&map_)
+	expect_texture_sides(t, &map_, 1024)
+
+	// Past a span of 1280 px the drapes keep their textures while the camera
+	// moves, and schedule a frame for when it rests.
+	mem_1024 := draped_map_stats(&map_).mem_drapes
+	map_.camera_moving = true
+	move_at := after(start, 16)
+	map_.time_point = move_at
+	zoom_to(&map_, 2.40)
+	_, _, _, drawn_moving := draped_map_frame_info(&map_)
+	expect_none(t, drawn_moving, "a larger side waits while the camera moves")
+	expect_texture_sides(t, &map_, 1024)
+	testing.expect_value(t, draped_map_stats(&map_).mem_drapes, mem_1024)
+	testing.expect(t, draped_map_drapes(&map_).repaint != Repaint(Repaint_Idle{}))
+
+	map_.camera_moving = false
+	now := after(move_at, 150)
+	refined := tile_stacks_from(nil, mem.dynamic_arena_allocator(map_.sets))
+	for _ in 0 ..< 8 {
+		map_.time_point = now
+		_, repaint_now, _, drawn := draped_map_frame_info(&map_)
+		refined = tile_stacks_union(refined, drawn[:])
+		if !repaint_now && draped_map_drapes(&map_).repaint == Repaint(Repaint_Idle{}) {
+			break
+		}
+		now = after(now, 16)
+	}
+	expect_repaint(t, Repaint_Idle{}, &map_)
+	testing.expectf(t, len(refined) == 4, "all 4 drapes refine: %v", refined)
+	testing.expect(t, draped_map_stats(&map_).mem_drapes > mem_1024)
+	expect_texture_sides(t, &map_, 2048)
+}
+
 
 draped_map_set_pixel_ratio :: proc(self: ^Draped_Map, pixel_ratio: f32) {
 	self.pixel_ratio = pixel_ratio
