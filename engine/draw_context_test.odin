@@ -1215,6 +1215,24 @@ port__draw__context__logs_as_rust_does :: proc(t: ^testing.T) {
 	testing.expect_value(t, len(capture.events), 4)
 }
 
+// A write's last word that isn't whole has zeros after the bytes.
+@(test)
+draw__resources__tests__unaligned_buffer_writes_zero_pad_trailing_word :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	with_context(t, proc(t: ^testing.T, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
+		bytes := [?]u8{1, 2, 3, 4, 5, 6, 7, 0}
+		for count in ([?]int{1, 2, 3, 5, 6, 7}) {
+			buffer, err := resources_device_buffer(&context_.device, gpu, .Index, bytes[:count])
+			defer buffer_destroy(&buffer)
+			testing.expect(t, err == nil, "a buffer")
+			expected: [8]u8
+			copy(expected[:], bytes[:count])
+			held := fake_gpu_buffer_bytes(container_of(gpu, Fake_Gpu, "gpu"), buffer.id)
+			testing.expectf(t, slice.equal(held, expected[:support.next_multiple_of(count, 4)]), "%v", held)
+		}
+	})
+}
+
 // A write takes whole words of the buffer it fits in, padded with zeros, at an
 // offset of whole words.
 @(test)

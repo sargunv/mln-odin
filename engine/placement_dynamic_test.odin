@@ -466,6 +466,7 @@ prepare :: proc(placement: ^Dynamic_Placement, buckets: ^Test_Buckets, view: ^Vi
 	layers := []Placing_Layer{{key = 1, position = 0, group = COLLISION_GROUP_ALL}}
 	cx := Placement_Prepare_Cx {
 		view    = view,
+		mode    = .Continuous,
 		buckets = &buckets.laid_buckets,
 	}
 	return erased_placement_prepare(&placement.erased_placement, layers, &cx)

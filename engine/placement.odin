@@ -211,6 +211,8 @@ Placing_Layer :: struct {
 Placement_Prepare_Cx :: struct {
 	// The view the frame draws.
 	view:    ^View,
+	// The map's mode, `.Continuous` for a map whose camera moves.
+	mode:    Map_Mode,
 	// The ground the frame's marks stand on, where terrain draws; nil
 	// elsewhere.
 	ground:  ^Terrain_Elevation,

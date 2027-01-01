@@ -632,14 +632,17 @@ write_bytes :: proc(gpu: ^mln_gfx.Gpu, buffer: ^Buffer, offset: int, data: []u8)
 		return nil
 	}
 	// `gpu_write_buffer` takes whole 4-byte words, which the buffer's
-	// size is rounded up to.
-	if len(data) % 4 == 0 {
-		return mln_gfx.gpu_write_buffer(gpu, buffer.id, u64(offset), data)
+	// size is rounded up to: a last one that isn't goes on its own.
+	whole := len(data) &~ 3
+	if whole > 0 {
+		mln_gfx.gpu_write_buffer(gpu, buffer.id, u64(offset), data[:whole]) or_return
 	}
-	padded := make([]u8, support.next_multiple_of(len(data), 4))
-	defer delete(padded)
-	copy(padded, data)
-	return mln_gfx.gpu_write_buffer(gpu, buffer.id, u64(offset), padded)
+	if whole == len(data) {
+		return nil
+	}
+	last: [4]u8
+	copy(last[:], data[whole:])
+	return mln_gfx.gpu_write_buffer(gpu, buffer.id, u64(offset + whole), last[:])
 }
 
 // `message`, a colon and the text of `error`, in temp memory.

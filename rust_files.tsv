@@ -525,6 +525,7 @@ engine/draw_buffer_test.odin	crates/core/engine/src/draw/buffer.rs
 engine/draw_context.odin	crates/core/engine/src/draw/context.rs	
 engine/draw_context_style_textures.odin	crates/core/engine/src/draw/context/style_textures.rs	
 engine/draw_context_test.odin	crates/core/engine/src/draw/context_test.rs	
+engine/draw_context_test.odin	crates/core/engine/src/draw/resources.rs	
 engine/draw_draws.odin	crates/core/engine/src/draw/draws.rs	
 engine/draw_draws_test.odin	crates/core/engine/src/draw/draws.rs	
 engine/draw_dynamic_texture.odin	crates/core/engine/src/draw/dynamic_texture.rs	

@@ -202,7 +202,19 @@ indexes_upload :: proc(self: ^Indexes, gpu: ^mln_gfx.Gpu, device: ^Resources_Dev
 	buffer: Buffer
 	switch &indexes in data {
 	case [dynamic]u16:
-		buffer = resources_device_buffer(device, gpu, .Index, slice.reinterpret([]u8, indexes[:])) or_return
+		// Whole words go up in one write, where there is room for another index.
+		padded := len(indexes) % 2 != 0 && cap(indexes) > len(indexes)
+		if padded {
+			append(&indexes, 0)
+		}
+		err: mln_gfx.Gpu_Error
+		buffer, err = resources_device_buffer(device, gpu, .Index, slice.reinterpret([]u8, indexes[:]))
+		if err != nil {
+			if padded {
+				pop(&indexes)
+			}
+			return err
+		}
 	case mln_wire.Host_Bytes:
 		buffer = resources_device_buffer_from_host(device, gpu, .Index, &indexes) or_return
 	}

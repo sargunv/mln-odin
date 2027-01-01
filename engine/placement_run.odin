@@ -455,6 +455,7 @@ placements_place :: proc(
 	for participant_, i in self.participants {
 		cx := Placement_Prepare_Cx {
 			view    = view,
+			mode    = update_parameters.mode,
 			ground  = ground,
 			buckets = buckets,
 		}
@@ -618,7 +619,6 @@ placements_update :: proc(
 	}
 }
 
-// Shifts wrap-keyed placement state across all participants when the
 // Drops what the participants keep for tiles that left the frame.
 @(private)
 placements_clear_offscreen :: proc(self: ^Placements) {
@@ -627,6 +627,7 @@ placements_clear_offscreen :: proc(self: ^Placements) {
 	}
 }
 
+// Shifts wrap-keyed placement state across all participants when the
 // camera's longitude wraps across the antimeridian.
 @(private)
 placements_handle_wrap_jump :: proc(self: ^Placements, wrap_delta: i16) {
