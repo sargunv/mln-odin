@@ -68,13 +68,15 @@ Command :: enum u32 {
 	Uniform_4uiv,
 	// The location and 16 numbers.
 	Uniform_Matrix_4fv,
+	// The target, the usage, and the data's offset and size in `Commands.bytes`.
+	Buffer_Data,
 }
 
 @(private)
 COMMAND_WORDS :: 8192
 @(private)
 COMMAND_BYTES :: 512 * 1024
-// The most bytes of one `glBufferSubData` that are copied into the queue.
+// The most bytes of one `glBufferData` or `glBufferSubData` that are copied into the queue.
 @(private)
 MAX_QUEUED_WRITE :: 64 * 1024
 // A draw with this many words queued has them run, so that the GPU starts on a pass while
@@ -216,27 +218,45 @@ queue_buffer_data_size :: proc "contextless" (target: u32, size: int, usage: u32
 	queue_command(.Buffer_Data_Size, target, u32(size), usage)
 }
 
+// `glBufferData` of a copy of `data`. False for more than is worth a copy.
+@(private)
+queue_buffer_data :: proc "contextless" (target: u32, data: []u8, usage: u32) -> bool {
+	if len(data) == 0 {
+		// WebGL2 takes a size of 0 for the rest of the bytes.
+		queue_buffer_data_size(target, 0, usage)
+		return true
+	}
+	at := queue_bytes(data) or_return
+	queue_command(.Buffer_Data, target, usage, at, u32(len(data)))
+	return true
+}
+
 // `glBufferSubData` of a copy of `data`. False for more than is worth a copy.
 @(private)
 queue_buffer_sub_data :: proc "contextless" (target: u32, offset: int, data: []u8) -> bool {
 	if len(data) == 0 {
 		return true
 	}
-	if len(data) > MAX_QUEUED_WRITE {
-		return false
-	}
-	if int(commands.byte_count) + len(data) > COMMAND_BYTES {
-		run_commands()
-	}
-	// Before the call has its place in `bytes`: it empties those too where it runs the queue.
-	if commands.word_count + 5 > COMMAND_WORDS {
-		run_commands()
-	}
-	at := commands.byte_count
-	copy(commands.bytes[at:], data)
-	commands.byte_count += u32(len(data))
+	at := queue_bytes(data) or_return
 	queue_command(.Buffer_Sub_Data, target, u32(offset), at, u32(len(data)))
 	return true
+}
+
+// Copies the data of a call of 4 arguments, to be queued next, to `at` in `Commands.bytes`.
+// Not ok for more than is worth a copy.
+@(private = "file")
+queue_bytes :: proc "contextless" (data: []u8) -> (at: u32, ok: bool) {
+	if len(data) > MAX_QUEUED_WRITE {
+		return 0, false
+	}
+	// Running the queue empties the bytes too, so it makes room for the call as well.
+	if int(commands.byte_count) + len(data) > COMMAND_BYTES || commands.word_count + 5 > COMMAND_WORDS {
+		run_commands()
+	}
+	at = commands.byte_count
+	copy(commands.bytes[at:], data)
+	commands.byte_count += u32(len(data))
+	return at, true
 }
 
 @(private)

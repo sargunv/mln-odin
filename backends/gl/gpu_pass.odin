@@ -245,6 +245,9 @@ gl_gpu_bind :: proc(
 		switch range in bound.range {
 		case Block_Range_Uniform:
 			if !self.plain_uniforms {
+				if buffer := mln_gfx.slot_map_get(&self.buffers, range.buffer); buffer != nil {
+					buffer_allocate(buffer, gl, state)
+				}
 				state_bind_uniform_buffer_range(state, gl, bound.id, range.object, range.offset, range.size)
 				continue
 			}
@@ -351,7 +354,15 @@ gl_gpu_bind_vertex_array :: proc(
 		return mln_gfx.Gpu_Error_Invalid("OpenGL made no vertex array")
 	}
 	state_bind_vertex_array(state, gl, object)
-	gl.BindBuffer(GL_ELEMENT_ARRAY_BUFFER, geometry.index_buffer)
+	if buffer := mln_gfx.slot_map_get(&self.buffers, geometry.index_buffer.buffer); buffer != nil {
+		buffer_allocate(buffer, gl, state)
+	}
+	for read in geometry.vertex_buffers {
+		if buffer := mln_gfx.slot_map_get(&self.buffers, read.buffer); buffer != nil {
+			buffer_allocate(buffer, gl, state)
+		}
+	}
+	gl.BindBuffer(GL_ELEMENT_ARRAY_BUFFER, geometry.index_buffer.object)
 	for pointer in pointers {
 		gl.EnableVertexAttribArray(pointer.location)
 		gl.BindBuffer(GL_ARRAY_BUFFER, pointer.buffer)

@@ -96,7 +96,7 @@ foreign mln_webgl2 {
 buffer_data :: proc "c" (target: u32, size: int, data: rawptr, usage: u32) {
 	if data == nil || size == 0 {
 		queue_buffer_data_size(target, size, usage)
-	} else {
+	} else if !queue_buffer_data(target, (cast([^]u8)data)[:size], usage) {
 		glBufferData(target, i32(size), data, usage)
 	}
 }

@@ -154,6 +154,37 @@ web_cmd__tests__buffer_sub_data_tracks_offsets_skips_empty_and_rejects_oversized
 }
 
 @(test)
+web_cmd__tests__buffer_data_handles_empty_inline_and_oversized_payloads :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	open_commands()
+	defer commands = nil
+
+	testing.expect(t, queue_buffer_data(GL_ARRAY_BUFFER, nil, GL_STATIC_DRAW))
+	testing.expect(
+		t,
+		slice.equal(queued_words(), []u32{u32(Command.Buffer_Data_Size), GL_ARRAY_BUFFER, 0, GL_STATIC_DRAW}),
+	)
+	testing.expect_value(t, commands.byte_count, 0)
+
+	run_commands()
+	testing.expect(t, queue_buffer_data(GL_ARRAY_BUFFER, []u8{1, 2, 3, 4}, GL_STATIC_DRAW))
+	testing.expect(t, queue_buffer_data(GL_ELEMENT_ARRAY_BUFFER, []u8{5, 6}, GL_STATIC_DRAW))
+	Fill :: u32(Command.Buffer_Data)
+	testing.expect(
+		t,
+		slice.equal(
+			queued_words(),
+			[]u32{Fill, GL_ARRAY_BUFFER, GL_STATIC_DRAW, 0, 4, Fill, GL_ELEMENT_ARRAY_BUFFER, GL_STATIC_DRAW, 4, 2},
+		),
+	)
+	testing.expect(t, slice.equal(queued_bytes(), []u8{1, 2, 3, 4, 5, 6}))
+
+	oversized := make([]u8, MAX_QUEUED_WRITE + 1, context.temp_allocator)
+	testing.expect(t, !queue_buffer_data(GL_ARRAY_BUFFER, oversized, GL_STATIC_DRAW))
+	testing.expect(t, slice.equal(queued_bytes(), []u8{1, 2, 3, 4, 5, 6}))
+}
+
+@(test)
 port__a_full_queue_runs_before_the_next_call :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	open_commands()

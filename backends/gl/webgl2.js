@@ -339,6 +339,9 @@ export function webgl2Imports(module) {
           gl.uniformMatrix4fv(names[words[i++]], false, reals, i, 16);
           i += 16;
           break;
+        case 47: // Buffer_Data
+          gl.bufferData(words[i++], queued.bytes, words[i++], words[i++], words[i++]);
+          break;
       }
     }
   };
@@ -728,6 +731,7 @@ export function webgl2Imports(module) {
       return name;
     },
     object_of: (name) => store(names[name]),
+    buffer_fill: (target, array, usage) => gl.bufferData(target, objects[array], usage),
     buffer_write(target, offset, array) {
       const bytes = objects[array];
       if (bytes.length > 0) gl.bufferSubData(target, offset, bytes);

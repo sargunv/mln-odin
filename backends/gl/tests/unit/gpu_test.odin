@@ -365,6 +365,93 @@ tests__gpu_test__draws_read_only_what_is_bound :: proc(t: ^testing.T) {
 	expect_invalid(t, frame(gpu, color, {draw}))
 }
 
+// A buffer's storage comes with its first write, of some of its bytes or of all, or with
+// the first draw that binds it, whose bytes are then any.
+@(test)
+tests__gpu_test__buffers_draw_after_partial_writes_and_before_any_write :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	test, ok := test_gpu(t)
+	if !ok do return
+	defer test_gpu_destroy(test)
+	gpu := &test.gpu
+	// A buffer that nothing writes yet, and one that two writes fill.
+	unwritten :: proc(t: ^testing.T, gpu: ^mln_gfx.Gpu, usage: mln_gfx.Buffer_Usage, size: int) -> mln_gfx.Buffer_Id {
+		made, err := mln_gfx.gpu_create_buffer(gpu, &{"unwritten", usage, u64(size)})
+		expect_ok(t, err, "a buffer")
+		return made
+	}
+	in_parts :: proc(
+		t: ^testing.T,
+		gpu: ^mln_gfx.Gpu,
+		usage: mln_gfx.Buffer_Usage,
+		data: []u8,
+		first: int,
+	) -> mln_gfx.Buffer_Id {
+		made := unwritten(t, gpu, usage, len(data))
+		expect_ok(t, mln_gfx.gpu_write_buffer(gpu, made, 0, data[:first]), "the first write")
+		expect_ok(t, mln_gfx.gpu_write_buffer(gpu, made, u64(first), data[first:]), "the second write")
+		return made
+	}
+
+	program := &mln_builtins.programs_background
+	key := mln_gfx.Shader_Key {
+		program = program,
+	}
+	shader, err := mln_gfx.gpu_create_shader(gpu, &key)
+	expect_ok(t, err, "the shader")
+	corners := [?][2]i16{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}
+	quad := in_parts(t, gpu, .Vertex, slice.to_bytes(corners[:]), 8)
+	triangles := [?]u16{0, 1, 2, 1, 2, 3}
+	indices := buffer(t, gpu, .Index, slice.to_bytes(triangles[:]))
+	projection, props := SHOWN, background_props({0, 1, 0, 1})
+	props_id, _ := mln_gfx.program_buffer_id(program, "props")
+	paint_size := size_of(mln_gfx.Global_Paint_Params_UBO)
+	entries := [?]mln_gfx.Bind_Group_Entry {
+		whole(mln_gfx.PAINT_PARAMS_ID, unwritten(t, gpu, .Uniform, paint_size), paint_size),
+		whole(mln_gfx.PROJECTION_ID, buffer(t, gpu, .Storage, mem.ptr_to_bytes(&projection)), size_of(projection)),
+		whole(props_id, in_parts(t, gpu, .Uniform, mem.ptr_to_bytes(&props), 16), size_of(props)),
+	}
+	bindings_desc := mln_gfx.Bindings_Desc{"partial", shader, entries[:]}
+	background := Background {
+		shader = shader,
+	}
+	background.bindings, err = mln_gfx.gpu_create_bindings(gpu, &bindings_desc)
+	expect_ok(t, err, "the bindings")
+	layouts := layouts()
+	geometry_of :: proc(
+		t: ^testing.T,
+		gpu: ^mln_gfx.Gpu,
+		shader: mln_gfx.Shader_Id,
+		layout: ^mln_gfx.Vertex_Buffer_Layout,
+		vertices, indices: mln_gfx.Buffer_Id,
+	) -> mln_gfx.Geometry_Id {
+		vertex_buffers := [?]mln_gfx.Vertex_Buffer_Binding{{layout, {buffer = vertices}}}
+		made, err := mln_gfx.gpu_create_geometry(gpu, &{shader, vertex_buffers[:], indices})
+		expect_ok(t, err, "a geometry")
+		return made
+	}
+	background.geometry = geometry_of(t, gpu, shader, &layouts[0], quad, indices)
+	pipeline := background_pipeline(t, gpu, shader, background_state(), COLOR_ONLY)
+	draw := background_draw(&background, pipeline)
+	empty := draw
+	empty.geometry = geometry_of(
+		t,
+		gpu,
+		shader,
+		&layouts[0],
+		unwritten(t, gpu, .Vertex, size_of(corners)),
+		unwritten(t, gpu, .Index, size_of(triangles)),
+	)
+	empty.instance_count = 0
+	color := color_target(t, gpu)
+	expect_ok(t, frame(gpu, color, {empty, draw}), "the frame")
+	expect_first_texel(t, gpu, color, GREEN)
+	{
+		f := mln_gl.testing_gl_gpu_gl(&test.gl_gpu)
+		testing.expect_value(t, f.GetError(), gl.NO_ERROR)
+	}
+}
+
 // A draw at each global index reads the element there of a storage buffer, and a write of an element reaches the next draw that reads it.
 @(test)
 tests__gpu_test__draws_read_the_element_at_their_global_index :: proc(t: ^testing.T) {

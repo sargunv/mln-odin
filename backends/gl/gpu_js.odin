@@ -45,8 +45,8 @@ gl_gpu_import_web_texture :: proc(
 	return gl_gpu_insert_texture(self, object, desc)
 }
 
-// Writes from the `Uint8Array` with `bufferSubData`, except to a storage or uniform buffer,
-// whose bytes are kept in the module's memory.
+// Writes from the `Uint8Array`, with one `bufferData` where that is all of a new buffer's
+// bytes, except to a storage or uniform buffer, whose bytes are kept in the module's memory.
 @(private)
 gl_gpu_write_buffer_from_host :: proc(
 	gpu: ^mln_gfx.Gpu,
@@ -68,6 +68,13 @@ gl_gpu_write_buffer_from_host :: proc(
 	gl_gpu_current(self)
 	gl := &self.gl_context.gl
 	target := buffer_target(entry.usage)
+	if !entry.allocated && offset == 0 && length > 0 && u64(length) == entry.size {
+		entry.allocated = true
+		gl.BindBuffer(target, object)
+		buffer_fill(target, bytes_, GL_STATIC_DRAW)
+		return nil
+	}
+	buffer_allocate(entry, gl, &self.gl_context.state)
 	gl.BindBuffer(target, object)
 	buffer_write(target, i32(offset), bytes_)
 	// Zeros over the rest of the last word.

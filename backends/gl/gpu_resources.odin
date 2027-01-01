@@ -192,6 +192,7 @@ bindings_destroy :: proc(self: ^Bindings) {
 
 @(private)
 Vertex_Buffer :: struct {
+	buffer: mln_gfx.Buffer_Id,
 	object: u32, // Borrowed: valid while the buffer lives.
 	offset: u64,
 }
@@ -216,7 +217,7 @@ Geometry :: struct {
 	// nothing when a draw that isn't instanced reads per-instance attributes, so one instance
 	// of them is an instanced draw too.
 	instanced:      bool,
-	index_buffer:   u32, // Borrowed: valid while the buffer lives.
+	index_buffer:   Vertex_Buffer,
 	vertex_arrays:  [dynamic]Vertex_Array, // Owned.
 	tags:           mln_gfx.Geometry_Tags,
 }
@@ -291,17 +292,11 @@ gl_gpu_create_buffer :: proc(
 	defer if err != nil {
 		buffer_destroy(&buffer)
 	}
-	gl_gpu_current(self)
-	gl := &self.gl_context.gl
-	object := gl_generate(gl.GenBuffers)
+	gl_gpu_enter(self)
+	object := gl_generate(self.gl_context.gl.GenBuffers)
 	if object == 0 {
 		return {}, mln_gfx.Gpu_Error_Invalid("OpenGL made no buffer")
 	}
-	// The vertex array of calls outside draws takes an index buffer bound here. Its storage
-	// starts undefined, and the caller writes what it draws.
-	target := buffer_target(desc.usage)
-	gl.BindBuffer(target, object)
-	gl.BufferData(target, int(size), nil, GL_DYNAMIC_DRAW)
 	buffer.object = object
 	return mln_gfx.slot_map_insert(&self.buffers, buffer), nil
 }
@@ -321,11 +316,20 @@ gl_gpu_write_buffer :: proc(
 		if entry.usage == .Uniform && !buffer_write_uniform(entry, int(offset), data) {
 			return nil
 		}
+		// The vertex array of calls outside draws takes an index buffer bound here.
 		gl_gpu_current(self)
 		gl := &self.gl_context.gl
 		target := buffer_target(entry.usage)
-		gl.BindBuffer(target, object)
+		if !entry.allocated && offset == 0 && u64(len(data)) == entry.size {
+			entry.allocated = true
+			gl.BindBuffer(target, object)
+			usage := u32(GL_DYNAMIC_DRAW) if entry.usage == .Uniform else GL_STATIC_DRAW
+			gl.BufferData(target, len(data), raw_data(data), usage)
+			return nil
+		}
+		buffer_allocate(entry, gl, &self.gl_context.state)
 		if len(data) > 0 {
+			gl.BindBuffer(target, object)
 			gl.BufferSubData(target, int(offset), len(data), raw_data(data))
 		}
 	case Elements_Id:
@@ -887,7 +891,7 @@ gl_gpu_create_geometry :: proc(
 		shader         = desc.shader,
 		layouts        = make([dynamic]mln_gfx.Vertex_Buffer_Layout, 0, len(desc.vertex_buffers), self.allocator),
 		vertex_buffers = make([dynamic]Vertex_Buffer, 0, len(desc.vertex_buffers), self.allocator),
-		index_buffer   = gl_gpu_geometry_buffer(self, desc.index_buffer) or_return,
+		index_buffer   = {desc.index_buffer, gl_gpu_geometry_buffer(self, desc.index_buffer) or_return, 0},
 		vertex_arrays  = make([dynamic]Vertex_Array, self.allocator),
 	}
 	defer if err != nil {
@@ -898,7 +902,7 @@ gl_gpu_create_geometry :: proc(
 		object := gl_gpu_geometry_buffer(self, binding.slice.buffer) or_return
 		layouts[i] = binding.layout
 		append(&geometry.layouts, mln_gfx.vertex_buffer_layout_clone(binding.layout, self.allocator))
-		append(&geometry.vertex_buffers, Vertex_Buffer{object, binding.slice.offset})
+		append(&geometry.vertex_buffers, Vertex_Buffer{binding.slice.buffer, object, binding.slice.offset})
 		geometry.instanced ||= binding.layout.step == .Instance
 	}
 	geometry.tags = {

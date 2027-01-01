@@ -144,16 +144,19 @@ Buffer_Object :: union #no_nil {
 
 @(private)
 Buffer :: struct {
-	object:   Buffer_Object, // Owned, deleted with `delete_buffer`.
-	usage:    mln_gfx.Buffer_Usage,
-	size:     u64,
+	object:    Buffer_Object, // Owned, deleted with `delete_buffer`.
+	usage:     mln_gfx.Buffer_Usage,
+	size:      u64,
+	// Whether a GL buffer has its storage, which its first write makes, so that one of all
+	// its bytes makes and fills it in one call.
+	allocated: bool,
 	// A uniform buffer's bytes that GL holds, of `uploaded`, so that a write of the bytes it
 	// holds already skips the upload.
-	contents: [dynamic]u8, // Owned.
+	contents:  [dynamic]u8, // Owned.
 	// The bytes of `contents` that were uploaded, empty for another buffer.
-	uploaded: support.Range(int),
+	uploaded:  support.Range(int),
 	// Grows by one each time `contents` changes.
-	version:  u64,
+	version:   u64,
 }
 
 // Frees the bytes, not the GL buffer.
@@ -161,6 +164,23 @@ Buffer :: struct {
 buffer_destroy :: proc(self: ^Buffer) {
 	delete(self.contents)
 	self^ = {}
+}
+
+// Makes the storage of a GL buffer that a draw reads before any write, whose bytes are
+// undefined. Leaves the buffer bound to its target, an index buffer in the vertex array bound.
+@(private)
+buffer_allocate :: proc(self: ^Buffer, gl: ^Gl, state: ^State) {
+	object, is_buffer := self.object.(u32)
+	if self.allocated || !is_buffer {
+		return
+	}
+	self.allocated = true
+	target := buffer_target(self.usage)
+	gl.BindBuffer(target, object)
+	gl.BufferData(target, int(self.size), nil, GL_DYNAMIC_DRAW)
+	if self.usage == .Uniform {
+		state_forget_uniform_buffer(state, object)
+	}
 }
 
 // Notes that `data` is to be written at `offset` of a uniform buffer: false where GL holds

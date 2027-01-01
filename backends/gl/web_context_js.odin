@@ -65,6 +65,8 @@ foreign mln_webgl2 {
 	texture_import :: proc(texture: web.Object) -> u32 ---
 	// The WebGL object of a number, such as a `WebGLFramebuffer`.
 	object_of :: proc(name: u32) -> web.Object ---
+	// `bufferData` of a `Uint8Array`, which isn't empty.
+	buffer_fill :: proc(target: u32, array: web.Object, usage: u32) ---
 	// `bufferSubData` of a `Uint8Array`.
 	buffer_write :: proc(target: u32, offset: i32, array: web.Object) ---
 	bitmap_size :: proc(bitmap: web.Object, size: ^[2]u32) ---
