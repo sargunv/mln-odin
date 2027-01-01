@@ -23,6 +23,18 @@ Uniform_Kind :: enum {
 	Mat4,
 }
 
+@(private = "file", rodata)
+uniform_kind_sizes := [Uniform_Kind]int {
+	.Float = 4,
+	.Int   = 4,
+	.Uint  = 4,
+	.Vec2  = 8,
+	.Vec3  = 12,
+	.Vec4  = 16,
+	.Uvec4 = 16,
+	.Mat4  = 64,
+}
+
 // A plain uniform of a program: a member of a block, or a whole element of a storage buffer.
 @(private)
 Block_Uniform :: struct {
@@ -57,16 +69,21 @@ Block :: struct {
 	uniforms:     [dynamic]Block_Uniform, // Owned.
 	// What `uniforms` are set to; the zero value before the first draw.
 	source:       Block_Source,
+	// The bytes of the block that `uniforms` are set to, those of no uniform any; empty
+	// before the first draw.
+	values:       [dynamic]u8, // Owned.
 }
 
 @(private = "file")
 block_destroy :: proc(self: ^Block) {
 	delete(self.uniforms)
+	delete(self.values)
 	self^ = {}
 }
 
 // Sets the plain uniforms of `self`, a block of the program in use, to `source`, whose buffer
-// has the bytes `data`, unless they are set to it already. Bytes past the end of `data` are 0.
+// has the bytes `data`, but those that are set to the same bytes already: draws after each
+// other share most of their layer's values. Bytes past the end of `data` are 0.
 @(private)
 block_set :: proc(self: ^Block, gl: ^Gl, source: Block_Source, data: []u8) {
 	if self.source == source {
@@ -79,8 +96,18 @@ block_set :: proc(self: ^Block, gl: ^Gl, source: Block_Source, data: []u8) {
 		copy(padded, bytes)
 		bytes = padded
 	}
+	first := len(self.values) == 0
+	if first {
+		resize(&self.values, self.size)
+	}
 	for uniform in self.uniforms {
-		location, at := uniform.location, raw_data(bytes[uniform.offset:])
+		size := uniform_kind_sizes[uniform.kind] * int(uniform.count)
+		value, set := bytes[uniform.offset:][:size], self.values[uniform.offset:][:size]
+		if !first && string(value) == string(set) {
+			continue
+		}
+		copy(set, value)
+		location, at := uniform.location, raw_data(value)
 		x := ([^]f32)(at)
 		switch uniform.kind {
 		case .Float:
@@ -431,6 +458,7 @@ describe_uniforms :: proc(gl: ^Gl, declared: ^mln_gfx.Program, program: ^Program
 			id       = id,
 			size     = described.size,
 			uniforms = make([dynamic]Block_Uniform, allocator),
+			values   = make([dynamic]u8, allocator),
 		}
 		min_size := described.size
 		if storage, is_storage := buffer.kind.(mln_gfx.Buffer_Kind_Storage); is_storage {

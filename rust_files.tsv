@@ -93,6 +93,7 @@ backends/gl/gpu_pass.odin	crates/backends/gl/src/gpu.rs
 backends/gl/gpu_resources.odin	crates/backends/gl/src/gpu.rs	
 backends/gl/gpu_resources_test.odin	crates/backends/gl/src/gpu.rs	
 backends/gl/gpu_shaders.odin	crates/backends/gl/src/gpu.rs	
+backends/gl/gpu_shaders_test.odin	crates/backends/gl/src/gpu.rs	
 backends/gl/gpu_test.odin	crates/backends/gl/src/gpu.rs	
 backends/gl/host_surface_target.odin	crates/backends/gl/src/borrowed_target.rs	
 backends/gl/lib.odin	crates/backends/gl/src/lib.rs	
