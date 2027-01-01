@@ -32,7 +32,7 @@ seg_dist_sq :: proc(p, a, b: [2]f64) -> f64 {
 // signed distance from point to polygon outline (negative if point is
 // outside)
 @(private, require_results)
-point_to_polygon_dist :: proc(point: [2]f64, polygon: [][dynamic][2]f64) -> f64 {
+point_to_polygon_dist :: proc(point: [2]f64, polygon: [][][2]f64) -> f64 {
 	inside := false
 	min_dist_sq := math.INF_F64
 
@@ -67,7 +67,7 @@ Cell :: struct {
 }
 
 @(private, require_results)
-cell_make :: proc(c_: [2]f64, h: f64, polygon: [][dynamic][2]f64) -> Cell {
+cell_make :: proc(c_: [2]f64, h: f64, polygon: [][][2]f64) -> Cell {
 	d := point_to_polygon_dist(c_, polygon)
 	return {c = c_, h = h, d = d, max = d + h * math.SQRT_TWO}
 }
@@ -135,7 +135,7 @@ cell_queue_sift_up :: proc(queue_: []Cell, position: int) {
 
 // get polygon centroid, or none for an empty polygon or outer ring
 @(private)
-centroid_cell :: proc(polygon: [][dynamic][2]f64) -> (cell: Cell, ok: bool) {
+centroid_cell :: proc(polygon: [][][2]f64) -> (cell: Cell, ok: bool) {
 	area := 0.0
 	c_ := [2]f64{0.0, 0.0}
 	if len(polygon) == 0 {
@@ -187,9 +187,9 @@ envelope :: proc(ring: [][2]f64) -> (min_, max_: [2]f64) {
 }
 
 // The pole of inaccessibility of `polygon`, to within `precision`, or none
-// for an empty polygon or outer ring.
+// for an empty polygon or outer ring. Takes temp memory.
 @(private)
-polylabel :: proc(polygon: [][dynamic][2]f64, precision: f64) -> (pole: [2]f64, ok: bool) {
+polylabel :: proc(polygon: [][][2]f64, precision: f64) -> (pole: [2]f64, ok: bool) {
 	// find the bounding box of the outer ring
 	if len(polygon) == 0 {
 		return {}, false
@@ -203,8 +203,7 @@ polylabel :: proc(polygon: [][dynamic][2]f64, precision: f64) -> (pole: [2]f64, 
 
 	// a priority queue of cells in order of their "potential" (max distance
 	// to polygon)
-	cell_queue := make([dynamic]Cell)
-	defer delete(cell_queue)
+	cell_queue := make([dynamic]Cell, context.temp_allocator)
 
 	if cell_size == 0.0 {
 		return min_, true

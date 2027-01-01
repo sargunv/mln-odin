@@ -1,29 +1,28 @@
 package mln_builtins
 
-import "base:runtime"
 import "core:math"
 import "core:math/linalg"
-import "core:slice"
 import "core:unicode/utf8"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
 import glam "mln:third_party/glam"
 
-// What the symbols of one feature share: its shapes, and how its quads and
+// What the symbols of one feature share: its shapes and quads, and how its
 // collision boxes are laid out. Stack-built; never stored.
-@(private = "file")
+@(private)
 Feature_Symbols :: struct {
+	feature:                  ^Symbol_Feature, // Borrowed: valid while the feature's symbols are added, as every pointer here is.
+	// The tile's feature, which sizes and paint values are of.
+	tile_feature:             ^mln_style.Geometry_Tile_Feature, // Borrowed: valid while the feature's symbols are added.
 	shaped:                   ^Shaped_Feature, // Borrowed: valid while the feature's symbols are added.
 	// The icon fitted to the vertical text; nil without one.
 	vertical_icon:            ^mln_engine.Positioned_Icon, // Borrowed: valid while the feature's symbols are added.
-	icons:                    ^mln_engine.Image_Positions, // Borrowed: valid while the feature's symbols are added.
+	quads:                    Symbol_Quad_Set,
 	text_placement:           mln_style.Symbol_Placement_Type,
-	text_rotation_alignment:  mln_style.Text_Rotation_Alignment_Type,
 	text_rotate:              f32,
 	icon_rotate:              f32,
 	icon_rotation:            Alignment,
-	has_icon_text_fit:        bool,
 	allow_vertical_placement: bool,
 	overscaling:              f32,
 	text_box_scale:           f32,
@@ -33,89 +32,80 @@ Feature_Symbols :: struct {
 	height_offset:            f32,
 	sort_index:               int,
 	key:                      string, // Borrowed: valid while the feature's symbols are added.
-	feature_index:            int,
-	data_feature_index:       int,
 }
 
-// The quads of the feature's symbols along `line`, which it takes ownership
-// of: a new strong reference, from `allocator`; release it with
-// `support.arc_release`.
+// The quads of the feature's symbols, in temp memory.
 @(private = "file", require_results)
 feature_symbols_quads :: proc(
 	self: ^Feature_Symbols,
-	line: mln_style.Geometry_Coordinates,
-	allocator := context.allocator,
-) -> ^Symbol_Quad_Set {
+	text_rotation_alignment: mln_style.Text_Rotation_Alignment_Type,
+	has_icon_text_fit: bool,
+	icons: ^mln_engine.Image_Positions,
+) -> Symbol_Quad_Set {
 	glyphs :: proc(
 		self: ^Feature_Symbols,
 		shaping: ^mln_engine.Shaping,
-		allocator: runtime.Allocator,
+		text_rotation_alignment: mln_style.Text_Rotation_Alignment_Type,
+		icons: ^mln_engine.Image_Positions,
 	) -> Symbol_Quads {
 		return glyph_quads(
 			shaping,
 			self.shaped.text_offset,
 			self.text_rotate,
-			self.text_rotation_alignment,
+			text_rotation_alignment,
 			self.text_placement,
-			self.icons,
+			icons,
 			self.allow_vertical_placement,
-			allocator,
+			context.temp_allocator,
 		)
-	}
-	icon :: proc(
-		self: ^Feature_Symbols,
-		icon: ^mln_engine.Positioned_Icon,
-		allocator: runtime.Allocator,
-	) -> Symbol_Quads {
-		return icon_quads(icon, self.shaped.icon_size, self.icon_rotate, self.has_icon_text_fit, allocator)
 	}
 
 	text := &self.shaped.text
 	quads := Symbol_Quad_Set {
-		line        = line,
 		single_line = text.single_line,
 	}
 	if text.single_line {
 		if shaping := shaped_text_orientations_any_horizontal(text); shaping != nil {
-			quads.horizontal[int(Justification.Right)] = glyphs(self, shaping, allocator)
+			quads.horizontal[int(Justification.Right)] = glyphs(self, shaping, text_rotation_alignment, icons)
 		}
 	} else {
 		for justification in JUSTIFICATION_ALL {
 			shaping := &text.horizontal[int(justification)]
 			if !mln_engine.shaping_is_empty(shaping) {
-				quads.horizontal[int(justification)] = glyphs(self, shaping, allocator)
+				quads.horizontal[int(justification)] = glyphs(self, shaping, text_rotation_alignment, icons)
 			}
 		}
 	}
 	if !mln_engine.shaping_is_empty(&text.vertical) {
-		quads.vertical = glyphs(self, &text.vertical, allocator)
+		quads.vertical = glyphs(self, &text.vertical, text_rotation_alignment, icons)
 	}
-	if shaped_icon, ok := &self.shaped.icon.?; ok {
-		quads.icon = icon(self, shaped_icon, allocator)
+	if icon, ok := &self.shaped.icon.?; ok {
+		size, temp := self.shaped.icon_size, context.temp_allocator
+		quads.icon = icon_quads(icon, size, self.icon_rotate, has_icon_text_fit, temp)
 		if self.vertical_icon != nil {
-			quads.vertical_icon = icon(self, self.vertical_icon, allocator)
+			quads.vertical_icon = icon_quads(self.vertical_icon, size, self.icon_rotate, has_icon_text_fit, temp)
 		}
 	}
-	return support.arc_create(quads, symbol_quad_set_destroy, allocator)
+	return quads
 }
 
-// The feature's symbol at `anchor`, whose collision boxes and key go to
-// `pools`. Takes ownership of the reference `quads`. Returns memory from
-// `allocator`; free it with `laid_out_symbol_destroy`.
-@(private = "file", require_results)
+// The feature's symbol at `anchor` on `line`, whose collision boxes and key go to
+// `pools`. Its runs are the caller's to set. Returns memory from
+// `allocator`; free it with `symbol_instance_destroy`.
+@(private, require_results)
 feature_symbols_symbol :: proc(
 	self: ^Feature_Symbols,
 	anchor: Anchor,
-	quads: ^Symbol_Quad_Set,
+	line: []mln_style.Geometry_Coordinate,
 	pools: ^Symbol_Instance_Pools,
 	allocator := context.allocator,
-) -> Laid_Out_Symbol {
+) -> Symbol_Instance {
 	// Vertical text turns its boxes a quarter.
 	VERTICAL_ROTATION :: f32(90.0)
 	text_feature :: proc(
 		self: ^Feature_Symbols,
 		anchor: ^Anchor,
-		quads: ^Symbol_Quad_Set,
+		line: []mln_style.Geometry_Coordinate,
 		shaping: ^mln_engine.Shaping,
 		rotate: f32,
 		boxes: ^[dynamic]Collision_Box,
@@ -123,7 +113,7 @@ feature_symbols_symbol :: proc(
 		along_line: Maybe(Along_Line)
 		if self.text_placement != .Point {
 			along_line = Along_Line {
-				line        = quads.line[:],
+				line        = line,
 				overscaling = self.overscaling,
 				offset      = self.shaped.text_offset,
 			}
@@ -155,23 +145,16 @@ feature_symbols_symbol :: proc(
 	text := &self.shaped.text
 	vertical := self.allow_vertical_placement && !mln_engine.shaping_is_empty(&text.vertical)
 	text_part: Maybe(Text_Part)
-	if symbol_quad_set_has_text(quads) {
+	if symbol_quad_set_has_text(&self.quads) {
 		part := Text_Part {
 			box_scale = self.text_box_scale,
 		}
-		part.collision = text_feature(
-			self,
-			&anchor,
-			quads,
-			shaped_text_orientations_any(text),
-			self.text_rotate,
-			boxes,
-		)
+		part.collision = text_feature(self, &anchor, line, shaped_text_orientations_any(text), self.text_rotate, boxes)
 		if vertical {
 			part.vertical_collision = text_feature(
 				self,
 				&anchor,
-				quads,
+				line,
 				&text.vertical,
 				self.text_rotate + VERTICAL_ROTATION,
 				boxes,
@@ -201,37 +184,30 @@ feature_symbols_symbol :: proc(
 		icon_part = part
 	}
 	return {
-		symbol = {
-			anchor = anchor,
-			key = pool_range_extend(&pools.keys, transmute([]u8)self.key),
-			data_feature_index = self.data_feature_index,
-			sort_index = self.sort_index,
-			height_offset = self.height_offset,
-			text = text_part,
-			icon = icon_part,
-		},
-		quads = quads,
-		feature = self.feature_index,
-		text_offset = self.shaped.text_offset,
-		icon_offset = self.shaped.icon_offset,
+		anchor = anchor,
+		key = pool_range_extend(&pools.keys, transmute([]u8)self.key),
+		data_feature_index = self.feature.index,
+		sort_index = self.sort_index,
+		height_offset = self.height_offset,
+		text = text_part,
+		icon = icon_part,
 	}
 }
 
-// Adds the symbols of `feature`, the layout's feature `feature_index`,
-// at each of its anchors. Expressions read `tile_feature`. Takes ownership of
-// `shaped`.
+// Adds the symbols of `feature` at each of its anchors to `writer`. Its geometry is
+// `geometry`, and expressions read `tile_feature`. Takes temp memory, as `shaped` is
+// in.
 @(private)
 symbol_layout_add_feature :: proc(
 	self: ^Symbol_Layout,
-	feature_index: int,
 	feature: ^Symbol_Feature,
 	tile_feature: ^mln_style.Geometry_Tile_Feature,
-	shaped: Shaped_Feature,
+	geometry: ^mln_style.Tile_Feature_Geometry_Collection,
+	shaped: ^Shaped_Feature,
 	icons: ^mln_engine.Image_Positions,
+	writer: ^Bucket_Writer,
 ) {
 	GLYPH_SIZE :: f32(24.0)
-	shaped := shaped
-	defer shaped_feature_destroy(&shaped)
 	layout := &self.layout.symbol_layout_properties
 	cx := feature_context(self.zoom, tile_feature, &self.canonical_id, &self.world)
 
@@ -251,14 +227,11 @@ symbol_layout_add_feature :: proc(
 	font_scale := shaped.text_size / GLYPH_SIZE
 	shaped_icon, has_icon := &shaped.icon.?
 	vertical_icon: Maybe(mln_engine.Positioned_Icon)
-	defer if icon, ok := &vertical_icon.?; ok {
-		mln_engine.positioned_icon_destroy(icon)
-	}
 	if has_icon && has_icon_text_fit {
 		icon_text_fit_padding := mln_style.evaluated_uniform(&layout.icon_text_fit_padding)
 		icon_offset, icon_size := shaped.icon_offset, shaped.icon_size
 		if self.allow_vertical_placement && !mln_engine.shaping_is_empty(&shaped.text.vertical) {
-			vertical := mln_engine.positioned_icon_clone(shaped_icon)
+			vertical := mln_engine.positioned_icon_clone(shaped_icon, context.temp_allocator)
 			mln_engine.positioned_icon_fit_to_text(
 				&vertical,
 				&shaped.text.vertical,
@@ -308,20 +281,18 @@ symbol_layout_add_feature :: proc(
 	formatted_text, has_text := &feature.formatted_text.?
 	key: string
 	if has_text {
-		key = utf8.runes_to_string(mln_engine.tagged_string_logical_text(formatted_text))
+		key = utf8.runes_to_string(mln_engine.tagged_string_logical_text(formatted_text), context.temp_allocator)
 	}
-	defer delete(key)
 	vertical, _ := &vertical_icon.?
 	symbols := Feature_Symbols {
-		shaped                   = &shaped,
+		feature                  = feature,
+		tile_feature             = tile_feature,
+		shaped                   = shaped,
 		vertical_icon            = vertical,
-		icons                    = icons,
 		text_placement           = text_placement,
-		text_rotation_alignment  = text_rotation_alignment,
 		text_rotate              = text_rotate,
 		icon_rotate              = icon_rotate,
 		icon_rotation            = icon_rotation(icon_rotation_alignment, placement),
-		has_icon_text_fit        = has_icon_text_fit,
 		allow_vertical_placement = self.allow_vertical_placement,
 		overscaling              = self.overscaling,
 		text_box_scale           = self.tile_pixel_ratio * font_scale,
@@ -329,11 +300,10 @@ symbol_layout_add_feature :: proc(
 		icon_box_scale           = self.tile_pixel_ratio * shaped.icon_size,
 		icon_padding             = icon_padding,
 		height_offset            = height_offset,
-		sort_index               = len(self.symbols),
+		sort_index               = len(writer.symbols),
 		key                      = key,
-		feature_index            = feature_index,
-		data_feature_index       = feature.index,
 	}
+	symbols.quads = feature_symbols_quads(&symbols, text_rotation_alignment, has_icon_text_fit, icons)
 
 	text_shaping := &shaped.text.vertical
 	if mln_engine.shaping_is_empty(text_shaping) {
@@ -351,32 +321,34 @@ symbol_layout_add_feature :: proc(
 			self,
 			cut,
 			&symbols,
-			feature,
+			geometry,
 			placement,
 			&line_label,
 			symbol_spacing,
 			text_max_angle,
-			key,
+			writer,
 		) {
 			return
 		}
 	}
 
 	EXTENT :: i16(mln_style.EXTENT)
-	geometry := &feature.geometry
 	switch placement {
 	case .Line:
 		clipped := clip_lines(geometry, 0, 0, EXTENT, EXTENT)
-		defer mln_style.tile_feature_geometry_collection_destroy(&clipped)
-		for line in clipped.rings {
-			anchors := line_anchors(line[:], &line_label, symbol_spacing, text_max_angle, self.overscaling)
-			defer delete(anchors, context.allocator)
-			quads := feature_symbols_quads(&symbols, slice.clone_to_dynamic(line[:], self.allocator), self.allocator)
-			defer support.arc_release(quads)
+		for line in clipped_lines_next(&clipped) {
+			anchors := line_anchors(
+				line,
+				&line_label,
+				symbol_spacing,
+				text_max_angle,
+				self.overscaling,
+				context.temp_allocator,
+			)
 			for &anchor in anchors {
 				too_close := has_text && symbol_layout_anchor_is_too_close(self, key, symbol_spacing / 2.0, &anchor)
 				if !too_close {
-					symbol_layout_add_symbol_instance(self, &symbols, feature, anchor, quads)
+					bucket_writer_add(writer, &symbols, anchor, line)
 				}
 			}
 		}
@@ -388,38 +360,27 @@ symbol_layout_add_feature :: proc(
 				continue
 			}
 			if anchor, ok := center_anchor(line[:], &line_label, text_max_angle); ok {
-				quads := feature_symbols_quads(
-					&symbols,
-					slice.clone_to_dynamic(line[:], self.allocator),
-					self.allocator,
-				)
-				defer support.arc_release(quads)
-				symbol_layout_add_symbol_instance(self, &symbols, feature, anchor, quads)
+				bucket_writer_add(writer, &symbols, anchor, line[:])
 			}
 		}
 	case .Point:
-		// Point labels only need their anchors. All the feature's
-		// anchors draw the same quads and none follows a line.
-		quads := feature_symbols_quads(&symbols, make(mln_style.Geometry_Coordinates, self.allocator), self.allocator)
-		defer support.arc_release(quads)
+		// Point labels only need their anchors: none follows a line.
 		switch feature.feature_type {
 		case .Polygon:
-			polygons := mln_style.classify_rings(geometry)
-			defer polygons_destroy(polygons)
-			for &polygon in polygons {
+			for &polygon in mln_style.classify_rings_borrowed(geometry) {
 				poi := polygon_pole(&polygon) or_continue
-				symbol_layout_add_symbol_instance(self, &symbols, feature, {point = ([2]f32)(poi)}, quads)
+				bucket_writer_add(writer, &symbols, {point = ([2]f32)(poi)}, nil)
 			}
 		case .Line_String:
 			for line in geometry.rings {
 				if len(line) > 0 {
-					symbol_layout_add_symbol_instance(self, &symbols, feature, {point = ([2]f32)(line[0])}, quads)
+					bucket_writer_add(writer, &symbols, {point = ([2]f32)(line[0])}, nil)
 				}
 			}
 		case .Point:
 			for points in geometry.rings {
 				for point in points {
-					symbol_layout_add_symbol_instance(self, &symbols, feature, {point = ([2]f32)(point)}, quads)
+					bucket_writer_add(writer, &symbols, {point = ([2]f32)(point)}, nil)
 				}
 			}
 		case .Unknown:
@@ -427,32 +388,18 @@ symbol_layout_add_feature :: proc(
 	}
 }
 
-// The pole of `polygon`, one of `mln_style.classify_rings`, to a pixel, in the
-// units of its tile; `ok` is false for an empty one.
+// The pole of `polygon`, whose rings are an outer one and its holes, to a pixel, in
+// the units of its tile; `ok` is false for an empty one. Takes temp memory.
 @(private = "file", require_results)
 polygon_pole :: proc(polygon: ^mln_style.Tile_Feature_Geometry_Collection) -> (pole: [2]f64, ok: bool) {
-	rings := make([dynamic][dynamic][2]f64, 0, len(polygon.rings))
-	defer {
-		for ring in rings {
-			delete(ring)
+	rings := make([][][2]f64, len(polygon.rings), context.temp_allocator)
+	for &points, i in rings {
+		points = make([][2]f64, len(polygon.rings[i]), context.temp_allocator)
+		for p, j in polygon.rings[i] {
+			points[j] = ([2]f64)(p)
 		}
-		delete(rings)
 	}
-	for ring in polygon.rings {
-		points := make([dynamic][2]f64, 0, len(ring))
-		for p in ring {
-			append(&points, ([2]f64)(p))
-		}
-		append(&rings, points)
-	}
-	return polylabel(rings[:], f64(mln_style.EXTENT) / mln_style.TILE_SIZE_D)
-}
-
-// Frees what `mln_style.classify_rings` returned from `context.allocator`.
-@(private = "file")
-polygons_destroy :: proc(polygons: []mln_style.Tile_Feature_Geometry_Collection) {
-	support.destroy_all(polygons[:], mln_style.tile_feature_geometry_collection_destroy)
-	delete(polygons, context.allocator)
+	return polylabel(rings, f64(mln_style.EXTENT) / mln_style.TILE_SIZE_D)
 }
 
 // What `symbol_layout_add_whole_feature` places a feature's symbols with.
@@ -465,10 +412,9 @@ Whole_Feature :: struct {
 	// How much of a line a label takes on either side of it.
 	reach:          f32,
 	symbols:        ^Feature_Symbols, // Borrowed: valid while the feature's symbols are added.
-	feature:        ^Symbol_Feature, // Borrowed: valid while the feature's symbols are added.
 	placement:      mln_style.Symbol_Placement_Type,
 	symbol_spacing: f32,
-	key:            string, // Borrowed: valid while the feature's symbols are added.
+	writer:         ^Bucket_Writer, // Borrowed: valid while the feature's symbols are added.
 }
 
 // `point`, in the ancestor's units, in the tile's, rounded.
@@ -503,24 +449,20 @@ whole_feature_add_along :: proc(
 			return cut_transform_to_cut(self.cut, point)
 		},
 		self,
-		layout.allocator,
+		context.temp_allocator,
 	)
 	// Labels repeated along a line keep apart from others of the
 	// same text; a line's center label doesn't.
 	too_close :=
 		self.placement == .Line &&
-		self.feature.formatted_text != nil &&
-		symbol_layout_anchor_is_too_close(layout, self.key, self.symbol_spacing / 2.0, &anchor)
-	if too_close {
-		delete(around)
-		return
+		self.symbols.feature.formatted_text != nil &&
+		symbol_layout_anchor_is_too_close(layout, self.symbols.key, self.symbol_spacing / 2.0, &anchor)
+	if !too_close {
+		bucket_writer_add(self.writer, self.symbols, anchor, around[:])
 	}
-	quads := feature_symbols_quads(self.symbols, around, layout.allocator)
-	defer support.arc_release(quads)
-	symbol_layout_add_symbol_instance(layout, self.symbols, self.feature, anchor, quads)
 }
 
-// Adds the symbols of a cut tile's `feature`, whose geometry is whole,
+// Adds the symbols of a cut tile's feature, whose geometry, `geometry`, is whole,
 // in the ancestor's units, where a layout of the ancestor would place
 // them, if they're in the tile: along its lines, at their centers, or
 // in its polygons. A label along a line takes the stretch of the line
@@ -531,12 +473,12 @@ symbol_layout_add_whole_feature :: proc(
 	self: ^Symbol_Layout,
 	cut: Cut_Transform,
 	symbols: ^Feature_Symbols,
-	feature: ^Symbol_Feature,
+	geometry: ^mln_style.Tile_Feature_Geometry_Collection,
 	placement: mln_style.Symbol_Placement_Type,
 	line_label: ^Anchors_Line_Label,
 	symbol_spacing: f32,
 	text_max_angle: f32,
-	key: string,
+	writer: ^Bucket_Writer,
 ) -> bool {
 	EXTENT :: f32(mln_style.EXTENT)
 	scale := f32(cut.scale)
@@ -567,21 +509,18 @@ symbol_layout_add_whole_feature :: proc(
 		keep           = {-margin, EXTENT + margin},
 		reach          = reach,
 		symbols        = symbols,
-		feature        = feature,
 		placement      = placement,
 		symbol_spacing = symbol_spacing,
-		key            = key,
+		writer         = writer,
 	}
-	geometry := &feature.geometry
 	switch placement {
 	case .Line:
 		clipped := clip_lines(geometry, 0, 0, i16(mln_style.EXTENT), i16(mln_style.EXTENT))
-		defer mln_style.tile_feature_geometry_collection_destroy(&clipped)
-		for line in clipped.rings {
+		for line in clipped_lines_next(&clipped) {
 			spacing := symbol_spacing / scale
 			overscaling := self.overscaling * scale
 			anchors := line_anchors_where(
-				line[:],
+				line,
 				&label,
 				spacing,
 				text_max_angle,
@@ -590,10 +529,10 @@ symbol_layout_add_whole_feature :: proc(
 					return whole_feature_kept(whole, point)
 				},
 				&whole,
+				context.temp_allocator,
 			)
-			defer delete(anchors, context.allocator)
 			for found in anchors {
-				whole_feature_add_along(&whole, self, line[:], found)
+				whole_feature_add_along(&whole, self, line, found)
 			}
 		}
 	case .Line_Center:
@@ -608,66 +547,20 @@ symbol_layout_add_whole_feature :: proc(
 			}
 		}
 	case .Point:
-		if feature.feature_type != .Polygon {
+		if symbols.feature.feature_type != .Polygon {
 			return false
 		}
-		polygons := mln_style.classify_rings(geometry)
-		defer polygons_destroy(polygons)
-		for &polygon in polygons {
+		for &polygon in mln_style.classify_rings_borrowed(geometry) {
 			// To a pixel of the ancestor, in its units, so that the
 			// label stays put as the map zooms past it.
 			pole := polygon_pole(&polygon) or_continue
 			poi := ([2]f32)(pole)
 			if whole_feature_kept(&whole, poi) {
-				point := whole_feature_to_tile(&whole, poi)
-				quads := feature_symbols_quads(
-					symbols,
-					make(mln_style.Geometry_Coordinates, self.allocator),
-					self.allocator,
-				)
-				defer support.arc_release(quads)
-				symbol_layout_add_symbol_instance(self, symbols, feature, {point = point}, quads)
+				bucket_writer_add(writer, symbols, {point = whole_feature_to_tile(&whole, poi)}, nil)
 			}
 		}
 	}
 	return true
-}
-
-// Adds `symbols`' symbol at `anchor`. Outside tile mode, only a symbol
-// anchored inside the tile is added: its neighbors add the others. Tile
-// mode adds them all, so that the tile draws the symbols that reach
-// into it and collides with its neighbors' symbols.
-//
-// Borrows `quads`: the symbol takes a reference of its own.
-@(private = "file")
-symbol_layout_add_symbol_instance :: proc(
-	self: ^Symbol_Layout,
-	symbols: ^Feature_Symbols,
-	feature: ^Symbol_Feature,
-	anchor: Anchor,
-	quads: ^Symbol_Quad_Set,
-) {
-	in_tile :: proc(at: f32) -> bool {
-		return 0.0 <= at && at < f32(mln_style.EXTENT)
-	}
-	if self.mode != .Tile && !(in_tile(anchor.point.x) && in_tile(anchor.point.y)) {
-		return
-	}
-	append(
-		&self.symbols,
-		feature_symbols_symbol(symbols, anchor, support.arc_clone(quads), &self.symbol_instance_pools, self.allocator),
-	)
-	if self.sort_features_by_key {
-		length := len(self.symbols)
-		if n := len(self.sort_key_ranges); n > 0 && self.sort_key_ranges[n - 1].sort_key == feature.sort_key {
-			self.sort_key_ranges[n - 1].end = length
-		} else {
-			append(
-				&self.sort_key_ranges,
-				Sort_Key_Range{sort_key = feature.sort_key, start = length - 1, end = length},
-			)
-		}
-	}
 }
 
 // Whether a label of `text` was added within `repeat_distance` of

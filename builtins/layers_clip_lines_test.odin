@@ -4,6 +4,7 @@ package mln_builtins
 
 import "core:testing"
 import mln_style "mln:style"
+import "mln:support"
 import "mln:support/testkit"
 
 // Takes ownership of `lines` and `expected`.
@@ -15,12 +16,18 @@ lines_are_clipped_to_the_box_and_joined_where_they_stay_in_it :: proc(
 	defer mln_style.tile_feature_geometry_collection_destroy(&lines)
 	defer mln_style.tile_feature_geometry_collection_destroy(&expected)
 	clipped := clip_lines(&lines, 0, 0, 10, 10)
-	defer mln_style.tile_feature_geometry_collection_destroy(&clipped)
+	rings := make([dynamic]mln_style.Geometry_Coordinates, context.temp_allocator)
+	for line in clipped_lines_next(&clipped) {
+		append(&rings, support.list_view(line))
+	}
+	collected := mln_style.Tile_Feature_Geometry_Collection {
+		rings = rings,
+	}
 	testing.expectf(
 		t,
-		mln_style.tile_feature_geometry_collection_equal(&clipped, &expected),
+		mln_style.tile_feature_geometry_collection_equal(&collected, &expected),
 		"%v, not %v",
-		clipped.rings[:],
+		rings[:],
 		expected.rings[:],
 	)
 }

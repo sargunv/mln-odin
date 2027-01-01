@@ -178,38 +178,16 @@ shaped_text_orientations_any :: proc(self: ^Shaped_Text_Orientations) -> ^mln_en
 }
 
 // The quads of a symbol's text and icon, which the symbols at each anchor
-// of a line share.
-//
-// Share it with `support.arc_create(quads, symbol_quad_set_destroy,
-// allocator)`. Held by value it has a zero `arc` and is freed with
-// `symbol_quad_set_destroy`.
+// of a feature share. In temp memory: valid while the feature's symbols are added.
 @(private)
 Symbol_Quad_Set :: struct {
-	using arc:     support.Arc,
-	line:          mln_style.Geometry_Coordinates, // Owned.
 	single_line:   bool,
 	// By justification (`int(Justification.Right)`); single-line text has only
 	// right-justified quads.
-	horizontal:    [3]Symbol_Quads, // Owned.
-	vertical:      Symbol_Quads, // Owned.
-	icon:          Maybe(Symbol_Quads), // Owned.
-	vertical_icon: Maybe(Symbol_Quads), // Owned.
-}
-
-@(private)
-symbol_quad_set_destroy :: proc(self: ^Symbol_Quad_Set) {
-	delete(self.line)
-	for &quads in self.horizontal {
-		delete(quads)
-		quads = {}
-	}
-	delete(self.vertical)
-	if quads, ok := self.icon.?; ok {
-		delete(quads)
-	}
-	if quads, ok := self.vertical_icon.?; ok {
-		delete(quads)
-	}
+	horizontal:    [3]Symbol_Quads,
+	vertical:      Symbol_Quads,
+	icon:          Maybe(Symbol_Quads),
+	vertical_icon: Maybe(Symbol_Quads),
 }
 
 @(private)
@@ -226,25 +204,6 @@ symbol_quad_set_text_writing_modes :: proc(self: ^Symbol_Quad_Set) -> Writing_Mo
 	}
 	vertical := len(self.vertical) > 0
 	return writing_mode_make(horizontal, vertical)
-}
-
-// A symbol as layout makes it: its bucket's symbol, whose runs the bucket
-// sets as it adds the quads, with the index of its feature among the
-// layout's. Free it with `laid_out_symbol_destroy`.
-@(private)
-Laid_Out_Symbol :: struct {
-	symbol:      Symbol_Instance, // Owned.
-	quads:       ^Symbol_Quad_Set, // Strong.
-	feature:     int,
-	text_offset: [2]f32,
-	icon_offset: [2]f32,
-}
-
-@(private)
-laid_out_symbol_destroy :: proc(self: ^Laid_Out_Symbol) {
-	symbol_instance_destroy(&self.symbol)
-	support.arc_release(self.quads)
-	self^ = {}
 }
 
 // The runs of a symbol's text in its bucket's text buffer: each run is a

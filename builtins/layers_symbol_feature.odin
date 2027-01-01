@@ -101,8 +101,11 @@ vertical_text_destroy :: proc(self: ^Vertical_Text) {
 @(private)
 Symbol_Feature :: struct {
 	feature_type:      mln_style.Feature_Type,
-	// The geometry to lay out, which `merge_lines` merges.
+	// The geometry to lay out along, which `merge_lines` merges; empty where
+	// `reads_geometry`.
 	geometry:          mln_style.Tile_Feature_Geometry_Collection, // Owned.
+	// Whether the bucket reads the geometry from the source layer.
+	reads_geometry:    bool,
 	// The text sizes at the tile's zoom and one zoom higher, which pick the
 	// scale of color glyphs and shape the label.
 	text_sizes:        [2]f32,
@@ -115,7 +118,7 @@ Symbol_Feature :: struct {
 	icon:              Maybe(mln_style.Expression_Image), // Owned.
 	sort_key:          f32,
 	index:             int,
-	// Whether `geometry` is in an overzoomed ancestor tile's
+	// Whether the geometry is in an overzoomed ancestor tile's
 	// units (from `mln_engine.Uncut`) rather than this tile's units.
 	in_ancestor_units: bool,
 	// What the language, the icon and `vertical_text`'s box are from.
@@ -145,6 +148,7 @@ symbol_feature_clone :: proc(self: ^Symbol_Feature, allocator := context.allocat
 		sort_key          = self.sort_key,
 		index             = self.index,
 		in_ancestor_units = self.in_ancestor_units,
+		reads_geometry    = self.reads_geometry,
 		allocator         = allocator,
 	}
 	if language, ok := self.text_language.?; ok {

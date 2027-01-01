@@ -109,6 +109,9 @@ circle_layout_build :: proc(
 ) {
 	self := self
 	defer circle_layout_destroy(&self)
+	if len(self.features) == 0 {
+		return {}, false, nil
+	}
 	source_layer := mln_engine.build_cx_source_layer(cx) or_return
 	defer mln_engine.tile_layer_destroy(&source_layer)
 	built := circle_bucket_default()

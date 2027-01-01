@@ -9,7 +9,7 @@ import serde_json "mln:third_party/serde_json"
 
 // A polygon of polylabel's fixtures (testdata/polylabel), in temp memory. A
 // fixture that doesn't parse ends the test.
-fixture :: proc(t: ^testing.T, name: string) -> [][dynamic][2]f64 {
+fixture :: proc(t: ^testing.T, name: string) -> [][][2]f64 {
 	text, ok := testkit.read_crate_file(
 		t,
 		"crates/core/builtins",
@@ -23,7 +23,7 @@ fixture :: proc(t: ^testing.T, name: string) -> [][dynamic][2]f64 {
 	if err != nil {
 		testing.fail_now(t, "the fixture is no JSON")
 	}
-	polygon := make([dynamic][dynamic][2]f64, context.temp_allocator)
+	polygon := make([dynamic][][2]f64, context.temp_allocator)
 	for ring_ in rings.(serde_json.Array) {
 		ring := make([dynamic][2]f64, context.temp_allocator)
 		for point in ring_.(serde_json.Array) {
@@ -38,17 +38,17 @@ fixture :: proc(t: ^testing.T, name: string) -> [][dynamic][2]f64 {
 			}
 			append(&ring, [2]f64{x, y})
 		}
-		append(&polygon, ring)
+		append(&polygon, ring[:])
 	}
 	return polygon[:]
 }
 
 // The polygon of one ring of `points`, in temp memory.
-ring :: proc(points: [][2]f64) -> [][dynamic][2]f64 {
+ring :: proc(points: [][2]f64) -> [][][2]f64 {
 	exterior := make([dynamic][2]f64, 0, len(points), context.temp_allocator)
 	append(&exterior, ..points)
-	polygon := make([][dynamic][2]f64, 1, context.temp_allocator)
-	polygon[0] = exterior
+	polygon := make([][][2]f64, 1, context.temp_allocator)
+	polygon[0] = exterior[:]
 	return polygon
 }
 

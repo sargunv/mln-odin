@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:slice"
 import mln_style "mln:style"
 import "mln:support"
 
@@ -77,30 +76,54 @@ clip_to_box :: proc(
 	return segment, true
 }
 
+// Lines that `clip_lines` made, one after the other. Loop with `for line in
+// clipped_lines_next(&clipped)`.
+@(private)
+Clipped_Lines :: struct {
+	points: [dynamic]mln_style.Geometry_Coordinate, // Owned.
+	// Where each line ends in `points`.
+	ends:   [dynamic]int, // Owned.
+	// The index of the next line.
+	next:   int,
+}
+
+// The next line. Borrowed: valid while the lines live.
+@(private)
+clipped_lines_next :: proc(self: ^Clipped_Lines) -> (line: []mln_style.Geometry_Coordinate, ok: bool) {
+	if self.next >= len(self.ends) {
+		return nil, false
+	}
+	start := self.ends[self.next - 1] if self.next > 0 else 0
+	end := self.ends[self.next]
+	self.next += 1
+	return self.points[start:end], true
+}
+
 // Clips `lines` to the box `[x1, x2) × [y1, y2)`. A segment that crosses
 // the box is cut where it meets an edge, so it can end on `x2` or `y2`.
 // Consecutive clipped segments that meet are joined into one line, also
-// across the input lines. Returns memory from `allocator`; free it with
-// `mln_style.tile_feature_geometry_collection_destroy`.
+// across the input lines. Returns memory from `allocator`, temp memory by default.
 @(private, require_results)
 clip_lines :: proc(
 	lines: ^mln_style.Tile_Feature_Geometry_Collection,
 	x1, y1, x2, y2: i16,
-	allocator := context.allocator,
-) -> mln_style.Tile_Feature_Geometry_Collection {
-	clipped_lines := mln_style.tile_feature_geometry_collection_make(allocator)
+	allocator := context.temp_allocator,
+) -> Clipped_Lines {
+	clipped := Clipped_Lines {
+		points = make([dynamic]mln_style.Geometry_Coordinate, allocator),
+		ends   = make([dynamic]int, allocator),
+	}
 	for line in lines.rings {
 		for i in 1 ..< len(line) {
 			segment := clip_to_box({line[i - 1], line[i]}, x1, y1, x2, y2, false) or_continue
-			if count := len(clipped_lines.rings); count > 0 {
-				last := &clipped_lines.rings[count - 1]
-				if last[len(last) - 1] == segment[0] {
-					append(last, segment[1])
-					continue
-				}
+			if count := len(clipped.ends); count > 0 && clipped.points[len(clipped.points) - 1] == segment[0] {
+				append(&clipped.points, segment[1])
+				clipped.ends[count - 1] = len(clipped.points)
+				continue
 			}
-			append(&clipped_lines.rings, slice.clone_to_dynamic(segment[:], allocator))
+			append(&clipped.points, segment[0], segment[1])
+			append(&clipped.ends, len(clipped.points))
 		}
 	}
-	return clipped_lines
+	return clipped
 }

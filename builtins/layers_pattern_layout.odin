@@ -108,6 +108,7 @@ pattern_feature_destroy :: proc(self: ^Pattern_Feature) {
 @(private)
 Pattern_Layout :: struct($S: typeid) {
 	features:  Features, // Owned.
+	// The zero value without features.
 	layout:    intrinsics.type_field_type(S, "layout"), // Owned, from `allocator`.
 	allocator: runtime.Allocator,
 }
@@ -177,7 +178,6 @@ pattern_layout_make :: proc(
 	parameters := mln_engine.layout_cx_parameters(cx)
 	defer mln_style.property_evaluation_parameters_destroy(&parameters)
 	layout.allocator = context.allocator
-	layout.layout = pattern_layout_spec_evaluate_layout(S, group[0], &parameters)
 
 	Data_Driven :: struct {
 		layer_id: string, // Borrowed from the group.
@@ -206,6 +206,9 @@ pattern_layout_make :: proc(
 			pattern_layout_destroy(&layout)
 			return {}, indexes_err
 		}
+		if len(indexes) != 0 {
+			layout.layout = pattern_layout_spec_evaluate_layout(S, group[0], &parameters)
+		}
 		layout.features = indexes
 		return layout, nil
 	}
@@ -223,6 +226,9 @@ pattern_layout_make :: proc(
 		if !pattern_layout_spec_draws(S, &feature.geometry_tile_feature) ||
 		   !mln_engine.selection_selects(&selection, &feature.geometry_tile_feature) {
 			continue
+		}
+		if len(features) == 0 {
+			layout.layout = pattern_layout_spec_evaluate_layout(S, group[0], &parameters)
 		}
 		pattern_dependency_map := make(mln_engine.Pattern_Layer_Map)
 		for layer in data_driven {
@@ -294,16 +300,24 @@ pattern_layout_build :: proc(
 	intrinsics.type_field_type(S, "type") {
 	self := self
 	defer pattern_layout_destroy(&self)
+	switch features in self.features {
+	case [dynamic]int:
+		if len(features) == 0 {
+			return {}, false, nil
+		}
+	case [dynamic]Pattern_Feature:
+		if len(features) == 0 {
+			return {}, false, nil
+		}
+	}
 	pattern_positions := mln_engine.build_cx_pattern_positions(cx)
 	source_layer := mln_engine.build_cx_source_layer(cx) or_return
 	defer mln_engine.tile_layer_destroy(&source_layer)
 	built := pattern_layout_spec_create_bucket(S, &self.layout, cx)
 
-	layers := mln_engine.build_cx_layers_by_id(cx)
-	defer mln_style.sorted_map_destroy(&layers)
-	it := mln_style.sorted_map_iter(&layers)
-	for layer_id, layer_properties in mln_style.sorted_map_iter_next(&it) {
-		pattern_property := pattern_layout_spec_pattern_property(S, layer_properties^)
+	for layer_properties in cx.layers {
+		layer_id := layer_properties.style.id
+		pattern_property := pattern_layout_spec_pattern_property(S, layer_properties)
 		if mln_style.evaluated_is_constant(pattern_property) {
 			pattern := mln_style.evaluated_faded(pattern_property)
 			from, to := pattern.from.image_id, pattern.to.image_id

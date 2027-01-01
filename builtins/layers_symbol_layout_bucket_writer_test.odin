@@ -16,9 +16,11 @@ expect_distances :: proc(t: ^testing.T, ys: []i16, anchor: Anchor, expected: []f
 		append(&line, [2]i16{1, y})
 	}
 	anchor := anchor
-	distances := tile_distances(line[:], &anchor)
-	defer delete(distances, context.allocator)
-	testing.expectf(t, slice.equal(distances, expected), "%v != %v", distances, expected, loc = loc)
+	distances := make([dynamic]f32)
+	defer delete(distances)
+	range := push_tile_distances(&distances, line[:], &anchor)
+	testing.expect_value(t, range, Pool_Range{0, u32(len(ys))})
+	testing.expectf(t, slice.equal(distances[:], expected), "%v != %v", distances, expected, loc = loc)
 }
 
 @(test)

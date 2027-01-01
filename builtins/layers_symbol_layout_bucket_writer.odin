@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "base:runtime"
 import "core:math"
 import "core:math/linalg"
 import "core:strings"
@@ -29,20 +28,24 @@ section_options_to_object :: proc(
 	return result
 }
 
-// The distance along `line` from `anchor` to each of its vertices, on
-// either side of the anchor's segment; zeros for an anchor without one.
-//
-// Returns memory from `allocator`; free it with `delete`.
+// Appends to `pool` the distance along `line` from `anchor` to each of its
+// vertices, on either side of the anchor's segment, or zeros for an anchor without
+// one, and returns where they are.
 @(private, require_results)
-tile_distances :: proc(
+push_tile_distances :: proc(
+	pool: ^[dynamic]f32,
 	line: []mln_style.Geometry_Coordinate,
 	anchor: ^Anchor,
-	allocator := context.allocator,
-) -> []f32 {
-	distances := make([]f32, len(line), allocator)
+) -> Pool_Range {
+	start := len(pool)
+	for _ in line {
+		append(pool, 0.0)
+	}
+	distances := pool[start:]
+	range := Pool_Range{u32(start), u32(len(line))}
 	segment, ok := anchor.segment.?
 	if !ok || segment >= len(line) {
-		return distances
+		return range
 	}
 	sum, previous := f32(0.0), anchor.point
 	for i in segment + 1 ..< len(line) {
@@ -58,22 +61,25 @@ tile_distances :: proc(
 		distances[i] = sum
 		previous = point
 	}
-	return distances
+	return range
 }
 
 // Different sections of a feature can share paint if their overrides agree. The
 // straight color bits keep even out-of-gamut colors distinct.
-@(private = "file")
+@(private)
 Text_Paint_Key :: struct {
 	feature:   int,
 	has_color: bool,
 	color:     [4]u32,
 }
 
-// Adds laid-out symbols' quads to a bucket's buffers, as runs. Stack-built;
+// Adds symbols to a bucket, and their quads to its buffers, as runs. Stack-built;
 // never stored.
-@(private = "file")
+@(private)
 Bucket_Writer :: struct {
+	symbols:                  ^[dynamic]Symbol_Instance, // Borrowed: valid while the bucket is built.
+	pools:                    ^Symbol_Instance_Pools, // Borrowed: valid while the bucket is built.
+	sort_key_ranges:          ^[dynamic]Sort_Key_Range, // Borrowed: valid while the bucket is built.
 	text:                     ^Buffer, // Borrowed: valid while the bucket is built, as every pointer here is.
 	icon:                     ^Buffer, // Borrowed: valid while the bucket is built.
 	sdf_icon:                 ^Buffer, // Borrowed: valid while the bucket is built.
@@ -88,6 +94,8 @@ Bucket_Writer :: struct {
 	icon_rows:                Maybe(map[int]u32),
 	text_rows:                Maybe(map[Text_Paint_Key]u32),
 	allow_vertical_placement: bool,
+	sort_features_by_key:     bool,
+	mode:                     mln_engine.Map_Mode,
 	canonical:                ^mln_style.Canonical_Tile_ID, // Borrowed: valid while the bucket is built.
 	world:                    ^mln_style.World_Mapping, // Borrowed: valid while the bucket is built.
 }
@@ -140,8 +148,10 @@ Text_Writer :: struct {
 // without one (nil).
 @(private = "file")
 text_writer_populate_section :: proc(self: ^Text_Writer, section: ^mln_engine.Section, length: int) {
-	object := section_options_to_object(section) if section != nil else mln_style.object_type_make()
-	defer mln_style.sorted_map_destroy(&object)
+	object := mln_style.object_type_make(context.temp_allocator)
+	if section != nil {
+		object = section_options_to_object(section, context.temp_allocator)
+	}
 	value := mln_style.Expression_Value(&object)
 	positions: mln_engine.Image_Positions
 	cx := mln_engine.Populate_Context {
@@ -212,18 +222,26 @@ text_writer_row :: proc(self: ^Text_Writer, section_index: int) -> (row: u32, ok
 	return row, true
 }
 
-// Adds the runs of `laid_out`, a symbol of `feature`, whose sizes and paint
-// values are of `tile_feature`, and returns its symbol with them set. Takes
-// ownership of `laid_out`; free the symbol with `symbol_instance_destroy`.
-@(private = "file", require_results)
+// Adds the symbol of `symbols` at `anchor` on `line`, which is empty for a label
+// at a point. Outside tile mode, only a symbol
+// anchored inside the tile is added: its neighbors add the others. Tile
+// mode adds them all, so that the tile draws the symbols that reach
+// into it and collides with its neighbors' symbols.
+@(private)
 bucket_writer_add :: proc(
 	self: ^Bucket_Writer,
-	laid_out: Laid_Out_Symbol,
-	feature: ^Symbol_Feature,
-	tile_feature: ^mln_style.Geometry_Tile_Feature,
-) -> Symbol_Instance {
-	symbol, quads := laid_out.symbol, laid_out.quads
-	defer support.arc_release(quads)
+	symbols: ^Feature_Symbols,
+	anchor: Anchor,
+	line: []mln_style.Geometry_Coordinate,
+) {
+	in_tile :: proc(at: f32) -> bool {
+		return 0.0 <= at && at < f32(mln_style.EXTENT)
+	}
+	if self.mode != .Tile && !(in_tile(anchor.point.x) && in_tile(anchor.point.y)) {
+		return
+	}
+	feature, tile_feature, quads := symbols.feature, symbols.tile_feature, &symbols.quads
+	symbol := feature_symbols_symbol(symbols, anchor, line, self.pools, self.symbols.allocator)
 	base := Run_Info {
 		anchor        = symbol.anchor,
 		height_offset = symbol.height_offset,
@@ -235,25 +253,25 @@ bucket_writer_add :: proc(
 		add :: proc(
 			self: ^Bucket_Writer,
 			buffer: ^Buffer,
-			quads: ^Symbol_Quad_Set,
+			line: []mln_style.Geometry_Coordinate,
 			base: ^Run_Info,
 			run_quads: []Symbol_Quad,
 			writing_modes: Writing_Mode,
 		) -> u32 {
 			info := run_info_in(base, self.allow_vertical_placement, writing_modes)
-			info.line = pool_range_extend(&buffer.pools.lines, quads.line[:])
+			info.line = pool_range_extend(&buffer.pools.lines, line)
 			return add_run(buffer, &info, run_quads)
 		}
 
 		icon_base := base
 		icon_base.size = symbol_size_binder_vertex_size_data(self.icon_size, tile_feature, self.canonical)
-		icon_base.offset = laid_out.icon_offset
+		icon_base.offset = symbols.shaped.icon_offset
 		icon_base.map_aligned = icon.rotation == .Map
 		buffer := self.sdf_icon if icon.sdf else self.icon
 		icon_quads_, _ := quads.icon.?
-		icon.run = add(self, buffer, quads, &icon_base, icon_quads_[:], .None)
+		icon.run = add(self, buffer, line, &icon_base, icon_quads_[:], .None)
 		if vertical_quads, has_vertical := quads.vertical_icon.?; has_vertical {
-			icon.vertical_run = add(self, buffer, quads, &icon_base, vertical_quads[:], .Vertical)
+			icon.vertical_run = add(self, buffer, line, &icon_base, vertical_quads[:], .Vertical)
 		} else {
 			icon.vertical_run = nil
 		}
@@ -296,12 +314,10 @@ bucket_writer_add :: proc(
 			base         = base,
 		}
 		writer.base.size = symbol_size_binder_vertex_size_data(self.text_size, tile_feature, self.canonical)
-		writer.base.offset = laid_out.text_offset
+		writer.base.offset = symbols.shaped.text_offset
 		// The text's runs share its line and the distances along it.
-		distances := tile_distances(quads.line[:], &symbol.anchor)
-		defer delete(distances, context.allocator)
-		writer.base.tile_distances = pool_range_extend(&buffer.pools.tile_distances, distances)
-		writer.base.line = pool_range_extend(&buffer.pools.lines, quads.line[:])
+		writer.base.tile_distances = push_tile_distances(&buffer.pools.tile_distances, line, &symbol.anchor)
+		writer.base.line = pool_range_extend(&buffer.pools.lines, line)
 
 		// A label laid out vertically can have sections of its own:
 		// font faces shape its upright and sideways runs apart.
@@ -339,7 +355,17 @@ bucket_writer_add :: proc(
 			text.runs.vertical = text_writer_add(&writer, quads.vertical[:], vertical_sections, .Vertical)
 		}
 	}
-	return symbol
+
+	append(self.symbols, symbol)
+	if !self.sort_features_by_key {
+		return
+	}
+	length, ranges := len(self.symbols), self.sort_key_ranges
+	if n := len(ranges); n > 0 && ranges[n - 1].sort_key == feature.sort_key {
+		ranges[n - 1].end = length
+	} else {
+		append(ranges, Sort_Key_Range{sort_key = feature.sort_key, start = length - 1, end = length})
+	}
 }
 
 // Adds `quads` to `buffer` as one run, and returns the run's index.
@@ -433,15 +459,17 @@ add_quad :: proc(buffer: ^Buffer, run: ^Run_Info, quad: ^Symbol_Quad) -> int {
 	return indexed_add_keyed(&indexed, vertices, first, run.sort_key, [][3]u32{{0, 1, 2}, {1, 2, 3}})
 }
 
-// The bucket of the layout's symbols, which it moves there with their pools,
-// sort key ranges, placement modes and camera filter: the bucket's memory is
-// from the layout's own allocator, as the filter's box is. Free it with
-// `symbol_bucket_destroy`. Sizes and paint values are of the features of
+// The bucket of the layout's symbols, made with what their glyphs and images
+// resolved to, to which the layout moves its placement modes and camera filter: the
+// bucket's memory is from the layout's own allocator, as the filter's box is. Free
+// it with `symbol_bucket_destroy`. Sizes and paint values are of the features of
 // `source_layer`, the tile's. The error lives in temp memory.
-@(private, require_results)
+@(private)
 symbol_layout_build_bucket :: proc(
 	self: ^Symbol_Layout,
 	source_layer: ^mln_engine.Tile_Layer,
+	glyphs: ^mln_engine.Glyph_Positions,
+	icons: ^mln_engine.Image_Positions,
 	first_load: bool,
 	canonical: ^mln_style.Canonical_Tile_ID,
 	world: ^mln_style.World_Mapping,
@@ -465,18 +493,18 @@ symbol_layout_build_bucket :: proc(
 	}
 	self.camera_filter = nil
 	flags := Symbol_Layout_Flags {
-		icons_need_linear        = self.icons_need_linear,
 		sort_features_by_y       = self.sort_features_by_y,
-		text_images              = self.text_images,
 		allow_vertical_placement = self.allow_vertical_placement,
 		placement_modes          = self.placement_modes,
 	}
 	self.placement_modes = make([dynamic]mln_style.Text_Writing_Mode_Type)
-	pools := self.symbol_instance_pools
-	self.symbol_instance_pools = symbol_instance_pools_default()
-	sort_key_ranges := self.sort_key_ranges
-	self.sort_key_ranges = make([dynamic]Sort_Key_Range)
-	bucket = symbol_bucket_make(style, flags, make([dynamic]Symbol_Instance), pools, sort_key_ranges)
+	bucket = symbol_bucket_make(
+		style,
+		flags,
+		make([dynamic]Symbol_Instance),
+		symbol_instance_pools_default(),
+		make([dynamic]Sort_Key_Range),
+	)
 	icon_rows: Maybe(map[int]u32)
 	text_rows: Maybe(map[Text_Paint_Key]u32)
 	for &paint in mln_style.sorted_map_values(&bucket.paint_properties) {
@@ -488,6 +516,9 @@ symbol_layout_build_bucket :: proc(
 		}
 	}
 	writer := Bucket_Writer {
+		symbols                  = &bucket.symbol_instances,
+		pools                    = &bucket.symbol_instance_pools,
+		sort_key_ranges          = &bucket.sort_key_ranges,
 		icon_rows                = icon_rows,
 		text_rows                = text_rows,
 		text                     = &bucket.text,
@@ -498,6 +529,8 @@ symbol_layout_build_bucket :: proc(
 		icon_size                = &bucket.icon_size_binder,
 		section_overrides        = symbol_bucket_has_format_section_overrides(&bucket),
 		allow_vertical_placement = self.allow_vertical_placement,
+		sort_features_by_key     = self.sort_features_by_key,
+		mode                     = self.mode,
 		canonical                = canonical,
 		world                    = world,
 	}
@@ -509,33 +542,13 @@ symbol_layout_build_bucket :: proc(
 			delete(rows)
 		}
 	}
-	symbols := &bucket.symbol_instances
-	reserve(symbols, len(self.symbols))
-	for laid_out, i in self.symbols {
-		feature := &self.features[laid_out.feature]
-		// Reading a feature takes temp memory: given back after each, but for
-		// an error, which lives there.
-		temp: runtime.Arena_Temp
-		if self.allocator != context.temp_allocator {
-			temp = runtime.default_temp_allocator_temp_begin()
-		}
-		tile_feature, feature_err := mln_engine.tile_layer_feature(source_layer, feature.index)
-		if feature_err != nil {
-			if temp.arena != nil {
-				runtime.arena_temp_ignore(temp)
-			}
-			// The writer took the symbols before this one.
-			remove_range(&self.symbols, 0, i)
-			symbol_bucket_destroy(&bucket)
-			return {}, mln_engine.error_from_tile_error(feature_err)
-		}
-		defer runtime.default_temp_allocator_temp_end(temp)
-		defer mln_engine.tile_data_feature_destroy(&tile_feature)
-		append(symbols, bucket_writer_add(&writer, laid_out, feature, &tile_feature.geometry_tile_feature))
+	if prepare_err := symbol_layout_prepare_symbols(self, source_layer, glyphs, icons, &writer); prepare_err != nil {
+		symbol_bucket_destroy(&bucket)
+		return {}, prepare_err
 	}
-	// The writer took their symbols.
-	clear(&self.symbols)
-	bucket.max_height_offset = max_height_offset(symbols[:])
+	bucket.icons_need_linear ||= self.icons_need_linear
+	bucket.text_images = self.text_images
+	bucket.max_height_offset = max_height_offset(bucket.symbol_instances[:])
 	bucket.just_reloaded = just_reloaded_make(!first_load)
 	return bucket, nil
 }

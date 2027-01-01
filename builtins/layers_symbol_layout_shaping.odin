@@ -82,30 +82,19 @@ evaluate_variable_offset :: proc(
 }
 
 // What `symbol_layout_prepare_symbols` made of a feature: its text shaped and
-// its icon placed in the image atlas. Free it with `shaped_feature_destroy`.
+// its icon placed in the image atlas. In temp memory: valid while the feature's
+// symbols are added.
 @(private)
 Shaped_Feature :: struct {
-	text:             Shaped_Text_Orientations, // Owned.
-	icon:             Maybe(mln_engine.Positioned_Icon), // Owned.
+	text:             Shaped_Text_Orientations,
+	icon:             Maybe(mln_engine.Positioned_Icon),
 	text_offset:      [2]f32,
 	icon_offset:      [2]f32,
-	variable_anchors: Maybe(mln_style.Variable_Anchor_Offset_Collection), // Owned.
+	variable_anchors: Maybe(mln_style.Variable_Anchor_Offset_Collection),
 	// `text-size` and `icon-size` a zoom level up, which size the symbols'
 	// collision boxes.
 	text_size:        f32,
 	icon_size:        f32,
-}
-
-@(private)
-shaped_feature_destroy :: proc(self: ^Shaped_Feature) {
-	shaped_text_orientations_destroy(&self.text)
-	if icon, ok := &self.icon.?; ok {
-		mln_engine.positioned_icon_destroy(icon)
-	}
-	if variable_anchors, ok := &self.variable_anchors.?; ok {
-		mln_style.variable_anchor_offset_collection_destroy(variable_anchors)
-	}
-	self^ = {}
 }
 
 // The feature's variable anchors and offsets, from either
@@ -192,7 +181,7 @@ symbol_layout_finalize_symbols :: proc(self: ^Symbol_Layout, results: ^mln_engin
 	)
 	defer support.arc_release(unshaped)
 	for &feature in self.features {
-		if len(feature.geometry.rings) == 0 {
+		if len(feature.geometry.rings) == 0 && !feature.reads_geometry {
 			continue
 		}
 
@@ -226,19 +215,20 @@ symbol_layout_finalize_symbols :: proc(self: ^Symbol_Layout, results: ^mln_engin
 	self.has_font_text = false
 }
 
-// Prepares the symbols once their glyphs and images are available. Expressions
-// read the features of `source_layer`, the tile's. The error lives in temp
-// memory.
+// Lays out the symbols with their glyphs and images, and adds them to `writer`.
+// Expressions read the features of `source_layer`, the tile's. The error lives in
+// temp memory.
 @(private)
 symbol_layout_prepare_symbols :: proc(
 	self: ^Symbol_Layout,
 	source_layer: ^mln_engine.Tile_Layer,
 	glyphs: ^mln_engine.Glyph_Positions,
 	icons: ^mln_engine.Image_Positions,
+	writer: ^Bucket_Writer,
 ) -> mln_style.Error {
 	ONE_EM :: mln_engine.ONE_EM
 	// `text` shaped with `options` for one writing mode, anchor and
-	// justification.
+	// justification, in temp memory.
 	apply_shaping :: proc(
 		text: ^mln_engine.Tagged_String,
 		options: mln_engine.Shaping_Options,
@@ -252,7 +242,7 @@ symbol_layout_prepare_symbols :: proc(
 		options.writing_mode = writing_mode
 		options.anchor = anchor
 		options.justify = justify
-		return mln_engine.shape_text(text, &options, glyphs, icons)
+		return mln_engine.shape_text(text, &options, glyphs, icons, context.temp_allocator)
 	}
 	// The text that a vertical layout of `feature` shapes: its own once font
 	// faces shaped it, else `formatted_text`.
@@ -272,17 +262,27 @@ symbol_layout_prepare_symbols :: proc(
 	is_point_placement := mln_style.evaluated_uniform(&layout.symbol_placement) == .Point
 	text_along_line := mln_style.evaluated_uniform(&layout.text_rotation_alignment) != .Viewport && !is_point_placement
 
-	for &layout_feature, feature_index in self.features {
-		if len(layout_feature.geometry.rings) == 0 {
+	uncut, _ := mln_engine.tile_layer_uncut(source_layer)
+	for &layout_feature in self.features {
+		if len(layout_feature.geometry.rings) == 0 && !layout_feature.reads_geometry {
 			continue
 		}
-		// Reading a feature takes temp memory: given back after each, but for
-		// an error, which lives there.
+		// What the bucket doesn't keep of a feature is in temp memory: given back
+		// after each, but for an error, which lives there.
 		temp: runtime.Arena_Temp
 		if self.allocator != context.temp_allocator {
 			temp = runtime.default_temp_allocator_temp_begin()
 		}
 		tile_feature, feature_err := mln_engine.tile_layer_feature(source_layer, layout_feature.index)
+		defer mln_engine.tile_data_feature_destroy(&tile_feature)
+		geometry := &layout_feature.geometry
+		if feature_err == nil && layout_feature.reads_geometry {
+			if layout_feature.in_ancestor_units {
+				geometry = mln_engine.uncut_geometry(uncut, layout_feature.index)
+			} else {
+				geometry, feature_err = mln_engine.tile_data_feature_geometry(&tile_feature)
+			}
+		}
 		if feature_err != nil {
 			if temp.arena != nil {
 				runtime.arena_temp_ignore(temp)
@@ -290,7 +290,9 @@ symbol_layout_prepare_symbols :: proc(
 			return mln_engine.error_from_tile_error(feature_err)
 		}
 		defer runtime.default_temp_allocator_temp_end(temp)
-		defer mln_engine.tile_data_feature_destroy(&tile_feature)
+		if geometry == nil || len(geometry.rings) == 0 {
+			continue
+		}
 		feature := &tile_feature.geometry_tile_feature
 
 		shaped_text_orientations: Shaped_Text_Orientations
@@ -323,7 +325,7 @@ symbol_layout_prepare_symbols :: proc(
 				max_width = mln_style.evaluated_evaluate(&layout.text_max_width, &cx) * ONE_EM
 			}
 
-			variable_anchors = symbol_layout_text_variable_anchor_offset(self, feature)
+			variable_anchors = symbol_layout_text_variable_anchor_offset(self, feature, context.temp_allocator)
 			text_anchor := mln_style.evaluated_evaluate(&layout.text_anchor, &cx)
 			variable_anchor_offsets, has_variable_anchors := &variable_anchors.?
 			has_variable_anchors &&= !mln_style.variable_anchor_offset_collection_is_empty(variable_anchor_offsets)
@@ -361,8 +363,7 @@ symbol_layout_prepare_symbols :: proc(
 			// If this layer uses text-variable-anchor, generate shapings
 			// for all justification possibilities.
 			if !text_along_line && has_variable_anchors {
-				justifications := make([dynamic]mln_style.Text_Justify_Type)
-				defer delete(justifications)
+				justifications := make([dynamic]mln_style.Text_Justify_Type, context.temp_allocator)
 				if text_justify == .Auto {
 					for anchor_offset in mln_style.variable_anchor_offset_collection_into_iter(variable_anchor_offsets) {
 						append(&justifications, mln_engine.anchor_justification(anchor_offset.anchor_type))
@@ -388,14 +389,10 @@ symbol_layout_prepare_symbols :: proc(
 						icons,
 					)
 					if mln_engine.shaping_is_empty(&shaping) {
-						mln_engine.shaping_destroy(&shaping)
 						continue
 					}
-					single := len(shaping.lines) == 1
-					held := &shaped_text_orientations.horizontal[int(justification)]
-					mln_engine.shaping_destroy(held)
-					held^ = shaping
-					if single {
+					shaped_text_orientations.horizontal[int(justification)] = shaping
+					if len(shaping.lines) == 1 {
 						shaped_text_orientations.single_line = true
 						break
 					}
@@ -415,9 +412,7 @@ symbol_layout_prepare_symbols :: proc(
 					glyphs,
 					icons,
 				)
-				if mln_engine.shaping_is_empty(&shaping) {
-					mln_engine.shaping_destroy(&shaping)
-				} else {
+				if !mln_engine.shaping_is_empty(&shaping) {
 					shaped_text_orientations.horizontal[int(Justification.Right)] = shaping
 				}
 
@@ -443,7 +438,6 @@ symbol_layout_prepare_symbols :: proc(
 			if self.allow_vertical_placement && mln_engine.tagged_string_allows_vertical_writing_mode(formatted_text) {
 				vertical_text := text_to_verticalize(&layout_feature, formatted_text)
 				mln_engine.tagged_string_verticalize_punctuation(vertical_text)
-				mln_engine.shaping_destroy(&shaped_text_orientations.vertical)
 				shaped_text_orientations.vertical = apply_shaping(
 					vertical_text,
 					options,
@@ -463,6 +457,7 @@ symbol_layout_prepare_symbols :: proc(
 					image,
 					icon_offset,
 					mln_style.evaluated_evaluate(&layout.icon_anchor, &cx),
+					context.temp_allocator,
 				)
 				if image.pixel_ratio != self.pixel_ratio ||
 				   mln_style.evaluated_constant_or(&layout.icon_rotate, 1.0) != 0.0 {
@@ -486,9 +481,7 @@ symbol_layout_prepare_symbols :: proc(
 			self.text_images = max(self.text_images, text.images)
 		}
 		if text != nil || shaped.icon != nil {
-			symbol_layout_add_feature(self, feature_index, &layout_feature, feature, shaped, icons)
-		} else {
-			shaped_feature_destroy(&shaped)
+			symbol_layout_add_feature(self, &layout_feature, feature, geometry, &shaped, icons, writer)
 		}
 	}
 

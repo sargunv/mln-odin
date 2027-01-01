@@ -209,9 +209,6 @@ Symbol_Layout :: struct {
 	layer_paint_properties:      mln_style.Sorted_Map(string, ^mln_engine.Evaluated_Layer(mln_style.Symbol)),
 	// Shared by the bucket and the query records of its placed symbols.
 	bucket_leader_id:            ^support.Shared_String, // Strong.
-	symbols:                     [dynamic]Laid_Out_Symbol, // Owned.
-	symbol_instance_pools:       Symbol_Instance_Pools, // Owned.
-	sort_key_ranges:             [dynamic]Sort_Key_Range, // Owned.
 
 	// The anchors of the labels added along lines, by their text.
 	compare_text:                mln_style.Sorted_Map(string, [dynamic]Anchor), // Owned.
@@ -259,9 +256,6 @@ Symbol_Layout :: struct {
 symbol_layout_destroy :: proc(self: ^Symbol_Layout) {
 	mln_style.sorted_map_destroy(&self.layer_paint_properties)
 	support.arc_release(self.bucket_leader_id)
-	support.destroy_list(&self.symbols, laid_out_symbol_destroy)
-	symbol_instance_pools_destroy(&self.symbol_instance_pools)
-	delete(self.sort_key_ranges)
 	mln_style.sorted_map_destroy(&self.compare_text)
 	support.arc_release(self.source_layer_name)
 	if self.camera_filter != nil {
@@ -440,6 +434,24 @@ feature_loop_format :: proc(
 		}
 		section_scale := section.font_scale.? or_else 1.0
 		color_scale := mln_engine.color_scale_bucket(text_size * f32(section_scale) * this.pixel_ratio)
+		if self.glyph_type_tables.faces == nil {
+			// Without font faces, glyph PBFs draw every character.
+			if len(chars) != 0 {
+				feature_loop_add_run(
+					self,
+					&formatted_text,
+					&section,
+					section_font_stack,
+					chars,
+					mln_engine.Glyph_Font_Font_PBF,
+					ft.text_language,
+					color_scale,
+					upright,
+					true,
+				)
+			}
+			continue
+		}
 		glyph_types := glyph_type_tables_get(self.glyph_type_tables, section_font_stack[:])
 		char_types := glyph_type_table_assign(glyph_types, chars, upright)
 		// Where the run of characters of one type starts.
@@ -646,9 +658,6 @@ symbol_layout_lay_out :: proc(
 
 	this := Symbol_Layout {
 		bucket_leader_id            = support.shared_string_create(leader.id),
-		symbols                     = make([dynamic]Laid_Out_Symbol),
-		symbol_instance_pools       = symbol_instance_pools_default(),
-		sort_key_ranges             = make([dynamic]Sort_Key_Range),
 		compare_text                = mln_style.sorted_map_make(
 			string,
 			[dynamic]Anchor,
@@ -725,8 +734,6 @@ symbol_layout_lay_out :: proc(
 		}
 	}
 
-	this.layer_paint_properties = mln_engine.layers_by_id(layers)
-
 	geometry_layer := mln_engine.layout_cx_source_layer(cx) or_return
 	defer mln_engine.tile_layer_destroy(&geometry_layer)
 	font_faces := cx.parameters.font_faces
@@ -788,29 +795,32 @@ symbol_layout_lay_out :: proc(
 		// unedited polygons, whole: in the ancestor's units. Features
 		// edited by a transform stay in the cut tile's units. Expressions
 		// still read the tile's feature.
-		whole: ^mln_style.Tile_Feature_Geometry_Collection
-		if has_uncut &&
-		   !mln_engine.tile_layer_is_feature_edited(&geometry_layer, i) &&
-		   (placement != .Point || feature_type == .Polygon) {
-			whole = mln_engine.uncut_geometry(uncut, i)
-		}
+		whole :=
+			has_uncut &&
+			!mln_engine.tile_layer_is_feature_edited(&geometry_layer, i) &&
+			(placement != .Point || feature_type == .Polygon)
+		// Lines may merge with others; the bucket reads other geometry when it
+		// needs it.
 		geometry: mln_style.Tile_Feature_Geometry_Collection
-		if whole != nil {
-			geometry = mln_style.tile_feature_geometry_collection_clone(whole)
-		} else {
-			owned, geometry_err := mln_engine.tile_data_feature_owned_geometry(&feature)
-			if geometry_err != nil {
-				if temp.arena != nil {
-					runtime.arena_temp_ignore(temp)
-					temp = {}
+		if placement == .Line {
+			if whole {
+				geometry = mln_style.tile_feature_geometry_collection_clone(mln_engine.uncut_geometry(uncut, i))
+			} else {
+				owned, geometry_err := mln_engine.tile_data_feature_owned_geometry(&feature)
+				if geometry_err != nil {
+					if temp.arena != nil {
+						runtime.arena_temp_ignore(temp)
+						temp = {}
+					}
+					return {}, mln_engine.error_from_tile_error(geometry_err)
 				}
-				return {}, mln_engine.error_from_tile_error(geometry_err)
+				geometry = owned
 			}
-			geometry = owned
 		}
 		ft := symbol_feature_make(feature_type, geometry)
 		ft.index = i
-		ft.in_ancestor_units = whole != nil
+		ft.in_ancestor_units = whole
+		ft.reads_geometry = placement != .Line
 		feature_loop_add(&loop, ft, &feature.geometry_tile_feature, false)
 	}
 	if has_uncut && placement == .Line {
@@ -844,6 +854,10 @@ symbol_layout_lay_out :: proc(
 		}
 	}
 
+	if len(this.features) != 0 {
+		this.layer_paint_properties = mln_engine.layers_by_id(layers)
+	}
+
 	if this.sort_features_by_key {
 		sort_by_sort_key(this.features[:], proc(f: ^Symbol_Feature) -> f32 {return f.sort_key})
 	}
@@ -874,9 +888,9 @@ symbol_layout_needs_resources :: proc(group: []^mln_engine.Evaluated_Layer(mln_s
 	return true
 }
 
-// Prepares the symbols with what the glyphs and images resolved to
+// Lays out the symbols with what the glyphs and images resolved to
 // (`Build_Cx.resolved`), and the shaping of the text that font faces draw. `ok`
-// is false without symbols.
+// is false without symbols, or before those are resolved.
 //
 // Takes ownership of `self` on every path. The bucket's memory is from the
 // layout's allocator. The error lives in temp memory.
@@ -892,23 +906,20 @@ symbol_layout_build :: proc(
 	context.allocator = self.allocator
 	self := self
 	defer symbol_layout_destroy(&self)
-	if len(self.features) == 0 {
+	resolved := cx.resolved
+	if len(self.features) == 0 || resolved == nil {
 		return {}, false, nil
 	}
 	source_layer := mln_engine.build_cx_source_layer(cx) or_return
 	defer mln_engine.tile_layer_destroy(&source_layer)
-	if resolved := cx.resolved; resolved != nil {
-		if self.has_font_text {
-			symbol_layout_finalize_symbols(&self, &resolved.shaping)
-		}
-		symbol_layout_prepare_symbols(&self, &source_layer, &resolved.glyphs, &resolved.icons) or_return
-		if len(self.symbols) == 0 {
-			return {}, false, nil
-		}
+	if self.has_font_text {
+		symbol_layout_finalize_symbols(&self, &resolved.shaping)
 	}
 	built := symbol_layout_build_bucket(
 		&self,
 		&source_layer,
+		&resolved.glyphs,
+		&resolved.icons,
 		cx.first_load,
 		&cx.parameters.tile_id.canonical,
 		&cx.parameters.world,
