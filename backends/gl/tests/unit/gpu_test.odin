@@ -575,7 +575,7 @@ mixed_element :: proc(large: bool) -> Mixed_Storage_UBO {
 
 // Each member of an element reads as it was written, an integer too, at any global index.
 @(test)
-tests__gpu_test__packed_uvec4_storage_windows_unpack_integers_and_floats_accurately :: proc(t: ^testing.T) {
+tests__gpu_test__storage_blocks_upload_integers_and_floats_accurately :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	COUNT :: 160
 	drawn := [?]int{0, 1, 13, 14, 15, 112, 113, 114, COUNT - 1}

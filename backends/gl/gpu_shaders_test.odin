@@ -46,11 +46,16 @@ recording_gl :: proc() -> (gl: Gl) {
 		value := [3]f32{x, y, z}
 		record(location, &value, 3)
 	}
+	gl.Uniform4f = proc "c" (location: i32, x, y, z, w: f32) {
+		value := [4]f32{x, y, z, w}
+		record(location, &value, 4)
+	}
 	gl.Uniform4fv = proc "c" (location, count: i32, values: [^]f32) {
 		record(location, values, int(count) * 4)
 	}
-	gl.Uniform4uiv = proc "c" (location, count: i32, values: [^]u32) {
-		record(location, values, int(count) * 4)
+	gl.Uniform4ui = proc "c" (location: i32, x, y, z, w: u32) {
+		value := [4]u32{x, y, z, w}
+		record(location, &value, 4)
 	}
 	gl.UniformMatrix4fv = proc "c" (location, count: i32, transpose: bool, values: [^]f32) {
 		record(location, values, int(count) * 16)
@@ -72,9 +77,9 @@ set :: proc(block: ^Block, gl: ^Gl, data: []u32) -> []i32 {
 gpu__uniform_dedup_tests__struct_upload_only_emits_fields_whose_words_changed :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	gl := recording_gl()
-	MATRIX, COLOR, OFFSET, OPACITY, FLAGS :: 1, 2, 3, 4, 5
+	MATRIX, COLOR, OFFSET, OPACITY, FLAGS, BITS :: 1, 2, 3, 4, 5, 6
 	block := Block {
-		size = 96,
+		size = 112,
 	}
 	defer delete(block.values)
 	defer delete(block.uniforms)
@@ -83,22 +88,68 @@ gpu__uniform_dedup_tests__struct_upload_only_emits_fields_whose_words_changed ::
 	append(&block.uniforms, Block_Uniform{OFFSET, 80, .Vec2, 1})
 	append(&block.uniforms, Block_Uniform{OPACITY, 88, .Float, 1})
 	append(&block.uniforms, Block_Uniform{FLAGS, 92, .Int, 1})
+	append(&block.uniforms, Block_Uniform{BITS, 96, .Uvec4, 1})
 	bits :: proc(value: f32) -> u32 {return transmute(u32)value}
-	data := [24]u32 {
+	data := [28]u32 {
 		0  = bits(1),
 		16 = bits(0.5),
 		20 = bits(2),
 		22 = bits(0.75),
 		23 = 3,
+		24 = 0x1234_5678,
 	}
 
-	testing.expect(t, slice.equal(set(&block, &gl, data[:]), []i32{MATRIX, COLOR, OFFSET, OPACITY, FLAGS}))
+	testing.expect(t, slice.equal(set(&block, &gl, data[:]), []i32{MATRIX, COLOR, OFFSET, OPACITY, FLAGS, BITS}))
 	testing.expect_value(t, len(set(&block, &gl, data[:])), 0)
 	data[15] = bits(4)
 	testing.expect(t, slice.equal(set(&block, &gl, data[:]), []i32{MATRIX}))
 	testing.expect_value(t, recorded.words[0][15], bits(4))
+	data[27] = 99
+	testing.expect(t, slice.equal(set(&block, &gl, data[:]), []i32{BITS}))
+	testing.expect(t, slice.equal(recorded.words[0][:4], []u32{0x1234_5678, 0, 0, 99}))
 	data[22] = bits(0)
 	testing.expect(t, slice.equal(set(&block, &gl, data[:]), []i32{OPACITY}))
 	data[22] = bits(-0.0)
 	testing.expect(t, slice.equal(set(&block, &gl, data[:]), []i32{OPACITY}))
+}
+
+// So is the matrix of a flat projection, all that its programs read of it, from bytes at any
+// address, and of 0 where there are none.
+@(test)
+gpu__uniform_dedup_tests__single_mat4_at_zero_deduplicates_and_handles_unaligned_and_short_bytes :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	gl := recording_gl()
+	block := Block {
+		size = 64,
+	}
+	defer delete(block.values)
+	defer delete(block.uniforms)
+	append(&block.uniforms, Block_Uniform{1, 0, .Mat4, 1})
+	matrix_ := [16]f32 {
+		0  = 1,
+		5  = 2,
+		10 = 3,
+		15 = 1,
+	}
+	set_bytes :: proc(block: ^Block, gl: ^Gl, data: []u8) -> int {
+		recorded = {}
+		block_set(block, gl, {version = block.source.version + 1}, data)
+		return recorded.count
+	}
+
+	testing.expect_value(t, set_bytes(&block, &gl, slice.to_bytes(matrix_[:])), 1)
+	testing.expect_value(t, recorded.words[0][5], transmute(u32)f32(2))
+	testing.expect_value(t, set_bytes(&block, &gl, slice.to_bytes(matrix_[:])), 0)
+
+	matrix_[12] = -7.5
+	unaligned: [65]u8
+	copy(unaligned[1:], slice.to_bytes(matrix_[:]))
+	testing.expect_value(t, set_bytes(&block, &gl, unaligned[1:]), 1)
+	testing.expect_value(t, recorded.words[0][12], transmute(u32)f32(-7.5))
+
+	short: [16]u8
+	testing.expect_value(t, set_bytes(&block, &gl, short[:]), 1)
+	testing.expect(t, recorded.words[0] == {})
 }

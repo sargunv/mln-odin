@@ -16,8 +16,8 @@ import "mln:support"
 import "mln:support/testkit"
 
 // Defines that are internal to one shading language or graphics API rather than
-// shared program variant defines across all backends. `TILE_CLIP` is WGSL-only
-// (`mln_gfx.Caps.shader_tile_clip`).
+// shared program variant defines across all backends. `TILE_CLIP` is
+// for devices with `mln_gfx.Caps.shader_tile_clip`, those of browsers.
 BACKEND_INTERNAL_DEFINES :: [4]string{"GL_ES", "MLN_GL", "TILE_CLIP", "MLN_PER_VERTEX"}
 
 // Extracts every preprocessor symbol tested by `#ifdef`, `#ifndef`,

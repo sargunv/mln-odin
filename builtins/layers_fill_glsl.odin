@@ -37,6 +37,21 @@ ROUND_CORNER ::
 }
 `
 
+// Discards what is outside the tile, whose box is half open, under `TILE_CLIP`.
+@(private = "file")
+CLIP_FILL_TO_TILE :: `
+#ifdef TILE_CLIP
+    // Shift the half-open tile box [0, 8192) by 0.01 px via fwidth so pixel
+    // centers on a tile seam land on the right/bottom tile rather than both
+    // tiles discarding on f32 interpolation noise.
+    highp vec4 tile_clip_eps = fwidth(v_tile_clip) * 0.01;
+    if (v_tile_clip.x < -tile_clip_eps.x || v_tile_clip.y <= tile_clip_eps.y
+        || v_tile_clip.z < -tile_clip_eps.z || v_tile_clip.w <= tile_clip_eps.w) {
+        discard;
+    }
+#endif
+`
+
 // The varyings of the pattern fills and the pattern fill outlines, as a vertex
 // stage declares them.
 @(private = "file")
@@ -56,6 +71,9 @@ MLN_LOC(5) out lowp float v_opacity;
 #endif
 #ifdef PROJECTION_GLOBE
 MLN_LOC(7) out highp vec3 v_globe_normal;
+#endif
+#ifdef TILE_CLIP
+MLN_LOC(8) out highp vec4 v_tile_clip;
 #endif
 `
 
@@ -77,6 +95,9 @@ MLN_LOC(5) in lowp float v_opacity;
 #endif
 #ifdef PROJECTION_GLOBE
 MLN_LOC(7) in highp vec3 v_globe_normal;
+#endif
+#ifdef TILE_CLIP
+MLN_LOC(8) in highp vec4 v_tile_clip;
 #endif
 `
 
@@ -139,6 +160,10 @@ FILL_PATTERN_VERTEX_AFTER_VARYINGS ::
     gl_Position = projectTile(rounded_pos, rounded_pos);
 #ifdef PROJECTION_GLOBE
     v_globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
+#endif
+#ifdef TILE_CLIP
+    highp vec2 tile_t = MLN_PROJECTION_translate;
+    v_tile_clip = vec4(rounded_pos.x + tile_t.x, (8192.0 - rounded_pos.x) - tile_t.x, rounded_pos.y + tile_t.y, (8192.0 - rounded_pos.y) - tile_t.y);
 #endif
 
     v_pos_a = get_pattern_pos(MLN_drawableVector_pixel_coord_upper, MLN_drawableVector_pixel_coord_lower, props.from_scale * display_size_a, MLN_drawableVector_tile_ratio, rounded_pos);
@@ -224,9 +249,11 @@ FILL_PATTERN_FRAGMENT_AFTER_ALPHA_MUL :: ` * opacity;
         out_color = mix(color1, color2, props.fade)`
 
 @(private = "file")
-FILL_PATTERN_FRAGMENT_END :: ` * opacity;
-    }
-#ifdef PROJECTION_GLOBE
+FILL_PATTERN_FRAGMENT_END ::
+	` * opacity;
+    }` +
+	CLIP_FILL_TO_TILE +
+	`#ifdef PROJECTION_GLOBE
     highp float ndotl = mln_globe_ndotl(v_globe_normal);
 #else
     highp float ndotl = paintParams.light_ambient.w;
@@ -250,6 +277,9 @@ MLN_LOC(1) flat out lowp float v_opacity;
 #ifdef PROJECTION_GLOBE
 MLN_LOC(2) out highp vec3 v_globe_normal;
 #endif
+#ifdef TILE_CLIP
+MLN_LOC(3) out highp vec4 v_tile_clip;
+#endif
 
 void main() {
 #if !defined(HAS_UNIFORM_u_color)
@@ -270,6 +300,10 @@ void main() {
 #ifdef PROJECTION_GLOBE
     v_globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
 #endif
+#ifdef TILE_CLIP
+    highp vec2 tile_t = MLN_PROJECTION_translate;
+    v_tile_clip = vec4(rounded_pos.x + tile_t.x, (8192.0 - rounded_pos.x) - tile_t.x, rounded_pos.y + tile_t.y, (8192.0 - rounded_pos.y) - tile_t.y);
+#endif
 }
 `,
 	fragment = `
@@ -284,9 +318,11 @@ MLN_LOC(1) flat in lowp float v_opacity;
 #ifdef PROJECTION_GLOBE
 MLN_LOC(2) in highp vec3 v_globe_normal;
 #endif
+#ifdef TILE_CLIP
+MLN_LOC(3) in highp vec4 v_tile_clip;
+#endif
 
-void main() {
-    highp vec4 color;
+void main() {` + CLIP_FILL_TO_TILE + `    highp vec4 color;
 #if defined(HAS_UNIFORM_u_color)
     color = props.color;
 #else
@@ -315,7 +351,8 @@ void main() {
 glsl_fill_es := mln_gfx.glsl_source_es(&glsl_fill, &glsl_fill_declarations)
 
 @(private = "file")
-FILL_OUTLINE_FRAGMENT :: `
+FILL_OUTLINE_FRAGMENT ::
+	`
 
 #if !defined(HAS_UNIFORM_u_outline_color)
 MLN_LOC(0) flat in highp vec4 v_color;
@@ -329,9 +366,13 @@ MLN_LOC(2) in highp vec2 v_pos;
 #ifdef PROJECTION_GLOBE
 MLN_LOC(3) in highp vec3 v_globe_normal;
 #endif
+#ifdef TILE_CLIP
+MLN_LOC(4) in highp vec4 v_tile_clip;
+#endif
 
-void main() {
-    highp vec4 color;
+void main() {` +
+	CLIP_FILL_TO_TILE +
+	`    highp vec4 color;
 #if defined(HAS_UNIFORM_u_outline_color)
     color = props.outline_color;
 #else
@@ -373,6 +414,9 @@ MLN_LOC(2) out highp vec2 v_pos;
 #ifdef PROJECTION_GLOBE
 MLN_LOC(3) out highp vec3 v_globe_normal;
 #endif
+#ifdef TILE_CLIP
+MLN_LOC(4) out highp vec4 v_tile_clip;
+#endif
 
 void main() {
 #if !defined(HAS_UNIFORM_u_outline_color)
@@ -392,6 +436,10 @@ void main() {
     gl_Position = projectTile(rounded_pos, rounded_pos);
 #ifdef PROJECTION_GLOBE
     v_globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
+#endif
+#ifdef TILE_CLIP
+    highp vec2 tile_t = MLN_PROJECTION_translate;
+    v_tile_clip = vec4(rounded_pos.x + tile_t.x, (8192.0 - rounded_pos.x) - tile_t.x, rounded_pos.y + tile_t.y, (8192.0 - rounded_pos.y) - tile_t.y);
 #endif
 
 #ifdef MLN_GL
@@ -462,15 +510,30 @@ const float LINE_WIDTH = 2.0;
 
 ` +
 	"// A corner of the quad that draws the segment from `start` to `end`, of clip\n" +
-	`// space, as a wide line covers it: LINE_WIDTH pixels across its minor axis
-// (vertically when it runs more across the screen than up it), from one end
-// to the other, with the attributes of its end as a wide line's fragments get
+	"// space (with tile coordinates `start_tile` and `end_tile`), as a wide line\n" +
+	`// covers it: LINE_WIDTH pixels across its minor axis (vertically when it runs
+// more across the screen than up it), from one end to the other, with the
 ` +
-	"// them: `pos`, the end in pixels from the bottom left, and `t`, how far along\n" +
-	`// the segment that is, from 0 at its start to 1 at its end.
-vec4 outline_corner(highp vec4 start, highp vec4 end, vec2 corner, out highp vec2 pos, out highp float t) {
+	"// attributes of its end as a wide line's fragments get them: `pos`, the end in\n" +
+	"// pixels from the bottom left, and `t`, how far along the segment that is,\n" +
+	`// from 0 at its start to 1 at its end.
+vec4 outline_corner(
+    highp vec2 start_tile,
+    highp vec2 end_tile,
+    highp vec4 start,
+    highp vec4 end,
+    vec2 corner,
+    out highp vec2 pos,
+    out highp float t
+#ifdef TILE_CLIP
+    , out highp vec4 tile_clip
+#endif
+) {
     pos = vec2(0.0);
     t = 0.0;
+#ifdef TILE_CLIP
+    tile_clip = vec4(0.0);
+#endif
     // The part of the segment in front of the camera, which the GPU clips
     // further: its ends have to be on screen to widen it.
     highp float near_w = max(start.w, end.w) * 1e-4;
@@ -504,7 +567,30 @@ vec4 outline_corner(highp vec4 start, highp vec4 end, vec2 corner, out highp vec
     highp vec4 clip = at_end ? b : a;
     pos = at_end ? sb : sa;
     t = at_end ? tb : ta;
-    return clip + vec4(offset * 2.0 / world * clip.w, 0.0, 0.0);
+    highp vec2 rhs = offset * 2.0 / world * clip.w;
+    highp vec4 out_pos = clip + vec4(rhs, 0.0, 0.0);
+#ifdef TILE_CLIP
+    highp vec2 ndc_corner = out_pos.xy / clip.w;
+    highp mat4 m = MLN_PROJECTION_matrix;
+    highp vec2 j0 = m[0].xy - ndc_corner * m[0].w;
+    highp vec2 j1 = m[1].xy - ndc_corner * m[1].w;
+    highp float det = j0.x * j1.y - j0.y * j1.x;
+    highp vec2 d_tile = abs(det) > 1e-20
+        ? vec2(j1.y * rhs.x - j1.x * rhs.y, -j0.y * rhs.x + j0.x * rhs.y) / det
+        : vec2(0.0);
+    highp vec2 base = mix(start_tile, end_tile, t);
+    highp vec2 pos_corner = base + d_tile;
+    highp float projected_w = m[0].w * pos_corner.x + m[1].w * pos_corner.y + m[3].w;
+    highp float w_ratio = projected_w > 1e-6 ? clip.w / projected_w : 1.0;
+    highp vec2 delta = d_tile + MLN_PROJECTION_translate;
+    tile_clip = vec4(
+        base.x + delta.x,
+        (8192.0 - base.x) - delta.x,
+        base.y + delta.y,
+        (8192.0 - base.y) - delta.y
+    ) * w_ratio;
+#endif
+    return out_pos;
 }
 `
 
@@ -524,6 +610,9 @@ MLN_LOC(1) flat out lowp float v_opacity;
 MLN_LOC(2) out highp vec2 v_pos;
 #ifdef PROJECTION_GLOBE
 MLN_LOC(3) out highp vec3 v_globe_normal;
+#endif
+#ifdef TILE_CLIP
+MLN_LOC(4) out highp vec4 v_tile_clip;
 #endif
 ` + OUTLINE_CORNER + ROUND_CORNER + `
 void main() {
@@ -554,7 +643,11 @@ void main() {
 
     highp vec2 pos;
     highp float t;
-    gl_Position = outline_corner(projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t);
+#ifdef TILE_CLIP
+    gl_Position = outline_corner(start, end, projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t, v_tile_clip);
+#else
+    gl_Position = outline_corner(start, end, projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t);
+#endif
 #ifdef PROJECTION_GLOBE
     highp vec2 globe_pos = mix(start, end, t);
     v_globe_normal = globeSurfaceNormal(globe_pos, globe_pos);
@@ -598,7 +691,11 @@ void main() {
 ` + PATTERN_VERTEX_SETUP + `
     highp vec2 pos;
     highp float t;
-    gl_Position = outline_corner(projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t);
+#ifdef TILE_CLIP
+    gl_Position = outline_corner(start, end, projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t, v_tile_clip);
+#else
+    gl_Position = outline_corner(start, end, projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t);
+#endif
 
     vec2 position = mix(start, end, t);
 #ifdef PROJECTION_GLOBE
@@ -644,6 +741,9 @@ MLN_LOC(2) out vec2 v_pos;
 #ifdef PROJECTION_GLOBE
 MLN_LOC(3) out highp vec3 v_globe_normal;
 #endif
+#ifdef TILE_CLIP
+MLN_LOC(4) out highp vec4 v_tile_clip;
+#endif
 
 vec2 tile_position(const uint word) {
     return vec2(int(word << 16u) >> 16, int(word) >> 16);
@@ -677,7 +777,11 @@ void main() {
     const vec2 corner = vec2(float(quad_corner >> 1u), float(quad_corner & 1u));
     vec2 pos;
     float t;
-    gl_Position = outline_corner(projectTile(start, start), projectTile(end, end), corner, pos, t);
+#ifdef TILE_CLIP
+    gl_Position = outline_corner(start, end, projectTile(start, start), projectTile(end, end), corner, pos, t, v_tile_clip);
+#else
+    gl_Position = outline_corner(start, end, projectTile(start, start), projectTile(end, end), corner, pos, t);
+#endif
 #ifdef PROJECTION_GLOBE
     highp vec2 globe_pos = mix(start, end, t);
     v_globe_normal = globeSurfaceNormal(globe_pos, globe_pos);

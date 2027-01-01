@@ -85,7 +85,6 @@ foreign mln_webgl2 {
 	glTexParameteri :: proc(target, parameter: u32, value: i32) ---
 	glTexSubImage2D :: proc(target: u32, level, x, y, width, height: i32, format, type: u32, pixels: rawptr) ---
 	glUniform4fv :: proc(location, count: i32, values: [^]f32) ---
-	glUniform4uiv :: proc(location, count: i32, values: [^]u32) ---
 	glUniformBlockBinding :: proc(program, index, binding: u32) ---
 	glUniformMatrix4fv :: proc(location, count: i32, transpose: bool, values: [^]f32) ---
 	glWaitSync :: proc(sync_: Gl_Sync, flags: u32, nanoseconds: f64) ---
@@ -110,15 +109,8 @@ buffer_sub_data :: proc "c" (target: u32, offset, size: int, data: rawptr) {
 
 @(private = "file")
 uniform_4fv :: proc "c" (location, count: i32, values: [^]f32) {
-	if !queue_uniform_vectors(.Uniform_4fv, location, count, cast([^]u32)values) {
+	if !queue_uniform_4fv(location, count, values) {
 		glUniform4fv(location, count, values)
-	}
-}
-
-@(private = "file")
-uniform_4uiv :: proc "c" (location, count: i32, values: [^]u32) {
-	if !queue_uniform_vectors(.Uniform_4uiv, location, count, values) {
-		glUniform4uiv(location, count, values)
 	}
 }
 
@@ -258,8 +250,9 @@ webgl2_functions := Gl {
 		Uniform1ui = queue_uniform_1ui,
 		Uniform2f = queue_uniform_2f,
 		Uniform3f = queue_uniform_3f,
+		Uniform4f = queue_uniform_4f,
 		Uniform4fv = uniform_4fv,
-		Uniform4uiv = uniform_4uiv,
+		Uniform4ui = queue_uniform_4ui,
 		UniformBlockBinding = glUniformBlockBinding,
 		UniformMatrix4fv = uniform_matrix_4fv,
 		UseProgram = queue_use_program,

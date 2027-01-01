@@ -13,9 +13,11 @@ package mln_backends_gl
 //   with a projection defines `MLN_PROJECTION`.
 // - A block is a std140 uniform block, of a storage buffer one of a single
 //   element, whose instance has the buffer's name. With plain uniforms, one
-//   of a uniform buffer is instead a uniform struct of that name, and an
-//   element of a storage buffer an array of `vec4`s (`element_uniform`),
-//   whose parts the members' macros read.
+//   of a uniform buffer is instead a uniform struct of that name, and the
+//   projection's and an element of a storage buffer are a uniform for each
+//   member (`member_uniform_name`), which the member's macro reads. GL then
+//   removes those that a program doesn't read, such as the globe's in a flat
+//   projection, and no draw sets them.
 // - The blocks that both stages read come first, in both stages: SwiftShader
 //   misreads a fragment stage whose blocks shared with the vertex stage
 //   don't come first, in the vertex stage's order
@@ -32,31 +34,18 @@ import "core:fmt"
 import "core:strings"
 import mln_gfx "mln:gfx"
 
-// The uniform array that holds the draw's element of the storage buffer
-// `buffer`, of a program with plain uniforms. Returns memory from
-// `allocator`.
+// The uniform of the member `member` of `buffer`'s block, in a program with plain
+// uniforms. In temp memory.
 @(private)
 @(require_results)
-element_uniform :: proc(buffer: string, allocator := context.allocator) -> string {
-	return fmt.aprintf("mln_ub_%s", buffer, allocator = allocator)
-}
-
-// Whether an element of `block` is an array of `uvec4`s with plain uniforms,
-// rather than of `vec4`s: one with integers is, as a GPU may flush the bits of
-// a small integer to zero in a float.
-@(private)
-@(require_results)
-block_has_integers :: proc(block: ^mln_gfx.Block) -> bool {
-	for member in block.members {
-		if mln_gfx.member_is_pad(member) {
-			continue
-		}
-		#partial switch _ in member.ty {
-		case mln_gfx.Member_Type_Int, mln_gfx.Member_Type_Uint, mln_gfx.Member_Type_Uvec4:
-			return true
-		}
+member_uniform_name :: proc(buffer: ^mln_gfx.Program_Buffer, member: string) -> string {
+	if buffer.id == mln_gfx.Buffer_Binding(mln_gfx.PROJECTION_ID) {
+		return fmt.tprintf("mln_u_projection_%s", member)
 	}
-	return false
+	if _, is_storage := buffer.kind.(mln_gfx.Buffer_Kind_Storage); is_storage {
+		return fmt.tprintf("mln_u_%s_%s", buffer.name, member)
+	}
+	return fmt.tprintf("%s.%s", buffer.name, member)
 }
 
 // The engine's declarations that `stage`'s prelude reads: in the vertex stage
@@ -69,13 +58,14 @@ declare_engine :: proc(program: ^mln_gfx.Program, stage: mln_gfx.Stage, plain_un
 	}
 	out := strings.builder_make(context.temp_allocator)
 	block := &mln_gfx.projection_ubo_block
-	if plain_uniforms && program.projection == .Per_Draw {
-		declare_element(&out, block, mln_gfx.projection_buffer.name, "MLN_PROJECTION")
+	name := "projection"
+	if plain_uniforms {
+		declarations := &mln_gfx.glsl_es_declarations_default
+		declare_flat(&out, declarations, block, &mln_gfx.projection_buffer, "MLN_PROJECTION")
 		strings.write_string(&out, "#define MLN_PROJECTION\n")
 		return strings.to_string(out)
 	}
-	name := "projection"
-	declare_block(&out, &mln_gfx.glsl_es_declarations_default, block, name, plain_uniforms)
+	declare_block(&out, &mln_gfx.glsl_es_declarations_default, block, name, false)
 	strings.write_string(&out, "#define MLN_PROJECTION\n")
 	mln_gfx.write_member_macros(&out, "MLN_PROJECTION", name, block)
 	return strings.to_string(out)
@@ -204,7 +194,7 @@ declare_buffer :: proc(
 	prefix := fmt.tprintf("MLN_%s", buffer.name)
 	_, is_storage := buffer.kind.(mln_gfx.Buffer_Kind_Storage)
 	if plain_uniforms && is_storage {
-		declare_element(&out, block, buffer.name, prefix)
+		declare_flat(&out, declarations, block, buffer, prefix)
 		return strings.to_string(out), nil
 	}
 	declare_block(&out, declarations, block, buffer.name, plain_uniforms)
@@ -237,53 +227,28 @@ declare_block :: proc(
 	}
 }
 
-// Writes the uniform array of an element of `block` of the storage buffer
-// `name`, and the macros `<prefix>_<member>` that read its members.
+// Writes a uniform for each member of `block`, the one of the projection or of the
+// storage buffer `buffer`, and the macros `<prefix>_<member>` that read them.
 @(private = "file")
-declare_element :: proc(out: ^strings.Builder, block: ^mln_gfx.Block, name, prefix: string) {
-	has_integers := block_has_integers(block)
-	array := element_uniform(name, context.temp_allocator)
-	vector := "uvec4" if has_integers else "vec4"
-	fmt.sbprintf(out, "uniform highp %s %s[%d];\n", vector, array, block.size / 16)
-	floats :: proc(raw: string, from_integers: bool) -> string {
-		return fmt.tprintf("uintBitsToFloat(%s)", raw) if from_integers else raw
-	}
-	lanes := "xyzw"
+declare_flat :: proc(
+	out: ^strings.Builder,
+	declarations: ^mln_gfx.Glsl_Es_Declarations,
+	block: ^mln_gfx.Block,
+	buffer: ^mln_gfx.Program_Buffer,
+	prefix: string,
+) {
 	for member in block.members {
 		if mln_gfx.member_is_pad(member) {
 			continue
 		}
-		slot, lane := member.offset / 16, member.offset % 16 / 4
-		vec := fmt.tprintf("%s[%d]", array, slot)
-		scalar := fmt.tprintf("%s.%c", vec, lanes[lane])
-		value: string
-		switch _ in member.ty {
-		case mln_gfx.Member_Type_Float:
-			value = floats(scalar, has_integers)
-		case mln_gfx.Member_Type_Int:
-			value = fmt.tprintf("int(%s)", scalar)
-		case mln_gfx.Member_Type_Uint:
-			value = scalar
-		case mln_gfx.Member_Type_Vec2:
-			value = floats(fmt.tprintf("%s.%s", vec, "xy" if lane == 0 else "zw"), has_integers)
-		case mln_gfx.Member_Type_Vec3:
-			value = floats(fmt.tprintf("%s.xyz", vec), has_integers)
-		case mln_gfx.Member_Type_Vec4:
-			value = floats(vec, has_integers)
-		case mln_gfx.Member_Type_Uvec4:
-			value = vec
-		case mln_gfx.Member_Type_Mat4:
-			columns: [4]string
-			for &column, i in columns {
-				column = floats(fmt.tprintf("%s[%d]", array, slot + i), has_integers)
-			}
-			value = fmt.tprintf("mat4(%s)", strings.join(columns[:], ", ", context.temp_allocator))
-		case int:
-			value = floats(fmt.tprintf("%s[%d + int(mln_i)]", array, slot), has_integers)
-			fmt.sbprintf(out, "#define %s_%s(mln_i) %s\n", prefix, member.name, value)
-			continue
+		uniform := member_uniform_name(buffer, member.name)
+		strings.write_string(out, "uniform ")
+		declare_value(out, declarations, block, member, uniform)
+		if _, is_array := member.ty.(int); is_array {
+			fmt.sbprintf(out, "#define %s_%s(mln_i) %s[mln_i]\n", prefix, member.name, uniform)
+		} else {
+			fmt.sbprintf(out, "#define %s_%s %s\n", prefix, member.name, uniform)
 		}
-		fmt.sbprintf(out, "#define %s_%s %s\n", prefix, member.name, value)
 	}
 }
 
@@ -295,6 +260,20 @@ declare_member :: proc(
 	declarations: ^mln_gfx.Glsl_Es_Declarations,
 	block: ^mln_gfx.Block,
 	member: mln_gfx.Member,
+) {
+	strings.write_string(out, "    ")
+	declare_value(out, declarations, block, member, member.name)
+}
+
+// Writes the declaration of a value `name` of the type and the precision of
+// `member` of `block`.
+@(private = "file")
+declare_value :: proc(
+	out: ^strings.Builder,
+	declarations: ^mln_gfx.Glsl_Es_Declarations,
+	block: ^mln_gfx.Block,
+	member: mln_gfx.Member,
+	name: string,
 ) {
 	precision := mln_gfx.precision_qualifier(precision_member(declarations, block, member))
 	ty: string
@@ -316,10 +295,10 @@ declare_member :: proc(
 	case mln_gfx.Member_Type_Mat4:
 		ty = "mat4"
 	case int:
-		fmt.sbprintf(out, "    %s vec4 %s[%d];\n", precision, member.name, count)
+		fmt.sbprintf(out, "%s vec4 %s[%d];\n", precision, name, count)
 		return
 	}
-	fmt.sbprintf(out, "    %s %s %s;\n", precision, ty, member.name)
+	fmt.sbprintf(out, "%s %s %s;\n", precision, ty, name)
 }
 
 // The GLSL type that reads `program`'s `attribute`: floats, as many as its

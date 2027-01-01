@@ -85,8 +85,8 @@ Variant :: struct {
 
 // The variants of `program` that the tests compile: in each of `projections`,
 // with every property read per vertex and with every one read from its uniform,
-// and with every property per vertex and each of its variant defines. In temp
-// memory.
+// each of them also with its tiles clipped in the shader where its GLSL can, and
+// with every property per vertex and each of its variant defines. In temp memory.
 variants :: proc(
 	t: ^testing.T,
 	program: ^mln_gfx.Program,
@@ -95,6 +95,8 @@ variants :: proc(
 ) -> []Variant {
 	context.allocator = context.temp_allocator
 	made := make([dynamic]Variant)
+	source := program.sources.glsl_es
+	tile_clips := strings.contains(source.vertex, "TILE_CLIP") || strings.contains(source.fragment, "TILE_CLIP")
 	for projection in projections {
 		name := mln_gfx.projection_variant_debug_names[projection]
 		flat := !mln_gfx.projection_variant_stands(projection) && mln_builtins.stands(program)
@@ -103,6 +105,14 @@ variants :: proc(
 		if len(program.properties) > 0 {
 			key := mln_gfx.program_variant_key(program, program.properties, projection)
 			append(&made, Variant{fmt.aprintf("%s (%s, uniforms)", program.name, name), key, true, flat})
+		}
+		if tile_clips && !mln_gfx.projection_variant_is_globe(projection) {
+			#reverse for variant in made {
+				if variant.key.projection != projection do break
+				key, invalid := mln_gfx.shader_key_with_named_define(variant.key, "TILE_CLIP", "")
+				if !testing.expectf(t, invalid == nil, "%s: TILE_CLIP", program.name, loc = loc) do continue
+				append(&made, Variant{fmt.aprintf("%s, TILE_CLIP", variant.what), key, variant.uniforms, flat})
+			}
 		}
 		for define in mln_gfx.program_variant_defines(program) {
 			key, invalid := mln_gfx.shader_key_with_named_define(per_vertex, define, "")

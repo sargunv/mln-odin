@@ -18,3 +18,6 @@ A digest is `<length>:<FNV-1a 64>`. The oracle is a Rust program that has
 `shaders/` and `enums.rs` of the crate as modules of its own, with the `glsl-es`
 feature of `mln_gfx` and `gpu-conformance` of `mln_builtins`. It registers the
 plugins with a host that keeps their programs, as `tools/plugin_programs` does.
+
+`HeatmapShapeShader`'s vertex stage is digested without the two backquotes of
+its comment on `offset.x *= ...`, which a raw string of Odin can't hold.

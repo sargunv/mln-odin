@@ -328,19 +328,18 @@ export function webgl2Imports(module) {
           i += count;
           break;
         }
-        case 45: { // Uniform_4uiv
-          const location = names[words[i++]];
-          const count = words[i++];
-          gl.uniform4uiv(location, words, i, count);
-          i += count;
+        case 45: // Uniform_4ui
+          gl.uniform4ui(names[words[i++]], words[i++], words[i++], words[i++], words[i++]);
           break;
-        }
         case 46: // Uniform_Matrix_4fv
           gl.uniformMatrix4fv(names[words[i++]], false, reals, i, 16);
           i += 16;
           break;
         case 47: // Buffer_Data
           gl.bufferData(words[i++], queued.bytes, words[i++], words[i++], words[i++]);
+          break;
+        case 48: // Uniform_4f
+          gl.uniform4f(names[words[i++]], reals[i++], reals[i++], reals[i++], reals[i++]);
           break;
       }
     }
@@ -588,7 +587,6 @@ export function webgl2Imports(module) {
       gl.texSubImage2D(target, level, x, y, width, height, format, type, data, at);
     },
     glUniform4fv: (location, count, values) => gl.uniform4fv(names[location], floats(values, count * 4)),
-    glUniform4uiv: (location, count, values) => gl.uniform4uiv(names[location], module.words(values, count * 4)),
     glUniformBlockBinding: (program, index, binding) => gl.uniformBlockBinding(names[program], index, binding),
     glUniformMatrix4fv: (location, count, transpose, values) =>
       gl.uniformMatrix4fv(names[location], transpose, floats(values, count * 16)),

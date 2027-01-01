@@ -80,7 +80,6 @@ web_cmd__tests__encodes_signed_float_bitmask_and_variable_length_commands :: pro
 	defer commands = nil
 
 	vector := [4]f32{1, 2, 3, 4}
-	integers := [4]u32{10, 20, 30, 40}
 	matrix_: [16]f32
 	slice.fill(matrix_[:], 1)
 	attachments := [2]u32{GL_DEPTH_ATTACHMENT, GL_STENCIL_ATTACHMENT}
@@ -89,8 +88,9 @@ web_cmd__tests__encodes_signed_float_bitmask_and_variable_length_commands :: pro
 	queue_uniform_1f(6, 1.5)
 	queue_uniform_2f(7, 2, -3)
 	queue_uniform_3f(8, 0.5, 0.25, 0.75)
-	testing.expect(t, queue_uniform_vectors(.Uniform_4fv, 9, 1, cast([^]u32)raw_data(vector[:])))
-	testing.expect(t, queue_uniform_vectors(.Uniform_4uiv, 10, 1, raw_data(integers[:])))
+	queue_uniform_4f(12, 1, 2, 3, 4)
+	testing.expect(t, queue_uniform_4fv(9, 1, raw_data(vector[:])))
+	queue_uniform_4ui(10, 10, 20, 30, 40)
 	queue_uniform_matrix(11, raw_data(matrix_[:]))
 	queue_viewport(-10, -20, 640, 480)
 	queue_depth_range(0.125, 0.875)
@@ -104,8 +104,9 @@ web_cmd__tests__encodes_signed_float_bitmask_and_variable_length_commands :: pro
 	append(&expected, u32(Command.Uniform_1f), 6, bits_of(1.5))
 	append(&expected, u32(Command.Uniform_2f), 7, bits_of(2), bits_of(-3))
 	append(&expected, u32(Command.Uniform_3f), 8, bits_of(0.5), bits_of(0.25), bits_of(0.75))
+	append(&expected, u32(Command.Uniform_4f), 12, bits_of(1), bits_of(2), bits_of(3), bits_of(4))
 	append(&expected, u32(Command.Uniform_4fv), 9, 4, bits_of(1), bits_of(2), bits_of(3), bits_of(4))
-	append(&expected, u32(Command.Uniform_4uiv), 10, 4, 10, 20, 30, 40)
+	append(&expected, u32(Command.Uniform_4ui), 10, 10, 20, 30, 40)
 	append(&expected, u32(Command.Uniform_Matrix_4fv), 11)
 	for _ in 0 ..< 16 {
 		append(&expected, bits_of(1))
@@ -198,6 +199,6 @@ port__a_full_queue_runs_before_the_next_call :: proc(t: ^testing.T) {
 	testing.expect(t, slice.equal(queued_words(), []u32{u32(Command.Disable), GL_BLEND}))
 
 	// More than the queue ever has room for is the caller's to send.
-	values := make([]u32, COMMAND_WORDS, context.temp_allocator)
-	testing.expect(t, !queue_uniform_vectors(.Uniform_4uiv, 0, COMMAND_WORDS / 4, raw_data(values)))
+	values := make([]f32, COMMAND_WORDS, context.temp_allocator)
+	testing.expect(t, !queue_uniform_4fv(0, COMMAND_WORDS / 4, raw_data(values)))
 }

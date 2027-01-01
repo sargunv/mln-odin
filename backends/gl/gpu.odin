@@ -293,6 +293,7 @@ gl_gpu_on :: proc(
 		// device it runs on.
 		cpu_rasterizer            = strings.contains(renderer, "llvmpipe") || strings.contains(renderer, "softpipe"),
 		max_line_width            = self.line_widths[1],
+		shader_tile_clip          = ODIN_OS == .JS,
 		sample_counts             = supported_sample_counts(gl),
 	}
 	when ODIN_OS == .JS {

@@ -227,15 +227,16 @@ gl_gpu_set_state :: proc(
 }
 
 // Binds the uniform blocks of `program` for a draw at `global_index`, uploading the storage
-// buffers' elements they read, or sets its plain uniforms to them, and with `textures`, binds
-// the textures of `bindings`.
+// buffers' elements they read, or sets its plain uniforms to them, and binds the textures of
+// `bindings`. Without `rebinds`, the last draw had the same bindings, and only the elements
+// change.
 @(private = "file")
 gl_gpu_bind :: proc(
 	self: ^Gl_Gpu,
 	bindings: ^Bindings,
 	program: ^Program,
 	global_index: u32,
-	textures: bool,
+	rebinds: bool,
 ) -> mln_gfx.Gpu_Error {
 	gl, state := &self.gl_context.gl, &self.gl_context.state
 	state_use_program(state, gl, program.object)
@@ -244,6 +245,9 @@ gl_gpu_bind :: proc(
 		block := &program.blocks[i]
 		switch range in bound.range {
 		case Block_Range_Uniform:
+			if !rebinds {
+				continue
+			}
 			if !self.plain_uniforms {
 				if buffer := mln_gfx.slot_map_get(&self.buffers, range.buffer); buffer != nil {
 					buffer_allocate(buffer, gl, state)
@@ -268,7 +272,7 @@ gl_gpu_bind :: proc(
 			state_bind_uniform_buffer_range(state, gl, bound.id, object, index * block.stride, bound.size)
 		}
 	}
-	if textures {
+	if rebinds {
 		for binding in bindings.textures {
 			if binding.external {
 				state_bind_external_texture(state, gl, binding.unit, binding.texture)

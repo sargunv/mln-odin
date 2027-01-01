@@ -192,8 +192,9 @@ Caps :: struct {
 	// fragment shader rather than against per-tile stencil masks. WebGPU sets
 	// this so consecutive tile draws share stencil state and can be recorded
 	// into `RenderBundle`s (`GPURenderBundleEncoder` cannot change stencil
-	// reference values); native backends and OpenGL/WebGL keep hardware
-	// stencil clipping so TBDR GPUs retain full early-Z/HSR.
+	// reference values), and WebGL2 so that a frame draws no clip masks and
+	// calls no `stencilFunc` for each tile; native backends keep hardware
+	// stencil clipping so mobile TBDR GPUs retain full early-Z/HSR.
 	shader_tile_clip:          bool,
 	// The numbers of samples that color and depth-stencil render targets support.
 	sample_counts:             Sample_Counts,
@@ -452,7 +453,6 @@ Texture_Copy :: struct {
 	y:      u32,
 }
 
-// Checks both rectangles before encoding a copy of an RGBA8 image.
 // What a copy reads: a texture of the same `Gpu`, whose first row is the top one
 // if passes drew it, or a native image, for which the copy waits as the image
 // says. The image is borrowed: valid for the call.
@@ -461,6 +461,7 @@ Copy_Source :: union #no_nil {
 	^Gpu_Image,
 }
 
+// Checks both rectangles before encoding a copy of an RGBA8 image.
 texture_copy_validate :: proc(self: ^Texture_Copy, source: Size, destination: Size) -> Gpu_Error {
 	if size_is_empty(self.source.size) {
 		return Gpu_Error_Invalid("empty image region")

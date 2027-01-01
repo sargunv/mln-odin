@@ -17,7 +17,7 @@ Uniform_Kind :: enum {
 	Uint,
 	Vec2,
 	Vec3,
-	// `count` of them.
+	// `count` of them, one of every other kind.
 	Vec4,
 	Uvec4,
 	Mat4,
@@ -35,7 +35,7 @@ uniform_kind_sizes := [Uniform_Kind]int {
 	.Mat4  = 64,
 }
 
-// A plain uniform of a program: a member of a block, or a whole element of a storage buffer.
+// A plain uniform of a program: a member of a block.
 @(private)
 Block_Uniform :: struct {
 	location: i32,
@@ -121,9 +121,14 @@ block_set :: proc(self: ^Block, gl: ^Gl, source: Block_Source, data: []u8) {
 		case .Vec3:
 			gl.Uniform3f(location, x[0], x[1], x[2])
 		case .Vec4:
-			gl.Uniform4fv(location, uniform.count, x)
+			if uniform.count == 1 {
+				gl.Uniform4f(location, x[0], x[1], x[2], x[3])
+			} else {
+				gl.Uniform4fv(location, uniform.count, x)
+			}
 		case .Uvec4:
-			gl.Uniform4uiv(location, uniform.count, ([^]u32)(at))
+			bits := ([^]u32)(at)
+			gl.Uniform4ui(location, bits[0], bits[1], bits[2], bits[3])
 		case .Mat4:
 			gl.UniformMatrix4fv(location, 1, false, x)
 		}
@@ -463,24 +468,14 @@ describe_uniforms :: proc(gl: ^Gl, declared: ^mln_gfx.Program, program: ^Program
 		min_size := described.size
 		if storage, is_storage := buffer.kind.(mln_gfx.Buffer_Kind_Storage); is_storage {
 			block.element_size, min_size = storage.stride, storage.stride
-			uniform := Block_Uniform {
-				location = uniform_location(gl, program.object, element_uniform(buffer.name, context.temp_allocator)),
-				kind     = .Uvec4 if block_has_integers(described) else .Vec4,
-				count    = i32(described.size / 16),
+		}
+		for member in described.members {
+			if mln_gfx.member_is_pad(member) {
+				continue
 			}
-			if uniform.location >= 0 {
-				append(&block.uniforms, uniform)
-			}
-		} else {
-			for member in described.members {
-				if mln_gfx.member_is_pad(member) {
-					continue
-				}
-				name := fmt.tprintf("%s.%s", buffer.name, member.name)
-				location := uniform_location(gl, program.object, name)
-				if location >= 0 {
-					append(&block.uniforms, member_uniform(member, location))
-				}
+			location := uniform_location(gl, program.object, member_uniform_name(buffer, member.name))
+			if location >= 0 {
+				append(&block.uniforms, member_uniform(member, location))
 			}
 		}
 		if len(block.uniforms) == 0 {

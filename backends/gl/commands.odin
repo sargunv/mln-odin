@@ -65,11 +65,12 @@ Command :: enum u32 {
 	Uniform_3f,
 	// The location, the count of the numbers and then those.
 	Uniform_4fv,
-	Uniform_4uiv,
+	Uniform_4ui,
 	// The location and 16 numbers.
 	Uniform_Matrix_4fv,
 	// The target, the usage, and the data's offset and size in `Commands.bytes`.
 	Buffer_Data,
+	Uniform_4f,
 }
 
 @(private)
@@ -82,7 +83,7 @@ MAX_QUEUED_WRITE :: 64 * 1024
 // A draw with this many words queued has them run, so that the GPU starts on a pass while
 // the rest of it is encoded.
 @(private = "file")
-RUN_AT_WORDS :: 2048
+RUN_AT_WORDS :: 4096
 
 // The calls queued.
 @(private)
@@ -395,14 +396,23 @@ queue_uniform_3f :: proc "c" (location: i32, x, y, z: f32) {
 	queue_command(.Uniform_3f, u32(location), transmute(u32)x, transmute(u32)y, transmute(u32)z)
 }
 
-// `glUniform4fv` or `glUniform4uiv` of `count` vectors at `values`. False for more than the
-// queue has room for.
 @(private)
-queue_uniform_vectors :: proc "contextless" (command: Command, location, count: i32, values: [^]u32) -> bool {
+queue_uniform_4f :: proc "c" (location: i32, x, y, z, w: f32) {
+	queue_command(.Uniform_4f, u32(location), transmute(u32)x, transmute(u32)y, transmute(u32)z, transmute(u32)w)
+}
+
+// `glUniform4fv` of `count` vectors at `values`. False for more than the queue has room for.
+@(private)
+queue_uniform_4fv :: proc "contextless" (location, count: i32, values: [^]f32) -> bool {
 	if count <= 0 {
 		return true
 	}
-	return queue_values(command, {u32(location), u32(count) * 4}, values[:count * 4])
+	return queue_values(.Uniform_4fv, {u32(location), u32(count) * 4}, (cast([^]u32)values)[:count * 4])
+}
+
+@(private)
+queue_uniform_4ui :: proc "c" (location: i32, x, y, z, w: u32) {
+	queue_command(.Uniform_4ui, u32(location), x, y, z, w)
 }
 
 // `glUniformMatrix4fv` of one matrix, by columns.
