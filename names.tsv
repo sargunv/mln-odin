@@ -107,6 +107,7 @@ mln_gl::tests::gpu_test::a_backend_rejects_another_backends_ids	test	backends/gl
 mln_gl::tests::gpu_test::draws_read_only_what_is_bound	test	backends/gl/tests/unit	gpu_test.odin	tests__gpu_test__draws_read_only_what_is_bound	rust
 mln_gl::tests::gpu_test::buffers_draw_after_partial_writes_and_before_any_write	test	backends/gl/tests/unit	gpu_test.odin	tests__gpu_test__buffers_draw_after_partial_writes_and_before_any_write	rust
 mln_gl::tests::gpu_test::draws_read_the_element_at_their_global_index	test	backends/gl/tests/unit	gpu_test.odin	tests__gpu_test__draws_read_the_element_at_their_global_index	rust
+mln_gl::tests::gpu_test::draws_read_their_own_projection	test	backends/gl/tests/unit	gpu_test.odin	tests__gpu_test__draws_read_their_own_projection	rust
 mln_gl::tests::gpu_test::storage_blocks_upload_integers_and_floats_accurately	test	backends/gl/tests/unit	gpu_test.odin	tests__gpu_test__storage_blocks_upload_integers_and_floats_accurately	rust
 mln_gl::tests::gpu_test::custom_layers_get_the_backends_encoder_and_pass	test	backends/gl/tests/unit	gpu_test.odin	tests__gpu_test__custom_layers_get_the_backends_encoder_and_pass	rust
 mln_gl::tests::gpu_test::imported_textures_draw_like_the_backends_own	test	backends/gl/tests/unit	gpu_test.odin	tests__gpu_test__imported_textures_draw_like_the_backends_own	rust

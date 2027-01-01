@@ -503,6 +503,73 @@ tests__gpu_test__draws_read_the_element_at_their_global_index :: proc(t: ^testin
 	}
 }
 
+// Draws red through the projection that its draw binds.
+own_projection_source := mln_gfx.Glsl_Es_Source {
+	vertex       = `
+void main() { gl_Position = MLN_PROJECTION_matrix * vec4(a_pos, 0.0, 1.0); }
+`,
+	fragment     = `
+void main() { fragColor = vec4(1.0, 0.0, 0.0, 1.0); }
+`,
+	declarations = &mln_gfx.glsl_es_declarations_default,
+}
+own_projection := mln_gfx.Program {
+	name = "OwnProjectionShader",
+	projection = .Own,
+	attributes = {{name = "pos", format = .Short2}},
+	sources = {glsl_es = &own_projection_source},
+}
+
+// A program with a projection of its own, as a plugin's can have, draws through the one that
+// its draw binds, and a write of it reaches the next draw.
+@(test)
+tests__gpu_test__draws_read_their_own_projection :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for plain_uniforms in ([2]bool{false, true}) {
+		test, ok := test_gpu(t)
+		if !ok do return
+		defer test_gpu_destroy(test)
+		mln_gl.testing_gl_gpu_set_plain_uniforms(&test.gl_gpu, plain_uniforms)
+		gpu := &test.gpu
+		color := color_target(t, gpu)
+		key := mln_gfx.Shader_Key {
+			program = &own_projection,
+		}
+		made: Background
+		err: mln_gfx.Gpu_Error
+		made.shader, err = mln_gfx.gpu_create_shader(gpu, &key)
+		if !expect_ok(t, err, "the shader") do return
+		corners := [?][2]i16{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}
+		quad := buffer(t, gpu, .Vertex, slice.to_bytes(corners[:]))
+		triangles := [?]u16{0, 1, 2, 1, 2, 3}
+		indices := buffer(t, gpu, .Index, slice.to_bytes(triangles[:]))
+		shown := SHOWN
+		projection := buffer(t, gpu, .Uniform, mem.ptr_to_bytes(&shown))
+		entries := [?]mln_gfx.Bind_Group_Entry{whole(mln_gfx.PROJECTION_ID, projection, size_of(shown))}
+		bindings_desc := mln_gfx.Bindings_Desc{"own projection", made.shader, entries[:]}
+		made.bindings, err = mln_gfx.gpu_create_bindings(gpu, &bindings_desc)
+		expect_ok(t, err, "the bindings")
+		location, _ := mln_gfx.program_location(&own_projection, "pos")
+		layouts := layouts_of(u32(location))
+		vertex_buffers := [?]mln_gfx.Vertex_Buffer_Binding{{&layouts[0], {buffer = quad}}}
+		geometry_desc := mln_gfx.Geometry_Desc{made.shader, vertex_buffers[:], indices}
+		made.geometry, err = mln_gfx.gpu_create_geometry(gpu, &geometry_desc)
+		expect_ok(t, err, "the geometry")
+		pipeline_desc := mln_gfx.Pipeline_Desc{made.shader, layouts, background_state(), COLOR_ONLY}
+		pipeline: mln_gfx.Pipeline_Id
+		pipeline, err = mln_gfx.gpu_create_pipeline(gpu, &pipeline_desc)
+		expect_ok(t, err, "the pipeline")
+		// A projection of zeros draws nothing.
+		for projects in ([2]bool{true, false}) {
+			written := SHOWN if projects else mln_gfx.Projection_UBO{}
+			expect_ok(t, mln_gfx.gpu_write_buffer(gpu, projection, 0, mem.ptr_to_bytes(&written)), "a write")
+			expect_ok(t, frame(gpu, color, {background_draw(&made, pipeline)}), "the frame")
+			what := fmt.tprintf("projects %v, plain_uniforms %v", projects, plain_uniforms)
+			expect_first_texel(t, gpu, color, RED if projects else BLACK, what)
+		}
+	}
+}
+
 // An element of integers and floats of every kind of member, with a pad.
 // derive(UniformBlock)
 @(private = "package")
