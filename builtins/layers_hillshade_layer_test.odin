@@ -84,11 +84,16 @@ layers__hillshade__layer__tests__rotated_light_dirs_match_direct_trig :: proc(t:
 	az := mln_style.deg2radf(335.0)
 	bearing := mln_style.deg2radf(37.5)
 	dirs := [1][4]f32{light_dir(alt, az)}
-	rotate_light_dirs(dirs[:], bearing)
+	sin_az, cos_az := support.sin_cos(az)
+	azimuth_dir := [2]f32{-sin_az, cos_az}
+	rotate_light_dirs(dirs[:], &azimuth_dir, bearing)
 	expected := light_dir(alt, az - bearing)
 	for actual, i in dirs[0] {
 		testkit.expect_abs_diff_eq(t, actual, expected[i], epsilon = 1e-6)
 	}
+	sin_rotated, cos_rotated := support.sin_cos(az - bearing)
+	testkit.expect_abs_diff_eq(t, azimuth_dir[0], -sin_rotated, epsilon = 1e-6)
+	testkit.expect_abs_diff_eq(t, azimuth_dir[1], cos_rotated, epsilon = 1e-6)
 }
 
 // The block has the transforms of the drapes that the surface composites under and
@@ -283,6 +288,7 @@ port__layers__hillshade__layer__shorter_light_lists_repeat_their_last_value :: p
 		testing.expect_value(t, props.shadows, c.expected_shadows)
 		testing.expect_value(t, props.num_lights, c.num_lights)
 		testing.expect_value(t, props.exaggeration, 0.5)
+		testing.expect_value(t, props.standard_intensity, 1.0)
 	}
 }
 
@@ -322,6 +328,14 @@ port__layers__hillshade__layer__a_viewport_light_turns_from_the_kept_illuminatio
 			testing.expect_value(t, dirs[i][2], 0.0)
 			testkit.expect_abs_diff_eq(t, dirs[i][3], f32(azimuth), epsilon = 1e-6)
 		}
+		first_azimuth := math.to_radians(30.0 + bearing)
+		testkit.expect_abs_diff_eq(
+			t,
+			layer.surface.props.azimuth_dir[0],
+			f32(-math.sin(first_azimuth)),
+			epsilon = 1e-6,
+		)
+		testkit.expect_abs_diff_eq(t, layer.surface.props.azimuth_dir[1], f32(math.cos(first_azimuth)), epsilon = 1e-6)
 		// Only the lights turn.
 		testing.expect_value(t, dirs[2], [4]f32{})
 		testing.expect_value(t, support.arc_strong_count(first), 2)

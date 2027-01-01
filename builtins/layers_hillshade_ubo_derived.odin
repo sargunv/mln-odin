@@ -42,6 +42,9 @@ hillshade_tile_props_ubo_block := mln_gfx.Block {
 #assert(offset_of(Hillshade_Evaluated_Props_UBO, curve_scale) % 4 == 0, "HillshadeEvaluatedPropsUBO::curve_scale is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Evaluated_Props_UBO, has_below) % 4 == 0, "HillshadeEvaluatedPropsUBO::has_below is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Evaluated_Props_UBO, has_above) % 4 == 0, "HillshadeEvaluatedPropsUBO::has_above is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, azimuth_dir) % 8 == 0, "HillshadeEvaluatedPropsUBO::azimuth_dir is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, standard_intensity) % 4 == 0, "HillshadeEvaluatedPropsUBO::standard_intensity is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, pad0) % 4 == 0, "HillshadeEvaluatedPropsUBO::pad0 is at an offset that the shading languages don't align it to")
 #assert(size_of(Hillshade_Evaluated_Props_UBO) % 16 == 0, "HillshadeEvaluatedPropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Hillshade_Evaluated_Props_UBO), "HillshadeEvaluatedPropsUBO has padding: name the gap's members `pad*`")
 
@@ -63,6 +66,9 @@ hillshade_evaluated_props_ubo_block := mln_gfx.Block {
 		{name = "curve_scale", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, curve_scale))},
 		{name = "has_below", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, has_below))},
 		{name = "has_above", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, has_above))},
+		{name = "azimuth_dir", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, azimuth_dir))},
+		{name = "standard_intensity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, standard_intensity))},
+		{name = "pad0", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, pad0))},
 	},
 }
 

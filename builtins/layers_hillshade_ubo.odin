@@ -45,25 +45,32 @@ standard_slope_curve :: proc(exaggeration: f32) -> (curve_rate: f32, curve_scale
 // colors are the premultiplied `mln_style.Color` as r, g, b, a floats.
 // derive(UniformBlock)
 Hillshade_Evaluated_Props_UBO :: struct #align (16) {
-	accent:       [4]f32,
+	accent:             [4]f32,
 	// The light directions, one for each light source: `[sin(az) * cos(alt),
 	// -cos(az) * cos(alt), sin(alt), az]`.
-	light_dirs:   [MAX_ILLUMINATION_SOURCES][4]f32,
-	shadows:      [MAX_ILLUMINATION_SOURCES][4]f32,
-	highlights:   [MAX_ILLUMINATION_SOURCES][4]f32,
-	exaggeration: f32,
-	method:       i32,
-	num_lights:   i32,
-	lighting_mix: f32,
+	light_dirs:         [MAX_ILLUMINATION_SOURCES][4]f32,
+	shadows:            [MAX_ILLUMINATION_SOURCES][4]f32,
+	highlights:         [MAX_ILLUMINATION_SOURCES][4]f32,
+	exaggeration:       f32,
+	method:             i32,
+	num_lights:         i32,
+	lighting_mix:       f32,
 	// How the standard method scales a slope `s`, in radians:
 	// `(exp2(curve_rate * s) - 1) * curve_scale`, or `s` itself where
 	// `curve_rate` is 0.
-	curve_rate:   f32,
-	curve_scale:  f32,
+	curve_rate:         f32,
+	curve_scale:        f32,
 	// Whether `programs_terrain_hillshade` composites a plain drape under and over
 	// the slopes' own: 0 or 1.
-	has_below:    i32,
-	has_above:    i32,
+	has_below:          i32,
+	has_above:          i32,
+	// The unit vector `[-sin(az), cos(az)]` of the first light's azimuth, whose dot
+	// product with a slope's direction is the sine of the angle between them.
+	azimuth_dir:        [2]f32,
+	// What the standard method multiplies its colors by: twice the exaggeration, at
+	// most 1.
+	standard_intensity: f32,
+	pad0:               f32,
 }
 
 // The hillshade prepare shader's per-drawable uniform block.

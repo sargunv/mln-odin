@@ -417,10 +417,10 @@ light_dir :: proc(altitude, azimuth: f32) -> [4]f32 {
 	return {sin_az * cos_alt, -cos_az * cos_alt, sin_alt, azimuth}
 }
 
-// Turns light directions by `-bearing` radians, for lights anchored to the
-// viewport.
+// Turns light directions, and the first one's `azimuth_dir`, by `-bearing`
+// radians, for lights anchored to the viewport.
 @(private)
-rotate_light_dirs :: proc(dirs: [][4]f32, bearing: f32) {
+rotate_light_dirs :: proc(dirs: [][4]f32, azimuth_dir: ^[2]f32, bearing: f32) {
 	if bearing == 0.0 {
 		return
 	}
@@ -431,6 +431,8 @@ rotate_light_dirs :: proc(dirs: [][4]f32, bearing: f32) {
 		dir[1] = y * cos_b - x * sin_b
 		dir[3] -= bearing
 	}
+	x, y := azimuth_dir.x, azimuth_dir.y
+	azimuth_dir^ = {x * cos_b + y * sin_b, y * cos_b - x * sin_b}
 }
 
 // The block of the layer's values `evaluated` and of the first four light sources
@@ -442,15 +444,18 @@ pack_evaluated_props :: proc(
 ) -> Hillshade_Evaluated_Props_UBO {
 	exaggeration := mln_style.evaluated_uniform(&evaluated.hillshade_exaggeration)
 	curve_rate, curve_scale := standard_slope_curve(exaggeration)
+	sin_az, cos_az := support.sin_cos(illumination.direction_radians[0])
 	ubo := Hillshade_Evaluated_Props_UBO {
-		accent       = mln_style.color_to_premultiplied(
+		accent             = mln_style.color_to_premultiplied(
 			mln_style.evaluated_uniform(&evaluated.hillshade_accent_color),
 		),
-		exaggeration = exaggeration,
-		method       = i32(mln_style.evaluated_uniform(&evaluated.hillshade_method)),
-		num_lights   = i32(len(illumination.direction_radians)),
-		curve_rate   = curve_rate,
-		curve_scale  = curve_scale,
+		exaggeration       = exaggeration,
+		method             = i32(mln_style.evaluated_uniform(&evaluated.hillshade_method)),
+		num_lights         = i32(len(illumination.direction_radians)),
+		curve_rate         = curve_rate,
+		curve_scale        = curve_scale,
+		azimuth_dir        = {-sin_az, cos_az},
+		standard_intensity = support.clamp_nan(exaggeration * 2.0, 0.0, 1.0),
 	}
 
 	lights := min(len(illumination.altitude_radians), len(illumination.direction_radians), len(ubo.light_dirs))
@@ -927,7 +932,7 @@ render_hillshade_layer_illumination :: proc(
 	if mln_style.evaluated_uniform(&evaluated.hillshade_illumination_anchor) == .Viewport {
 		bearing := f32(-mln_engine.view_bearing_rad(frame.view))
 		lights := min(int(props.num_lights), len(props.light_dirs))
-		rotate_light_dirs(props.light_dirs[:lights], bearing)
+		rotate_light_dirs(props.light_dirs[:lights], &props.azimuth_dir, bearing)
 	}
 	return props
 }
