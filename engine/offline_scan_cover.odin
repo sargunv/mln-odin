@@ -488,33 +488,33 @@ when HAS_CACHE_DATABASE {
 			parts^ = nil
 		}
 
+		// The parts of `coords` within `valid`, whose ends are in `ring_ends`, in
+		// temp memory.
 		clip_open_chain :: proc(
 			coords: [][2]f64,
 			shift: f64,
 			valid: mln_style.World_Box,
 			wraps: bool,
-			allocator: runtime.Allocator,
-		) -> [dynamic][dynamic][2]f64 {
+		) -> Clip_Plane(2) {
+			line, y, x: Clip_Plane(2)
+			line.points = make([dynamic][2]f64, 0, len(coords), context.temp_allocator)
+			for plane in ([3]^Clip_Plane(2){&line, &y, &x}) {
+				plane.points.allocator = context.temp_allocator
+				plane.ring_ends.allocator = context.temp_allocator
+			}
 			if len(coords) < 2 || !all_finite(coords) {
-				return nil
+				return line
 			}
-			pts := make([dynamic][2]f64, 0, len(coords), allocator)
-			defer delete(pts)
 			for c in coords {
-				append(&pts, [2]f64{shift_x(c.x, shift, wraps), c.y})
+				append(&line.points, [2]f64{shift_x(c.x, shift, wraps), c.y})
 			}
-			y_clipped := clip_line(pts[:], valid.min.y, valid.max.y, 1, false, allocator)
+			append(&line.ring_ends, len(line.points))
+			clip_on_axis(&line, &y, .Line_String, valid.min.y, valid.max.y, 1)
 			if wraps {
-				return y_clipped
+				return y
 			}
-			defer parts_destroy(&y_clipped)
-			clipped := make([dynamic][dynamic][2]f64, allocator)
-			for part in y_clipped {
-				x_clipped := clip_line(part[:], valid.min.x, valid.max.x, 0, false, allocator)
-				defer delete(x_clipped)
-				append(&clipped, ..x_clipped[:])
-			}
-			return clipped
+			clip_on_axis(&y, &x, .Line_String, valid.min.x, valid.max.x, 0)
+			return x
 		}
 
 		to_closed_ls :: proc(pts: [][2]f64, allocator: runtime.Allocator) -> geo_types.Line_String(f64) {
@@ -533,12 +533,14 @@ when HAS_CACHE_DATABASE {
 			wraps: bool,
 			allocator: runtime.Allocator,
 		) {
-			parts := clip_open_chain(coords, shift_of(coords), valid, wraps, allocator)
-			defer parts_destroy(&parts)
-			for part in parts {
-				if len(part) >= 2 {
-					append(lines, geo_types.line_string_from_iter(part[:], allocator))
+			runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = allocator == context.temp_allocator)
+			parts := clip_open_chain(coords, shift_of(coords), valid, wraps)
+			from := 0
+			for to in parts.ring_ends {
+				if to - from >= 2 {
+					append(lines, geo_types.line_string_from_iter(parts.points[from:to], allocator))
 				}
+				from = to
 			}
 		}
 

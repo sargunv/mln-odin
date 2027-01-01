@@ -42,15 +42,6 @@ joinable :: proc(
 	data: D,
 	allocator := context.temp_allocator,
 ) -> Joinable_Iter {
-	// Where the first line of `geometry` starts and ends.
-	ends :: proc(geometry: ^mln_style.Tile_Feature_Geometry_Collection) -> (ends: [2][2]i16, ok: bool) {
-		if geometry == nil || len(geometry.rings) == 0 || len(geometry.rings[0]) == 0 {
-			return
-		}
-		line := geometry.rings[0][:]
-		first, last := line[0], line[len(line) - 1]
-		return {first, last}, true
-	}
 	Pending :: struct {
 		index: int,
 		ends:  [2][2]i16,
@@ -62,7 +53,7 @@ joinable :: proc(
 		if !include_index(i, data) {
 			continue
 		}
-		for end in ends(mln_engine.uncut_geometry(uncut, i)) or_continue {
+		for end in mln_engine.uncut_first_ring_ends(uncut, i) or_continue {
 			connected[end] = {}
 		}
 	}
@@ -72,11 +63,7 @@ joinable :: proc(
 	nearby := mln_engine.uncut_nearby(uncut, reach)
 	for i := 0;; i += 1 {
 		feature := mln_engine.uncut_nearby_next(&nearby) or_break
-		geometry, err := mln_style.geometry_tile_feature_geometries(&feature.geometry_tile_feature)
-		if err != nil {
-			continue
-		}
-		append(&pending, Pending{i, ends(geometry) or_continue})
+		append(&pending, Pending{i, mln_engine.ancestor_feature_first_ring_ends(feature) or_continue})
 	}
 	joining := make(map[int]struct{}, allocator)
 	for {
@@ -110,9 +97,9 @@ Joinable_Iter :: struct {
 	joining: map[int]struct{},
 }
 
-// The next feature. Borrowed: valid while the tile's layer lives.
+// The next feature, which borrows the tile's layer.
 @(private)
-joinable_next :: proc(it: ^Joinable_Iter) -> (feature: ^mln_engine.Ancestor_Feature, ok: bool) {
+joinable_next :: proc(it: ^Joinable_Iter) -> (feature: mln_engine.Ancestor_Feature, ok: bool) {
 	for candidate in mln_engine.uncut_nearby_next(&it.nearby) {
 		index := it.index
 		it.index += 1
@@ -120,7 +107,7 @@ joinable_next :: proc(it: ^Joinable_Iter) -> (feature: ^mln_engine.Ancestor_Feat
 			return candidate, true
 		}
 	}
-	return nil, false
+	return {}, false
 }
 
 // Whether `text-field` is set: a constant that is not empty, or an
@@ -835,7 +822,8 @@ symbol_layout_lay_out :: proc(
 			},
 			&geometry_layer,
 		)
-		for feature in joinable_next(&nearby) {
+		for feature_ in joinable_next(&nearby) {
+			feature := feature_
 			if !mln_engine.selection_evaluates(&selection, &feature.geometry_tile_feature) {
 				continue
 			}

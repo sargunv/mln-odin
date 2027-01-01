@@ -205,7 +205,7 @@ clip_triangle :: proc(fills, edges: ^Shape_Bucket, triangle: [3][2]i16, bounds: 
 	}
 	outline := [?][2]f64{([2]f64)(p0), ([2]f64)(p1), ([2]f64)(p2), ([2]f64)(p0)}
 	ring := mln_engine.clip_ring(outline[:], {f64(l), f64(t), f64(r), f64(b)})
-	defer delete(ring, context.allocator)
+	defer delete(ring)
 	if len(ring) < 2 {
 		return
 	}

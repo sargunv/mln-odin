@@ -2,6 +2,7 @@
 #+private file
 package mln_engine
 
+import "core:fmt"
 import "core:slice"
 import "core:strings"
 import "core:testing"
@@ -9,32 +10,32 @@ import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
 import geo_types "mln:third_party/geo_types"
+import mln_wire "mln:wire"
 
 // The `(x, y)` pairs of `rings` clipped to 0 to 10 on both axes, in temp
 // memory.
 clip :: proc(kind: mln_style.Feature_Type, rings: [][][2]i32) -> [][][2]i32 {
-	points := make([dynamic][dynamic][2]f64, 0, len(rings), context.temp_allocator)
-	for ring in rings {
-		line := make([dynamic][2]f64, 0, len(ring), context.temp_allocator)
-		for p in ring {
-			append(&line, ([2]f64)(p))
-		}
-		append(&points, line)
+	a, b: Clip_Plane(2)
+	for plane in ([2]^Clip_Plane(2){&a, &b}) {
+		plane.points = make([dynamic][2]f64, context.temp_allocator)
+		plane.ring_ends = make([dynamic]int, context.temp_allocator)
 	}
-	clipped := clip_on_axis(
-		clip_on_axis(points, kind, 0, 10, 0, context.temp_allocator),
-		kind,
-		0,
-		10,
-		1,
-		context.temp_allocator,
-	)
-	pairs := make([][][2]i32, len(clipped), context.temp_allocator)
-	for ring, i in clipped {
-		pairs[i] = make([][2]i32, len(ring), context.temp_allocator)
-		for p, j in ring {
+	for ring in rings {
+		for p in ring {
+			append(&a.points, ([2]f64)(p))
+		}
+		append(&a.ring_ends, len(a.points))
+	}
+	clip_on_axis(&a, &b, kind, 0, 10, 0)
+	clip_on_axis(&b, &a, kind, 0, 10, 1)
+	pairs := make([][][2]i32, len(a.ring_ends), context.temp_allocator)
+	from := 0
+	for to, i in a.ring_ends {
+		pairs[i] = make([][2]i32, to - from, context.temp_allocator)
+		for p, j in a.points[from:to] {
 			pairs[i][j] = {support.saturating_cast(i32, p[0]), support.saturating_cast(i32, p[1])}
 		}
+		from = to
 	}
 	return pairs
 }
@@ -156,17 +157,15 @@ tile__cut__tests__a_cut_scales_and_moves_its_part_of_the_ancestor :: proc(t: ^te
 	}
 	line := one_ring({{half + 10, half + 20}, {half + 30, half + 20}})
 	defer mln_style.tile_feature_geometry_collection_destroy(&line)
-	geometry := cut_geometry(cut, .Line_String, &line, 4096)
-	defer mln_style.tile_feature_geometry_collection_destroy(&geometry)
-	if !testing.expect(t, len(geometry.rings) > 0) {
+	geometry, err := cut_geometry(cut, .Line_String, &line, 4096)
+	if !testing.expect(t, err == nil && len(geometry.rings) > 0) {
 		return
 	}
 	expect_ring(t, geometry.rings[0][:], {{20, 40}, {60, 40}})
 	elsewhere := one_ring({{10, 10}, {30, 10}})
 	defer mln_style.tile_feature_geometry_collection_destroy(&elsewhere)
-	outside := cut_geometry(cut, .Line_String, &elsewhere, 4096)
-	defer mln_style.tile_feature_geometry_collection_destroy(&outside)
-	testing.expect(t, len(outside.rings) == 0)
+	outside, outside_err := cut_geometry(cut, .Line_String, &elsewhere, 4096)
+	testing.expect(t, outside_err == nil && len(outside.rings) == 0)
 }
 
 @(test)
@@ -184,9 +183,8 @@ tile__cut__tests__cutting_a_line_interpolates_heights_at_the_buffer :: proc(t: ^
 		x  = 0,
 		y  = 0,
 	}
-	part := cut_geometry(cut, .Line_String, &line, 4096)
-	defer mln_style.tile_feature_geometry_collection_destroy(&part)
-	if !testing.expect(t, len(part.rings) == 1 && part.heights != nil) {
+	part, part_err := cut_geometry(cut, .Line_String, &line, 4096)
+	if !testing.expect(t, part_err == nil && len(part.rings) == 1 && part.heights != nil) {
 		return
 	}
 	expect_ring(t, part.rings[0][:], {{8000, 200}, {8448, 200}})
@@ -218,12 +216,12 @@ tile__cut__tests__the_tiles_cut_from_an_ancestor_share_its_decoded_layer :: proc
 	defer support.arc_release(again)
 	testing.expect(t, again_err == nil)
 	testing.expect(t, decoded == again, "decoded once")
-	if !testing.expect(t, len(west.features) > 0 && len(east.features) > 0) {
+	testing.expect(t, west.ancestor == east.ancestor)
+	if !testing.expect(t, len(west.ancestor_indices) > 0) {
 		return
 	}
-	testing.expect(t, west.features[0].properties == east.features[0].properties)
 	extent := i16(mln_style.EXTENT)
-	geometry := &west.features[0].geometry
+	geometry := cut_layer_geometry(west, 0)
 	if !testing.expect(t, len(geometry.rings) > 0) {
 		return
 	}
@@ -254,9 +252,13 @@ tile__cut__tests__a_cut_layer_holds_its_features_whole_and_finds_those_near_it :
 		return
 	}
 	expect_ring(t, geometry.rings[0][:], {{100, 100}, {200, 100}})
+	ends, has_ends := uncut_first_ring_ends(uncut, 0)
+	testing.expect(t, has_ends)
+	testing.expect_value(t, ends, [2][2]i16{{100, 100}, {200, 100}})
 	near := make([dynamic]mln_style.Identifier, context.temp_allocator)
 	it := uncut_nearby(uncut, 1000)
-	for feature in uncut_nearby_next(&it) {
+	for feature_ in uncut_nearby_next(&it) {
+		feature := feature_
 		append(&near, mln_style.geometry_tile_feature_id(&feature.geometry_tile_feature, context.temp_allocator))
 	}
 	one := mln_style.Identifier(u64(1))
@@ -310,18 +312,16 @@ tile__cut__tests__a_cut_layer_holds_whole_the_polygons_under_two_tiles_across ::
 	if west == nil || east == nil {
 		return
 	}
-	features := west.features[:]
-	if !testing.expect(t, len(features) == 2, "two features") {
+	if !testing.expect_value(t, len(west.ancestor_indices), 2) {
 		return
 	}
-	west_buildings, west_river := &features[0], &features[1]
-	whole_, ok := cut_layer_whole_polygons(west, west_buildings)
-	defer mln_style.tile_feature_geometry_collection_destroy(&whole_)
-	if !testing.expect(t, ok) {
+	buildings_, river_ := 0, 1
+	whole_ := cut_layer_whole_polygons(west, buildings_)
+	if !testing.expect(t, whole_ != nil) {
 		return
 	}
 	whole := whole_.rings[:]
-	own := west_buildings.geometry.rings[:]
+	own := cut_layer_geometry(west, buildings_).rings[:]
 	// The square, all of it, where the tile's own part ends at its
 	// buffer; the band, cut there; and nothing of the square below.
 	if !testing.expect_value(t, len(whole), 2) || !testing.expect(t, len(own) >= 2) {
@@ -332,18 +332,53 @@ tile__cut__tests__a_cut_layer_holds_whole_the_polygons_under_two_tiles_across ::
 	testing.expect(t, !slice.equal(whole[0][:], own[0][:]))
 	expect_ring(t, whole[1][:], own[1][:])
 	// The same square in the tile beside it.
-	if !testing.expect(t, len(east.features) > 0) {
-		return
-	}
-	east_whole, east_ok := cut_layer_whole_polygons(east, &east.features[0])
-	defer mln_style.tile_feature_geometry_collection_destroy(&east_whole)
-	if !testing.expect(t, east_ok && len(east_whole.rings) > 0) {
+	east_whole := cut_layer_whole_polygons(east, 0)
+	if !testing.expect(t, east_whole != nil && len(east_whole.rings) > 0) {
 		return
 	}
 	east_ring := ring(-400)
 	expect_ring(t, east_whole.rings[0][:], east_ring[:])
-	_, ok = cut_layer_whole_polygons(west, west_river)
-	testing.expect(t, !ok)
+	testing.expect(t, cut_layer_whole_polygons(west, river_) == nil)
+}
+
+@(test)
+tile__cut__tests__a_cut_mvt_layer_groups_features_by_geometry_type_and_tags :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	shared := mln_wire.shared_bytes_create(slice.clone_to_dynamic(mvt_bytes()))
+	ancestor := support.arc_create(ancestor_make(mvt_tile_create(shared)), ancestor_destroy)
+	defer support.arc_release(ancestor)
+	cut, _ := cut_of(mln_style.canonical_tile_id_make(1, 0, 0), 0)
+	layer := Tile_Layer(cut_layer_of(t, ancestor, cut, "admin"))
+	defer tile_layer_destroy(&layer)
+	keys := []string{"admin_level", "disputed"}
+	groups, ok := tile_layer_group_features(&layer, keys)
+	defer feature_groups_destroy(&groups)
+	if !testing.expect(t, ok, "admin cut layer groups") {
+		return
+	}
+	testing.expect_value(t, groups.len, tile_layer_len(&layer))
+	testing.expect(t, len(groups.first) < tile_layer_len(&layer))
+	for first, group in groups.first {
+		first_feature, first_err := tile_layer_feature(&layer, first)
+		testing.expect(t, first_err == nil)
+		a := &first_feature.geometry_tile_feature
+		for member in groups.members.items[groups.offsets[group]:groups.offsets[group + 1]] {
+			feature, err := tile_layer_feature(&layer, int(member))
+			testing.expect(t, err == nil)
+			b := &feature.geometry_tile_feature
+			testing.expect_value(
+				t,
+				mln_style.geometry_tile_feature_feature_type(b),
+				mln_style.geometry_tile_feature_feature_type(a),
+			)
+			for key in keys {
+				a_value, a_ok := mln_style.geometry_tile_feature_value_ref(a, key)
+				b_value, b_ok := mln_style.geometry_tile_feature_value_ref(b, key)
+				testing.expect_value(t, b_ok, a_ok)
+				testing.expect_value(t, fmt.tprint(b_value), fmt.tprint(a_value))
+			}
+		}
+	}
 }
 
 // The buffer of a wide layer is a 32nd of it, rounded, and a layer of no units

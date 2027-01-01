@@ -880,7 +880,8 @@ layer_line :: proc(data: ^Tile_Tile_Data, name: string) -> string {
 			support.hasher_write_u64(&h, u64(len(uncut_geometry(uncut, index).rings)))
 		}
 		it := uncut_nearby(uncut, 500)
-		for feature in uncut_nearby_next(&it) {
+		for feature_ in uncut_nearby_next(&it) {
+			feature := feature_
 			hash_id(&h, &feature.geometry_tile_feature)
 		}
 	}
@@ -1141,7 +1142,7 @@ port__tile__tile_data__reads_cuts_and_encodes_as_rust :: proc(t: ^testing.T) {
 			append(&ring, first)
 		}
 		clipped := clip_ring(ring[:], {0, 0, 10, 7.25})
-		defer delete(clipped, context.allocator)
+		defer delete(clipped)
 		support.hasher_write_u64(&h, u64(len(clipped)))
 		for p in clipped {
 			support.hasher_write_u64(&h, transmute(u64)p[0])

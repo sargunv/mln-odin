@@ -66,7 +66,8 @@ layers__symbol__layout__tests__a_cut_tile_joins_the_lines_that_connect_to_its_ow
 		proc(index: int, included: bool) -> bool {return included},
 		true,
 	)
-	for feature in joinable_next(&it) {
+	for feature_ in joinable_next(&it) {
+		feature := feature_
 		append(&joining, mln_style.geometry_tile_feature_id(&feature.geometry_tile_feature, context.temp_allocator))
 	}
 	one := mln_style.Identifier(u64(1))

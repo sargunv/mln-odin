@@ -785,34 +785,49 @@ mvt_feature_properties :: proc(self: ^Mvt_Feature, allocator := context.allocato
 	return properties
 }
 
-// An MVT layer's property tables, owned by the tiles cut from it. Lives only
-// behind its refcount. Crosses threads.
+// The properties of an MVT layer's features, for the tiles cut from it: one copy
+// of the layer's tables, and each feature's checked key and value indices in them,
+// in key order with only the first tag for each name.
+//
+// Make one with `mvt_tag_pool_make`, add each feature in order, and then call
+// `mvt_tag_pool_finish`.
 @(private)
-Mvt_Dictionary :: struct {
-	using arc:          support.Arc,
+Mvt_Tag_Pool :: struct {
 	keys:               []string, // Owned; each borrowed: valid while `texts` lives.
 	// Numbers, booleans and nulls, or strings borrowed from `texts`.
 	values:             []mln_style.Feature_Value, // Owned.
 	texts:              []u8, // Owned.
+	tags:               [dynamic][2]u32, // Owned.
+	// Where each feature's tags end in `tags`.
+	tag_ends:           [dynamic]u32, // Owned.
+	// The place of each key in the order of their names, which a repeated name
+	// shares. Only until the last feature is added.
+	key_ranks:          []u32, // Owned.
 	contents_allocator: runtime.Allocator,
 }
 
-@(private = "file")
-mvt_dictionary_destroy :: proc(self: ^Mvt_Dictionary) {
-	delete(self.keys, self.contents_allocator)
-	delete(self.values, self.contents_allocator)
-	delete(self.texts, self.contents_allocator)
+@(private)
+mvt_tag_pool_destroy :: proc(self: ^Mvt_Tag_Pool) {
+	allocator := self.contents_allocator
+	delete(self.keys, allocator)
+	delete(self.values, allocator)
+	delete(self.texts, allocator)
+	delete(self.tags)
+	delete(self.tag_ends)
+	delete(self.key_ranks, allocator)
+	self^ = {}
 }
 
-// Copies the tables of `layer`. Returns memory from `allocator`; free it with
-// `support.arc_release`.
-@(private = "file", require_results)
-mvt_dictionary_create :: proc(layer: ^fast_mvt.Mvt_Lazy_Layer, allocator := context.allocator) -> ^Mvt_Dictionary {
+// Copies the tables of `layer_`. Returns memory from `allocator`; free it with
+// `mvt_tag_pool_destroy`.
+@(private, require_results)
+mvt_tag_pool_make :: proc(layer_: ^Mvt_Layer, allocator := context.allocator) -> Mvt_Tag_Pool {
 	keep :: proc(rest: ^[]u8, text: string) -> string {
 		kept := rest[:copy(rest^, text)]
 		rest^ = rest[len(kept):]
 		return string(kept)
 	}
+	layer := decoded_layer(&layer_.layer)
 	size := 0
 	for key in layer.keys {
 		size += len(key)
@@ -820,111 +835,161 @@ mvt_dictionary_create :: proc(layer: ^fast_mvt.Mvt_Lazy_Layer, allocator := cont
 	for value in layer.values {
 		size += len(value.(string) or_else "")
 	}
-	dictionary := Mvt_Dictionary {
+	pool := Mvt_Tag_Pool {
 		keys               = make([]string, len(layer.keys), allocator),
 		values             = make([]mln_style.Feature_Value, len(layer.values), allocator),
 		texts              = make([]u8, size, allocator),
+		tags               = make([dynamic][2]u32, allocator),
+		tag_ends           = make([dynamic]u32, 0, mvt_layer_len(layer_), allocator),
+		key_ranks          = make([]u32, len(layer.keys), allocator),
 		contents_allocator = allocator,
 	}
-	rest := dictionary.texts
+	rest := pool.texts
 	for key, i in layer.keys {
-		dictionary.keys[i] = keep(&rest, key)
+		pool.keys[i] = keep(&rest, key)
 	}
 	for value, i in layer.values {
 		if text, is_text := value.(string); is_text {
-			dictionary.values[i] = keep(&rest, text)
+			pool.values[i] = keep(&rest, text)
 		} else {
-			dictionary.values[i] = mln_style.feature_value_from_value_ref(to_value_ref(value), allocator)
+			pool.values[i] = mln_style.feature_value_from_value_ref(to_value_ref(value), allocator)
 		}
 	}
-	return support.arc_create(dictionary, mvt_dictionary_destroy, allocator)
+
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = allocator == context.temp_allocator)
+	Key :: struct {
+		name:  string,
+		index: int,
+	}
+	sorted := make([]Key, len(pool.keys), context.temp_allocator)
+	for name, i in pool.keys {
+		sorted[i] = {name, i}
+	}
+	slice.sort_by(sorted, proc(a, b: Key) -> bool {return a.name < b.name})
+	rank := u32(0)
+	for key, i in sorted {
+		if i > 0 && key.name != sorted[i - 1].name {
+			rank += 1
+		}
+		pool.key_ranks[key.index] = rank
+	}
+	return pool
 }
 
-// A feature's checked key and value indices in its layer's dictionary, in key
-// order with only the first tag for each name. Free it with `mvt_tags_destroy`.
+// Adds the tags of the layer's next feature.
 @(private)
-Mvt_Tags :: struct {
-	dictionary: ^Mvt_Dictionary, // Strong.
-	indices:    [][2]u32, // Owned.
+mvt_tag_pool_add :: proc(self: ^Mvt_Tag_Pool, feature: ^Mvt_Feature) {
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = self.contents_allocator == context.temp_allocator)
+	it := fast_mvt.mvt_lazy_feature_tags(&feature.feature)
+	// The tags, and their order: by the rank of their keys, and then by their
+	// place, so that the first of a repeated key comes first and is kept.
+	tags := make([dynamic][2]u32, 0, it.remaining / 2, context.temp_allocator)
+	order := make([dynamic]u64, 0, it.remaining / 2, context.temp_allocator)
+	for key in fast_mvt.packed_u32_next(&it) {
+		value := fast_mvt.packed_u32_next(&it) or_break
+		append(&order, u64(self.key_ranks[key]) << 32 | u64(len(tags)))
+		append(&tags, [2]u32{key, value})
+	}
+	slice.sort(order[:])
+	for at, i in order {
+		if i == 0 || at >> 32 != order[i - 1] >> 32 {
+			append(&self.tags, tags[u32(at)])
+		}
+	}
+	append(&self.tag_ends, u32(len(self.tags)))
 }
 
-// `allocator` is the one that made the tags.
+// Gives back what only adding features takes.
 @(private)
-mvt_tags_destroy :: proc(self: ^Mvt_Tags, allocator := context.allocator) {
-	support.arc_release(self.dictionary)
-	delete(self.indices, allocator)
-	self^ = {}
+mvt_tag_pool_finish :: proc(self: ^Mvt_Tag_Pool) {
+	delete(self.key_ranks, self.contents_allocator)
+	self.key_ranks = nil
+	shrink(&self.tags)
 }
 
-// The value of `key`, or nil. Borrowed: valid while the tags live.
+// The tags of the feature `index`. Borrowed: valid while the pool lives.
+@(private = "file", require_results)
+mvt_tag_pool_tags :: proc(self: ^Mvt_Tag_Pool, index: int) -> [][2]u32 {
+	return self.tags[self.tag_ends[index - 1] if index > 0 else 0:self.tag_ends[index]]
+}
+
+// The value of `key` of the feature `index`, or nil. Borrowed: valid while the
+// pool lives.
 @(private, require_results)
-mvt_tags_get :: proc(self: ^Mvt_Tags, key: string) -> ^mln_style.Feature_Value {
+mvt_tag_pool_get :: proc(self: ^Mvt_Tag_Pool, index: int, key: string) -> ^mln_style.Feature_Value {
 	Search :: struct {
 		keys: []string,
 		key:  string,
 	}
-	search := Search{self.dictionary.keys, key}
-	at, found := slice.binary_search_by(self.indices, search, proc(tag: [2]u32, search: Search) -> slice.Ordering {
+	search := Search{self.keys, key}
+	tags := mvt_tag_pool_tags(self, index)
+	at, found := slice.binary_search_by(tags, search, proc(tag: [2]u32, search: Search) -> slice.Ordering {
 		return slice.cmp(search.keys[tag[0]], search.key)
 	})
-	return &self.dictionary.values[self.indices[at][1]] if found else nil
+	return &self.values[tags[at][1]] if found else nil
 }
 
-// Every property. Returns memory from `allocator`; free it with
-// `mln_style.sorted_map_destroy`.
+// Every property of the feature `index`. Returns memory from `allocator`; free it
+// with `mln_style.sorted_map_destroy`.
 @(private, require_results)
-mvt_tags_properties :: proc(self: ^Mvt_Tags, allocator := context.allocator) -> mln_style.Property_Map {
+mvt_tag_pool_properties :: proc(
+	self: ^Mvt_Tag_Pool,
+	index: int,
+	allocator := context.allocator,
+) -> mln_style.Property_Map {
+	tags := mvt_tag_pool_tags(self, index)
 	properties := mln_style.value_object_make(allocator)
-	reserve(&properties.keys, len(self.indices))
-	reserve(&properties.values, len(self.indices))
-	for tag in self.indices {
+	reserve(&properties.keys, len(tags))
+	reserve(&properties.values, len(tags))
+	for tag in tags {
 		mln_style.sorted_map_insert(
 			&properties,
-			strings.clone(self.dictionary.keys[tag[0]], allocator),
-			mln_style.feature_value_clone(&self.dictionary.values[tag[1]], allocator),
+			strings.clone(self.keys[tag[0]], allocator),
+			mln_style.feature_value_clone(&self.values[tag[1]], allocator),
 		)
 	}
 	return properties
 }
 
-// The tags to keep past this layer's lifetime. `dictionary` is shared by the
-// features of this layer only: nil before the first, which makes it, and the
-// caller's to release. Returns memory from `allocator`; free it with
-// `mvt_tags_destroy`.
+// Groups `features`, indices of the pool's, by the value-table index of each of
+// `keys` and by their kind, which `kind` answers. Not ok for fewer than four, or
+// where most would be a group of their own. Returns memory from `allocator`; free
+// it with `feature_groups_destroy`.
 @(private, require_results)
-mvt_feature_owned_tags :: proc(
-	self: ^Mvt_Feature,
-	dictionary: ^^Mvt_Dictionary,
+mvt_tag_pool_group_features :: proc(
+	self: ^Mvt_Tag_Pool,
+	keys: []string,
+	features: []u32,
+	kind: proc(feature: u32, data: ^$D) -> u32,
+	data: ^D,
 	allocator := context.allocator,
-) -> Mvt_Tags {
-	Tag :: struct {
-		name:    string,
-		indices: [2]u32,
+) -> (
+	groups: Feature_Groups,
+	ok: bool,
+) {
+	if len(features) < 4 {
+		return {}, false
 	}
-	if dictionary^ == nil {
-		dictionary^ = mvt_dictionary_create(self.layer, allocator)
-	}
-	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = allocator == context.temp_allocator)
-	it := fast_mvt.mvt_lazy_feature_tags(&self.feature)
-	tags := make([dynamic]Tag, 0, it.remaining / 2, context.temp_allocator)
-	for key in fast_mvt.packed_u32_next(&it) {
-		value := fast_mvt.packed_u32_next(&it) or_break
-		append(&tags, Tag{dictionary^.keys[key], {key, value}})
-	}
-	// Stable, so the first of a repeated key stays first and is kept.
-	slice.sort_by(tags[:], proc(a, b: Tag) -> bool {return a.name < b.name})
-	kept := 0
-	for tag in tags {
-		if kept == 0 || tag.name != tags[kept - 1].name {
-			tags[kept] = tag
-			kept += 1
+	slots := key_slots(self.keys, keys, allocator)
+	defer delete(slots, allocator)
+	building := code_groups_make(len(features), allocator)
+	building.limit = min(building.limit, len(features) / 2)
+	defer code_groups_destroy(&building)
+	codes := make([]u32, len(keys) + 1, allocator)
+	defer delete(codes, allocator)
+	for feature in features {
+		slice.fill(codes, u32(VALUE_CODE_ABSENT))
+		codes[len(keys)] = kind(feature, data)
+		for tag in mvt_tag_pool_tags(self, int(feature)) {
+			if slot, wanted := slots[tag[0]].?; wanted {
+				codes[slot] = tag[1]
+			}
+		}
+		if !code_groups_add(&building, codes) {
+			return {}, false
 		}
 	}
-	indices := make([][2]u32, kept, allocator)
-	for tag, i in tags[:kept] {
-		indices[i] = tag.indices
-	}
-	return {dictionary = support.arc_clone(dictionary^), indices = indices}
+	return code_groups_finish(&building), true
 }
 
 // The geometry, scaled to `mln_style.EXTENT`. Version 1 polygons go
@@ -959,6 +1024,32 @@ mvt_feature_geometry :: proc(
 	return lines, nil
 }
 
+// As `mvt_feature_geometry`, but adds the points and where each ring ends to
+// lists. The error lives in temp memory.
+@(private, require_results)
+mvt_feature_decode_geometry_into :: proc(
+	self: ^Mvt_Feature,
+	points: ^[dynamic][2]i16,
+	ring_ends: ^[dynamic]u32,
+) -> Tile_Error {
+	if type, _ := mvt_feature_geometry_type(self); self.layer.version < 2 && type == .Polygon {
+		geometry := mvt_feature_geometry(self, context.temp_allocator) or_return
+		for ring in geometry.rings {
+			append(points, ..ring[:])
+			append(ring_ends, u32(len(points)))
+		}
+		return nil
+	}
+	target := Flat_Rings{points, ring_ends, len(points)}
+	message, failed := decode_commands(
+		fast_mvt.mvt_lazy_feature_geometry_commands(&self.feature),
+		fast_mvt.packed_u32_next,
+		f32(mln_style.EXTENT) / f32(fast_mvt.mvt_lazy_layer_extent(self.layer)),
+		&target,
+	).?
+	return tile_error_geometry(message) if failed else nil
+}
+
 @(private = "file", require_results)
 to_value_ref :: proc(value: fast_mvt.Mvt_Value_Ref) -> mln_style.Value_Ref {
 	switch v in value {
@@ -982,6 +1073,22 @@ to_value_ref :: proc(value: fast_mvt.Mvt_Value_Ref) -> mln_style.Value_Ref {
 	return {}
 }
 
+// What `decode_commands` fills: a list for each ring, or one of points with where
+// each ring ends.
+@(private = "file")
+Nested_Rings :: struct {
+	rings: [dynamic]mln_style.Geometry_Coordinates, // Owned.
+	ring:  mln_style.Geometry_Coordinates, // Owned.
+}
+
+@(private = "file")
+Flat_Rings :: struct {
+	points:     ^[dynamic][2]i16, // Borrowed: valid during `decode_commands`.
+	ring_ends:  ^[dynamic]u32, // Borrowed: as `points`.
+	// Where the ring that is decoded now starts.
+	ring_start: int,
+}
+
 // Decodes a feature's geometry commands into rings, scaling each
 // coordinate by `scale` and rounding it. A `MoveTo` starts a new ring
 // (each point of a multipoint is a ring of its own), a `ClosePath` repeats
@@ -1002,6 +1109,32 @@ decode_geometry :: proc(
 	rings: [dynamic]mln_style.Geometry_Coordinates,
 	err: Maybe(string),
 ) {
+	target := Nested_Rings {
+		// Most features have one ring.
+		rings = make([dynamic]mln_style.Geometry_Coordinates, 0, 1, allocator),
+		ring  = make(mln_style.Geometry_Coordinates, allocator),
+	}
+	err = decode_commands(commands, next, scale, &target)
+	if err != nil {
+		for decoded in target.rings {
+			delete(decoded)
+		}
+		delete(target.rings)
+		delete(target.ring)
+		return nil, err
+	}
+	return target.rings, nil
+}
+
+// `decode_geometry` into `target`, a `Nested_Rings` or `Flat_Rings`, which after
+// an error holds the rings up to it.
+@(private = "file", require_results)
+decode_commands :: proc(
+	commands: $I,
+	$next: proc(commands: ^I) -> (value: u32, ok: bool),
+	scale: f32,
+	target: ^$T,
+) -> Maybe(string) {
 	Mvt_Command :: enum u32 {
 		Move_To    = 1,
 		Line_To    = 2,
@@ -1013,18 +1146,33 @@ decode_geometry :: proc(
 	// than it holds.
 	MAX_RESERVE :: 1024 * 1024 / 16
 
+	// The list that the ring is decoded into, and its points there.
+	list :: #force_inline proc(target: ^T) -> ^[dynamic][2]i16 {
+		when T == Flat_Rings {
+			return target.points
+		} else {
+			return &target.ring
+		}
+	}
+	ring :: #force_inline proc(target: ^T) -> [][2]i16 {
+		when T == Flat_Rings {
+			return target.points[target.ring_start:]
+		} else {
+			return target.ring[:]
+		}
+	}
+	end_ring :: proc(target: ^T) {
+		when T == Flat_Rings {
+			append(target.ring_ends, u32(len(target.points)))
+			target.ring_start = len(target.points)
+		} else {
+			append(&target.rings, target.ring)
+			target.ring = make(mln_style.Geometry_Coordinates, target.rings.allocator)
+		}
+	}
+
 	commands := commands
 	min_, max_ := f32(min(i16)), f32(max(i16))
-	// Most features have one ring.
-	result := make([dynamic]mln_style.Geometry_Coordinates, 0, 1, allocator)
-	ring := make(mln_style.Geometry_Coordinates, allocator)
-	defer if err != nil {
-		for decoded in result {
-			delete(decoded)
-		}
-		delete(result)
-		delete(ring)
-	}
 	x, y: i64
 	for command in next(&commands) {
 		count := int(command >> 3)
@@ -1033,43 +1181,43 @@ decode_geometry :: proc(
 		case .Move_To, .Line_To:
 			if id == .Line_To {
 				// Room for the ClosePath of a polygon ring.
-				if room := len(ring) + min(count, MAX_RESERVE) + 1; room > cap(ring) {
+				points := list(target)
+				if room := len(points) + min(count, MAX_RESERVE) + 1; room > cap(points) {
 					// At least doubles the room: a line may come a point at a
 					// time.
-					reserve(&ring, max(room, 2 * cap(ring)))
+					reserve(points, max(room, 2 * cap(points)))
 				}
 			}
 			for _ in 0 ..< count {
 				dx, has_dx := next(&commands)
 				dy, has_dy := next(&commands)
 				if !has_dx || !has_dy {
-					return nil, "geometry command parameters past the end"
+					return "geometry command parameters past the end"
 				}
-				if id == .Move_To && len(ring) > 0 {
-					append(&result, ring)
-					ring = make(mln_style.Geometry_Coordinates, allocator)
+				if id == .Move_To && len(ring(target)) > 0 {
+					end_ring(target)
 				}
 				x += i64(zigzag(dx))
 				y += i64(zigzag(dy))
 				px := support.round(f32(x) * scale)
 				py := support.round(f32(y) * scale)
 				if px > max_ || px < min_ || py > max_ || py < min_ {
-					return nil, "geometry coordinates outside the i16 range"
+					return "geometry coordinates outside the i16 range"
 				}
 				// A NaN scale passes the range check and becomes 0.
-				append(&ring, [2]i16{support.saturating_cast(i16, px), support.saturating_cast(i16, py)})
+				append(list(target), [2]i16{support.saturating_cast(i16, px), support.saturating_cast(i16, py)})
 			}
 		case .Close_Path:
-			if len(ring) > 0 {
-				first := ring[0]
-				append(&ring, first)
+			if points := ring(target); len(points) > 0 {
+				first := points[0]
+				append(list(target), first)
 			}
 		case:
-			return nil, "unknown command"
+			return "unknown command"
 		}
 	}
-	append(&result, ring)
-	return result, nil
+	end_ring(target)
+	return nil
 }
 
 @(private = "file", require_results)

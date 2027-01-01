@@ -576,9 +576,7 @@ tile_layer_height_mode :: proc(self: ^Tile_Layer) -> Maybe(mln_style.Height_Mode
 			return v.heights[0].mode
 		}
 	case ^Cut_Layer:
-		if len(v.features) > 0 && v.features[0].geometry.heights != nil {
-			return v.features[0].geometry.heights.mode
-		}
+		return cut_layer_height_mode(v)
 	case Tile_Layer_Transformed:
 		return tile_layer_height_mode(v.base)
 	}
@@ -596,7 +594,7 @@ tile_layer_name :: proc(self: ^Tile_Layer) -> string {
 	case Tile_Layer_Features:
 		return ""
 	case ^Cut_Layer:
-		return v.name
+		return v.ancestor.name
 	case Tile_Layer_Transformed:
 		return tile_layer_name(v.base)
 	}
@@ -631,7 +629,7 @@ tile_layer_len :: proc(self: ^Tile_Layer) -> int {
 	case Tile_Layer_Features:
 		return len(v.features)
 	case ^Cut_Layer:
-		return len(v.features)
+		return len(v.ancestor_indices)
 	case Tile_Layer_Transformed:
 		return tile_layer_len(v.base)
 	}
@@ -718,11 +716,10 @@ tile_layer_feature :: proc(
 		}
 		result.variant = Tile_Data_Feature_Features{&v.features[index], whole[:end], heights, distances}
 	case ^Cut_Layer:
-		features := v.features[:]
-		if index < 0 || index >= len(features) {
-			return {}, tile_error_out_of_range(index, len(features))
+		if count := len(v.ancestor_indices); index < 0 || index >= count {
+			return {}, tile_error_out_of_range(index, count)
 		}
-		result.variant = Tile_Data_Feature_Cut{&features[index], v}
+		result.variant = Tile_Data_Feature_Cut{cut_layer_ancestor_feature(v, index), v, index}
 	case Tile_Layer_Transformed:
 		base := tile_layer_feature(v.base, index, allocator) or_return
 		result.variant = Tile_Data_Feature_Transformed {
@@ -754,7 +751,9 @@ tile_layer_group_features :: proc(
 		return mvt_layer_group_features(&v.layer, keys, allocator)
 	case Tile_Layer_Mlt:
 		return mlt_layer_group_features(v.layer, keys, allocator)
-	case Tile_Layer_Features, ^Cut_Layer, Tile_Layer_Transformed:
+	case ^Cut_Layer:
+		return cut_layer_group_features(v, keys, allocator)
+	case Tile_Layer_Features, Tile_Layer_Transformed:
 	}
 	return
 }
@@ -883,10 +882,12 @@ Tile_Data_Feature_Features :: struct {
 	line_distances: Maybe(mln_style.Line_Distances),
 }
 
-// A feature of a cut layer, and the layer, which holds it whole.
+// A feature of a cut layer.
 Tile_Data_Feature_Cut :: struct {
-	feature: ^Cut_Feature, // Borrowed: valid while the layer lives.
+	// The feature whole, which has its type, its id and its properties.
+	feature: Ancestor_Feature,
 	layer:   ^Cut_Layer, // Borrowed: valid while the layer lives.
+	index:   int,
 }
 
 // A feature from a layer with active feature transforms, carrying an
@@ -930,7 +931,7 @@ tile_data_feature_geometry :: proc(
 	case Tile_Data_Feature_Features:
 		owned = tile_data_feature_features_geometry(&v, context.temp_allocator) or_return
 	case Tile_Data_Feature_Cut:
-		return &v.feature.geometry, nil
+		return cut_layer_geometry(v.layer, v.index), nil
 	case Tile_Data_Feature_Transformed:
 		if v.edit == nil {
 			return tile_data_feature_geometry(v.feature)
@@ -1183,16 +1184,16 @@ tile_data_feature_whole_polygons :: proc(
 	f: ^mln_style.Geometry_Tile_Feature,
 ) -> ^mln_style.Tile_Feature_Geometry_Collection {
 	self := container_of(f, Tile_Data_Feature, "geometry_tile_feature")
-	polygons: mln_style.Tile_Feature_Geometry_Collection
-	ok: bool
 	switch &v in self.variant {
 	case Tile_Data_Feature_Mvt, Tile_Data_Feature_Mlt, Tile_Data_Feature_Transformed:
 	case Tile_Data_Feature_Features:
-		polygons, ok = with_whole_polygons(v.feature, v.whole_polygons, context.temp_allocator)
+		if polygons, ok := with_whole_polygons(v.feature, v.whole_polygons, context.temp_allocator); ok {
+			return new_clone(polygons, context.temp_allocator)
+		}
 	case Tile_Data_Feature_Cut:
-		polygons, ok = cut_layer_whole_polygons(v.layer, v.feature, context.temp_allocator)
+		return cut_layer_whole_polygons(v.layer, v.index)
 	}
-	return new_clone(polygons, context.temp_allocator) if ok else nil
+	return nil
 }
 
 // The geometry of `feature` with each of `whole`, the polygons that its
