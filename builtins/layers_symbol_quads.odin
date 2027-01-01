@@ -285,17 +285,14 @@ glyph_quads :: proc(
 	}
 	along_line := text_rotation_alignment != .Viewport && placement != .Point
 
-	count := 0
-	for line in shaped_text.lines {
-		count += len(line.glyphs)
-	}
-	quads := make(Symbol_Quads, 0, count, allocator)
+	quads := make(Symbol_Quads, 0, len(shaped_text.glyphs), allocator)
 
-	for &line in shaped_text.lines {
+	for line in shaped_text.lines {
 		group_center_x: Maybe(f32)
-		for &glyph, i in line.glyphs {
-			if along_line && (i == 0 || glyph.group != line.glyphs[i - 1].group) {
-				group_center_x = group_center(line.glyphs[i:])
+		line_glyphs := mln_engine.shaping_line_glyphs(shaped_text, line)
+		for &glyph, i in line_glyphs {
+			if along_line && (i == 0 || glyph.group != line_glyphs[i - 1].group) {
+				group_center_x = group_center(line_glyphs[i:])
 			}
 			rect := glyph.rect
 			paint := glyph.metrics.paint

@@ -16,7 +16,7 @@ import "mln:support/testkit"
 
 // The label's text without its ends' whitespace, in temp memory.
 trimmed :: proc(text: ^Tagged_String) -> string {
-	line := line_trimmed(line_make(&text.styled_text, text.sections[:]))
+	line := line_trimmed(line_make(text))
 	return utf8.runes_to_string(line.text, context.temp_allocator)
 }
 
@@ -221,8 +221,8 @@ hash_shaping :: proc(hash_: ^Hash, shaping: ^Shaping, images: ^Image_Positions) 
 	hash_word(hash_, u32(len(shaping.lines)))
 	for line in shaping.lines {
 		hash_float(hash_, line.line_offset)
-		hash_word(hash_, u32(len(line.glyphs)))
-		for glyph in line.glyphs {
+		hash_word(hash_, line.len)
+		for glyph in shaping_line_glyphs(shaping, line) {
 			size: [2]u32
 			switch content in glyph.content {
 			case Glyph_ID:
@@ -593,17 +593,16 @@ port__text__shaping__a_line_at_the_deepest_bidi_level_reads_left_to_right :: pro
 		append(&text, '\u202B' if i % 2 == 0 else '\u202A')
 	}
 	append(&text, '1', '2', 'a')
-	lines := reorder_lines(text[:], mln_style.sorted_set_from_slice([]int{125, 127}, nil))
-	defer {
-		for line in lines {
-			delete(line)
+	line_breaks := mln_style.sorted_set_from_slice([]int{125, 127}, nil)
+	defer mln_style.sorted_set_destroy(&line_breaks)
+	lines := reorder_lines(text[:], &line_breaks)
+	if testing.expect_value(t, len(lines.ranges), 3) {
+		line :: proc(lines: Visual_Lines, i: int) -> []rune {
+			return lines.text[lines.ranges[i].start:lines.ranges[i].end]
 		}
-		delete(lines, context.allocator)
-	}
-	if testing.expect_value(t, len(lines), 3) {
-		testing.expect_value(t, len(lines[0]), 0)
-		testing.expect(t, slice.equal(lines[1][:], []rune{'1', '2'}))
-		testing.expect(t, slice.equal(lines[2][:], []rune{'a'}))
+		testing.expect_value(t, len(line(lines, 0)), 0)
+		testing.expect(t, slice.equal(line(lines, 1), []rune{'1', '2'}))
+		testing.expect(t, slice.equal(line(lines, 2), []rune{'a'}))
 	}
 }
 

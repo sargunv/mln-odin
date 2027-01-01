@@ -8,6 +8,7 @@ import "core:testing"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
+import unicode_bidi "mln:third_party/unicode_bidi"
 
 // The characters of `s`. The caller frees them.
 u :: proc(s: string) -> [dynamic]rune {
@@ -18,9 +19,29 @@ u :: proc(s: string) -> [dynamic]rune {
 	return out
 }
 
-// The caller owns the set, or gives it to the proc under test.
-set :: proc(v: []int) -> mln_style.Sorted_Set(int) {
-	return mln_style.sorted_set_from_slice(v, nil)
+// The lines of `text` between `breaks`, in temp memory.
+lines_of :: proc(text: []rune, breaks: []int) -> [dynamic][]rune {
+	set := mln_style.sorted_set_from_slice(breaks, nil, allocator = context.temp_allocator)
+	lines := reorder_lines(text, &set)
+	out := make([dynamic][]rune, context.temp_allocator)
+	for range in lines.ranges {
+		append(&out, lines.text[range.start:range.end])
+	}
+	return out
+}
+
+// `lines_of` with styles. The caller frees the lines and the list.
+styled_lines_of :: proc(input: ^Styled_Text, breaks: []int, bidi_text: []rune, block_styles: []bool) -> []Styled_Text {
+	set := mln_style.sorted_set_from_slice(breaks, nil, allocator = context.temp_allocator)
+	lines := reorder_styled_lines(input.text[:], input.styles[:], &set, bidi_text, block_styles)
+	out := make([]Styled_Text, len(lines.ranges))
+	for range, i in lines.ranges {
+		out[i] = {
+			text   = slice.clone_to_dynamic(lines.text[range.start:range.end]),
+			styles = slice.clone_to_dynamic(lines.styles[range.start:range.end]),
+		}
+	}
+	return out
 }
 
 // Takes ownership of `text` and copies `styles`. The caller frees the result
@@ -69,19 +90,13 @@ text__bidi__tests__lines_come_out_in_visual_order :: proc(t: ^testing.T) {
 	for case_ in cases {
 		text := u(case_.text)
 		defer delete(text)
-		lines := reorder_lines(shape_arabic(text[:]), set(case_.breaks))
-		defer {
-			for line in lines {
-				delete(line)
-			}
-			delete(lines, context.allocator)
-		}
+		lines := lines_of(shape_arabic(text[:]), case_.breaks)
 		equal := len(lines) == len(case_.lines)
 		if equal {
 			for line, i in lines {
 				expected := u(case_.lines[i])
 				defer delete(expected)
-				equal &&= slice.equal(line[:], expected[:])
+				equal &&= slice.equal(line, expected[:])
 			}
 		}
 		testing.expectf(t, equal, "%q at %v: %v != %v", case_.text, case_.breaks, lines, case_.lines)
@@ -111,7 +126,7 @@ text__bidi__tests__styled_lines_keep_each_character_s_style :: proc(t: ^testing.
 		styled(u("Maktabat al-"), {2, 3, 3, 3, 3, 3, 4, 5, 5, 5, 5, 6}),
 		styled(u("Iskandarīyah"), {6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7}),
 	}
-	expect_styled_lines(t, reorder_styled_lines(&input, set({5, 18, 30})), expected[:])
+	expect_styled_lines(t, styled_lines_of(&input, {5, 18, 30}, input.text[:], nil), expected[:])
 
 	// Left-to-right lines keep their controls.
 	ltr_input := styled(u("a\u200Db\u202Cc\nd"), {0, 0, 1, 1, 1, 1, 2})
@@ -121,7 +136,7 @@ text__bidi__tests__styled_lines_keep_each_character_s_style :: proc(t: ^testing.
 		styled(u("b\u202Cc\n"), {1, 1, 1, 1}),
 		styled(u("d"), {2}),
 	}
-	expect_styled_lines(t, reorder_styled_lines(&ltr_input, set({2})), ltr_expected[:])
+	expect_styled_lines(t, styled_lines_of(&ltr_input, {2}, ltr_input.text[:], nil), ltr_expected[:])
 }
 
 @(test)
@@ -171,7 +186,7 @@ text__bidi__tests__blocks_keep_their_order_in_right_to_left_runs :: proc(t: ^tes
 	defer styled_text_destroy(&input)
 	bidi_text := u("אא Erbil")
 	defer delete(bidi_text)
-	lines := reorder_styled_lines_with_blocks(&input, set({}), bidi_text[:], {true, false})
+	lines := styled_lines_of(&input, {}, bidi_text[:], {true, false})
 	expected := [?]Styled_Text{styled(u("Erbil XY"), {1, 1, 1, 1, 1, 1, 0, 0})}
 	expect_styled_lines(t, lines, expected[:])
 }
@@ -185,9 +200,21 @@ text__bidi__tests__block_at_the_start_of_a_run_takes_only_its_own_text :: proc(t
 	defer styled_text_destroy(&input)
 	bidi_text := u("-אא")
 	defer delete(bidi_text)
-	lines := reorder_styled_lines_with_blocks(&input, set({}), bidi_text[:], {false, true})
+	lines := styled_lines_of(&input, {}, bidi_text[:], {false, true})
 	expected := [?]Styled_Text{styled(u("XY-"), {1, 1, 0})}
 	expect_styled_lines(t, lines, expected[:])
+}
+
+@(test)
+text__bidi__tests__ascii_fast_path_matches_unicode_bidi_classes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for c_ in rune(0) ..= 127 {
+		expected := Ltr_Scan {
+			pure_ltr      = true,
+			has_separator = unicode_bidi.bidi_class(c_) == .B,
+		}
+		testing.expectf(t, scan_ltr({c_}) == expected, "U+%04X", u32(c_))
+	}
 }
 
 @(test)
@@ -261,8 +288,7 @@ port__text__bidi__characters_beyond_the_bmp_are_not_mirrored :: proc(t: ^testing
 @(test)
 port__text__bidi__empty_text_has_no_lines :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	lines := reorder_lines(nil, set({}))
-	defer delete(lines, context.allocator)
+	lines := lines_of(nil, {})
 	testing.expect_value(t, len(lines), 0)
 	runs := visual_runs(nil)
 	defer delete(runs, context.allocator)

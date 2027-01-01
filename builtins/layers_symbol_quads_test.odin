@@ -37,11 +37,10 @@ glyph :: proc(size: u16, metrics: mln_engine.Glyph_Layout) -> mln_engine.Positio
 // A shaping of one line with one glyph. Free it with
 // `mln_engine.shaping_destroy`.
 shaping_of :: proc(glyph_: mln_engine.Positioned_Glyph) -> mln_engine.Shaping {
-	line_ := mln_engine.Positioned_Line {
-		glyphs      = slice.clone_to_dynamic([]mln_engine.Positioned_Glyph{glyph_}),
-		line_offset = 0.0,
+	return {
+		glyphs = slice.clone_to_dynamic([]mln_engine.Positioned_Glyph{glyph_}),
+		lines = slice.clone_to_dynamic([]mln_engine.Positioned_Line{{len = 1}}),
 	}
-	return {lines = slice.clone_to_dynamic([]mln_engine.Positioned_Line{line_})}
 }
 
 // Atlas padding is not scaled with the texture scale, so a 2x glyph quad
@@ -340,7 +339,7 @@ port__layers__symbol__quads__replay_symbol_glyph_quads :: proc(t: ^testing.T) {
 		shaped_text := mln_engine.shaping_default(context.temp_allocator)
 		shaped_text.verticalizable = replay_bool(replay_member(shaping, "verticalizable"))
 		for line in replay_array(replay_member(shaping, "lines")) {
-			glyphs := make([dynamic]mln_engine.Positioned_Glyph, context.temp_allocator)
+			start := len(shaped_text.glyphs)
 			for glyph in replay_array(replay_member(line, "glyphs")) {
 				content: mln_engine.Positioned_Content
 				if image, ok := serde_json.value_get(replay_member(glyph, "content"), "image"); ok {
@@ -354,7 +353,7 @@ port__layers__symbol__quads__replay_symbol_glyph_quads :: proc(t: ^testing.T) {
 				}
 				metrics := replay_member(glyph, "metrics")
 				append(
-					&glyphs,
+					&shaped_text.glyphs,
 					mln_engine.Positioned_Glyph {
 						content = content,
 						x = replay_f32(replay_member(glyph, "x")),
@@ -369,14 +368,15 @@ port__layers__symbol__quads__replay_symbol_glyph_quads :: proc(t: ^testing.T) {
 							texture_scale = 2.0 if replay_bool(replay_member(metrics, "is_double_resolution")) else 1.0,
 						},
 						section_index = int(replay_int(replay_member(glyph, "section_index"))),
-						group = u32(len(glyphs) / group_size),
+						group = u32((len(shaped_text.glyphs) - start) / group_size),
 					},
 				)
 			}
 			append(
 				&shaped_text.lines,
 				mln_engine.Positioned_Line {
-					glyphs = glyphs,
+					start = u32(start),
+					len = u32(len(shaped_text.glyphs) - start),
 					line_offset = replay_f32(replay_member(line, "line_offset")),
 				},
 			)
@@ -426,12 +426,9 @@ layers__symbol__quads__tests__grouped_line_quads_share_curve_anchor_but_preserve
 	third := glyph(24, base_metrics)
 	third.x = 10.0
 	// All four glyphs share group 0, which spans -30 to 30 around the center 0.
-	line_ := mln_engine.Positioned_Line {
-		glyphs      = slice.clone_to_dynamic([]mln_engine.Positioned_Glyph{first, mark, second, third}),
-		line_offset = 0.0,
-	}
 	shaped := mln_engine.Shaping {
-		lines = slice.clone_to_dynamic([]mln_engine.Positioned_Line{line_}),
+		glyphs = slice.clone_to_dynamic([]mln_engine.Positioned_Glyph{first, mark, second, third}),
+		lines  = slice.clone_to_dynamic([]mln_engine.Positioned_Line{{len = 4}}),
 	}
 	defer mln_engine.shaping_destroy(&shaped)
 	icons: mln_engine.Image_Positions

@@ -238,7 +238,8 @@ positioned_icon_text_fit_bounds :: proc(self: ^Positioned_Icon) -> Glyph_Bounds 
 // sections. A plain value over a label's arrays.
 @(private)
 Line :: struct {
-	text:     []rune, // Borrowed: valid while the line's `Styled_Text` doesn't change.
+	text:     []rune, // Borrowed: valid while the line's characters don't change.
+	// None where the line has only the first section.
 	styles:   []Section_Index, // Borrowed: as `text`.
 	sections: []Section, // Borrowed: valid while the label doesn't change.
 }
@@ -263,7 +264,7 @@ Line_Char :: struct {
 
 // The elements `range` of `list`, or none if it isn't within the list.
 // Borrowed, as `list`.
-@(private = "file", require_results)
+@(private, require_results)
 slice_or_empty :: proc(list: []$T, range: support.Range(u32)) -> []T {
 	if range.start > range.end || int(range.end) > len(list) {
 		return nil
@@ -307,21 +308,28 @@ is_trim_whitespace :: proc(c_: rune) -> bool {
 }
 
 @(private, require_results)
-line_make :: proc(text: ^Styled_Text, sections: []Section) -> Line {
-	return {text = text.text[:], styles = text.styles[:], sections = sections}
+line_make :: proc(text: ^Tagged_String) -> Line {
+	styles := text.styled_text.styles[:] if len(text.sections) > 1 else nil
+	return {text = text.styled_text.text[:], styles = styles, sections = text.sections[:]}
+}
+
+// The index of the section of the character at `index`.
+@(private = "file", require_results)
+line_style :: proc(self: Line, index: int) -> Section_Index {
+	return self.styles[index] if len(self.styles) != 0 else 0
 }
 
 // The section of the character at `index`. Borrowed, as `sections`.
 @(private = "file", require_results)
 line_section :: proc(self: Line, index: int) -> ^Section {
-	return &self.sections[self.styles[index]]
+	return &self.sections[line_style(self, index)]
 }
 
 @(private = "file", require_results)
 line_slice :: proc(self: Line, range: support.Range(int)) -> Line {
 	return {
 		text = self.text[range.start:range.end],
-		styles = self.styles[range.start:range.end],
+		styles = self.styles[range.start:range.end] if len(self.styles) != 0 else nil,
 		sections = self.sections,
 	}
 }
@@ -374,14 +382,15 @@ line_chars_next :: proc(it: ^Line_Chars_Iter) -> (char: Line_Char, index: int, o
 		return
 	}
 	it.index += 1
-	if i == 0 || it.line.styles[i - 1] != it.line.styles[i] {
+	style := line_style(it.line, i)
+	if i == 0 || line_style(it.line, i - 1) != style {
 		it.section_start = i
 		options := section_options(line_section(it.line, i))
 		it.positions = glyph_positions_for_stack(it.glyphs, options.font_stack_hash) if options != nil else {}
 	}
 	char = Line_Char {
 		c             = it.line.text[i],
-		section_index = int(it.line.styles[i]),
+		section_index = int(style),
 		section       = line_section(it.line, i),
 		positions     = it.positions,
 	}
@@ -393,7 +402,7 @@ line_chars_next :: proc(it: ^Line_Chars_Iter) -> (char: Line_Char, index: int, o
 			char.glyph = glyphs[offset].id
 			char.shaped = glyphs[offset]
 		}
-		if offset + 1 < len(glyphs) && i + 1 < len(it.line.text) && it.line.styles[i + 1] == it.line.styles[i] {
+		if offset + 1 < len(glyphs) && i + 1 < len(it.line.text) && line_style(it.line, i + 1) == style {
 			char.next_shaped = glyphs[offset + 1]
 		}
 	case Section_Options:
@@ -428,12 +437,7 @@ glyph_advances :: proc(
 	images: ^Image_Positions,
 	text_size: f32,
 ) -> Glyph_Advances_Iter {
-	return {
-		chars = line_chars(line_make(&text.styled_text, text.sections[:]), glyphs),
-		spacing = spacing,
-		images = images,
-		text_size = text_size,
-	}
+	return {chars = line_chars(line_make(text), glyphs), spacing = spacing, images = images, text_size = text_size}
 }
 
 @(private)
@@ -474,7 +478,7 @@ glyph_advances_next :: proc(it: ^Glyph_Advances_Iter) -> (advance: f32, ok: bool
 }
 
 // The room a line's content takes across the line: its largest glyph or
-// image.
+// image. Make one of a line that isn't empty.
 @(private = "file")
 Line_Content_Size :: struct {
 	// The largest scale of a section on the line.
@@ -489,7 +493,8 @@ Line_Content_Size :: struct {
 line_content_size_make :: proc(line: Line, images: ^Image_Positions, text_size: f32) -> Line_Content_Size {
 	image_scale := ONE_EM / text_size
 	max_scale, max_width, max_height := f32(0.0), f32(0.0), f32(0.0)
-	for style, i in line.styles {
+	for i in 0 ..< max(len(line.styles), 1) {
+		style := line_style(line, i)
 		if i > 0 && style == line.styles[i - 1] {
 			continue
 		}
@@ -710,38 +715,29 @@ Line_Shaper :: struct {
 	original_sections: []int, // Borrowed: valid during `shape_lines`.
 }
 
-// A line's glyphs, placed.
-@(private = "file")
-Shaped_Line :: struct {
-	glyphs:         [dynamic]Positioned_Glyph, // Owned.
-	// Where the pen ends up.
-	end_x:          f32,
-	// How far an inline image reaches below a line of the line's largest
-	// scale.
-	image_overflow: f32,
-}
-
-// Places the glyphs of `line`, which isn't empty, on a line at `y`. Returns
-// memory from `allocator`.
+// Places the glyphs of `line`, which isn't empty, on a line at `y`, and appends
+// them to `glyphs`. Returns where the pen ends up, and how far an inline image
+// reaches below a line of the line's largest scale. Takes temp memory.
 @(private = "file", require_results)
 line_shaper_shape_line :: proc(
 	self: ^Line_Shaper,
 	line: Line,
 	y: f32,
 	content_size: ^Line_Content_Size,
-	allocator := context.allocator,
-) -> Shaped_Line {
+	glyphs: ^[dynamic]Positioned_Glyph,
+) -> (
+	x, image_overflow: f32,
+) {
 	options := self.options
 	spacing := options.spacing
 	vertical_text := options.writing_mode == .Vertical
 	upright: Maybe([dynamic]bool)
 	if vertical_text && !options.allow_vertical_placement {
-		upright = upright_line_characters(line)
+		upright = upright_line_characters(line, context.temp_allocator)
 	}
-	defer delete(upright.? or_else nil)
 
-	glyphs := make([dynamic]Positioned_Glyph, 0, len(line.text), allocator)
-	x, image_overflow, cluster_advance: f32
+	start := len(glyphs)
+	cluster_advance: f32
 	group: u32
 	// The character and the shaped glyph before the current one, and their
 	// sections, where the current one may join them.
@@ -891,7 +887,7 @@ line_shaper_shape_line :: proc(
 				advance       = pixel_height if vertical else pixel_width,
 				texture_scale = {1.0, 1.0},
 			}
-			content = strings.clone(section.id, allocator)
+			content = strings.clone(section.id, glyphs.allocator)
 			rect = image.padded_rect
 			scale = ONE_EM / options.text_size_at_bucket_zoom
 			baseline_offset = line_content_size_baseline_offset(
@@ -911,7 +907,7 @@ line_shaper_shape_line :: proc(
 			)
 		}
 
-		if len(glyphs) != 0 && !same_group {
+		if len(glyphs) > start && !same_group {
 			group += 1
 		}
 		section_index := char.section_index
@@ -920,7 +916,7 @@ line_shaper_shape_line :: proc(
 		}
 		position := ([2]f32{} if vertical else offset) + [2]f32{x, y + baseline_offset}
 		append(
-			&glyphs,
+			glyphs,
 			Positioned_Glyph {
 				content = content,
 				x = position.x,
@@ -944,24 +940,23 @@ line_shaper_shape_line :: proc(
 			x += spacing
 		}
 	}
-	return {glyphs = glyphs, end_x = x, image_overflow = image_overflow}
+	return x, image_overflow
 }
 
-// Places the glyphs of `lines`, whose sections are `sections`, and aligns them
-// on the anchor. `original_sections` and `unshaped` are as `Line_Shaper` says.
-// Returns memory
-// from `allocator`; free it with `shaping_destroy`.
-@(private = "file", require_results)
+// Places the glyphs of `lines_`, whose sections are `sections`, and aligns them
+// on the anchor, in `out`, which is empty. `original_sections` and `unshaped` are
+// as `Line_Shaper` says. Takes temp memory.
+@(private = "file")
 shape_lines :: proc(
-	lines: []Styled_Text,
+	lines_: Visual_Lines,
 	sections: []Section,
 	original_sections: []int,
 	unshaped: []rune,
 	options: ^Shaping_Options,
 	glyphs: ^Glyph_Positions,
 	images: ^Image_Positions,
-	allocator := context.allocator,
-) -> Shaping {
+	out: ^Shaping,
+) {
 	shaper := Line_Shaper {
 		options           = options,
 		glyphs            = glyphs,
@@ -970,66 +965,70 @@ shape_lines :: proc(
 		original_sections = original_sections,
 	}
 	justify := justify_factor(options.justify)
-	positioned_lines := make([dynamic]Positioned_Line, 0, len(lines), allocator)
+	char_count := 0
+	for range in lines_.ranges {
+		char_count += range.end - range.start
+	}
+	reserve(&out.glyphs, char_count)
+	reserve(&out.lines, len(lines_.ranges))
 	y := SHAPING_Y_OFFSET
 	max_line_length, max_line_height: f32
 
-	for &styled in lines {
+	text := Line{lines_.text, lines_.styles, sections}
+	for range in lines_.ranges {
 		// Whitespace at a line's ends would throw off its justification.
-		line := line_trimmed(line_make(&styled, sections))
+		line := line_trimmed(line_slice(text, range))
+		start := u32(len(out.glyphs))
 		if len(line.text) == 0 {
-			append(&positioned_lines, Positioned_Line{glyphs = make([dynamic]Positioned_Glyph, allocator)})
+			append(&out.lines, Positioned_Line{start = start})
 			y += options.line_height
 			continue
 		}
 
 		content_size := line_content_size_make(line, images, options.text_size_at_bucket_zoom)
 		max_scale := content_size.max_scale
-		shaped := line_shaper_shape_line(&shaper, line, y, &content_size, allocator)
-		if len(shaped.glyphs) != 0 {
+		end_x, image_overflow := line_shaper_shape_line(&shaper, line, y, &content_size, &out.glyphs)
+		line_glyphs := out.glyphs[start:]
+		if len(line_glyphs) != 0 {
 			// Not counting the spacing after the last glyph.
-			max_line_length = support.max_num(max_line_length, shaped.end_x - options.spacing)
-			justify_line(shaped.glyphs[:], justify)
+			max_line_length = support.max_num(max_line_length, end_x - options.spacing)
+			justify_line(line_glyphs, justify)
 		}
 
-		line_height := options.line_height * max_scale + shaped.image_overflow
+		line_height := options.line_height * max_scale + image_overflow
 		y += line_height
 		max_line_height = support.max_num(max_line_height, line_height)
-		line_offset := support.max_num(shaped.image_overflow, (max_scale - 1.0) * ONE_EM)
-		append(&positioned_lines, Positioned_Line{glyphs = shaped.glyphs, line_offset = line_offset})
+		line_offset := support.max_num(image_overflow, (max_scale - 1.0) * ONE_EM)
+		append(&out.lines, Positioned_Line{start = start, len = u32(len(line_glyphs)), line_offset = line_offset})
 	}
 
 	alignment := anchor_alignment(options.anchor)
 	height := y - SHAPING_Y_OFFSET
 	shift_y: f32
 	if max_line_height == options.line_height {
-		shift_y = (0.5 - alignment.y * f32(len(lines))) * options.line_height
+		shift_y = (0.5 - alignment.y * f32(len(lines_.ranges))) * options.line_height
 	} else {
 		shift_y = -height * alignment.y - SHAPING_Y_OFFSET
 	}
 	shift := [2]f32{(justify - alignment.x) * max_line_length, shift_y}
-	verticalizable: bool
-	text_images: Text_Images
-	for &line in positioned_lines {
-		for &glyph in line.glyphs {
-			glyph.x += shift.x
-			glyph.y += shift.y
-			verticalizable ||= glyph.vertical
-			if paint := glyph.metrics.paint; glyph_paint_is_color(paint) {
-				text_images = max(text_images, .Fixed_Color if glyph_paint_has_fixed_color(paint) else .Foreground)
-			} else if _, is_image := glyph.content.(string); is_image {
-				text_images = max(text_images, .Inline)
-			}
+	for &glyph in out.glyphs {
+		glyph.x += shift.x
+		glyph.y += shift.y
+		out.verticalizable ||= glyph.vertical
+		if paint := glyph.metrics.paint; glyph_paint_is_color(paint) {
+			out.images = max(out.images, .Fixed_Color if glyph_paint_has_fixed_color(paint) else .Foreground)
+		} else if _, is_image := glyph.content.(string); is_image {
+			out.images = max(out.images, .Inline)
 		}
 	}
 
 	left := options.offset.x - alignment.x * max_line_length
 	top := options.offset.y - alignment.y * height
-	return {
-		lines = positioned_lines,
-		bounds = {left = left, top = top, right = left + max_line_length, bottom = top + height},
-		verticalizable = verticalizable,
-		images = text_images,
+	out.bounds = {
+		left   = left,
+		top    = top,
+		right  = left + max_line_length,
+		bottom = top + height,
 	}
 }
 
@@ -1038,33 +1037,30 @@ shape_lines :: proc(
 // whole text, and sees each shaped section as characters of the section's
 // direction, which it moves as a block without reversing them again.
 //
-// Takes ownership of `line_breaks`. Returns memory from `allocator`: free each
-// line with `styled_text_destroy` and the list with `delete`.
+// Adds the ends of the paragraphs to `line_breaks`. The lines are in temp memory,
+// or borrow `text`.
 @(private = "file", require_results)
 reorder_shaped_lines :: proc(
 	text: ^Styled_Text,
 	sections: []Section,
-	line_breaks: mln_style.Sorted_Set(int),
-	allocator := context.allocator,
-) -> []Styled_Text {
-	bidi_text := make([dynamic]rune, 0, len(text.text))
-	defer delete(bidi_text)
+	line_breaks: ^mln_style.Sorted_Set(int),
+) -> Visual_Lines {
+	bidi_text := make([]rune, len(text.text), context.temp_allocator)
 	for c_, i in text.text {
 		section := &sections[text.styles[i]]
 		if !section_is_font_text(section) {
-			append(&bidi_text, c_)
+			bidi_text[i] = c_
 		} else if shaped, ok := &section.(Section_Shaped); ok && shaped.direction == .Right_To_Left {
-			append(&bidi_text, '\u05D0')
+			bidi_text[i] = '\u05D0'
 		} else {
-			append(&bidi_text, 'a')
+			bidi_text[i] = 'a'
 		}
 	}
-	block_styles := make([dynamic]bool, 0, len(sections))
-	defer delete(block_styles)
-	for &section in sections {
-		append(&block_styles, section_is_font_text(&section))
+	block_styles := make([]bool, len(sections), context.temp_allocator)
+	for &section, i in sections {
+		block_styles[i] = section_is_font_text(&section)
 	}
-	return reorder_styled_lines_with_blocks(text, line_breaks, bidi_text[:], block_styles[:], allocator)
+	return reorder_styled_lines(text.text[:], text.styles[:], line_breaks, bidi_text, block_styles)
 }
 
 // The sections of broken lines, once wrapping has split a shaped section: the
@@ -1155,62 +1151,68 @@ slice_shaped_section :: proc(
 	return split_sections_push(split, sections, section, part, {0, u32(count)}), count, true
 }
 
-// Moves the lines of a paragraph, `paragraph`, to `lines_`, each in visual
-// order. The lines are in temp memory.
+// The lines that `break_shaped_lines` makes, in temp memory.
 @(private = "file")
-flush_paragraph :: proc(paragraph, lines_: ^[dynamic]Styled_Text, sections: []Section) {
-	if len(paragraph) == 0 {
+Styled_Lines :: struct {
+	using styled: Styled_Text,
+	ranges:       [dynamic]support.Range(int),
+}
+
+// Moves the lines of a paragraph, `paragraph`, to `out`, each in visual order.
+@(private = "file")
+flush_paragraph :: proc(paragraph, out: ^Styled_Lines, sections: []Section) {
+	if len(paragraph.ranges) == 0 {
 		return
 	}
 	is_ascii :: proc(c_: rune) -> bool {
 		return c_ <= '\u007F'
 	}
 	has_rtl_shaped := false
-	find_rtl: for line in paragraph {
-		for style in line.styles {
-			if shaped, ok := &sections[style].(Section_Shaped); ok && shaped.direction == .Right_To_Left {
-				has_rtl_shaped = true
-				break find_rtl
-			}
+	for style in paragraph.styles {
+		if shaped, ok := &sections[style].(Section_Shaped); ok && shaped.direction == .Right_To_Left {
+			has_rtl_shaped = true
+			break
 		}
 	}
 	simple := true
-	for line in paragraph {
-		if len(line.text) == 0 {
+	for range in paragraph.ranges {
+		if range.start == range.end {
 			continue
 		}
-		first := line.styles[0]
-		for style in line.styles {
+		first := paragraph.styles[range.start]
+		for style in paragraph.styles[range.start:range.end] {
 			simple &&= style == first
 		}
 		simple &&=
-			section_is_font_text(&sections[first]) || !has_rtl_shaped && slice.all_of_proc(line.text[:], is_ascii)
+			section_is_font_text(&sections[first]) ||
+			!has_rtl_shaped && slice.all_of_proc(paragraph.text[range.start:range.end], is_ascii)
 		if !simple {
 			break
 		}
 	}
-	if simple {
-		append(lines_, ..paragraph[:])
-		clear(paragraph)
-		return
-	}
-	// Reorder the whole paragraph in one bidi pass, so that lines after the
-	// first keep the paragraph's embedding level and isolates.
-	combined: Styled_Text
-	breaks := mln_style.sorted_set_make(int, nil)
-	for line in paragraph {
-		append(&combined.text, ..line.text[:])
-		append(&combined.styles, ..line.styles[:])
-		if len(combined.text) != 0 {
-			mln_style.sorted_set_insert(&breaks, len(combined.text))
+	lines_ := Visual_Lines{paragraph.text[:], paragraph.ranges, paragraph.styles[:]}
+	if !simple {
+		// Reorder the whole paragraph in one bidi pass, so that lines after the
+		// first keep the paragraph's embedding level and isolates.
+		breaks := mln_style.sorted_set_make(int, nil, allocator = context.temp_allocator)
+		for range in paragraph.ranges {
+			if range.end != 0 {
+				mln_style.sorted_set_insert(&breaks, range.end)
+			}
+		}
+		if len(paragraph.text) != 0 {
+			lines_ = reorder_shaped_lines(&paragraph.styled, sections, &breaks)
 		}
 	}
-	clear(paragraph)
-	if len(combined.text) == 0 {
-		append(lines_, combined)
-	} else {
-		append(lines_, ..reorder_shaped_lines(&combined, sections, breaks))
+	for range in lines_.ranges {
+		start := len(out.text)
+		append(&out.text, ..lines_.text[range.start:range.end])
+		append(&out.styles, ..lines_.styles[range.start:range.end])
+		append(&out.ranges, support.Range(int){start, len(out.text)})
 	}
+	clear(&paragraph.text)
+	clear(&paragraph.styles)
+	clear(&paragraph.ranges)
 }
 
 // Breaks text whose shaped sections know their characters by those, the
@@ -1225,7 +1227,7 @@ break_shaped_lines :: proc(
 	glyphs: ^Glyph_Positions,
 	images: ^Image_Positions,
 ) -> (
-	lines_: []Styled_Text,
+	lines_: Visual_Lines,
 	split: Split_Sections,
 ) {
 	context.allocator = context.temp_allocator
@@ -1341,8 +1343,7 @@ break_shaped_lines :: proc(
 	active_sections :: proc(sections: []Section, split: ^Split_Sections) -> []Section {
 		return split.sections[:] if len(split.sections) != 0 else sections
 	}
-	out := make([dynamic]Styled_Text, 0, mln_style.sorted_set_len(&line_breaks))
-	paragraph: [dynamic]Styled_Text
+	out, paragraph: Styled_Lines
 	line_start := 0
 	for line_end in mln_style.sorted_set_iter(&line_breaks) {
 		if line_end <= line_start || line_end > len(logical_chars) {
@@ -1355,22 +1356,19 @@ break_shaped_lines :: proc(
 		}
 		if index == end {
 			flush_paragraph(&paragraph, &out, active_sections(sections, &split))
-			append(&out, Styled_Text{})
+			append(&out.ranges, support.Range(int){len(out.text), len(out.text)})
 			continue
 		}
 		for is_trim_whitespace(logical_chars[end - 1]) {
 			end -= 1
 		}
 
-		line := Styled_Text {
-			text   = make([dynamic]rune, 0, end - index),
-			styles = make([dynamic]Section_Index, 0, end - index),
-		}
+		line_from := len(paragraph.text)
 		for index < end {
 			style := styles[index]
 			if !section_is_font_text(&sections[style]) {
-				append(&line.text, logical_chars[index])
-				append(&line.styles, style)
+				append(&paragraph.text, logical_chars[index])
+				append(&paragraph.styles, style)
 				index += 1
 				continue
 			}
@@ -1381,21 +1379,21 @@ break_shaped_lines :: proc(
 				index += 1
 			}
 			if target, count, ok := slice_shaped_section(style, clusters, sections, &split); ok {
-				add(&line.text, SHAPED_GLYPH, count)
-				add(&line.styles, target, count)
+				add(&paragraph.text, SHAPED_GLYPH, count)
+				add(&paragraph.styles, target, count)
 			}
 		}
-		append(&paragraph, line)
+		append(&paragraph.ranges, support.Range(int){line_from, len(paragraph.text)})
 		if is_mandatory_break(logical_chars[line_end - 1]) {
 			flush_paragraph(&paragraph, &out, active_sections(sections, &split))
 		}
 	}
 	flush_paragraph(&paragraph, &out, active_sections(sections, &split))
-	return out[:], split
+	return {text = out.text[:], ranges = out.ranges, styles = out.styles[:]}, split
 }
 
-// `text` broken into lines, each in visual order, in temp memory. `split` holds
-// their sections, or none when they are the text's.
+// `text` broken into lines, each in visual order, in temp memory or borrowed from
+// it. `split` holds their sections, or none when they are the text's.
 @(private = "file", require_results)
 break_lines :: proc(
 	text: ^Tagged_String,
@@ -1403,7 +1401,7 @@ break_lines :: proc(
 	glyphs: ^Glyph_Positions,
 	images: ^Image_Positions,
 ) -> (
-	lines_: []Styled_Text,
+	lines_: Visual_Lines,
 	split: Split_Sections,
 ) {
 	context.allocator = context.temp_allocator
@@ -1413,10 +1411,11 @@ break_lines :: proc(
 	}
 	sections := text.sections[:]
 	only_font_text := len(sections) == 1 && section_is_font_text(&sections[0])
-	one_line :: proc(text: ^Styled_Text) -> []Styled_Text {
-		lines_ := make([]Styled_Text, 1)
-		lines_[0] = styled_text_clone(text)
-		return lines_
+	// The label as it is, which has one section.
+	one_line :: proc(text: ^Styled_Text) -> (lines_: Visual_Lines) {
+		lines_.text = text.text[:]
+		append(&lines_.ranges, support.Range(int){0, len(text.text)})
+		return
 	}
 	has_logical_shaped := false
 	for &section in sections {
@@ -1445,7 +1444,7 @@ break_lines :: proc(
 			return one_line(styled), {}
 		}
 		end := mln_style.sorted_set_from_slice([]int{len(styled.text)}, nil)
-		return reorder_shaped_lines(styled, sections, end), {}
+		return reorder_shaped_lines(styled, sections, &end), {}
 	}
 	// A shaped section that doesn't know its characters stays on one line.
 	if only_font_text {
@@ -1453,20 +1452,12 @@ break_lines :: proc(
 	}
 	line_breaks := determine_line_breaks(text, options.spacing, options.max_width, glyphs, images, options.text_size)
 	if len(sections) == 1 {
-		line_texts := reorder_lines(styled.text[:], line_breaks)
-		out := make([]Styled_Text, len(line_texts))
-		for line_text_, i in line_texts {
-			out[i] = {
-				text   = line_text_,
-				styles = make([dynamic]Section_Index, len(line_text_)),
-			}
-		}
-		return out, {}
+		return reorder_lines(styled.text[:], &line_breaks), {}
 	}
 	if tagged_string_has_font_sections(text) {
-		return reorder_shaped_lines(styled, sections, line_breaks), {}
+		return reorder_shaped_lines(styled, sections, &line_breaks), {}
 	}
-	return reorder_styled_lines(styled, line_breaks), {}
+	return reorder_styled_lines(styled.text[:], styled.styles[:], &line_breaks, styled.text[:], nil), {}
 }
 
 // Shapes `text` with `options`, from the glyphs and images it draws. Returns
@@ -1479,11 +1470,25 @@ shape_text :: proc(
 	images: ^Image_Positions,
 	allocator := context.allocator,
 ) -> Shaping {
+	out := shaping_default(allocator)
+	shape_text_into(text, options, glyphs, images, &out)
+	return out
+}
+
+// Like `shape_text`, but in place of what `out` holds, in the memory of its lists.
+shape_text_into :: proc(
+	text: ^Tagged_String,
+	options: ^Shaping_Options,
+	glyphs: ^Glyph_Positions,
+	images: ^Image_Positions,
+	out: ^Shaping,
+) {
 	assert(options.text_size != 0.0, "shape_text at a text size of 0")
+	shaping_clear(out)
 	// The broken lines, and what breaking them takes.
-	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = allocator == context.temp_allocator)
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = out.glyphs.allocator == context.temp_allocator)
 	lines_, split := break_lines(text, options, glyphs, images)
 	sections := split.sections[:] if len(split.sections) != 0 else text.sections[:]
 	unshaped := tagged_string_logical_text(text)
-	return shape_lines(lines_, sections, split.original[:], unshaped, options, glyphs, images, allocator)
+	shape_lines(lines_, sections, split.original[:], unshaped, options, glyphs, images, out)
 }

@@ -50,6 +50,12 @@ is_mandatory_break :: proc(c_: rune) -> bool {
 @(private, require_results)
 line_text :: proc(text: ^Tagged_String, allocator := context.allocator) -> string {
 	b := strings.builder_make(0, tagged_string_len(text), allocator)
+	if !tagged_string_has_font_sections(text) {
+		for c_ in text.styled_text.text {
+			strings.write_rune(&b, c_)
+		}
+		return strings.to_string(b)
+	}
 	for c_, i in text.styled_text.text[:] {
 		written := c_
 		if c_ == SHAPED_GLYPH {

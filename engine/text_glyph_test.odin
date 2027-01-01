@@ -572,7 +572,7 @@ port__text__glyph__shapings_clone_and_compare_by_every_field :: proc(t: ^testing
 	testkit.begin(t)
 	shaping := shaping_default()
 	defer shaping_destroy(&shaping)
-	append(&shaping.lines, Positioned_Line{glyphs = make([dynamic]Positioned_Glyph)})
+	append(&shaping.lines, Positioned_Line{})
 	testing.expect(t, shaping_is_empty(&shaping))
 	positioned := Positioned_Glyph {
 		content = Glyph_ID{code = 'a'},
@@ -583,9 +583,10 @@ port__text__glyph__shapings_clone_and_compare_by_every_field :: proc(t: ^testing
 		metrics = {advance = 5},
 		section_index = 1,
 	}
-	append(&shaping.lines, Positioned_Line{glyphs = slice.clone_to_dynamic([]Positioned_Glyph{positioned})})
+	append(&shaping.lines, Positioned_Line{len = 2})
+	append(&shaping.glyphs, positioned)
 	positioned.content = strings.clone("shield")
-	append(&shaping.lines[1].glyphs, positioned)
+	append(&shaping.glyphs, positioned)
 	shaping.bounds = {1, 2, 5, 10}
 	shaping.verticalizable, shaping.images = true, .Foreground
 	testing.expect(t, !shaping_is_empty(&shaping))
@@ -596,8 +597,7 @@ port__text__glyph__shapings_clone_and_compare_by_every_field :: proc(t: ^testing
 	change :: proc(shaping: ^Shaping, which: int) -> bool {
 		switch which {
 		case 0:
-			line := pop(&shaping.lines)
-			positioned_line_destroy(&line)
+			pop(&shaping.lines)
 		case 1:
 			shaping.bounds.bottom += 1
 		case 2:
@@ -607,26 +607,26 @@ port__text__glyph__shapings_clone_and_compare_by_every_field :: proc(t: ^testing
 		case 4:
 			shaping.lines[0].line_offset = 1
 		case 5:
-			shaping.lines[1].glyphs[0].content = Glyph_ID {
+			shaping.glyphs[0].content = Glyph_ID {
 				code = 'b',
 			}
 		case 6:
-			positioned_content_destroy(&shaping.lines[1].glyphs[1].content)
-			shaping.lines[1].glyphs[1].content = strings.clone("shield2")
+			positioned_content_destroy(&shaping.glyphs[1].content)
+			shaping.glyphs[1].content = strings.clone("shield2")
 		case 7:
-			shaping.lines[1].glyphs[0].x += 1
+			shaping.glyphs[0].x += 1
 		case 8:
-			shaping.lines[1].glyphs[0].y += 1
+			shaping.glyphs[0].y += 1
 		case 9:
-			shaping.lines[1].glyphs[0].vertical = true
+			shaping.glyphs[0].vertical = true
 		case 10:
-			shaping.lines[1].glyphs[0].scale += 1
+			shaping.glyphs[0].scale += 1
 		case 11:
-			shaping.lines[1].glyphs[0].rect.h += 1
+			shaping.glyphs[0].rect.h += 1
 		case 12:
-			shaping.lines[1].glyphs[0].metrics.left = 1
+			shaping.glyphs[0].metrics.left = 1
 		case 13:
-			shaping.lines[1].glyphs[0].section_index = 0
+			shaping.glyphs[0].section_index = 0
 		case:
 			return false
 		}

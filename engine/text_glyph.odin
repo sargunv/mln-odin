@@ -612,40 +612,14 @@ positioned_glyph_equal :: proc(a, b: ^Positioned_Glyph) -> bool {
 	)
 }
 
-// A line of a shaped label. The image IDs of its glyphs come from the allocator
-// of `glyphs`.
+// A line of a shaped label: a part of `Shaping.glyphs`, `shaping_line_glyphs`.
 Positioned_Line :: struct {
-	glyphs:      [dynamic]Positioned_Glyph, // Owned.
+	// The index of the line's first glyph, and how many it has.
+	start:       u32,
+	len:         u32,
 	// How far the line's content reaches below a line of `ONE_EM` glyphs:
 	// its largest section's growth beyond one em, or an inline image's.
 	line_offset: f32,
-}
-
-// Returns memory from `allocator`; free it with `positioned_line_destroy`.
-@(require_results)
-positioned_line_clone :: proc(self: ^Positioned_Line, allocator := context.allocator) -> Positioned_Line {
-	glyphs := make([dynamic]Positioned_Glyph, 0, len(self.glyphs), allocator)
-	for &glyph in self.glyphs {
-		append(&glyphs, positioned_glyph_clone(&glyph, allocator))
-	}
-	return {glyphs = glyphs, line_offset = self.line_offset}
-}
-
-// Frees the glyphs, their image IDs with the allocator of `glyphs`.
-positioned_line_destroy :: proc(self: ^Positioned_Line) {
-	support.destroy_list(&self.glyphs, positioned_glyph_destroy, self.glyphs.allocator)
-	self^ = {}
-}
-
-@(require_results)
-positioned_line_equal :: proc(a, b: ^Positioned_Line) -> bool {
-	if len(a.glyphs) != len(b.glyphs) {
-		return false
-	}
-	for &glyph, i in a.glyphs {
-		positioned_glyph_equal(&glyph, &b.glyphs[i]) or_return
-	}
-	return a.line_offset == b.line_offset
 }
 
 // A box around a label's anchor: its edges' offsets from the anchor, with y
@@ -681,8 +655,11 @@ Text_Images :: enum u8 {
 }
 
 // A label's text, broken into lines and placed glyph by glyph. Make one without
-// lines with `shaping_default`.
+// lines with `shaping_default`. The image IDs of the glyphs come from the
+// allocator of `glyphs`.
 Shaping :: struct {
+	// The glyphs of every line, line by line.
+	glyphs:         [dynamic]Positioned_Glyph, // Owned.
 	lines:          [dynamic]Positioned_Line, // Owned.
 	// The box the text takes, moved by the layout's offset.
 	bounds:         Glyph_Bounds,
@@ -698,26 +675,46 @@ SHAPING_Y_OFFSET :: f32(-17.0)
 // Returns memory from `allocator`; free it with `shaping_destroy`.
 @(require_results)
 shaping_clone :: proc(self: ^Shaping, allocator := context.allocator) -> Shaping {
-	lines := make([dynamic]Positioned_Line, 0, len(self.lines), allocator)
-	for &line in self.lines {
-		append(&lines, positioned_line_clone(&line, allocator))
+	glyphs := make([dynamic]Positioned_Glyph, 0, len(self.glyphs), allocator)
+	for &glyph in self.glyphs {
+		append(&glyphs, positioned_glyph_clone(&glyph, allocator))
 	}
-	return {lines = lines, bounds = self.bounds, verticalizable = self.verticalizable, images = self.images}
+	return {
+		glyphs = glyphs,
+		lines = slice.clone_to_dynamic(self.lines[:], allocator),
+		bounds = self.bounds,
+		verticalizable = self.verticalizable,
+		images = self.images,
+	}
 }
 
-// Frees the lines, each with its own allocator (`positioned_line_destroy`).
+// Frees the glyphs, their image IDs with the allocator of `glyphs`, and the
+// lines.
 shaping_destroy :: proc(self: ^Shaping) {
-	support.destroy_list(&self.lines, positioned_line_destroy)
+	support.destroy_list(&self.glyphs, positioned_glyph_destroy, self.glyphs.allocator)
+	delete(self.lines)
 	self^ = {}
+}
+
+// Empties the shaping, whose lists keep their memory for the next one.
+shaping_clear :: proc(self: ^Shaping) {
+	for &glyph in self.glyphs {
+		positioned_glyph_destroy(&glyph, self.glyphs.allocator)
+	}
+	clear(&self.glyphs)
+	clear(&self.lines)
+	self.bounds = {}
+	self.verticalizable = false
+	self.images = .None
 }
 
 @(require_results)
 shaping_equal :: proc(a, b: ^Shaping) -> bool {
-	if len(a.lines) != len(b.lines) {
+	if len(a.glyphs) != len(b.glyphs) || !slice.equal(a.lines[:], b.lines[:]) {
 		return false
 	}
-	for &line, i in a.lines {
-		positioned_line_equal(&line, &b.lines[i]) or_return
+	for &glyph, i in a.glyphs {
+		positioned_glyph_equal(&glyph, &b.glyphs[i]) or_return
 	}
 	// Compared as copies: through two pointers to one place, a NaN equals
 	// itself.
@@ -725,20 +722,24 @@ shaping_equal :: proc(a, b: ^Shaping) -> bool {
 	return a_bounds == b_bounds && a.verticalizable == b.verticalizable && a.images == b.images
 }
 
-// No lines. The list grows in memory from `allocator`; free it with
+// No lines. The lists grow in memory from `allocator`; free it with
 // `shaping_destroy`.
 @(require_results)
 shaping_default :: proc(allocator := context.allocator) -> Shaping {
-	return {lines = make([dynamic]Positioned_Line, allocator)}
+	return {glyphs = make([dynamic]Positioned_Glyph, allocator), lines = make([dynamic]Positioned_Line, allocator)}
 }
 
 // Whether no line has a glyph.
 @(require_results)
 shaping_is_empty :: proc(self: ^Shaping) -> bool {
-	for &line in self.lines {
-		(len(line.glyphs) == 0) or_return
-	}
-	return true
+	return len(self.glyphs) == 0
+}
+
+// The glyphs of `line`, one of the shaping's. Borrowed: valid while `self`
+// doesn't change.
+@(require_results)
+shaping_line_glyphs :: proc(self: ^Shaping, line: Positioned_Line) -> []Positioned_Glyph {
+	return slice_or_empty(self.glyphs[:], {line.start, line.start + line.len})
 }
 
 when FEATURE_FONT_FACE_SHAPER {

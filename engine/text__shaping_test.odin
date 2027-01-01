@@ -133,10 +133,8 @@ shape_horizontal :: proc(string_: ^Tagged_String) -> Shaping {
 // the line. In temp memory.
 orientations :: proc(shaping: ^Shaping) -> string {
 	b := strings.builder_make(context.temp_allocator)
-	for line in shaping.lines {
-		for glyph in line.glyphs {
-			strings.write_rune(&b, 'U' if glyph.vertical else '-')
-		}
+	for glyph in shaping.glyphs {
+		strings.write_rune(&b, 'U' if glyph.vertical else '-')
 	}
 	return strings.to_string(b)
 }
@@ -145,14 +143,12 @@ orientations :: proc(shaping: ^Shaping) -> string {
 // temp memory.
 codes :: proc(shaping: ^Shaping) -> string {
 	b := strings.builder_make(context.temp_allocator)
-	for line in shaping.lines {
-		for glyph in line.glyphs {
-			switch content in glyph.content {
-			case Glyph_ID:
-				strings.write_rune(&b, rune(content.code))
-			case string:
-				strings.write_rune(&b, '\uFFFC')
-			}
+	for glyph in shaping.glyphs {
+		switch content in glyph.content {
+		case Glyph_ID:
+			strings.write_rune(&b, rune(content.code))
+		case string:
+			strings.write_rune(&b, '\uFFFC')
 		}
 	}
 	return strings.to_string(b)
@@ -342,8 +338,12 @@ text__shaping_test__sections_of_another_kind_end_an_upright_run :: proc(t: ^test
 	shaping := shape(&with_image, options(.Vertical, false, 4096.0), &image_positions)
 	defer shaping_destroy(&shaping)
 	testing.expect_value(t, orientations(&shaping), "UU-UU")
-	if testing.expect(t, len(shaping.lines) > 0 && len(shaping.lines[0].glyphs) > 2, "the image has no glyph") {
-		testing.expect(t, is_image(shaping.lines[0].glyphs[2].content, "image"))
+	if testing.expect(
+		t,
+		len(shaping.lines) > 0 && len(shaping_line_glyphs(&shaping, shaping.lines[0])) > 2,
+		"the image has no glyph",
+	) {
+		testing.expect(t, is_image(shaping_line_glyphs(&shaping, shaping.lines[0])[2].content, "image"))
 	}
 	testing.expect_value(t, shaping.images, Text_Images.Inline)
 
@@ -376,10 +376,14 @@ text__shaping_test__an_inline_image_stands_upright_where_the_layer_places_text_v
 	shaping := shape(&text, options(.Vertical, allow_vertical_placement, 4096.0), &image_positions)
 	defer shaping_destroy(&shaping)
 
-	if !testing.expect(t, len(shaping.lines) > 0 && len(shaping.lines[0].glyphs) > 0, "the image has no glyph") {
+	if !testing.expect(
+		t,
+		len(shaping.lines) > 0 && len(shaping_line_glyphs(&shaping, shaping.lines[0])) > 0,
+		"the image has no glyph",
+	) {
 		return
 	}
-	image := &shaping.lines[0].glyphs[0]
+	image := &shaping_line_glyphs(&shaping, shaping.lines[0])[0]
 	testing.expect(t, is_image(image.content, "tall-image"))
 	testing.expect(t, image.vertical)
 	testing.expectf(
@@ -454,10 +458,14 @@ text__shaping_test__a_shaped_section_keeps_its_advances_when_it_moves :: proc(t:
 	defer tagged_string_destroy(&label)
 	shaping := shape_horizontal(&label)
 	defer shaping_destroy(&shaping)
-	if !testing.expect(t, len(shaping.lines) > 0 && len(shaping.lines[0].glyphs) > 4, "too few glyphs") {
+	if !testing.expect(
+		t,
+		len(shaping.lines) > 0 && len(shaping_line_glyphs(&shaping, shaping.lines[0])) > 4,
+		"too few glyphs",
+	) {
 		return
 	}
-	glyphs := shaping.lines[0].glyphs[:]
+	glyphs := shaping_line_glyphs(&shaping, shaping.lines[0])[:]
 	testing.expect_value(t, codes(&shaping), "12 XY")
 	testing.expect_value(t, glyphs[4].x - glyphs[3].x, 5.0)
 }
@@ -517,12 +525,13 @@ text__shaping_test__wrapped_shaped_section_preserves_original_section_index_and_
 		return
 	}
 	for line, i in shaping.lines {
-		if !testing.expect_value(t, len(line.glyphs), 1) {
+		glyphs := shaping_line_glyphs(&shaping, line)
+		if !testing.expect_value(t, len(glyphs), 1) {
 			continue
 		}
 		// Every glyph of the split lines keeps its original section index.
-		testing.expect_value(t, line.glyphs[0].section_index, 1)
-		id, ok := line.glyphs[0].content.(Glyph_ID)
+		testing.expect_value(t, glyphs[0].section_index, 1)
+		id, ok := glyphs[0].content.(Glyph_ID)
 		testing.expect(t, ok && rune(id.code) == expected[i])
 	}
 }
@@ -549,7 +558,8 @@ text__shaping_test__fit_to_text_divides_the_text_and_padding_by_the_icon_size ::
 		},
 	)
 	text := Shaping {
-		lines = slice.clone_to_dynamic([]Positioned_Line{{glyphs = glyphs, line_offset = 0.0}}),
+		glyphs = glyphs,
+		lines = slice.clone_to_dynamic([]Positioned_Line{{len = 1}}),
 		bounds = Glyph_Bounds{left = -60.0, top = -10.0, right = 20.0, bottom = 30.0},
 	}
 	defer shaping_destroy(&text)
@@ -586,4 +596,24 @@ text__shaping_test__fit_to_text_divides_the_text_and_padding_by_the_icon_size ::
 	)
 	// An icon of no size keeps the text's size.
 	testing.expect_value(t, fit(&image, &text, .Both, 0.0), fit(&image, &text, .Both, 1.0))
+}
+
+@(test)
+text__shaping_test__shape_text_into_matches_shape_text_across_reused_output :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	shaping_options := options(.Horizontal, false, 4.0 * ONE_EM)
+	images: Image_Positions
+	reused := shaping_default()
+	defer shaping_destroy(&reused)
+	for text in ([?]string{"Alpha Beta Gamma Delta", "Hi", "", "One Two Three"}) {
+		string_ := tagged_string_default()
+		defer tagged_string_destroy(&string_)
+		add_text(&string_, text, pbf_section(1.0))
+		glyphs := stub_glyphs(&string_)
+		defer glyph_positions_destroy(&glyphs)
+		shape_text_into(&string_, &shaping_options, &glyphs, &images, &reused)
+		shaping := shape_text(&string_, &shaping_options, &glyphs, &images)
+		defer shaping_destroy(&shaping)
+		testing.expectf(t, shaping_equal(&reused, &shaping), "%q", text)
+	}
 }

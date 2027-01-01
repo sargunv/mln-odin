@@ -91,18 +91,39 @@ write_run :: proc(src: []rune, rtl: bool, out: ^[dynamic]rune) {
 	}
 }
 
-// Whether the bidi analysis leaves all of `text` at level 0, left to right
-// in logical order: no character in it runs right to left, is an Arabic
-// number, or opens an embedding, override or isolate.
-@(private = "file", require_results)
-is_pure_ltr :: proc(text: []rune) -> bool {
+// What `scan_ltr` finds in a text.
+@(private)
+Ltr_Scan :: struct {
+	// Whether the bidi analysis leaves all of the text at level 0, left to right
+	// in logical order: no character in it runs right to left, is an Arabic
+	// number, or opens an embedding, override or isolate. The rest holds only
+	// for such a text.
+	pure_ltr:      bool,
+	// Whether it has BiDi controls, and paragraph separators.
+	has_controls:  bool,
+	has_separator: bool,
+}
+
+@(private, require_results)
+scan_ltr :: proc(text: []rune) -> (scan: Ltr_Scan) {
 	for c_ in text {
+		if c_ <= '\u007F' {
+			switch c_ {
+			case '\n', '\r', '\u001C' ..= '\u001E':
+				scan.has_separator = true
+			}
+			continue
+		}
+		scan.has_controls ||= is_bidi_control(c_)
 		#partial switch unicode_bidi.bidi_class(c_) {
 		case .R, .AL, .AN, .LRE, .RLE, .LRO, .RLO, .LRI, .RLI, .FSI:
-			return false
+			return scan
+		case .B:
+			scan.has_separator = true
 		}
 	}
-	return true
+	scan.pure_ltr = true
+	return scan
 }
 
 // The cursor of `paragraph_ends`: `index` is that of the next character to look
@@ -181,10 +202,13 @@ lines_next :: proc(it: ^Lines_Iter) -> (line: support.Range(int), ok: bool) {
 	return {}, false
 }
 
-// `lines` of text that `is_pure_ltr`, which needs no analysis to find its
+// `lines` of text that is `pure_ltr`, which needs no analysis to find its
 // paragraphs.
 @(private = "file", require_results)
-pure_ltr_lines :: proc(text: []rune, line_breaks: ^mln_style.Sorted_Set(int)) -> Lines_Iter {
+pure_ltr_lines :: proc(text: []rune, scan: Ltr_Scan, line_breaks: ^mln_style.Sorted_Set(int)) -> Lines_Iter {
+	if !scan.has_separator {
+		return lines(len(text), line_breaks, {len(text)})
+	}
 	ends := make([dynamic]int)
 	defer delete(ends)
 	it := paragraph_ends(text)
@@ -192,6 +216,27 @@ pure_ltr_lines :: proc(text: []rune, line_breaks: ^mln_style.Sorted_Set(int)) ->
 		append(&ends, end)
 	}
 	return lines(len(text), line_breaks, ends[:])
+}
+
+// Lines of a label in visual order.
+@(private)
+Visual_Lines :: struct {
+	// The characters of the lines, and where each line is in them.
+	text:   []rune,
+	ranges: [dynamic]support.Range(int),
+	// The section of each character; none where all are of the first.
+	styles: []Section_Index,
+}
+
+// All of `text` as it is, a line for each of `lines_`, in temp memory.
+@(private = "file", require_results)
+visual_lines_borrowing :: proc(text: []rune, styles: []Section_Index, lines_: Lines_Iter) -> Visual_Lines {
+	lines_ := lines_
+	ranges := make([dynamic]support.Range(int), 0, len(lines_.ends), context.temp_allocator)
+	for line in lines_next(&lines_) {
+		append(&ranges, line)
+	}
+	return {text = text, ranges = ranges, styles = styles}
 }
 
 // A run of text in one direction, in logical order. Free it with
@@ -341,141 +386,104 @@ analysis_line_runs :: proc(
 	return out
 }
 
-// Splits `text`, in logical order, into lines at `line_breaks`, and writes
-// each line in visual order. Takes ownership of `line_breaks`. Returns memory
-// from `allocator`: free each line and the list with `delete`.
+// Splits `text`, in logical order, into lines at `line_breaks`, to which it adds
+// the ends of the paragraphs, each in visual order.
+//
+// The lines are in temp memory, or borrow `text` where they leave it as it is.
 @(private, require_results)
-reorder_lines :: proc(
-	text: []rune,
-	line_breaks: mln_style.Sorted_Set(int),
-	allocator := context.allocator,
-) -> [][dynamic]rune {
-	line_breaks := line_breaks
-	defer mln_style.sorted_set_destroy(&line_breaks)
-	out := make([dynamic][dynamic]rune, allocator)
-	if is_pure_ltr(text) {
-		it := pure_ltr_lines(text, &line_breaks)
+reorder_lines :: proc(text: []rune, line_breaks: ^mln_style.Sorted_Set(int)) -> Visual_Lines {
+	context.allocator = context.temp_allocator
+	scan := scan_ltr(text)
+	if scan.pure_ltr && !scan.has_controls {
+		return visual_lines_borrowing(text, nil, pure_ltr_lines(text, scan, line_breaks))
+	}
+	out := make([dynamic]rune, 0, len(text))
+	ranges: [dynamic]support.Range(int)
+	if scan.pure_ltr {
+		it := pure_ltr_lines(text, scan, line_breaks)
 		for line in lines_next(&it) {
-			line_text_ := make([dynamic]rune, 0, line.end - line.start, allocator)
-			write_run(text[line.start:line.end], false, &line_text_)
-			append(&out, line_text_)
+			start := len(out)
+			write_run(text[line.start:line.end], false, &out)
+			append(&ranges, support.Range(int){start, len(out)})
 		}
-		return out[:]
+		return {text = out[:], ranges = ranges}
 	}
-	utf8_ := strings.builder_make()
-	defer strings.builder_destroy(&utf8_)
+	utf8_: strings.Builder
 	analysis := analysis_make(text, &utf8_)
-	defer analysis_destroy(&analysis)
-	it := analysis_lines(&analysis, &line_breaks)
+	it := analysis_lines(&analysis, line_breaks)
 	for line in lines_next(&it) {
-		line_text_ := make([dynamic]rune, 0, line.end - line.start, allocator)
-		runs := analysis_line_runs(&analysis, line)
-		defer delete(runs, context.allocator)
-		for run in runs {
-			write_run(text[run.range.start:run.range.end], run.right_to_left, &line_text_)
+		start := len(out)
+		for run in analysis_line_runs(&analysis, line) {
+			write_run(text[run.range.start:run.range.end], run.right_to_left, &out)
 		}
-		append(&out, line_text_)
+		append(&ranges, support.Range(int){start, len(out)})
 	}
-	return out[:]
+	return {text = out[:], ranges = ranges}
 }
 
 // Like `reorder_lines`, with each character's style, except that LTR runs
 // keep their BiDi controls, and an RTL run's first character takes the
-// style of the chunk after it unless either style is a block.
-//
-// Takes ownership of `line_breaks`. Returns memory from `allocator`: free each
-// line with `styled_text_destroy` and the list with `delete`.
-@(private, require_results)
-reorder_styled_lines :: proc(
-	input: ^Styled_Text,
-	line_breaks: mln_style.Sorted_Set(int),
-	allocator := context.allocator,
-) -> []Styled_Text {
-	return reorder_styled_lines_with_blocks(input, line_breaks, input.text[:], nil, allocator)
-}
-
-// Like `reorder_styled_lines`, but the bidi analysis reads `bidi_text`,
-// which is as long as the input's text, and a right-to-left run keeps the
-// order of the text in the styles that `block_styles` marks, which a shaper
+// style of the chunk after it unless either style is a block. The bidi analysis
+// reads `bidi_text`, which is as long as the text, and a right-to-left run keeps
+// the order of the text in the styles that `block_styles` marks, which a shaper
 // already laid out in visual order.
 //
-// Takes ownership of `line_breaks`. Returns memory from `allocator`: free each
-// line with `styled_text_destroy` and the list with `delete`.
+// The lines are in temp memory, or borrow `text` and `styles` where they leave
+// them as they are.
 @(private, require_results)
-reorder_styled_lines_with_blocks :: proc(
-	input: ^Styled_Text,
-	line_breaks: mln_style.Sorted_Set(int),
+reorder_styled_lines :: proc(
+	text: []rune,
+	styles: []Section_Index,
+	line_breaks: ^mln_style.Sorted_Set(int),
 	bidi_text: []rune,
 	block_styles: []bool,
-	allocator := context.allocator,
-) -> []Styled_Text {
-	line_breaks := line_breaks
-	defer mln_style.sorted_set_destroy(&line_breaks)
-	assert(len(bidi_text) == len(input.text), "the bidi text is as long as the text")
-	input_text := input.text[:]
-	style_indices := input.styles[:]
-	out := make([dynamic]Styled_Text, allocator)
-
-	if is_pure_ltr(bidi_text) {
-		it := pure_ltr_lines(bidi_text, &line_breaks)
-		for line in lines_next(&it) {
-			append(
-				&out,
-				Styled_Text {
-					text = slice.clone_to_dynamic(input_text[line.start:line.end], allocator),
-					styles = slice.clone_to_dynamic(style_indices[line.start:line.end], allocator),
-				},
-			)
-		}
-		return out[:]
+) -> Visual_Lines {
+	context.allocator = context.temp_allocator
+	assert(len(bidi_text) == len(text), "the bidi text is as long as the text")
+	if scan := scan_ltr(bidi_text); scan.pure_ltr {
+		return visual_lines_borrowing(text, styles, pure_ltr_lines(bidi_text, scan, line_breaks))
 	}
 
+	Out :: struct {
+		text:   [dynamic]rune,
+		styles: [dynamic]Section_Index,
+	}
 	is_block :: proc(block_styles: []bool, style: Section_Index) -> bool {
 		return int(style) < len(block_styles) && block_styles[style]
 	}
-	// Appends the logical range `start..<end` of `input`, all in `style`, to
-	// `line` in visual order.
-	add_chunk :: proc(
-		line: ^Styled_Text,
-		input: ^Styled_Text,
-		block_styles: []bool,
-		start: int,
-		end: int,
-		style: Section_Index,
-	) {
+	// Appends the logical range `start..<end` of `text`, all in `style`, to
+	// `out` in visual order.
+	add_chunk :: proc(out: ^Out, text: []rune, block_styles: []bool, start: int, end: int, style: Section_Index) {
 		// A block's text is already in visual order.
 		if is_block(block_styles, style) {
-			append(&line.text, ..input.text[start:end])
+			append(&out.text, ..text[start:end])
 		} else {
-			write_run(input.text[start:end], true, &line.text)
+			write_run(text[start:end], true, &out.text)
 		}
-		for len(line.styles) < len(line.text) {
-			append(&line.styles, style)
+		for len(out.styles) < len(out.text) {
+			append(&out.styles, style)
 		}
 	}
 
-	utf8_ := strings.builder_make()
-	defer strings.builder_destroy(&utf8_)
+	out := Out {
+		text   = make([dynamic]rune, 0, len(text)),
+		styles = make([dynamic]Section_Index, 0, len(text)),
+	}
+	ranges: [dynamic]support.Range(int)
+	utf8_: strings.Builder
 	analysis := analysis_make(bidi_text, &utf8_)
-	defer analysis_destroy(&analysis)
-	it := analysis_lines(&analysis, &line_breaks)
-	for line_range in lines_next(&it) {
-		line := Styled_Text {
-			text   = make([dynamic]rune, allocator),
-			styles = make([dynamic]Section_Index, 0, line_range.end - line_range.start, allocator),
-		}
-
-		runs := analysis_line_runs(&analysis, line_range)
-		defer delete(runs, context.allocator)
-		for run in runs {
+	it := analysis_lines(&analysis, line_breaks)
+	for line in lines_next(&it) {
+		line_start := len(out.text)
+		for run in analysis_line_runs(&analysis, line) {
 			logical_start, logical_end := run.range.start, run.range.end
 			if run.right_to_left {
 				// Within this reversed section, iterate logically
 				// backwards. Each time we see a change in style, render
 				// a reversed chunk of everything since the last change.
 				style_run_start := logical_end
-				current_style_index := style_indices[style_run_start - 1]
-				#reverse for style, offset in style_indices[logical_start:logical_end] {
+				current_style_index := styles[style_run_start - 1]
+				#reverse for style, offset in styles[logical_start:logical_end] {
 					i := logical_start + offset
 					if current_style_index != style || i == logical_start {
 						// The run's first character joins the chunk
@@ -487,24 +495,23 @@ reorder_styled_lines_with_blocks :: proc(
 							current_style_index != style &&
 							(is_block(block_styles, current_style_index) || is_block(block_styles, style))
 						style_run_end := i if i == logical_start && !split_first else i + 1
-						add_chunk(&line, input, block_styles, style_run_end, style_run_start, current_style_index)
+						add_chunk(&out, text, block_styles, style_run_end, style_run_start, current_style_index)
 						current_style_index = style
 						style_run_start = style_run_end
 						if split_first {
-							add_chunk(&line, input, block_styles, i, i + 1, current_style_index)
+							add_chunk(&out, text, block_styles, i, i + 1, current_style_index)
 							style_run_start = i
 						}
 					}
 				}
 			} else {
-				append(&line.text, ..input_text[logical_start:logical_end])
-				append(&line.styles, ..style_indices[logical_start:logical_end])
+				append(&out.text, ..text[logical_start:logical_end])
+				append(&out.styles, ..styles[logical_start:logical_end])
 			}
 		}
-
-		append(&out, line)
+		append(&ranges, support.Range(int){line_start, len(out.text)})
 	}
-	return out[:]
+	return {text = out.text[:], ranges = ranges, styles = out.styles[:]}
 }
 
 // Splits text in logical order into runs of one direction each, and
@@ -521,7 +528,7 @@ visual_runs :: proc(text: []rune, allocator := context.allocator) -> []Bi_Di_Run
 	if len(text) == 0 {
 		return runs[:]
 	}
-	if is_pure_ltr(text) {
+	if scan := scan_ltr(text); scan.pure_ltr {
 		start := 0
 		it := paragraph_ends(text)
 		for end in paragraph_ends_next(&it) {
