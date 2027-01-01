@@ -664,13 +664,16 @@ feature_sets() {
 	layers="BACKGROUND CIRCLE COLOR_RELIEF FILL FILL_EXTRUSION HEATMAP HILLSHADE LINE RASTER SYMBOL"
 	echo "default"
 	# `--no-default-features --features metal`, Rust CI's clippy set.
-	printf 'no-default-features MLN_ENGINE_MLT=false MLN_ENGINE_SQLITE_CACHE=false'
+	printf 'no-default-features MLN_ENGINE_MVT=false MLN_ENGINE_MLT=false MLN_ENGINE_SQLITE_CACHE=false'
 	printf ' MLN_ENGINE_FONT_FACE_SHAPER=false MLN_ENGINE_SYSTEM_FONTS=false'
 	for l in $layers; do printf ' MLN_BUILTINS_LAYER_%s=false' "$l"; done
 	printf ' MLN_BUILTINS_VIDEO=false MLN_FFI_C_PLUGINS=false\n'
 	echo "no-sqlite-cache MLN_ENGINE_SQLITE_CACHE=false"
 	echo "vulkan MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true"
 	echo "memory-cache MLN_ENGINE_MEMORY_CACHE=true"
+	# Each vector tile decoder alone: Rust's `--no-default-features --features mvt` and `mlt`.
+	echo "no-mvt MLN_ENGINE_MVT=false"
+	echo "no-mlt MLN_ENGINE_MLT=false"
 	echo "mlt-v2 MLN_ENGINE_MLT_V2=true"
 	for l in $layers; do
 		echo "no-layer-$(echo "$l" | tr 'A-Z_' 'a-z-') MLN_BUILTINS_LAYER_$l=false"

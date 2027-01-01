@@ -1280,9 +1280,13 @@ data_cache_evict :: proc(self: ^Data_Cache, keep: Data_Key) {
 data_bytes :: proc(data: ^Tile_Tile_Data) -> int {
 	switch &data in data {
 	case ^Mvt_Tile:
-		return len(data.bytes.bytes)
+		when FEATURE_MVT {
+			return len(data.bytes.bytes)
+		}
 	case ^Mlt_Tile:
-		return len(data.bytes.bytes)
+		when FEATURE_MLT {
+			return len(data.bytes.bytes)
+		}
 	case ^Shared_Geo_Json_Features:
 		return features_bytes(data.geo_json_features[:] if data != nil else nil)
 	case ^Feature_Parts:

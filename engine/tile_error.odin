@@ -46,7 +46,9 @@ tile_error_destroy :: proc(err: ^Tile_Error) {
 tile_error_format :: proc(b: ^strings.Builder, err: Tile_Error) {
 	switch e in err {
 	case fast_mvt.Mvt_Error:
-		fast_mvt.mvt_error_format(b, e)
+		when FEATURE_MVT {
+			fast_mvt.mvt_error_format(b, e)
+		}
 	case Maybe(Tile_Error_Geometry):
 		strings.write_string(b, string(e.? or_else ""))
 	case mln_style.Out_Of_Range:

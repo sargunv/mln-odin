@@ -750,17 +750,25 @@ filter_groups_select_rawptr :: proc(
 		}
 	}
 	if at == len(self.sets) {
-		use_mvt_cache := name in self.planned_keys || name in self.mvt_codes
 		grouped: Maybe(Feature_Groups)
-		if mvt, is_mvt := &layer.(Tile_Layer_Mvt); is_mvt && use_mvt_cache {
-			if codes := filter_groups_mvt_codes_for(self, name, &mvt.layer, keys); codes != nil {
-				if groups, has_groups := group_from_mvt_codes(codes, keys, mvt_layer_len(&mvt.layer), self.allocator);
-				   has_groups {
-					grouped = groups
+		cached := false
+		when FEATURE_MVT {
+			mvt: ^Tile_Layer_Mvt
+			mvt, cached = &layer.(Tile_Layer_Mvt)
+			cached &&= name in self.planned_keys || name in self.mvt_codes
+			if cached {
+				if codes := filter_groups_mvt_codes_for(self, name, &mvt.layer, keys); codes != nil {
+					count := mvt_layer_len(&mvt.layer)
+					if groups, has_groups := group_from_mvt_codes(codes, keys, count, self.allocator); has_groups {
+						grouped = groups
+					}
 				}
 			}
-		} else if groups, has_groups := tile_layer_group_features(layer, keys, self.allocator); has_groups {
-			grouped = groups
+		}
+		if !cached {
+			if groups, has_groups := tile_layer_group_features(layer, keys, self.allocator); has_groups {
+				grouped = groups
+			}
 		}
 		set_keys := make([]string, len(keys), self.allocator)
 		for key, i in keys {
@@ -840,31 +848,34 @@ filter_groups_build_index :: proc(
 	context_: ^mln_style.Evaluation_Context,
 ) -> Maybe(Filter_Groups_Feature_Index) {
 	if prop, is_get := mln_style.expr_as_property_get(operand); is_get {
-		if mvt, is_mvt := &layer.(Tile_Layer_Mvt); is_mvt && (name in self.planned_keys || name in self.mvt_codes) {
-			key_slice := [1]string{prop}
-			codes := filter_groups_mvt_codes_for(self, name, &mvt.layer, key_slice[:])
-			if codes == nil {
-				return nil
-			}
-			builder := feature_index_builder_default(self.allocator)
-			count := mvt_layer_len(&mvt.layer)
-			if column, has_column := codes.columns[prop].?; has_column {
-				for code, i in column {
-					value: Maybe(mln_style.Value_Ref)
-					if index, present := value_code_get(code); present {
-						if v, ok := mvt_layer_value_at(&mvt.layer, index); ok {
-							value = v
+		when FEATURE_MVT {
+			if mvt, is_mvt := &layer.(Tile_Layer_Mvt);
+			   is_mvt && (name in self.planned_keys || name in self.mvt_codes) {
+				key_slice := [1]string{prop}
+				codes := filter_groups_mvt_codes_for(self, name, &mvt.layer, key_slice[:])
+				if codes == nil {
+					return nil
+				}
+				builder := feature_index_builder_default(self.allocator)
+				count := mvt_layer_len(&mvt.layer)
+				if column, has_column := codes.columns[prop].?; has_column {
+					for code, i in column {
+						value: Maybe(mln_style.Value_Ref)
+						if index, present := value_code_get(code); present {
+							if v, ok := mvt_layer_value_at(&mvt.layer, index); ok {
+								value = v
+							}
 						}
+						feature_index_builder_push_ref(&builder, value, u32(i))
 					}
-					feature_index_builder_push_ref(&builder, value, u32(i))
+				} else {
+					reserve(&builder.null, count)
+					for i in 0 ..< u32(count) {
+						append(&builder.null, i)
+					}
 				}
-			} else {
-				reserve(&builder.null, count)
-				for i in 0 ..< u32(count) {
-					append(&builder.null, i)
-				}
+				return filter_groups_feature_index_builder_finish(builder, count)
 			}
-			return filter_groups_feature_index_builder_finish(builder, count)
 		}
 		builder := feature_index_builder_default(self.allocator)
 		for i in 0 ..< tile_layer_len(layer) {

@@ -18,6 +18,9 @@ FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
 // The OpenGL backend, on by default where sessions render with it: Linux and Android.
 FEATURE_GL :: #config(MLN_ENGINE_GL, ODIN_OS == .Linux)
 
+// Mapbox Vector Tiles (MVT) decoding.
+FEATURE_MVT :: #config(MLN_ENGINE_MVT, true)
+
 // The ambient cache, offline regions and mbtiles:// sources, in SQLite.
 FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS && ODIN_PLATFORM_SUBTARGET != .Android)
 

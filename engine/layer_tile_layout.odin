@@ -691,7 +691,7 @@ discover_into :: proc(
 	// key sets benefit from extracting a shared MVT key-code table once.
 	seen := make([dynamic]Seen_Keys, allocator)
 	defer delete(seen)
-	_, collect_planned := data.(^Mvt_Tile)
+	collect_planned := tile_tile_data_supports_planned_filter_keys(data)
 	any_multi := false
 	for layers in input.groups {
 		base := mln_style.erased_layer_style_base(erased_evaluated_layer_style(layers.items[0]))

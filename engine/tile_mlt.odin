@@ -21,7 +21,7 @@ package mln_engine
 //
 // A tile mlt_core can't decode is logged and reads as a tile without layers.
 //
-// tile_no_mlt.odin declares the public names under `when !FEATURE_MLT`.
+// Without it, tile_tile_data.odin keeps the names of the types that its unions hold.
 //
 // What a first use makes is a field with the `sync.Once` that guards the use;
 // the field is read without the lock once that has run.

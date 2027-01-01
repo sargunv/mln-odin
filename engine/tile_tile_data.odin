@@ -2,6 +2,7 @@ package mln_engine
 
 import "base:runtime"
 import "core:slice"
+@(require) import "core:sync" // feature: !mvt or !mlt
 import mln_style "mln:style"
 import "mln:support"
 import geo_types "mln:third_party/geo_types"
@@ -219,6 +220,109 @@ Tile_Tile_Data :: union #no_nil {
 	^Cut_Data, // Strong.
 }
 
+// Odin has no way to leave a variant out of a union by a feature, so without
+// `mlt` the types of its variants stay, empty: nothing makes one. fast_mvt's stay
+// whole without `mvt`. In both cases the code that decodes them is under `when`,
+// so the binary has no decoder.
+when !FEATURE_MLT {
+	Mlt_Tile :: struct {
+		using arc: support.Arc,
+	}
+	Mlt_Layer :: struct {}
+	Mlt_Feature :: struct {}
+}
+
+when !FEATURE_MVT {
+	// Logs once, on the first MVT tile, that this build can't decode it.
+	@(private = "file")
+	mvt_unsupported_logged: sync.Once
+}
+
+when !FEATURE_MLT {
+	// Logs once, on the first MLT tile, that this build can't decode it.
+	@(private = "file")
+	mlt_unsupported_logged: sync.Once
+}
+
+// The data of an MVT tile, encoded in `bytes_`, whose features take their ids
+// from the properties that `promote_id` names, or, for nil, keep the tile's own.
+// In a build without the `mvt` feature, logs once and is not ok.
+//
+// Takes ownership of the references `bytes_` and `promote_id`. Returns memory
+// from `allocator`; free it with `tile_tile_data_destroy`.
+@(require_results)
+tile_tile_data_from_mvt :: proc(
+	bytes_: ^mln_wire.Shared_Bytes,
+	promote_id: ^mln_style.Shared_Promote_Id,
+	allocator := context.allocator,
+) -> (
+	data: Tile_Tile_Data,
+	ok: bool,
+) {
+	when FEATURE_MVT {
+		return mvt_tile_with_promote_id(bytes_, promote_id, allocator), true
+	} else {
+		support.arc_release(bytes_)
+		support.arc_release(promote_id)
+		sync.once_do(&mvt_unsupported_logged, proc() {
+			support.log_event(.Warn, LOG_TARGET_PARSE_TILE, "MVT tiles draw nothing: built without the mvt feature")
+		})
+		return
+	}
+}
+
+// `tile_tile_data_from_mvt` for an MLT tile and the `mlt` feature.
+@(require_results)
+tile_tile_data_from_mlt :: proc(
+	bytes_: ^mln_wire.Shared_Bytes,
+	promote_id: ^mln_style.Shared_Promote_Id,
+	allocator := context.allocator,
+) -> (
+	data: Tile_Tile_Data,
+	ok: bool,
+) {
+	when FEATURE_MLT {
+		return mlt_tile_with_promote_id(bytes_, promote_id, allocator), true
+	} else {
+		support.arc_release(bytes_)
+		support.arc_release(promote_id)
+		sync.once_do(&mlt_unsupported_logged, proc() {
+			support.log_event(.Warn, LOG_TARGET_PARSE_TILE, "MLT tiles draw nothing: built without the mlt feature")
+		})
+		return
+	}
+}
+
+// The encoded bytes that the data was made from, if it is an encoded vector tile
+// (MVT or MLT). Borrowed: valid while the data lives.
+@(require_results)
+tile_tile_data_encoded_bytes :: proc(self: ^Tile_Tile_Data) -> (bytes_: []u8, ok: bool) {
+	switch &v in self {
+	case ^Mvt_Tile:
+		when FEATURE_MVT {
+			return v.bytes.bytes[:], true
+		}
+	case ^Mlt_Tile:
+		when FEATURE_MLT {
+			return v.bytes.bytes[:], true
+		}
+	case ^Shared_Geo_Json_Features, ^Feature_Parts, ^Cut_Data:
+	}
+	return nil, false
+}
+
+// Whether the data's layers can extract the keys planned for their filters in
+// one scan: those of MVT data.
+@(private, require_results)
+tile_tile_data_supports_planned_filter_keys :: proc(self: ^Tile_Tile_Data) -> bool {
+	when FEATURE_MVT {
+		_, is_mvt := self.(^Mvt_Tile)
+		return is_mvt
+	} else {
+		return false
+	}
+}
+
 // Another reference to what the data is made from. Free it with
 // `tile_tile_data_destroy`.
 @(require_results)
@@ -271,12 +375,16 @@ tile_tile_data_layer :: proc(
 ) {
 	switch &v in self {
 	case ^Mvt_Tile:
-		if mvt, found := mvt_tile_layer(v, name, allocator) or_return; found {
-			return Tile_Layer_Mvt{mvt, id_property(v.promote_id, name)}, true, nil
+		when FEATURE_MVT {
+			if mvt, found := mvt_tile_layer(v, name, allocator) or_return; found {
+				return Tile_Layer_Mvt{mvt, id_property(v.promote_id, name)}, true, nil
+			}
 		}
 	case ^Mlt_Tile:
-		if mlt, found := mlt_tile_layer(v, name); found {
-			return Tile_Layer_Mlt{mlt, id_property(v.promote_id, name)}, true, nil
+		when FEATURE_MLT {
+			if mlt, found := mlt_tile_layer(v, name); found {
+				return Tile_Layer_Mlt{mlt, id_property(v.promote_id, name)}, true, nil
+			}
 		}
 	case ^Shared_Geo_Json_Features:
 		return Tile_Layer_Features{features = geo_json_features_items(v)}, true, nil
@@ -303,9 +411,13 @@ tile_tile_data_layer :: proc(
 tile_tile_data_has_layer :: proc(self: ^Tile_Tile_Data, name: string) -> (has: bool, err: Tile_Error) {
 	switch &v in self {
 	case ^Mvt_Tile:
-		return mvt_tile_has_layer(v, name)
+		when FEATURE_MVT {
+			return mvt_tile_has_layer(v, name)
+		}
 	case ^Mlt_Tile:
-		return mlt_tile_has_layer(v, name), nil
+		when FEATURE_MLT {
+			return mlt_tile_has_layer(v, name), nil
+		}
 	case ^Shared_Geo_Json_Features, ^Feature_Parts:
 		return true, nil
 	case ^Cut_Data:
@@ -325,9 +437,13 @@ tile_tile_data_is_known_empty :: proc(self: ^Tile_Tile_Data) -> bool {
 	case ^Feature_Parts:
 		return len(geo_json_features_items(v.features)) == 0
 	case ^Mvt_Tile:
-		return len(v.bytes.bytes) == 0
+		when FEATURE_MVT {
+			return len(v.bytes.bytes) == 0
+		}
 	case ^Mlt_Tile:
-		return len(v.bytes.bytes) == 0
+		when FEATURE_MLT {
+			return len(v.bytes.bytes) == 0
+		}
 	case ^Cut_Data:
 		return tile_tile_data_is_known_empty(&v.ancestor.data)
 	}
@@ -359,8 +475,10 @@ Tile_Layers_Inner_Overridden :: struct {
 tile_layers_inner_destroy :: proc(self: ^Tile_Layers_Inner) {
 	switch &v in self {
 	case Tile_Layers_Inner_Raw:
-		if layers, ok := &v.mvt.?; ok {
-			mvt_layers_destroy(layers)
+		when FEATURE_MVT {
+			if layers, ok := &v.mvt.?; ok {
+				mvt_layers_destroy(layers)
+			}
 		}
 	case Tile_Layers_Inner_Overridden:
 		support.arc_release(v.edits)
@@ -384,8 +502,10 @@ Tile_Layers :: struct {
 @(private, require_results)
 tile_layers_make :: proc(data: ^Tile_Tile_Data, allocator := context.allocator) -> Tile_Layers {
 	mvt: Maybe(Mvt_Layers)
-	if tile, ok := data.(^Mvt_Tile); ok {
-		mvt = mvt_layers_make(tile, allocator)
+	when FEATURE_MVT {
+		if tile, ok := data.(^Mvt_Tile); ok {
+			mvt = mvt_layers_make(tile, allocator)
+		}
 	}
 	return {Tile_Layers_Inner_Raw{data, mvt}}
 }
@@ -431,14 +551,17 @@ tile_layers_layer :: proc(
 ) {
 	switch &inner in self.inner {
 	case Tile_Layers_Inner_Raw:
-		tile, is_mvt := inner.data.(^Mvt_Tile)
-		layers, kept := &inner.mvt.?
-		if !is_mvt || !kept {
-			return tile_tile_data_layer(inner.data, name, allocator)
+		when FEATURE_MVT {
+			tile, is_mvt := inner.data.(^Mvt_Tile)
+			layers, kept := &inner.mvt.?
+			if is_mvt && kept {
+				if mvt, found := mvt_layers_layer(layers, name) or_return; found {
+					return Tile_Layer_Mvt{mvt, id_property(tile.promote_id, name)}, true, nil
+				}
+				return
+			}
 		}
-		if mvt, found := mvt_layers_layer(layers, name) or_return; found {
-			return Tile_Layer_Mvt{mvt, id_property(tile.promote_id, name)}, true, nil
-		}
+		return tile_tile_data_layer(inner.data, name, allocator)
 	case Tile_Layers_Inner_Overridden:
 		if base, found := tile_layers_layer(inner.inner, name, allocator) or_return; found {
 			return tile_layer_with_edits(base, support.arc_clone(inner.edits), allocator), true, nil
@@ -502,7 +625,9 @@ Tile_Layer_Transformed :: struct {
 tile_layer_destroy :: proc(self: ^Tile_Layer) {
 	switch &v in self {
 	case Tile_Layer_Mvt:
-		mvt_layer_destroy(&v.layer)
+		when FEATURE_MVT {
+			mvt_layer_destroy(&v.layer)
+		}
 	case Tile_Layer_Mlt, Tile_Layer_Features:
 	case ^Cut_Layer:
 		support.arc_release(v)
@@ -570,7 +695,9 @@ tile_layer_height_mode :: proc(self: ^Tile_Layer) -> Maybe(mln_style.Height_Mode
 	switch &v in self {
 	case Tile_Layer_Mvt:
 	case Tile_Layer_Mlt:
-		return mlt_layer_height_mode(v.layer)
+		when FEATURE_MLT {
+			return mlt_layer_height_mode(v.layer)
+		}
 	case Tile_Layer_Features:
 		if len(v.heights) > 0 {
 			return v.heights[0].mode
@@ -588,9 +715,13 @@ tile_layer_height_mode :: proc(self: ^Tile_Layer) -> Maybe(mln_style.Height_Mode
 tile_layer_name :: proc(self: ^Tile_Layer) -> string {
 	switch &v in self {
 	case Tile_Layer_Mvt:
-		return mvt_layer_name(&v.layer)
+		when FEATURE_MVT {
+			return mvt_layer_name(&v.layer)
+		}
 	case Tile_Layer_Mlt:
-		return mlt_layer_name(v.layer)
+		when FEATURE_MLT {
+			return mlt_layer_name(v.layer)
+		}
 	case Tile_Layer_Features:
 		return ""
 	case ^Cut_Layer:
@@ -607,9 +738,13 @@ tile_layer_name :: proc(self: ^Tile_Layer) -> string {
 tile_layer_extent :: proc(self: ^Tile_Layer) -> u32 {
 	switch &v in self {
 	case Tile_Layer_Mvt:
-		return mvt_layer_extent(&v.layer)
+		when FEATURE_MVT {
+			return mvt_layer_extent(&v.layer)
+		}
 	case Tile_Layer_Mlt:
-		return mlt_layer_extent(v.layer)
+		when FEATURE_MLT {
+			return mlt_layer_extent(v.layer)
+		}
 	case Tile_Layer_Features, ^Cut_Layer:
 		return u32(mln_style.EXTENT)
 	case Tile_Layer_Transformed:
@@ -623,9 +758,13 @@ tile_layer_extent :: proc(self: ^Tile_Layer) -> u32 {
 tile_layer_len :: proc(self: ^Tile_Layer) -> int {
 	switch &v in self {
 	case Tile_Layer_Mvt:
-		return mvt_layer_len(&v.layer)
+		when FEATURE_MVT {
+			return mvt_layer_len(&v.layer)
+		}
 	case Tile_Layer_Mlt:
-		return mlt_layer_len(v.layer)
+		when FEATURE_MLT {
+			return mlt_layer_len(v.layer)
+		}
 	case Tile_Layer_Features:
 		return len(v.features)
 	case ^Cut_Layer:
@@ -687,11 +826,15 @@ tile_layer_feature :: proc(
 	}
 	switch &v in self {
 	case Tile_Layer_Mvt:
-		mvt := mvt_layer_feature(&v.layer, index, allocator) or_return
-		result.variant = Tile_Data_Feature_Mvt{mvt, v.id_property}
+		when FEATURE_MVT {
+			mvt := mvt_layer_feature(&v.layer, index, allocator) or_return
+			result.variant = Tile_Data_Feature_Mvt{mvt, v.id_property}
+		}
 	case Tile_Layer_Mlt:
-		mlt := mlt_layer_feature(v.layer, index) or_return
-		result.variant = Tile_Data_Feature_Mlt{mlt, v.id_property}
+		when FEATURE_MLT {
+			mlt := mlt_layer_feature(v.layer, index) or_return
+			result.variant = Tile_Data_Feature_Mlt{mlt, v.id_property}
+		}
 	case Tile_Layer_Features:
 		if index < 0 || index >= len(v.features) {
 			return {}, tile_error_out_of_range(index, len(v.features))
@@ -748,9 +891,13 @@ tile_layer_group_features :: proc(
 ) {
 	switch &v in self {
 	case Tile_Layer_Mvt:
-		return mvt_layer_group_features(&v.layer, keys, allocator)
+		when FEATURE_MVT {
+			return mvt_layer_group_features(&v.layer, keys, allocator)
+		}
 	case Tile_Layer_Mlt:
-		return mlt_layer_group_features(v.layer, keys, allocator)
+		when FEATURE_MLT {
+			return mlt_layer_group_features(v.layer, keys, allocator)
+		}
 	case ^Cut_Layer:
 		return cut_layer_group_features(v, keys, allocator)
 	case Tile_Layer_Features, Tile_Layer_Transformed:
@@ -902,7 +1049,9 @@ Tile_Data_Feature_Transformed :: struct {
 tile_data_feature_destroy :: proc(self: ^Tile_Data_Feature) {
 	switch &v in self.variant {
 	case Tile_Data_Feature_Mvt:
-		mvt_feature_destroy(&v.feature)
+		when FEATURE_MVT {
+			mvt_feature_destroy(&v.feature)
+		}
 	case Tile_Data_Feature_Mlt, Tile_Data_Feature_Features, Tile_Data_Feature_Cut:
 	case Tile_Data_Feature_Transformed:
 		if v.feature != nil {
@@ -925,9 +1074,13 @@ tile_data_feature_geometry :: proc(
 	owned: mln_style.Tile_Feature_Geometry_Collection
 	switch &v in self.variant {
 	case Tile_Data_Feature_Mvt:
-		owned = mvt_feature_geometry(&v.feature, context.temp_allocator) or_return
+		when FEATURE_MVT {
+			owned = mvt_feature_geometry(&v.feature, context.temp_allocator) or_return
+		}
 	case Tile_Data_Feature_Mlt:
-		owned = mlt_feature_geometry(&v.feature, context.temp_allocator) or_return
+		when FEATURE_MLT {
+			owned = mlt_feature_geometry(&v.feature, context.temp_allocator) or_return
+		}
 	case Tile_Data_Feature_Features:
 		owned = tile_data_feature_features_geometry(&v, context.temp_allocator) or_return
 	case Tile_Data_Feature_Cut:
@@ -983,9 +1136,13 @@ tile_data_feature_owned_geometry :: proc(
 ) {
 	switch &v in self.variant {
 	case Tile_Data_Feature_Mvt:
-		return mvt_feature_geometry(&v.feature, allocator)
+		when FEATURE_MVT {
+			return mvt_feature_geometry(&v.feature, allocator)
+		}
 	case Tile_Data_Feature_Mlt:
-		return mlt_feature_geometry(&v.feature, allocator)
+		when FEATURE_MLT {
+			return mlt_feature_geometry(&v.feature, allocator)
+		}
 	case Tile_Data_Feature_Features:
 		return tile_data_feature_features_geometry(&v, allocator)
 	case Tile_Data_Feature_Transformed:
@@ -1015,9 +1172,13 @@ tile_data_feature_feature_type :: proc(f: ^mln_style.Geometry_Tile_Feature) -> m
 	self := container_of(f, Tile_Data_Feature, "geometry_tile_feature")
 	switch &v in self.variant {
 	case Tile_Data_Feature_Mvt:
-		return mvt_feature_feature_type(&v.feature)
+		when FEATURE_MVT {
+			return mvt_feature_feature_type(&v.feature)
+		}
 	case Tile_Data_Feature_Mlt:
-		return mlt_feature_feature_type(&v.feature)
+		when FEATURE_MLT {
+			return mlt_feature_feature_type(&v.feature)
+		}
 	case Tile_Data_Feature_Features:
 		geometry, _ := &v.feature.geometry.?
 		return mln_style.to_feature_type(geometry)
@@ -1048,9 +1209,13 @@ tile_data_feature_value_ref :: proc(
 	self := container_of(f, Tile_Data_Feature, "geometry_tile_feature")
 	switch &v in self.variant {
 	case Tile_Data_Feature_Mvt:
-		return mvt_feature_value_ref(&v.feature, key)
+		when FEATURE_MVT {
+			return mvt_feature_value_ref(&v.feature, key)
+		}
 	case Tile_Data_Feature_Mlt:
-		return mlt_feature_value_ref(&v.feature, key)
+		when FEATURE_MLT {
+			return mlt_feature_value_ref(&v.feature, key)
+		}
 	case Tile_Data_Feature_Features:
 		if v.feature.properties != nil {
 			property := mln_style.sorted_map_get(&v.feature.properties.property_map, key) or_return
@@ -1069,9 +1234,13 @@ tile_data_feature_properties :: proc(f: ^mln_style.Geometry_Tile_Feature) -> ^ml
 	self := container_of(f, Tile_Data_Feature, "geometry_tile_feature")
 	switch &v in self.variant {
 	case Tile_Data_Feature_Mvt:
-		return new_clone(mvt_feature_properties(&v.feature, context.temp_allocator), context.temp_allocator)
+		when FEATURE_MVT {
+			return new_clone(mvt_feature_properties(&v.feature, context.temp_allocator), context.temp_allocator)
+		}
 	case Tile_Data_Feature_Mlt:
-		return new_clone(mlt_feature_properties(&v.feature, context.temp_allocator), context.temp_allocator)
+		when FEATURE_MLT {
+			return new_clone(mlt_feature_properties(&v.feature, context.temp_allocator), context.temp_allocator)
+		}
 	case Tile_Data_Feature_Features:
 		if v.feature.properties == nil {
 			return new(mln_style.Property_Map, context.temp_allocator)
@@ -1093,9 +1262,13 @@ tile_data_feature_own_properties :: proc(
 	self := container_of(f, Tile_Data_Feature, "geometry_tile_feature")
 	switch &v in self.variant {
 	case Tile_Data_Feature_Mvt:
-		return mvt_feature_properties(&v.feature, allocator)
+		when FEATURE_MVT {
+			return mvt_feature_properties(&v.feature, allocator)
+		}
 	case Tile_Data_Feature_Mlt:
-		return mlt_feature_properties(&v.feature, allocator)
+		when FEATURE_MLT {
+			return mlt_feature_properties(&v.feature, allocator)
+		}
 	case Tile_Data_Feature_Cut:
 		return mln_style.geometry_tile_feature_own_properties(&v.feature.geometry_tile_feature, allocator)
 	case Tile_Data_Feature_Transformed:
@@ -1133,15 +1306,19 @@ tile_data_feature_id :: proc(
 	self := container_of(f, Tile_Data_Feature, "geometry_tile_feature")
 	switch &v in self.variant {
 	case Tile_Data_Feature_Mvt:
-		if property, ok := v.id_property.?; ok {
-			return promoted(f, property, allocator)
+		when FEATURE_MVT {
+			if property, ok := v.id_property.?; ok {
+				return promoted(f, property, allocator)
+			}
+			return mvt_feature_id(&v.feature)
 		}
-		return mvt_feature_id(&v.feature)
 	case Tile_Data_Feature_Mlt:
-		if property, ok := v.id_property.?; ok {
-			return promoted(f, property, allocator)
+		when FEATURE_MLT {
+			if property, ok := v.id_property.?; ok {
+				return promoted(f, property, allocator)
+			}
+			return mlt_feature_id(&v.feature)
 		}
-		return mlt_feature_id(&v.feature)
 	case Tile_Data_Feature_Features:
 		return mln_style.identifier_clone(&v.feature.id, allocator)
 	case Tile_Data_Feature_Cut:
@@ -1243,13 +1420,17 @@ with_whole_polygons :: proc(
 tile_tile_data_write :: proc(self: ^Tile_Tile_Data, w: ^mln_wire.Writer) {
 	switch &v in self {
 	case ^Mvt_Tile:
-		mln_wire.writer_push(w, 0)
-		promote_id_write(v.promote_id, w)
-		mln_wire.shared_bytes_write(&v.bytes, w)
+		when FEATURE_MVT {
+			mln_wire.writer_push(w, 0)
+			promote_id_write(v.promote_id, w)
+			mln_wire.shared_bytes_write(&v.bytes, w)
+		}
 	case ^Mlt_Tile:
-		mln_wire.writer_push(w, 1)
-		promote_id_write(v.promote_id, w)
-		mln_wire.shared_bytes_write(&v.bytes, w)
+		when FEATURE_MLT {
+			mln_wire.writer_push(w, 1)
+			promote_id_write(v.promote_id, w)
+			mln_wire.shared_bytes_write(&v.bytes, w)
+		}
 	case ^Shared_Geo_Json_Features:
 		mln_wire.writer_push(w, 2)
 		geo_json_features_write(v, w)
@@ -1363,19 +1544,27 @@ line_distances_read :: proc(r: ^mln_wire.Reader) -> (list: [dynamic]Maybe(mln_st
 tile_tile_data_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Tile_Tile_Data {
 	switch mln_wire.reader_byte(r) or_return {
 	case 0:
-		promote_id := promote_id_read(r) or_return
-		defer if !ok {
-			support.arc_release(promote_id)
+		when FEATURE_MVT {
+			promote_id := promote_id_read(r) or_return
+			defer if !ok {
+				support.arc_release(promote_id)
+			}
+			bytes_ := mln_wire.shared_bytes_read(^mln_wire.Shared_Bytes, r) or_return
+			return mvt_tile_with_promote_id(bytes_, promote_id), true
+		} else {
+			mln_wire.reader_fail_tag(r)
 		}
-		bytes_ := mln_wire.shared_bytes_read(^mln_wire.Shared_Bytes, r) or_return
-		return mvt_tile_with_promote_id(bytes_, promote_id), true
 	case 1:
-		promote_id := promote_id_read(r) or_return
-		defer if !ok {
-			support.arc_release(promote_id)
+		when FEATURE_MLT {
+			promote_id := promote_id_read(r) or_return
+			defer if !ok {
+				support.arc_release(promote_id)
+			}
+			bytes_ := mln_wire.shared_bytes_read(^mln_wire.Shared_Bytes, r) or_return
+			return mlt_tile_with_promote_id(bytes_, promote_id), true
+		} else {
+			mln_wire.reader_fail_tag(r)
 		}
-		bytes_ := mln_wire.shared_bytes_read(^mln_wire.Shared_Bytes, r) or_return
-		return mlt_tile_with_promote_id(bytes_, promote_id), true
 	case 2:
 		return geo_json_features_read(r) or_return, true
 	case 3:

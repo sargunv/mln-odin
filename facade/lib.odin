@@ -97,6 +97,11 @@
 // odin build app -collection:mln=odin -define:MLN_ENGINE_SQLITE_CACHE=false -define:MLN_ENGINE_MEMORY_CACHE=true
 // ```
 //
+// The `mvt` feature (`-define:MLN_ENGINE_MVT`), on by default, decodes Mapbox
+// Vector Tiles. An app whose styles have none, such as one that draws only
+// GeoJSON, raster or MLT sources, can turn it off to leave the MVT decoder out of
+// its binary; MVT sources then draw nothing, and the first MVT tile logs a warning.
+//
 // The `mlt` feature (`-define:MLN_ENGINE_MLT`), on by default, decodes the
 // tiles of vector sources whose `encoding` is `"mlt"`. An app whose styles have
 // none can turn it off to leave the MLT decoder out of its binary; MLT sources

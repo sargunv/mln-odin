@@ -1070,7 +1070,6 @@ engine/tile_mlt.odin	crates/core/engine/src/tile/mlt.rs
 engine/tile_mlt_test.odin	crates/core/engine/src/tile/mlt.rs	
 engine/tile_mvt.odin	crates/core/engine/src/tile/mvt.rs	
 engine/tile_mvt_test.odin	crates/core/engine/src/tile/mvt.rs	
-engine/tile_no_mlt.odin	crates/core/engine/src/tile/no_mlt.rs	
 engine/tile_store.odin	crates/core/engine/src/tile_store/mod.rs	
 engine/tile_store_contents.odin	crates/core/engine/src/tile_store/contents.rs	
 engine/tile_store_dem.odin	crates/core/engine/src/tile_store/dem.rs	

@@ -2,6 +2,7 @@
 #+private file
 package mln_engine
 
+@(require) import "base:runtime" // feature: !mvt or !mlt
 import "core:fmt"
 import "core:os"
 import "core:slice"
@@ -277,39 +278,72 @@ tile__tile_data__tests__data_crosses_as_what_it_is_made_from :: proc(t: ^testing
 	testkit.begin(t)
 	// The MLT decoder keeps a codec per thread.
 	defer support.run_thread_destructors()
-	mvt := fixture(t, "0-0-0.mvt")
-	defer support.arc_release(mvt)
-	mlt := fixture(t, "0-0-0-fastpfor.mlt")
-	defer support.arc_release(mlt)
-	if mvt == nil || mlt == nil {
-		return
-	}
+	promote_id := shared_promote_id(mln_style.Promote_Id(strings.clone("disputed")))
+	defer support.arc_release(promote_id)
 
-	{
-		data := Tile_Tile_Data(mvt_tile_create(support.arc_clone(mvt)))
-		defer tile_tile_data_destroy(&data)
-		read := round_trip(t, &data)
-		defer tile_tile_data_destroy(&read)
-		tile, is_mvt := read.(^Mvt_Tile)
-		if !testing.expect(t, is_mvt, "not MVT") {
+	when FEATURE_MVT {
+		mvt := fixture(t, "0-0-0.mvt")
+		defer support.arc_release(mvt)
+		if mvt == nil {
 			return
 		}
-		expect_same_bytes(t, tile.bytes, mvt)
+
+		{
+			data := Tile_Tile_Data(mvt_tile_create(support.arc_clone(mvt)))
+			defer tile_tile_data_destroy(&data)
+			read := round_trip(t, &data)
+			defer tile_tile_data_destroy(&read)
+			tile, is_mvt := read.(^Mvt_Tile)
+			if !testing.expect(t, is_mvt, "not MVT") {
+				return
+			}
+			expect_same_bytes(t, tile.bytes, mvt)
+		}
+
+		{
+			promoted := Tile_Tile_Data(mvt_tile_with_promote_id(support.arc_clone(mvt), support.arc_clone(promote_id)))
+			defer tile_tile_data_destroy(&promoted)
+			read := round_trip(t, &promoted)
+			defer tile_tile_data_destroy(&read)
+			tile, is_mvt := read.(^Mvt_Tile)
+			if !testing.expect(t, is_mvt, "not MVT") {
+				return
+			}
+			expect_same_promote_id(t, tile.promote_id, promote_id)
+		}
 	}
 
-	{
-		data := Tile_Tile_Data(mlt_tile_create(support.arc_clone(mlt)))
-		defer tile_tile_data_destroy(&data)
-		read := round_trip(t, &data)
-		defer tile_tile_data_destroy(&read)
-		tile, is_mlt := read.(^Mlt_Tile)
-		if !testing.expect(t, is_mlt, "not MLT") {
+	when FEATURE_MLT {
+		mlt := fixture(t, "0-0-0-fastpfor.mlt")
+		defer support.arc_release(mlt)
+		if mlt == nil {
 			return
 		}
-		expect_same_bytes(t, tile.bytes, mlt)
-		when FEATURE_MLT {
+
+		{
+			data := Tile_Tile_Data(mlt_tile_create(support.arc_clone(mlt)))
+			defer tile_tile_data_destroy(&data)
+			read := round_trip(t, &data)
+			defer tile_tile_data_destroy(&read)
+			tile, is_mlt := read.(^Mlt_Tile)
+			if !testing.expect(t, is_mlt, "not MLT") {
+				return
+			}
+			expect_same_bytes(t, tile.bytes, mlt)
 			_, has_admin := mlt_tile_layer(tile, "admin")
 			testing.expect(t, has_admin)
+		}
+
+		{
+			promoted := Tile_Tile_Data(mlt_tile_with_promote_id(support.arc_clone(mlt), support.arc_clone(promote_id)))
+			defer tile_tile_data_destroy(&promoted)
+			read := round_trip(t, &promoted)
+			defer tile_tile_data_destroy(&read)
+			tile, is_mlt := read.(^Mlt_Tile)
+			if !testing.expect(t, is_mlt, "not MLT") {
+				return
+			}
+			expect_same_promote_id(t, tile.promote_id, promote_id)
 		}
 	}
 
@@ -340,29 +374,6 @@ tile__tile_data__tests__data_crosses_as_what_it_is_made_from :: proc(t: ^testing
 		}
 		testing.expect(t, feature_parts_equal(read_parts, want))
 	}
-
-	promote_id := shared_promote_id(mln_style.Promote_Id(strings.clone("disputed")))
-	defer support.arc_release(promote_id)
-	{
-		promoted := Tile_Tile_Data(mvt_tile_with_promote_id(support.arc_clone(mvt), support.arc_clone(promote_id)))
-		defer tile_tile_data_destroy(&promoted)
-		read := round_trip(t, &promoted)
-		defer tile_tile_data_destroy(&read)
-		tile, is_mvt := read.(^Mvt_Tile)
-		if !testing.expect(t, is_mvt, "not MVT") {
-			return
-		}
-		expect_same_promote_id(t, tile.promote_id, promote_id)
-	}
-	promoted := Tile_Tile_Data(mlt_tile_with_promote_id(support.arc_clone(mlt), support.arc_clone(promote_id)))
-	defer tile_tile_data_destroy(&promoted)
-	read := round_trip(t, &promoted)
-	defer tile_tile_data_destroy(&read)
-	tile, is_mlt := read.(^Mlt_Tile)
-	if !testing.expect(t, is_mlt, "not MLT") {
-		return
-	}
-	expect_same_promote_id(t, tile.promote_id, promote_id)
 }
 
 promoted_by_layer :: proc(layer, property: string) -> ^mln_style.Shared_Promote_Id {
@@ -427,18 +438,20 @@ tile__tile_data__tests__features_take_their_promoted_ids :: proc(t: ^testing.T) 
 			},
 		)
 	}
-	mvt := fixture(t, "0-0-0.mvt")
-	defer support.arc_release(mvt)
-	if mvt == nil {
-		return
+	when FEATURE_MVT {
+		mvt := fixture(t, "0-0-0.mvt")
+		defer support.arc_release(mvt)
+		if mvt == nil {
+			return
+		}
+		append(
+			&cases,
+			Case {
+				data = mvt_tile_with_promote_id(support.arc_clone(mvt), support.arc_clone(promote_id)),
+				plain = mvt_tile_create(support.arc_clone(mvt)),
+			},
+		)
 	}
-	append(
-		&cases,
-		Case {
-			data = mvt_tile_with_promote_id(support.arc_clone(mvt), support.arc_clone(promote_id)),
-			plain = mvt_tile_create(support.arc_clone(mvt)),
-		},
-	)
 	for &c in cases {
 		admin, ok := expect_layer(t, &c.data, "admin")
 		defer tile_layer_destroy(&admin)
@@ -775,11 +788,10 @@ port__tile__tile_data__layers_keep_what_they_are_over :: proc(t: ^testing.T) {
 	defer tile_tile_data_destroy(&cut_)
 	testing.expect(t, !tile_tile_data_is_known_empty(&cut_))
 	no_features := shared_geo_json_features_create(make([dynamic]Geo_Json_Feature))
-	empty := [5]Tile_Tile_Data {
+	empty := [?]Tile_Tile_Data {
 		support.arc_clone(no_features),
 		support.arc_create(Feature_Parts{features = support.arc_clone(no_features)}, feature_parts_destroy),
 		mvt_tile_create(mln_wire.shared_bytes_create({})),
-		mlt_tile_create(mln_wire.shared_bytes_create({})),
 		support.arc_create(
 			cut_data_make(support.arc_create(ancestor_make(no_features), ancestor_destroy), Cut{dz = 1}),
 			cut_data_destroy,
@@ -788,6 +800,11 @@ port__tile__tile_data__layers_keep_what_they_are_over :: proc(t: ^testing.T) {
 	for &none in empty {
 		testing.expect(t, tile_tile_data_is_known_empty(&none))
 		tile_tile_data_destroy(&none)
+	}
+	when FEATURE_MLT {
+		mlt: Tile_Tile_Data = mlt_tile_create(mln_wire.shared_bytes_create({}))
+		testing.expect(t, tile_tile_data_is_known_empty(&mlt))
+		tile_tile_data_destroy(&mlt)
 	}
 }
 
@@ -1196,8 +1213,57 @@ port__tile__tile_data__reads_cuts_and_encodes_as_rust :: proc(t: ^testing.T) {
 		golden_check_wire(golden, c.name, &c.data)
 		tile_tile_data_destroy(&c.data)
 	}
-	mlt := Tile_Tile_Data(mlt_tile_with_promote_id(support.arc_clone(bytes_), promoted_by_layer("l", "q")))
-	defer tile_tile_data_destroy(&mlt)
-	golden_check_wire(golden, "wire mlt by layer", &mlt)
-	testing.expect_value(t, golden.rest, "")
+	when FEATURE_MLT {
+		mlt := Tile_Tile_Data(mlt_tile_with_promote_id(support.arc_clone(bytes_), promoted_by_layer("l", "q")))
+		defer tile_tile_data_destroy(&mlt)
+		golden_check_wire(golden, "wire mlt by layer", &mlt)
+		testing.expect_value(t, golden.rest, "")
+	}
+}
+
+when !FEATURE_MVT || !FEATURE_MLT {
+	From_Encoded :: proc(
+		bytes_: ^mln_wire.Shared_Bytes,
+		promote_id: ^mln_style.Shared_Promote_Id,
+		allocator: runtime.Allocator,
+	) -> (
+		data: Tile_Tile_Data,
+		ok: bool,
+	)
+
+	// Nothing makes data of a codec that the build leaves out, which the first tile
+	// logs, and nothing reads as it: `tag` is what it crosses as.
+	expect_left_out :: proc(t: ^testing.T, from: From_Encoded, tag: u8, message: string) {
+		logs := log_capture_make()
+		defer log_capture_destroy(&logs)
+		context.logger = logs.logger
+		for _ in 0 ..< 2 {
+			bytes_ := make([dynamic]u8, 3)
+			promote_id := shared_promote_id(mln_style.Promote_Id(strings.clone("disputed")))
+			_, ok := from(mln_wire.shared_bytes_create(bytes_), promote_id, context.allocator)
+			testing.expect(t, !ok)
+		}
+		testing.expect_value(t, log_capture_count(&logs, .Warn, LOG_TARGET_PARSE_TILE, message), 1)
+		r := mln_wire.Reader {
+			bytes = {tag, 0, 0},
+		}
+		_, ok := tile_tile_data_read(Tile_Tile_Data, &r)
+		testing.expect(t, !ok)
+	}
+}
+
+when !FEATURE_MVT {
+	@(test)
+	port__tile_data__a_build_without_mvt_makes_no_mvt_data :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		expect_left_out(t, tile_tile_data_from_mvt, 0, "MVT tiles draw nothing: built without the mvt feature")
+	}
+}
+
+when !FEATURE_MLT {
+	@(test)
+	port__tile_data__a_build_without_mlt_makes_no_mlt_data :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		expect_left_out(t, tile_tile_data_from_mlt, 1, "MLT tiles draw nothing: built without the mlt feature")
+	}
 }

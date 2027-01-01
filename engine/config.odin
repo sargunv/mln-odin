@@ -21,9 +21,13 @@ FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
 // `FEATURE_SYSTEM_FONTS` turns it on too.
 FEATURE_FONT_FACE_SHAPER :: #config(MLN_ENGINE_FONT_FACE_SHAPER, true) || FEATURE_SYSTEM_FONTS
 
+// Mapbox Vector Tiles (MVT), decoded with fast_mvt. Without it, MVT sources draw
+// nothing: their tiles load and have no data (`tile_tile_data_from_mvt`).
+FEATURE_MVT :: #config(MLN_ENGINE_MVT, true)
+
 // MapLibre Tiles (MLT), decoded with mlt_core. Without it, MLT sources draw
-// nothing: their tiles load, keep their bytes and read as tiles without
-// layers. `FEATURE_MLT_V2` turns it on too.
+// nothing: their tiles load and have no data (`tile_tile_data_from_mlt`).
+// `FEATURE_MLT_V2` turns it on too.
 FEATURE_MLT :: #config(MLN_ENGINE_MLT, true) || FEATURE_MLT_V2
 
 // The experimental v2 layers of MLT tiles, whose vertices can have heights.

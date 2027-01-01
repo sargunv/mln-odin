@@ -919,9 +919,7 @@ query_feature_index_multipart_for_query :: proc(
 	if !ok {
 		return nil
 	}
-	#partial switch _ in tile_data {
-	case ^Mvt_Tile, ^Mlt_Tile:
-	case:
+	if _, encoded := tile_tile_data_encoded_bytes(tile_data); !encoded {
 		return nil
 	}
 	sync.once_do(

@@ -227,26 +227,29 @@ Vector_Tile_Encoding :: enum u8 {
 }
 
 // `data`, whose features take their ids from the properties that
-// `promote_id` names.
+// `promote_id` names; not ok if the build leaves out the tile's decoder.
 //
 // Takes ownership of `data`; borrows `promote_id`, which may be nil and of
 // which the tile takes a reference of its own. Returns memory from `allocator`;
 // free it with `mln_engine.tile_tile_data_destroy`.
-@(private = "file")
+@(private = "file", require_results)
 vector_tile_encoding_decode :: proc(
 	self: Vector_Tile_Encoding,
 	data: mln_engine.Data,
 	promote_id: ^mln_style.Shared_Promote_Id,
 	allocator := context.allocator,
-) -> mln_engine.Tile_Tile_Data {
+) -> (
+	decoded: mln_engine.Tile_Tile_Data,
+	ok: bool,
+) {
 	shared := support.arc_clone(promote_id)
 	switch self {
 	case .Mvt:
-		return mln_engine.mvt_tile_with_promote_id(data, shared, allocator)
+		return mln_engine.tile_tile_data_from_mvt(data, shared, allocator)
 	case .Mlt:
-		return mln_engine.mlt_tile_with_promote_id(data, shared, allocator)
+		return mln_engine.tile_tile_data_from_mlt(data, shared, allocator)
 	}
-	return {}
+	return
 }
 
 // A tileset source's tiles: the tileset of the source's last version, and
@@ -836,9 +839,11 @@ tileset_data_deliver :: proc(
 			if network {
 				fetched = fetched_of(res, self.allocator)
 			}
-			decoded: mln_engine.Tile_Tile_Data
-			decoded, held = tileset_data_decode(self, mln_engine.load_context_id(cx), url, data, fetched)
-			payload = mln_engine.Tile_Payload_Geometry{decoded}
+			id := mln_engine.load_context_id(cx)
+			if decoded, ancestor, ok := tileset_data_decode(self, id, url, data, fetched); ok {
+				payload = mln_engine.Tile_Payload_Geometry{decoded}
+				held = ancestor
+			}
 		case .Raster, .Dem:
 			payload = mln_engine.Tile_Payload_Image(data)
 		}
@@ -867,7 +872,7 @@ cut_tile_data :: proc(
 // the network if it isn't nil: of its ancestor if it is cut from
 // one. A tile at the tileset's last zoom shares its data with the tiles
 // cut from it, and holds it for them, as the second value: a new strong
-// reference, else nil.
+// reference, else nil. Not ok if the build leaves out the tile's decoder.
 //
 // Takes ownership of `data` and of `fetched`, whose etag comes from
 // `self.allocator`. Free the tile's data with
@@ -882,21 +887,39 @@ tileset_data_decode :: proc(
 ) -> (
 	tile: mln_engine.Tile_Tile_Data,
 	held: ^mln_engine.Ancestor,
+	ok: bool,
 ) {
 	loaded := loaded_tile(&self.tileset, id)
-	if cut, ok := mln_engine.cut_of(id.canonical, self.tileset.zoom_range.max); ok {
-		ancestor := ancestors_get(&self.ancestors, loaded, url, data, self.encoding, self.promote_id, fetched)
-		return cut_tile_data(ancestor, cut, self.allocator), nil
+	if cut, is_cut := mln_engine.cut_of(id.canonical, self.tileset.zoom_range.max); is_cut {
+		ancestor := ancestors_get(
+			&self.ancestors,
+			loaded,
+			url,
+			data,
+			self.encoding,
+			self.promote_id,
+			fetched,
+		) or_return
+		return cut_tile_data(ancestor, cut, self.allocator), nil, true
 	}
 	if loaded.z == self.tileset.zoom_range.max {
-		ancestor := ancestors_get(&self.ancestors, loaded, url, data, self.encoding, self.promote_id, fetched)
-		return mln_engine.tile_tile_data_clone(&ancestor.data), ancestor
+		ancestor := ancestors_get(
+			&self.ancestors,
+			loaded,
+			url,
+			data,
+			self.encoding,
+			self.promote_id,
+			fetched,
+		) or_return
+		return mln_engine.tile_tile_data_clone(&ancestor.data), ancestor, true
 	}
 	fetched := fetched
-	if unused, ok := &fetched.?; ok {
+	if unused, found := &fetched.?; found {
 		fetched_destroy(unused, self.allocator)
 	}
-	return vector_tile_encoding_decode(self.encoding, data, self.promote_id, self.allocator), nil
+	tile = vector_tile_encoding_decode(self.encoding, data, self.promote_id, self.allocator) or_return
+	return tile, nil, true
 }
 
 // Tile `id`'s data from another tile's, if that load brought it from
@@ -1038,7 +1061,7 @@ held_destroy :: proc(self: ^Held, allocator := context.allocator) {
 // network if it isn't nil.
 //
 // Decodes `data` as `encoding` with `promote_id` unless the ancestor held has
-// the same bytes.
+// the same bytes; not ok if the build leaves out the decoder.
 //
 // Copies `url`; takes ownership of `data` and of `fetched`, whose etag comes
 // from `self.allocator`. Borrows `promote_id`. The result is a new strong
@@ -1052,7 +1075,16 @@ ancestors_get :: proc(
 	encoding: Vector_Tile_Encoding,
 	promote_id: ^mln_style.Shared_Promote_Id,
 	fetched: Maybe(Fetched),
-) -> ^mln_engine.Ancestor {
+) -> (
+	ancestor: ^mln_engine.Ancestor,
+	ok: bool,
+) {
+	fetched := fetched
+	defer if !ok {
+		if unused, found := &fetched.?; found {
+			fetched_destroy(unused, self.allocator)
+		}
+	}
 	// A map can't lose entries while it is iterated.
 	dropped := make([dynamic]mln_style.Canonical_Tile_ID, context.temp_allocator)
 	for dropped_id, &held in self.held {
@@ -1064,24 +1096,22 @@ ancestors_get :: proc(
 	for dropped_id in dropped {
 		delete_key(&self.held, dropped_id)
 	}
-	ancestor: ^mln_engine.Ancestor
 	if held, found := &self.held[id]; found {
 		ancestor = support.weak_upgrade(held.ancestor)
 	}
 	shared := false
 	if ancestor != nil {
-		bytes_, ok := encoded(&ancestor.data)
-		shared = ok && bytes.equal(bytes_, data.bytes[:])
+		encoded, is_encoded := mln_engine.tile_tile_data_encoded_bytes(&ancestor.data)
+		shared = is_encoded && bytes.equal(encoded, data.bytes[:])
 	}
 	if shared {
 		support.arc_release(data)
 	} else {
 		support.arc_release(ancestor)
+		ancestor = nil
+		decoded := vector_tile_encoding_decode(encoding, data, promote_id, self.allocator) or_return
 		ancestor = support.arc_create(
-			mln_engine.ancestor_make(
-				vector_tile_encoding_decode(encoding, data, promote_id, self.allocator),
-				self.allocator,
-			),
+			mln_engine.ancestor_make(decoded, self.allocator),
 			mln_engine.ancestor_destroy,
 			self.allocator,
 		)
@@ -1094,7 +1124,7 @@ ancestors_get :: proc(
 		url      = strings.clone(url, self.allocator),
 		fetched  = fetched,
 	}
-	return ancestor
+	return ancestor, true
 }
 
 // Ancestor `id`, if it is held, its data came from `url`, and its data
@@ -1125,20 +1155,6 @@ ancestors_fresh :: proc(
 		return nil, {}, false
 	}
 	return ancestor, fetched_clone(known, allocator), true
-}
-
-// The bytes `data` was decoded from, if it was (`ok`). Borrowed: valid while
-// `data` lives.
-@(private = "file")
-encoded :: proc(data: ^mln_engine.Tile_Tile_Data) -> (bytes_: []u8, ok: bool) {
-	switch &tile in data {
-	case ^mln_engine.Mvt_Tile:
-		return tile.bytes.bytes[:], true
-	case ^mln_engine.Mlt_Tile:
-		return tile.bytes.bytes[:], true
-	case ^mln_engine.Shared_Geo_Json_Features, ^mln_engine.Feature_Parts, ^mln_engine.Cut_Data:
-	}
-	return nil, false
 }
 
 // A tileset tile's requests: one that only looks in the cache, then, while

@@ -1,8 +1,8 @@
 package mln_ffi_c
 
 // By default, the full C library for the target: Metal on Apple platforms,
-// together with all built-in layers, video, plugins, MLT, SQLite cache, and
-// in-process font shaping. Turn defines off to build a smaller subset (for
+// together with all built-in layers, video, plugins, MVT, MLT, SQLite cache,
+// and in-process font shaping. Turn defines off to build a smaller subset (for
 // example without the SQLite cache, video, plugins, or unused layer types).
 //
 // A feature that another package implements reads that package's define, so one
@@ -19,6 +19,9 @@ FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
 
 // The OpenGL and OpenGL ES backend, on by default on Linux and Android.
 FEATURE_GL :: #config(MLN_ENGINE_GL, ODIN_OS == .Linux)
+
+// Mapbox Vector Tiles (MVT) decoding.
+FEATURE_MVT :: #config(MLN_ENGINE_MVT, true)
 
 // MapLibre Tiles (MLT) decoding, which `FEATURE_MLT_V2` turns on too.
 FEATURE_MLT :: #config(MLN_ENGINE_MLT, true) || FEATURE_MLT_V2

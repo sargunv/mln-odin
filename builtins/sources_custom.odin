@@ -396,14 +396,18 @@ deliver :: proc(
 			return mln_style.error_invalid_argument(MISMATCHED)
 		}
 		if len(bytes_) > 0 {
-			reply = geometry_reply(mln_engine.mvt_tile_create(shared_copy(bytes_, allocator), allocator))
+			if data, ok := mln_engine.tile_tile_data_from_mvt(shared_copy(bytes_, allocator), nil, allocator); ok {
+				reply = geometry_reply(data)
+			}
 		}
 	case Response_Mlt:
 		if kind != .Geometry {
 			return mln_style.error_invalid_argument(MISMATCHED)
 		}
 		if len(bytes_) > 0 {
-			reply = geometry_reply(mln_engine.mlt_tile_create(shared_copy(bytes_, allocator), allocator))
+			if data, ok := mln_engine.tile_tile_data_from_mlt(shared_copy(bytes_, allocator), nil, allocator); ok {
+				reply = geometry_reply(data)
+			}
 		}
 	case Response_Image:
 		if len(bytes_) == 0 {

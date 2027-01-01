@@ -857,11 +857,13 @@ ancestor_layer_decode :: proc(
 		start := len(geometries.points)
 		switch &properties in decoded.properties {
 		case Mvt_Tag_Pool:
-			mvt, is_mvt := &feature.variant.(Tile_Data_Feature_Mvt)
-			assert(is_mvt, "a feature of an MVT layer")
-			mvt_tag_pool_add(&properties, &mvt.feature)
-			mvt_feature_decode_geometry_into(&mvt.feature, &geometries.points, &geometries.ring_ends) or_return
-			geometry_pool_end_feature(geometries)
+			when FEATURE_MVT {
+				mvt, is_mvt := &feature.variant.(Tile_Data_Feature_Mvt)
+				assert(is_mvt, "a feature of an MVT layer")
+				mvt_tag_pool_add(&properties, &mvt.feature)
+				mvt_feature_decode_geometry_into(&mvt.feature, &geometries.points, &geometries.ring_ends) or_return
+				geometry_pool_end_feature(geometries)
+			}
 		case []mln_style.Property_Map:
 			geometry_pool_add(geometries, tile_data_feature_geometry(&feature) or_return) or_return
 			properties[index] = mln_style.geometry_tile_feature_own_properties(view, allocator)
@@ -882,9 +884,15 @@ ancestor_layer_decode :: proc(
 		geometries         = geometry_pool_make(count, allocator),
 		contents_allocator = allocator,
 	}
-	if mvt, is_mvt := &layer.(Tile_Layer_Mvt); is_mvt {
-		decoded.properties = mvt_tag_pool_make(&mvt.layer, allocator)
-	} else {
+	is_mvt: bool
+	when FEATURE_MVT {
+		mvt: ^Tile_Layer_Mvt
+		mvt, is_mvt = &layer.(Tile_Layer_Mvt)
+		if is_mvt {
+			decoded.properties = mvt_tag_pool_make(&mvt.layer, allocator)
+		}
+	}
+	if !is_mvt {
 		decoded.properties = make([]mln_style.Property_Map, count, allocator)
 	}
 	defer if err != nil {
