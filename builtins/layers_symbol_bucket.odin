@@ -1286,9 +1286,27 @@ symbol_bucket_layout_vertex :: proc(
 	}
 	offset, tex, pixel_offset := corner.offset, corner.tex, corner.pixel_offset
 	// Text has no stretched-icon offsets. Their attribute has the plane types
-	// and the padded height of one plane instead.
-	a3 := [4]i16{i16(quad.color_planes & 0x7fff), i16(quad.color_planes >> 15), i16(quad.tex.h), 0}
-	if quad.color_planes <= 1 {
+	// and the padded height of one plane instead. For outline fields, it has the
+	// inward diagonal in both rotated label and atlas space. The shader can trim
+	// 5.25 of the six layout units for each fill and halo, leaving one texel for
+	// filtering at 32 px/em.
+	a3: [4]i16
+	planes := mln_engine.glyph_paint_planes(quad.paint)
+	if quad.paint == mln_engine.GLYPH_PAINT_OUTLINE {
+		x: i16 = 1 if tex[0] == quad.tex.x else -1
+		y: i16 = 1 if tex[1] == quad.tex.y else -1
+		dx := (quad.tr - quad.tl) * (f32(x) / f32(quad.tex.w))
+		dy := (quad.bl - quad.tl) * (f32(y) / f32(quad.tex.h))
+		inset := (dx + dy) * 2048.0
+		a3 = {
+			support.saturating_cast(i16, support.round(inset.x)),
+			support.saturating_cast(i16, support.round(inset.y)),
+			x,
+			y,
+		}
+	} else if planes > 1 {
+		a3 = {i16(planes & 0x7fff), i16(planes >> 15), i16(quad.tex.h), 0}
+	} else {
 		a3 = {
 			support.saturating_cast(i16, pixel_offset.x * 16.0),
 			support.saturating_cast(i16, pixel_offset.y * 16.0),

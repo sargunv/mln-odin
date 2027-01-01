@@ -323,9 +323,8 @@ parse_glyph_ranges :: proc(bench: ^Bench, tile: Label_Tile, repeats: u64) {
 // The Japanese glyphs of the labels of a sparse tile of the Tokyo tiles
 // (`SPARSE`), as a style whose font faces cover Japanese script draws
 // them: each name in Japanese script shaped with Noto Sans JP to find its
-// glyphs, then each glyph drawn once from the font's outline, as a bitmap
-// of its coverage, and turned into a signed distance field. Only the
-// drawing is measured.
+// glyphs, then each glyph drawn once as an atlas-ready distance field.
+// Only drawing is measured.
 @(private = "file")
 glyph_sdf_sparse :: proc(bench: ^Bench) {
 	glyph_sdf(bench, SPARSE, 4)
@@ -381,15 +380,16 @@ glyph_sdf :: proc(bench: ^Bench, tile: Label_Tile, repeats: u64) {
 		}
 		for _ in 0 ..< repeats {
 			bench_measure(bench, proc(captures: ^Env) {
-					for glyph in mln_style.sorted_set_iter(&captures.glyphs) {
-						runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
-						drawn := mln_engine.shaper_rasterize_glyph(captures.shaper, glyph)
-						defer mln_engine.glyph_destroy(&drawn)
-						coverage := (&drawn.bitmap.(mln_style.Alpha_Image)) or_continue
-						field := mln_engine.transform_raster_to_sdf(coverage, 8.0, 0.25)
-						black_box(&field)
-						mln_style.bitmap_image_destroy(&field)
+					glyphs := mln_style.sorted_set_iter(&captures.glyphs)
+					drawn := make([]mln_engine.Glyph, len(glyphs))
+					for id, i in glyphs {
+						drawn[i] = mln_engine.shaper_atlas_glyph(captures.shaper, id, mln_engine.DEFAULT_COLOR_SCALE)
 					}
+					black_box(&drawn)
+					for &glyph in drawn {
+						mln_engine.glyph_destroy(&glyph)
+					}
+					delete(drawn)
 				}, &env)
 		}
 		bench_per(bench, "glyph", repeats * u64(mln_style.sorted_set_len(&env.glyphs)))

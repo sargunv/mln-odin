@@ -52,13 +52,14 @@ text__font_face_wire__tests__records_leave_out_a_trailing_partial_record :: proc
 }
 
 @(test)
-text__font_face_wire__tests__decode_one_needs_exactly_one_record :: proc(t: ^testing.T) {
+text__font_face_wire__tests__the_atlas_distinguishes_outline_fields_from_platform_coverage :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	zeros: [20]f64
-	for len_ in ([?]int{0, 9, 11, 20}) {
-		_, ok := wire_metrics_decode_one(zeros[:len_])
-		testing.expectf(t, !ok, "%d values", len_)
+	for paint in ([2]Glyph_Paint{GLYPH_PAINT_OUTLINE, GLYPH_PAINT_SDF}) {
+		glyph := Wire_Metrics {
+			metrics = {paint = paint, texture_scale = 4.0 / 3.0},
+			bitmap = {42, 52},
+		}
+		testing.expect_value(t, wire_metrics_decode(wire_metrics_encode(&glyph)), glyph)
+		testing.expect(t, !glyph_paint_is_color(paint))
 	}
-	_, ok := wire_metrics_decode_one(zeros[:10])
-	testing.expect(t, ok)
 }

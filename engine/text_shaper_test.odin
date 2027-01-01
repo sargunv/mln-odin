@@ -61,7 +61,7 @@ when FEATURE_FONT_FACE_SHAPER {
 	// glyph: its metrics, the bitmap's size and the FNV-1a hash of its pixels. In
 	// temp memory.
 	glyph_line :: proc(shaper: ^Shaper, id: Glyph_ID, scale := DEFAULT_COLOR_SCALE) -> string {
-		glyph := shaper_rasterize_color_glyph(shaper, id, scale)
+		glyph := shaper_atlas_glyph(shaper, id, scale)
 		defer glyph_destroy(&glyph)
 		hash := u64(0xcbf2_9ce4_8422_2325)
 		for pixel in glyph_bitmap_data(&glyph.bitmap) {
@@ -248,7 +248,7 @@ when FEATURE_FONT_FACE_SHAPER {
 			}
 			scale, _ := support.parse_int(u8, fields[0])
 			code, _ := support.parse_int(u16, fields[1])
-			glyph := shaper_rasterize_color_glyph(shaper, {code = code, font = Glyph_Font(1)}, scale)
+			glyph := shaper_atlas_glyph(shaper, {code = code, font = Glyph_Font(1)}, scale)
 			defer glyph_destroy(&glyph)
 			m := glyph.metrics
 			size := glyph_bitmap_size(&glyph.bitmap)
@@ -379,19 +379,14 @@ when FEATURE_FONT_FACE_SHAPER {
 
 	// Tests of text_font_face_engine.odin.
 
-	// The coverage of what `shaper` draws for `c_`; 0 when it draws none.
+	// The ink of what `shaper` draws for `c_`; 0 when it draws none.
 	ink_of :: proc(shaper: ^Font_Face_Shaper, c_: rune) -> u64 {
 		id, ok := font_face_shaper_glyph_of(shaper, c_)
 		if !ok {
 			return 0
 		}
-		glyph := font_face_shaper_rasterize(shaper, id)
-		defer glyph_destroy(&glyph)
-		ink: u64
-		for alpha in glyph_bitmap_data(&glyph.bitmap) {
-			ink += u64(alpha)
-		}
-		return ink
+		batch := font_face_shaper_rasterize_sdf_batch(shaper, {id}, context.temp_allocator)
+		return glyph_ink(&batch[0])
 	}
 
 	// The in-process engine is ready at once, and loads a font at the weight and
@@ -520,55 +515,6 @@ when FEATURE_FONT_FACE_SHAPER {
 			}
 		}
 	}
-
-	// Draws a pixel, at twice the size for 'd'.
-	Dots :: struct {
-		using arc:        support.Arc,
-		font_face_shaper: Font_Face_Shaper,
-	}
-
-	@(rodata)
-	dots_vtable := Font_Face_Shaper_VTable {
-		rasterize = proc(self: ^Font_Face_Shaper, glyph: Glyph_ID, allocator: runtime.Allocator) -> Glyph {
-			bitmap := mln_style.bitmap_image_make(mln_style.Exclusive, {5, 5}, allocator)
-			bitmap.data[12] = 255
-			return {id = glyph, bitmap = bitmap, metrics = {texture_scale = 2.0 if glyph.code == 'd' else 1.0}}
-		},
-	}
-
-	// The SDF batch of an engine without its own takes a radius of 8 px, 16 for
-	// a bitmap at twice the size.
-	@(test)
-	port__text__font_face_engine__a_batch_rasterizes_to_distance_fields :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		defer support.run_thread_destructors()
-		dots := support.arc_create(Dots{})
-		dots.font_face_shaper = {
-			owner  = &dots.arc,
-			vtable = &dots_vtable,
-		}
-		shaper := &dots.font_face_shaper
-		defer font_face_shaper_release(shaper)
-		ids := []Glyph_ID{{code = 'd'}, {code = 'a'}, {code = 'd'}}
-		batch := font_face_shaper_rasterize_sdf_batch(shaper, ids)
-		defer {
-			support.destroy_all(batch[:], glyph_destroy)
-			delete(batch, context.allocator)
-		}
-		if !testing.expect_value(t, len(batch), len(ids)) {
-			return
-		}
-		for &glyph, i in batch {
-			coverage := font_face_shaper_rasterize(shaper, ids[i])
-			defer glyph_destroy(&coverage)
-			sdf := transform_raster_to_sdf(&coverage.bitmap.(mln_style.Alpha_Image), 16.0 if i != 1 else 8.0, 0.25)
-			defer mln_style.bitmap_image_destroy(&sdf)
-			testing.expect_value(t, glyph.id, ids[i])
-			testing.expect_value(t, glyph.metrics, coverage.metrics)
-			testing.expect(t, mln_style.bitmap_image_equal(&glyph.bitmap.(mln_style.Alpha_Image), &sdf))
-		}
-		testing.expect(t, !glyph_bitmap_equal(&batch[0].bitmap, &batch[1].bitmap))
-	}
 }
 
 // A test of text_face.odin.
@@ -635,7 +581,7 @@ when FEATURE_SYSTEM_FONTS && ODIN_OS == .Darwin {
 				continue
 			}
 			testing.expect_value(t, testkit.maybe(shaper_glyph_of(read, c_)), Maybe(Glyph_ID)(id))
-			glyph := shaper_rasterize_glyph(drawn, id)
+			glyph := shaper_atlas_glyph(drawn, id, DEFAULT_COLOR_SCALE)
 			defer glyph_destroy(&glyph)
 			advance := read_fonts.scaled_glyph_metrics_h_advance(&linear, font_types.Glyph_Id(u32(id.code)))
 			testing.expectf(t, f32(glyph.metrics.advance) == math.round(advance), "%v: %v", c_, advance)

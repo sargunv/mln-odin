@@ -77,7 +77,7 @@ when FEATURE_SYSTEM_FONTS {
 		if !testing.expectf(t, has_glyph, "no glyph for %v in %s", c_, face.url) {
 			return
 		}
-		return shaper_rasterize_glyph(shaper, id), true
+		return shaper_atlas_glyph(shaper, id, DEFAULT_COLOR_SCALE), true
 	}
 
 	@(test)
@@ -157,17 +157,9 @@ when FEATURE_SYSTEM_FONTS {
 				defer glyph_destroy(&glyph)
 				fmt.printfln("%v for %q: %v", c_, name, glyph.metrics)
 				testing.expectf(t, glyph.metrics.advance > 0, "%v for %q", c_, name)
-				testing.expectf(t, ink(&glyph) > 0, "%v for %q", c_, name)
+				testing.expectf(t, glyph_ink(&glyph) > 0, "%v for %q", c_, name)
 			}
 		}
-	}
-
-	// The sum of `glyph`'s coverage.
-	ink :: proc(glyph: ^Glyph) -> (sum: u64) {
-		for alpha in glyph_bitmap_data(&glyph.bitmap) {
-			sum += u64(alpha)
-		}
-		return
 	}
 
 	// A variable font draws at each name's weight, a static family from its
@@ -193,7 +185,7 @@ when FEATURE_SYSTEM_FONTS {
 				return nil
 			}
 			defer glyph_destroy(&glyph)
-			return ink(&glyph)
+			return glyph_ink(&glyph)
 		}
 		// The source of the first font of the family that `name` names, if it has
 		// `c_`. Free it with `system_fonts_source_destroy`.

@@ -53,21 +53,16 @@ when FEATURE_SYSTEM_FONTS {
 		testing.expect(t, !system_fonts_source_equal(&regular.source, &bold.source))
 		files := files_default()
 		defer files_destroy(&files)
-		ink :: proc(t: ^testing.T, files: ^Files, font: ^Matcher_Font) -> (sum: u64) {
+		ink :: proc(t: ^testing.T, files: ^Files, font: ^Matcher_Font) -> u64 {
 			data, has_data := files_data(files, &font.source)
-			if !testing.expect(t, has_data, "the font's bytes") do return
+			if !testing.expect(t, has_data, "the font's bytes") do return 0
 			shaper := shaper_at_weight(GLYPH_FONT_SYSTEM, data, f32(font.weight))
 			defer support.arc_release(shaper)
 			id, has_glyph := shaper_glyph_of(shaper, '\u1780')
-			if !testing.expect(t, has_glyph, "a glyph") do return
-			glyph := shaper_rasterize_glyph(shaper, id)
+			if !testing.expect(t, has_glyph, "a glyph") do return 0
+			glyph := shaper_atlas_glyph(shaper, id, DEFAULT_COLOR_SCALE)
 			defer glyph_destroy(&glyph)
-			coverage, has_coverage := &glyph.bitmap.(mln_style.Alpha_Image)
-			if !testing.expect(t, has_coverage, "a glyph without colors") do return
-			for alpha in coverage.data {
-				sum += u64(alpha)
-			}
-			return sum
+			return glyph_ink(&glyph)
 		}
 		regular_ink, bold_ink := ink(t, &files, regular), ink(t, &files, bold)
 		testing.expectf(

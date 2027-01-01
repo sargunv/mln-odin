@@ -10,35 +10,20 @@ package mln_engine
 @(require) import ab_glyph_rasterizer "mln:third_party/ab_glyph_rasterizer" // feature: font-face-shaper
 
 when FEATURE_FONT_FACE_SHAPER {
-	// `segments`' coverage as bytes, as `rasterize_glyph` computes it. In temp
-	// memory.
-	render :: proc(segments: []Segment, left, top: f32, width, rows: int, oversample: bool) -> []u8 {
-		Env :: struct {
-			coverage: []f32,
-			width:    int,
-			scale:    int,
-		}
-		scale := 4 if oversample else 1
-		rasterizer := ab_glyph_rasterizer.rasterizer_make(0, 0)
-		defer ab_glyph_rasterizer.rasterizer_destroy(&rasterizer)
-		draw_outline(&rasterizer, segments, left, top, width, rows, scale)
-		coverage := make([]f32, width * rows, context.temp_allocator)
-		env := Env{coverage, width, scale}
-		ab_glyph_rasterizer.rasterizer_for_each_pixel_2d(&rasterizer, proc(x, y: u32, alpha: f32, env: ^Env) {
-				env.coverage[int(y) / env.scale * env.width + int(x) / env.scale] += support.min_num(alpha, 1.0)
-			}, &env)
-		samples: f32 = 16.0 if oversample else 1.0
-		rounding: f32 = 0.5 if oversample else 1.0 / 64.0
-		bitmap := make([]u8, len(coverage), context.temp_allocator)
-		for c, i in coverage {
-			bitmap[i] = support.saturating_cast(u8, support.min_num(c / samples * 256.0 + rounding, 255.0))
-		}
-		return bitmap
+	// The field of `segments` in 48 x 48 texels, in the texels' units. In temp memory.
+	field_of :: proc(segments: []Segment) -> []u8 {
+		field := distance_field_default(context.temp_allocator)
+		distance_field_reset(&field, {48, 48})
+		// y down, as the field has it.
+		distance_field_add(&field, segments, {density = 1.0})
+		bitmap := distance_field_finish(&field, {48, 48}, context.temp_allocator)
+		return bitmap.data[:]
 	}
 
+	// A square whose y goes down from 0 as `distance_field_add` takes it.
 	square :: proc(x0, y0, x1, y1: f32) -> [4]Segment {
-		a, b := ab_glyph_rasterizer.Point{x0, y0}, ab_glyph_rasterizer.Point{x0, y1}
-		c, d := ab_glyph_rasterizer.Point{x1, y1}, ab_glyph_rasterizer.Point{x1, y0}
+		a, b := ab_glyph_rasterizer.Point{x0, -y0}, ab_glyph_rasterizer.Point{x0, -y1}
+		c, d := ab_glyph_rasterizer.Point{x1, -y1}, ab_glyph_rasterizer.Point{x1, -y0}
 		return {Segment_Line{a, b}, Segment_Line{b, c}, Segment_Line{c, d}, Segment_Line{d, a}}
 	}
 
@@ -60,65 +45,37 @@ when FEATURE_FONT_FACE_SHAPER {
 	}
 
 	@(test)
-	text__rasterize__tests__full_pixels :: proc(t: ^testing.T) {
+	text__rasterize__tests__distances_follow_the_subpixel_boundary_and_its_corners :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		segments := square(1.0, 1.0, 3.0, 3.0)
-		bitmap := render(segments[:], 0.0, 4.0, 4, 4, false)
-		testing.expectf(
-			t,
-			slice.equal(bitmap, []u8{0, 0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0}),
-			"%v",
-			bitmap,
-		)
-	}
-
-	@(test)
-	text__rasterize__tests__half_a_pixel :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		segments := square(0.0, 0.0, 0.5, 1.0)
-		bitmap := render(segments[:], 0.0, 1.0, 1, 1, false)
-		testing.expectf(t, slice.equal(bitmap, []u8{128}), "%v", bitmap)
-	}
-
-	// The area a bitmap covers, in pixels.
-	area :: proc(bitmap: []u8) -> f32 {
-		sum: f32
-		for c in bitmap {
-			sum += f32(c)
+		segments := square(14.25, 14.5, 32.0, 32.0)
+		image := field_of(segments[:])
+		encoded :: proc(d: f32) -> u8 {
+			return support.saturating_cast(u8, support.round(255.0 * (0.75 + d / (8.0 * 32.0 / 24.0))))
 		}
-		return sum / 256.0
-	}
-
-	// Curves, flattened into lines inside them, cover all but a few
-	// percent of their area.
-	@(test)
-	text__rasterize__tests__curves_cover_their_area :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		a, b := ab_glyph_rasterizer.Point{0.0, 0.0}, ab_glyph_rasterizer.Point{4.0, 0.0}
-		// A parabolic segment 4 px wide and 2 px high: 16/3 px².
-		quad := [2]Segment{Segment_Quad{a, ab_glyph_rasterizer.Point{2.0, 4.0}, b}, Segment_Line{b, a}}
-		covered := area(render(quad[:], 0.0, 2.0, 4, 2, false)) / (f32(16.0) / f32(3.0))
-		testing.expectf(t, 0.97 <= covered && covered <= 1.0, "%v", covered)
-		// Under the cubic (0,0) (0,4) (4,4) (4,0): 9.6 px².
-		cubic := [2]Segment {
-			Segment_Cubic{a, ab_glyph_rasterizer.Point{0.0, 4.0}, ab_glyph_rasterizer.Point{4.0, 4.0}, b},
-			Segment_Line{b, a},
+		Case :: struct {
+			x, y:  int,
+			value: u8,
 		}
-		covered = area(render(cubic[:], 0.0, 3.0, 4, 3, false)) / 9.6
-		testing.expectf(t, 0.96 <= covered && covered <= 1.0, "%v", covered)
+		cases := [?]Case {
+			{14, 20, encoded(0.25)},
+			{13, 20, encoded(-0.75)},
+			{13, 13, encoded(-1.25)},
+			{20, 14, encoded(0.0)},
+			{0, 20, 0},
+			{20, 20, 255},
+		}
+		for c in cases {
+			testing.expect_value(t, image[48 * c.y + c.x], c.value)
+		}
 	}
 
 	@(test)
-	text__rasterize__tests__oversampling_counts_overlapping_contours_once :: proc(t: ^testing.T) {
+	text__rasterize__tests__filled_contours_have_no_internal_edges :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		// Two halves of one pixel, overlapping on its second quarter: three
-		// quarters of it covered.
-		first, second := square(0.0, 0.0, 0.5, 1.0), square(0.25, 0.0, 0.75, 1.0)
+		first, second := square(8.0, 8.0, 26.0, 40.0), square(22.0, 8.0, 40.0, 40.0)
 		segments := slice.concatenate([][]Segment{first[:], second[:]}, context.temp_allocator)
-		oversampled := render(segments, 0.0, 1.0, 1, 1, true)
-		testing.expectf(t, slice.equal(oversampled, []u8{192}), "%v", oversampled)
-		bitmap := render(segments, 0.0, 1.0, 1, 1, false)
-		testing.expectf(t, slice.equal(bitmap, []u8{255}), "%v", bitmap)
+		row := field_of(segments)[24 * 48 + 16:24 * 48 + 32]
+		testing.expectf(t, slice.all_of(row, 255), "%v", row)
 	}
 
 	// The rest of `outline_bitmap_box`: the bounds round outwards, both of their
@@ -189,7 +146,19 @@ when FEATURE_FONT_FACE_SHAPER {
 		a, b := ab_glyph_rasterizer.Point{0, 0}, ab_glyph_rasterizer.Point{6, 0}
 		covers :: proc(curve: Segment, a, b: ab_glyph_rasterizer.Point) -> bool {
 			segments := [?]Segment{curve, Segment_Line{b, a}}
-			return slice.any_of_proc(render(segments[:], 0, 1, 6, 1, false), proc(c_: u8) -> bool {return c_ > 0})
+			field := distance_field_default(context.temp_allocator)
+			distance_field_reset(&field, {6, 1})
+			distance_field_add(&field, segments[:], {top = 1.0, density = 1.0})
+			found := false
+			ab_glyph_rasterizer.rasterizer_for_each_pixel(
+				&field.coverage,
+				proc(_: int, alpha: f32, found: ^bool) {
+					// At least one of 256 levels.
+					found^ ||= alpha * 256.0 + 1.0 / 64.0 >= 1.0
+				},
+				&found,
+			)
+			return found
 		}
 		// The second difference is 2 y, and halves past a quarter.
 		testing.expect(t, !covers(Segment_Quad{a, {3, 0.124}, b}, a, b))

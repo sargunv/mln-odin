@@ -385,25 +385,17 @@ when FEATURE_FONT_FACE_SHAPER {
 		return {code = index, font = self.font}, true
 	}
 
-	// The glyph's coverage at 24 px, before the signed distance field, or its
-	// colors at `DEFAULT_COLOR_SCALE`. Returns memory from `allocator`; free it
-	// with `glyph_destroy`.
+	// The glyph ready for the atlas: its colors at `color_scale`, one of
+	// `COLOR_SCALE_BUCKETS`, or a distance field of its outline, which doesn't depend
+	// on the scale. Returns memory from `allocator`; free it with `glyph_destroy`.
 	@(require_results)
-	shaper_rasterize_glyph :: proc(self: ^Shaper, glyph: Glyph_ID, allocator := context.allocator) -> Glyph {
-		return shaper_rasterize_color_glyph(self, glyph, DEFAULT_COLOR_SCALE, allocator)
-	}
-
-	// The glyph's colors at `scale`, one of `COLOR_SCALE_BUCKETS`, or its
-	// coverage as `shaper_rasterize_glyph` draws it if it has none. Returns
-	// memory from `allocator`; free it with `glyph_destroy`.
-	@(require_results)
-	shaper_rasterize_color_glyph :: proc(
+	shaper_atlas_glyph :: proc(
 		self: ^Shaper,
 		glyph: Glyph_ID,
-		scale: u8,
+		color_scale: u8,
 		allocator := context.allocator,
 	) -> Glyph {
-		return rasterize_glyph_at_scale(&self.face, glyph, scale, allocator)
+		return rasterize_atlas_glyph(&self.face, glyph, color_scale, allocator)
 	}
 
 	// The plan for the segment properties, cached: a new strong reference,

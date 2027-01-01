@@ -206,10 +206,10 @@ SYMBOL_VERTEX_AFTER_EARLY_CULL :: `
         projectionScaling = lerp(projectionScaling, 1.0 / circumferenceRatioAtTileY(anchor_pos_tile_y) * drawableVector[ubo_index].pitched_scale, MLN_PROJECTION.projection_transition);
     }
 #endif
-    float2 posOffset = `
+`
 
 @(private = "file")
-SYMBOL_VERTEX_AFTER_POS_OFFSET :: `;
+SYMBOL_VERTEX_AFTER_POS_OFFSET :: `
     float4 pos = mul(drawableVector[ubo_index].coord_matrix, float4(projected_pos.xy / projected_pos.w + variable_shift + mul(rotation_matrix, posOffset) * projectionScaling, z, 1.0));
     if (pitch_with_map != 0) {
         pos = projectTileWithElevation(pos.xy, pos.z);
@@ -232,9 +232,10 @@ SYMBOL_VERTEX_END :: `    return output;
 }
 `
 
-// The tail of the SDF programs: the outputs of a glyph's edge and its colors.
+// Leave one bilinear footprint beyond the visible edge. For pitched
+// labels the far plane bounds clip w across the entire quad.
 @(private = "file")
-SYMBOL_SDF_VERTEX_TAIL :: `
+SYMBOL_SDF_OFFSET :: `
 #if defined(HAS_UNIFORM_u_halo_width)
     float halo_width = is_text_prop != 0 ? props.text_halo_width : props.icon_halo_width;
 #else
@@ -245,7 +246,24 @@ SYMBOL_SDF_VERTEX_TAIL :: `
 #else
     float halo_blur = row_number(ROW_DATA, input.a_feature, drawableVector[ubo_index].row_layout, 20u, drawableVector[ubo_index].halo_blur_t);
 #endif
-    float EDGE_GAMMA = 0.105 / paintParams.pixel_ratio;
+    float4 offset = float4(input.a_pixeloffset);
+    bool outline = is_text_prop != 0 && offset.w != 0.0;
+    float EDGE_GAMMA = (outline ? 0.0798 : 0.105) / paintParams.pixel_ratio;
+    float2 posOffset = a_offset / 32.0 * fontScale;
+    if (outline) {
+        float max_gamma = pitch_with_map != 0 ? paintParams.far_z / drawableVector[ubo_index].gamma_scale : 1.0;
+        float extent = (is_halo ? halo_width : 0.0) + max_gamma * (EDGE_GAMMA * SDF_PX + (is_halo ? 1.19 * halo_blur : 0.0));
+        float inset = max(0.0, 5.25 - extent / max(fontScale, 0.001)) * (4.0 / 3.0);
+        posOffset += offset.xy * (fontScale * inset / 2048.0);
+        a_tex += offset.zw * inset;
+    } else if (is_text_prop == 0) {
+        posOffset += offset.xy;
+    }
+`
+
+// The tail of the SDF programs: the outputs of a glyph's edge and its colors.
+@(private = "file")
+SYMBOL_SDF_VERTEX_TAIL :: `
     output.is_halo = is_halo ? 1 : 0;
     float haloBlurGamma = is_halo ? halo_blur * 1.19 / SDF_PX : 0.0;
     output.gamma_scaled = (haloBlurGamma + EDGE_GAMMA) / (fontScale * drawableVector[ubo_index].gamma_scale) * pos.w;
@@ -335,7 +353,7 @@ struct Varyings {
 		"VertexInput input" +
 		SYMBOL_VERTEX_AFTER_PARAMS +
 		SYMBOL_VERTEX_AFTER_EARLY_CULL +
-		"a_offset * max(float4(input.a_pixeloffset).zw / 256.0, fontScale) / 32.0 + float4(input.a_pixeloffset).xy / 16.0" +
+		"    float2 posOffset = a_offset * max(float4(input.a_pixeloffset).zw / 256.0, fontScale) / 32.0 + float4(input.a_pixeloffset).xy / 16.0;\n" +
 		SYMBOL_VERTEX_AFTER_POS_OFFSET +
 		"drawableVector[ubo_index].texsize" +
 		SYMBOL_VERTEX_AFTER_TEXSIZE +
@@ -376,7 +394,7 @@ hlsl_symbol_sdf := mln_gfx.Hlsl_Source {
 		SYMBOL_VERTEX_AFTER_PARAMS +
 		"    bool is_halo = drawableVector[ubo_index].draws_halo != 0 && (instance_id + first_instance) == 0u;\n" +
 		SYMBOL_VERTEX_AFTER_EARLY_CULL +
-		"a_offset / 32.0 * fontScale + float2(input.a_pixeloffset.xy)" +
+		SYMBOL_SDF_OFFSET +
 		SYMBOL_VERTEX_AFTER_POS_OFFSET +
 		"drawableVector[ubo_index].texsize" +
 		SYMBOL_VERTEX_AFTER_TEXSIZE +
@@ -458,7 +476,7 @@ hlsl_symbol_text_and_icon := mln_gfx.Hlsl_Source {
 		SYMBOL_VERTEX_AFTER_PARAMS +
 		TEXT_AND_ICON_CULL +
 		SYMBOL_VERTEX_AFTER_EARLY_CULL +
-		"a_offset / 32.0 * fontScale" +
+		SYMBOL_SDF_OFFSET +
 		SYMBOL_VERTEX_AFTER_POS_OFFSET +
 		"is_icon ? drawableVector[ubo_index].texsize_icon : drawableVector[ubo_index].texsize" +
 		SYMBOL_VERTEX_AFTER_TEXSIZE +

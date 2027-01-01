@@ -105,7 +105,6 @@ Font_Face_Shaper_VTable :: struct {
 		shaped: ^Shaped_Text,
 	),
 	glyph_of:              proc(self: ^Font_Face_Shaper, c_: rune) -> (glyph: Glyph_ID, ok: bool),
-	rasterize:             proc(self: ^Font_Face_Shaper, glyph: Glyph_ID, allocator: runtime.Allocator) -> Glyph,
 	// nil: false.
 	is_color_glyph:        proc(self: ^Font_Face_Shaper, glyph: Glyph_ID) -> bool,
 	// nil: `font_face_shaper_is_color_glyph` of each glyph.
@@ -114,7 +113,7 @@ Font_Face_Shaper_VTable :: struct {
 		glyphs: []Glyph_ID,
 		allocator: runtime.Allocator,
 	) -> [dynamic]Glyph_ID,
-	// nil: `font_face_shaper_rasterize` of each glyph through `to_sdf_with`.
+	// nil: `font_face_shaper_rasterize_sdf_batch` of the glyphs.
 	rasterize_color_batch: proc(
 		self: ^Font_Face_Shaper,
 		requests: []Font_Face_Shaper_Color_Request,
@@ -127,7 +126,6 @@ Font_Face_Shaper_VTable :: struct {
 		language: Maybe(string),
 		allocator: runtime.Allocator,
 	) -> []Shaped_Text,
-	// nil: `font_face_shaper_rasterize` of each glyph through `to_sdf_with`.
 	rasterize_sdf_batch:   proc(self: ^Font_Face_Shaper, glyphs: []Glyph_ID, allocator: runtime.Allocator) -> []Glyph,
 }
 
@@ -158,17 +156,10 @@ font_face_shaper_shape :: proc(
 }
 
 // The glyph the font maps `c_` to, unshaped; `ok` is false unless it has one
-// that `font_face_shaper_rasterize` draws.
+// that the shaper can draw.
 @(require_results)
 font_face_shaper_glyph_of :: proc(self: ^Font_Face_Shaper, c_: rune) -> (glyph: Glyph_ID, ok: bool) {
 	return self.vtable.glyph_of(self, c_)
-}
-
-// Rasterizes the glyph: its coverage at 24 px, before the SDF transform.
-// Returns memory from `allocator`; free it with `glyph_destroy`.
-@(require_results)
-font_face_shaper_rasterize :: proc(self: ^Font_Face_Shaper, glyph: Glyph_ID, allocator := context.allocator) -> Glyph {
-	return self.vtable.rasterize(self, glyph, allocator)
 }
 
 // Shapes a batch of `(text, direction)` runs in `language` in one call,
@@ -232,16 +223,16 @@ font_face_shaper_rasterize_color_batch :: proc(
 	if self.vtable.rasterize_color_batch != nil {
 		return self.vtable.rasterize_color_batch(self, requests, allocator)
 	}
-	batch := make([]Glyph, len(requests), allocator)
+	ids := make([]Glyph_ID, len(requests), context.temp_allocator)
 	for request, i in requests {
-		batch[i] = to_sdf(font_face_shaper_rasterize(self, request.id, allocator), allocator)
+		ids[i] = request.id
 	}
-	return batch
+	return font_face_shaper_rasterize_sdf_batch(self, ids, allocator)
 }
 
-// Rasterizes a batch of glyphs and converts each coverage bitmap into a
-// signed distance field, leaving color glyphs as RGBA, returning one `Glyph`
-// per entry in the same order. Returns memory from `allocator`: the caller frees each glyph with
+// Rasterizes a batch of glyphs for the atlas, returning one `Glyph` per entry in
+// the same order: a signed distance field, or a color glyph's colors at the default
+// scale. Returns memory from `allocator`: the caller frees each glyph with
 // `glyph_destroy`, and the list.
 @(require_results)
 font_face_shaper_rasterize_sdf_batch :: proc(
@@ -249,16 +240,7 @@ font_face_shaper_rasterize_sdf_batch :: proc(
 	glyphs: []Glyph_ID,
 	allocator := context.allocator,
 ) -> []Glyph {
-	if self.vtable.rasterize_sdf_batch != nil {
-		return self.vtable.rasterize_sdf_batch(self, glyphs, allocator)
-	}
-	scratch := sdf_scratch_default(allocator)
-	defer sdf_scratch_destroy(&scratch)
-	batch := make([]Glyph, len(glyphs), allocator)
-	for glyph_id, i in glyphs {
-		batch[i] = to_sdf_with(font_face_shaper_rasterize(self, glyph_id, allocator), &scratch, allocator)
-	}
-	return batch
+	return self.vtable.rasterize_sdf_batch(self, glyphs, allocator)
 }
 
 // Loads font files as `Font_Face_Shaper`s.
@@ -508,11 +490,11 @@ when FEATURE_FONT_FACE_SHAPER {
 	shaper_font_face_shaper_vtable := Font_Face_Shaper_VTable {
 		shape = shaper_font_face_shaper_shape,
 		glyph_of = shaper_font_face_shaper_glyph_of,
-		rasterize = shaper_rasterize,
 		is_color_glyph = proc(self: ^Font_Face_Shaper, glyph: Glyph_ID) -> bool {
 			return shaper_is_color_glyph(container_of(self, Shaper, "font_face_shaper"), glyph)
 		},
 		rasterize_color_batch = shaper_rasterize_color_batch,
+		rasterize_sdf_batch = shaper_rasterize_sdf_batch,
 	}
 
 	// `shaper`, which only the caller holds, as a `Font_Face_Shaper`: the same
@@ -543,8 +525,17 @@ when FEATURE_FONT_FACE_SHAPER {
 	}
 
 	@(private = "file")
-	shaper_rasterize :: proc(self: ^Font_Face_Shaper, glyph: Glyph_ID, allocator: runtime.Allocator) -> Glyph {
-		return shaper_rasterize_glyph(container_of(self, Shaper, "font_face_shaper"), glyph, allocator)
+	shaper_rasterize_sdf_batch :: proc(
+		self: ^Font_Face_Shaper,
+		glyphs: []Glyph_ID,
+		allocator: runtime.Allocator,
+	) -> []Glyph {
+		shaper := container_of(self, Shaper, "font_face_shaper")
+		batch := make([]Glyph, len(glyphs), allocator)
+		for id, i in glyphs {
+			batch[i] = shaper_atlas_glyph(shaper, id, DEFAULT_COLOR_SCALE, allocator)
+		}
+		return batch
 	}
 
 	@(private = "file")
@@ -556,7 +547,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		shaper := container_of(self, Shaper, "font_face_shaper")
 		batch := make([]Glyph, len(requests), allocator)
 		for request, i in requests {
-			batch[i] = to_sdf(shaper_rasterize_color_glyph(shaper, request.id, request.scale, allocator), allocator)
+			batch[i] = shaper_atlas_glyph(shaper, request.id, request.scale, allocator)
 		}
 		return batch
 	}

@@ -52,18 +52,9 @@ when FEATURE_FONT_FACE_SHAPER {
 		adjusts := make([dynamic]Glyph_Adjust, 0, len(shaped.glyphs))
 		for placed in shaped.glyphs {
 			append(&adjusts, placed.adjust)
-			append(&glyphs, shaper_rasterize_glyph(shaper, placed.id))
+			append(&glyphs, shaper_atlas_glyph(shaper, placed.id, DEFAULT_COLOR_SCALE))
 		}
 		return {adjusts, glyphs}
-	}
-
-	// The glyph's coverage: the sum of its alpha values.
-	ink :: proc(glyph: ^Glyph) -> u64 {
-		sum: u64
-		for alpha in glyph_bitmap_data(&glyph.bitmap) {
-			sum += u64(alpha)
-		}
-		return sum
 	}
 
 	// The difference of `a` and `b`, whichever is larger.
@@ -98,7 +89,8 @@ when FEATURE_FONT_FACE_SHAPER {
 		testing.expect(t, !slice.equal(thin_advances, regular_advances))
 		for i in 0 ..< min(len(variable.glyphs), len(regular.glyphs), len(thin.glyphs)) {
 			testing.expect_value(t, variable.glyphs[i].metrics, regular.glyphs[i].metrics)
-			variable_, regular_, thin_ := ink(&variable.glyphs[i]), ink(&regular.glyphs[i]), ink(&thin.glyphs[i])
+			variable_, regular_, thin_ :=
+				glyph_ink(&variable.glyphs[i]), glyph_ink(&regular.glyphs[i]), glyph_ink(&thin.glyphs[i])
 			testing.expectf(t, abs_diff(variable_, regular_) * 100 < regular_, "%v vs %v", variable_, regular_)
 			testing.expectf(t, thin_ * 3 < regular_ * 2, "%v vs %v", thin_, regular_)
 		}
@@ -154,14 +146,14 @@ when FEATURE_FONT_FACE_SHAPER {
 		defer support.arc_release(shaper)
 		glyph, ok := shaper_glyph_of(shaper, '中')
 		testing.expect(t, ok, "a glyph for 中")
-		return shaper_rasterize_glyph(shaper, glyph)
+		return shaper_atlas_glyph(shaper, glyph, DEFAULT_COLOR_SCALE)
 	}
 
 	// The ink of `drawn_at`.
 	ink_at :: proc(t: ^testing.T, font: []u8, weight: u16) -> u64 {
 		glyph := drawn_at(t, font, weight)
 		defer glyph_destroy(&glyph)
-		return ink(&glyph)
+		return glyph_ink(&glyph)
 	}
 
 	// Whether the inks of two glyphs differ by less than 1%.
@@ -223,9 +215,9 @@ when FEATURE_FONT_FACE_SHAPER {
 			defer support.arc_release(shaper)
 			id, ok := shaper_glyph_of(shaper, '中')
 			testing.expect(t, ok, "a glyph for 中")
-			glyph := shaper_rasterize_glyph(shaper, id)
+			glyph := shaper_atlas_glyph(shaper, id, DEFAULT_COLOR_SCALE)
 			defer glyph_destroy(&glyph)
-			return ink(&glyph)
+			return glyph_ink(&glyph)
 		}
 		thin_var := []mln_style.Font_Variation{variation(t, WGHT, 100.0)}
 		regular_var := []mln_style.Font_Variation{variation(t, WGHT, 400.0)}
@@ -338,8 +330,8 @@ when FEATURE_FONT_FACE_SHAPER {
 		testing.expect(t, shaper_valid(shaper))
 		id, ok := shaper_glyph_of(shaper, '中')
 		testing.expect(t, ok, "a glyph for 中")
-		bold_italic := shaper_rasterize_glyph(shaper, id)
+		bold_italic := shaper_atlas_glyph(shaper, id, DEFAULT_COLOR_SCALE)
 		defer glyph_destroy(&bold_italic)
-		testing.expect_value(t, ink(&bold_italic), ink_at(t, VARIABLE, 700))
+		testing.expect_value(t, glyph_ink(&bold_italic), ink_at(t, VARIABLE, 700))
 	}
 }

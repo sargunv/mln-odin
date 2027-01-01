@@ -15,7 +15,8 @@ Global_Paint_Params_UBO :: struct #align (16) {
 	map_zoom:                  f32,
 	// Non-zero when a flat map ends at a horizon inside the view.
 	shows_horizon:             i32,
-	pad2:                      f32,
+	// Greatest clip w of a visible point, in camera pixels.
+	far_z:                     f32,
 	pad3:                      f32,
 	// The fog's color: linear sRGB components through a gamma of 2.2,
 	// premultiplied by its alpha, which weighs how strongly it tints.

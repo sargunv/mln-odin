@@ -70,7 +70,7 @@ SYMBOL_VERTEX_AFTER_PARAMS :: `) -> VertexOutput {
     var out: VertexOutput;
 
     let drawable = drawableVector[globalIndex.value];
-    let a_tex = vec2<f32>(f32(in.data.x), f32(in.data.y));
+    var a_tex = vec2<f32>(f32(in.data.x), f32(in.data.y));
     let a_size = vec2<f32>(f32(in.data.z), f32(in.data.w));
     let a_size_min = floor(a_size.x * 0.5);
 `
@@ -211,11 +211,11 @@ SYMBOL_VERTEX_AFTER_EARLY_CULL :: `
         projectionScaling = mix(projectionScaling, 1.0 / circumferenceRatioAtTileY(anchor_pos_tile_y, projection) * drawable.pitched_scale, projection.projection_transition);
     }
 #endif
-    let posOffset = `
+`
 
 // What follows the corner's offset from the anchor.
 @(private = "file")
-SYMBOL_VERTEX_AFTER_POS_OFFSET :: `;
+SYMBOL_VERTEX_AFTER_POS_OFFSET :: `
     var position = drawable.coord_matrix * vec4<f32>(projected_pos.xy / projected_pos.w + variable_shift + rotation_matrix * posOffset * projectionScaling, z, 1.0);
     if (drawable.pitch_with_map != 0) {
         position = projectTileWithElevation(position.xy, position.z, projection);
@@ -241,12 +241,10 @@ SYMBOL_VERTEX_END :: `
 }
 `
 
-// Shared SDF vertex tail (`gamma_scaled`, `halo_edge`, `is_halo`, colors).
+// Leave one bilinear footprint beyond the visible edge. For pitched
+// labels the far plane bounds clip w across the entire quad.
 @(private = "file")
-SYMBOL_SDF_VERTEX_TAIL :: `
-    // A glyph's edge's gamma, scaled by clip w, and the inner edge of its
-    // halo: the same over a quad but for the clip w, which interpolates
-    // linearly.
+SYMBOL_SDF_OFFSET :: `
 #ifndef HAS_UNIFORM_u_halo_width
     let halo_width = row_number(in.feature, drawable.row_layout, 16u, drawable.halo_width_t);
 #else
@@ -257,7 +255,24 @@ SYMBOL_SDF_VERTEX_TAIL :: `
 #else
     let halo_blur = select(props.icon_halo_blur, props.text_halo_blur, drawable.is_text_prop != 0);
 #endif
-    let EDGE_GAMMA = 0.105 / paintParams.pixel_ratio;
+    let offset = vec4<f32>(in.pixeloffset);
+    let outline = drawable.is_text_prop != 0 && offset.w != 0.0;
+    let EDGE_GAMMA = select(0.105, 0.0798, outline) / paintParams.pixel_ratio;
+    var posOffset = a_offset / 32.0 * fontScale;
+    if (outline) {
+        let max_gamma = select(1.0, paintParams.far_z / drawable.gamma_scale, pitch_with_map);
+        let extent = select(0.0, halo_width, is_halo) + max_gamma * (EDGE_GAMMA * SDF_PX + select(0.0, 1.19 * halo_blur, is_halo));
+        let inset = max(0.0, 5.25 - extent / max(fontScale, 0.001)) * (4.0 / 3.0);
+        posOffset += offset.xy * (fontScale * inset / 2048.0);
+        a_tex += offset.zw * inset;
+    } else if (drawable.is_text_prop == 0) {
+        posOffset += offset.xy;
+    }
+`
+
+// Shared SDF vertex tail (`gamma_scaled`, `halo_edge`, `is_halo`, colors).
+@(private = "file")
+SYMBOL_SDF_VERTEX_TAIL :: `
     out.is_halo = select(0u, 1u, is_halo);
     let halo_blur_gamma = select(0.0, halo_blur * 1.19 / SDF_PX, is_halo);
     out.gamma_scaled = (halo_blur_gamma + EDGE_GAMMA) / (fontScale * drawable.gamma_scale) * gamma_scale;
@@ -340,7 +355,7 @@ SYMBOL_SDF_FRAGMENT_END :: `;
 
 @(private, rodata)
 wgsl_symbol_icon := mln_gfx.Wgsl_Source {
-	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_ICON + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput" + SYMBOL_VERTEX_AFTER_PARAMS + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset * max(vec2<f32>(f32(in.pixeloffset.z), f32(in.pixeloffset.w)) / 256.0, vec2<f32>(fontScale)) / 32.0 + vec2<f32>(f32(in.pixeloffset.x), f32(in.pixeloffset.y)) / 16.0" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "drawable.texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_VERTEX_END,
+	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_ICON + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput" + SYMBOL_VERTEX_AFTER_PARAMS + SYMBOL_VERTEX_AFTER_EARLY_CULL + "    var posOffset = a_offset * max(vec2<f32>(f32(in.pixeloffset.z), f32(in.pixeloffset.w)) / 256.0, vec2<f32>(fontScale)) / 32.0 + vec2<f32>(f32(in.pixeloffset.x), f32(in.pixeloffset.y)) / 16.0;\n" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "drawable.texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_VERTEX_END,
 	fragment = `
 struct FragmentInput {
     @builtin(position) position: vec4<f32>,` + SYMBOL_VARYINGS_ICON + `};
@@ -369,7 +384,7 @@ const c_offscreen_degenerate_triangle_location: f32 = -2.0;
 
 @(private, rodata)
 wgsl_symbol_sdf := mln_gfx.Wgsl_Source {
-	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + "    let is_halo = drawable.draws_halo != 0 && instance_index == 0u;\n" + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset / 32.0 * fontScale + vec2<f32>(f32(in.pixeloffset.x), f32(in.pixeloffset.y))" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "drawable.texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + SYMBOL_VERTEX_END,
+	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + "    let is_halo = drawable.draws_halo != 0 && instance_index == 0u;\n" + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "drawable.texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + SYMBOL_VERTEX_END,
 	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + "textureSample(texture, texture_sampler, uv)" + SYMBOL_SDF_FRAGMENT_END,
 	prelude  = `
 const c_offscreen_degenerate_triangle_location: f32 = -2.0;
@@ -439,7 +454,7 @@ TEXT_AND_ICON_BRANCH :: `    if (in.planes != 0u) {
 
 @(private, rodata)
 wgsl_symbol_text_and_icon := mln_gfx.Wgsl_Source {
-	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + "    @location(8) @interpolate(flat) planes: u32,\n    @location(6) @interpolate(flat) plane_step: f32,\n" + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset / 32.0 * fontScale" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "select(drawable.texsize, drawable.texsize_icon, is_icon)" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    out.planes = select(0u, max(1u, u32(in.pixeloffset.x) | (u32(in.pixeloffset.y) << 15u)), is_icon);\n    out.plane_step = f32(in.pixeloffset.z) / texsize.y;\n" + SYMBOL_VERTEX_END,
+	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + "    @location(8) @interpolate(flat) planes: u32,\n    @location(6) @interpolate(flat) plane_step: f32,\n" + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "select(drawable.texsize, drawable.texsize_icon, is_icon)" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    out.planes = select(0u, max(1u, u32(in.pixeloffset.x) | (u32(in.pixeloffset.y) << 15u)), is_icon);\n    out.plane_step = f32(in.pixeloffset.z) / texsize.y;\n" + SYMBOL_VERTEX_END,
 	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + "    @location(8) @interpolate(flat) planes: u32,\n    @location(6) @interpolate(flat) plane_step: f32,\n" + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + "textureSampleLevel(texture, texture_sampler, uv, 0.0)" + SYMBOL_SDF_FRAGMENT_END,
 	prelude  = `
 const c_offscreen_degenerate_triangle_location: f32 = -2.0;

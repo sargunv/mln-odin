@@ -1115,6 +1115,7 @@ port__render__paint_parameters__a_frame_gives_layers_and_draws_its_values :: pro
 		pixel_ratio               = 2.0,
 		map_zoom                  = 12.0,
 		shows_horizon             = 1,
+		far_z                     = f32(view_far_z(view)),
 		fog_color                 = fog.fog_color,
 		fog_horizon_color         = fog.horizon_color,
 		fog_depth_range           = fog.depth_range,

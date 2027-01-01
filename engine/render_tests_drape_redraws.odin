@@ -639,6 +639,21 @@ render__tests__drape_redraws__a_pan_keeps_the_drapes :: proc(t: ^testing.T) {
 	expect_none(t, drawn)
 }
 
+@(test)
+render__tests__drape_redraws__tilting_the_camera_reuses_drapes_whose_resolution_is_unchanged :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	map_ := draped_map_make(tiles_default())
+	defer draped_map_destroy(&map_)
+	testing.expect(t, transform_set_limits(&map_.transform, camera_limits_fixed()) == nil)
+	transform_jump_to(&map_.transform, &Camera_Options{zoom = 2.1})
+	_ = draped_map_settle(&map_)
+	sides := draped_map_sides(&map_)
+	transform_jump_to(&map_.transform, &Camera_Options{pitch = 2.0})
+	drawn := draped_map_settle(&map_)
+	expect_sides(t, sides, draped_map_sides(&map_))
+	expect_none(t, drawn)
+}
+
 // On the globe, a drape's lines take their width from the globe's pixel
 // scale, so a change of it at the same zoom, as through the projection's
 // transition, draws the drapes again, once.

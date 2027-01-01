@@ -24,7 +24,7 @@ when FEATURE_FONT_FACE_SHAPER {
 	color_glyph_at :: proc(font: ^Shaper, c_: rune, scale: u8) -> Glyph {
 		id, mapped := shaper_glyph_of(font, c_)
 		assert(mapped, "a glyph of the character")
-		return shaper_rasterize_color_glyph(font, id, scale)
+		return shaper_atlas_glyph(font, id, scale)
 	}
 
 	// The RGBA pixels of the row `y` of a color glyph. Borrowed: valid while
@@ -43,6 +43,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		defer support.arc_release(font)
 		glyph := color_glyph_at(font, 'X', DEFAULT_COLOR_SCALE)
 		defer glyph_destroy(&glyph)
+		testing.expect_value(t, glyph.metrics.paint, GLYPH_PAINT_OUTLINE)
 		testing.expect(t, !glyph_bitmap_is_color(&glyph.bitmap))
 		inked := slice.any_of_proc(glyph_bitmap_data(&glyph.bitmap), proc(a: u8) -> bool {return a > 0})
 		testing.expect(t, inked)
@@ -180,7 +181,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		defer support.arc_release(shaper)
 		id, _ := shaper_glyph_of(shaper, 'E')
 		testing.expect(t, shaper_is_color_glyph(shaper, id), loc = loc)
-		glyph := shaper_rasterize_color_glyph(shaper, id, scale)
+		glyph := shaper_atlas_glyph(shaper, id, scale)
 		defer glyph_destroy(&glyph)
 		if !testing.expect(t, glyph_bitmap_is_color(&glyph.bitmap), loc = loc) {
 			return

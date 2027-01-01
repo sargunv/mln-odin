@@ -36,9 +36,9 @@ when FEATURE_FONT_FACE_SHAPER {
 			if placed.id.code == 0 {
 				continue
 			}
-			glyph := shaper_rasterize_glyph(shaper, placed.id)
+			glyph := shaper_atlas_glyph(shaper, placed.id, DEFAULT_COLOR_SCALE)
 			defer glyph_destroy(&glyph)
-			if slice.any_of_proc(glyph_bitmap_data(&glyph.bitmap), proc(a: u8) -> bool {return a > 0}) {
+			if glyph_ink(&glyph) > 0 {
 				count += 1
 			}
 		}

@@ -140,12 +140,12 @@ when FEATURE_SYSTEM_FONTS {
 		_, has_hvgl := read_fonts.font_ref_table_data(&parsed, {'h', 'v', 'g', 'l'})
 		testing.expect(t, !has_hvgl)
 
-		ink :: proc(t: ^testing.T, data: ^Font_Data, parsed: ^read_fonts.Font_Ref, weight: f32) -> (sum: u32) {
+		ink :: proc(t: ^testing.T, data: ^Font_Data, parsed: ^read_fonts.Font_Ref, weight: f32) -> u64 {
 			shaper := shaper_at_weight(GLYPH_FONT_SYSTEM, font_data_clone(data), weight)
 			defer support.arc_release(shaper)
 			id, has_glyph := shaper_glyph_of(shaper, '\u4E2D')
 			if !testing.expect(t, has_glyph, "a glyph for the ideograph") do return 0
-			glyph := shaper_rasterize_glyph(shaper, id)
+			glyph := shaper_atlas_glyph(shaper, id, DEFAULT_COLOR_SCALE)
 			defer glyph_destroy(&glyph)
 			axes := skrifa.font_ref_axes(parsed)
 			location := skrifa.axis_collection_location(&axes, {skrifa.variation_setting_from_string("wght", weight)})
@@ -161,10 +161,7 @@ when FEATURE_SYSTEM_FONTS {
 				glyph.metrics.advance,
 				advance,
 			)
-			for coverage in glyph_bitmap_data(&glyph.bitmap) {
-				sum += u32(coverage)
-			}
-			return sum
+			return glyph_ink(&glyph)
 		}
 		regular, semibold := ink(t, &data, &parsed, 400.0), ink(t, &data, &parsed, 600.0)
 		testing.expectf(t, 0 < regular && regular < semibold, "%d %d", regular, semibold)

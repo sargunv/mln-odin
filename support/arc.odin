@@ -157,6 +157,13 @@ arc_strong_count :: proc "contextless" (h: ^Arc) -> int {
 	return sync.atomic_load_explicit(&h.strong, .Acquire)
 }
 
+// The number of weak references to a value that has a strong one.
+@(require_results)
+arc_weak_count :: proc "contextless" (h: ^Arc) -> int {
+	weak := sync.atomic_load_explicit(&h.weak, .Acquire)
+	return 0 if weak == WEAK_LOCKED else weak - 1
+}
+
 // Makes `p^` the only reference to its value and returns it. If it was shared,
 // `p^` becomes a copy made by `clone`, with one strong reference, and the old
 // reference is released. An unchanged pointer means that nothing was copied,

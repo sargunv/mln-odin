@@ -30,7 +30,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		border := f32(GLYPH_BORDER_SIZE)
 		rows := make([dynamic][2]f32, 0, len(shaped.glyphs), context.temp_allocator)
 		for placed in shaped.glyphs {
-			glyph := shaper_rasterize_glyph(shaper, placed.id)
+			glyph := shaper_atlas_glyph(shaper, placed.id, DEFAULT_COLOR_SCALE)
 			defer glyph_destroy(&glyph)
 			// The bitmap has a border on each side, and y offsets grow down.
 			top := glyph.metrics.top - border - placed.adjust.y_offset

@@ -195,35 +195,46 @@ color_scales_next :: proc(it: ^Color_Scales) -> (scale: u8, ok: bool) {
 	return scale, true
 }
 
-// What a glyph's bitmap holds: `GLYPH_PAINT_SDF`, or a stack of color planes of
-// equal size, the bottom one first, with two bits for each. 1 is a plane with
-// its own colors, 2 the coverage of the text's color, and 3 the own colors of a
-// gradient that also has the text's color, whose weight is the next plane.
+// What a glyph's bitmap holds: `GLYPH_PAINT_SDF`, `GLYPH_PAINT_OUTLINE`, or a stack
+// of color planes of equal size (`glyph_paint_planes`).
 Glyph_Paint :: distinct u32
 
 // A signed distance field in the alpha atlas.
 GLYPH_PAINT_SDF :: Glyph_Paint(0)
 
+// A signed distance field of an outline, at 32 pixels per em, with a margin of six
+// units that counts the atlas's padding. Stacks of planes use at most 30 bits.
+GLYPH_PAINT_OUTLINE :: Glyph_Paint(1 << 30)
+
 // One RGBA image with its own colors.
 GLYPH_PAINT_FIXED :: Glyph_Paint(1)
+
+// The color planes, the bottom one first, with two bits for each, or 0 for a
+// distance field. 1 is a plane with its own colors, 2 the coverage of the text's
+// color, and 3 the own colors of a gradient that also has the text's color, whose
+// weight is the next plane.
+@(require_results)
+glyph_paint_planes :: proc(self: Glyph_Paint) -> u32 {
+	return 0 if self & GLYPH_PAINT_OUTLINE != 0 else u32(self)
+}
 
 // Whether the glyph draws from the RGBA atlas.
 @(require_results)
 glyph_paint_is_color :: proc(self: Glyph_Paint) -> bool {
-	return self != GLYPH_PAINT_SDF
+	return glyph_paint_planes(self) != 0
 }
 
-// The number of planes in the glyph's atlas rectangle: 1 for an SDF.
+// The number of planes in the glyph's atlas rectangle: 1 for a distance field.
 @(require_results)
 glyph_paint_plane_count :: proc(self: Glyph_Paint) -> u16 {
-	bits := 32 - intrinsics.count_leading_zeros(max(u32(self), 1))
+	bits := 32 - intrinsics.count_leading_zeros(max(glyph_paint_planes(self), 1))
 	return u16((bits + 1) / 2)
 }
 
 // Whether any plane can draw even with a transparent text color.
 @(require_results)
 glyph_paint_has_fixed_color :: proc(self: Glyph_Paint) -> bool {
-	return self & 0x5555_5555 != 0
+	return glyph_paint_planes(self) & 0x5555_5555 != 0
 }
 
 // impl(Wire)
@@ -247,7 +258,7 @@ Glyph_Metrics :: struct {
 	top:           f32,
 	advance:       u32,
 	// The texels of the bitmap per logical pixel at `ONE_EM` pixels per em,
-	// across and down: 2 for a glyph drawn at 48 pixels per em. An axis that
+	// across and down: 4/3 for an outline's field of 32 pixels per em. An axis that
 	// isn't positive and finite, as in the zero value, has 1
 	// (`glyph_metrics_texture_scale`).
 	texture_scale: [2]f32,
@@ -268,8 +279,9 @@ glyph_metrics_texture_scale :: proc(self: ^Glyph_Metrics) -> [2]f32 {
 
 // A glyph's pixels. The zero value is an empty alpha image.
 Glyph_Bitmap :: union #no_nil {
-	// Coverage before the SDF transform, or a signed distance field with a
-	// border (`GLYPH_BORDER_SIZE`).
+	// Coverage before the SDF transform, or a signed distance field. An outline's
+	// field has a wider border than the three pixels (`GLYPH_BORDER_SIZE`) of a
+	// glyph PBF's.
 	mln_style.Alpha_Image, // Owned.
 	// The premultiplied RGBA pixels of a color glyph, plane under plane.
 	mln_style.Premultiplied_Image, // Owned.
@@ -1082,8 +1094,15 @@ font_face_with_palette_overrides :: proc(self: Font_Face, colors: []mln_style.Pa
 @(private = "file")
 font_face_refresh_font :: proc(self: ^Font_Face) {
 	if self.font != Glyph_Font_Font_PBF && self.font != GLYPH_FONT_SYSTEM {
-		self.font = face_type_with_options(self.url, self.name, self.ranges[:], &self.options)
+		self.font = face_type_with_options(self.url, self.name, self.ranges[:], &self.options, font_face_index(self))
 	}
+}
+
+// The index of the face in its font file, 0 without one.
+@(private = "file", require_results)
+font_face_index :: proc(self: ^Font_Face) -> u32 {
+	data, ok := &self.data.?
+	return data.face_index if ok else 0
 }
 
 // `font_face_make` with `options`, which it takes ownership of.
@@ -1097,7 +1116,7 @@ font_face_with_options :: proc(
 ) -> Font_Face {
 	options := options
 	return {
-		font = face_type_with_options(url, name, ranges[:], &options),
+		font = face_type_with_options(url, name, ranges[:], &options, 0),
 		name = strings.clone(name, allocator),
 		url = strings.clone(url, allocator),
 		ranges = ranges,
@@ -1154,10 +1173,14 @@ font_face_device :: proc(
 @(require_results)
 font_face_with_data :: proc(self: Font_Face, data: Font_Data) -> Font_Face {
 	self := self
+	changed := font_face_index(&self) != data.face_index
 	if previous, ok := &self.data.?; ok {
 		font_data_destroy(previous)
 	}
 	self.data = data
+	if changed {
+		font_face_refresh_font(&self)
+	}
 	return self
 }
 
@@ -2183,14 +2206,17 @@ color_glyph_positions_read :: proc(
 	return positions, true
 }
 
-// The font file, font, ranges, palette and style a glyph type was handed out
-// for.
+// What a glyph type was handed out for: what makes one face's cached glyphs
+// differ from another's. Faces of other names of one font share their shaper and
+// their places in the atlas; a fallback can have another place in a font stack than
+// a face with a name.
 @(private = "file")
 Face_Key :: struct {
-	url:     string, // Owned.
-	font:    string, // Owned.
-	ranges:  [dynamic]mln_style.Font_Face_Range, // Owned.
-	options: Font_Face_Load_Options, // Owned.
+	url:        string, // Owned.
+	face_index: u32,
+	fallback:   bool,
+	ranges:     [dynamic]mln_style.Font_Face_Range, // Owned.
+	options:    Font_Face_Load_Options, // Owned.
 }
 
 // The glyph types handed out, a few for each style: by what they were for,
@@ -2220,26 +2246,29 @@ face_types: struct {
 @(private, require_results)
 face_type :: proc(url: string, font: string, ranges: []mln_style.Font_Face_Range) -> Glyph_Font {
 	options := font_face_load_options_default()
-	return face_type_with_options(url, font, ranges, &options)
+	return face_type_with_options(url, font, ranges, &options, 0)
 }
 
-// The glyph type of the face of the font file at `url` that draws `font`'s
-// `ranges` with `options`: the same for the same
-// arguments for the life of the process, and a new one otherwise, which after
-// `max(u16) - 1` types repeats the first.
+// The glyph type of the face `face_index` of the font file at `url` that draws
+// `ranges` with `options`, for a font's name or, with "", as a fallback: the same for
+// the same arguments, whatever the name, for the life of the process, and a new one
+// otherwise, which after `max(u16) - 1` types repeats the first.
 @(private = "file", require_results)
 face_type_with_options :: proc(
 	url: string,
 	font: string,
 	ranges: []mln_style.Font_Face_Range,
 	options: ^Font_Face_Load_Options,
+	face_index: u32,
 ) -> Glyph_Font {
+	fallback := font == ""
 	sync.guard(&face_types.mutex)
 	types := &face_types.face_types
 	for &type in types.types {
 		key := &type.key
 		if key.url == url &&
-		   key.font == font &&
+		   key.face_index == face_index &&
+		   key.fallback == fallback &&
 		   slice.equal(key.ranges[:], ranges) &&
 		   font_face_load_options_equal(&key.options, options) {
 			return Glyph_Font_Face(type.id)
@@ -2253,10 +2282,11 @@ face_type_with_options :: proc(
 		types.types.allocator = allocator
 	}
 	key := Face_Key {
-		url     = strings.clone(url, allocator),
-		font    = strings.clone(font, allocator),
-		ranges  = slice.clone_to_dynamic(ranges, allocator),
-		options = font_face_load_options_clone(options, allocator),
+		url        = strings.clone(url, allocator),
+		face_index = face_index,
+		fallback   = fallback,
+		ranges     = slice.clone_to_dynamic(ranges, allocator),
+		options    = font_face_load_options_clone(options, allocator),
 	}
 	append(&types.types, Face_Types_Type{key = key, id = id})
 	return Glyph_Font_Face(id)

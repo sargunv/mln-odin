@@ -103,6 +103,25 @@ scaler_font_hinted :: proc(
 	hint_options: Hint_Options,
 	allocator := context.allocator,
 ) -> Scaler_Font {
+	return scaler_font_make(font, ppem, hint_options, allocator)
+}
+
+// Creates a scaler that draws `font` without hinting, at `ppem` pixels per em, or
+// in font units with nil.
+//
+// Takes ownership of `font`. Returns memory from `allocator`; free with
+// `scaler_font_destroy`.
+scaler_font_unhinted :: proc(font: read_fonts.Font, ppem: Maybe(f32), allocator := context.allocator) -> Scaler_Font {
+	return scaler_font_make(font, ppem, nil, allocator)
+}
+
+@(private = "file")
+scaler_font_make :: proc(
+	font: read_fonts.Font,
+	ppem: Maybe(f32),
+	hint_options: Maybe(Hint_Options),
+	allocator: runtime.Allocator,
+) -> Scaler_Font {
 	source := scaler_source_from_font(font)
 	boxed, outlines := resolve_outlines(source, allocator)
 	scaler := Scaler_Font {

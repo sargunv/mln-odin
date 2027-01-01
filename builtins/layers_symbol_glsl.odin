@@ -241,11 +241,11 @@ SYMBOL_VERTEX_AFTER_EARLY_CULL :: `
         projectionScaling = mix(projectionScaling, 1.0 / circumferenceRatioAtTileY(anchor_pos_tile_y) * MLN_drawableVector_pitched_scale, MLN_PROJECTION_projection_transition);
     }
 #endif
-    vec2 posOffset = `
+`
 
 @(private = "file")
 SYMBOL_VERTEX_AFTER_POS_OFFSET ::
-	";\n" +
+	"\n" +
 	"    // Write `gl_Position` once: Intel HD 4000/4600 ANGLE drivers miscompile\n" +
 	"    // multiple assignments to `gl_Position`.\n" +
 	`    vec4 pos = MLN_drawableVector_coord_matrix * vec4(projected_pos.xy / projected_pos.w + variable_shift + rotation_matrix * posOffset * projectionScaling, z, 1.0);
@@ -280,9 +280,10 @@ SYMBOL_SDF_INSTANCE :: `#ifdef MLN_GL
     bool is_halo = MLN_drawableVector_draws_halo != 0 && instance == 0u;
 `
 
-// What sets those varyings at the end of the vertex stage.
+// Leave one bilinear footprint beyond the visible edge. For pitched
+// labels the far plane bounds clip w across the entire quad.
 @(private = "file")
-SYMBOL_SDF_VERTEX_TAIL :: `
+SYMBOL_SDF_OFFSET :: `
     lowp float halo_width;
 #if defined(HAS_UNIFORM_u_halo_width)
     halo_width = is_text_prop != 0 ? props.text_halo_width : props.icon_halo_width;
@@ -295,7 +296,24 @@ SYMBOL_SDF_VERTEX_TAIL :: `
 #else
     halo_blur = row_number(uint(a_feature), MLN_drawableVector_row_layout, 20u, MLN_drawableVector_halo_blur_t);
 #endif
-    float EDGE_GAMMA = 0.105 / paintParams.pixel_ratio;
+    vec4 offset = vec4(a_pixeloffset);
+    bool outline = is_text_prop != 0 && offset.w != 0.0;
+    float EDGE_GAMMA = (outline ? 0.0798 : 0.105) / paintParams.pixel_ratio;
+    vec2 posOffset = a_offset / 32.0 * fontScale;
+    if (outline) {
+        float max_gamma = pitch_with_map != 0 ? paintParams.far_z / MLN_drawableVector_gamma_scale : 1.0;
+        float extent = (is_halo ? halo_width : 0.0) + max_gamma * (EDGE_GAMMA * SDF_PX + (is_halo ? 1.19 * halo_blur : 0.0));
+        float inset = max(0.0, 5.25 - extent / max(fontScale, 0.001)) * (4.0 / 3.0);
+        posOffset += offset.xy * (fontScale * inset / 2048.0);
+        a_tex += offset.zw * inset;
+    } else if (is_text_prop == 0) {
+        posOffset += offset.xy;
+    }
+`
+
+// What sets those varyings at the end of the vertex stage.
+@(private = "file")
+SYMBOL_SDF_VERTEX_TAIL :: `
     v_is_halo = is_halo ? 1 : 0;
     float haloBlurGamma = is_halo ? halo_blur * 1.19 / SDF_PX : 0.0;
     v_gamma_scaled = (haloBlurGamma + EDGE_GAMMA) / (fontScale * MLN_drawableVector_gamma_scale) * pos.w;
@@ -434,7 +452,7 @@ TEXT_AND_ICON_BRANCH :: `    if (v_planes != 0u) {
 
 @(private, rodata)
 glsl_symbol_icon := mln_gfx.Glsl_Source {
-	vertex   = SYMBOL_VERTEX_START + SYMBOL_ICON_DECLS + SYMBOL_VERTEX_AFTER_DECLS + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset * max(vec4(a_pixeloffset).zw / 256.0, fontScale) / 32.0 + vec4(a_pixeloffset).xy / 16.0" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_VERTEX_END,
+	vertex   = SYMBOL_VERTEX_START + SYMBOL_ICON_DECLS + SYMBOL_VERTEX_AFTER_DECLS + SYMBOL_VERTEX_AFTER_EARLY_CULL + "    vec2 posOffset = a_offset * max(vec4(a_pixeloffset).zw / 256.0, fontScale) / 32.0 + vec4(a_pixeloffset).xy / 16.0;\n" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_VERTEX_END,
 	fragment = `
 
 MLN_LOC(0) in highp vec2 v_tex;
@@ -464,7 +482,7 @@ glsl_symbol_icon_es := mln_gfx.glsl_source_es(&glsl_symbol_icon, &glsl_symbol_de
 
 @(private, rodata)
 glsl_symbol_sdf := mln_gfx.Glsl_Source {
-	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + SYMBOL_VERTEX_AFTER_DECLS + SYMBOL_SDF_INSTANCE + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset / 32.0 * fontScale + vec2(a_pixeloffset.xy)" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + SYMBOL_VERTEX_END,
+	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + SYMBOL_VERTEX_AFTER_DECLS + SYMBOL_SDF_INSTANCE + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + SYMBOL_VERTEX_END,
 	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_VARYINGS_IN + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + SYMBOL_SDF_FRAGMENT_END,
 }
 
@@ -474,7 +492,7 @@ glsl_symbol_sdf_es := mln_gfx.glsl_source_es(&glsl_symbol_sdf, &glsl_symbol_decl
 
 @(private, rodata)
 glsl_symbol_text_and_icon := mln_gfx.Glsl_Source {
-	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + "MLN_LOC(10) flat out highp uint v_planes;\nMLN_LOC(6) flat out highp float v_plane_step;\n" + SYMBOL_VERTEX_AFTER_DECLS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset / 32.0 * fontScale" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "is_icon ? MLN_drawableVector_texsize_icon : MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    v_planes = is_icon ? max(1u, uint(a_pixeloffset.x) | (uint(a_pixeloffset.y) << 15u)) : 0u;\n    v_plane_step = float(a_pixeloffset.z) / texsize.y;\n" + SYMBOL_VERTEX_END,
+	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + "MLN_LOC(10) flat out highp uint v_planes;\nMLN_LOC(6) flat out highp float v_plane_step;\n" + SYMBOL_VERTEX_AFTER_DECLS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "is_icon ? MLN_drawableVector_texsize_icon : MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    v_planes = is_icon ? max(1u, uint(a_pixeloffset.x) | (uint(a_pixeloffset.y) << 15u)) : 0u;\n    v_plane_step = float(a_pixeloffset.z) / texsize.y;\n" + SYMBOL_VERTEX_END,
 	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_VARYINGS_IN + "MLN_LOC(10) flat in highp uint v_planes;\nMLN_LOC(6) flat in highp float v_plane_step;\n" + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_END,
 }
 

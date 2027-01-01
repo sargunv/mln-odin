@@ -37,6 +37,9 @@ Transform_Parameters :: struct {
 	proj_matrix:              matrix[4, 4]f64,
 	aligned_proj_matrix:      matrix[4, 4]f64,
 	near_clipped_proj_matrix: matrix[4, 4]f64,
+	// Largest visible clip w for this projection. Orthographic drapes
+	// have w = 1 regardless of the map camera's pitch.
+	max_clip_w:               f32,
 	view:                     View, // Owned.
 	// The pixel scale that the draws size what they size in pixels at
 	// (`projection_pixel_scale`): `view`'s, or in a drape over the globe
@@ -66,6 +69,7 @@ transform_parameters_make :: proc(view: ^View, allocator := context.allocator) -
 		proj_matrix = proj_matrix,
 		aligned_proj_matrix = aligned_proj_matrix,
 		near_clipped_proj_matrix = near_clipped_proj_matrix,
+		max_clip_w = f32(view_far_z(&state)),
 		pixel_scale = projection_pixel_scale(view_projection(&state), &state),
 		view = state,
 		tile_projections = tile_projections_default(allocator),
@@ -101,6 +105,7 @@ transform_parameters_for_drape :: proc(
 		proj_matrix = proj_matrix,
 		aligned_proj_matrix = proj_matrix,
 		near_clipped_proj_matrix = proj_matrix,
+		max_clip_w = 1.0,
 		view = view_clone(view),
 		pixel_scale = pixel_scale,
 		tile_projections = tile_projections_default(allocator),
@@ -551,7 +556,7 @@ drape_paint_params :: proc(transform: ^Transform_Parameters) -> mln_gfx.Global_P
 	proj := &transform.proj_matrix
 	pixels_to_gl_units := [2]f32{f32(proj[0, 0] / transform.pixel_scale), f32(proj[1, 1] / transform.pixel_scale)}
 	fog := FOG_NONE
-	return global_paint_params_ubo(&transform.view, {}, pixels_to_gl_units, 0.0, 1.0, &fog, nil)
+	return global_paint_params_ubo(transform, {}, pixels_to_gl_units, 0.0, 1.0, &fog, nil)
 }
 
 // The frame as a layer reads it, to make its draws. It holds references of its
@@ -588,7 +593,7 @@ paint_parameters_global_paint_params :: proc(self: ^Paint_Parameters) -> mln_gfx
 		ground_light = ground_light_of(self.light, &self.transform_params.view)
 	}
 	return global_paint_params_ubo(
-		&self.transform_params.view,
+		self.transform_params,
 		self.renderable_size,
 		self.pixels_to_gl_units,
 		self.pixel_ratio,
@@ -1232,7 +1237,7 @@ paint_parameters_stencil_mode_for_3d :: proc(self: ^Paint_Parameters, gpu: ^mln_
 
 @(private = "file", require_results)
 global_paint_params_ubo :: proc(
-	view: ^View,
+	transform: ^Transform_Parameters,
 	size: mln_gfx.Size,
 	pixels_to_gl_units: [2]f32,
 	pixel_ratio: f32,
@@ -1240,6 +1245,7 @@ global_paint_params_ubo :: proc(
 	fog: ^Fog,
 	ground_light: Maybe(Ground_Light),
 ) -> mln_gfx.Global_Paint_Params_UBO {
+	view := &transform.view
 	light_ambient, light_direct, light_globe_dir: [4]f32
 	if light, ok := ground_light.?; ok {
 		light_ambient = {light.ambient.r, light.ambient.g, light.ambient.b, light.flat_ndotl}
@@ -1260,6 +1266,7 @@ global_paint_params_ubo :: proc(
 		pixel_ratio = pixel_ratio,
 		map_zoom = f32(view_zoom(view)),
 		shows_horizon = i32(view_shows_horizon(view)),
+		far_z = transform.max_clip_w,
 		fog_color = fog.fog_color,
 		fog_horizon_color = fog.horizon_color,
 		fog_depth_range = fog.depth_range,

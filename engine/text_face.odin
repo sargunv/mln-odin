@@ -50,7 +50,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		// made at another weight), or nil when the data
 		// holds no font this can read or the font maps no characters.
 		font:               Maybe(read_fonts.Font), // Owned.
-		// The hinted glyph loader at `SDF_FONT_SIZE`, made on first use.
+		// The outline loader at `SDF_FONT_SIZE`, made on first use.
 		scaler:             ^Face_Scaler, // Strong.
 		has_bitmap_strikes: bool,
 		// The colors that `COLR` glyphs draw with, straight sRGB RGBA; none
@@ -219,9 +219,9 @@ when FEATURE_FONT_FACE_SHAPER {
 		return font
 	}
 
-	// The hinted glyph loader of a valid face: the font's own hinting, or
-	// the autohinter for a font that has none. nil when not valid. Borrowed: valid
-	// while `self`, or a clone of it, lives.
+	// The outline loader of a valid face, without hinting: a field that all sizes
+	// and rotations share needs the outline as designed, whatever a screen's pixel
+	// grid. nil when not valid. Borrowed: valid while `self`, or a clone of it, lives.
 	@(private, require_results)
 	face_scaler :: proc(self: ^Face) -> ^skrifa.Scaler_Font {
 		Env :: struct {
@@ -235,10 +235,9 @@ when FEATURE_FONT_FACE_SHAPER {
 		env := Env{font, self.scaler}
 		sync.once_do(&self.scaler.once, proc(data: rawptr) {
 				env := (^Env)(data)
-				env.scaler.scaler = skrifa.scaler_font_hinted(
+				env.scaler.scaler = skrifa.scaler_font_unhinted(
 					read_fonts.font_clone(env.font),
 					f32(SDF_FONT_SIZE),
-					skrifa.HINT_OPTIONS_AUTO_FALLBACK,
 					env.scaler.contents_allocator,
 				)
 			}, &env)

@@ -12,7 +12,7 @@ import "base:intrinsics"
 #assert(offset_of(Global_Paint_Params_UBO, pixel_ratio) % 4 == 0, "GlobalPaintParamsUBO::pixel_ratio is at an offset that the shading languages don't align it to")
 #assert(offset_of(Global_Paint_Params_UBO, map_zoom) % 4 == 0, "GlobalPaintParamsUBO::map_zoom is at an offset that the shading languages don't align it to")
 #assert(offset_of(Global_Paint_Params_UBO, shows_horizon) % 4 == 0, "GlobalPaintParamsUBO::shows_horizon is at an offset that the shading languages don't align it to")
-#assert(offset_of(Global_Paint_Params_UBO, pad2) % 4 == 0, "GlobalPaintParamsUBO::pad2 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Global_Paint_Params_UBO, far_z) % 4 == 0, "GlobalPaintParamsUBO::far_z is at an offset that the shading languages don't align it to")
 #assert(offset_of(Global_Paint_Params_UBO, pad3) % 4 == 0, "GlobalPaintParamsUBO::pad3 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Global_Paint_Params_UBO, fog_color) % 16 == 0, "GlobalPaintParamsUBO::fog_color is at an offset that the shading languages don't align it to")
 #assert(offset_of(Global_Paint_Params_UBO, fog_horizon_color) % 16 == 0, "GlobalPaintParamsUBO::fog_horizon_color is at an offset that the shading languages don't align it to")
@@ -41,7 +41,7 @@ global_paint_params_ubo_block := Block {
 		{name = "pixel_ratio", ty = Member_Type_Float{}, offset = int(offset_of(Global_Paint_Params_UBO, pixel_ratio))},
 		{name = "map_zoom", ty = Member_Type_Float{}, offset = int(offset_of(Global_Paint_Params_UBO, map_zoom))},
 		{name = "shows_horizon", ty = Member_Type_Int{}, offset = int(offset_of(Global_Paint_Params_UBO, shows_horizon))},
-		{name = "pad2", ty = Member_Type_Float{}, offset = int(offset_of(Global_Paint_Params_UBO, pad2))},
+		{name = "far_z", ty = Member_Type_Float{}, offset = int(offset_of(Global_Paint_Params_UBO, far_z))},
 		{name = "pad3", ty = Member_Type_Float{}, offset = int(offset_of(Global_Paint_Params_UBO, pad3))},
 		{name = "fog_color", ty = Member_Type_Vec4{}, offset = int(offset_of(Global_Paint_Params_UBO, fog_color))},
 		{name = "fog_horizon_color", ty = Member_Type_Vec4{}, offset = int(offset_of(Global_Paint_Params_UBO, fog_horizon_color))},

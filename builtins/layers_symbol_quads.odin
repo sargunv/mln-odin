@@ -27,9 +27,8 @@ Symbol_Quad :: struct {
 	// is the shared group center.
 	glyph_center_x:  f32,
 	is_sdf:          bool,
-	// The glyph's ordered color planes (`mln_engine.Glyph_Paint`), or 0 for a
-	// single image.
-	color_planes:    u32,
+	// Glyph paint determines the atlas margin and any additional planes.
+	paint:           mln_engine.Glyph_Paint,
 	section_index:   int,
 	// The smallest scale of a stretched icon, where its fixed parts fill it.
 	min_font_scale:  [2]f32,
@@ -205,6 +204,7 @@ icon_quads :: proc(
 			pixel_offset_tl = [2]f32{stretch_axis_px(x, left), stretch_axis_px(y, top)} * env.fixed_scale,
 			pixel_offset_br = [2]f32{stretch_axis_px(x, right), stretch_axis_px(y, bottom)} * env.fixed_scale,
 			is_sdf = env.is_sdf,
+			paint = mln_engine.GLYPH_PAINT_SDF if env.is_sdf else mln_engine.GLYPH_PAINT_FIXED,
 			min_font_scale = env.min_font_scale,
 		}
 	}
@@ -296,7 +296,7 @@ glyph_quads :: proc(
 			}
 			rect := glyph.rect
 			paint := glyph.metrics.paint
-			if u32(paint) > 2 {
+			if mln_engine.glyph_paint_planes(paint) > 2 {
 				rect.h /= mln_engine.glyph_paint_plane_count(paint)
 			}
 			if rect.w == 0 || rect.h == 0 {
@@ -320,7 +320,7 @@ glyph_quads :: proc(
 				if mln_engine.glyph_paint_is_color(paint) {
 					rect_buffer = f32(mln_engine.IMAGE_POSITION_PADDING) / scale
 				} else {
-					rect_buffer = GLYPH_RECT_BUFFER
+					rect_buffer = 6.0 if paint == mln_engine.GLYPH_PAINT_OUTLINE else GLYPH_RECT_BUFFER
 					is_sdf = true
 				}
 			}
@@ -419,7 +419,7 @@ glyph_quads :: proc(
 					glyph_offset = glyph_offset,
 					glyph_center_x = glyph_center_x,
 					is_sdf = is_sdf,
-					color_planes = u32(paint),
+					paint = paint,
 					section_index = glyph.section_index,
 				},
 			)

@@ -65,7 +65,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		shaper_shape(shaper, text, .Left_To_Right, nil, &shaped)
 		glyphs := make([dynamic]Glyph, 0, len(shaped.glyphs))
 		for placed in shaped.glyphs {
-			append(&glyphs, shaper_rasterize_glyph(shaper, placed.id))
+			append(&glyphs, shaper_atlas_glyph(shaper, placed.id, DEFAULT_COLOR_SCALE))
 		}
 		return {slice.clone_to_dynamic(shaped.glyphs[:]), glyphs}
 	}

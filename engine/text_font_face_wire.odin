@@ -95,13 +95,3 @@ wire_metrics_decode :: proc(record: [WIRE_METRICS_LEN]f64) -> Wire_Metrics {
 wire_metrics_records :: proc(wire: []f64) -> [][WIRE_METRICS_LEN]f64 {
 	return slice.reinterpret([][WIRE_METRICS_LEN]f64, wire[:len(wire) / WIRE_METRICS_LEN * WIRE_METRICS_LEN])
 }
-
-// The one record `wire` holds; `ok` is false unless it is exactly
-// one record long.
-@(require_results)
-wire_metrics_decode_one :: proc(wire: []f64) -> (metrics: Wire_Metrics, ok: bool) {
-	if len(wire) != WIRE_METRICS_LEN {
-		return
-	}
-	return wire_metrics_decode(wire_metrics_records(wire)[0]), true
-}

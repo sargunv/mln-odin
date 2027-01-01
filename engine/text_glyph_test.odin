@@ -61,6 +61,31 @@ text__glyph__tests__non_ideograph_ranges_are_the_ranges_local_fonts_dont_draw ::
 }
 
 @(test)
+text__glyph__tests__aliases_share_only_equivalent_font_instances :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	url :: "app://collection.ttc"
+	// The font of the face that `make_` makes.
+	font_of :: proc(make_: proc() -> Font_Face) -> Glyph_Font {
+		face := make_()
+		defer font_face_destroy(&face)
+		return face.font
+	}
+	label :: proc() -> Font_Face {return font_face_make("Label", url, nil)}
+	first := font_of(proc() -> Font_Face {return font_face_make("Heading", url, nil)})
+	testing.expect_value(t, font_of(label), first)
+	testing.expect(t, first != font_of(proc() -> Font_Face {return font_face_fallback(url, nil)}))
+	testing.expect(t, first != font_of(proc() -> Font_Face {
+			return font_face_make("Label", url, slice.clone_to_dynamic([]mln_style.Font_Face_Range{{0, 127}}))
+		}))
+	testing.expect(t, first != font_of(proc() -> Font_Face {return font_face_with_palette(label(), {kind = .Light})}))
+	other := font_face_with_data(label(), font_data_with_face_index(font_data_default(), 1))
+	testing.expect(t, first != other.font)
+	other = font_face_with_data(other, font_data_default())
+	defer font_face_destroy(&other)
+	testing.expect_value(t, other.font, first)
+}
+
+@(test)
 text__glyph__tests__changing_axes_on_the_same_face_selects_different_cached_glyphs :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	style_face := mln_style.Font_Face {
@@ -528,7 +553,7 @@ port__text__glyph__face_types_differ_by_each_part_of_their_key :: proc(t: ^testi
 		device(url, 700, false),
 		device("file:///port-face-types.ttf#1", 400, false),
 		face_type("local://port-face-types.ttf", "a", {{1, 2}}),
-		face_type("local://port-face-types.ttf", "b", {{1, 2}}),
+		face_type("local://port-face-types.ttf", "", {{1, 2}}),
 		face_type("local://port-face-types.ttf", "a", {{1, 3}}),
 		face_type("local://port-face-types.ttf", "a", {{1, 2}, {4, 5}}),
 	}
@@ -539,7 +564,8 @@ port__text__glyph__face_types_differ_by_each_part_of_their_key :: proc(t: ^testi
 		}
 	}
 	testing.expect_value(t, device(url, 400, true), types[1])
-	testing.expect_value(t, face_type("local://port-face-types.ttf", "a", {{1, 3}}), types[6])
+	// Only whether it has a name counts, not which.
+	testing.expect_value(t, face_type("local://port-face-types.ttf", "b", {{1, 3}}), types[6])
 }
 
 // A font file's variations go with it to its clones, and tell it from the file
