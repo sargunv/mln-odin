@@ -62,9 +62,14 @@ static float ground_height(float2 pos, float4 dem_coords, texture2d<float, acces
 
 `
 
-// An MSL terrain surface shader: with `""` for both parameters for
-// plain drapes, or with `DEFS` and `SHADE` to inject custom fragment-stage
-// helpers and shading (`color`, `in.tile_pos`, `in.cap` -> `shaded`).
+// How the surface shades plain drapes.
+@(private)
+TERRAIN_MSL_SHADE :: "    float4 shaded = drape.sample(drape_sampler, in.drape_pos);\n"
+
+// An MSL terrain surface shader: with `TERRAIN_MSL_SHADE` and `""` for the other
+// parameters for plain drapes, or with varyings of its own, `VARYINGS`, what the
+// vertex stage writes to them, `VERTEX`, of `pos`, `tile_pos` and `out`, the
+// fragment stage's helpers, `DEFS`, and `SHADE`, which defines `float4 shaded`.
 //
 // The surface is a tile's grid, raised to the heights of the tile's
 // DEM with its skirts lowered and projected through the tile's entry of
@@ -74,8 +79,8 @@ static float ground_height(float2 pos, float4 dem_coords, texture2d<float, acces
 //
 // Not part of the documented API. Borrowed: one static for each pair of
 // constant strings, which a package variable's initializer may name:
-// `mln_engine.terrain_msl_surface(LIT_DEFS, LIT_SHADE)`.
-terrain_msl_surface :: proc "contextless" ($DEFS, $SHADE: string) -> ^mln_gfx.Msl_Source {
+// `mln_engine.terrain_msl_surface(LIT_VARYINGS, LIT_VERTEX, LIT_DEFS, LIT_SHADE)`.
+terrain_msl_surface :: proc "contextless" ($VARYINGS, $VERTEX, $DEFS, $SHADE: string) -> ^mln_gfx.Msl_Source {
 	@(static, rodata)
 	source := mln_gfx.Msl_Source {
 		vertex_main_function   = "vertexMain",
@@ -133,17 +138,13 @@ static float2 surface_slope(float2 pos, float4 dem_coords, float4 dem_scale, flo
 struct FragmentStage {
     float4 position [[position, invariant]];
     float2 drape_pos;
-    // The position within the tile itself, 0 to 1 from its top left
-    // corner, for custom surface shading.
-    float2 tile_pos;
-    // Past 0 on a cap to a pole, whose vertex at the pole has 1.
-    float cap;
 #if defined(SHADOWS)
     float4 shadow_coord;
 #endif
 #if defined(LIGHTING)
     float ndotl;
 #endif
+` + VARYINGS + `
 };
 
 FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_VERTEX_BINDINGS) {
@@ -162,8 +163,7 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
     FragmentStage out;
     out.position = position;
     out.drape_pos = tile_pos * drawable.drape_coords.x + drawable.drape_coords.yz;
-    out.tile_pos = tile_pos;
-    out.cap = pos.y < GLOBE_POLE_NORTH_Y || pos.y > GLOBE_POLE_SOUTH_Y ? 1.0 : 0.0;
+` + VERTEX + `
 #if defined(SHADOWS)
 #if defined(PROJECTION_GLOBE)
     const float3 radial = normalize(projection.anchor.xyz + projectToSphere(pos + projection.translate, pos, projection));
@@ -204,8 +204,6 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 }
 
 half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
-    const float4 color = drape.sample(drape_sampler, in.drape_pos);
-    float4 shaded = color;
 ` + SHADE + `
 #if defined(SHADOWS)
     const float daylight = in.shadow_coord.w;

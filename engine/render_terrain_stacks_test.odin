@@ -181,3 +181,15 @@ render__terrain__stacks__tests__differing_lighting_mix_splits_plain_drape_stacks
 	testing.expect(t, slice.equal(drape_stacks_layers(&stacks, 2), []u32{3}))
 	testing.expect_value(t, drape_stacks_lighting_mix(&stacks, 2), 0.5)
 }
+
+@(test)
+render__terrain__stacks__tests__same_run_groups_only_contiguous_draped_stacks :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	stacks := drape_stacks_of({{0, PLAIN}, {1, LIT}, {2, PLAIN}, {3, STANDS}, {4, PLAIN}, {5, ON_GROUND}, {6, PLAIN}})
+	defer drape_stacks_destroy(&stacks)
+	testing.expect_value(t, drape_stacks_len(&stacks), 5)
+	testing.expect(t, drape_stacks_same_run(&stacks, 0, 1))
+	testing.expect(t, drape_stacks_same_run(&stacks, 1, 2))
+	testing.expect(t, !drape_stacks_same_run(&stacks, 2, 3))
+	testing.expect(t, !drape_stacks_same_run(&stacks, 3, 4))
+}

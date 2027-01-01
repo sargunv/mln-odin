@@ -36,6 +36,32 @@ GROUND_DEM :: mln_gfx.Program_Texture {
 	variants = mln_gfx.Variants_All{},
 }
 
+// The stack's own drape in a draw of the surface, at slot 1.
+DRAPE :: mln_gfx.Program_Texture {
+	name     = "drape",
+	stages   = .Fragment,
+	variants = mln_gfx.Variants_All{},
+}
+
+// The drape of the plain stack under a stack with custom shading, which the
+// draw composites with it, at slot 3.
+DRAPE_BELOW :: mln_gfx.Program_Texture {
+	name     = "drape_below",
+	stages   = .Fragment,
+	variants = mln_gfx.Variants_All{},
+}
+
+// The one of the plain stack over it, at slot 4.
+DRAPE_ABOVE :: mln_gfx.Program_Texture {
+	name     = "drape_above",
+	stages   = .Fragment,
+	variants = mln_gfx.Variants_All{},
+}
+
+// The textures of a custom surface shader that composites the drapes of its
+// neighbors (`surface_shading_set_neighbors`). Not written after start.
+terrain_composite_textures := [?]mln_gfx.Program_Texture{SHADOW_MAP, DRAPE, GROUND_DEM, DRAPE_BELOW, DRAPE_ABOVE}
+
 // Per-tile terrain drawable storage block (DEM, drape, and shadow coordinates).
 // Not written after start.
 terrain_drawable := mln_gfx.program_buffer_storage(&terrain_drawable_ubo_block, "drawableVector", .Vertex)
@@ -67,13 +93,13 @@ programs_terrain := mln_gfx.Program {
 		{name = "pos", format = .Short4},
 	},
 	instance_attributes = {},
-	textures            = []mln_gfx.Program_Texture{SHADOW_MAP, {name = "drape", stages = .Fragment}, GROUND_DEM},
+	textures            = []mln_gfx.Program_Texture{SHADOW_MAP, DRAPE, GROUND_DEM},
 	defines             = []string{SHADOWS_DEFINE, LIGHTING_DEFINE},
 	sources             = mln_gfx.sources_make(
-		wgsl = terrain_wgsl_surface("", ""),
-		msl = terrain_msl_surface("", ""),
-		hlsl = &hlsl_terrain,
-		glsl = terrain_glsl_surface("", ""),
+		wgsl = terrain_wgsl_surface("", "", "", TERRAIN_WGSL_SHADE),
+		msl = terrain_msl_surface("", "", "", TERRAIN_MSL_SHADE),
+		hlsl = terrain_hlsl_surface("", "", "", TERRAIN_HLSL_SHADE),
+		glsl = terrain_glsl_surface("", "", "", "", TERRAIN_GLSL_SHADE),
 		glsl_es = &glsl_terrain_es,
 		spirv = #load("spirv/TerrainShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = []string{LIGHTING_DEFINE},

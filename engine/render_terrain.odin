@@ -34,7 +34,8 @@ package mln_engine
 //    stack's first layer draws, and between the stacks the layers that
 //    don't drape, flat (`render_terrain_render`). A stack with custom
 //    surface shading (`Surface_Shading`) draws with its own surface shader,
-//    and the surface applies the frame's fog to the shaded color.
+//    which may composite the drapes of the stacks next to it too, and the
+//    surface applies the frame's fog to the shaded color.
 
 import "base:runtime"
 import mln_gfx "mln:gfx"
@@ -109,6 +110,8 @@ Surface_Shading :: struct {
 Surface_Shading_VTable :: struct {
 	// See `surface_shading_program`. Required.
 	program:          proc(self: ^Surface_Shading) -> ^mln_gfx.Program,
+	// See `surface_shading_define`; nil: no define.
+	define:           proc(self: ^Surface_Shading) -> Maybe(mln_gfx.Define),
 	// See `surface_shading_uniform_block`; nil: no block.
 	uniform_block:    proc(self: ^Surface_Shading) -> (block: ^mln_gfx.Block, bytes_: []u8, ok: bool),
 	// See `surface_shading_set_tiles`; nil: nothing.
@@ -117,22 +120,38 @@ Surface_Shading_VTable :: struct {
 		tiles: []mln_style.Canonical_Tile_ID,
 		world: ^mln_style.World_Mapping,
 	),
+	// See `surface_shading_set_neighbors`; nil: the program draws its own drape
+	// alone.
+	set_neighbors:    proc(self: ^Surface_Shading, below, above: bool),
 	// See `surface_shading_write_tile_block`; nil: nothing.
-	write_tile_block: proc(self: ^Surface_Shading, tile: mln_style.Canonical_Tile_ID, out: ^[dynamic]u8),
+	write_tile_block: proc(
+		self: ^Surface_Shading,
+		tile: mln_style.Canonical_Tile_ID,
+		below, above: [4]f32,
+		out: ^[dynamic]u8,
+	),
 }
 
 // The terrain surface `mln_gfx.Program` used to draw tiles of this stack.
 // Borrowed: static.
 //
 // Must use the terrain grid's `pos` (`.Short4`) attribute, standard
-// terrain textures (`shadow_map`, `drape`, `ground_dem`), the `SHADOWS`
-// define, `terrain_drawable` as its first
-// per-draw storage block, and
-// `terrain_surface_both` as uniform
-// slot 0.
+// terrain textures (`shadow_map`, `drape`, `ground_dem`), or
+// `terrain_composite_textures` where it composites its neighbors
+// (`surface_shading_set_neighbors`), `terrain_drawable` as its first
+// per-draw storage block, and `terrain_surface_both` as uniform
+// slot 0. With the `SHADOWS` and `LIGHTING_DEFINE` defines it receives shadows
+// and the ground's lighting.
 @(require_results)
 surface_shading_program :: proc(self: ^Surface_Shading) -> ^mln_gfx.Program {
 	return self.vtable.program(self)
+}
+
+// The define that the shader of this frame's surface is compiled with, such as
+// one for a single shading method, or nil.
+@(require_results)
+surface_shading_define :: proc(self: ^Surface_Shading) -> Maybe(mln_gfx.Define) {
+	return self.vtable.define(self) if self.vtable.define != nil else nil
 }
 
 // Optional stack-level uniform block bound beyond
@@ -159,15 +178,33 @@ surface_shading_set_tiles :: proc(
 	}
 }
 
+// Whether the program can composite the drapes of the plain stacks under and over
+// its own in the same draw.
+@(require_results)
+surface_shading_composites_neighbors :: proc(self: ^Surface_Shading) -> bool {
+	return self.vtable.set_neighbors != nil
+}
+
+// Says whether the frame's draws composite the stack `below` and the one `above`,
+// before `surface_shading_uniform_block` is read.
+surface_shading_set_neighbors :: proc(self: ^Surface_Shading, below, above: bool) {
+	if self.vtable.set_neighbors != nil {
+		self.vtable.set_neighbors(self, below, above)
+	}
+}
+
 // Writes any extra per-tile storage block bytes for `tile` into `out`
-// (after `terrain_drawable`).
+// (after `terrain_drawable`). `below` and `above` are the UV transforms
+// (`drapes_texture`) of the tile's drapes in the stacks that the draw composites
+// under and over its own, zero where it has none.
 surface_shading_write_tile_block :: proc(
 	self: ^Surface_Shading,
 	tile: mln_style.Canonical_Tile_ID,
+	below, above: [4]f32,
 	out: ^[dynamic]u8,
 ) {
 	if self.vtable.write_tile_block != nil {
-		self.vtable.write_tile_block(self, tile, out)
+		self.vtable.write_tile_block(self, tile, below, above, out)
 	}
 }
 

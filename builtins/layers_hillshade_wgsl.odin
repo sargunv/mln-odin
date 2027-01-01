@@ -5,9 +5,9 @@ package mln_builtins
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 
+// The standard method, which shades a slope by default.
 @(private = "file")
-HILLSHADE_SHADING ::
-	`
+HILLSHADE_COMMON :: `
 const STANDARD: i32 = 0;
 const COMBINED: i32 = 1;
 const IGOR: i32 = 2;
@@ -19,16 +19,16 @@ fn get_aspect(deriv: vec2<f32>) -> f32 {
     return select(aspectDefault, atan2(deriv.y, -deriv.x), deriv.x != 0.0);
 }
 
-fn standard_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec4<f32> {
+fn standard_hillshade(deriv: vec2<f32>) -> vec4<f32> {
     let azimuth = props.light_dirs[0].w + PI;
     let slope = atan(0.625 * length(deriv));
     let aspect = get_aspect(deriv);
 
-    let intensity = tileProps.exaggeration;
+    let intensity = props.exaggeration;
 
-    // Scale the slope exponentially by the tile's curve.
-    let curved = (exp2(tileProps.curve_rate * slope) - 1.0) * tileProps.curve_scale;
-    let scaledSlope = select(slope, curved, tileProps.curve_rate != 0.0);
+    // Scale the slope exponentially by the layer's curve.
+    let curved = (exp2(props.curve_rate * slope) - 1.0) * props.curve_scale;
+    let scaledSlope = select(slope, curved, props.curve_rate != 0.0);
 
     let accent = cos(scaledSlope);
     let accentColor = (1.0 - accent) * props.accent * clamp(intensity * 2.0, 0.0, 1.0);
@@ -38,9 +38,13 @@ fn standard_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec
 
     return accentColor * (1.0 - shadeColor.a) + shadeColor;
 }
+`
 
-fn basic_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec4<f32> {
-    let scaled_deriv = deriv * tileProps.exaggeration * 2.0;
+// The other methods, and `hillshade_color`, which shades a slope by the layer's.
+@(private = "file")
+HILLSHADE_METHODS :: `
+fn basic_hillshade(deriv: vec2<f32>) -> vec4<f32> {
+    let scaled_deriv = deriv * props.exaggeration * 2.0;
     let light = props.light_dirs[0];
 
     let cang = (light.z - dot(scaled_deriv, light.xy)) / sqrt(1.0 + dot(scaled_deriv, scaled_deriv));
@@ -51,12 +55,12 @@ fn basic_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec4<f
                   shade > 0.5);
 }
 
-fn multidirectional_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec4<f32> {
-    let scaled_deriv = deriv * tileProps.exaggeration * 2.0;
+fn multidirectional_hillshade(deriv: vec2<f32>) -> vec4<f32> {
+    let scaled_deriv = deriv * props.exaggeration * 2.0;
     let denom = sqrt(1.0 + dot(scaled_deriv, scaled_deriv));
     var total_color = vec4<f32>(0.0, 0.0, 0.0, 0.0);
 
-    let num_lights = min(tileProps.num_lights, 4);
+    let num_lights = min(props.num_lights, 4);
 
     for (var i: i32 = 0; i < num_lights; i = i + 1) {
         let light = props.light_dirs[i];
@@ -73,8 +77,8 @@ fn multidirectional_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO
     return total_color;
 }
 
-fn combined_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec4<f32> {
-    let scaled_deriv = deriv * tileProps.exaggeration * 2.0;
+fn combined_hillshade(deriv: vec2<f32>) -> vec4<f32> {
+    let scaled_deriv = deriv * props.exaggeration * 2.0;
     let light = props.light_dirs[0];
 
     let cang = acos(clamp((light.z - dot(scaled_deriv, light.xy)) / sqrt(1.0 + dot(scaled_deriv, scaled_deriv)), -1.0, 1.0));
@@ -86,8 +90,8 @@ fn combined_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec
     return props.shadows[0] * shade + props.highlights[0] * highlight;
 }
 
-fn igor_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec4<f32> {
-    let scaled_deriv = deriv * tileProps.exaggeration * 2.0;
+fn igor_hillshade(deriv: vec2<f32>) -> vec4<f32> {
+    let scaled_deriv = deriv * props.exaggeration * 2.0;
     let aspect = get_aspect(scaled_deriv);
     let azimuth = props.light_dirs[0].w + PI;
 
@@ -100,37 +104,44 @@ fn igor_hillshade(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec4<f3
     return props.shadows[0] * shadow_strength + props.highlights[0] * highlight_strength;
 }
 
-// The color of the slope ` +
-	"`" +
-	`deriv` +
-	"`" +
-	`, shaded as ` +
-	"`" +
-	`tileProps` +
-	"`" +
-	` says by the lights
-// of ` +
-	"`" +
-	`props` +
-	"`" +
-	`, the program's ` +
-	"`" +
-	`HillshadeEvaluatedPropsUBO` +
-	"`" +
-	`.
-fn hillshade_color(deriv: vec2<f32>, tileProps: HillshadeTilePropsUBO) -> vec4<f32> {
-    if (tileProps.method == BASIC) {
-        return basic_hillshade(deriv, tileProps);
-    } else if (tileProps.method == COMBINED) {
-        return combined_hillshade(deriv, tileProps);
-    } else if (tileProps.method == IGOR) {
-        return igor_hillshade(deriv, tileProps);
-    } else if (tileProps.method == MULTIDIRECTIONAL) {
-        return multidirectional_hillshade(deriv, tileProps);
+// The color of the slope deriv, shaded by props, the program's
+// HillshadeEvaluatedPropsUBO.
+fn hillshade_color(deriv: vec2<f32>) -> vec4<f32> {
+    if (props.method == STANDARD) {
+        return standard_hillshade(deriv);
+    } else if (props.method == COMBINED) {
+        return combined_hillshade(deriv);
+    } else if (props.method == IGOR) {
+        return igor_hillshade(deriv);
+    } else if (props.method == MULTIDIRECTIONAL) {
+        return multidirectional_hillshade(deriv);
+    } else if (props.method == BASIC) {
+        return basic_hillshade(deriv);
     } else {
-        return standard_hillshade(deriv, tileProps);
+        return standard_hillshade(deriv);
     }
 }
+`
+
+@(private = "file")
+HILLSHADE_SHADING :: HILLSHADE_COMMON + HILLSHADE_METHODS
+
+// The terrain's surface has a variant for the standard method
+// (`HILLSHADE_STANDARD_DEFINE`), as a phone's GPU keeps registers for what a shader
+// could call.
+@(private = "file")
+TERRAIN_HILLSHADE_SHADING ::
+	HILLSHADE_COMMON +
+	`
+#ifdef HILLSHADE_STANDARD
+fn hillshade_color(deriv: vec2<f32>) -> vec4<f32> {
+    return standard_hillshade(deriv);
+}
+#else
+` +
+	HILLSHADE_METHODS +
+	`
+#endif
 `
 
 @(private, rodata)
@@ -254,13 +265,12 @@ struct FragmentInput {
 
 @fragment
 fn main(in: FragmentInput) -> @location(0) vec4<f32> {
-    let tileProps = tilePropsVector[globalIndex.value];
     let dim = vec2<f32>(textureDimensions(image));
     let sample_pos = (in.tex_coord * (dim - 2.0) + 1.0) / dim;
     let pixel = textureSample(image, image_sampler, sample_pos);
     // Without lights, the slopes as they were prepared, which the terrain's
     // surface shades.
-    if (tileProps.num_lights == 0) {
+    if (props.num_lights == 0) {
         return mln_fog_at(pixel, in.position.w, in.position.xy);
     }
 
@@ -269,14 +279,18 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
     // Blended as a + (b - a) t, which keeps a constant frame exact. North
     // turns around a pole, so only its direction is blended; the log2
     // stretches blend apart with the vertical midpoint curvature.
+    let idx = globalIndex.value;
     let row_t = clamp(1.0 - in.tex_coord.y, 0.0, 1.0);
-    let frames = tileProps.ground_frames;
-    let top = frames[0] + (frames[1] - frames[0]) * in.tex_coord.x;
-    let bottom = frames[2] + (frames[3] - frames[2]) * in.tex_coord.x;
+    let f0 = tilePropsVector[idx].ground_frames[0];
+    let f1 = tilePropsVector[idx].ground_frames[1];
+    let f2 = tilePropsVector[idx].ground_frames[2];
+    let f3 = tilePropsVector[idx].ground_frames[3];
+    let top = f0 + (f1 - f0) * in.tex_coord.x;
+    let bottom = f2 + (f3 - f2) * in.tex_coord.x;
     let frame = top + (bottom - top) * row_t;
     let north = select(vec2<f32>(0.0, -1.0), normalize(frame.xy), length(frame.xy) > 1e-6);
     let east = vec2<f32>(-north.y, north.x);
-    let stretch = exp2(frame.zw + tileProps.scale_curve * (4.0 * row_t * (1.0 - row_t)));
+    let stretch = exp2(frame.zw + tilePropsVector[idx].scale_curve * (4.0 * row_t * (1.0 - row_t)));
     // South as -north, not the slope north negated: flat ground's slope
     // stays +0, whose aspect is the same on every GPU.
     let grid_slope = (pixel.rg - vec2<f32>(128.0 / 255.0)) * 8.0;
@@ -288,34 +302,73 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #else
     let ndotl = paintParams.light_ambient.w;
 #endif
-    return mln_fog_at(mln_light(hillshade_color(deriv, tileProps), ndotl, tileProps.lighting_mix), in.position.w, in.position.xy);
+    return mln_fog_at(mln_light(hillshade_color(deriv), ndotl, props.lighting_mix), in.position.w, in.position.xy);
 }
 `,
 }
 
-// How the terrain's surface shades a pixel of a drape of slopes: the `SHADE` of
-// `mln_engine.terrain_wgsl_surface`.
+// What the terrain's surface takes of a hillshade whose drapes hold slopes: the
+// parameters of `mln_engine.terrain_wgsl_surface`.
+@(private = "file")
+TERRAIN_HILLSHADE_VARYINGS :: `
+    // Ground stretch along east/south (xy) and pole cap weight (z).
+    @location(3) stretch_cap: vec3<f32>,
+    // Adjacent plain drape UVs: xy = drape_below, zw = drape_above.
+    @location(4) neighbors: vec4<f32>,
+`
+@(private = "file")
+TERRAIN_HILLSHADE_VERTEX :: `
+    let light_idx = globalIndex.value;
+    let f0 = lightVector[light_idx].ground_frames[0].zw;
+    let f1 = lightVector[light_idx].ground_frames[1].zw;
+    let f2 = lightVector[light_idx].ground_frames[2].zw;
+    let f3 = lightVector[light_idx].ground_frames[3].zw;
+    let top = f0 + (f1 - f0) * tile_pos.x;
+    let bottom = f2 + (f3 - f2) * tile_pos.x;
+    let log_stretch = top + (bottom - top) * tile_pos.y;
+    let stretch = exp2(log_stretch + lightVector[light_idx].scale_curve * (4.0 * tile_pos.y * (1.0 - tile_pos.y)));
+    let cap = select(0.0, 1.0, pos.y < GLOBE_POLE_NORTH_Y || pos.y > GLOBE_POLE_SOUTH_Y);
+    out.stretch_cap = vec3<f32>(stretch, cap);
+    let below_coords = lightVector[light_idx].below_coords;
+    let above_coords = lightVector[light_idx].above_coords;
+    out.neighbors = vec4<f32>(
+        tile_pos * below_coords.x + below_coords.yz,
+        tile_pos * above_coords.x + above_coords.yz,
+    );
+`
 @(private = "file")
 TERRAIN_HILLSHADE_SHADE :: `
-    let light = lightVector[globalIndex.value];
-    if (light.num_lights != 0 && color.a != 0.0) {
-        let row_t = clamp(in.tile_pos.y, 0.0, 1.0);
-        let frames = light.ground_frames;
-        let top = frames[0] + (frames[1] - frames[0]) * in.tile_pos.x;
-        let bottom = frames[2] + (frames[3] - frames[2]) * in.tile_pos.x;
-        let frame = top + (bottom - top) * row_t;
-        let north = select(vec2<f32>(0.0, -1.0), normalize(frame.xy), length(frame.xy) > 1e-6);
-        let east = vec2<f32>(-north.y, north.x);
-        let stretch = exp2(frame.zw + light.scale_curve * (4.0 * row_t * (1.0 - row_t)));
+    let color = textureSample(drape, drape_sampler, in.drape_pos);
+    var below = vec4<f32>(0.0);
+    if (props.has_below != 0) {
+        below = textureSample(drape_below, drape_below_sampler, in.neighbors.xy);
+    }
+    var above = vec4<f32>(0.0);
+    if (props.has_above != 0) {
+        above = textureSample(drape_above, drape_above_sampler, in.neighbors.zw);
+    }
+    var shaded = color;
+    if (props.num_lights != 0 && color.a != 0.0) {
         let grid_slope = (color.rg / color.a - vec2<f32>(128.0 / 255.0)) * 8.0;
-        let slope = vec2<f32>(dot(grid_slope, east) * stretch.x, dot(grid_slope, -north) * stretch.y);
-        let deriv = select(slope, vec2<f32>(0.0), in.cap > 0.0);
-        shaded = hillshade_color(deriv, light) * color.a;
+        let deriv = select(grid_slope * in.stretch_cap.xy, vec2<f32>(0.0), in.stretch_cap.z > 0.0);
+        shaded = hillshade_color(deriv) * color.a;
+    }
+    if (props.has_below != 0) {
+        shaded = shaded + below * (1.0 - shaded.a);
+    }
+    if (props.has_above != 0) {
+        shaded = above + shaded * (1.0 - above.a);
     }
 `
 
-// The terrain's surface with slopes as its drape. Borrowed: static.
+// The terrain's surface with slopes as its drape, which composites the drapes
+// under and over it. Borrowed: static.
 @(private)
 wgsl_terrain_hillshade :: proc "contextless" () -> ^mln_gfx.Wgsl_Source {
-	return mln_engine.terrain_wgsl_surface(HILLSHADE_SHADING, TERRAIN_HILLSHADE_SHADE)
+	return mln_engine.terrain_wgsl_surface(
+		TERRAIN_HILLSHADE_VARYINGS,
+		TERRAIN_HILLSHADE_VERTEX,
+		TERRAIN_HILLSHADE_SHADING,
+		TERRAIN_HILLSHADE_SHADE,
+	)
 }

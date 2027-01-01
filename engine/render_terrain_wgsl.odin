@@ -78,10 +78,15 @@ fn surface_height(pos: vec2<f32>, dem_coords: vec4<f32>) -> f32 {
 }
 `
 
-// The WGSL that draws the terrain's surface. Plain drapes pass two empty
-// strings; else `DEFS` are the fragment stage's helpers, and `SHADE` computes
-// `shaded` from `color`, `in.tile_pos` and `in.cap`.
-terrain_wgsl_surface :: proc "contextless" ($DEFS, $SHADE: string) -> ^mln_gfx.Wgsl_Source {
+// How the surface shades plain drapes.
+@(private)
+TERRAIN_WGSL_SHADE :: "    var shaded = textureSample(drape, drape_sampler, in.drape_pos);\n"
+
+// The WGSL that draws the terrain's surface. Plain drapes pass
+// `TERRAIN_WGSL_SHADE` and empty strings; else `VARYINGS` are varyings of its own,
+// which `VERTEX` writes to `out` from `pos` and `tile_pos`, `DEFS` are the fragment
+// stage's helpers, and `SHADE` defines `var shaded: vec4<f32>`.
+terrain_wgsl_surface :: proc "contextless" ($VARYINGS, $VERTEX, $DEFS, $SHADE: string) -> ^mln_gfx.Wgsl_Source {
 	@(static, rodata)
 	source := mln_gfx.Wgsl_Source {
 		vertex   = SHADOW_WGSL_PROJECT + `
@@ -130,17 +135,13 @@ struct VertexOutput {
     // Where in the drape texture, its north-west corner at 0 and its rows from
     // the north, as they are drawn.
     @location(0) drape_pos: vec2<f32>,
-    // The position within the tile itself, 0 to 1 from its top left
-    // corner, for custom surface shading.
-    @location(1) tile_pos: vec2<f32>,
-    // Past 0 on a cap to a pole, whose vertex at the pole has 1.
-    @location(2) cap: f32,
 #ifdef SHADOWS
-    @location(3) shadow_coord: vec4<f32>,
+    @location(1) shadow_coord: vec4<f32>,
 #endif
 #ifdef LIGHTING
-    @location(4) ndotl: f32,
+    @location(2) ndotl: f32,
 #endif
+` + VARYINGS + `
 };
 
 @vertex
@@ -159,8 +160,7 @@ fn main(in: VertexInput) -> VertexOutput {
     var out: VertexOutput;
     out.position = projectTileFor3D(pos, elev, projection);
     out.drape_pos = tile_pos * drawable.drape_coords.x + drawable.drape_coords.yz;
-    out.tile_pos = tile_pos;
-    out.cap = select(0.0, 1.0, pos.y < GLOBE_POLE_NORTH_Y || pos.y > GLOBE_POLE_SOUTH_Y);
+` + VERTEX + `
 #ifdef SHADOWS
 #ifdef PROJECTION_GLOBE
     let radial = normalize(projection.anchor.xyz + projectToSphere(pos + projection.translate, pos, projection));
@@ -204,20 +204,17 @@ fn main(in: VertexInput) -> VertexOutput {
 struct FragmentInput {
     @builtin(position) position: vec4<f32>,
     @location(0) drape_pos: vec2<f32>,
-    @location(1) tile_pos: vec2<f32>,
-    @location(2) cap: f32,
 #ifdef SHADOWS
-    @location(3) shadow_coord: vec4<f32>,
+    @location(1) shadow_coord: vec4<f32>,
 #endif
 #ifdef LIGHTING
-    @location(4) ndotl: f32,
+    @location(2) ndotl: f32,
 #endif
+` + VARYINGS + `
 };
 
 @fragment
 fn main(in: FragmentInput) -> @location(0) vec4<f32> {
-    let color = textureSample(drape, drape_sampler, in.drape_pos);
-    var shaded = color;
 ` + SHADE + `
 #ifdef SHADOWS
     let daylight = in.shadow_coord.w;

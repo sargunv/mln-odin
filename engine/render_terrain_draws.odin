@@ -23,6 +23,10 @@ GROUND_DEM_SLOT :: mln_gfx.Texture_Slot(2)
 @(private)
 DRAPE_SLOT :: mln_gfx.Texture_Slot(1)
 @(private)
+DRAPE_BELOW_SLOT :: mln_gfx.Texture_Slot(3)
+@(private)
+DRAPE_ABOVE_SLOT :: mln_gfx.Texture_Slot(4)
+@(private)
 TERRAIN_SHADOWS :: mln_gfx.Define(SHADOWS_DEFINE)
 @(private)
 TERRAIN_LIGHTING :: mln_gfx.Define(LIGHTING_DEFINE)
@@ -55,6 +59,9 @@ Stack_Draws :: struct {
 	// The surface program that `tiles` were built with; nil for none.
 	// Borrowed: static.
 	program: ^mln_gfx.Program,
+	// The define of the surface's shading (`surface_shading_define`) that `tiles`
+	// were built with.
+	define:  Maybe(mln_gfx.Define),
 	// The mesh of each tile's draw.
 	tiles:   Tile_Map(Objects_Mesh), // Owned.
 	// The frame's draws of them.
@@ -252,6 +259,7 @@ terrain_draws_update :: proc(
 	for index in had ..< stacks {
 		self.stacks[index] = stack_draws_default(self.allocator)
 	}
+	roles := stack_roles(stack_shadings, lights)
 	cover_ids := make([dynamic]mln_style.Canonical_Tile_ID, 0, len(terrain_cover.tiles), context.temp_allocator)
 	for tile in terrain_cover.tiles {
 		append(&cover_ids, tile.id.canonical)
@@ -262,18 +270,26 @@ terrain_draws_update :: proc(
 	}
 	for &stack, stack_idx in self.stacks {
 		program := &programs_terrain
+		define: Maybe(mln_gfx.Define)
 		if shading := stack_shadings[stack_idx]; shading != nil {
 			surface_shading_set_tiles(shading, cover_ids[:], view_world(view))
-			program = surface_shading_program(shading)
+			if role, composites := roles[stack_idx].(Stack_Role_Composite); composites {
+				surface_shading_set_neighbors(shading, role.below != nil, role.above != nil)
+			}
+			program, define = surface_shading_program(shading), surface_shading_define(shading)
 		}
-		if stack.program != program {
+		if stack.program != program || stack.define != define {
 			tile_map_clear(&stack.tiles)
-			stack.program = program
+			stack.program, stack.define = program, define
 		}
 		if program == &programs_terrain {
 			append(&stack_shaders, mln_gfx.shader_key_clone(surface_shader))
 		} else {
-			append(&stack_shaders, draw_context_shader_key(context_, program, {}, proj_variant))
+			key := draw_context_shader_key(context_, program, {}, proj_variant)
+			if added, adds := define.?; adds {
+				key = mln_gfx.shader_key_with_define(key, added)
+			}
+			append(&stack_shaders, key)
 		}
 	}
 	want_set :: proc(set: ^Maybe(Stack_Draws), wanted: bool, allocator: runtime.Allocator) {
@@ -291,8 +307,12 @@ terrain_draws_update :: proc(
 		append(&tile_ids, tile.id)
 	}
 	tiled := sets(self.stacks[:], &self.depth, &self.ground, &self.shadow)
-	for _, stack in sets_next(&tiled) {
-		tile_map_set_tiles(&stack.tiles, tile_ids[:])
+	for set, draws_ in sets_next(&tiled) {
+		if stack, is_stack := set_stack(set); is_stack && roles[stack] == Stack_Role(Stack_Role_Absorbed{}) {
+			tile_map_clear(&draws_.tiles)
+		} else {
+			tile_map_set_tiles(&draws_.tiles, tile_ids[:])
+		}
 	}
 	FLAT_DRAPE_COORDS :: [4]f32{1.0, 0.0, 0.0, 0.0}
 	ground_light := ground_light_of(parameters.light, view)
@@ -333,13 +353,23 @@ terrain_draws_update :: proc(
 		}
 		each := sets(self.stacks[:], &self.depth, &self.ground, &self.shadow)
 		for set, set_draws in sets_next(&each) {
+			stack, is_stack := set_stack(set)
+			role: Stack_Role
+			if is_stack {
+				role = roles[stack]
+			}
+			if _, absorbed := role.(Stack_Role_Absorbed); absorbed {
+				continue
+			}
 			entry := tile_map_entry(&set_draws.tiles, tile.id) or_continue
-			// Where a stack draws nothing in the tile, it has no drape
+			// Where a stack draws nothing in the tile, nor the ones that its draw
+			// composites, it has no drape
 			// and no draw, but the first stack's draw writes the depth
 			// the stacks above test, so it draws transparent there. The
 			// surface depth's draws write depth only.
 			drape_coords := FLAT_DRAPE_COORDS
-			stack, is_stack := set_stack(set)
+			composite, composites := role.(Stack_Role_Composite)
+			below_coords, above_coords: [4]f32
 			stack_shadow := is_stack && has_shadows
 			stack_lighting := is_stack && drape_stacks_lighting_mix(lights, stack) > 0.0
 			draw, made_draw := &entry.value.?
@@ -363,13 +393,22 @@ terrain_draws_update :: proc(
 			} else {
 				drape, coords, draped := &dems.flat, FLAT_DRAPE_COORDS, true
 				shader, color_mode := surface_shader, mln_gfx.Color_Mode{}
+				below, above := &dems.flat, &dems.flat
 				if is_stack {
 					shader, color_mode = &stack_shaders[stack], mln_gfx.COLOR_MODE_ALPHA_BLENDED
-					texture, texture_coords, has_drape := drapes_texture(drapes, stack, tile.id)
-					if has_drape {
-						drape, coords = texture, texture_coords
-					} else {
-						draped = stack == 0
+					draped = stack == 0 || composite.below == 0
+					if texture, texture_coords, has_drape := drapes_texture(drapes, stack, tile.id); has_drape {
+						drape, coords, draped = texture, texture_coords, true
+					}
+					if neighbor, absorbs := composite.below.?; absorbs {
+						if texture, texture_coords, has_drape := drapes_texture(drapes, neighbor, tile.id); has_drape {
+							below, below_coords, draped = texture, texture_coords, true
+						}
+					}
+					if neighbor, absorbs := composite.above.?; absorbs {
+						if texture, texture_coords, has_drape := drapes_texture(drapes, neighbor, tile.id); has_drape {
+							above, above_coords, draped = texture, texture_coords, true
+						}
 					}
 				}
 				if !draped {
@@ -395,6 +434,10 @@ terrain_draws_update :: proc(
 					draw_objects_set_shader_define(objects, TERRAIN_LIGHTING, stack_lighting)
 					draw_objects_set_texture(objects, DRAPE_SLOT, drape)
 					draw_objects_set_texture(objects, SHADOW_MAP_SLOT, shadow_map if stack_shadow else nil)
+					if composites {
+						draw_objects_set_texture(objects, DRAPE_BELOW_SLOT, below)
+						draw_objects_set_texture(objects, DRAPE_ABOVE_SLOT, above)
+					}
 				}
 			}
 			if objects := draw_context_mesh(context_, draw); objects != nil {
@@ -438,7 +481,13 @@ terrain_draws_update :: proc(
 			}
 			clear(&tile_block)
 			if is_stack && stack_shadings[stack] != nil {
-				surface_shading_write_tile_block(stack_shadings[stack], tile.id.canonical, &tile_block)
+				surface_shading_write_tile_block(
+					stack_shadings[stack],
+					tile.id.canonical,
+					below_coords,
+					above_coords,
+					&tile_block,
+				)
 			}
 			if len(tile_block) == 0 {
 				group_push_at(
@@ -610,6 +659,69 @@ terrain_draws_render_ground :: proc(self: ^Terrain_Draws, gpu: ^mln_gfx.Gpu, par
 	if draws, ok := &self.ground.?; ok {
 		group_render(&draws.frame, gpu, parameters)
 	}
+}
+
+// How a stack takes part in the surface's draws. The zero value is standalone.
+@(private)
+Stack_Role :: union #no_nil {
+	// It has draws of its own.
+	Stack_Role_Standalone,
+	// Its custom shading composites the drapes of its neighbors in its draws.
+	Stack_Role_Composite,
+	// A neighbor composites its drapes, so it has no draws.
+	Stack_Role_Absorbed,
+}
+
+@(private)
+Stack_Role_Standalone :: struct {}
+
+// The stacks that it absorbs under and over it, if any.
+@(private)
+Stack_Role_Composite :: struct {
+	below: Maybe(int),
+	above: Maybe(int),
+}
+
+@(private)
+Stack_Role_Absorbed :: struct {}
+
+// The role of each stack: one whose shading can composite its neighbors
+// (`surface_shading_composites_neighbors`) absorbs the plain stacks next to it that
+// no other layer draws between, and that the surface lights alike. `shadings` has
+// each stack's custom shading, or nil. Returns temp memory.
+@(private, require_results)
+stack_roles :: proc(shadings: []^Surface_Shading, lights: ^Drape_Stacks) -> []Stack_Role {
+	// Makes `other` absorbed by `stack` if that can be.
+	absorb :: proc(
+		shadings: []^Surface_Shading,
+		lights: ^Drape_Stacks,
+		roles: []Stack_Role,
+		stack, other: int,
+	) -> Maybe(int) {
+		if other < 0 ||
+		   other >= len(shadings) ||
+		   shadings[other] != nil ||
+		   roles[other] != Stack_Role(Stack_Role_Standalone{}) ||
+		   drape_stacks_lights_before_blending(lights, other) ||
+		   !drape_stacks_same_run(lights, stack, other) ||
+		   transmute(u32)drape_stacks_lighting_mix(lights, stack) !=
+			   transmute(u32)drape_stacks_lighting_mix(lights, other) {
+			return nil
+		}
+		roles[other] = Stack_Role_Absorbed{}
+		return other
+	}
+	roles := make([]Stack_Role, len(shadings), context.temp_allocator)
+	for shading, stack in shadings {
+		if shading == nil || !surface_shading_composites_neighbors(shading) {
+			continue
+		}
+		roles[stack] = Stack_Role_Composite {
+			below = absorb(shadings, lights, roles, stack, stack - 1),
+			above = absorb(shadings, lights, roles, stack, stack + 1),
+		}
+	}
+	return roles
 }
 
 // A set of the terrain's draws.

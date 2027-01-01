@@ -138,7 +138,8 @@ GLOBAL_INDEX_ID :: Block_Binding(1)
 // reads.
 VERTEX_DRAW_ID :: Block_Binding(2)
 // A program's buffer of each draw's values that only its fragment stage
-// reads.
+// reads, or a second one that only its vertex stage does
+// (`program_buffer_vertex_only`).
 FRAGMENT_DRAW_ID :: Block_Binding(3)
 // A draw's projection block (`Projection_UBO`).
 PROJECTION_ID :: Block_Binding(4)
@@ -157,6 +158,6 @@ FIRST_VERTICES_ID :: Vertices_Binding(BUFFER_IDS)
 // buffers, at the ids from `FIRST_VERTICES_ID`.
 VERTICES_SLOTS :: 3
 // How many textures a program can sample.
-MAX_TEXTURES :: 4
+MAX_TEXTURES :: 5
 // How many vertex attributes a program can read.
 MAX_ATTRIBUTES :: 15

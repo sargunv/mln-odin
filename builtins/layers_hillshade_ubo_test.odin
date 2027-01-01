@@ -23,11 +23,11 @@ layers__hillshade__ubo__tests__standard_slope_curve_follows_the_exponential_scal
 ) {
 	testkit.begin(t)
 	for exaggeration in ([?]f32{0.0, 0.25, 0.49, 0.4998, 0.499_999, 0.5, 0.500_001, 0.5003, 0.51, 0.75, 1.0}) {
-		ubo := hillshade_tile_props_ubo_make(HILLSHADE_SQUARE_AXES, exaggeration, 0, 1, 0.0)
+		curve_rate, curve_scale := standard_slope_curve(exaggeration)
 		for step in 0 ..= 32 {
 			slope := FRAC_PI_2 * f64(step) / 32.0
 			s := f32(slope)
-			scaled := s if ubo.curve_rate == 0.0 else (support.exp2(ubo.curve_rate * s) - 1.0) * ubo.curve_scale
+			scaled := s if curve_rate == 0.0 else (support.exp2(curve_rate * s) - 1.0) * curve_scale
 			exact := exact_scaled_slope(f64(exaggeration), slope)
 			testing.expectf(
 				t,

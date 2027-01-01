@@ -5,14 +5,12 @@ import "base:intrinsics"
 import mln_gfx "mln:gfx"
 
 // Each member is where every shading language reads it, and there is no padding.
-#assert(offset_of(Hillshade_Tile_Props_UBO, exaggeration) % 4 == 0, "HillshadeTilePropsUBO::exaggeration is at an offset that the shading languages don't align it to")
-#assert(offset_of(Hillshade_Tile_Props_UBO, method) % 4 == 0, "HillshadeTilePropsUBO::method is at an offset that the shading languages don't align it to")
-#assert(offset_of(Hillshade_Tile_Props_UBO, num_lights) % 4 == 0, "HillshadeTilePropsUBO::num_lights is at an offset that the shading languages don't align it to")
-#assert(offset_of(Hillshade_Tile_Props_UBO, curve_rate) % 4 == 0, "HillshadeTilePropsUBO::curve_rate is at an offset that the shading languages don't align it to")
-#assert(offset_of(Hillshade_Tile_Props_UBO, curve_scale) % 4 == 0, "HillshadeTilePropsUBO::curve_scale is at an offset that the shading languages don't align it to")
-#assert(offset_of(Hillshade_Tile_Props_UBO, lighting_mix) % 4 == 0, "HillshadeTilePropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
-#assert(offset_of(Hillshade_Tile_Props_UBO, scale_curve) % 8 == 0, "HillshadeTilePropsUBO::scale_curve is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Tile_Props_UBO, ground_frames) % 16 == 0, "HillshadeTilePropsUBO::ground_frames is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Tile_Props_UBO, below_coords) % 16 == 0, "HillshadeTilePropsUBO::below_coords is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Tile_Props_UBO, above_coords) % 16 == 0, "HillshadeTilePropsUBO::above_coords is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Tile_Props_UBO, scale_curve) % 8 == 0, "HillshadeTilePropsUBO::scale_curve is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Tile_Props_UBO, pad0) % 4 == 0, "HillshadeTilePropsUBO::pad0 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Tile_Props_UBO, pad1) % 4 == 0, "HillshadeTilePropsUBO::pad1 is at an offset that the shading languages don't align it to")
 #assert(size_of(Hillshade_Tile_Props_UBO) % 16 == 0, "HillshadeTilePropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Hillshade_Tile_Props_UBO), "HillshadeTilePropsUBO has padding: name the gap's members `pad*`")
 
@@ -22,14 +20,12 @@ hillshade_tile_props_ubo_block := mln_gfx.Block {
 	name    = "HillshadeTilePropsUBO",
 	size    = size_of(Hillshade_Tile_Props_UBO),
 	members = {
-		{name = "exaggeration", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, exaggeration))},
-		{name = "method", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, method))},
-		{name = "num_lights", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, num_lights))},
-		{name = "curve_rate", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, curve_rate))},
-		{name = "curve_scale", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, curve_scale))},
-		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, lighting_mix))},
-		{name = "scale_curve", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, scale_curve))},
 		{name = "ground_frames", ty = int(4), offset = int(offset_of(Hillshade_Tile_Props_UBO, ground_frames))},
+		{name = "below_coords", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, below_coords))},
+		{name = "above_coords", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, above_coords))},
+		{name = "scale_curve", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, scale_curve))},
+		{name = "pad0", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, pad0))},
+		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, pad1))},
 	},
 }
 
@@ -38,6 +34,14 @@ hillshade_tile_props_ubo_block := mln_gfx.Block {
 #assert(offset_of(Hillshade_Evaluated_Props_UBO, light_dirs) % 16 == 0, "HillshadeEvaluatedPropsUBO::light_dirs is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Evaluated_Props_UBO, shadows) % 16 == 0, "HillshadeEvaluatedPropsUBO::shadows is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Evaluated_Props_UBO, highlights) % 16 == 0, "HillshadeEvaluatedPropsUBO::highlights is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, exaggeration) % 4 == 0, "HillshadeEvaluatedPropsUBO::exaggeration is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, method) % 4 == 0, "HillshadeEvaluatedPropsUBO::method is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, num_lights) % 4 == 0, "HillshadeEvaluatedPropsUBO::num_lights is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, lighting_mix) % 4 == 0, "HillshadeEvaluatedPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, curve_rate) % 4 == 0, "HillshadeEvaluatedPropsUBO::curve_rate is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, curve_scale) % 4 == 0, "HillshadeEvaluatedPropsUBO::curve_scale is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, has_below) % 4 == 0, "HillshadeEvaluatedPropsUBO::has_below is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Evaluated_Props_UBO, has_above) % 4 == 0, "HillshadeEvaluatedPropsUBO::has_above is at an offset that the shading languages don't align it to")
 #assert(size_of(Hillshade_Evaluated_Props_UBO) % 16 == 0, "HillshadeEvaluatedPropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Hillshade_Evaluated_Props_UBO), "HillshadeEvaluatedPropsUBO has padding: name the gap's members `pad*`")
 
@@ -51,6 +55,14 @@ hillshade_evaluated_props_ubo_block := mln_gfx.Block {
 		{name = "light_dirs", ty = int(MAX_ILLUMINATION_SOURCES), offset = int(offset_of(Hillshade_Evaluated_Props_UBO, light_dirs))},
 		{name = "shadows", ty = int(MAX_ILLUMINATION_SOURCES), offset = int(offset_of(Hillshade_Evaluated_Props_UBO, shadows))},
 		{name = "highlights", ty = int(MAX_ILLUMINATION_SOURCES), offset = int(offset_of(Hillshade_Evaluated_Props_UBO, highlights))},
+		{name = "exaggeration", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, exaggeration))},
+		{name = "method", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, method))},
+		{name = "num_lights", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, num_lights))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, lighting_mix))},
+		{name = "curve_rate", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, curve_rate))},
+		{name = "curve_scale", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, curve_scale))},
+		{name = "has_below", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, has_below))},
+		{name = "has_above", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Hillshade_Evaluated_Props_UBO, has_above))},
 	},
 }
 

@@ -47,6 +47,13 @@ port__render__terrain__draws__const_asserts :: proc(t: ^testing.T) {
 	define, declared := mln_gfx.program_define(program, SHADOWS_DEFINE)
 	testing.expect(t, declared)
 	testing.expect_value(t, define, TERRAIN_SHADOWS)
+	// A program that composites has the same textures at the first three slots.
+	composite := &terrain_composite_textures
+	for texture, index in programs_terrain.textures {
+		testing.expect_value(t, composite[index].name, texture.name)
+	}
+	testing.expect_value(t, composite[DRAPE_BELOW_SLOT].name, "drape_below")
+	testing.expect_value(t, composite[DRAPE_ABOVE_SLOT].name, "drape_above")
 }
 
 // The skirts' length below zoom 0 is the one at zoom 0, and without skirts there
@@ -139,7 +146,12 @@ lit_shading_vtable := Surface_Shading_VTable {
 		clear(&layer.tiles)
 		append(&layer.tiles, ..tiles)
 	},
-	write_tile_block = proc(self: ^Surface_Shading, tile: mln_style.Canonical_Tile_ID, out: ^[dynamic]u8) {
+	write_tile_block = proc(
+		self: ^Surface_Shading,
+		tile: mln_style.Canonical_Tile_ID,
+		below, above: [4]f32,
+		out: ^[dynamic]u8,
+	) {
 		block := lit_tile_of(tile)
 		append(out, ..slice.reinterpret([]u8, block[:]))
 	},
@@ -337,7 +349,7 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			// and the terrain's program lights the first.
 			stacks := Drape_Stacks {
 				layers = slice.clone_to_dynamic([]u32{0, 2}),
-				ends   = slice.clone_to_dynamic([]Drape_Stacks_End{{1, false, 0.5}, {2, true, nil}}),
+				ends   = slice.clone_to_dynamic([]Drape_Stacks_End{{1, false, 0.5, 0}, {2, true, nil, 1}}),
 			}
 			defer drape_stacks_destroy(&stacks)
 			plain, lit: Lit_Layer

@@ -17,10 +17,10 @@ MAX_BUFFER_BINDINGS :: 8
 
 // How many storage buffers the vertex stage of a pipeline reads at most with the
 // bindings of vertex buffers, which a device's
-// `maxPerStageDescriptorStorageBuffers` has to allow: the layer set's but its
-// fragment-only one, and the vertex buffers.
+// `maxPerStageDescriptorStorageBuffers` has to allow: the layer set's and the
+// vertex buffers.
 @(private)
-VERTEX_STAGE_STORAGE_BUFFERS :: mln_gfx.LAYER_STORAGE_COUNT - 1 + mln_gfx.DRAWABLE_VERTEX_COUNT
+VERTEX_STAGE_STORAGE_BUFFERS :: mln_gfx.LAYER_STORAGE_COUNT + mln_gfx.DRAWABLE_VERTEX_COUNT
 
 // The buffers of the sets of `type`: with `vertex_buffers`, the storage buffers
 // that bind vertex buffers too (`Caps.binds_vertex_buffers`).
@@ -35,8 +35,7 @@ buffer_shape :: proc(type: mln_gfx.Descriptor_Set_Type, vertex_buffers: bool) ->
 }
 
 // The stages that read the buffer at `binding` of a set of `type`: the vertex stage
-// for a layer's projection and for a vertex buffer, the fragment stage for a layer's
-// fragment-only buffer, and both for any other.
+// for a layer's projection and for a vertex buffer, and both for any other.
 @(private = "file")
 buffer_stages :: proc(type: mln_gfx.Descriptor_Set_Type, binding: u32) -> vk.ShaderStageFlags {
 	id, _ := mln_gfx.descriptor_set_type_buffer_id(type, binding)
@@ -46,8 +45,6 @@ buffer_stages :: proc(type: mln_gfx.Descriptor_Set_Type, binding: u32) -> vk.Sha
 	case mln_gfx.Block_Binding:
 		if type == .Layer && buffer == mln_gfx.PROJECTION_ID {
 			return {.VERTEX}
-		} else if type == .Layer && buffer == mln_gfx.FRAGMENT_DRAW_ID {
-			return {.FRAGMENT}
 		}
 	}
 	return {.VERTEX, .FRAGMENT}

@@ -46,6 +46,8 @@ Drape_Stacks :: struct {
 	// drawing order.
 	layers: [dynamic]u32, // Owned.
 	ends:   [dynamic]Drape_Stacks_End, // Owned.
+	// How many runs the stacks are of.
+	runs:   int,
 }
 
 // Where a stack's layers end in `Drape_Stacks.layers`, and how the terrain's
@@ -57,6 +59,9 @@ Drape_Stacks_End :: struct {
 	lit:         bool,
 	// A mixed blend has no single surface mix. Its layers shade before blending.
 	surface_mix: Maybe(f32),
+	// The run of draped layers that it is of: no layer that doesn't drape draws
+	// between the stacks of one.
+	run:         int,
 }
 
 @(private)
@@ -106,6 +111,9 @@ Drape_Stacks_End_Run_Run :: struct {
 // Adds the stacks of `run`, a run of draped layers, and empties it.
 @(private = "file")
 drape_stacks_end_run :: proc(self: ^Drape_Stacks, run: ^[dynamic]Drape_Stacks_End_Run_Run) {
+	if len(run) == 0 {
+		return
+	}
 	// The layers under the last that blends are in its drapes.
 	blended := 0
 	#reverse for layer, at in run {
@@ -149,6 +157,7 @@ drape_stacks_end_run :: proc(self: ^Drape_Stacks, run: ^[dynamic]Drape_Stacks_En
 	}
 	clear(run)
 	drape_stacks_end_stack(self, false, surface_mix(current, mixed))
+	self.runs += 1
 }
 
 // Ends the stack in progress, if it has layers.
@@ -156,8 +165,15 @@ drape_stacks_end_run :: proc(self: ^Drape_Stacks, run: ^[dynamic]Drape_Stacks_En
 drape_stacks_end_stack :: proc(self: ^Drape_Stacks, lit: bool, surface_mix: Maybe(f32)) {
 	last := self.ends[len(self.ends) - 1].end if len(self.ends) > 0 else 0
 	if last < len(self.layers) {
-		append(&self.ends, Drape_Stacks_End{len(self.layers), lit, surface_mix})
+		append(&self.ends, Drape_Stacks_End{len(self.layers), lit, surface_mix, self.runs})
 	}
+}
+
+// Whether the stacks `a` and `b` are of the same run: no layer that doesn't drape
+// draws between them.
+@(private, require_results)
+drape_stacks_same_run :: proc(self: ^Drape_Stacks, a, b: int) -> bool {
+	return self.ends[a].run == self.ends[b].run
 }
 
 // Whether the layers of `stack` shade before they blend, each with its own

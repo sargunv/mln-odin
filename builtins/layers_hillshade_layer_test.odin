@@ -4,6 +4,7 @@ package mln_builtins
 
 import "base:intrinsics"
 import "core:math"
+import "core:mem"
 import "core:testing"
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
@@ -87,6 +88,39 @@ layers__hillshade__layer__tests__rotated_light_dirs_match_direct_trig :: proc(t:
 	expected := light_dir(alt, az - bearing)
 	for actual, i in dirs[0] {
 		testkit.expect_abs_diff_eq(t, actual, expected[i], epsilon = 1e-6)
+	}
+}
+
+// The block has the transforms of the drapes that the surface composites under and
+// over the slopes, and the layer's own says whether there are any.
+@(test)
+layers__hillshade__layer__tests__surface_shading_encodes_neighbor_composite_coords_and_flags :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	layer := hillshade_surface_shading_default()
+	shading := &layer.surface_shading
+	testing.expect(t, mln_engine.surface_shading_composites_neighbors(shading))
+	standard := Maybe(mln_gfx.Define)(mln_gfx.Define(HILLSHADE_STANDARD_DEFINE))
+	testing.expect_value(t, mln_engine.surface_shading_define(shading), standard)
+	layer.props.method = i32(mln_style.Hillshade_Method_Type.Basic)
+	testing.expect_value(t, mln_engine.surface_shading_define(shading), nil)
+	layer.props.method = i32(mln_style.Hillshade_Method_Type.Standard)
+	tile := mln_style.canonical_tile_id_make(4, 2, 3)
+
+	mln_engine.surface_shading_set_neighbors(shading, true, true)
+	testing.expect_value(t, layer.props.has_below, 1)
+	testing.expect_value(t, layer.props.has_above, 1)
+	mln_engine.surface_shading_set_neighbors(shading, true, false)
+	testing.expect_value(t, layer.props.has_below, 1)
+	testing.expect_value(t, layer.props.has_above, 0)
+
+	for coords in ([?][2][4]f32{{}, {{0.5, 0.25, 0.75, 0.0}, {0.25, 0.5, 0.125, 0.0}}}) {
+		bytes_ := make([dynamic]u8, context.temp_allocator)
+		mln_engine.surface_shading_write_tile_block(shading, tile, coords[0], coords[1], &bytes_)
+		block: Hillshade_Tile_Props_UBO
+		if !testing.expect_value(t, len(bytes_), size_of(block)) do return
+		copy(mem.ptr_to_bytes(&block), bytes_[:])
+		testing.expect_value(t, block.below_coords, coords[0])
+		testing.expect_value(t, block.above_coords, coords[1])
 	}
 }
 
@@ -247,8 +281,8 @@ port__layers__hillshade__layer__shorter_light_lists_repeat_their_last_value :: p
 		}
 		testing.expect_value(t, props.highlights, c.expected_highlights)
 		testing.expect_value(t, props.shadows, c.expected_shadows)
-		testing.expect_value(t, layer.surface.tile.num_lights, c.num_lights)
-		testing.expect_value(t, layer.surface.tile.exaggeration, 0.5)
+		testing.expect_value(t, props.num_lights, c.num_lights)
+		testing.expect_value(t, props.exaggeration, 0.5)
 	}
 }
 
@@ -300,7 +334,7 @@ port__layers__hillshade__layer__a_viewport_light_turns_from_the_kept_illuminatio
 	values.evaluated = second
 	hillshade.surface_shading(&layer, &values, &frame)
 	testing.expect_value(t, layer.surface.props.light_dirs, [4][4]f32{0 = light_dir(0.0, mln_style.deg2radf(120.0))})
-	testing.expect_value(t, layer.surface.tile.num_lights, 1)
+	testing.expect_value(t, layer.surface.props.num_lights, 1)
 	testing.expect_value(t, support.arc_strong_count(first), 1)
 	testing.expect_value(t, support.arc_strong_count(second), 2)
 }
@@ -334,14 +368,14 @@ port__layers__hillshade__layer__the_surface_shades_a_tile_with_its_ground_frame 
 		tile: mln_style.Canonical_Tile_ID,
 	) -> Hillshade_Tile_Props_UBO {
 		bytes_ := make([dynamic]u8, context.temp_allocator)
-		shading.vtable.write_tile_block(shading, tile, &bytes_)
+		shading.vtable.write_tile_block(shading, tile, {}, {}, &bytes_)
 		ubo: Hillshade_Tile_Props_UBO
 		assert(len(bytes_) == size_of(ubo))
 		copy(([^]u8)(&ubo)[:size_of(ubo)], bytes_[:])
 		return ubo
 	}
 	block_of :: proc(frame: Hillshade_Ground_Frame) -> Hillshade_Tile_Props_UBO {
-		return hillshade_tile_props_ubo_make(frame, 0.5, 0, 1, 0.0)
+		return {ground_frames = frame.corners, scale_curve = frame.scale_curve}
 	}
 
 	mercator := mln_style.World_Mapping{}
@@ -424,12 +458,11 @@ port__layers__hillshade__layer__a_tile_draws_with_its_anchors_ground_frame :: pr
 	for c in ([?]Case{{.Map, frames.map_}, {.Viewport, frames.viewport}}) {
 		evaluated := evaluation_of(c.anchor)
 		defer support.arc_release(evaluated)
-		evaluated.paint.hillshade_method = .Igor
-		props, _ := render_hillshade_layer_uniforms(&evaluated.paint, tile, &frames, 3, &frame)
+		props, _ := render_hillshade_layer_uniforms(&evaluated.paint, tile, &frames, &frame)
 		testing.expect_value(
 			t,
 			props,
-			hillshade_tile_props_ubo_make(c.frame, 0.5, i32(mln_style.Hillshade_Method_Type.Igor), 3, 0.0),
+			Hillshade_Tile_Props_UBO{ground_frames = c.frame.corners, scale_curve = c.frame.scale_curve},
 		)
 	}
 }
@@ -450,11 +483,13 @@ port__layers__hillshade__layer__the_surfaces_shader_compiles_ahead_as_the_frame_
 			mix:     f32,
 			globe:   bool,
 			defines: Maybe([]string),
-		}{{.Viewport, {}, INHERITS, false, nil}, {.Map, {terrain = true}, INHERITS, false, nil}, {.Viewport, {terrain = true}, INHERITS, false, []string{}}, {.Viewport, {terrain = true, globe = true, shadows = true}, INHERITS, true, []string{SHADOWS}}, {.Viewport, {terrain = true, ground_lighting = true}, INHERITS, false, []string{LIGHTING}}, {.Viewport, {terrain = true, ground_lighting = true}, 0.0, false, []string{}}, {.Viewport, {terrain = true, shadows = true}, 0.5, false, []string{SHADOWS, LIGHTING}}}
+			method:  mln_style.Hillshade_Method_Type,
+		}{{.Viewport, {}, INHERITS, false, nil, .Standard}, {.Map, {terrain = true}, INHERITS, false, nil, .Standard}, {.Viewport, {terrain = true}, INHERITS, false, []string{}, .Standard}, {.Viewport, {terrain = true}, INHERITS, false, []string{}, .Basic}, {.Viewport, {terrain = true, globe = true, shadows = true}, INHERITS, true, []string{SHADOWS}, .Igor}, {.Viewport, {terrain = true, ground_lighting = true}, INHERITS, false, []string{LIGHTING}, .Standard}, {.Viewport, {terrain = true, ground_lighting = true}, 0.0, false, []string{}, .Standard}, {.Viewport, {terrain = true, shadows = true}, 0.5, false, []string{SHADOWS, LIGHTING}, .Standard}}
 		for &c in cases {
 			evaluated := evaluation_of(c.anchor)
 			defer support.arc_release(evaluated)
 			evaluated.paint.hillshade_lighting_mix = c.mix
+			evaluated.paint.hillshade_method = c.method
 			values := mln_engine.Layer_Values(mln_style.Hillshade) {
 				evaluated = evaluated,
 			}
@@ -479,6 +514,8 @@ port__layers__hillshade__layer__the_surfaces_shader_compiles_ahead_as_the_frame_
 			for define in defines {
 				mln_gfx.shader_key_set_define(&expected, mln_gfx.Define(define), true)
 			}
+			standard := mln_gfx.Define(HILLSHADE_STANDARD_DEFINE)
+			mln_gfx.shader_key_set_define(&expected, standard, c.method == .Standard)
 			testing.expectf(t, mln_gfx.shader_key_equal(&keys[2], &expected), "%v", c)
 		}
 	})

@@ -94,8 +94,9 @@ float2 surface_slope(float2 pos, float4 dem_coords, float4 dem_scale, float tile
 #endif
 `
 
-// Completes a terrain fragment after any custom shading of the drape.
-TERRAIN_HLSL_SURFACE_LIGHTING :: `
+// Completes a terrain fragment after the shading of the drape.
+@(private = "file")
+SURFACE_LIGHTING :: `
 #ifdef SHADOWS
     float daylight = input.shadow_coord.w;
     float occluded = shadow_occluded(input.shadow_coord.xyz, terrain.light_direct.w, terrain.shadow_filter.x, daylight > 0.0, true) * daylight;
@@ -119,30 +120,39 @@ TERRAIN_HLSL_SURFACE_LIGHTING :: `
 }
 `
 
-// The varyings of the terrain's surface programs, `shared` of an
-// `mln_gfx.Hlsl_Source`.
-TERRAIN_HLSL_VARYINGS :: `
+// How the surface shades plain drapes.
+@(private)
+TERRAIN_HLSL_SHADE :: "    float4 shaded = drape_texture.Sample(drape_sampler, input.drape_pos);\n"
+
+// An HLSL terrain surface shader: with `TERRAIN_HLSL_SHADE` and `""` for the other
+// parameters for plain drapes, or with varyings of its own, `VARYINGS`, what the
+// vertex stage writes to them, `VERTEX`, of `pos`, `tile_pos` and `output`, the
+// fragment stage's helpers, `DEFS`, and `SHADE`, which defines `float4 shaded`.
+//
+// Borrowed: one static for each set of constant strings, which a package
+// variable's initializer may name.
+terrain_hlsl_surface :: proc "contextless" ($VARYINGS, $VERTEX, $DEFS, $SHADE: string) -> ^mln_gfx.Hlsl_Source {
+	@(static, rodata)
+	source := mln_gfx.Hlsl_Source {
+		shared   = `
 struct Varyings {
     float4 position : SV_Position;
     float2 drape_pos : TEXCOORD0;
-    float2 tile_pos : TEXCOORD1;
-    float cap : TEXCOORD2;
 #ifdef SHADOWS
-    float4 shadow_coord : TEXCOORD3;
+    float4 shadow_coord : TEXCOORD1;
 #endif
 #ifdef LIGHTING
-    float ndotl : TEXCOORD4;
+    float ndotl : TEXCOORD2;
 #endif
+` + VARYINGS + `
 };
-`
-
-// The vertex stage of the terrain's surface programs, which projects the grid.
-TERRAIN_HLSL_VERTEX ::
-	TERRAIN_HLSL_GROUND_HEIGHT +
-	SURFACE_SLOPE +
-	"\n#ifdef SHADOWS\n" +
-	SHADOW_HLSL_PROJECT +
-	`
+`,
+		vertex   = []string {
+			TERRAIN_HLSL_GROUND_HEIGHT +
+			SURFACE_SLOPE +
+			"\n#ifdef SHADOWS\n" +
+			SHADOW_HLSL_PROJECT +
+			`
 #endif
 
 Varyings main(VertexInput input) {
@@ -159,8 +169,9 @@ Varyings main(VertexInput input) {
     output.position = projectTileFor3D(pos, elev);
     float2 drape_pos = tile_pos * drawableVector[ubo_index].drape_coords.x + drawableVector[ubo_index].drape_coords.yz;
     output.drape_pos = drape_pos;
-    output.tile_pos = tile_pos;
-    output.cap = pos.y < GLOBE_POLE_NORTH_Y || pos.y > GLOBE_POLE_SOUTH_Y ? 1.0 : 0.0;
+` +
+			VERTEX +
+			`
 #ifdef SHADOWS
 #ifdef PROJECTION_GLOBE
     float3 radial = normalize(MLN_PROJECTION.anchor.xyz + projectToSphere(pos + MLN_PROJECTION.translate, pos));
@@ -197,27 +208,21 @@ Varyings main(VertexInput input) {
 #endif
     return output;
 }
-`
-
-@(private, rodata)
-hlsl_terrain := mln_gfx.Hlsl_Source {
-	shared   = TERRAIN_HLSL_VARYINGS,
-	vertex   = []string{TERRAIN_HLSL_VERTEX},
-	fragment = []string {
-		`
-#ifdef SHADOWS
 `,
-		SHADOW_HLSL_SAMPLE,
-		`
-#endif
-
+		},
+		fragment = []string {
+			"\n#ifdef SHADOWS\n",
+			SHADOW_HLSL_SAMPLE,
+			"\n#endif\n",
+			DEFS,
+			`
 float4 main(Varyings input) : SV_Target {
-    float4 color = drape_texture.Sample(drape_sampler, input.drape_pos);
-    float4 shaded = color;
-
 `,
-		TERRAIN_HLSL_SURFACE_LIGHTING,
-	},
+			SHADE,
+			SURFACE_LIGHTING,
+		},
+	}
+	return &source
 }
 
 @(private, rodata)

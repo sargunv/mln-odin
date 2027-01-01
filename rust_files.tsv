@@ -784,6 +784,7 @@ engine/render_terrain_dem_textures_test.odin	crates/core/engine/src/render/terra
 engine/render_terrain_drapes.odin	crates/core/engine/src/render/terrain/drapes.rs	
 engine/render_terrain_drapes_test.odin	crates/core/engine/src/render/terrain/drapes.rs	
 engine/render_terrain_draws.odin	crates/core/engine/src/render/terrain/draws.rs	
+engine/render_terrain_draws_test.odin	crates/core/engine/src/render/terrain/draws.rs	
 engine/render_terrain_elevation.odin	crates/core/engine/src/render/terrain/elevation.rs	
 engine/render_terrain_elevation_test.odin	crates/core/engine/src/render/terrain/elevation.rs	
 engine/render_terrain_glsl.odin	crates/core/engine/src/render/terrain/glsl.rs	

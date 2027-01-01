@@ -186,7 +186,6 @@ prepared_slopes_sync :: proc(
 Hillshade_Surface_Shading :: struct {
 	surface_shading: mln_engine.Surface_Shading,
 	props:           Hillshade_Evaluated_Props_UBO,
-	tile:            Hillshade_Tile_Props_UBO,
 	// Per-tile viewport ground frames cached for `frames_world` across frames
 	// until tiles leave the terrain cover or the world mapping changes.
 	ground_frames:   map[mln_style.Canonical_Tile_ID]Hillshade_Ground_Frame, // Owned.
@@ -213,14 +212,32 @@ hillshade_surface_shading_destroy :: proc(self: ^Hillshade_Surface_Shading) {
 @(private = "file", rodata)
 hillshade_surface_shading_vtable := mln_engine.Surface_Shading_VTable {
 	program          = hillshade_surface_shading_program,
+	define           = hillshade_surface_shading_define,
 	uniform_block    = hillshade_surface_shading_uniform_block,
 	set_tiles        = hillshade_surface_shading_set_tiles,
+	set_neighbors    = hillshade_surface_shading_set_neighbors,
 	write_tile_block = hillshade_surface_shading_write_tile_block,
 }
 
 @(private = "file")
 hillshade_surface_shading_program :: proc(shading: ^mln_engine.Surface_Shading) -> ^mln_gfx.Program {
 	return &programs_terrain_hillshade
+}
+
+@(private = "file")
+hillshade_surface_shading_define :: proc(shading: ^mln_engine.Surface_Shading) -> Maybe(mln_gfx.Define) {
+	self := container_of(shading, Hillshade_Surface_Shading, "surface_shading")
+	if self.props.method != i32(mln_style.Hillshade_Method_Type.Standard) {
+		return nil
+	}
+	return mln_gfx.Define(HILLSHADE_STANDARD_DEFINE)
+}
+
+@(private = "file")
+hillshade_surface_shading_set_neighbors :: proc(shading: ^mln_engine.Surface_Shading, below, above: bool) {
+	self := container_of(shading, Hillshade_Surface_Shading, "surface_shading")
+	self.props.has_below = i32(below)
+	self.props.has_above = i32(above)
 }
 
 @(private = "file")
@@ -268,13 +285,17 @@ hillshade_surface_shading_set_tiles :: proc(
 hillshade_surface_shading_write_tile_block :: proc(
 	shading: ^mln_engine.Surface_Shading,
 	tile: mln_style.Canonical_Tile_ID,
+	below, above: [4]f32,
 	out: ^[dynamic]u8,
 ) {
 	self := container_of(shading, Hillshade_Surface_Shading, "surface_shading")
 	ground_frame := self.ground_frames[tile] or_else HILLSHADE_SQUARE_AXES
-	ubo := self.tile
-	ubo.ground_frames = ground_frame.corners
-	ubo.scale_curve = ground_frame.scale_curve
+	ubo := Hillshade_Tile_Props_UBO {
+		ground_frames = ground_frame.corners,
+		below_coords  = below,
+		above_coords  = above,
+		scale_curve   = ground_frame.scale_curve,
+	}
 	append(out, ..mem.ptr_to_bytes(&ubo))
 }
 
@@ -291,11 +312,11 @@ Render_Hillshade_Layer :: struct {
 	surface:      Hillshade_Surface_Shading, // Owned.
 }
 
-// An evaluation and its illumination.
+// An evaluation and its block.
 @(private)
 Render_Hillshade_Layer_Illumination :: struct {
-	evaluated:    ^mln_engine.Evaluated_Layer(mln_style.Hillshade), // Strong.
-	illumination: Illumination,
+	evaluated: ^mln_engine.Evaluated_Layer(mln_style.Hillshade), // Strong.
+	props:     Hillshade_Evaluated_Props_UBO,
 }
 
 @(private = "file")
@@ -326,14 +347,6 @@ illumination_properties_destroy :: proc(self: ^Illumination_Properties) {
 	delete(self.shadow_colors)
 	delete(self.highlight_colors)
 	self^ = {}
-}
-
-// The packed illumination of an evaluation, and its number of light
-// sources.
-@(private)
-Illumination :: struct {
-	props:      Hillshade_Evaluated_Props_UBO,
-	num_lights: int,
 }
 
 // Pads `arr` to `max_length`, and to one element at least, by repeating its
@@ -420,15 +433,24 @@ rotate_light_dirs :: proc(dirs: [][4]f32, bearing: f32) {
 	}
 }
 
-// The block of `accent_color` and of the first four light sources of
-// `illumination`.
+// The block of the layer's values `evaluated` and of the first four light sources
+// of `illumination`, without a lighting mix.
 @(private = "file", require_results)
 pack_evaluated_props :: proc(
 	illumination: ^Illumination_Properties,
-	accent_color: mln_style.Color,
+	evaluated: ^mln_style.Hillshade_Paint_Properties(.Possibly_Evaluated),
 ) -> Hillshade_Evaluated_Props_UBO {
+	exaggeration := mln_style.evaluated_uniform(&evaluated.hillshade_exaggeration)
+	curve_rate, curve_scale := standard_slope_curve(exaggeration)
 	ubo := Hillshade_Evaluated_Props_UBO {
-		accent = mln_style.color_to_premultiplied(accent_color),
+		accent       = mln_style.color_to_premultiplied(
+			mln_style.evaluated_uniform(&evaluated.hillshade_accent_color),
+		),
+		exaggeration = exaggeration,
+		method       = i32(mln_style.evaluated_uniform(&evaluated.hillshade_method)),
+		num_lights   = i32(len(illumination.direction_radians)),
+		curve_rate   = curve_rate,
+		curve_scale  = curve_scale,
 	}
 
 	lights := min(len(illumination.altitude_radians), len(illumination.direction_radians), len(ubo.light_dirs))
@@ -559,16 +581,7 @@ render_hillshade_layer_surface_shading :: proc(
 		clear(&self.surface.ground_frames)
 		return nil
 	}
-	illumination := render_hillshade_layer_illumination(&self.illumination, evaluated, frame)
-	paint := &evaluated.paint
-	self.surface.props = illumination.props
-	self.surface.tile = hillshade_tile_props_ubo_make(
-		HILLSHADE_SQUARE_AXES,
-		mln_style.evaluated_uniform(&paint.hillshade_exaggeration),
-		i32(mln_style.evaluated_uniform(&paint.hillshade_method)),
-		i32(illumination.num_lights),
-		0.0,
-	)
+	self.surface.props = render_hillshade_layer_illumination(&self.illumination, evaluated, frame)
 	return &self.surface.surface_shading
 }
 
@@ -607,6 +620,9 @@ render_hillshade_layer_shaders :: proc(
 	}
 	variant: mln_gfx.Projection_Variant = .Globe if cx.env.globe else .Mercator
 	surface := mln_engine.resources_shader_key(&cx.res, &programs_terrain_hillshade, {}, variant)
+	if mln_style.evaluated_uniform(&cx.values.evaluated.paint.hillshade_method) == .Standard {
+		surface = mln_gfx.shader_key_with_define(surface, mln_gfx.Define(HILLSHADE_STANDARD_DEFINE))
+	}
 	if cx.env.shadows {
 		surface = mln_gfx.shader_key_with_define(surface, mln_gfx.Define(mln_engine.SHADOWS_DEFINE))
 	}
@@ -696,8 +712,8 @@ render_hillshade_layer_prepare :: proc(
 	linear := mln_style.evaluated_uniform(&paint.resampling) == .Linear
 	resampling_filter: mln_gfx.Texture_Filter_Type = .Linear if linear else .Nearest
 
-	// The illumination, which the first draw computes.
-	illumination: Maybe(Illumination)
+	// The layer's block, which the first draw computes.
+	props: Maybe(Hillshade_Evaluated_Props_UBO)
 	for tile in render_tiles {
 		tile_id := mln_engine.frame_tile_draw_id(tile)
 		data, ok := tile.data.?
@@ -727,17 +743,21 @@ render_hillshade_layer_prepare :: proc(
 
 		draw := mln_engine.DRAW_DEFAULT
 		draw.order = mln_engine.objects_mesh_seq(kept)
-		lit, computed := illumination.?
-		if !computed {
-			lit = render_hillshade_layer_illumination(&self.illumination, cx.values.evaluated, cx.frame)
-			illumination = lit
+		if props == nil {
+			shared := render_hillshade_layer_illumination(&self.illumination, cx.values.evaluated, cx.frame)
+			if mln_engine.layer_frame_drape_lit(cx.frame) {
+				shared.num_lights = 0
+			}
+			shared.lighting_mix = layer_lighting_mix(
+				cx.frame,
+				mln_style.evaluated_uniform(&paint.hillshade_lighting_mix),
+			)
+			props = shared
 		}
-		num_lights := 0 if mln_engine.layer_frame_drape_lit(cx.frame) else lit.num_lights
 		tile_props, projection := render_hillshade_layer_uniforms(
 			paint,
 			mln_engine.overscaled_tile_id_to_unwrapped(tile_id),
 			&value.ground_frames,
-			num_lights,
 			cx.frame,
 		)
 		mln_engine.group_push_at(
@@ -751,8 +771,8 @@ render_hillshade_layer_prepare :: proc(
 		)
 	}
 
-	if lit, ok := &illumination.?; ok {
-		mln_engine.group_block(&out.main, &hillshade_evaluated_props_ubo_block, &lit.props)
+	if shared, ok := &props.?; ok {
+		mln_engine.group_block(&out.main, &hillshade_evaluated_props_ubo_block, shared)
 	}
 }
 
@@ -856,13 +876,12 @@ dem_target_make :: proc(
 
 // The tile block and the projection of the draw of `tile_id`, whose
 // ground has `ground_frames` at its corners, with the layer's values
-// `evaluated`, lit by `num_lights` light sources.
+// `evaluated`.
 @(private, require_results)
 render_hillshade_layer_uniforms :: proc(
 	evaluated: ^mln_style.Hillshade_Paint_Properties(.Possibly_Evaluated),
 	tile_id: mln_engine.Unwrapped_Tile_ID,
 	ground_frames: ^Hillshade_Ground_Frames,
-	num_lights: int,
 	frame: ^mln_engine.Layer_Frame,
 ) -> (
 	tile_props: Hillshade_Tile_Props_UBO,
@@ -872,18 +891,16 @@ render_hillshade_layer_uniforms :: proc(
 	transform.matrix_ = .Main if frame.camera_moving else .Pixel_Aligned
 	projection = mln_engine.tile_projection_ubo(tile_id, frame, transform)
 	lit_by_viewport := mln_style.evaluated_uniform(&evaluated.hillshade_illumination_anchor) == .Viewport
-	tile_props = hillshade_tile_props_ubo_make(
-		ground_frames.viewport if lit_by_viewport else ground_frames.map_,
-		mln_style.evaluated_uniform(&evaluated.hillshade_exaggeration),
-		i32(mln_style.evaluated_uniform(&evaluated.hillshade_method)),
-		i32(num_lights),
-		layer_lighting_mix(frame, mln_style.evaluated_uniform(&evaluated.hillshade_lighting_mix)),
-	)
+	ground_frame := ground_frames.viewport if lit_by_viewport else ground_frames.map_
+	tile_props = {
+		ground_frames = ground_frame.corners,
+		scale_curve   = ground_frame.scale_curve,
+	}
 	return tile_props, projection
 }
 
-// The illumination of the layer's evaluation `layer` at `frame`'s
-// bearing, which a viewport anchor turns its lights by. The
+// The block of the layer's evaluation `layer` at `frame`'s bearing, which a
+// viewport anchor turns its lights by, without a lighting mix. The
 // evaluation's own is kept in `cache`, so that a turning map doesn't
 // compute it again; the cache holds a reference of its own to `layer`.
 @(private = "file", require_results)
@@ -891,30 +908,26 @@ render_hillshade_layer_illumination :: proc(
 	cache: ^Maybe(Render_Hillshade_Layer_Illumination),
 	layer: ^mln_engine.Evaluated_Layer(mln_style.Hillshade),
 	frame: ^mln_engine.Layer_Frame,
-) -> Illumination {
+) -> Hillshade_Evaluated_Props_UBO {
 	evaluated := &layer.paint
-	illumination: Illumination
+	props: Hillshade_Evaluated_Props_UBO
 	cached, ok := &cache.?
 	if ok && cached.evaluated == layer {
-		illumination = cached.illumination
+		props = cached.props
 	} else {
 		properties := illumination_properties(evaluated)
 		defer illumination_properties_destroy(&properties)
-		props := pack_evaluated_props(&properties, mln_style.evaluated_uniform(&evaluated.hillshade_accent_color))
-		illumination = {
-			props      = props,
-			num_lights = len(properties.direction_radians),
-		}
+		props = pack_evaluated_props(&properties, evaluated)
 		kept := support.arc_clone(layer)
 		if ok {
 			support.arc_release(cached.evaluated)
 		}
-		cache^ = Render_Hillshade_Layer_Illumination{kept, illumination}
+		cache^ = Render_Hillshade_Layer_Illumination{kept, props}
 	}
 	if mln_style.evaluated_uniform(&evaluated.hillshade_illumination_anchor) == .Viewport {
 		bearing := f32(-mln_engine.view_bearing_rad(frame.view))
-		lights := min(illumination.num_lights, len(illumination.props.light_dirs))
-		rotate_light_dirs(illumination.props.light_dirs[:lights], bearing)
+		lights := min(int(props.num_lights), len(props.light_dirs))
+		rotate_light_dirs(props.light_dirs[:lights], bearing)
 	}
-	return illumination
+	return props
 }

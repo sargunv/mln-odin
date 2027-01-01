@@ -66,9 +66,15 @@ TERRAIN_GLSL_TERRAIN_PROPS ::
 }
 `
 
-// A GLSL terrain surface shader: with `""` for both parameters for plain
-// drapes, or with `DEFS` and `SHADE` to inject custom fragment-stage helpers
-// and shading (`color`, `v_tile_pos`, `v_cap` -> `shaded`).
+// How the surface shades plain drapes.
+@(private)
+TERRAIN_GLSL_SHADE :: "    vec4 shaded = texture(u_drape, v_drape_pos);\n"
+
+// A GLSL terrain surface shader: with `TERRAIN_GLSL_SHADE` and `""` for the other
+// parameters for plain drapes, or with varyings of its own, `VERTEX_OUTS` and
+// `FRAGMENT_INS`, what the vertex stage writes to them, `VERTEX`, of `pos` and
+// `tile_pos`, the fragment stage's helpers, `DEFS`, and `SHADE`, which defines
+// `vec4 shaded`.
 //
 // The surface is a tile's grid, raised to the heights of the tile's
 // DEM with its skirts lowered and projected through the tile's projection,
@@ -77,7 +83,9 @@ TERRAIN_GLSL_TERRAIN_PROPS ::
 //
 // Not part of the documented API. Borrowed: one static for each pair of
 // constant strings, which a package variable's initializer may name.
-terrain_glsl_surface :: proc "contextless" ($DEFS, $SHADE: string) -> ^mln_gfx.Glsl_Source {
+terrain_glsl_surface :: proc "contextless" (
+	$VERTEX_OUTS, $VERTEX, $FRAGMENT_INS, $DEFS, $SHADE: string,
+) -> ^mln_gfx.Glsl_Source {
 	@(static, rodata)
 	source := mln_gfx.Glsl_Source {
 		vertex   = TERRAIN_GLSL_TERRAIN_PROPS + SHADOW_GLSL_PROJECT + `
@@ -120,17 +128,13 @@ highp vec2 surface_slope(highp vec2 pos, highp vec4 dem_coords, highp vec4 dem_s
 #endif
 
 MLN_LOC(0) out highp vec2 v_drape_pos;
-// The position within the tile itself, 0 to 1 from its top left
-// corner, for custom surface shading.
-MLN_LOC(1) out highp vec2 v_tile_pos;
-// Past 0 on a cap to a pole, whose vertex at the pole has 1.
-MLN_LOC(2) out float v_cap;
 #ifdef SHADOWS
-MLN_LOC(3) out highp vec4 v_shadow_coord;
+MLN_LOC(1) out highp vec4 v_shadow_coord;
 #endif
 #ifdef LIGHTING
-MLN_LOC(4) out highp float v_ndotl;
+MLN_LOC(2) out highp float v_ndotl;
 #endif
+` + VERTEX_OUTS + `
 
 void main() {
     vec2 pos = vec2(a_pos.xy);
@@ -149,8 +153,7 @@ void main() {
 #else
     v_drape_pos = drape_pos;
 #endif
-    v_tile_pos = tile_pos;
-    v_cap = pos.y < GLOBE_POLE_NORTH_Y || pos.y > GLOBE_POLE_SOUTH_Y ? 1.0 : 0.0;
+` + VERTEX + `
 #ifdef SHADOWS
 #ifdef PROJECTION_GLOBE
     highp vec3 radial = normalize(MLN_PROJECTION_anchor.xyz + projectToSphere(pos + MLN_PROJECTION_translate, pos));
@@ -191,19 +194,16 @@ void main() {
 		fragment = SHADOW_GLSL_SAMPLE + `
 
 MLN_LOC(0) in highp vec2 v_drape_pos;
-MLN_LOC(1) in highp vec2 v_tile_pos;
-MLN_LOC(2) in float v_cap;
 #ifdef SHADOWS
-MLN_LOC(3) in highp vec4 v_shadow_coord;
+MLN_LOC(1) in highp vec4 v_shadow_coord;
 #endif
 #ifdef LIGHTING
-MLN_LOC(4) in highp float v_ndotl;
+MLN_LOC(2) in highp float v_ndotl;
 #endif
+` + FRAGMENT_INS + `
 
 ` + DEFS + `
 void main() {
-    vec4 color = texture(u_drape, v_drape_pos);
-    vec4 shaded = color;
 ` + SHADE + `
 #ifdef SHADOWS
     highp float daylight = v_shadow_coord.w;
@@ -233,7 +233,10 @@ void main() {
 
 // The GLSL ES of the plain drapes. Not written after start.
 @(private)
-glsl_terrain_es := mln_gfx.glsl_source_es(terrain_glsl_surface("", ""), &terrain_glsl_declarations)
+glsl_terrain_es := mln_gfx.glsl_source_es(
+	terrain_glsl_surface("", "", "", "", TERRAIN_GLSL_SHADE),
+	&terrain_glsl_declarations,
+)
 
 // The ground's depth: the surface's grid, raised and projected as
 // `terrain_glsl_surface` does, writing each pixel's eye distance, an `f32`'s bits,

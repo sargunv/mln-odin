@@ -312,6 +312,15 @@ program_buffer_shared_with_fragment :: proc "contextless" (self: Program_Buffer)
 	return buffer
 }
 
+// It, read by the vertex stage alone, in the slot that it has, which is
+// `FRAGMENT_DRAW_ID` for a second buffer of each draw's values.
+@(require_results)
+program_buffer_vertex_only :: proc "contextless" (self: Program_Buffer) -> Program_Buffer {
+	buffer := self
+	buffer.stages = .Vertex
+	return buffer
+}
+
 // The block the shaders read of it, or of each of its elements; nil for a
 // vertex buffer. Borrowed: static.
 @(require_results)
