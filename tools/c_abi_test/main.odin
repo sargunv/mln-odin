@@ -453,10 +453,20 @@ run_suite :: proc(suite: string, filter: []string) -> (report: Report, err: Mayb
 		}
 		report.outcomes[strings.concatenate({file, ":", case_})] = outcome
 	}
+	ended, exited := status.?
+	failed := !exited || !ended.success
+	for _, outcome in report.outcomes {
+		_, fails := outcome.(Outcome_Fail)
+		failed ||= fails
+	}
+	if failed {
+		// The library's log and the suite's notes say more than Unity's message.
+		fmt.eprintfln("%s %s:\n%s", path_display(suite), strings.join(filter, " "), strings.trim_right_space(output))
+	}
 	if hung {
 		report.died = "hung (the suite's watchdog)"
-	} else if state, exited := status.?; exited {
-		report.died = fmt.aprintf("%s before reporting", ending(state))
+	} else if exited {
+		report.died = fmt.aprintf("%s before reporting", ending(ended))
 	} else {
 		report.died = fmt.aprintf("timed out after %d s", i64(PROCESS_TIMEOUT / time.Second))
 	}
