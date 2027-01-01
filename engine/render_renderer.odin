@@ -807,6 +807,7 @@ renderer_reduce_memory_use :: proc(self: ^Renderer, gpu: ^mln_gfx.Gpu) {
 	context.allocator = self.allocator
 	render_orchestrator_reduce_memory_use(&self.orchestrator)
 	draw_context_destroy_released(&self.encoder.context_, gpu)
+	render_terrain_count(&self.orchestrator.terrain, &self.encoder.context_)
 	draw_context_forget_failed_builds(&self.encoder.context_)
 	if err := mln_gfx.gpu_flush(gpu, .Until_Done); err != nil {
 		support.log_event(.Error, LOG_TARGET_RENDER, "Waiting for the GPU failed", {"error", gpu_error_text(err)})

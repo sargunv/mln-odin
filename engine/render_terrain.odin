@@ -617,10 +617,11 @@ render_terrain_invalidate_ground_depth :: proc(self: ^Render_Terrain) {
 	ground_ground_depth_invalidate(&self.ground_depth)
 }
 
-// Drops what the surface keeps for tiles that left its cover.
+// Drops what the surface and the drapes keep for tiles that left the cover.
 @(private)
 render_terrain_clear_offscreen :: proc(self: ^Render_Terrain) {
 	terrain_draws_clear_offscreen(&self.draws)
+	drapes_clear_offscreen(&self.drapes)
 }
 
 // Uploads the GPU objects of the frame's draws.

@@ -553,12 +553,13 @@ terrain_draws_update :: proc(
 	}
 }
 
-// Drops the draws' meshes of tiles that left the cover.
+// Drops the draws' meshes of tiles that left the cover, with their bindings.
 @(private)
 terrain_draws_clear_offscreen :: proc(self: ^Terrain_Draws) {
 	it := sets(self.stacks[:], &self.depth, &self.ground, &self.shadow)
 	for _, stack in sets_next(&it) {
 		tile_map_clear_offscreen(&stack.tiles, self.allocator)
+		group_sweep_bindings(&stack.frame)
 	}
 }
 

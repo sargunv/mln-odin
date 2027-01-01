@@ -1050,6 +1050,15 @@ group_clear :: proc(self: ^Group) {
 	draw_buffers_sweep(&self.buffers)
 }
 
+// Drops the bindings of the meshes that dropped, and leaves the draws.
+@(private)
+group_sweep_bindings :: proc(self: ^Group) {
+	draw_buffers_sweep(&self.buffers)
+	if self.late_depth != nil {
+		group_sweep_bindings(self.late_depth)
+	}
+}
+
 @(private = "file")
 group_clear_pushed :: proc(self: ^Group) {
 	group_clear_pending(self)
@@ -1859,6 +1868,19 @@ draws_clear :: proc(self: ^Draws) {
 	draws_reset(self)
 	draws_truncate_targets(self, 0)
 	draws_destroy_shadow(self)
+}
+
+// Drops the bindings of the meshes that dropped since the last frame, which hold
+// its buffers and textures, and leaves the draws.
+@(private)
+draws_sweep_bindings :: proc(self: ^Draws) {
+	group_sweep_bindings(&self.main)
+	for &target in self.targets {
+		group_sweep_bindings(&target.group)
+	}
+	if self.shadow != nil {
+		group_sweep_bindings(self.shadow)
+	}
 }
 
 // Drops the frame's draws and lends.

@@ -267,6 +267,7 @@ port__placement__run__a_participant_owns_its_placement_and_one_of_lends_it :: pr
 	// The hooks that a type may leave out.
 	erased_placement_place_crossing(box, {layer}, nil)
 	erased_placement_handle_wrap_jump(box, 1)
+	erased_placement_clear_offscreen(box)
 	marks, ok := &erased_placement_as_any(box).(Marks)
 	if !testing.expect(t, ok) {
 		return
@@ -563,6 +564,9 @@ probe_vtable := Erased_Placement_VTable {
 	},
 	forget_placement = proc(self: ^Erased_Placement) {
 		probe_layers(self, "forget_placement", nil)
+	},
+	clear_offscreen = proc(self: ^Erased_Placement) {
+		probe_layers(self, "clear_offscreen", nil)
 	},
 	handle_wrap_jump = proc(self: ^Erased_Placement, wrap_delta: i16) {
 		fmt.sbprintf(probe_of(self).calls, "%s wrap %d; ", probe_of(self).name, wrap_delta)
@@ -938,11 +942,12 @@ port__placement__run__placements_reach_their_participants :: proc(t: ^testing.T)
 	probes_init(&probes, .Continuous)
 	defer probes_destroy(&probes)
 	placements_handle_wrap_jump(&probes.placements, -1)
+	placements_clear_offscreen(&probes.placements)
 	placements_forget_buckets(&probes.placements)
 	testing.expect_value(
 		t,
 		strings.to_string(probes.calls),
-		"symbol wrap -1; circle wrap -1; symbol forget_buckets; symbol forget_placement; circle forget_buckets; circle forget_placement; ",
+		"symbol wrap -1; circle wrap -1; symbol clear_offscreen; circle clear_offscreen; symbol forget_buckets; symbol forget_placement; circle forget_buckets; circle forget_placement; ",
 	)
 	testing.expect(t, placements_get(&probes.placements, Probe) == &probes.symbol)
 	testing.expect(t, placements_get(&probes.placements, Marks) == nil)

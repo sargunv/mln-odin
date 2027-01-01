@@ -175,6 +175,9 @@ Placement_Type :: struct($P, $L, $S, $I, $T: typeid) {
 	// Forgets the current placement: the engine dropped it, so what it
 	// showed is gone.
 	forget_placement: proc(self: ^P),
+	// Drops what the participant keeps for tiles that left the frame. What it keeps
+	// for the frame's stays. nil: does nothing.
+	clear_offscreen:  proc(self: ^P),
 	// Shifts wrap-keyed placement state by `wrap_delta` world copies east when
 	// the camera's longitude wraps across the antimeridian. nil: does nothing.
 	handle_wrap_jump: proc(self: ^P, wrap_delta: i16),

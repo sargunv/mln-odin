@@ -1070,13 +1070,15 @@ render_orchestrator_set_tile_cache_enabled :: proc(self: ^Render_Orchestrator, e
 	}
 }
 
-// Drops what the layers and the terrain keep for tiles that left the frame.
+// Drops what the layers, their placement and the terrain keep for tiles that left
+// the frame.
 @(private = "file")
 render_orchestrator_clear_offscreen :: proc(self: ^Render_Orchestrator) {
 	context.allocator = self.allocator
 	for layer in self.layers {
 		render_layer_clear_offscreen(layer)
 	}
+	placements_clear_offscreen(&self.placements)
 	render_terrain_clear_offscreen(&self.terrain)
 }
 

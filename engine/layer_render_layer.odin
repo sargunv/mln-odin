@@ -2796,6 +2796,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 		clear_offscreen = proc(s: ^Render_Layer) {
 			self := self_of(s)
 			tile_map_clear_offscreen(&self.tiles, self.allocator)
+			draws_sweep_bindings(&self.draws)
 		},
 		main_group = proc(s: ^Render_Layer) -> ^Group {
 			return &self_of(s).draws.main

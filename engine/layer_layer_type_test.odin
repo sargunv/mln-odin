@@ -967,6 +967,8 @@ port__layer__render_layer__a_layer_keeps_the_values_of_its_tiles :: proc(t: ^tes
 	testing.expect_value(t, log_.dropped, log_.made - 1)
 	testing.expect_value(t, len(hosted.tiles.set.ids), 3)
 	testing.expect(t, hosted.draws_dirty)
+	render_layer_clear_offscreen(layer)
+	testing.expect_value(t, log_.dropped, log_.made - 1)
 	render_layer_remove_all_draws(layer)
 	testing.expect_value(t, log_.dropped, log_.made)
 	testing.expect_value(t, len(hosted.tiles.set.ids), 3)

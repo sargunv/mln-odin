@@ -36,6 +36,8 @@ Erased_Placement_VTable :: struct {
 	update:           proc(self: ^Erased_Placement, cx: ^Placement_Update_Cx),
 	forget_buckets:   proc(self: ^Erased_Placement),
 	forget_placement: proc(self: ^Erased_Placement),
+	// nil: does nothing.
+	clear_offscreen:  proc(self: ^Erased_Placement),
 	handle_wrap_jump: proc(self: ^Erased_Placement, wrap_delta: i16),
 	as_any:           proc(self: ^Erased_Placement) -> any,
 	// Destroys the participant and frees its box.
@@ -118,6 +120,14 @@ erased_placement_forget_buckets :: proc(self: ^Erased_Placement) {
 @(private)
 erased_placement_forget_placement :: proc(self: ^Erased_Placement) {
 	self.vtable.forget_placement(self)
+}
+
+// `Placement_Type.clear_offscreen`.
+@(private)
+erased_placement_clear_offscreen :: proc(self: ^Erased_Placement) {
+	if self.vtable.clear_offscreen != nil {
+		self.vtable.clear_offscreen(self)
+	}
 }
 
 // `Placement_Type.handle_wrap_jump`.
@@ -253,6 +263,12 @@ participant_vtable :: proc($P, $L, $S, $I, $T: typeid) -> ^Erased_Placement_VTab
 		forget_placement = proc(self: ^Erased_Placement) {
 			self := container_of(self, Self, "erased_placement")
 			self.type.forget_placement(self.placement)
+		},
+		clear_offscreen = proc(self: ^Erased_Placement) {
+			self := container_of(self, Self, "erased_placement")
+			if self.type.clear_offscreen != nil {
+				self.type.clear_offscreen(self.placement)
+			}
 		},
 		handle_wrap_jump = proc(self: ^Erased_Placement, wrap_delta: i16) {
 			self := container_of(self, Self, "erased_placement")
@@ -603,6 +619,14 @@ placements_update :: proc(
 }
 
 // Shifts wrap-keyed placement state across all participants when the
+// Drops what the participants keep for tiles that left the frame.
+@(private)
+placements_clear_offscreen :: proc(self: ^Placements) {
+	for participant_ in self.participants {
+		erased_placement_clear_offscreen(participant_)
+	}
+}
+
 // camera's longitude wraps across the antimeridian.
 @(private)
 placements_handle_wrap_jump :: proc(self: ^Placements, wrap_delta: i16) {

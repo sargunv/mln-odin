@@ -3579,7 +3579,9 @@ dynamic_hosted_remove_frame_draws :: proc(self: ^Render_Layer) {
 
 @(private = "file")
 dynamic_hosted_clear_offscreen :: proc(self: ^Render_Layer) {
-	tile_map_clear_offscreen(&dynamic_hosted_self(self).tiles)
+	hosted := dynamic_hosted_self(self)
+	tile_map_clear_offscreen(&hosted.tiles)
+	draws_sweep_bindings(&hosted.draws)
 }
 
 @(private = "file")
