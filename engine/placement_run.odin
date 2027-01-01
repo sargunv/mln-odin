@@ -594,7 +594,8 @@ placements_run :: proc(self: ^Placements, placement: Placement_State, buckets: ^
 
 // Brings the buckets of the frame's layers to the current placement:
 // the frame `placed` or dropped it, if it did. The buckets whose
-// vertices changed go in `changed`.
+// vertices changed go in `changed`, and the images that can change and that the
+// placement shows in `visible_images`.
 @(private)
 placements_update :: proc(
 	self: ^Placements,
@@ -603,17 +604,19 @@ placements_update :: proc(
 	placed: bool,
 	buckets: ^Laid_Buckets,
 	changed: ^Changed_Buckets,
+	visible_images: ^Image_Names,
 ) {
 	index, ground := placement_state_index_and_ground(&self.controller.placement)
 	for participant_ in self.participants {
 		cx := Placement_Update_Cx {
-			view    = view,
-			mode    = mode,
-			placed  = placed,
-			ground  = ground,
-			index   = index,
-			buckets = buckets,
-			changed = changed,
+			view           = view,
+			mode           = mode,
+			placed         = placed,
+			ground         = ground,
+			index          = index,
+			buckets        = buckets,
+			changed        = changed,
+			visible_images = visible_images,
 		}
 		erased_placement_update(participant_, &cx)
 	}

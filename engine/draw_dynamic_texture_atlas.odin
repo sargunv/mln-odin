@@ -111,6 +111,116 @@ queue_frame :: proc(
 	}
 }
 
+// The picture that the renderer has of a sprite, for its bins in the atlas and its
+// standalone texture. Free it with `sprite_frame_destroy`.
+@(private)
+Sprite_Frame :: union #no_nil {
+	mln_style.Premultiplied_Image, // Owned.
+	Target, // Owned.
+}
+
+@(private)
+sprite_frame_destroy :: proc(self: ^Sprite_Frame) {
+	switch &picture in self {
+	case mln_style.Premultiplied_Image:
+		mln_style.bitmap_image_destroy(&picture)
+	case Target:
+		target_destroy(&picture)
+	}
+	self^ = {}
+}
+
+// A bin of a page, and what its image is used as.
+@(private = "file")
+Sprite_Bin :: struct {
+	rect: Rect_U16,
+	kind: Image_Store_Image_Type,
+}
+
+// Writes the picture to the whole of `texture`, outside a pass.
+@(private)
+sprite_frame_write_texture :: proc(
+	self: ^Sprite_Frame,
+	gpu: ^mln_gfx.Gpu,
+	context_: ^Draw_Context,
+	texture: ^Texture,
+) -> mln_gfx.Gpu_Error {
+	switch &picture in self {
+	case mln_style.Premultiplied_Image:
+		return draw_context_upload_texture_data(context_, gpu, texture, picture.data[:], texture_size(picture.size))
+	case Target:
+		source, region := target_region(&picture, context_) or_return
+		return copy_target(context_, gpu, texture, source, {{source = region}})
+	}
+	return nil
+}
+
+// Writes the picture to `bins` of a page's `texture`, outside a pass.
+@(private = "file")
+sprite_frame_write_bins :: proc(
+	self: ^Sprite_Frame,
+	gpu: ^mln_gfx.Gpu,
+	context_: ^Draw_Context,
+	texture: ^Texture,
+	bins: []Sprite_Bin,
+) -> mln_gfx.Gpu_Error {
+	switch &picture in self {
+	case mln_style.Premultiplied_Image:
+		for bin in bins {
+			padded := padded_image(&picture, bin.rect, bin.kind, context.temp_allocator)
+			draw_context_upload_texture_region(
+				context_,
+				gpu,
+				texture,
+				padded.data[:],
+				texture_size(padded.size),
+				u32(bin.rect.x),
+				u32(bin.rect.y),
+			) or_return
+		}
+	case Target:
+		source, region := target_region(&picture, context_) or_return
+		copies := make([dynamic]mln_gfx.Texture_Copy, context.temp_allocator)
+		for bin in bins {
+			append_copies(&copies, bin.rect, region, PADDING, bin.kind == .Pattern)
+		}
+		return copy_target(context_, gpu, texture, source, copies[:])
+	}
+	return nil
+}
+
+// The backend's texture of `target` and the whole of it.
+@(private = "file")
+target_region :: proc(
+	target: ^Target,
+	context_: ^Draw_Context,
+) -> (
+	source: mln_gfx.Texture_Id,
+	region: mln_gfx.Texture_Region,
+	err: mln_gfx.Gpu_Error,
+) {
+	texture := draw_context_texture(context_, &target.texture)
+	if texture == nil || texture.texture == nil {
+		return {}, {}, mln_gfx.Gpu_Error_Unknown_Id("sprite target")
+	}
+	return texture.texture.id, mln_gfx.texture_region_whole(texture.size), nil
+}
+
+@(private = "file")
+copy_target :: proc(
+	context_: ^Draw_Context,
+	gpu: ^mln_gfx.Gpu,
+	texture: ^Texture,
+	source: mln_gfx.Texture_Id,
+	copies: []mln_gfx.Texture_Copy,
+) -> mln_gfx.Gpu_Error {
+	destination := draw_context_gpu_texture(context_, texture)
+	if destination == nil {
+		return mln_gfx.Gpu_Error_Unknown_Id("sprite destination")
+	}
+	return mln_gfx.gpu_copy_texture(gpu, destination.id, source, copies)
+}
+
 // A page of the atlas, as the atlas numbers it. Never reused within an
 // atlas.
 @(private)
@@ -260,9 +370,8 @@ image_page_missing :: proc(
 	allocator := context.allocator,
 ) -> mln_style.Sorted_Set(string) {
 	missing := mln_style.sorted_set_make(string, proc(id: ^string) {delete(id^)}, nil, allocator)
-	for id, kind in requested {
-		positions := &self.icons if kind == .Icon else &self.patterns
-		if id not_in positions {
+	for id, want in requested {
+		if want.icon && id not_in self.icons || want.pattern && id not_in self.patterns {
 			mln_style.sorted_set_insert(&missing, strings.clone(id, allocator))
 		}
 	}
@@ -310,6 +419,8 @@ Image_Allocation :: struct {
 	// image while the bin exists, and gives a same-size update its id and
 	// size.
 	image:  ^mln_style.Style_Image, // Strong.
+	// Whether the bin has a frame of the sprite that `image` is.
+	seeded: bool,
 	bin_id: Dynamic_Texture_Bin_Id,
 }
 
@@ -1226,6 +1337,47 @@ dynamic_texture_atlas_set_frames :: proc(self: ^Dynamic_Texture_Atlas, frames: ^
 	self.frames = support.arc_clone(frames)
 	support.arc_release(old)
 	return pattern
+}
+
+// Writes `frame`, the picture of the sprite `image`, to its bins: to all of them
+// if the picture `changed`, and else to the new ones, as a paused sprite fills
+// those too. A bin of an earlier registration may still be in use while the tiles
+// lay out with this one, and stays as it is.
+@(private)
+dynamic_texture_atlas_publish_sprite :: proc(
+	self: ^Dynamic_Texture_Atlas,
+	gpu: ^mln_gfx.Gpu,
+	context_: ^Draw_Context,
+	image: ^mln_style.Style_Image,
+	frame: ^Sprite_Frame,
+	changed: bool,
+) -> mln_gfx.Gpu_Error {
+	keys, packed := self.bins_by_name[image.id]
+	if !packed {
+		return nil
+	}
+	// A page can hold both an icon and a repeating pattern of one name.
+	for &page in self.pages {
+		texture := dynamic_texture_texture(&page.texture)
+		if texture == nil {
+			continue
+		}
+		bins := make([dynamic]Sprite_Bin, context.temp_allocator)
+		for key in keys {
+			allocation := &self.image_allocations[key]
+			if key.page != page.id || allocation == nil || allocation.image != image || !changed && allocation.seeded {
+				continue
+			}
+			if rect, ok := dynamic_texture_bin(&page.texture, allocation.bin_id); ok {
+				append(&bins, Sprite_Bin{rect, key.kind})
+				allocation.seeded = true
+			}
+		}
+		if len(bins) > 0 {
+			sprite_frame_write_bins(frame, gpu, context_, texture, bins[:]) or_return
+		}
+	}
+	return nil
 }
 
 // Releases every retained dynamic image frame and queued GPU copy.

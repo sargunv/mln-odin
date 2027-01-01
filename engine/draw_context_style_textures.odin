@@ -147,6 +147,36 @@ draw_context_refresh_style_textures :: proc(self: ^Draw_Context, gpu: ^mln_gfx.G
 	return updated
 }
 
+// The names of the style images whose textures a plugin holds. In temp memory; they
+// borrow the context: valid until its style textures change.
+@(private, require_results)
+draw_context_live_style_textures :: proc(self: ^Draw_Context) -> []string {
+	names := make([dynamic]string, 0, len(self.style_textures), context.temp_allocator)
+	for name, &sample in self.style_textures {
+		if weak_shared_is_held(&sample.texture) {
+			append(&names, name)
+		}
+	}
+	return names[:]
+}
+
+// The texture of the registration `image` that a plugin holds, if any: a new
+// handle, which the caller owns.
+@(private, require_results)
+draw_context_sprite_sample :: proc(
+	self: ^Draw_Context,
+	image: ^mln_style.Style_Image,
+) -> (
+	texture: Texture,
+	ok: bool,
+) {
+	sample := (&self.style_textures[image.id]) or_return
+	if !sample_matches(sample, image) {
+		return
+	}
+	return weak_shared_upgrade(&sample.texture)
+}
+
 // Returns a read-only texture backed by the style image `name`, creating
 // and populating it on first request: a new handle, which the caller owns.
 @(private)

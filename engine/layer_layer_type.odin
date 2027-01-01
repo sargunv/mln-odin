@@ -932,12 +932,13 @@ typed_layout_vtable :: proc($L, $S, $B: typeid) -> ^Erased_Layout_VTable {
 			free(self)
 			defer evaluated_layers_release(&layers)
 			cx := Build_Cx(S) {
-				layers        = layers[:],
-				parameters    = parameters,
-				first_load    = first_load,
-				tile_layers   = tile_layers,
-				resolved      = resolved,
-				feature_index = &built.feature_index,
+				layers             = layers[:],
+				parameters         = parameters,
+				first_load         = first_load,
+				tile_layers        = tile_layers,
+				resolved           = resolved,
+				feature_index      = &built.feature_index,
+				image_dependencies = &built.image_dependencies,
 			}
 			bucket, ok := type.build(layout, &cx) or_return
 			if !ok {

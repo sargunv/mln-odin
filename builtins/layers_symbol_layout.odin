@@ -294,6 +294,8 @@ Feature_Loop :: struct {
 	font_faces:        mln_style.Font_Coverage, // Borrowed: valid while the layout is made.
 	// The text sizes of every feature, or nil where a feature has its own.
 	text_sizes:        Maybe([2]f32),
+	// The icon sizes, likewise.
+	icon_sizes:        Maybe([2]f32),
 	glyph_type_tables: ^Glyph_Type_Tables, // Borrowed: valid while the layout is made.
 	// The palette entries that the layer or its sections color.
 	channels:          [mln_style.MAX_PALETTE_COLORS]Palette_Channel,
@@ -358,15 +360,42 @@ palette_of_section :: proc(
 	return palette
 }
 
-// The text sizes of `feature`, or of any for nil, at the tile's zoom and one
-// zoom higher.
+// The sizes that `property` gives `feature`, or any for nil, at the tile's zoom
+// and one zoom higher, or only the latter, twice, without `both_zooms`.
 @(private = "file", require_results)
-symbol_layout_text_sizes :: proc(self: ^Symbol_Layout, feature: ^mln_style.Geometry_Tile_Feature) -> (sizes: [2]f32) {
-	for &size, i in sizes {
-		context_ := feature_context(self.zoom + f64(i), feature, &self.canonical_id, &self.world)
-		size = evaluate_size(&self.text_size, &context_, mln_style.SYMBOL_LAYOUT_PROPERTIES_DEFAULT_TEXT_SIZE)
+symbol_layout_sizes :: proc(
+	self: ^Symbol_Layout,
+	property: ^mln_style.Property_Value(f32),
+	default: f32,
+	both_zooms: bool,
+	feature: ^mln_style.Geometry_Tile_Feature,
+) -> [2]f32 {
+	above := feature_context(self.zoom + 1.0, feature, &self.canonical_id, &self.world)
+	next := evaluate_size(property, &above, default)
+	expression := mln_style.property_value_as_expression(property)
+	if !both_zooms || expression == nil || expression.base.is_zoom_constant {
+		return next
 	}
-	return sizes
+	at := feature_context(self.zoom, feature, &self.canonical_id, &self.world)
+	return {evaluate_size(property, &at, default), next}
+}
+
+@(private = "file", require_results)
+symbol_layout_text_sizes :: proc(self: ^Symbol_Layout, feature: ^mln_style.Geometry_Tile_Feature) -> [2]f32 {
+	default := mln_style.SYMBOL_LAYOUT_PROPERTIES_DEFAULT_TEXT_SIZE
+	return symbol_layout_sizes(self, &self.text_size, default, true, feature)
+}
+
+// The icon sizes, of which only a sprite provider's images use that at the tile's
+// zoom.
+@(private = "file", require_results)
+symbol_layout_icon_sizes :: proc(
+	self: ^Symbol_Layout,
+	has_sprite_providers: bool,
+	feature: ^mln_style.Geometry_Tile_Feature,
+) -> [2]f32 {
+	default := mln_style.SYMBOL_LAYOUT_PROPERTIES_DEFAULT_ICON_SIZE
+	return symbol_layout_sizes(self, &self.icon_size, default, has_sprite_providers, feature)
 }
 
 // The body of the loop of `symbol_layout_lay_out` over the features: evaluates
@@ -407,8 +436,15 @@ feature_loop_add :: proc(
 		if mln_style.expression_image_is_empty(&icon) {
 			mln_style.expression_image_destroy(&icon, ft.allocator)
 		} else {
-			mln_engine.layout_cx_need_image(cx, icon.image_id, .Icon)
-			ft.icon = icon
+			sizes :=
+				self.icon_sizes.? or_else symbol_layout_icon_sizes(
+					this,
+					mln_engine.layout_cx_has_sprite_providers(cx),
+					feature,
+				)
+			scale := support.max_num(sizes[0], sizes[1]) * this.pixel_ratio
+			mln_engine.layout_cx_need_placed_icon(cx, icon.image_id, scale)
+			ft.icon = Symbol_Icon{icon.image_id, sizes[1], scale}
 		}
 	}
 
@@ -470,7 +506,10 @@ feature_loop_format :: proc(
 			// An empty image name means no image, so it is not an image
 			// dependency.
 			if !mln_style.expression_image_is_empty(image) {
-				mln_engine.layout_cx_need_image(cx, image.image_id, .Icon)
+				// An inline image starts at its own size at the tile's zoom. Only the
+				// change of the text's size scales it while the map zooms.
+				scale := text_size / ft.text_sizes[0] if ft.text_sizes[0] > 0.0 else 1.0
+				mln_engine.layout_cx_need_placed_icon(cx, image.image_id, scale * this.pixel_ratio)
 			}
 			mln_engine.tagged_string_add_image_section(&formatted_text, image.image_id, vertical_align)
 			continue
@@ -796,6 +835,11 @@ symbol_layout_lay_out :: proc(
 	if text_size == nil || text_size.base.is_feature_constant {
 		text_sizes = symbol_layout_text_sizes(&this, nil)
 	}
+	icon_sizes: Maybe([2]f32)
+	icon_size := mln_style.property_value_as_expression(&this.icon_size)
+	if has_icon && (icon_size == nil || icon_size.base.is_feature_constant) {
+		icon_sizes = symbol_layout_icon_sizes(&this, mln_engine.layout_cx_has_sprite_providers(cx), nil)
+	}
 	loop := Feature_Loop {
 		self              = &this,
 		cx                = cx,
@@ -803,6 +847,7 @@ symbol_layout_lay_out :: proc(
 		has_icon          = has_icon,
 		font_faces        = font_coverage,
 		text_sizes        = text_sizes,
+		icon_sizes        = icon_sizes,
 		glyph_type_tables = &glyph_type_tables,
 		channels          = palette_channels_of(layers[0]),
 		joining           = &joining,
@@ -951,12 +996,10 @@ symbol_layout_build :: proc(
 	}
 	built := symbol_layout_build_bucket(
 		&self,
+		cx,
 		&source_layer,
 		&resolved.glyphs,
 		&resolved.icons,
-		cx.first_load,
-		&cx.parameters.tile_id.canonical,
-		&cx.parameters.world,
 	) or_return
 	if !symbol_bucket_has_data(&built) {
 		symbol_bucket_destroy(&built)

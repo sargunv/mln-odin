@@ -515,8 +515,8 @@ when FEATURE_LAYER_BACKGROUND {
 		faded := mln_style.evaluated_faded(&evaluated.background_pattern)
 		from, to: ^mln_style.Style_Image
 		if to_id := faded.to.image_id; to_id != "" {
-			from = mln_engine.image_store_image(cx.parameters.images, faded.from.image_id)
-			to = mln_engine.image_store_image(cx.parameters.images, to_id)
+			from = mln_engine.render_layer_update_cx_style_image(cx, faded.from.image_id, .Pattern)
+			to = mln_engine.render_layer_update_cx_style_image(cx, to_id, .Pattern)
 		}
 		if from != nil && to != nil {
 			// `patterns` keeps the images it packed alive, so an equal pointer

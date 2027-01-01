@@ -1367,7 +1367,7 @@ port__layer__dynamic__a_build_reads_its_resources_and_images :: proc(t: ^testing
 	add(&resolved, 1, "file:///x", .Tile_Data, 9)
 	images := make(Image_Dependencies)
 	defer image_dependencies_destroy(&images)
-	images[strings.clone("shared")] = .Pattern
+	images[strings.clone("shared")] = image_request(.Pattern)
 	cx := Dynamic_Build_Cx {
 		layers             = {layer},
 		image_dependencies = &images,
@@ -1393,8 +1393,8 @@ port__layer__dynamic__a_build_reads_its_resources_and_images :: proc(t: ^testing
 		dynamic_build_cx_depend_on_image(&cx, name)
 	}
 	testing.expect_value(t, len(images), 2)
-	testing.expect_value(t, images["icon"], Image_Store_Image_Type.Icon)
-	testing.expect_value(t, images["shared"], Image_Store_Image_Type.Pattern)
+	testing.expect_value(t, images["icon"], image_request(.Icon))
+	testing.expect_value(t, images["shared"], image_request(.Pattern))
 }
 
 // The wire keeps every field of a bucket but its held resources, and a message
@@ -1659,6 +1659,7 @@ Encode :: struct {
 	parameters:      Paint_Parameters,
 	targets:         Shared_Targets,
 	placements:      Placements,
+	images:          Image_Store,
 }
 
 encode_init :: proc(t: ^testing.T, self: ^Encode, context_: ^Draw_Context) {
@@ -1667,6 +1668,7 @@ encode_init :: proc(t: ^testing.T, self: ^Encode, context_: ^Draw_Context) {
 	defer transform_destroy(&transform)
 	testing.expect(t, transform_resize(&transform, {size.width, size.height}) == nil)
 	self.frame = render_frame_make(&transform.state.view, false, nil)
+	self.images = image_store_default()
 	self.clip_masks, self.layer_composite = clip_masks_default(), layer_composite_default()
 	target := Paint_Target {
 		pixel_ratio     = 1.0,
@@ -1677,7 +1679,7 @@ encode_init :: proc(t: ^testing.T, self: ^Encode, context_: ^Draw_Context) {
 }
 
 encode_stores :: proc(self: ^Encode) -> Frame_Stores {
-	return {placements = &self.placements}
+	return {placements = &self.placements, images = &self.images}
 }
 
 encode_destroy :: proc(self: ^Encode) {
@@ -1685,6 +1687,7 @@ encode_destroy :: proc(self: ^Encode) {
 	layer_composite_destroy(&self.layer_composite)
 	clip_masks_destroy(&self.clip_masks)
 	render_frame_destroy(&self.frame)
+	image_store_destroy(&self.images)
 }
 
 // A layer of a raster or raster-dem type has the value of a tile until the tile

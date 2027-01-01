@@ -433,10 +433,15 @@ sprite_url :: proc(base: string, pixel_ratio: f32, extension: string, allocator 
 // Returns memory from `allocator`.
 @(private = "file", require_results)
 encode_font_stack :: proc(font_stack: ^Font_Stack, allocator := context.allocator) -> string {
+	return encode_component(font_stack_to_string(font_stack, context.temp_allocator), allocator)
+}
+
+// `value` as one component of a URL's path. Returns memory from `allocator`.
+@(private, require_results)
+encode_component :: proc(value: string, allocator := context.allocator) -> string {
 	hex := "0123456789abcdef"
 	encoded := strings.builder_make(allocator)
-	names := font_stack_to_string(font_stack, context.temp_allocator)
-	for byte_ in transmute([]u8)names {
+	for byte_ in transmute([]u8)value {
 		if support.is_ascii_alphanumeric(byte_) || byte_ == '-' || byte_ == '_' || byte_ == '.' || byte_ == '~' {
 			strings.write_byte(&encoded, byte_)
 		} else {

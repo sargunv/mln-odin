@@ -95,6 +95,17 @@ vertical_text_destroy :: proc(self: ^Vertical_Text) {
 	self^ = {}
 }
 
+// The icon of a feature. Its id comes from the feature's allocator.
+@(private)
+Symbol_Icon :: struct {
+	id:    string, // Owned.
+	// The size one zoom above the tile's, which layout and the collision boxes use.
+	size:  f32,
+	// The highest physical scale that the tile draws it at while the map zooms, for
+	// a sprite that is made for it.
+	scale: f32,
+}
+
 // A feature of a symbol layout, with what the layout finds for it.
 //
 // Make it with `symbol_feature_make`; free it with `symbol_feature_destroy`.
@@ -115,7 +126,7 @@ Symbol_Feature :: struct {
 	// What laying out `formatted_text` vertically takes, for a label that font
 	// faces shape and that may be laid out vertically; else nil.
 	vertical_text:     ^Vertical_Text, // Owned.
-	icon:              Maybe(mln_style.Expression_Image), // Owned.
+	icon:              Maybe(Symbol_Icon), // Owned.
 	sort_key:          f32,
 	index:             int,
 	// Whether the geometry is in an overzoomed ancestor tile's
@@ -161,7 +172,7 @@ symbol_feature_clone :: proc(self: ^Symbol_Feature, allocator := context.allocat
 		copied.vertical_text = new_clone(vertical_text_clone(self.vertical_text, allocator), allocator)
 	}
 	if icon, ok := &self.icon.?; ok {
-		copied.icon = mln_style.expression_image_clone(icon, allocator)
+		copied.icon = Symbol_Icon{strings.clone(icon.id, allocator), icon.size, icon.scale}
 	}
 	return copied
 }
@@ -180,7 +191,7 @@ symbol_feature_destroy :: proc(self: ^Symbol_Feature) {
 		free(self.vertical_text, self.allocator)
 	}
 	if icon, ok := &self.icon.?; ok {
-		mln_style.expression_image_destroy(icon, self.allocator)
+		delete(icon.id, self.allocator)
 	}
 	self^ = {}
 }

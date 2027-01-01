@@ -76,13 +76,16 @@ Variable_Offset :: struct {
 
 @(private)
 Joint_Placement :: struct {
-	text:      bool,
-	icon:      bool,
+	text:           bool,
+	icon:           bool,
 	// Outside the viewport, but within the collision index's viewport
 	// padding of its edge. Because these symbols aren't onscreen yet, we can
 	// skip the "fade in" animation, and if a subsequent viewport change
 	// brings them into view, they'll be fully visible right away.
-	skip_fade: bool,
+	skip_fade:      bool,
+	// Whether each part is outside the viewport, as `skip_fade` says.
+	text_offscreen: bool,
+	icon_offscreen: bool,
 }
 
 @(private)
@@ -1203,6 +1206,34 @@ symbol_placement_commit :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Commit_
 	return placed
 }
 
+// Adds the images of `bucket` that can change in place, and that `symbols` shows in
+// the viewport, to `visible`.
+@(private = "file")
+note_visible_images :: proc(
+	bucket: ^Symbol_Bucket,
+	state: ^Symbol_Placement_State,
+	symbols: ^Symbols,
+	visible: ^mln_engine.Image_Names,
+) {
+	for image in bucket.symbol_instance_pools.images {
+		if image.name in visible || image.symbol < 0 || image.symbol >= len(state.cross_tile_ids) {
+			continue
+		}
+		id := state.cross_tile_ids[image.symbol]
+		opacity := (&symbols.opacities[id]) or_continue
+		placement := symbols.placements[id]
+		shows: bool
+		if image.inline {
+			shows = !mln_engine.opacity_state_is_hidden(opacity.text) && !placement.text_offscreen
+		} else {
+			shows = !mln_engine.opacity_state_is_hidden(opacity.icon) && !placement.icon_offscreen
+		}
+		if shows {
+			mln_engine.image_names_add(visible, image.name)
+		}
+	}
+}
+
 @(private = "file")
 symbol_placement_update :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Placement_Update_Cx) {
 	ground_id: Maybe(u64)
@@ -1274,6 +1305,7 @@ symbol_placement_update :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Placeme
 						seen_cross_tile_ids,
 					)
 				}
+				note_visible_images(bucket, state, &self.current, cx.visible_images)
 				changes.dynamic_ = shown_update_bucket_positions(
 					&shown,
 					bucket,

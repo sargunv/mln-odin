@@ -1077,7 +1077,7 @@ Engine_Prepare_Cx_Ro :: struct {
 	picked:                  []Overscaled_Tile_ID, // Borrowed: valid until the plugin's `prepare` returns.
 	destination:             mln_plugin.Shared_Target_Info,
 	paint_resources:         ^Paint_Resources, // Borrowed: valid until the plugin's `prepare` returns.
-	images:                  ^Image_Store, // Borrowed: valid until the plugin's `prepare` returns.
+	cx:                      ^Dynamic_Prepare_Cx, // Borrowed: valid until the plugin's `prepare` returns.
 }
 
 // The `ro` of an `mln_plugin.Prepare_Cx`, as `&ro.prepare_cx_read_backend`.
@@ -1088,7 +1088,7 @@ engine_prepare_cx_ro_make :: proc(
 	picked: []Overscaled_Tile_ID,
 	destination: mln_plugin.Shared_Target_Info,
 	paint_resources: ^Paint_Resources,
-	images: ^Image_Store,
+	cx: ^Dynamic_Prepare_Cx,
 ) -> Engine_Prepare_Cx_Ro {
 	return {
 		prepare_cx_read_backend = {vtable = &engine_prepare_cx_ro_vtable},
@@ -1096,7 +1096,7 @@ engine_prepare_cx_ro_make :: proc(
 		picked = picked,
 		destination = destination,
 		paint_resources = paint_resources,
-		images = images,
+		cx = cx,
 	}
 }
 
@@ -1168,7 +1168,7 @@ engine_prepare_cx_ro_destination_info :: proc(
 
 @(private = "file")
 engine_prepare_cx_ro_style_image_version :: proc(backend: ^mln_plugin.Prepare_Cx_Read_Backend) -> u64 {
-	return container_of(backend, Engine_Prepare_Cx_Ro, "prepare_cx_read_backend").images.images_version
+	return container_of(backend, Engine_Prepare_Cx_Ro, "prepare_cx_read_backend").cx.style_image_version
 }
 
 @(private = "file")
@@ -1180,7 +1180,8 @@ engine_prepare_cx_ro_style_image_info :: proc(
 	ok: bool,
 ) {
 	self := container_of(backend, Engine_Prepare_Cx_Ro, "prepare_cx_read_backend")
-	img := image_store_image(self.images, name)
+	dynamic_prepare_cx_record_image(self.cx, name)
+	img := image_store_image(self.cx.images, name)
 	if img == nil {
 		return {}, false
 	}
@@ -1199,7 +1200,8 @@ engine_prepare_cx_ro_style_image_info :: proc(
 @(private = "file")
 engine_prepare_cx_ro_style_image_pixels :: proc(backend: ^mln_plugin.Prepare_Cx_Read_Backend, name: string) -> []u8 {
 	self := container_of(backend, Engine_Prepare_Cx_Ro, "prepare_cx_read_backend")
-	img := image_store_image(self.images, name)
+	dynamic_prepare_cx_record_image(self.cx, name)
+	img := image_store_image(self.cx.images, name)
 	if img == nil {
 		return nil
 	}
@@ -1215,7 +1217,7 @@ engine_prepare_cx_ro_style_image_pixels :: proc(backend: ^mln_plugin.Prepare_Cx_
 @(private)
 Engine_Prepare_Cx_Rw :: struct {
 	prepare_cx_backend: mln_plugin.Prepare_Cx_Backend,
-	images:             ^Image_Store,
+	cx:                 ^Dynamic_Prepare_Cx,
 	layer_id:           string,
 	// The layer's values of its tiles.
 	tiles:              ^Tile_Map(support.Erased),
@@ -1228,7 +1230,7 @@ Engine_Prepare_Cx_Rw :: struct {
 // The `rw` of an `mln_plugin.Prepare_Cx`, as `&rw.prepare_cx_backend`.
 @(private, require_results)
 engine_prepare_cx_rw_make :: proc(
-	images: ^Image_Store,
+	cx: ^Dynamic_Prepare_Cx,
 	layer_id: string,
 	tiles: ^Tile_Map(support.Erased),
 	res: Engine_Resources,
@@ -1238,7 +1240,7 @@ engine_prepare_cx_rw_make :: proc(
 ) -> Engine_Prepare_Cx_Rw {
 	return {
 		prepare_cx_backend = {vtable = &engine_prepare_cx_rw_vtable},
-		images = images,
+		cx = cx,
 		layer_id = layer_id,
 		tiles = tiles,
 		res = res,
@@ -1343,8 +1345,7 @@ engine_prepare_cx_rw_style_image_texture :: proc(
 	name: string,
 ) -> ^mln_plugin.Texture {
 	self := container_of(backend, Engine_Prepare_Cx_Rw, "prepare_cx_backend")
-	resources := self.res.inner
-	inner, ok := draw_context_style_image_texture(resources.context_, resources.gpu, self.images, name)
+	inner, ok := dynamic_prepare_cx_style_image_texture(self.cx, name)
 	if !ok {
 		return nil
 	}
@@ -1674,8 +1675,8 @@ tile_at :: proc(tiles: []Engine_Tile, index: int) -> ^mln_plugin.Tile {
 @(private = "file")
 INVALID_TARGET :: "target was not created by the mln_engine host"
 
-// Lends `group` through `lent`, which the draws' adapter keeps for it.
-@(private = "file", require_results)
+// Lends `group` through `lent`, which the caller keeps for it.
+@(private, require_results)
 lend_group :: proc(lent: ^Group_Draw_Group_Backend, group: ^Group) -> ^mln_plugin.Draw_Group {
 	lent^ = {
 		draw_group_backend = {vtable = &group_draw_group_backend_vtable},

@@ -1428,7 +1428,7 @@ dynamic_layer_values_make :: proc(
 ) {
 	transitioning := mln_style.dynamic_layer_style_untransitioned_paint(style, allocator)
 	evaluated := dynamic_evaluated_layer_create(support.arc_clone(style), layer_type, allocator)
-	base = render_layer_base_make(erased_evaluated_layer_retain(&evaluated.erased_evaluated_layer))
+	base = render_layer_base_make(erased_evaluated_layer_retain(&evaluated.erased_evaluated_layer), allocator)
 	values = {
 		style         = style,
 		transitioning = transitioning,
@@ -1640,18 +1640,29 @@ Dynamic_Tile_Cx :: struct {
 // Context passed to a `Dynamic_Layer_Instance`'s `prepare`. Stack-built; its
 // pointers and slices are borrowed: valid until the hook returns.
 Dynamic_Prepare_Cx :: struct {
-	base:            ^Render_Layer_Base,
-	values:          ^Dynamic_Layer_Values,
+	base:                ^Render_Layer_Base,
+	values:              ^Dynamic_Layer_Values,
 	// The layer's values of its tiles, whose type is the instance's.
-	tiles:           ^Tile_Map(support.Erased),
-	picked:          []Overscaled_Tile_ID,
-	res:             Resources,
-	frame:           ^Layer_Frame,
-	images:          ^Image_Store,
+	tiles:               ^Tile_Map(support.Erased),
+	picked:              []Overscaled_Tile_ID,
+	res:                 Resources,
+	frame:               ^Layer_Frame,
+	images:              ^Image_Store,
 	// nil in a drape.
-	targets:         ^Shared_Targets,
+	targets:             ^Shared_Targets,
 	// The paint resources held for this layer.
-	paint_resources: ^Paint_Resources,
+	paint_resources:     ^Paint_Resources,
+	// What `prepare` may keep what it looked up of the style's images by.
+	style_image_version: u64,
+}
+
+// Asks for the sprite plugin's image `name` for as long as the layer's
+// `style_image_version` stays, if it is one: what `prepare` does for each style
+// image that it looks up.
+dynamic_prepare_cx_record_image :: proc(self: ^Dynamic_Prepare_Cx, name: string) {
+	if image_store_owns_sprite(self.images, name) {
+		image_dependencies_need(&self.base.image_dependencies, name, image_request(.Icon))
+	}
 }
 
 // The texture of the style's image `name`, a new handle; not ok without the
@@ -1663,6 +1674,7 @@ dynamic_prepare_cx_style_image_texture :: proc(
 	texture: Texture,
 	ok: bool,
 ) {
+	dynamic_prepare_cx_record_image(self, name)
 	return draw_context_style_image_texture(self.res.context_, self.res.gpu, self.images, name)
 }
 
@@ -1878,7 +1890,7 @@ dynamic_build_cx_populate_binders :: proc(
 // `name`.
 dynamic_build_cx_depend_on_image :: proc(self: ^Dynamic_Build_Cx, name: string) {
 	if self.image_dependencies != nil {
-		image_dependencies_need(self.image_dependencies, name, .Icon)
+		image_dependencies_add_icon(self.image_dependencies, name)
 	}
 }
 
@@ -2895,6 +2907,15 @@ Dynamic_Hosted :: struct {
 	// `removals` of `layer_update_parameters_prune_offscreen`.
 	retains:         bool,
 	removals:        u64,
+	// The version at which `base.image_dependencies` were collected, nil for none.
+	// They are kept while it stays, so that an instance may keep that an image is
+	// missing, and a cached drape may skip `prepare`, without an end to the
+	// image's fetch.
+	images_version:  Maybe(u64),
+	// Added to the image store's version: it grows when the layer's style or paint
+	// drops `base.image_dependencies`, so that the instance looks up its images
+	// again.
+	images_epoch:    u64,
 	// What the layer's containers and its box come from.
 	allocator:       runtime.Allocator,
 }
@@ -2956,6 +2977,16 @@ dynamic_hosted_use_projection_variant :: proc(self: ^Dynamic_Hosted, variant: ml
 	if variant != self.base.projection_variant {
 		self.base.projection_variant = variant
 		dynamic_hosted_retire_draws(self)
+	}
+}
+
+// Forgets the images that the layer asked for, for it to ask again.
+@(private = "file")
+dynamic_hosted_reset_images :: proc(self: ^Dynamic_Hosted) {
+	if len(self.base.image_dependencies) != 0 {
+		image_dependencies_clear(&self.base.image_dependencies)
+		self.images_version = nil
+		self.images_epoch += 1
 	}
 }
 
@@ -3039,6 +3070,11 @@ dynamic_hosted_draw :: proc(
 	frame := paint_parameters_frame(parameters)
 	defer layer_frame_destroy(&frame)
 	dynamic_hosted_ready_tiles(self, gpu, parameters.context_, &frame, tiles)
+	images_version := images.images_version + self.images_epoch
+	if self.images_version != images_version {
+		image_dependencies_clear(&self.base.image_dependencies)
+		self.images_version = images_version
+	}
 	picked := self.picked[:] if is_map else slice.from_ptr(drape.tile_id, 1)
 	draws_begin(draws)
 	cx := Dynamic_Prepare_Cx {
@@ -3051,6 +3087,7 @@ dynamic_hosted_draw :: proc(
 		images = images,
 		targets = targets,
 		paint_resources = &self.paint_resources,
+		style_image_version = images_version,
 	}
 	dynamic_layer_instance_prepare(self.instance, &cx, tiles, draws)
 	draw_tiles := make([dynamic]Unwrapped_Tile_ID, 0, len(tiles), context.temp_allocator)
@@ -3111,6 +3148,7 @@ dynamic_hosted_vtable := Render_Layer_VTable {
 	remove_frame_draws = dynamic_hosted_remove_frame_draws,
 	clear_offscreen = dynamic_hosted_clear_offscreen,
 	main_group = dynamic_hosted_main_group,
+	frame_draws = dynamic_hosted_frame_draws,
 	draw_groups = dynamic_hosted_draw_groups,
 	shadow_group = dynamic_hosted_shadow_group,
 	upload = dynamic_hosted_upload,
@@ -3204,6 +3242,7 @@ dynamic_hosted_restyle :: proc(
 ) {
 	hosted := dynamic_hosted_self(self)
 	dynamic_hosted_retire_draws(hosted)
+	dynamic_hosted_reset_images(hosted)
 	if recovered := mln_style.dynamic_layer_style_recover(style); recovered != nil {
 		if recovered.layer_type == hosted.layer_type.config.style {
 			support.arc_release(hosted.values.style)
@@ -3241,6 +3280,10 @@ dynamic_hosted_evaluate :: proc(self: ^Render_Layer, parameters: ^mln_style.Prop
 		evaluated  = evaluated,
 	}
 	evaluation := dynamic_layer_instance_evaluate(hosted.instance, &cx)
+	if len(hosted.base.image_dependencies) != 0 &&
+	   !mln_style.dynamic_evaluated_paint_equal(&evaluated.paint, &hosted.values.evaluated.paint) {
+		dynamic_hosted_reset_images(hosted)
+	}
 	hosted.base.passes = evaluation_passes(evaluation)
 	hosted.base.evaluation = evaluation
 	layer_values_set_evaluated(&hosted.values, &hosted.base, evaluated)
@@ -3587,6 +3630,12 @@ dynamic_hosted_clear_offscreen :: proc(self: ^Render_Layer) {
 @(private = "file")
 dynamic_hosted_main_group :: proc(self: ^Render_Layer) -> ^Group {
 	return &dynamic_hosted_self(self).draws.main
+}
+
+@(private = "file")
+dynamic_hosted_frame_draws :: proc(self: ^Render_Layer) -> ^Draws {
+	hosted := dynamic_hosted_self(self)
+	return &hosted.draws if hosted.base.is_renderable else nil
 }
 
 @(private = "file")

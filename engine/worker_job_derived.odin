@@ -28,8 +28,11 @@ job_write :: proc(self: ^Job, w: ^mln_wire.Writer) {
 		mln_wire.write_tag(w, 2)
 		mln_wire.raw_write(&v.data, w)
 		mln_style.raster_encoding_write(&v.encoding, w)
-	case Job_Resource:
+	case Sprite_Prepare:
 		mln_wire.write_tag(w, 3)
+		sprite_prepare_write(&v, w)
+	case Job_Resource:
+		mln_wire.write_tag(w, 4)
 		resource_layer_type_write(&v.layer_type, w)
 		mln_wire.u32_write(&v.kind, w)
 		mln_wire.string_write(&v.url, w)
@@ -62,6 +65,12 @@ job_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where 
 				v.encoding = mln_style.raster_encoding_read(type_of(v.encoding), r) or_break read
 			}
 		case 3:
+			variant: Sprite_Prepare
+			value = variant
+			if v, is := &value.(Sprite_Prepare); is {
+				v^ = sprite_prepare_read(type_of(v^), r) or_break read
+			}
+		case 4:
 			variant: Job_Resource
 			value = variant
 			if v, is := &value.(Job_Resource); is {
@@ -221,8 +230,11 @@ job_result_write :: proc(self: ^Job_Result, w: ^mln_wire.Writer) {
 	case Decoded_Resource:
 		mln_wire.write_tag(w, 5)
 		decoded_resource_write(&v, w)
-	case Job_Result_Failed:
+	case Sprite_Output:
 		mln_wire.write_tag(w, 6)
+		sprite_output_write(&v, w)
+	case Job_Result_Failed:
+		mln_wire.write_tag(w, 7)
 		mln_style.error_write(&v.error, w)
 	}
 }
@@ -265,6 +277,12 @@ job_result_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool)
 				v^ = decoded_resource_read(type_of(v^), r) or_break read
 			}
 		case 6:
+			variant: Sprite_Output
+			value = variant
+			if v, is := &value.(Sprite_Output); is {
+				v^ = sprite_output_read(type_of(v^), r) or_break read
+			}
+		case 7:
 			variant: Job_Result_Failed
 			value = variant
 			if v, is := &value.(Job_Result_Failed); is {

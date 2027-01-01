@@ -254,10 +254,8 @@ Symbol_Size_Binder_Constant_Covering_Ranges :: struct {
 }
 
 @(private)
-Symbol_Size_Binder_Source_Function :: struct {
-	expression:    mln_style.Property_Expression(f32), // Owned.
-	default_value: f32,
-}
+// A size that each symbol's own vertices have.
+Symbol_Size_Binder_Source_Function :: struct {}
 
 @(private)
 Symbol_Size_Binder_Composite_Function :: struct {
@@ -278,9 +276,7 @@ symbol_size_binder_clone :: proc(self: ^Symbol_Size_Binder, allocator := context
 		}
 		return copied
 	case Symbol_Size_Binder_Source_Function:
-		copied := v
-		copied.expression = mln_style.property_expression_clone(&v.expression, allocator)
-		return copied
+		return v
 	case Symbol_Size_Binder_Composite_Function:
 		copied := v
 		copied.expression = mln_style.property_expression_clone(&v.expression, allocator)
@@ -298,7 +294,6 @@ symbol_size_binder_destroy :: proc(self: ^Symbol_Size_Binder, allocator := conte
 			mln_style.property_expression_destroy(expression, allocator)
 		}
 	case Symbol_Size_Binder_Source_Function:
-		mln_style.property_expression_destroy(&v.expression, allocator)
 	case Symbol_Size_Binder_Composite_Function:
 		mln_style.property_expression_destroy(&v.expression, allocator)
 	}
@@ -330,17 +325,17 @@ symbol_size_binder_make :: proc(
 		return mln_style.property_expression_evaluate(expression, &cx, default_value)
 	}
 
-	expression: mln_style.Property_Expression(f32)
+	expression: ^mln_style.Property_Expression(f32)
 	switch &value in size_property {
 	case mln_style.Property_Value_Undefined:
 		return Symbol_Size_Binder_Constant{layout_size = default_value, default_value = default_value}
 	case f32:
 		return Symbol_Size_Binder_Constant{layout_size = value, default_value = default_value}
 	case mln_style.Property_Expression(f32):
-		expression = mln_style.property_expression_clone(&value, allocator)
+		expression = &value
 	}
 	if expression.base.is_feature_constant {
-		layout_size := size_at(&expression, tile_zoom + 1.0, &canonical, default_value)
+		layout_size := size_at(expression, tile_zoom + 1.0, &canonical, default_value)
 		// A feature-constant expression without a zoom dependency (e.g.
 		// one that only depends on the global state) has no zoom curve.
 		covering_ranges: Maybe(Symbol_Size_Binder_Constant_Covering_Ranges)
@@ -353,24 +348,24 @@ symbol_size_binder_make :: proc(
 			covering_ranges = Symbol_Size_Binder_Constant_Covering_Ranges {
 				zoom_levels = zoom_levels,
 				sizes = {
-					min = size_at(&expression, zoom_levels.min, &canonical, default_value),
-					max = size_at(&expression, zoom_levels.max, &canonical, default_value),
+					min = size_at(expression, zoom_levels.min, &canonical, default_value),
+					max = size_at(expression, zoom_levels.max, &canonical, default_value),
 				},
 			}
 		}
 		return Symbol_Size_Binder_Constant {
 			layout_size = layout_size,
 			covering_ranges = covering_ranges,
-			expression = expression,
+			expression = mln_style.property_expression_clone(expression, allocator),
 			default_value = default_value,
 			canonical = canonical,
 		}
 	}
 	if expression.base.is_zoom_constant {
-		return Symbol_Size_Binder_Source_Function{expression = expression, default_value = default_value}
+		return Symbol_Size_Binder_Source_Function{}
 	}
 	return Symbol_Size_Binder_Composite_Function {
-		expression = expression,
+		expression = mln_style.property_expression_clone(expression, allocator),
 		default_value = default_value,
 		layout_zoom = tile_zoom + 1.0,
 		covering_zoom_stops = mln_style.property_expression_base_covering_stops(
@@ -381,34 +376,42 @@ symbol_size_binder_make :: proc(
 	}
 }
 
+// What the vertices of a symbol of `feature` hold of its size, which is
+// `layout_size` one zoom above the tile's.
 @(private)
 symbol_size_binder_vertex_size_data :: proc(
 	self: ^Symbol_Size_Binder,
 	feature: ^mln_style.Geometry_Tile_Feature,
 	canonical: ^mln_style.Canonical_Tile_ID,
+	layout_size: f32,
 ) -> mln_style.Range(f32) {
-	// The size of `feature`; at `zoom` where the context has one.
-	size_in :: proc(
-		expression: ^mln_style.Property_Expression(f32),
-		cx: mln_style.Evaluation_Context,
+	size_at :: proc(
+		binder: ^Symbol_Size_Binder_Composite_Function,
+		zoom: f64,
+		feature: ^mln_style.Geometry_Tile_Feature,
 		canonical: ^mln_style.Canonical_Tile_ID,
-		default_value: f32,
+		layout_size: f32,
 	) -> f32 {
-		cx := cx
-		cx.canonical = canonical
-		return mln_style.property_expression_evaluate(expression, &cx, default_value)
+		if zoom == binder.layout_zoom {
+			return layout_size
+		}
+		cx := mln_style.Evaluation_Context {
+			zoom      = zoom,
+			feature   = feature,
+			canonical = canonical,
+		}
+		return mln_style.property_expression_evaluate(&binder.expression, &cx, binder.default_value)
 	}
 
 	switch &v in self {
 	case Symbol_Size_Binder_Constant:
 	case Symbol_Size_Binder_Source_Function:
-		size := size_in(&v.expression, {feature = feature}, canonical, v.default_value)
-		return {min = size, max = size}
+		return {min = layout_size, max = layout_size}
 	case Symbol_Size_Binder_Composite_Function:
 		stops := v.covering_zoom_stops
 		return {
-			min = size_in(&v.expression, {zoom = stops.min, feature = feature}, canonical, v.default_value),
-			max = size_in(&v.expression, {zoom = stops.max, feature = feature}, canonical, v.default_value),
+			min = size_at(&v, stops.min, feature, canonical, layout_size),
+			max = size_at(&v, stops.max, feature, canonical, layout_size),
 		}
 	}
 	return {}

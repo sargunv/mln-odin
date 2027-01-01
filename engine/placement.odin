@@ -260,22 +260,24 @@ Commit_Cx :: struct {
 // are borrowed: valid until the hook returns.
 Placement_Update_Cx :: struct {
 	// The view the frame draws.
-	view:    ^View,
+	view:           ^View,
 	// The map's mode.
-	mode:    Map_Mode,
+	mode:           Map_Mode,
 	// Whether the frame placed, or dropped the placement.
-	placed:  bool,
+	placed:         bool,
 	// The ground the current placement's marks stand on, where terrain
 	// draws; nil elsewhere.
-	ground:  ^Terrain_Elevation,
+	ground:         ^Terrain_Elevation,
 	// The current placement's index, whose query data the participant
 	// keeps up to date with how its buckets sort their features.
-	index:   ^Collision_Index,
+	index:          ^Collision_Index,
 	// The buckets of the frame's tiles.
-	buckets: ^Laid_Buckets,
+	buckets:        ^Laid_Buckets,
 	// The buckets whose vertices changed, which the draws that copied them
 	// copy again.
-	changed: ^Changed_Buckets,
+	changed:        ^Changed_Buckets,
+	// The images that can change, of those that the placement shows.
+	visible_images: ^Image_Names,
 }
 
 // What a `Placement_Type.prepare` says of the participant's own inputs: the

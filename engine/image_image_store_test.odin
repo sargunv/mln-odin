@@ -2,10 +2,12 @@
 #+private file
 package mln_engine
 
+import "base:runtime"
 import "core:fmt"
 import "core:slice"
 import "core:strings"
 import "core:testing"
+import mln_plugin "mln:plugin_sdk"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
@@ -27,7 +29,7 @@ image :: proc(id: string, size: u32, pixel_ratio: f32, sdf: bool) -> ^mln_style.
 icons_of :: proc(ids_: []string) -> Image_Dependencies {
 	wants := make(Image_Dependencies, context.temp_allocator)
 	for id in ids_ {
-		wants[id] = .Icon
+		wants[id] = image_request(.Icon)
 	}
 	return wants
 }
@@ -323,7 +325,7 @@ image__image_store__tests__missing_images_are_asked_for_once_the_sprite_loads ::
 	expect_ids(t, missing(&store), {})
 
 	// A new wait for more images asks for all it lacks.
-	wants["post"] = .Icon
+	wants["post"] = image_request(.Icon)
 	wait: Image_Wait
 	testing.expect(t, !resolves(&store, &wants, &wait))
 	expect_ids(t, missing(&store), {"post", "pre"})
@@ -428,7 +430,7 @@ image__image_store__tests__requested_images_in_use_stay_past_the_cache_size :: p
 	image_store_add_image(&store, image("sprite", 16, 1.0, false))
 	wants := icons_of({"sprite"})
 	for i in 0 ..< COUNT {
-		wants[fmt.tprintf("a%d", i)] = .Icon
+		wants[fmt.tprintf("a%d", i)] = image_request(.Icon)
 	}
 
 	// One tile's wait: asks for the missing images, which the app adds, and
@@ -451,7 +453,7 @@ image__image_store__tests__requested_images_in_use_stay_past_the_cache_size :: p
 	expect_ids(t, unused(&store, keys(wants)), {})
 
 	for i in 0 ..< COUNT {
-		wants[fmt.tprintf("b%d", i)] = .Icon
+		wants[fmt.tprintf("b%d", i)] = image_request(.Icon)
 	}
 	request(t, &store, &wants)
 	testing.expect(t, image_store_exceeds_cache_size_limit(&store))
@@ -499,7 +501,7 @@ port__image__image_store__a_resolve_keeps_patterns_and_icons_apart :: proc(t: ^t
 		image_store_add_image(&store, image(id, 16, 1.0, false))
 	}
 	wants := icons_of({"icon", "missing"})
-	wants["pattern"] = .Pattern
+	wants["pattern"] = image_request(.Pattern)
 	wait: Image_Wait
 	testing.expect(t, !resolves(&store, &wants, &wait))
 	image_store_begin_update(&store)
@@ -607,4 +609,57 @@ port__image__image_store__held_ids_and_frames_outlive_a_change :: proc(t: ^testi
 	wait = {}
 	testing.expect(t, !resolves(&store, &wants, &wait))
 	expect_ids(t, missing(&store), {"large"})
+}
+
+@(test)
+image__image_store__tests__needs_sprite_only_matches_owned_collections :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Dummy :: struct {}
+	@(static) dummy_type := mln_plugin.Sprite_Plugin_Type(Dummy, struct {}) {
+		name = "test.dummy",
+		prepare = proc(
+			_plugin: ^Dummy,
+			_request: ^mln_plugin.Sprite_Request,
+			allocator: runtime.Allocator,
+		) -> (
+			mln_plugin.Prepared_Sprite,
+			mln_plugin.Error,
+		) {
+			info := mln_plugin.Style_Image_Info {
+				width       = 1,
+				height      = 1,
+				pixel_ratio = 1.0,
+			}
+			return mln_plugin.Prepared_Sprite_Pixels{info, make([]u8, 4, allocator)}, nil
+		},
+	}
+	builder := registry_builder_make()
+	testing.expect(t, registry_builder_add_sprite_plugin(&builder, Dummy{}, &dummy_type) == nil)
+	registry := registry_builder_build(builder)
+	defer support.arc_release(registry)
+
+	collection := mln_style.Sprite_Collection {
+		kind               = strings.clone("test.dummy"),
+		assets             = make(map[string]mln_style.Sprite_Asset),
+		contents_allocator = context.allocator,
+	}
+	collection.assets[strings.clone("a")] = {
+		options = strings.clone("{}"),
+	}
+	sprite := mln_style.Sprite {
+		id     = strings.clone("icons"),
+		source = support.arc_create(collection, mln_style.sprite_collection_destroy),
+	}
+	defer mln_style.sprite_destroy(&sprite)
+
+	store := image_store_default()
+	defer image_store_destroy(&store)
+	changed := image_store_set_sprites(&store, {sprite}, registry)
+	defer image_names_destroy(&changed)
+	testing.expect(t, image_store_owns_sprite(&store, "icons:a"))
+	testing.expect(t, image_store_needs_sprite(&store, "icons:a", 1, true))
+	for id in ([?]string{"other:a", "plain"}) {
+		testing.expect(t, !image_store_owns_sprite(&store, id))
+		testing.expect(t, !image_store_needs_sprite(&store, id, 1, true))
+	}
 }

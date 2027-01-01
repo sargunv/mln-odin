@@ -15,3 +15,20 @@ image_store_image_type_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: 
 	}
 	return T(tag), true
 }
+
+@(private)
+image_request_write :: proc(self: ^Image_Request, w: ^mln_wire.Writer) {
+	mln_wire.bool_write(&self.icon, w)
+	mln_wire.bool_write(&self.pattern, w)
+	mln_wire.bool_write(&self.placement_only, w)
+	mln_wire.u8_write(&self.scale, w)
+}
+
+@(private)
+image_request_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Image_Request {
+	value.icon = mln_wire.bool_read(type_of(value.icon), r) or_return
+	value.pattern = mln_wire.bool_read(type_of(value.pattern), r) or_return
+	value.placement_only = mln_wire.bool_read(type_of(value.placement_only), r) or_return
+	value.scale = mln_wire.u8_read(type_of(value.scale), r) or_return
+	return value, true
+}

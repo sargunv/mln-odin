@@ -300,16 +300,8 @@ symbol_layout_prepare_symbols :: proc(
 		text_offset: [2]f32
 		icon_offset: [2]f32
 		variable_anchors: Maybe(mln_style.Variable_Anchor_Offset_Collection)
-		// The contexts a zoom level up, which sizes evaluate in, and at the
-		// layout's zoom.
-		next_zoom := feature_context(self.zoom + 1.0, feature, &self.canonical_id, &self.world)
 		cx := feature_context(self.zoom, feature, &self.canonical_id, &self.world)
 		bucket_size, layout_size := layout_feature.text_sizes[0], layout_feature.text_sizes[1]
-		layout_icon_size := evaluate_size(
-			&self.icon_size,
-			&next_zoom,
-			mln_style.SYMBOL_LAYOUT_PROPERTIES_DEFAULT_ICON_SIZE,
-		)
 		shaping_text_size := layout_size if layout_size > 0.0 else bucket_size
 		shaping_bucket_text_size := bucket_size if bucket_size > 0.0 else shaping_text_size
 
@@ -450,8 +442,10 @@ symbol_layout_prepare_symbols :: proc(
 			}
 		}
 
+		layout_icon_size := f32(1.0)
 		if icon, ok := &layout_feature.icon.?; ok {
-			if image, found := &icons[icon.image_id]; found {
+			layout_icon_size = icon.size
+			if image, found := &icons[icon.id]; found {
 				icon_offset = mln_style.evaluated_evaluate(&layout.icon_offset, &cx)
 				shaped_icon = mln_engine.positioned_icon_make(
 					image,

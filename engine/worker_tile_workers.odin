@@ -531,7 +531,7 @@ jobs_decode :: proc(
 		self.stats.needs_deps += 1
 	case Job_Result_Needs_Data:
 		self.stats.needs_data += 1
-	case Layout_Output, Raster_Image, DEM_Data, Decoded_Resource, Job_Result_Failed:
+	case Layout_Output, Raster_Image, DEM_Data, Decoded_Resource, Sprite_Output, Job_Result_Failed:
 	}
 	return result, true
 }

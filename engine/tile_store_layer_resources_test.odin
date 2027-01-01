@@ -1534,7 +1534,7 @@ port__tile_store__tile_mut__a_waiting_layout_starts_anew_when_its_images_change 
 			mln_style.sorted_set_insert(&needs.unavailable_images, strings.clone(case_.unavailable))
 		}
 		if case_.needed != "" {
-			needs.images[strings.clone(case_.needed)] = .Icon
+			needs.images[strings.clone(case_.needed)] = image_request(.Icon)
 		}
 		set_work(&held, waiting_for(&held, needs))
 		image_changed(&held, case_.changed)

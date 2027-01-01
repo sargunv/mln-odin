@@ -1171,7 +1171,7 @@ when FEATURE_PLUGINS {
 			height       = size.height,
 			channel_type = from_channel_type(kind),
 		}
-		value.style_image_version = cx.images.images_version
+		value.style_image_version = cx.raw_cx.style_image_version
 		return host_reply_wire(&value)
 	}
 
@@ -1215,6 +1215,7 @@ when FEATURE_PLUGINS {
 	prepare_cx_style_image :: proc(handle: u64, req: []u8) -> (reply: Host_Reply, err: Error) {
 		cx := borrow_prepare_cx(handle) or_return
 		decoded := decode_req(mln_plugin_abi.Style_Image_Req, req) or_return
+		mln_engine.dynamic_prepare_cx_record_image(cx.raw_cx, decoded.name)
 		img := mln_engine.image_store_image(cx.images, decoded.name)
 		if img == nil || (decoded.include_pixels && mln_style.style_image_is_dynamic(img)) {
 			return none_reply(mln_plugin_abi.Wire_Style_Image_Info)

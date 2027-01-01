@@ -1067,7 +1067,8 @@ prepare_cx_shared_target_info :: proc(cx: ^Prepare_Cx($T), name: string) -> (inf
 }
 
 // Monotonic version that increments whenever a style image is added,
-// updated, removed, or cleared. Publishing a frame leaves this unchanged.
+// updated, removed, or cleared, or when this layer's style changes require
+// resolving on-demand sprites again. Publishing a frame leaves this unchanged.
 @(require_results)
 prepare_cx_style_image_version :: proc(cx: ^Prepare_Cx($T)) -> u64 {
 	return cx.ro->style_image_version()
@@ -1081,9 +1082,11 @@ prepare_cx_style_image_info :: proc(cx: ^Prepare_Cx($T), name: string) -> (info:
 
 // Read-only RGBA8 texture shared by consumers of this image. The
 // renderer updates its contents in place as frames arrive. Reacquire
-// it when the style image version changes. A dynamic image starts
-// transparent until its first frame. Nil if there is no image `name`. Free it
-// with `texture_destroy`.
+// it when the style image version changes. A sprite provider's image that is
+// still missing stays asked for while the layer is rendered, until that version
+// changes, so a caller may keep both a missing image and a texture by name and
+// version. A dynamic image starts transparent until its first frame. Nil if
+// there is no image `name`. Free it with `texture_destroy`.
 @(require_results)
 prepare_cx_style_image_texture :: proc(cx: ^Prepare_Cx($T), name: string) -> ^Texture {
 	return cx.rw->style_image_texture(name)

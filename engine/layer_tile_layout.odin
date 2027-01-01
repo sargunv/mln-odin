@@ -20,6 +20,9 @@ Layout_Params :: struct {
 	mode:                    Map_Mode,
 	pixel_ratio:             f32,
 	subdivision_granularity: mln_style.Subdivision_Granularity_Setting,
+	// Whether the style has sprite plugins' collections, whose images have a
+	// rendition for each scale.
+	has_sprite_providers:    bool,
 	// Whether the tile has had no layout yet.
 	first_load:              bool,
 }
@@ -122,12 +125,6 @@ layout_resource_keys_make :: proc(allocator: runtime.Allocator) -> mln_style.Sor
 	)
 }
 
-// `image_dependencies_destroy` with the map's own allocator.
-@(private = "file")
-image_dependencies_free :: proc(self: ^Image_Dependencies) {
-	image_dependencies_destroy(self, map_allocator(self^))
-}
-
 // Nothing needed, in containers that free their ids and keys. Returns memory
 // from `allocator`; free it with `dependencies_destroy`.
 @(private, require_results)
@@ -165,30 +162,30 @@ dependencies_clone :: proc(self: ^Dependencies, allocator := context.allocator) 
 @(private)
 dependencies_destroy :: proc(self: ^Dependencies) {
 	glyph_dependencies_destroy(&self.glyphs)
-	image_dependencies_free(&self.images)
+	image_dependencies_destroy(&self.images)
 	mln_style.sorted_set_destroy(&self.unavailable_images)
 	mln_style.sorted_set_destroy(&self.layer_resources)
 }
 
 // Writes `Dependencies.images` (`wire:"with=dependencies_images"`), its entries
 // in the order of their ids. mln_wire's `sorted_map` procs can't reach this
-// package's `Image_Store_Image_Type`.
+// package's `Image_Request`.
 @(private)
 dependencies_images_write :: proc(self: ^Image_Dependencies, w: ^mln_wire.Writer) {
 	Entry :: struct {
 		id:   string,
-		kind: Image_Store_Image_Type,
+		want: Image_Request,
 	}
 	entries := make([dynamic]Entry, 0, len(self), context.temp_allocator)
-	for id, kind in self {
-		append(&entries, Entry{id, kind})
+	for id, want in self {
+		append(&entries, Entry{id, want})
 	}
 	support.sort_unstable_by(entries[:], proc(a, b: Entry) -> bool {return a.id < b.id})
 	count := len(entries)
 	mln_wire.int_write(&count, w)
 	for &entry in entries {
 		mln_wire.string_write(&entry.id, w)
-		image_store_image_type_write(&entry.kind, w)
+		image_request_write(&entry.want, w)
 	}
 }
 
@@ -205,19 +202,19 @@ dependencies_images_read :: proc(
 	Image_Dependencies {
 	len_ := mln_wire.reader_length(r) or_return
 	images := make(Image_Dependencies, len_)
-	defer if !ok {image_dependencies_free(&images)}
+	defer if !ok {image_dependencies_destroy(&images)}
 	for _ in 0 ..< len_ {
 		id := mln_wire.string_read(string, r) or_return
-		kind, kind_ok := image_store_image_type_read(Image_Store_Image_Type, r)
-		if !kind_ok {
+		want, want_ok := image_request_read(Image_Request, r)
+		if !want_ok {
 			delete(id)
 			return
 		}
 		if old, found := &images[id]; found {
 			delete(id)
-			old^ = kind
+			old^ = want
 		} else {
-			images[id] = kind
+			images[id] = want
 		}
 	}
 	return images, true
@@ -335,13 +332,20 @@ shapes_satisfied :: proc(self: ^Glyph_Dependencies, resolved: ^Resolved) -> bool
 	return true
 }
 
-// Whether each image has a position of its type or is known missing.
+// Whether each image has a position of its types, for its scale, or is known
+// missing.
 @(private = "file", require_results)
 images_satisfied :: proc(self: ^Image_Dependencies, resolved: ^Resolved) -> bool {
-	for id, kind in self {
-		positions := &resolved.icons if kind == .Icon else &resolved.patterns
-		if id not_in positions && !mln_style.sorted_set_contains(&resolved.missing_images, id) {
-			return false
+	serves :: proc(positions: ^Image_Positions, id: string, scale: u8) -> bool {
+		position := &positions[id]
+		return position != nil && position.max_scale >= scale
+	}
+	for id, want in self {
+		if want.icon && !serves(&resolved.icons, id, want.scale) ||
+		   want.pattern && !serves(&resolved.patterns, id, want.scale) {
+			if !mln_style.sorted_set_contains(&resolved.missing_images, id) {
+				return false
+			}
 		}
 	}
 	return true
@@ -516,7 +520,7 @@ Built :: struct {
 built_destroy :: proc(self: ^Built) {
 	layout_buckets_destroy(&self.buckets)
 	feature_index_builder_destroy(&self.feature_index)
-	image_dependencies_free(&self.image_dependencies)
+	image_dependencies_destroy(&self.image_dependencies)
 	mln_style.unavailable_images_destroy(&self.unavailable_images)
 	self^ = {}
 }
@@ -782,6 +786,7 @@ discover_into :: proc(
 					tile_layers = source,
 					font_faces = input.font_faces,
 					glyph_pbfs = input.glyph_pbfs,
+					has_sprite_providers = input.params.has_sprite_providers,
 					glyph_dependencies = &discovered.dependencies.glyphs,
 					image_dependencies = &discovered.dependencies.images,
 					layer_resource_dependencies = &discovered.dependencies.layer_resources,
@@ -804,7 +809,7 @@ discover_into :: proc(
 	defer delete(ids)
 	for id in ids {
 		if id not_in discovered.dependencies.images {
-			discovered.dependencies.images[strings.clone(id, allocator)] = .Icon
+			discovered.dependencies.images[strings.clone(id, allocator)] = image_request(.Icon)
 		}
 		mln_style.sorted_set_insert(&discovered.dependencies.unavailable_images, id)
 	}
@@ -898,7 +903,7 @@ build_into :: proc(
 			glyph_dependencies := glyph_dependencies_default(allocator)
 			defer glyph_dependencies_destroy(&glyph_dependencies)
 			image_dependencies := make(Image_Dependencies, allocator)
-			defer image_dependencies_free(&image_dependencies)
+			defer image_dependencies_destroy(&image_dependencies)
 			layer_resource_dependencies := layout_resource_keys_make(allocator)
 			defer mln_style.sorted_set_destroy(&layer_resource_dependencies)
 			unavailable_images := mln_style.unavailable_images_make(allocator)
@@ -911,6 +916,7 @@ build_into :: proc(
 					tile_layers = source,
 					font_faces = input.font_faces,
 					glyph_pbfs = input.glyph_pbfs,
+					has_sprite_providers = input.params.has_sprite_providers,
 					glyph_dependencies = &glyph_dependencies,
 					image_dependencies = &image_dependencies,
 					layer_resource_dependencies = &layer_resource_dependencies,

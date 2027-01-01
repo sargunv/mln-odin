@@ -243,7 +243,11 @@ place_feature :: proc(
 	   (part.avoid_edges != nil && !is_inside_tile(&collision_boundaries, part.avoid_edges)) ||
 	   !mln_engine.collision_index_is_inside_grid(index, &collision_bounds) ||
 	   mln_engine.collision_index_collides(index, &projected_collision_box, part.overlap_mode, part.collision_group) {
-		return {occluded = occluded, stands_at = stands_at}
+		return {
+			offscreen = mln_engine.collision_index_is_offscreen(index, &collision_bounds),
+			occluded = occluded,
+			stands_at = stands_at,
+		}
 	}
 	return {
 		placed = true,

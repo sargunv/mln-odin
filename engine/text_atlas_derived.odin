@@ -24,6 +24,8 @@ image_position_write :: proc(self: ^Image_Position, w: ^mln_wire.Writer) {
 	rect_u16_write(&self.padded_rect, w)
 	mln_wire.f32_write(&self.pixel_ratio, w)
 	mln_wire.bool_write(&self.sdf, w)
+	mln_wire.bool_write(&self.dynamic_, w)
+	mln_wire.u8_write(&self.max_scale, w)
 	mln_wire.write_varint(w, u64(len(self.stretch_x)))
 	for &item0 in self.stretch_x {
 		mln_style.image_stretch_write(&item0, w)
@@ -57,6 +59,8 @@ image_position_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: b
 		value.padded_rect = rect_u16_read(type_of(value.padded_rect), r) or_break read
 		value.pixel_ratio = mln_wire.f32_read(type_of(value.pixel_ratio), r) or_break read
 		value.sdf = mln_wire.bool_read(type_of(value.sdf), r) or_break read
+		value.dynamic_ = mln_wire.bool_read(type_of(value.dynamic_), r) or_break read
+		value.max_scale = mln_wire.u8_read(type_of(value.max_scale), r) or_break read
 		len0 := mln_wire.reader_length(r) or_break read
 		value.stretch_x = make(type_of(value.stretch_x), len0)
 		for &item0 in value.stretch_x {

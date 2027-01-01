@@ -142,7 +142,7 @@ when FEATURE_BENCH {
 		case Layout_Output:
 		case Job_Result_Failed:
 			err = mln_style.error_clone(answer.error, context.temp_allocator)
-		case Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource:
+		case Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource, Sprite_Output:
 			err = mln_style.error_failed("a layout job answered as no layout does")
 		}
 		if err != nil {
@@ -181,7 +181,7 @@ when FEATURE_BENCH {
 			dependencies = glyph_dependencies_clone(&answer.deps.glyphs, allocator)
 		case Job_Result_Failed:
 			err = mln_style.error_clone(answer.error, context.temp_allocator)
-		case Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource:
+		case Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource, Sprite_Output:
 			err = mln_style.error_failed("a layout job answered as no layout does")
 		}
 		return dependencies, err
@@ -306,7 +306,7 @@ when FEATURE_BENCH {
 			answer.result = {} // Moved out.
 		case Job_Result_Failed:
 			err = mln_style.error_clone(answer.error, context.temp_allocator)
-		case Dependencies, Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource:
+		case Dependencies, Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource, Sprite_Output:
 			err = mln_style.error_failed("the layout needs what it didn't need before")
 		}
 		return laid_out, err
@@ -734,7 +734,7 @@ when FEATURE_BENCH {
 			answer.result = {} // Moved out.
 		case Job_Result_Failed:
 			err = mln_style.error_clone(answer.error, context.temp_allocator)
-		case Dependencies, Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource:
+		case Dependencies, Job_Result_Needs_Data, Raster_Image, DEM_Data, Decoded_Resource, Sprite_Output:
 			err = mln_style.error_failed("the reply isn't a layout")
 		}
 		return laid_out, err
@@ -876,14 +876,9 @@ when FEATURE_BENCH {
 		icons, patterns := image_map_make(allocator), image_map_make(allocator)
 		defer mln_style.sorted_map_destroy(&icons)
 		defer mln_style.sorted_map_destroy(&patterns)
-		for id, kind in dependencies.images {
+		for id, want in dependencies.images {
 			if image := mln_style.style_image(style, id); image != nil {
-				previous, _ := mln_style.sorted_map_insert(
-					&icons if kind == .Icon else &patterns,
-					strings.clone(id, allocator),
-					support.arc_clone(image),
-				)
-				support.arc_release(previous)
+				image_request_insert(want, image, &icons, &patterns)
 			}
 		}
 

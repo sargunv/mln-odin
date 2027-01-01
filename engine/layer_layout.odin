@@ -73,6 +73,7 @@ Layout_Parameters :: struct {
 	font_faces:                  ^Shared_Font_Faces, // Borrowed: valid until the layout is made. May be nil.
 	// Whether the style has a `glyphs` URL.
 	glyph_pbfs:                  bool,
+	has_sprite_providers:        bool,
 	glyph_dependencies:          ^Glyph_Dependencies, // Borrowed: valid until the layout is made.
 	image_dependencies:          ^Image_Dependencies, // Borrowed: valid until the layout is made.
 	layer_resource_dependencies: ^mln_style.Sorted_Set(Layout_Resource_Key), // Borrowed: valid until the layout is made.
@@ -170,10 +171,29 @@ layout_cx_select :: proc(
 	return {selected = selected if selects else nil, dropped = dropped, filter = filter, context_ = context_}
 }
 
-// Asks for the style's image `id`, as `kind`, unless it is asked for. Copies
-// `id`.
+// Whether this style has sprite providers that may use raster scale hints.
+@(require_results)
+layout_cx_has_sprite_providers :: proc(self: ^Layout_Cx($S)) -> bool {
+	return self.parameters.has_sprite_providers
+}
+
+// Asks for the style's image `id`, as `kind`. Copies `id`.
 layout_cx_need_image :: proc(self: ^Layout_Cx($S), id: string, kind: Image_Store_Image_Type) {
-	image_dependencies_need(self.parameters.image_dependencies, id, kind)
+	want := image_request(kind)
+	if self.parameters.has_sprite_providers {
+		want.scale = raster_scale_bucket(self.parameters.bucket_parameters.pixel_ratio)
+	}
+	image_dependencies_need(self.parameters.image_dependencies, id, want)
+}
+
+// Asks for the style's image `id` as an icon whose visibility placement reports,
+// at the highest physical scale that its layout can draw it at. Copies `id`.
+layout_cx_need_placed_icon :: proc(self: ^Layout_Cx($S), id: string, physical_scale: f32) {
+	want := image_request(.Icon)
+	if self.parameters.has_sprite_providers {
+		want = image_request_placed_icon(raster_scale_bucket(physical_scale))
+	}
+	image_dependencies_need(self.parameters.image_dependencies, id, want)
 }
 
 // The features of a tile's source layer that a filter selects
@@ -293,13 +313,24 @@ selection_evaluates :: proc(self: ^Selection, feature: ^mln_style.Geometry_Tile_
 // What a layout reads and writes while it builds its bucket. Stack-built;
 // never stored.
 Build_Cx :: struct($S: typeid) {
-	layers:        []^Evaluated_Layer(S), // Borrowed: valid until the bucket is built.
-	parameters:    ^Bucket_Parameters, // Borrowed: valid until the bucket is built.
-	first_load:    bool,
+	layers:             []^Evaluated_Layer(S), // Borrowed: valid until the bucket is built.
+	parameters:         ^Bucket_Parameters, // Borrowed: valid until the bucket is built.
+	first_load:         bool,
 	// The tile's layers, which the group's leader names its own of.
-	tile_layers:   ^Tile_Layers, // Borrowed: valid until the bucket is built.
-	resolved:      ^Resolved, // Borrowed: valid until the bucket is built. May be nil.
-	feature_index: ^Feature_Index_Builder, // Borrowed: valid until the bucket is built.
+	tile_layers:        ^Tile_Layers, // Borrowed: valid until the bucket is built.
+	resolved:           ^Resolved, // Borrowed: valid until the bucket is built. May be nil.
+	feature_index:      ^Feature_Index_Builder, // Borrowed: valid until the bucket is built.
+	image_dependencies: ^Image_Dependencies, // Borrowed: valid until the bucket is built.
+}
+
+// Raises what is asked for an icon whose final size depends on resolved
+// resources, such as the text that it stretches to fit. Copies `id`.
+build_cx_need_placed_icon :: proc(self: ^Build_Cx($S), id: string, physical_scale: f32) {
+	image_dependencies_need(
+		self.image_dependencies,
+		id,
+		image_request_placed_icon(raster_scale_bucket(physical_scale)),
+	)
 }
 
 // The group's layers by id, the first of each id kept: `layers_by_id` of the

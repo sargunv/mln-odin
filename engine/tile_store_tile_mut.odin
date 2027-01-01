@@ -93,8 +93,8 @@ decode_work_next :: proc(next: Data) -> Decode_Work {
 // given, lacks.
 @(private = "file")
 needs_more_images :: proc(needs, known: ^Dependencies) -> bool {
-	for id in needs.images {
-		if id not_in known.images {
+	for id, want in needs.images {
+		if asked, ok := known.images[id]; !ok || !image_request_covers(asked, want) {
 			return true
 		}
 	}
@@ -467,11 +467,11 @@ tile_update_images_changed :: proc(
 	}
 }
 
-// Lays the tile out again if it lacked glyphs of a range that failed.
+// Lays the tile out again if it lacked a sprite or glyphs of a range that failed.
 @(private)
-tile_update_retry_failed_glyphs :: proc(self: ^Tile_Update) {
+tile_update_retry_failed_images_and_glyphs :: proc(self: ^Tile_Update) {
 	tile_update_relayout_if_lacked(self, proc(answer: ^Answer) -> bool {
-		return !mln_style.sorted_set_is_empty(&answer.failed_glyphs)
+		return answer.failed_sprite || !mln_style.sorted_set_is_empty(&answer.failed_glyphs)
 	})
 }
 
@@ -883,12 +883,13 @@ tile_update_next_job :: proc(
 			known, answer, images = ready.known, ready.answer, ready.images
 		} else {
 			// A first try starts with the answer the tile shows,
-			// unless it is outdated or its glyphs fit no atlas page.
+			// unless it is outdated, lacks a sprite that failed, or its glyphs fit no
+			// atlas page.
 			geometry: ^Geometry_Contents
 			if is_shown && !shown.answer_outdated {
 				geometry = contents_geometry(&shown.contents)
 			}
-			if geometry != nil && geometry.answer.atlas_overflowed {
+			if geometry != nil && (geometry.answer.atlas_overflowed || geometry.answer.failed_sprite) {
 				geometry = nil
 			}
 			answer = answer_clone(&geometry.answer, allocator) if geometry != nil else answer_default(allocator)
@@ -926,6 +927,7 @@ tile_update_next_job :: proc(
 		}
 		params := pipeline.params
 		params.first_load = !is_shown
+		params.has_sprite_providers = self.store.images.sprites != nil
 		job = Layout_Job {
 			style            = support.arc_clone(style),
 			available_images = support.arc_clone(images),
@@ -1004,7 +1006,7 @@ tile_update_apply_result :: proc(self: ^Tile_Update, id: Job_Id, result: Job_Res
 			tile_update_install(self, Contents(dem_contents_make(dem)))
 		case Job_Result_Failed:
 			tile_update_fail_work(self, variant.error)
-		case Layout_Output, Dependencies, Job_Result_Needs_Data, Decoded_Resource:
+		case Layout_Output, Dependencies, Job_Result_Needs_Data, Decoded_Resource, Sprite_Output:
 			tile_update_fail_work(self, mln_style.error_failed("a raster tile's decode answered as a layout"))
 		}
 		return
@@ -1103,7 +1105,7 @@ tile_update_apply_result :: proc(self: ^Tile_Update, id: Job_Id, result: Job_Res
 	case Job_Result_Failed:
 		layout.work = Layout_Work_Idle{}
 		tile_update_fail_work(self, variant.error)
-	case Raster_Image, DEM_Data, Decoded_Resource:
+	case Raster_Image, DEM_Data, Decoded_Resource, Sprite_Output:
 		layout.work = Layout_Work_Idle{}
 		tile_update_fail_work(self, mln_style.error_failed("a geometry tile's layout answered as a decode"))
 	}

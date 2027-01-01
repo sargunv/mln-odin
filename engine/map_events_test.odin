@@ -41,12 +41,12 @@ text_of :: proc(event: ^Map_Event) -> string {
 		append(&parts, e.error.message)
 	case Map_Event_Sprite_Requested:
 		sprite, _ := e.sprite.?
-		append(&parts, sprite.id, sprite.sprite_url)
+		append(&parts, sprite.id, sprite.source.(string) or_else "")
 	case Map_Event_Sprite_Loaded:
 		append(&parts, "none" if e.sprite == nil else "some")
 	case Map_Event_Sprite_Error:
 		sprite, _ := e.sprite.?
-		append(&parts, sprite.id, sprite.sprite_url, e.error.message)
+		append(&parts, sprite.id, sprite.source.(string) or_else "", e.error.message)
 	case:
 		append(&parts, "nothing")
 	}

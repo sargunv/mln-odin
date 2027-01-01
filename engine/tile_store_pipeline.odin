@@ -209,7 +209,7 @@ running_destroy :: proc(self: ^Running) {
 @(private)
 Dependency_Wait :: struct {
 	glyphs:          Glyph_Wait, // Owned.
-	images:          Image_Wait,
+	images:          Image_Wait, // Owned.
 	layer_resources: Layer_Resource_Wait, // Owned.
 	// The stores' revisions (glyphs, images, layer resources) at the last
 	// try: only new ones can change it.
@@ -225,6 +225,7 @@ dependency_wait_default :: proc(allocator := context.allocator) -> Dependency_Wa
 @(private)
 dependency_wait_destroy :: proc(self: ^Dependency_Wait) {
 	glyph_wait_destroy(&self.glyphs)
+	image_wait_destroy(&self.images)
 	layer_resource_wait_destroy(&self.layer_resources)
 	self^ = {}
 }
@@ -331,7 +332,7 @@ outdated_by :: proc(result: ^Job_Result, then, now: ^mln_style.Sorted_Set(string
 		deps = &variant.deps
 	case Dependencies:
 		deps = &variant
-	case Job_Result_Needs_Data, Raster_Image, DEM_Data, Job_Result_Failed, Decoded_Resource:
+	case Job_Result_Needs_Data, Raster_Image, DEM_Data, Job_Result_Failed, Decoded_Resource, Sprite_Output:
 		return false
 	}
 	for id in mln_style.sorted_set_iter(&deps.unavailable_images) {

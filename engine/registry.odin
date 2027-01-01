@@ -10,7 +10,7 @@ import "mln:support"
 
 // The registrations that a runtime, its renderers and its tile workers
 // share: the expression functions, the layer types, the source types, the
-// extension members, feature transforms and projections.
+// extension members, feature transforms, projections and sprite types.
 //
 // An app fills a `Registry_Builder` by explicit calls, `mln_builtins`'s
 // `register_builtins` first, and builds the `Registry` once. Tile workers
@@ -112,6 +112,8 @@ Registry_Builder :: struct {
 	feature_transforms: [dynamic]^Feature_Transformer, // Owned; each Strong.
 	// Owned keys and values.
 	projections:        mln_style.Sorted_Map(string, mln_style.Map_Projection),
+	// Owned keys; Strong values.
+	sprite_types:       mln_style.Sorted_Map(string, ^Sprite_Provider),
 	allocator:          runtime.Allocator,
 }
 
@@ -130,12 +132,14 @@ registry_builder_destroy :: proc(self: ^Registry_Builder) {
 	}
 	delete(self.feature_transforms)
 	mln_style.sorted_map_destroy(&self.projections)
+	mln_style.sorted_map_destroy(&self.sprite_types)
 	self^ = {}
 }
 
 // Prints `RegistryBuilder { functions: [..], experimental_style: ..,
 // layer_types: [..], placing_types: [..], source_types: [..], members: [..],
-// feature_transforms: [..], projections: [..] }`, each list the names.
+// feature_transforms: [..], sprite_types: [..], projections: [..] }`, each list
+// the names.
 registry_builder_debug_format :: proc(b: ^strings.Builder, self: ^Registry_Builder) {
 	write_names :: proc(b: ^strings.Builder, field: string, names: []string) {
 		strings.write_string(b, field)
@@ -170,6 +174,7 @@ registry_builder_debug_format :: proc(b: ^strings.Builder, self: ^Registry_Build
 	write_names(b, ", source_types", mln_style.sorted_map_keys(&self.source_types))
 	write_names(b, ", members", member_names[:])
 	write_names(b, ", feature_transforms", transform_names[:])
+	write_names(b, ", sprite_types", mln_style.sorted_map_keys(&self.sprite_types))
 	write_names(b, ", projections", mln_style.sorted_map_keys(&self.projections))
 	strings.write_string(b, " }")
 }
@@ -185,6 +190,7 @@ registry_builder_make :: proc(allocator := context.allocator) -> Registry_Builde
 	destroy_layer_type :: proc(layer_type: ^^Erased_Layer_Type) {erased_layer_type_release(layer_type^)}
 	destroy_placement_factory :: proc(factory: ^Placement_Factory) {placement_factory_destroy(factory)}
 	destroy_source_type :: proc(source_type: ^^Erased_Source_Type) {erased_source_type_release(source_type^)}
+	destroy_sprite_type :: proc(provider: ^^Sprite_Provider) {support.arc_release(provider^.owner)}
 
 	return {
 		plugin_registrar = {vtable = &registry_builder_plugin_registrar_vtable},
@@ -217,6 +223,13 @@ registry_builder_make :: proc(allocator := context.allocator) -> Registry_Builde
 			mln_style.Map_Projection,
 			destroy_name,
 			mln_style.map_projection_destroy,
+			allocator = allocator,
+		),
+		sprite_types = mln_style.sorted_map_make(
+			string,
+			^Sprite_Provider,
+			destroy_name,
+			destroy_sprite_type,
 			allocator = allocator,
 		),
 		allocator = allocator,
@@ -311,6 +324,46 @@ registry_builder_has_function :: proc(self: ^Registry_Builder, name: string) -> 
 @(require_results)
 registry_builder_has_projection :: proc(self: ^Registry_Builder, name: string) -> bool {
 	return mln_style.sorted_map_contains_key(&self.projections, name)
+}
+
+// Whether a sprite type named `name` has already been registered.
+@(require_results)
+registry_builder_has_sprite_type :: proc(self: ^Registry_Builder, name: string) -> bool {
+	return mln_style.sorted_map_contains_key(&self.sprite_types, name)
+}
+
+// Adds a sprite provider under its name. Fails for an invalid name or one that an
+// earlier provider took. Takes ownership of one strong reference to `provider` on
+// every path. The error lives in temp memory.
+registry_builder_add_sprite_provider :: proc(
+	self: ^Registry_Builder,
+	provider: ^Sprite_Provider,
+) -> (
+	err: mln_plugin.Error,
+) {
+	err = validate_sprite_type(provider.name)
+	if err == nil && registry_builder_has_sprite_type(self, provider.name) {
+		err = mln_plugin.error_already_existsf("sprite type '%s' is already registered", provider.name)
+	}
+	if err != nil {
+		support.arc_release(provider.owner)
+		return err
+	}
+	mln_style.sorted_map_insert(&self.sprite_types, strings.clone(provider.name, self.allocator), provider)
+	return nil
+}
+
+// Registers an `mln_plugin.Sprite_Plugin_Type` directly in-process (for native
+// and Wasm builds without crossing the C Plugin ABI). Takes ownership of
+// `plugin` on every path; the error lives in temp memory.
+registry_builder_add_sprite_plugin :: proc(
+	self: ^Registry_Builder,
+	plugin: $P,
+	table: ^mln_plugin.Sprite_Plugin_Type(P, $I),
+) -> (
+	err: mln_plugin.Error,
+) {
+	return mln_plugin.plugin_registrar_add_sprite_plugin(&self.plugin_registrar, plugin, table)
 }
 
 // Adds a runtime-defined layer type under its style half's name. Fails
@@ -594,6 +647,7 @@ registry_builder_build :: proc(self: Registry_Builder) -> ^Registry {
 		self.members,
 		self.feature_transforms,
 		projections.values[:],
+		self.sprite_types,
 		self.allocator,
 	)
 }
@@ -645,11 +699,26 @@ static_feature_transformer_vtable := Feature_Transformer_VTable {
 
 @(private = "file", rodata)
 registry_builder_plugin_registrar_vtable := mln_plugin.Plugin_Registrar_VTable {
+	add_sprite_plugin            = registry_builder_plugin_registrar_add_sprite_plugin,
 	add_layer_plugin             = registry_builder_plugin_registrar_add_layer_plugin,
 	add_expression_plugin        = registry_builder_plugin_registrar_add_expression_plugin,
 	add_projection_plugin        = registry_builder_plugin_registrar_add_projection_plugin,
 	add_member_plugin            = registry_builder_plugin_registrar_add_member_plugin,
 	add_feature_transform_plugin = registry_builder_plugin_registrar_add_feature_transform_plugin,
+}
+
+// `registry_builder_add_sprite_plugin` of the plugin that the SDK erased. Takes
+// ownership of it on every path.
+@(private = "file")
+registry_builder_plugin_registrar_add_sprite_plugin :: proc(
+	registrar: ^mln_plugin.Plugin_Registrar,
+	plugin: support.Erased,
+	table: ^mln_plugin.Sprite_Plugin_Type(struct {}, support.Erased),
+) -> (
+	err: mln_plugin.Error,
+) {
+	self := container_of(registrar, Registry_Builder, "plugin_registrar")
+	return registry_builder_add_sprite_provider(self, plugin_sprite_provider_make(plugin, table, self.allocator))
 }
 
 // `registry_builder_add_layer_plugin` of the plugin that the SDK erased. Takes
@@ -763,6 +832,8 @@ Registry :: struct {
 	// Owned keys; Strong values.
 	source_types:       mln_style.Sorted_Map(string, ^Erased_Source_Type),
 	feature_transforms: [dynamic]^Feature_Transformer, // Owned; each Strong.
+	// Owned keys; Strong values.
+	sprite_types:       mln_style.Sorted_Map(string, ^Sprite_Provider),
 }
 
 registry_destroy :: proc(self: ^Registry) {
@@ -774,6 +845,7 @@ registry_destroy :: proc(self: ^Registry) {
 		feature_transformer_release(transform)
 	}
 	delete(self.feature_transforms)
+	mln_style.sorted_map_destroy(&self.sprite_types)
 }
 
 // Prints `Registry { style: .., .. }`.
@@ -798,9 +870,10 @@ registry_create :: proc(
 	members: [dynamic]^mln_style.Erased_Member,
 	feature_transforms: [dynamic]^Feature_Transformer,
 	projections: []mln_style.Map_Projection,
+	sprite_types: mln_style.Sorted_Map(string, ^Sprite_Provider),
 	allocator := context.allocator,
 ) -> ^Registry {
-	layer_types, source_types := layer_types, source_types
+	layer_types, source_types, sprite_types := layer_types, source_types, sprite_types
 	style_halves := make(
 		[dynamic]^mln_style.Erased_Style_Layer_Type,
 		0,
@@ -832,6 +905,9 @@ registry_create :: proc(
 	if experimental_style {
 		mln_style.style_registry_enable_experimental_style(&style)
 	}
+	for name in mln_style.sorted_map_keys(&sprite_types) {
+		mln_style.style_registry_add_sprite_type(&style, name)
+	}
 	return support.arc_create(
 		Registry {
 			style = support.arc_create(style, mln_style.style_registry_destroy, allocator),
@@ -839,6 +915,7 @@ registry_create :: proc(
 			placing_types = placing_types,
 			source_types = source_types,
 			feature_transforms = feature_transforms,
+			sprite_types = sprite_types,
 		},
 		registry_destroy,
 		allocator,
@@ -877,6 +954,14 @@ registry_feature_transform :: proc(self: ^Registry, name: string) -> ^Feature_Tr
 registry_source_type :: proc(self: ^Registry, name: string) -> ^Erased_Source_Type {
 	source_type, ok := mln_style.sorted_map_get(&self.source_types, name)
 	return source_type^ if ok else nil
+}
+
+// The provider of the sprite type `name`, or nil. Borrowed: valid while `self`
+// lives.
+@(require_results)
+registry_sprite_type :: proc(self: ^Registry, name: string) -> ^Sprite_Provider {
+	provider, ok := mln_style.sorted_map_get(&self.sprite_types, name)
+	return provider^ if ok else nil
 }
 
 // The attribution of `source`, as its type gives it; not ok without one,

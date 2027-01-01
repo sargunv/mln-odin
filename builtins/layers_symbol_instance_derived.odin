@@ -27,6 +27,10 @@ symbol_instance_pools_write :: proc(self: ^Symbol_Instance_Pools, w: ^mln_wire.W
 		collision_box_write(&item0, w)
 	}
 	mln_wire.pod_write(&self.keys, w)
+	mln_wire.write_varint(w, u64(len(self.images)))
+	for &item0 in self.images {
+		placed_image_write(&item0, w)
+	}
 }
 
 @(private)
@@ -39,9 +43,34 @@ symbol_instance_pools_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T
 			item0 = collision_box_read(type_of(item0), r) or_break read
 		}
 		value.keys = mln_wire.pod_read(type_of(value.keys), r) or_break read
+		len1 := mln_wire.reader_length(r) or_break read
+		value.images = make(type_of(value.images), len1)
+		for &item0 in value.images {
+			item0 = placed_image_read(type_of(item0), r) or_break read
+		}
 		return value, true
 	}
 	symbol_instance_pools_destroy(&value)
+	return {}, false
+}
+
+@(private)
+placed_image_write :: proc(self: ^Placed_Image, w: ^mln_wire.Writer) {
+	mln_wire.int_write(&self.symbol, w)
+	mln_wire.string_write(&self.name, w)
+	mln_wire.bool_write(&self.inline, w)
+}
+
+@(private)
+placed_image_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Placed_Image {
+	read: {
+		value.symbol = mln_wire.int_read(type_of(value.symbol), r) or_break read
+		value.name = mln_wire.string_read(type_of(value.name), r) or_break read
+		value.inline = mln_wire.bool_read(type_of(value.inline), r) or_break read
+		value.allocator = context.allocator
+		return value, true
+	}
+	placed_image_destroy(&value)
 	return {}, false
 }
 

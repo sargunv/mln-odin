@@ -73,6 +73,8 @@ Render_Orchestrator :: struct {
 	// The sources' tiles, with the glyph and image stores their layouts
 	// resolve through and the atlas they pack them into.
 	tile_store:                Tile_Store, // Owned.
+	// What the renderer has of the sprites that plugins draw.
+	sprites:                   Sprite_Producers, // Owned.
 	// The tiles the frame's layers draw, as their updates found them, each
 	// layer's in a range of its own.
 	found_tiles:               [dynamic]Found_Tile, // Owned.
@@ -247,6 +249,7 @@ render_orchestrator_make :: proc(
 		zoom_history = mln_style.ZOOM_HISTORY_DEFAULT,
 		view = view_default(allocator),
 		tile_store = tile_store,
+		sprites = sprite_producers_make(allocator),
 		placements = placements,
 		found_tiles = make([dynamic]Found_Tile, allocator),
 		render_sources = make([dynamic]Maybe(Render_Source), allocator),
@@ -380,6 +383,9 @@ render_orchestrator_update :: proc(
 	}
 	style_changed := self.style != update_parameters.style
 	previous := self.style
+	if style_changed && !(previous != nil && same_sprites(&previous.style, style)) {
+		tile_store_set_sprites(&self.tile_store, mln_style.style_sprites(style))
+	}
 	self.style = support.arc_clone(update_parameters.style)
 	support.arc_release(previous)
 	layers := support.arc_clone(style.layers)
@@ -391,9 +397,9 @@ render_orchestrator_update :: proc(
 	}
 	image_store_set_frames(&self.tile_store.ctx.images, update_parameters.image_frames)
 	// The drapes' keys don't tell what the style's images draw.
-	if !mln_style.item_changes_is_empty(image_diff) {
+	if images_version := self.tile_store.ctx.images.images_version; self.draw_epochs.images != images_version {
 		render_terrain_redraw_drapes(&self.terrain)
-		self.draw_epochs.images += 1
+		self.draw_epochs.images = images_version
 	}
 
 	render_orchestrator_apply_layer_changes(self, layer_changes, layers, &clock)
@@ -546,7 +552,7 @@ render_orchestrator_update :: proc(
 		grounded &&
 		paint_resources_settled &&
 		render_orchestrator_is_loaded(self)
-	if frame.loaded {
+	if frame.loaded && !tile_store_waits_for_layer_images(&self.tile_store) {
 		self.initial_load_complete = true
 	}
 	if !clock.continuous && !frame.loaded {
@@ -577,6 +583,7 @@ render_orchestrator_update :: proc(
 
 	// The buckets of the layers that place, and of those that draw
 	// buckets other layers place, follow the placement.
+	image_names_clear(&self.sprites.active)
 	placements_update(
 		&self.placements,
 		&frame.transform.view,
@@ -584,6 +591,7 @@ render_orchestrator_update :: proc(
 		placed,
 		&self.tile_store.laid_buckets,
 		&changed_buckets,
+		&self.sprites.active,
 	)
 	if !changed_buckets_is_empty(&changed_buckets) {
 		for layer in self.layers {
@@ -593,6 +601,22 @@ render_orchestrator_update :: proc(
 	}
 
 	return frame, true
+}
+
+// Whether two versions of a style have the same sprites.
+@(private = "file", require_results)
+same_sprites :: proc(a, b: ^mln_style.Style) -> bool {
+	if a.sprites == b.sprites {
+		return true
+	}
+	of_a, of_b := mln_style.style_sprites(a), mln_style.style_sprites(b)
+	if len(of_a) != len(of_b) {
+		return false
+	}
+	for &sprite, i in of_a {
+		mln_style.sprite_equal(&sprite, &of_b[i]) or_return
+	}
+	return true
 }
 
 // The tiles of the source `id`, nil if it has none: the `dem` of the terrain.
@@ -656,6 +680,7 @@ render_orchestrator_clear_data :: proc(self: ^Render_Orchestrator) {
 
 	clear_render_sources(self)
 	tile_store_clear(&self.tile_store)
+	sprite_producers_clear(&self.sprites)
 	render_orchestrator_leave_layers(self)
 
 	placements_forget_buckets(&self.placements)
@@ -809,6 +834,7 @@ render_orchestrator_leave_layers :: proc(self: ^Render_Orchestrator) {
 // Drops retained dynamic image frames and queued GPU copies on context loss.
 @(private)
 render_orchestrator_clear_gpu_frames :: proc(self: ^Render_Orchestrator) {
+	sprite_producers_clear(&self.sprites)
 	dynamic_texture_atlas_clear_frames(&self.tile_store.ctx.atlas)
 	image_store_clear_frames(&self.tile_store.ctx.images)
 	for &slot in self.render_sources {
@@ -1097,6 +1123,7 @@ render_orchestrator_reduce_memory_use :: proc(self: ^Render_Orchestrator) {
 	used := tile_store_images_used(&self.tile_store, self.allocator)
 	defer delete(used)
 	image_store_reduce_memory_use(&self.tile_store.ctx.images, &used)
+	render_orchestrator_prune_sprites(self)
 	extend_events(&self.events, tile_store_take_resource_events(&self.tile_store))
 	append(&self.events, Renderer_Event_Invalidate{})
 }
@@ -1303,6 +1330,7 @@ render_orchestrator_destroy :: proc(self: ^Render_Orchestrator) {
 	// their data drops on the thread pool.
 	clear_render_sources(self)
 	tile_store_clear(&self.tile_store)
+	sprite_producers_destroy(&self.sprites)
 	wait_for_group(&self.thread_pool)
 	wait_for_group(&self.drops)
 

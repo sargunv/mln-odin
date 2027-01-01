@@ -6,6 +6,7 @@ package mln_facade_tests_integration
 // from changes, and only then, and the symbols it hides fade out, draw nothing
 // once hidden, and draw again once it shows them.
 
+import "base:runtime"
 import "core:fmt"
 import "core:strings"
 import "core:testing"
@@ -13,6 +14,7 @@ import "core:time"
 import mln_builtins "mln:builtins"
 import mln_engine "mln:engine"
 import mln_rs "mln:facade"
+import mln_plugin "mln:plugin_sdk"
 import mln_style "mln:style"
 import "mln:support/testkit"
 import geojson "mln:third_party/geojson"
@@ -52,6 +54,90 @@ set_property :: proc(map_: ^mln_rs.Map, layer, name, json_: string, loc := #call
 
 add_layer :: proc(map_: ^Display, layer: string, before: Maybe(string) = nil, loc := #caller_location) {
 	expect_ok(mln_engine.map_add_style_layer_json(&map_.map_, layer, before), loc)
+}
+
+// A sprite that asks for a frame after each.
+Marker :: struct {}
+
+marker_instance_type := mln_plugin.Sprite_Instance_Type(Marker) {
+	render = proc(_self: ^Marker, cx: ^mln_plugin.Sprite_Render_Cx) -> mln_plugin.Error {
+		mln_plugin.sprite_render_cx_request_repaint(cx)
+		return mln_plugin.sprite_render_cx_write_pixels(cx, {255, 255, 255, 255})
+	},
+}
+
+marker_plugin_type := mln_plugin.Sprite_Plugin_Type(Marker, Marker) {
+	name = "marker",
+	instance_type = &marker_instance_type,
+	prepare = proc(
+		_plugin: ^Marker,
+		_request: ^mln_plugin.Sprite_Request,
+		_allocator: runtime.Allocator,
+	) -> (
+		mln_plugin.Prepared_Sprite,
+		mln_plugin.Error,
+	) {
+		return mln_plugin.Prepared_Sprite_Render{info = {width = 1, height = 1, pixel_ratio = 1.0}}, nil
+	},
+	create_instance = proc(
+		_plugin: ^Marker,
+		_info: mln_plugin.Style_Image_Info,
+		_recipe: []u8,
+	) -> (
+		Marker,
+		mln_plugin.Error,
+	) {
+		return {}, nil
+	},
+}
+
+@(test)
+symbol_placement__an_animated_icon_only_requests_frames_while_on_screen :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	builder := mln_engine.registry_builder_make()
+	expect_ok(mln_builtins.register_builtins(&builder))
+	testing.expect(t, mln_engine.registry_builder_add_sprite_plugin(&builder, Marker{}, &marker_plugin_type) == nil)
+	options := still_options_default()
+	options.registry = mln_engine.registry_builder_build(builder)
+	map_ := display_make(options)
+	defer display_destroy(&map_)
+	still_map_load_json(
+		&map_,
+		`{
+        "version": 8,
+        "sprite": [{"id":"status","org.maplibre.mlnrs:type":"marker","org.maplibre.mlnrs:assets":{"live":{}}}],
+        "sources": {"point":{"type":"geojson","data":{"type":"Point","coordinates":[120,0]}}},
+        "layers": [{"id":"icon","type":"symbol","source":"point",
+            "layout":{"icon-image":"status:live","icon-allow-overlap":true}}]
+    }`,
+	)
+	// At zoom zero the same tile stays in view throughout.
+	render_frame_statuses_destroy(
+		display_frames_until(
+			&map_,
+			0,
+			proc(_: []mln_engine.Map_Event) -> bool {return false},
+			proc(status: ^mln_engine.Render_Frame_Status) -> bool {return status.mode == .Full},
+		),
+	)
+	Case :: struct {
+		longitude: f64,
+		animating: bool,
+	}
+	for c in ([?]Case{{0.0, false}, {120.0, true}, {0.0, false}}) {
+		still_map_jump(&map_, {center = ll(0.0, c.longitude)})
+		// Lets placement finish fading symbols before it checks animation demand.
+		for {
+			still_map_advance(&map_, time.Second)
+			result, maybe_status := display_frame(&map_, .Force)
+			defer display_frame_destroy(result, maybe_status)
+			status, rendered := maybe_status.?
+			if rendered && !status.placement_changed && status.mode == .Full {
+				testing.expectf(t, status.needs_repaint == c.animating, "center longitude %v", c.longitude)
+				break
+			}
+		}
+	}
 }
 
 // Collisions

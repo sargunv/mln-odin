@@ -484,7 +484,14 @@ check_enums :: proc(g: ^Golden) {
 	}
 }
 
-check_size_binder :: proc(g: ^Golden, name: string, binder: ^Symbol_Size_Binder) {
+// `value` is the style's value that made `binder`, with `default_value`.
+check_size_binder :: proc(
+	g: ^Golden,
+	name: string,
+	binder: ^Symbol_Size_Binder,
+	value: ^mln_style.Property_Value(f32),
+	default_value: f32,
+) {
 	canonical := mln_style.Canonical_Tile_ID {
 		z = 3,
 		x = 5,
@@ -507,13 +514,25 @@ check_size_binder :: proc(g: ^Golden, name: string, binder: ^Symbol_Size_Binder)
 			strings.clone("x", feature.properties.allocator),
 			mln_style.Feature_Value(x),
 		)
-		sizes := symbol_size_binder_vertex_size_data(binder, &feature.geometry_tile_feature, &canonical)
+		cx := mln_style.Evaluation_Context {
+			feature   = &feature.geometry_tile_feature,
+			canonical = &canonical,
+		}
+		if composite, ok := binder.(Symbol_Size_Binder_Composite_Function); ok {
+			cx.zoom = composite.layout_zoom
+		}
+		layout_size := evaluate_size(value, &cx, default_value)
+		sizes := symbol_size_binder_vertex_size_data(binder, cx.feature, &canonical, layout_size)
 		golden_line(g, "sizes %s %s", h(sizes.min), h(sizes.max))
 	}
 }
 
-// The style's value that made `binder`. Borrows the binder's expression.
-value_of :: proc(binder: ^Symbol_Size_Binder) -> mln_style.Property_Value(f32) {
+// The style's value that made `binder`, which doesn't keep `source_function`, that of
+// a size that only a feature decides. Borrows the expression.
+value_of :: proc(
+	binder: ^Symbol_Size_Binder,
+	source_function: ^mln_style.Property_Value(f32),
+) -> mln_style.Property_Value(f32) {
 	value: mln_style.Property_Value(f32)
 	switch &v in binder {
 	case Symbol_Size_Binder_Constant:
@@ -523,11 +542,30 @@ value_of :: proc(binder: ^Symbol_Size_Binder) -> mln_style.Property_Value(f32) {
 			value = v.layout_size
 		}
 	case Symbol_Size_Binder_Source_Function:
-		value = v.expression
+		value = source_function^
 	case Symbol_Size_Binder_Composite_Function:
 		value = v.expression
 	}
 	return value
+}
+
+// The size `expression`. Free it with `mln_style.property_value_destroy`.
+source_function :: proc(t: ^testing.T, expression: string) -> mln_style.Property_Value(f32) {
+	registry_ := registry()
+	defer support.arc_release(registry_)
+	json_ := fmt.tprintf(
+		`{{"version": 8, "sources": {{"s": {{"type": "vector", "url": "s"}}}}, "layers": [{{"id": "l", "type": "symbol",
+		"source": "s", "layout": {{"icon-size": %s}}}}]}}`,
+		expression,
+	)
+	style, err := mln_style.style_from_json(registry_.style, json_)
+	defer mln_style.style_destroy(&style)
+	if err != nil || len(style.layers.layers) != 1 {
+		testing.fail_now(t, "the style of a size")
+	}
+	layer := mln_style.layer_style_recover(mln_style.Symbol, style.layers.layers[0].style)
+	defer support.arc_release(layer)
+	return mln_style.property_value_clone(&layer.layout.icon_size)
 }
 
 // The bucket of testdata/symbol_bucket/<file>.bin. Free it with
@@ -547,7 +585,12 @@ read_bucket :: proc(t: ^testing.T, file: int, functions: ^mln_style.Functions) -
 	return bucket
 }
 
-check_bucket :: proc(g: ^Golden, file: int, functions: ^mln_style.Functions) {
+check_bucket :: proc(
+	g: ^Golden,
+	file: int,
+	functions: ^mln_style.Functions,
+	source_function: ^mln_style.Property_Value(f32),
+) {
 	bucket := read_bucket(g.t, file, functions)
 	defer symbol_bucket_destroy(&bucket)
 	b := strings.builder_make(context.temp_allocator)
@@ -574,13 +617,14 @@ check_bucket :: proc(g: ^Golden, file: int, functions: ^mln_style.Functions) {
 		golden_line(g, "alignment LabelAlignment {{ pitch: %s, rotation: %s }}", pitch, rotation)
 	}
 	names := [2]string{"text_size", "icon_size"}
+	defaults := [2]f32{16.0, 1.0}
 	for binder, i in ([2]^Symbol_Size_Binder{&bucket.text_size_binder, &bucket.icon_size_binder}) {
-		check_size_binder(g, names[i], binder)
-		value := value_of(binder)
+		value := value_of(binder, source_function)
+		check_size_binder(g, names[i], binder, &value, defaults[i])
 		for tile_zoom in ([]f64{0.0, 3.0, 7.5}) {
 			made := symbol_size_binder_make(tile_zoom, {z = 3, x = 5, y = 2}, &value, 16.0)
 			defer symbol_size_binder_destroy(&made)
-			check_size_binder(g, "made", &made)
+			check_size_binder(g, "made", &made, &value, 16.0)
 		}
 	}
 	for buffer in ([3]^Buffer{&bucket.text, &bucket.icon, &bucket.sdf_icon}) {
@@ -672,9 +716,14 @@ port__layers__symbol__leaves__match_rust :: proc(t: ^testing.T) {
 	check_sorts(&g, &r)
 	check_runs(&g, &r)
 	check_enums(&g)
+	size_a := source_function(t, `["get", "sizeA"]`)
+	defer mln_style.property_value_destroy(&size_a)
+	match := source_function(t, `["match", ["number", ["get", "x"]], 5, 24, 12]`)
+	defer mln_style.property_value_destroy(&match)
 	for file in 0 ..< 15 {
 		free_all(context.temp_allocator)
-		check_bucket(&g, file, &functions)
+		// What `icon-size` is in the style of 2.bin, and `text-size` in that of 10.bin.
+		check_bucket(&g, file, &functions, &size_a if file == 2 else &match)
 	}
 	testing.expect_value(t, g.number, 7191)
 	testing.expect_value(t, g.rest, "")
@@ -694,7 +743,7 @@ port__layers__symbol__leaves__a_bucket_is_made_and_uploaded :: proc(t: ^testing.
 	laid_out := read_bucket(t, 7, &functions)
 	defer symbol_bucket_destroy(&laid_out)
 	// A composite function of the zoom and the feature.
-	varying := value_of(&laid_out.icon_size_binder)
+	varying := value_of(&laid_out.icon_size_binder, nil)
 	undefined := mln_style.Property_Value(f32)(mln_style.Property_Value_Undefined{})
 	constant := mln_style.Property_Value(f32)(f32(3.0))
 	values: mln_engine.Evaluated_Layer(mln_style.Symbol)

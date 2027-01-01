@@ -1819,7 +1819,7 @@ host_instance_prepare :: proc(
 	testing.expect_value(t, mln_plugin.prepare_cx_take_tile_changes(cx, HOST_TILE), mln_plugin.Tile_Changes{})
 
 	// The style's images, and the frame's shared targets.
-	testing.expect_value(t, mln_plugin.prepare_cx_style_image_version(cx), 1)
+	testing.expect_value(t, mln_plugin.prepare_cx_style_image_version(cx), 7)
 	testing.expect_value(
 		t,
 		testkit.maybe(mln_plugin.prepare_cx_style_image_info(cx, "icon")),
@@ -2066,15 +2066,16 @@ host_frame :: proc(t: ^testing.T, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
 	draws := draws_default()
 	defer draws_destroy(&draws)
 	prepare_cx := Dynamic_Prepare_Cx {
-		base            = base,
-		values          = values,
-		tiles           = &host.hosted.tiles,
-		picked          = picked[:],
-		res             = res,
-		frame           = &frame,
-		images          = &images,
-		targets         = &targets,
-		paint_resources = &paint_resources,
+		base                = base,
+		values              = values,
+		tiles               = &host.hosted.tiles,
+		picked              = picked[:],
+		res                 = res,
+		frame               = &frame,
+		images              = &images,
+		targets             = &targets,
+		paint_resources     = &paint_resources,
+		style_image_version = 7,
 	}
 	dynamic_layer_instance_prepare(instance, &prepare_cx, tiles[:], &draws)
 	testing.expect_value(t, host.log.prepares, 1)

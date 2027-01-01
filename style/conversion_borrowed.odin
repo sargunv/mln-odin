@@ -251,7 +251,7 @@ json_to_geojson :: proc(
 // A copy of `json_` whose objects name each key once, at its first member's
 // position, with its last member's value. Returns memory from `allocator`; free
 // it with `serde_json.value_destroy`.
-@(private = "file")
+@(private)
 value_from_json :: proc(json_: ^Json, allocator: runtime.Allocator) -> serde_json.Value {
 	switch &x in json_ {
 	case nil:

@@ -14,6 +14,7 @@ import "core:strings"
 import "core:sync"
 import "core:testing"
 import "core:time"
+import mln_plugin "mln:plugin_sdk"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
@@ -274,19 +275,8 @@ answer :: proc(t: ^testing.T, dependencies: ^Dependencies, loc := #caller_locati
 	defer mln_style.sorted_map_destroy(&icon_map)
 	defer mln_style.sorted_map_destroy(&pattern_map)
 	for image in sprite {
-		type, used := dependencies.images[image.id]
-		if !used {
-			support.arc_release(image)
-			continue
-		}
-		old: ^mln_style.Style_Image
-		switch type {
-		case .Icon:
-			old, _ = mln_style.sorted_map_insert(&icon_map, strings.clone(image.id), image)
-		case .Pattern:
-			old, _ = mln_style.sorted_map_insert(&pattern_map, strings.clone(image.id), image)
-		}
-		support.arc_release(old)
+		image_request_insert(dependencies.images[image.id], image, &icon_map, &pattern_map)
+		support.arc_release(image)
 	}
 	atlas := dynamic_texture_atlas_default()
 	defer dynamic_texture_atlas_destroy(&atlas)
@@ -348,7 +338,7 @@ lay_out :: proc(
 			resolved = answer(t, &r, loc)
 		case Job_Result_Needs_Data:
 			testing.fail_now(t, "the job carried its data", loc)
-		case Raster_Image, DEM_Data, Decoded_Resource:
+		case Raster_Image, DEM_Data, Decoded_Resource, Sprite_Output:
 			testing.fail_now(t, "a decode's result", loc)
 		case Job_Result_Failed:
 			testing.fail_now(t, error_text(r.error), loc)
@@ -1162,7 +1152,7 @@ worker__worker_codec__tests__answers_cross_without_pixels :: proc(t: ^testing.T)
 	dependencies := dependencies_default()
 	defer dependencies_destroy(&dependencies)
 	glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &font_stack, 0, ids[:])
-	dependencies.images[strings.clone("interstate_1")] = .Icon
+	dependencies.images[strings.clone("interstate_1")] = image_request(.Icon)
 	style_ := style_of(t, {LABELS})
 	defer support.arc_release(style_)
 	empty := encode_owned(t, &map_, job(style_, key(1), resolved_default()))
@@ -1518,6 +1508,89 @@ run_through_new :: proc(t: ^testing.T, run: Job_Run, loc := #caller_location) ->
 	codec := through_codec_make()
 	defer through_codec_destroy(&codec)
 	return run_owned(t, &codec, run, loc)
+}
+
+// A sprite's job crosses with the file that it is made from, and what the plugin
+// made of it, or why it failed, crosses back.
+@(test)
+port__worker__worker_codec__sprites_cross :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Echo :: struct {}
+	// An image of as many pixels as the file has bytes, or for a request without one a
+	// recipe of its options.
+	@(static) echo_type := mln_plugin.Sprite_Plugin_Type(Echo, struct {}) {
+		name = "test.echo",
+		prepare = proc(
+			_plugin: ^Echo,
+			request: ^mln_plugin.Sprite_Request,
+			allocator: runtime.Allocator,
+		) -> (
+			mln_plugin.Prepared_Sprite,
+			mln_plugin.Error,
+		) {
+			info := mln_plugin.Style_Image_Info {
+				width       = 1,
+				height      = 1,
+				pixel_ratio = request.density,
+				sdf         = true,
+			}
+			if request.name == "broken" {
+				return {}, mln_plugin.error_invalid_argument("no such sprite")
+			}
+			data, has_file := request.data.?
+			if !has_file {
+				recipe := slice.clone(transmute([]u8)request.options, allocator)
+				return mln_plugin.Prepared_Sprite_Render{info, recipe}, nil
+			}
+			info.width = u32(len(data))
+			rgba := make([]u8, len(data) * 4, allocator)
+			slice.fill(rgba, data[0])
+			return mln_plugin.Prepared_Sprite_Pixels{info, rgba}, nil
+		},
+	}
+	builder := registry_builder_make()
+	testing.expect(t, registry_builder_add_sprite_plugin(&builder, Echo{}, &echo_type) == nil)
+	registry_ := registry_builder_build(builder)
+	defer support.arc_release(registry_)
+	codec := through_codec_of(registry_)
+	defer through_codec_destroy(&codec)
+
+	file := make([dynamic]u8, 5000)
+	slice.fill(file[:], 9)
+	shared := mln_wire.shared_bytes_create(file)
+	defer support.arc_release(shared)
+	sprite :: proc(registry_: ^Registry, id: string, data: ^mln_wire.Shared_Bytes) -> Job_Run {
+		return decode_job(
+			Sprite_Prepare {
+				provider = support.arc_clone(registry_sprite_type(registry_, "test.echo")),
+				id = strings.clone(id),
+				options = strings.clone(`{"a":1}`),
+				scale = 2,
+				file = data != nil,
+				data = support.arc_clone(data),
+				contents_allocator = context.allocator,
+			},
+		)
+	}
+
+	result := run_owned(t, &codec, sprite(registry_, "icons:file", shared))
+	pixels, is_sprite := &result.(Sprite_Output)
+	if testing.expect(t, is_sprite) {
+		info := mln_plugin.Style_Image_Info{5000, 1, 2.0, true}
+		testing.expect(t, pixels.info == info && !pixels.render)
+		testing.expect(t, len(pixels.bytes) == 20000 && slice.all_of(pixels.bytes[:], 9))
+	}
+	job_result_destroy(&result)
+
+	result = run_owned(t, &codec, sprite(registry_, "icons:drawn", nil))
+	recipe, is_recipe := &result.(Sprite_Output)
+	testing.expect(t, is_recipe && recipe.render && string(recipe.bytes[:]) == `{"a":1}`)
+	job_result_destroy(&result)
+
+	result = run_owned(t, &codec, sprite(registry_, "broken", nil))
+	failure, failed := &result.(Job_Result_Failed)
+	testing.expect(t, failed && failure.error.message == "no such sprite")
+	job_result_destroy(&result)
 }
 
 // A raster tile's image crosses as it decodes directly, its encoded bytes

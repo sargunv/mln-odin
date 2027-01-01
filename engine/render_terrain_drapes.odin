@@ -722,6 +722,22 @@ Drape :: struct {
 	stacks:      [dynamic]Stack_Drape, // Owned.
 }
 
+// Whether a drape draws with `texture`. Cached drapes go on sampling their layers'
+// last pictures until they are drawn again.
+@(private, require_results)
+drapes_use_texture :: proc(self: ^Drapes, context_: ^Draw_Context, texture: ^Texture) -> bool {
+	for &drape in self.drapes {
+		for &stack in drape.stacks {
+			for &layer in stack.layers {
+				if draws_use_texture(&layer.draws, context_, texture) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 @(private = "file")
 drape_destroy :: proc(self: ^Drape) {
 	transform_parameters_destroy(&self.transform)

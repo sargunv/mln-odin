@@ -162,7 +162,13 @@ COLOR_SCALE_BUCKETS := [4]u8{1, 2, 4, 8}
 // em: the smallest that has as many, else the largest.
 @(require_results)
 color_scale_bucket :: proc(physical_em_px: f32) -> u8 {
-	ratio := physical_em_px / ONE_EM
+	return raster_scale_bucket(physical_em_px / ONE_EM)
+}
+
+// The smallest scale of `COLOR_SCALE_BUCKETS` that is at least `ratio`, else the
+// largest.
+@(require_results)
+raster_scale_bucket :: proc(ratio: f32) -> u8 {
 	switch {
 	case ratio <= 1.0:
 		return 1

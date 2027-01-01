@@ -23,6 +23,11 @@ Image_Position :: struct {
 	padded_rect:     Rect_U16,
 	pixel_ratio:     f32,
 	sdf:             bool,
+	// Whether the image can change while it stays in place.
+	dynamic_:        bool,
+	// The highest scale that the image serves: of all but a sprite provider's
+	// that it can make denser, the highest there is.
+	max_scale:       u8,
 	stretch_x:       [dynamic]mln_style.Image_Stretch, // Owned.
 	stretch_y:       [dynamic]mln_style.Image_Stretch, // Owned.
 	content:         Maybe(mln_style.Image_Content),
@@ -46,6 +51,8 @@ image_position_make :: proc(
 		padded_rect = rect,
 		pixel_ratio = image.pixel_ratio,
 		sdf = image.sdf,
+		dynamic_ = mln_style.style_image_is_dynamic(image),
+		max_scale = max(u8),
 		stretch_x = slice.clone_to_dynamic(image.stretch_x[:], allocator),
 		stretch_y = slice.clone_to_dynamic(image.stretch_y[:], allocator),
 		content = image.content,
@@ -79,6 +86,8 @@ image_position_equal :: proc(a, b: ^Image_Position) -> bool {
 		a.padded_rect == b.padded_rect &&
 		a.pixel_ratio == b.pixel_ratio &&
 		a.sdf == b.sdf &&
+		a.dynamic_ == b.dynamic_ &&
+		a.max_scale == b.max_scale &&
 		slice.equal(a.stretch_x[:], b.stretch_x[:]) &&
 		slice.equal(a.stretch_y[:], b.stretch_y[:]) &&
 		a_content == b_content &&
@@ -108,6 +117,12 @@ image_position_tlbr :: proc(self: ^Image_Position) -> [4]u16 {
 	tl := image_position_tl(self)
 	br := image_position_br(self)
 	return {tl[0], tl[1], br[0], br[1]}
+}
+
+// Whether a sprite provider can supply a denser raster of this image.
+@(require_results)
+image_position_is_scalable :: proc(self: ^Image_Position) -> bool {
+	return self.max_scale != max(u8)
 }
 
 // The image's size in pixels: its texels inside the padding, over its

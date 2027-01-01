@@ -341,7 +341,7 @@ port__tile_store__pipeline__outdated_by_images_that_came_or_went :: proc(t: ^tes
 	}
 	none, a, ab := set_of(), set_of("a"), set_of("a", "b")
 	deps := dependencies_default()
-	deps.images[strings.clone("a")] = .Icon
+	deps.images[strings.clone("a")] = image_request(.Icon)
 	mln_style.sorted_set_insert(&deps.unavailable_images, strings.clone("b"))
 	needs: Job_Result = deps
 	defer dependencies_destroy(&needs.(Dependencies))
@@ -522,8 +522,8 @@ port__tile_store__contents__trimmed_keeps_what_the_dependencies_name :: proc(t: 
 
 	// The second is not among the resolved.
 	glyph_dependencies_record_pbf_glyphs(&deps.glyphs, &font_stack, 0, {{code = 66}, {code = 67}})
-	deps.images[strings.clone("a")] = .Icon
-	deps.images[strings.clone("gone")] = .Icon
+	deps.images[strings.clone("a")] = image_request(.Icon)
+	deps.images[strings.clone("gone")] = image_request(.Icon)
 
 	trimmed, cut := answer_trimmed(&answer, &deps, &atlas)
 	if !testing.expect(t, cut) {
@@ -1496,9 +1496,9 @@ port__tile_store__contents__trimmed_cuts_each_kind :: proc(t: ^testing.T) {
 	faces := shape_requests_stack_default()
 	_, _ = mln_style.sorted_map_insert(&faces, FACE, texts)
 	_, _ = mln_style.sorted_map_insert(&deps.glyphs.shapes, font_stack_clone(&font), faces)
-	deps.images[strings.clone("icon")] = .Icon
-	deps.images[strings.clone("pattern")] = .Pattern
-	deps.images[strings.clone("missing")] = .Icon
+	deps.images[strings.clone("icon")] = image_request(.Icon)
+	deps.images[strings.clone("pattern")] = image_request(.Pattern)
+	deps.images[strings.clone("missing")] = image_request(.Icon)
 	mln_style.sorted_set_insert(&deps.layer_resources, resource_key("used"))
 
 	for extra in Kind {

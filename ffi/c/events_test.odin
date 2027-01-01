@@ -218,7 +218,7 @@ port__events__sprites_failures_and_statuses_fill_their_payloads :: proc(t: ^test
 			1,
 			2,
 			mln_engine.Map_Event_Sprite_Error {
-				sprite = mln_style.Sprite{id = "default", sprite_url = "mem://sprite"},
+				sprite = mln_style.Sprite{id = "default", source = "mem://sprite"},
 				error = mln_style.error_failed("no sprite"),
 			},
 		),
@@ -466,7 +466,7 @@ port__events__text_goes_to_the_message_or_the_payload :: proc(t: ^testing.T) {
 				range = mln_engine.Glyph_Range{first = 0, second = 255, font = mln_engine.Glyph_Font_Font_PBF},
 			},
 		),
-		map_event(1, 2, mln_engine.Map_Event_Sprite_Requested{sprite = mln_style.Sprite{id = "a", sprite_url = "b"}}),
+		map_event(1, 2, mln_engine.Map_Event_Sprite_Requested{sprite = mln_style.Sprite{id = "a", source = "b"}}),
 		map_event(1, 2, mln_engine.Render_Mode.Full),
 	}
 	batch := event_batch_make(events[:], 7, test_map_handles(0))

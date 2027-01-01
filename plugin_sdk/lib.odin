@@ -1,6 +1,6 @@
 // Package mln_plugin_sdk is what a MapLibre plugin is written against: custom
-// layers, tile sources, expressions, projections, style members and feature
-// transforms.
+// layers, tile sources, sprites, expressions, projections, style members and
+// feature transforms.
 //
 // A plugin fills in a table of procs over a type of its own, such as
 // `Layer_Plugin_Type` or `Expression_Plugin_Type`, or implements the

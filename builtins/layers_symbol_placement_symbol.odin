@@ -166,9 +166,11 @@ placer_place_symbol :: proc(
 	// may overlap. A placement from a tile that fades out gives way to
 	// this one, from a tile that doesn't.
 	placement := Joint_Placement {
-		text      = (place_text || ctx.always_show_text) && !text_result.occluded,
-		icon      = (place_icon || ctx.always_show_icon) && !icon_result.occluded,
-		skip_fade = offscreen || ctx.just_reloaded,
+		text           = (place_text || ctx.always_show_text) && !text_result.occluded,
+		icon           = (place_icon || ctx.always_show_icon) && !icon_result.occluded,
+		skip_fade      = offscreen || ctx.just_reloaded,
+		text_offscreen = text_result.offscreen,
+		icon_offscreen = icon_result.offscreen,
 	}
 	self.run.next.placements[id] = placement
 	placer_symbol_placed(self, symbol, ctx, placement)

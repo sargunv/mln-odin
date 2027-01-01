@@ -381,11 +381,11 @@ plugin_layer_instance_prepare :: proc(
 		cx.picked,
 		{width = size.width, height = size.height, channel_type = from_channel_type(kind)},
 		cx.paint_resources,
-		cx.images,
+		cx,
 	)
 	defer engine_prepare_cx_ro_destroy(&ro)
 	rw := engine_prepare_cx_rw_make(
-		cx.images,
+		cx,
 		layer_id,
 		cx.tiles,
 		engine_resources_make(&cx.res),

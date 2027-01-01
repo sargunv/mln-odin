@@ -212,7 +212,7 @@ port__layer_layout__a_selection_skips_the_dropped_features :: proc(t: ^testing.T
 }
 
 @(test)
-port__layer_layout__an_image_is_asked_for_once :: proc(t: ^testing.T) {
+port__layer_layout__an_image_is_asked_for_as_all_of_its_uses :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	images := make(Image_Dependencies)
 	defer image_dependencies_destroy(&images)
@@ -223,8 +223,24 @@ port__layer_layout__an_image_is_asked_for_once :: proc(t: ^testing.T) {
 	layout_cx_need_image(&cx, "pin", .Pattern)
 	layout_cx_need_image(&cx, "stone", .Pattern)
 	testing.expect_value(t, len(images), 2)
-	testing.expect_value(t, images["pin"], Image_Store_Image_Type.Icon)
-	testing.expect_value(t, images["stone"], Image_Store_Image_Type.Pattern)
+	testing.expect_value(t, images["pin"], Image_Request{icon = true, pattern = true, scale = 1})
+	testing.expect_value(t, images["stone"], image_request(.Pattern))
+
+	// An icon that placement reports, for a style without sprite providers and with
+	// them, at the density of the display.
+	layout_cx_need_placed_icon(&cx, "plain", 3.0)
+	testing.expect_value(t, images["plain"], image_request(.Icon))
+	bucket_parameters := Bucket_Parameters {
+		pixel_ratio = 2.0,
+	}
+	cx.parameters.bucket_parameters = &bucket_parameters
+	cx.parameters.has_sprite_providers = true
+	layout_cx_need_placed_icon(&cx, "placed", 3.0)
+	testing.expect_value(t, images["placed"], image_request_placed_icon(4))
+	layout_cx_need_image(&cx, "placed", .Icon)
+	testing.expect_value(t, images["placed"], Image_Request{icon = true, scale = 4})
+	testing.expect(t, image_request_covers(images["placed"], image_request_placed_icon(2)))
+	testing.expect(t, !image_request_covers(images["placed"], image_request(.Pattern)))
 }
 
 @(test)

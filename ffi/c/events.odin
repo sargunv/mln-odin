@@ -363,7 +363,7 @@ glyphs :: proc(
 sprite :: proc(sprite_: ^mln_style.Sprite, arena: ^runtime.Arena) -> mln_runtime_event_sprite {
 	id, url: string
 	if sprite_ != nil {
-		id, url = sprite_.id, sprite_.sprite_url
+		id, url = sprite_.id, sprite_.source.(string) or_else ""
 	}
 	return mln_runtime_event_sprite{id = arena_text(arena, id), url = arena_text(arena, url)}
 }

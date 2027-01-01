@@ -427,18 +427,30 @@ parser_parse_sprites :: proc(self: ^Parser, value: ^Json) {
 		sprite_ids := make(map[string]struct{}, context.temp_allocator)
 		for &element in array {
 			sprite_value := (^Json)(&element)
-			if !serde_json.value_is_object(element) {
+			object, is_object := &sprite_value.(serde_json.Object)
+			if !is_object {
 				support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "sprite child must be an object")
 				continue
 			}
 
-			error: Convertible_Error
-			defer convertible_error_destroy(&error)
-			convertible := convertible_from_t(sprite_value)
-			sprite, ok := conversion_convert(Sprite, &convertible, &error)
-			if !ok {
-				support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Style sprite is invalid", {"error", error.message})
-				continue
+			sprite: Sprite
+			if kind := borrowed_member(object, "org.maplibre.mlnrs:type"); kind != nil {
+				sprite = parse_sprite_collection(object, kind, self.allocator) or_continue
+			} else {
+				error: Convertible_Error
+				defer convertible_error_destroy(&error)
+				convertible := convertible_from_t(sprite_value)
+				ok: bool
+				sprite, ok = conversion_convert(Sprite, &convertible, &error)
+				if !ok {
+					support.log_event(
+						.Warn,
+						LOG_TARGET_PARSE_STYLE,
+						"Style sprite is invalid",
+						{"error", error.message},
+					)
+					continue
+				}
 			}
 
 			if sprite.id in sprite_ids {
@@ -453,6 +465,105 @@ parser_parse_sprites :: proc(self: ^Parser, value: ^Json) {
 	} else {
 		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "sprite must be an object or string")
 	}
+}
+
+// Reads `object`, a sprite whose type `type` names a plugin's. Not ok, with a
+// warning, for an invalid one. An asset that is invalid is left out. Returns
+// memory from `allocator`; free it with `sprite_destroy`.
+@(private = "file")
+parse_sprite_collection :: proc(
+	object: ^serde_json.Object,
+	type: ^Json,
+	allocator: runtime.Allocator,
+) -> (
+	sprite: Sprite,
+	ok: bool,
+) {
+	// A non-empty string, borrowed from the document.
+	non_empty_str :: proc(value: ^Json) -> (text: string, ok: bool) {
+		if value == nil {
+			return
+		}
+		text = json_as_str(value) or_return
+		return text, text != ""
+	}
+
+	kind, kind_ok := non_empty_str(type)
+	if !kind_ok {
+		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Invalid sprite type")
+		return
+	}
+	id, id_ok := non_empty_str(borrowed_member(object, "id"))
+	if !id_ok || strings.contains_rune(id, ':') {
+		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Invalid typed sprite id")
+		return
+	}
+
+	collection := support.arc_create(
+		Sprite_Collection {
+			kind = strings.clone(kind, allocator),
+			assets = make(map[string]Sprite_Asset, allocator),
+			contents_allocator = allocator,
+		},
+		sprite_collection_destroy,
+		allocator,
+	)
+	defer if !ok {
+		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Invalid sprite collection", {"id", id}, {"kind", kind})
+		support.arc_release(collection)
+	}
+	if url := borrowed_member(object, "url"); url != nil {
+		template := json_as_str(url) or_return
+		if !strings.contains(template, "{name}") {
+			return
+		}
+		collection.template = strings.clone(template, allocator)
+	}
+	if assets := borrowed_member(object, "org.maplibre.mlnrs:assets"); assets != nil {
+		items := (&assets.(serde_json.Object)) or_return
+		it := members(items)
+		for name, item in members_next(&it) {
+			if name == "" {
+				support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Invalid sprite asset name", {"sprite", id})
+				continue
+			}
+			asset, asset_ok := parse_sprite_asset(item, allocator)
+			if !asset_ok {
+				support.log_event(
+					.Warn,
+					LOG_TARGET_PARSE_STYLE,
+					"Invalid sprite asset",
+					{"sprite", id},
+					{"asset", name},
+				)
+				continue
+			}
+			collection.assets[strings.clone(name, allocator)] = asset
+		}
+	}
+	if len(collection.assets) == 0 && collection.template == nil {
+		return
+	}
+	return Sprite{id = strings.clone(id, allocator), source = collection}, true
+}
+
+// Returns memory from `allocator`; free it with `sprite_asset_destroy`.
+@(private = "file")
+parse_sprite_asset :: proc(item: ^Json, allocator: runtime.Allocator) -> (asset: Sprite_Asset, ok: bool) {
+	if !serde_json.value_is_object((^serde_json.Value)(item)^) {
+		return
+	}
+	options := value_from_json(item, context.temp_allocator)
+	object := (&options.(serde_json.Object)) or_return
+	if url, has_url := serde_json.object_remove(object, "url"); has_url {
+		text := serde_json.value_as_str(url) or_return
+		if text == "" {
+			return
+		}
+		asset.url = strings.clone(text, allocator)
+	}
+	asset.options = serde_json.to_string(options, allocator)
+	return asset, true
 }
 
 @(private = "file")
@@ -542,12 +653,25 @@ parser_font_stacks :: proc(self: ^Parser, allocator := context.allocator) -> Sor
 	return font_stacks(parser_layer_styles(self), allocator)
 }
 
-// The URLs of the files that the layers' resource properties name in the
-// style alone. Returns memory from `allocator`; free it with
-// `sorted_set_destroy`.
+// The URLs of the files that the layers' resource properties and the assets of
+// registered sprite plugins name in the style alone. A sprite's template isn't
+// one, as it needs an image's name. Returns memory from `allocator`; free it
+// with `sorted_set_destroy`.
 @(require_results)
 parser_resource_urls :: proc(self: ^Parser, allocator := context.allocator) -> Sorted_Set(string) {
-	return resource_urls(parser_layer_styles(self), allocator)
+	urls := resource_urls(parser_layer_styles(self), allocator)
+	for sprite in self.sprites {
+		collection := sprite.source.(^Sprite_Collection) or_continue
+		if !sorted_set_contains(&self.registry.sprite_types, collection.kind) {
+			continue
+		}
+		for _, asset in collection.assets {
+			if url, ok := asset.url.?; ok {
+				sorted_set_insert(&urls, strings.clone(url, allocator))
+			}
+		}
+	}
+	return urls
 }
 
 // A layer of the document while `parser_parse_layers` resolves `ref`s: its

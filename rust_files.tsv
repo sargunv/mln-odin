@@ -620,6 +620,7 @@ engine/image_png_writer.odin	crates/core/engine/src/image/png_writer.rs
 engine/image_png_writer_test.odin	crates/core/engine/src/image/png_writer.rs	
 engine/image_premultiply.odin	crates/core/engine/src/image/premultiply.rs	
 engine/image_premultiply_test.odin	crates/core/engine/src/image/premultiply.rs	
+engine/image_provider.odin	crates/core/engine/src/image/provider.rs	
 engine/image_sprite.odin	crates/core/engine/src/image/sprite/mod.rs	
 engine/image_sprite_sprite_parser.odin	crates/core/engine/src/image/sprite/sprite_parser.rs	
 engine/image_sprite_test.odin	crates/core/engine/src/image/sprite/tests.rs	
@@ -722,6 +723,7 @@ engine/plugin_program.odin	crates/core/engine/src/plugin/program.rs
 engine/plugin_program_test.odin	crates/core/engine/src/plugin/program.rs	
 engine/plugin_projection.odin	crates/core/engine/src/plugin/projection.rs	
 engine/plugin_projection_test.odin	crates/core/engine/src/plugin/projection.rs	
+engine/plugin_sprite.odin	crates/core/engine/src/plugin/sprite.rs	
 engine/query.odin	crates/core/engine/src/query/mod.rs	
 engine/query_feature_index.odin	crates/core/engine/src/query/feature_index.rs	
 engine/query_feature_index_test.odin	crates/core/engine/src/query/feature_index.rs	
@@ -750,6 +752,7 @@ engine/render_light_test.odin	crates/core/engine/src/render/light.rs
 engine/render_orchestrator.odin	crates/core/engine/src/render/orchestrator/mod.rs	
 engine/render_orchestrator_draws.odin	crates/core/engine/src/render/orchestrator/draws.rs	
 engine/render_orchestrator_query.odin	crates/core/engine/src/render/orchestrator/query.rs	
+engine/render_orchestrator_sprites.odin	crates/core/engine/src/render/orchestrator/sprites.rs	
 engine/render_orchestrator_style.odin	crates/core/engine/src/render/orchestrator/style.rs	
 engine/render_paint_parameters.odin	crates/core/engine/src/render/paint_parameters.rs	
 engine/render_paint_parameters_test.odin	crates/core/engine/src/render/paint_parameters.rs	
@@ -818,6 +821,7 @@ engine/render_tests_orchestrator.odin	crates/core/engine/src/render/tests/orches
 engine/render_tests_pipelines_before_bindings.odin	crates/core/engine/src/render/tests/pipelines_before_bindings.rs	
 engine/render_tests_pixel_ratio.odin	crates/core/engine/src/render/tests/pixel_ratio.rs	
 engine/render_tests_shader_prewarm.odin	crates/core/engine/src/render/tests/shader_prewarm.rs	
+engine/render_tests_sprites.odin	crates/core/engine/src/render/tests/sprites.rs	
 engine/render_tests_terrain.odin	crates/core/engine/src/render/tests/terrain.rs	
 engine/render_tile.odin	crates/core/engine/src/render/tile.rs	
 engine/render_tile_test.odin	crates/core/engine/src/render/tile.rs	
@@ -1556,6 +1560,7 @@ plugin_sdk/program_test.odin	crates/plugin-sdk/src/program.rs
 plugin_sdk/projection.odin	crates/plugin-sdk/src/projection.rs	
 plugin_sdk/shaders.odin	crates/plugin-sdk/src/shaders.rs	
 plugin_sdk/source.odin	crates/plugin-sdk/src/source.rs	
+plugin_sdk/sprite.odin	crates/plugin-sdk/src/sprite.rs	
 plugin_sdk/transform.odin	crates/plugin-sdk/src/transform.rs	
 plugin_sdk/types.odin	crates/plugin-sdk/src/types.rs	
 plugin_sdk/types_test.odin	crates/plugin-sdk/src/types.rs	

@@ -579,12 +579,16 @@ Render_Layer_Base :: struct {
 	// relative to ground, optionally reported by a layer during its update
 	// (for example once decoded draw resources such as 3D models are loaded).
 	elevation_bounds:     [2]f32,
+	// The sprite plugins' images that the layer asks for outside its tiles'
+	// layouts.
+	image_dependencies:   Image_Dependencies, // Owned.
 }
 
 @(private)
 render_layer_base_destroy :: proc(self: ^Render_Layer_Base) {
 	erased_evaluated_layer_release(self.evaluated_properties)
 	mln_style.erased_layer_style_release(self.style)
+	image_dependencies_destroy(&self.image_dependencies)
 	self^ = {}
 }
 
@@ -594,11 +598,18 @@ render_layer_base_set_found :: proc(self: ^Render_Layer_Base, found: support.Ran
 }
 
 // The base of a layer whose values are `properties`, one strong reference
-// that the base takes, before its first evaluation. Free it with
-// `render_layer_base_destroy`.
+// that the base takes, before its first evaluation. What it comes to keep is from
+// `allocator`. Free it with `render_layer_base_destroy`.
 @(private)
-render_layer_base_make :: proc(properties: ^Erased_Evaluated_Layer) -> Render_Layer_Base {
-	return {evaluated_properties = properties, style = erased_evaluated_layer_shared_style(properties)}
+render_layer_base_make :: proc(
+	properties: ^Erased_Evaluated_Layer,
+	allocator := context.allocator,
+) -> Render_Layer_Base {
+	return {
+		evaluated_properties = properties,
+		style = erased_evaluated_layer_shared_style(properties),
+		image_dependencies = make(Image_Dependencies, allocator),
+	}
 }
 
 // A layer's values of its style half `S` (a style layer marker, see
@@ -1043,13 +1054,29 @@ shaders_cx_add_composite :: proc(self: ^Shaders_Cx($S)) {
 // What a layer's `Layer_Type.update` reads, besides its tiles. Stack-built;
 // its pointers are borrowed: valid until the hook returns.
 Render_Layer_Update_Cx :: struct($S: typeid) {
-	values:      ^Layer_Values(S),
-	parameters:  ^Layer_Update_Parameters,
-	picked:      ^[dynamic]Overscaled_Tile_ID,
-	draws_dirty: ^bool,
+	values:             ^Layer_Values(S),
+	parameters:         ^Layer_Update_Parameters,
+	picked:             ^[dynamic]Overscaled_Tile_ID,
+	draws_dirty:        ^bool,
 	// The type's `PICKS_TILES`, which `render_layer_update_cx_pick_tiles`
 	// asserts.
-	picks_tiles: bool,
+	picks_tiles:        bool,
+	image_dependencies: ^Image_Dependencies,
+}
+
+// The style's image `id`, or nil, which the layer uses as `kind`: a sprite
+// provider's image is made for it, and kept up to date. Borrowed: valid until the
+// style's images change.
+@(require_results)
+render_layer_update_cx_style_image :: proc(
+	self: ^Render_Layer_Update_Cx($S),
+	id: string,
+	kind: Image_Store_Image_Type,
+) -> ^mln_style.Style_Image {
+	if image_store_owns_sprite(self.parameters.images, id) {
+		image_dependencies_need(self.image_dependencies, id, image_request(kind))
+	}
+	return image_store_image(self.parameters.images, id)
 }
 
 // The deepest zoom the layer's source has tiles of; nil for a layer
@@ -1889,6 +1916,8 @@ Render_Layer_VTable :: struct {
 	// nil: keeps none.
 	clear_offscreen:          proc(self: ^Render_Layer),
 	main_group:               proc(self: ^Render_Layer) -> ^Group,
+	// nil: nil.
+	frame_draws:              proc(self: ^Render_Layer) -> ^Draws,
 	draw_groups:              proc(self: ^Render_Layer) -> []Group,
 	shadow_group:             proc(self: ^Render_Layer) -> ^Group,
 	upload:                   proc(
@@ -2299,6 +2328,13 @@ render_layer_main_group :: proc(self: ^Render_Layer) -> ^Group {
 	return self.vtable.main_group(self)
 }
 
+// The layer's draws of the frame, or nil unless the frame draws the layer.
+// Borrowed: valid until the layer's draws change.
+@(private, require_results)
+render_layer_frame_draws :: proc(self: ^Render_Layer) -> ^Draws {
+	return self.vtable.frame_draws(self) if self.vtable.frame_draws != nil else nil
+}
+
 // The groups of the layer's draws of the frame that take a place
 // in the layers' order and depth, in drawing order: none unless the
 // frame draws the layer. They are the groups `render_layer_upload` and
@@ -2524,12 +2560,14 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 		update = proc(s: ^Render_Layer, parameters: ^Layer_Update_Parameters) {
 			self := self_of(s)
 			base := &self.base
+			image_dependencies_clear(&base.image_dependencies)
 			cx := Render_Layer_Update_Cx(S) {
-				values      = &self.values,
-				parameters  = parameters,
-				picked      = &self.picked,
-				draws_dirty = &self.draws_dirty,
-				picks_tiles = self.type.PICKS_TILES,
+				values             = &self.values,
+				parameters         = parameters,
+				picked             = &self.picked,
+				draws_dirty        = &self.draws_dirty,
+				picks_tiles        = self.type.PICKS_TILES,
+				image_dependencies = &base.image_dependencies,
 			}
 			self.retains = parameters.retain_offscreen
 			if !has_tiles(I) {
@@ -2802,6 +2840,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			self.draws_dirty = true
 			self.prepared_epochs = nil
 			if !renderable {
+				image_dependencies_clear(&self.base.image_dependencies)
 				tile_map_clear_tiles(&self.tiles)
 				draws_clear(&self.draws)
 				clear(&self.clip_occluders)
@@ -2820,6 +2859,10 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 		},
 		main_group = proc(s: ^Render_Layer) -> ^Group {
 			return &self_of(s).draws.main
+		},
+		frame_draws = proc(s: ^Render_Layer) -> ^Draws {
+			self := self_of(s)
+			return &self.draws if self.base.is_renderable else nil
 		},
 		draw_groups = proc(s: ^Render_Layer) -> []Group {
 			self := self_of(s)

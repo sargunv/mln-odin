@@ -174,6 +174,8 @@ Job :: union #no_nil {
 	Layout_Job,
 	Job_Raster,
 	Job_Dem,
+	// Makes a sprite plugin's image.
+	Sprite_Prepare,
 	Job_Resource,
 }
 
@@ -214,6 +216,8 @@ job_destroy :: proc(self: ^Job) {
 		mln_wire.payload_destroy(&job.data)
 	case Job_Dem:
 		mln_wire.payload_destroy(&job.data)
+	case Sprite_Prepare:
+		sprite_prepare_destroy(&job)
 	case Job_Resource:
 		support.arc_release(job.layer_type)
 		job.layer_type = nil
@@ -504,6 +508,8 @@ Job_Result :: union #no_nil {
 	DEM_Data,
 	// A decoded plugin layer resource.
 	Decoded_Resource,
+	// What a sprite plugin made.
+	Sprite_Output,
 	Job_Result_Failed,
 }
 
@@ -544,6 +550,8 @@ job_result_destroy :: proc(self: ^Job_Result) {
 		dem_data_destroy(&result)
 	case Decoded_Resource:
 		decoded_resource_destroy(&result)
+	case Sprite_Output:
+		sprite_output_destroy(&result)
 	case Job_Result_Failed:
 		mln_style.error_destroy(&result.error, result.allocator)
 	}
@@ -666,6 +674,14 @@ run_job :: proc(
 			),
 			allocator,
 		)
+	case Sprite_Prepare:
+		result: Job_Result
+		if output, err := sprite_prepare_run(&job, allocator); err == nil {
+			result = output
+		} else {
+			result = Job_Result_Failed{err, allocator}
+		}
+		reply_guard_finish(guard, result, {})
 	case Job_Resource:
 		decode_resource_job(job.layer_type, job.kind, job.url, job.bytes.bytes[:], guard, allocator)
 	}
@@ -875,7 +891,16 @@ layout :: proc(
 		}
 		return
 	}
-	// Whether a build found an image that neither exists nor has an answer.
+	// Whether a build found an image that it has no answer for at the scale that it
+	// draws it at.
+	needs_image :: proc(name: string, scale: u8, resolved: ^Resolved) -> bool {
+		if icon, ok := resolved.icons[name]; ok {
+			return icon.max_scale < scale
+		}
+		return !mln_style.sorted_set_contains(&resolved.missing_images, name)
+	}
+	// Whether an expression of a build asked for an image that neither exists nor
+	// has an answer.
 	is_missing_image :: proc(name: string, job: ^Layout_Job) -> bool {
 		return(
 			!mln_style.sorted_set_contains(&job.available_images.sorted_set, name) &&
@@ -989,13 +1014,11 @@ layout :: proc(
 	}
 	defer built_destroy(&built)
 	missing_build_image := false
-	for name, kind in built.image_dependencies {
-		if is_missing_image(name, &job) {
+	for name, want in built.image_dependencies {
+		if needs_image(name, want.scale, job.resolved) {
 			missing_build_image = true
 		}
-		if name not_in deps.images {
-			deps.images[strings.clone(name, allocator)] = kind
-		}
+		image_dependencies_need(&deps.images, name, want)
 	}
 	unavailable_images := built.unavailable_images.ids.items
 	built.unavailable_images = {}
@@ -1004,9 +1027,7 @@ layout :: proc(
 		if is_missing_image(name, &job) {
 			missing_build_image = true
 		}
-		if name not_in deps.images {
-			deps.images[strings.clone(name, allocator)] = .Icon
-		}
+		image_dependencies_add_icon(&deps.images, name)
 		mln_style.sorted_set_insert(&deps.unavailable_images, name)
 	}
 	if missing_build_image {

@@ -293,13 +293,17 @@ store_context_resolve :: proc(self: ^Store_Context, waiting: ^Waiting) -> (resum
 	)
 	defer resolved_glyphs_destroy(&glyphs)
 	store_context_collect_resource_events(self)
-	images, has_images := image_store_resolve(&self.images, &needs.images, &wait.images, self.allocator)
-	defer resolved_images_destroy(&images)
-	store_context_collect_resource_events(self)
 	cx := Load_Cx {
 		file_source = self.file_source,
 		inbox       = &self.inbox,
 	}
+	images: Resolved_Images
+	has_images := image_store_request_sprites(&self.images, &needs.images, &wait.images, &self.layer_resources, &cx)
+	if has_images {
+		images, has_images = image_store_resolve(&self.images, &needs.images, &wait.images, self.allocator)
+	}
+	defer resolved_images_destroy(&images)
+	store_context_collect_resource_events(self)
 	layer_resources, has_layer_resources := layer_resource_store_resolve(
 		&self.layer_resources,
 		&needs.layer_resources,
@@ -325,6 +329,7 @@ store_context_resolve :: proc(self: ^Store_Context, waiting: ^Waiting) -> (resum
 		&images.patterns,
 		self.allocator,
 	)
+	failed_sprite := image_store_record_scales(&self.images, &needs.images, &image_page)
 	missing_images := image_page_missing(&image_page, &needs.images, self.allocator)
 	pattern_positions := make(Image_Positions, len(image_page.patterns), self.allocator)
 	for id, &position in image_page.patterns {
@@ -351,6 +356,7 @@ store_context_resolve :: proc(self: ^Store_Context, waiting: ^Waiting) -> (resum
 		failed_layer_resources = layer_resources.failed,
 		held_layer_resources   = wait.layer_resources.held,
 		atlas_overflowed       = glyph_page.overflowed,
+		failed_sprite          = failed_sprite,
 	}
 	glyphs.shaping = {}
 	glyphs.failed = {}
@@ -488,6 +494,62 @@ find :: proc(sources: ^map[Source_Key]Source_Tiles, key: Job_Tile_Key) -> (sourc
 	return source, source_tiles_tile(source, key.id)
 }
 
+// The sprite plugins' images that layers ask for outside their tiles' layouts.
+// Free it with `layer_images_destroy`.
+@(private = "file")
+Layer_Images :: struct {
+	// What the layers of the last frame asked for.
+	used:    Image_Names, // Owned.
+	// Those of them that are yet to come.
+	pending: Image_Dependencies, // Owned.
+	// Those that failed, and that the next still image asks for again, as it does
+	// for the tiles'.
+	failed:  Image_Dependencies, // Owned.
+	wait:    Image_Wait, // Owned.
+}
+
+@(private = "file", require_results)
+layer_images_make :: proc(allocator: runtime.Allocator) -> Layer_Images {
+	return {
+		used = make(Image_Names, allocator),
+		pending = make(Image_Dependencies, allocator),
+		failed = make(Image_Dependencies, allocator),
+	}
+}
+
+@(private = "file")
+layer_images_destroy :: proc(self: ^Layer_Images) {
+	image_names_destroy(&self.used)
+	image_dependencies_destroy(&self.pending)
+	image_dependencies_destroy(&self.failed)
+	image_wait_destroy(&self.wait)
+	self^ = {}
+}
+
+@(private = "file")
+layer_images_clear :: proc(self: ^Layer_Images) {
+	image_names_clear(&self.used)
+	image_dependencies_clear(&self.pending)
+	image_dependencies_clear(&self.failed)
+	image_wait_destroy(&self.wait)
+}
+
+// Removes the images of `wants` that `used` lacks. Whether there were any.
+@(private = "file")
+remove_unused :: proc(wants: ^Image_Dependencies, used: ^Image_Names) -> bool {
+	unused := make([dynamic]string, context.temp_allocator)
+	for id in wants {
+		if id not_in used {
+			append(&unused, id)
+		}
+	}
+	for id in unused {
+		key, _ := delete_key(wants, id)
+		delete(key, map_allocator(wants^))
+	}
+	return len(unused) > 0
+}
+
 // The tile store (file docs). A value that may move, but not while a placement
 // or a tile's transition borrows it. Make it with `tile_store_make`, and free it
 // with `tile_store_destroy`.
@@ -507,6 +569,7 @@ Tile_Store :: struct {
 	// order they came.
 	pending_replies: queue.Queue(Tile_Event_Reply), // Owned, with the bodies.
 	ingest_budget:   Ingest_Budget,
+	layer_images:    Layer_Images, // Owned.
 	ctx:             Store_Context, // Owned.
 }
 
@@ -548,6 +611,7 @@ tile_store_make :: proc(
 		cache_enabled = true,
 		inbox = inbox,
 		pending_replies = pending_replies,
+		layer_images = layer_images_make(allocator),
 		ctx = ctx,
 	}
 }
@@ -567,6 +631,7 @@ tile_store_destroy :: proc(self: ^Tile_Store) {
 		reply_body_destroy(&reply.body)
 	}
 	queue.destroy(&self.pending_replies)
+	layer_images_destroy(&self.layer_images)
 	store_context_destroy(&self.ctx)
 	self^ = {}
 }
@@ -638,6 +703,7 @@ tile_store_remove_source :: proc(self: ^Tile_Store, key: Source_Key) {
 
 @(private)
 tile_store_clear :: proc(self: ^Tile_Store) {
+	layer_images_clear(&self.layer_images)
 	tile_store_drop_pending_replies(self)
 	order := take_all(&self.order)
 	defer delete(order)
@@ -719,6 +785,13 @@ tile_store_receive :: proc(self: ^Tile_Store) {
 	for event in inbox_next(&self.inbox) {
 		tile_store_take(self, event)
 	}
+	sprites := self.ctx.layer_resources.sprites
+	self.ctx.layer_resources.sprites = make([dynamic]Sprite_Reply, self.ctx.allocator)
+	defer delete(sprites)
+	for reply in sprites {
+		image_store_receive_sprite(&self.ctx.images, reply)
+	}
+	tile_store_sprites_changed(self)
 	for !ingest_budget_is_exhausted(&self.ingest_budget) {
 		reply := queue.pop_front_safe(&self.pending_replies) or_break
 		tile_store_take_tile_reply(self, reply, self.ingest_budget.enabled)
@@ -738,6 +811,109 @@ tile_store_receive :: proc(self: ^Tile_Store) {
 	tile_store_glyphs_recovered(self)
 	tile_store_layer_resources_recovered(self)
 	tile_store_reconcile_aux_dependents(self)
+}
+
+// Lays out again the tiles that use the sprites that changed.
+@(private = "file")
+tile_store_sprites_changed :: proc(self: ^Tile_Store) {
+	if len(self.ctx.images.changes) == 0 {
+		return
+	}
+	changed := image_store_take_changes(&self.ctx.images)
+	defer image_names_destroy(&changed)
+	tile_store_images_changed(self, &changed)
+}
+
+// Takes the sprite plugins' collections of `sprites`, a new version of the
+// style's. Borrows `sprites`.
+@(private)
+tile_store_set_sprites :: proc(self: ^Tile_Store, sprites: []mln_style.Sprite) {
+	layer_images_clear(&self.layer_images)
+	changed := image_store_set_sprites(&self.ctx.images, sprites, self.ctx.registry)
+	defer image_names_destroy(&changed)
+	if len(changed) != 0 {
+		tile_store_images_changed(self, &changed)
+	}
+}
+
+// Asks for the sprite plugins' images of `wants`, which a frame's layers use
+// outside their tiles, such as standalone textures and the background's patterns,
+// at `scale`. The next update starts on them. Lets go of those that only earlier
+// frames asked for. Empties `wants`. Whether one is asked for first.
+@(private, require_results)
+tile_store_request_layer_images :: proc(self: ^Tile_Store, wants: ^Image_Dependencies, scale: u8) -> bool {
+	images, layer := &self.ctx.images, &self.layer_images
+	if images.sprites == nil {
+		image_dependencies_clear(wants)
+		layer_images_clear(layer)
+		return false
+	}
+	discovered := false
+	for id, want in wants {
+		// A new use tries one that was missing again, even for a tile. One that goes on
+		// must not.
+		if !image_store_needs_sprite(images, id, scale, id not_in layer.used) {
+			continue
+		}
+		asked, asks := layer.pending[id]
+		discovered ||= !asks || asked.scale < scale
+		if asks {
+			layer.pending[id] = {want.icon, want.pattern, want.placement_only, scale}
+		} else {
+			image_dependencies_need(&layer.pending, id, {want.icon, want.pattern, want.placement_only, scale})
+		}
+	}
+	image_names_clear(&layer.used)
+	for id in wants {
+		image_names_add(&layer.used, id)
+	}
+	image_dependencies_clear(wants)
+	remove_unused(&layer.failed, &layer.used)
+	if remove_unused(&layer.pending, &layer.used) {
+		if len(layer.pending) == 0 {
+			image_wait_destroy(&layer.wait)
+		} else {
+			sprites_wait_retain(&layer.wait.sprites, &layer.pending)
+		}
+		layer_resource_store_sweep(&self.ctx.layer_resources)
+	}
+	return discovered
+}
+
+// Whether an image that a layer asked for outside its tiles is yet to come.
+@(private, require_results)
+tile_store_waits_for_layer_images :: proc(self: ^Tile_Store) -> bool {
+	return len(self.layer_images.pending) != 0
+}
+
+// Starts on the images that the layers asked for, and ends the wait for them once
+// each came or failed.
+@(private = "file")
+tile_store_resolve_layer_images :: proc(self: ^Tile_Store) {
+	ctx, layer := &self.ctx, &self.layer_images
+	if len(layer.pending) == 0 {
+		return
+	}
+	cx := Load_Cx {
+		file_source = ctx.file_source,
+		inbox       = &ctx.inbox,
+	}
+	if !image_store_request_sprites(&ctx.images, &layer.pending, &layer.wait, &ctx.layer_resources, &cx) {
+		return
+	}
+	resolved, ok := image_store_resolve(&ctx.images, &layer.pending, &layer.wait, ctx.allocator)
+	if !ok {
+		return
+	}
+	resolved_images_destroy(&resolved)
+	for id, want in layer.pending {
+		if image_store_retryable_sprite(&ctx.images, id) {
+			image_dependencies_need(&layer.failed, id, want)
+		}
+	}
+	image_dependencies_clear(&layer.pending)
+	image_wait_destroy(&layer.wait)
+	store_context_changed(ctx)
 }
 
 // Lays out again the tiles that lacked glyphs of a range that has
@@ -1060,6 +1236,8 @@ tile_store_reconcile_aux_dependents :: proc(self: ^Tile_Store) {
 @(private)
 tile_store_drive :: proc(self: ^Tile_Store) -> bool {
 	tile_store_reconcile_aux_dependents(self)
+	image_store_sweep_sprites(&self.ctx.images)
+	tile_store_resolve_layer_images(self)
 	layer_resource_store_drive(&self.ctx.layer_resources, &self.ctx.jobs, &self.ctx.inbox)
 	Work :: struct {
 		order:        Tile_Load_Order,
@@ -1104,6 +1282,9 @@ tile_store_drive :: proc(self: ^Tile_Store) -> bool {
 			source_tiles_end_update(source, &tile)
 		}
 	}
+	// The sprites and files that the tiles asked for.
+	layer_resource_store_drive(&self.ctx.layer_resources, &self.ctx.jobs, &self.ctx.inbox)
+	tile_store_sprites_changed(self)
 	return laid_out
 }
 
@@ -1122,14 +1303,18 @@ tile_store_images_changed :: proc(self: ^Tile_Store, changed: ^map[string]struct
 	}
 }
 
-// Retries the failed glyph ranges and tile loads.
+// Retries the failed sprites, glyph ranges and tile loads.
 @(private)
 tile_store_retry_failed :: proc(self: ^Tile_Store) {
+	for id, want in self.layer_images.failed {
+		image_dependencies_need(&self.layer_images.pending, id, want)
+	}
+	image_dependencies_clear(&self.layer_images.failed)
 	for key in self.order {
 		source := (&self.sources[key]) or_continue
 		glyphs := source_tiles_updates(source, &self.ctx)
 		for tile in source_tiles_updates_next(&glyphs) {
-			tile_update_retry_failed_glyphs(tile)
+			tile_update_retry_failed_images_and_glyphs(tile)
 		}
 		loads := source_tiles_updates(source, &self.ctx)
 		for tile, slot in source_tiles_updates_next(&loads) {
@@ -1164,12 +1349,15 @@ tile_store_retry_active_layer_resources :: proc(self: ^Tile_Store) {
 	}
 }
 
-// The ids of the images that the tiles' layouts depend on. The caller frees the
-// map, from `allocator`, with `delete`; its keys are borrowed from the tiles:
-// valid until one changes.
+// The ids of the images that the tiles' layouts and the layers depend on. The
+// caller frees the map, from `allocator`, with `delete`; its keys are borrowed from
+// the tiles and the store: valid until one changes.
 @(private, require_results)
 tile_store_images_used :: proc(self: ^Tile_Store, allocator := context.allocator) -> map[string]struct{} {
 	used := make(map[string]struct{}, allocator)
+	for id in self.layer_images.used {
+		used[id] = {}
+	}
 	for _, &source in self.sources {
 		for &slot in source_tiles_slots(&source) {
 			shown, under_way := tile_dependencies(&slot.tile)

@@ -5937,7 +5937,7 @@ zoom Constant 0 41800000
 sizes 0 0
 sizes 0 0
 sizes 0 0
-icon_size 4161df91a8e3f346
+icon_size af63bc4c8601b62c
 zoom Source 0 0
 zoom Source 0 0
 zoom Source 0 0
@@ -5948,7 +5948,7 @@ zoom Source 0 0
 sizes 3f800000 3f800000
 sizes 3f800000 3f800000
 sizes 3f800000 3f800000
-made 41621991a8e455d4
+made af63bc4c8601b62c
 zoom Source 0 0
 zoom Source 0 0
 zoom Source 0 0
@@ -5959,7 +5959,7 @@ zoom Source 0 0
 sizes 41800000 41800000
 sizes 41800000 41800000
 sizes 41800000 41800000
-made 41621991a8e455d4
+made af63bc4c8601b62c
 zoom Source 0 0
 zoom Source 0 0
 zoom Source 0 0
@@ -5970,7 +5970,7 @@ zoom Source 0 0
 sizes 41800000 41800000
 sizes 41800000 41800000
 sizes 41800000 41800000
-made 41621991a8e455d4
+made af63bc4c8601b62c
 zoom Source 0 0
 zoom Source 0 0
 zoom Source 0 0
@@ -6688,7 +6688,7 @@ has 1 1 0 0 0 0
 alignment LabelAlignment { pitch: Viewport, rotation: Viewport }
 alignment LabelAlignment { pitch: Map, rotation: Map }
 alignment LabelAlignment { pitch: Viewport, rotation: Viewport }
-text_size 6fb8e80a42442ed7
+text_size af63bc4c8601b62c
 zoom Source 0 0
 zoom Source 0 0
 zoom Source 0 0
@@ -6699,7 +6699,7 @@ zoom Source 0 0
 sizes 41400000 41400000
 sizes 41400000 41400000
 sizes 41c00000 41c00000
-made 6fb8e80a42442ed7
+made af63bc4c8601b62c
 zoom Source 0 0
 zoom Source 0 0
 zoom Source 0 0
@@ -6710,7 +6710,7 @@ zoom Source 0 0
 sizes 41400000 41400000
 sizes 41400000 41400000
 sizes 41c00000 41c00000
-made 6fb8e80a42442ed7
+made af63bc4c8601b62c
 zoom Source 0 0
 zoom Source 0 0
 zoom Source 0 0
@@ -6721,7 +6721,7 @@ zoom Source 0 0
 sizes 41400000 41400000
 sizes 41400000 41400000
 sizes 41c00000 41c00000
-made 6fb8e80a42442ed7
+made af63bc4c8601b62c
 zoom Source 0 0
 zoom Source 0 0
 zoom Source 0 0

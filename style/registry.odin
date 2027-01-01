@@ -59,6 +59,7 @@ Style_Registry :: struct {
 	layer_members: Sorted_Map(string, ^Erased_Member),
 	// Owned keys and values.
 	projections:   Sorted_Map(string, Map_Projection),
+	sprite_types:  Sorted_Set(string), // Owned.
 }
 
 // A member's JSON value, and its parsed value + expression dependencies where
@@ -151,7 +152,14 @@ style_registry_make :: proc(
 		root_members = root_members,
 		layer_members = layer_members,
 		projections = projections_by_name,
+		sprite_types = sorted_set_make(string, destroy_name, allocator = allocator),
 	}
+}
+
+// Adds the name of a sprite provider's type, so that `parser_resource_urls`
+// counts the files that its collections name. Copies `name`.
+style_registry_add_sprite_type :: proc(self: ^Style_Registry, name: string) {
+	sorted_set_insert(&self.sprite_types, strings.clone(name, self.sprite_types.allocator))
 }
 
 // Releases what the registry holds. Leaves the zero value but for `arc`.
@@ -162,6 +170,7 @@ style_registry_destroy :: proc(self: ^Style_Registry) {
 	sorted_map_destroy(&self.root_members)
 	sorted_map_destroy(&self.layer_members)
 	sorted_map_destroy(&self.projections)
+	sorted_set_destroy(&self.sprite_types)
 	arc := self.arc
 	self^ = {}
 	self.arc = arc
@@ -185,7 +194,7 @@ when ODIN_TEST {
 	}
 
 	// Returns memory from `allocator`; free it with `style_registry_destroy`.
-	@(private = "file", require_results)
+	@(private, require_results)
 	style_registry_builtins :: proc(allocator := context.allocator) -> Style_Registry {
 		layer_types := [?]^Erased_Style_Layer_Type {
 			style_entry(&fill_style_layer_type, allocator),
@@ -467,6 +476,7 @@ style_registry_debug_format :: proc(b: ^strings.Builder, self: ^Style_Registry) 
 	write_names(b, "root_members", sorted_map_keys(&self.root_members))
 	write_names(b, "layer_members", sorted_map_keys(&self.layer_members))
 	write_names(b, "projections", sorted_map_keys(&self.projections))
+	write_names(b, "sprite_types", sorted_set_iter(&self.sprite_types))
 	strings.write_string(b, ".. }")
 }
 

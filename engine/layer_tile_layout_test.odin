@@ -158,14 +158,18 @@ layer__tile_layout__tests__discover_records_what_the_layouts_need :: proc(t: ^te
 	}
 	Image :: struct {
 		id:   string,
-		type: Image_Store_Image_Type,
+		want: Image_Request,
 	}
 	images := make([dynamic]Image, context.temp_allocator)
-	for id, kind in discovered.dependencies.images {
-		append(&images, Image{id, kind})
+	for id, want in discovered.dependencies.images {
+		append(&images, Image{id, want})
 	}
 	slice.sort_by_key(images[:], proc(image: Image) -> string {return image.id})
-	expected := [?]Image{{"marker", .Icon}, {"missing", .Icon}, {"stripes", .Pattern}}
+	expected := [?]Image {
+		{"marker", image_request(.Icon)},
+		{"missing", image_request(.Icon)},
+		{"stripes", image_request(.Pattern)},
+	}
 	testing.expectf(t, slice.equal(images[:], expected[:]), "%v != %v", images, expected)
 }
 
@@ -339,8 +343,8 @@ layer__tile_layout__tests__dependencies_are_satisfied_once_each_is_answered :: p
 		requests := shape_requests_stack_default()
 		mln_style.sorted_map_insert(&requests, shape_key, texts)
 		mln_style.sorted_map_insert(&dependencies.glyphs.shapes, font_stack_clone(&stack), requests)
-		dependencies.images[strings.clone("icon")] = .Icon
-		dependencies.images[strings.clone("pattern")] = .Pattern
+		dependencies.images[strings.clone("icon")] = image_request(.Icon)
+		dependencies.images[strings.clone("pattern")] = image_request(.Pattern)
 		mln_style.sorted_set_insert(&dependencies.layer_resources, layout_resource_key_clone(&style_key))
 	}
 	image, image_err := mln_style.style_image_make(
@@ -490,7 +494,7 @@ port__layer__tile_layout__dependencies_and_resolved_cross_the_wire :: proc(t: ^t
 	defer dependencies_destroy(&dependencies)
 	glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &stack, 0, {{code = u16('a')}})
 	for id in ([3]string{"stripes", "dots", "marker"}) {
-		dependencies.images[strings.clone(id)] = .Pattern if id == "stripes" else .Icon
+		dependencies.images[strings.clone(id)] = image_request(.Pattern) if id == "stripes" else image_request(.Icon)
 		mln_style.sorted_set_insert(&dependencies.unavailable_images, strings.clone(id))
 	}
 	mln_style.sorted_set_insert(
@@ -527,7 +531,7 @@ port__layer__tile_layout__dependencies_and_resolved_cross_the_wire :: proc(t: ^t
 			defer delete(again, context.allocator)
 			testing.expect(t, slice.equal(again, bytes_))
 		}
-		testing.expect(t, len(read.images) == 3 && read.images["stripes"] == .Pattern)
+		testing.expect(t, len(read.images) == 3 && read.images["stripes"] == image_request(.Pattern))
 		testing.expect_value(t, mln_style.sorted_set_len(&read.layer_resources), 2)
 	}
 	for length in 0 ..< len(bytes_) {
@@ -1012,9 +1016,9 @@ port__layer__tile_layout__unavailable_images_are_icons_unless_patterns :: proc(t
 	testing.expectf(t, err == nil, "discover: %s", error_text(err))
 	images := &discovered.dependencies.images
 	testing.expect_value(t, len(images), 3)
-	testing.expect_value(t, images["stripes"], Image_Store_Image_Type.Pattern)
-	testing.expect(t, "missing" in images && images["missing"] == .Icon)
-	testing.expect(t, "marker" in images && images["marker"] == .Icon)
+	testing.expect_value(t, images["stripes"], image_request(.Pattern))
+	testing.expect(t, "missing" in images && images["missing"] == image_request(.Icon))
+	testing.expect(t, "marker" in images && images["marker"] == image_request(.Icon))
 	unavailable := mln_style.sorted_set_iter(&discovered.dependencies.unavailable_images)
 	testing.expectf(t, slice.equal(unavailable, []string{"missing", "stripes"}), "%v", unavailable)
 }

@@ -838,11 +838,10 @@ when HAS_CACHE_DATABASE {
 			u64(mln_style.sorted_set_len(&fonts)),
 		)
 
-		if len(parser_.sprites) > 0 {
-			result.required_resource_count = intrinsics.saturating_add(
-				result.required_resource_count,
-				4 * u64(len(parser_.sprites)),
-			)
+		for sprite in parser_.sprites {
+			if _, is_sheet := sprite.source.(string); is_sheet {
+				result.required_resource_count = intrinsics.saturating_add(result.required_resource_count, 4)
+			}
 		}
 
 		files := mln_style.parser_resource_urls(&parser_, self.allocator)
@@ -998,7 +997,8 @@ when HAS_CACHE_DATABASE {
 
 		// Always request 1x and @2x sprite images for portability.
 		for sprite in parser_.sprites {
-			url := sprite.sprite_url
+			// Only a sheet has an index and an image at both pixel ratios.
+			url := sprite.source.(string) or_continue
 			offline_download_queue_resource(self, resource_sprite_image(url, 1.0, self.allocator))
 			offline_download_queue_resource(self, resource_sprite_image(url, 2.0, self.allocator))
 			offline_download_queue_resource(self, resource_sprite_json(url, 1.0, self.allocator))

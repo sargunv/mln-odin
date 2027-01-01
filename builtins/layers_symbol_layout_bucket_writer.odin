@@ -100,6 +100,8 @@ Section_Paint :: struct {
 // never stored.
 @(private)
 Bucket_Writer :: struct {
+	// The build, for what fitting an icon to its text asks of its image.
+	cx:                       ^mln_engine.Build_Cx(mln_style.Symbol), // Borrowed: valid while the bucket is built.
 	symbols:                  ^[dynamic]Symbol_Instance, // Borrowed: valid while the bucket is built.
 	pools:                    ^Symbol_Instance_Pools, // Borrowed: valid while the bucket is built.
 	sort_key_ranges:          ^[dynamic]Sort_Key_Range, // Borrowed: valid while the bucket is built.
@@ -297,8 +299,14 @@ bucket_writer_add :: proc(
 			return add_run(buffer, &info, run_quads)
 		}
 
+		feature_icon, has_feature_icon := feature.icon.?
 		icon_base := base
-		icon_base.size = symbol_size_binder_vertex_size_data(self.icon_size, tile_feature, self.canonical)
+		icon_base.size = symbol_size_binder_vertex_size_data(
+			self.icon_size,
+			tile_feature,
+			self.canonical,
+			feature_icon.size if has_feature_icon else 1.0,
+		)
 		icon_base.offset = symbols.shaped.icon_offset
 		icon_base.map_aligned = icon.rotation == .Map
 		buffer := self.sdf_icon if icon.sdf else self.icon
@@ -347,7 +355,12 @@ bucket_writer_add :: proc(
 			index        = feature.index,
 			base         = base,
 		}
-		writer.base.size = symbol_size_binder_vertex_size_data(self.text_size, tile_feature, self.canonical)
+		writer.base.size = symbol_size_binder_vertex_size_data(
+			self.text_size,
+			tile_feature,
+			self.canonical,
+			feature.text_sizes[1],
+		)
 		writer.base.offset = symbols.shaped.text_offset
 		// The text's runs share its line and the distances along it.
 		writer.base.tile_distances = push_tile_distances(&buffer.pools.tile_distances, line, &symbol.anchor)
@@ -390,6 +403,7 @@ bucket_writer_add :: proc(
 		}
 	}
 
+	feature_symbols_record_images(symbols, len(self.symbols), self.pools, self.symbols.allocator)
 	append(self.symbols, symbol)
 	if !self.sort_features_by_key {
 		return
@@ -501,18 +515,17 @@ add_quad :: proc(buffer: ^Buffer, run: ^Run_Info, quad: ^Symbol_Quad) -> int {
 @(private)
 symbol_layout_build_bucket :: proc(
 	self: ^Symbol_Layout,
+	cx: ^mln_engine.Build_Cx(mln_style.Symbol),
 	source_layer: ^mln_engine.Tile_Layer,
 	glyphs: ^mln_engine.Glyph_Positions,
 	icons: ^mln_engine.Image_Positions,
-	first_load: bool,
-	canonical: ^mln_style.Canonical_Tile_ID,
-	world: ^mln_style.World_Mapping,
 ) -> (
 	bucket: Symbol_Bucket,
 	err: mln_style.Error,
 ) {
 	// The binders take `context.allocator`.
 	context.allocator = self.allocator
+	canonical := &cx.parameters.tile_id.canonical
 	style := Symbol_Bucket_Style {
 		layout            = support.arc_clone(self.layout),
 		paint_properties  = &self.layer_paint_properties,
@@ -550,6 +563,7 @@ symbol_layout_build_bucket :: proc(
 		}
 	}
 	writer := Bucket_Writer {
+		cx                       = cx,
 		symbols                  = &bucket.symbol_instances,
 		pools                    = &bucket.symbol_instance_pools,
 		sort_key_ranges          = &bucket.sort_key_ranges,
@@ -566,7 +580,7 @@ symbol_layout_build_bucket :: proc(
 		sort_features_by_key     = self.sort_features_by_key,
 		mode                     = self.mode,
 		canonical                = canonical,
-		world                    = world,
+		world                    = &cx.parameters.world,
 	}
 	defer {
 		if rows, ok := writer.icon_rows.?; ok {
@@ -583,6 +597,6 @@ symbol_layout_build_bucket :: proc(
 	bucket.icons_need_linear ||= self.icons_need_linear
 	bucket.text_images = self.text_images
 	bucket.max_height_offset = max_height_offset(bucket.symbol_instances[:])
-	bucket.just_reloaded = just_reloaded_make(!first_load)
+	bucket.just_reloaded = just_reloaded_make(!cx.first_load)
 	return bucket, nil
 }

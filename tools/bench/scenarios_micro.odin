@@ -257,7 +257,7 @@ with_sprite :: proc(fixtures: ^Fixtures, style: mln_style.Style, allocator := co
 	style := style
 	sprites := mln_style.style_sprites(&style)
 	ensure(len(sprites) > 0, "Liberty has a sprite")
-	path := asset_path(sprites[0].sprite_url, allocator)
+	path := asset_path(sprites[0].source.(string) or_else "", allocator)
 	defer delete(path, allocator)
 	sheet := micro_read(fixtures, fmt.tprintf("%s.png", path), allocator)
 	png, png_err := mln_engine.decode_png(sheet[:], allocator)

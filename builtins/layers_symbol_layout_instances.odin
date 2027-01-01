@@ -1,7 +1,9 @@
 package mln_builtins
 
+import "base:runtime"
 import "core:math"
 import "core:math/linalg"
+import "core:strings"
 import "core:unicode/utf8"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
@@ -16,6 +18,7 @@ Feature_Symbols :: struct {
 	// The tile's feature, which sizes and paint values are of.
 	tile_feature:             ^mln_style.Geometry_Tile_Feature, // Borrowed: valid while the feature's symbols are added.
 	shaped:                   ^Shaped_Feature, // Borrowed: valid while the feature's symbols are added.
+	icons:                    ^mln_engine.Image_Positions, // Borrowed: valid while the feature's symbols are added.
 	// The icon fitted to the vertical text; nil without one.
 	vertical_icon:            ^mln_engine.Positioned_Icon, // Borrowed: valid while the feature's symbols are added.
 	quads:                    Symbol_Quad_Set,
@@ -40,13 +43,11 @@ feature_symbols_quads :: proc(
 	self: ^Feature_Symbols,
 	text_rotation_alignment: mln_style.Text_Rotation_Alignment_Type,
 	has_icon_text_fit: bool,
-	icons: ^mln_engine.Image_Positions,
 ) -> Symbol_Quad_Set {
 	glyphs :: proc(
 		self: ^Feature_Symbols,
 		shaping: ^mln_engine.Shaping,
 		text_rotation_alignment: mln_style.Text_Rotation_Alignment_Type,
-		icons: ^mln_engine.Image_Positions,
 	) -> Symbol_Quads {
 		return glyph_quads(
 			shaping,
@@ -54,7 +55,7 @@ feature_symbols_quads :: proc(
 			self.text_rotate,
 			text_rotation_alignment,
 			self.text_placement,
-			icons,
+			self.icons,
 			self.allow_vertical_placement,
 			context.temp_allocator,
 		)
@@ -66,18 +67,18 @@ feature_symbols_quads :: proc(
 	}
 	if text.single_line {
 		if shaping := shaped_text_orientations_any_horizontal(text); shaping != nil {
-			quads.horizontal[int(Justification.Right)] = glyphs(self, shaping, text_rotation_alignment, icons)
+			quads.horizontal[int(Justification.Right)] = glyphs(self, shaping, text_rotation_alignment)
 		}
 	} else {
 		for justification in JUSTIFICATION_ALL {
 			shaping := &text.horizontal[int(justification)]
 			if !mln_engine.shaping_is_empty(shaping) {
-				quads.horizontal[int(justification)] = glyphs(self, shaping, text_rotation_alignment, icons)
+				quads.horizontal[int(justification)] = glyphs(self, shaping, text_rotation_alignment)
 			}
 		}
 	}
 	if !mln_engine.shaping_is_empty(&text.vertical) {
-		quads.vertical = glyphs(self, &text.vertical, text_rotation_alignment, icons)
+		quads.vertical = glyphs(self, &text.vertical, text_rotation_alignment)
 	}
 	if icon, ok := &self.shaped.icon.?; ok {
 		size, temp := self.shaped.icon_size, context.temp_allocator
@@ -87,6 +88,39 @@ feature_symbols_quads :: proc(
 		}
 	}
 	return quads
+}
+
+// Notes in `pools` which images of the feature's symbol, of index `symbol`, can
+// change in place. What `pools` keeps of it is from `allocator`.
+@(private)
+feature_symbols_record_images :: proc(
+	self: ^Feature_Symbols,
+	symbol: int,
+	pools: ^Symbol_Instance_Pools,
+	allocator: runtime.Allocator,
+) {
+	record :: proc(
+		pools: ^Symbol_Instance_Pools,
+		symbol: int,
+		name: string,
+		inline: bool,
+		allocator: runtime.Allocator,
+	) {
+		append(&pools.images, Placed_Image{symbol, strings.clone(name, allocator), inline, allocator})
+	}
+	if shaped, has_icon := &self.shaped.icon.?; has_icon && shaped.image.dynamic_ {
+		if icon, ok := &self.feature.icon.?; ok {
+			record(pools, symbol, icon.id, false, allocator)
+		}
+	}
+	if text, has_text := &self.feature.formatted_text.?; has_text {
+		for section in text.sections {
+			image := section.(mln_engine.Section_Image) or_continue
+			if position, ok := &self.icons[image.id]; ok && position.dynamic_ {
+				record(pools, symbol, image.id, true, allocator)
+			}
+		}
+	}
 }
 
 // The feature's symbol at `anchor` on `line`, whose collision boxes and key go to
@@ -196,7 +230,7 @@ feature_symbols_symbol :: proc(
 
 // Adds the symbols of `feature` at each of its anchors to `writer`. Its geometry is
 // `geometry`, and expressions read `tile_feature`. Takes temp memory, as `shaped` is
-// in.
+// in. Raises in the writer's build what is asked for an icon that the text stretches.
 @(private)
 symbol_layout_add_feature :: proc(
 	self: ^Symbol_Layout,
@@ -228,6 +262,23 @@ symbol_layout_add_feature :: proc(
 	shaped_icon, has_icon := &shaped.icon.?
 	vertical_icon: Maybe(mln_engine.Positioned_Icon)
 	if has_icon && has_icon_text_fit {
+		need_icon :: proc(
+			build_cx: ^mln_engine.Build_Cx(mln_style.Symbol),
+			feature: ^Symbol_Feature,
+			fitted: ^mln_engine.Positioned_Icon,
+		) {
+			icon, has_image := &feature.icon.?
+			if !has_image || !mln_engine.image_position_is_scalable(&fitted.image) {
+				return
+			}
+			size := mln_engine.image_position_display_size(&fitted.image)
+			bounds := mln_engine.positioned_icon_text_fit_bounds(fitted)
+			stretch := support.max_num(
+				mln_engine.glyph_bounds_width(&bounds) / size[0],
+				mln_engine.glyph_bounds_height(&bounds) / size[1],
+			)
+			mln_engine.build_cx_need_placed_icon(build_cx, icon.id, stretch * icon.scale)
+		}
 		icon_text_fit_padding := mln_style.evaluated_uniform(&layout.icon_text_fit_padding)
 		icon_offset, icon_size := shaped.icon_offset, shaped.icon_size
 		if self.allow_vertical_placement && !mln_engine.shaping_is_empty(&shaped.text.vertical) {
@@ -241,6 +292,7 @@ symbol_layout_add_feature :: proc(
 				font_scale,
 				icon_size,
 			)
+			need_icon(writer.cx, feature, &vertical)
 			vertical_icon = vertical
 		}
 		if text := shaped_text_orientations_any_horizontal(&shaped.text); text != nil {
@@ -253,6 +305,7 @@ symbol_layout_add_feature :: proc(
 				font_scale,
 				icon_size,
 			)
+			need_icon(writer.cx, feature, shaped_icon)
 		}
 	}
 
@@ -288,6 +341,7 @@ symbol_layout_add_feature :: proc(
 		feature                  = feature,
 		tile_feature             = tile_feature,
 		shaped                   = shaped,
+		icons                    = icons,
 		vertical_icon            = vertical,
 		text_placement           = text_placement,
 		text_rotate              = text_rotate,
@@ -303,7 +357,7 @@ symbol_layout_add_feature :: proc(
 		sort_index               = len(writer.symbols),
 		key                      = key,
 	}
-	symbols.quads = feature_symbols_quads(&symbols, text_rotation_alignment, has_icon_text_fit, icons)
+	symbols.quads = feature_symbols_quads(&symbols, text_rotation_alignment, has_icon_text_fit)
 
 	text_shaping := &shaped.text.vertical
 	if mln_engine.shaping_is_empty(text_shaping) {

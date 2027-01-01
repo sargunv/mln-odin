@@ -9,6 +9,7 @@ layout_params_write :: proc(self: ^Layout_Params, w: ^mln_wire.Writer) {
 	map_mode_write(&self.mode, w)
 	mln_wire.f32_write(&self.pixel_ratio, w)
 	mln_style.subdivision_granularity_setting_write(&self.subdivision_granularity, w)
+	mln_wire.bool_write(&self.has_sprite_providers, w)
 	mln_wire.bool_write(&self.first_load, w)
 }
 
@@ -17,6 +18,7 @@ layout_params_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 	value.mode = map_mode_read(type_of(value.mode), r) or_return
 	value.pixel_ratio = mln_wire.f32_read(type_of(value.pixel_ratio), r) or_return
 	value.subdivision_granularity = mln_style.subdivision_granularity_setting_read(type_of(value.subdivision_granularity), r) or_return
+	value.has_sprite_providers = mln_wire.bool_read(type_of(value.has_sprite_providers), r) or_return
 	value.first_load = mln_wire.bool_read(type_of(value.first_load), r) or_return
 	return value, true
 }

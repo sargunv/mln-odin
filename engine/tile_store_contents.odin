@@ -363,6 +363,9 @@ Answer :: struct {
 	// Whether its glyphs and images together fit no atlas page: a later layout
 	// with fewer dependencies packs its own instead of taking these as missing.
 	atlas_overflowed:       bool,
+	// Whether it has a sprite of a plugin at a lower scale than it asked for, or
+	// none, because the plugin failed: a later layout tries again.
+	failed_sprite:          bool,
 }
 
 // An answer that resolved nothing, with a `Resolved` of its own. Returns memory
@@ -399,6 +402,7 @@ answer_clone :: proc(self: ^Answer, allocator := context.allocator) -> Answer {
 			allocator,
 		),
 		atlas_overflowed = self.atlas_overflowed,
+		failed_sprite = self.failed_sprite,
 	}
 }
 
@@ -542,7 +546,8 @@ images_of :: proc(
 	allocator: runtime.Allocator,
 ) {
 	for id, &position in positions {
-		if used_as, used := deps.images[id]; used && used_as == kind {
+		want := deps.images[id]
+		if want.icon && kind == .Icon || want.pattern && kind == .Pattern {
 			images[strings.clone(id, allocator)] = image_position_clone(&position, allocator)
 		}
 	}
@@ -695,6 +700,7 @@ answer_trimmed :: proc(
 		failed_layer_resources = failed_layer_resources,
 		held_layer_resources   = held_layer_resources,
 		atlas_overflowed       = self.atlas_overflowed,
+		failed_sprite          = self.failed_sprite,
 	}
 	kept = {}
 	failed_layer_resources = {}

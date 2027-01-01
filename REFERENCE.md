@@ -490,6 +490,29 @@ header's name, as the comment at the top of `ffi/c/lib.odin` describes. Until
 then its export returns `MLN_STATUS_UNSUPPORTED`. `upstream/ffi/c/README.md` has
 the API's own rules.
 
+## Sprites from plugins
+
+A sprite plugin makes the images of a sprite collection when a layer uses them, and can
+animate them (`plugin_sdk/sprite.odin`). An app registers it with
+`mln_engine.registry_builder_add_sprite_plugin`, and a style names its type:
+
+```json
+{
+  "sprite": [{
+    "id": "status",
+    "org.maplibre.mlnrs:type": "pulse",
+    "org.maplibre.mlnrs:assets": { "live": { "period-ms": 1200 } }
+  }]
+}
+```
+
+`"icon-image": "status:live"` is then one image, with one phase of its animation, however
+many features show it. An asset with a `url` gets that file, and a collection's own `url`
+with `{name}` in it serves the names that it doesn't list. An image that the app adds under
+the same name hides the plugin's. `prepare` runs on a worker and returns pixels, or a recipe
+from which the renderer's instance draws each frame. mln-rs's `docs/sprite-providers.md` has
+the rules for both.
+
 ## Logging from an Odin app
 
 The library logs events: a level, a target such as `mln_engine::database`, a

@@ -1,6 +1,8 @@
 package mln_builtins
 
+import "base:runtime"
 import "core:slice"
+import "core:strings"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
@@ -49,13 +51,39 @@ Symbol_Instance_Pools :: struct {
 	collision_boxes: [dynamic]Collision_Box, // Owned.
 	// The symbols' texts in UTF-8.
 	keys:            [dynamic]u8 `wire:"with=mln_wire.pod"`, // Owned.
+	// The images of the symbols that can change in place, whose frames are only
+	// drawn while a placement shows them.
+	images:          [dynamic]Placed_Image, // Owned.
+}
+
+// An image that a symbol draws, which can change in place.
+// derive(Wire)
+@(private)
+Placed_Image :: struct {
+	// The symbol's index in its bucket.
+	symbol:    int,
+	name:      string, // Owned.
+	// Whether it stands in the text.
+	inline:    bool,
+	allocator: runtime.Allocator, // The name's.
+}
+
+@(private)
+placed_image_destroy :: proc(self: ^Placed_Image) {
+	// `placed_image_read` sets the allocator last.
+	delete(self.name, self.allocator if self.allocator.procedure != nil else context.allocator)
+	self^ = {}
 }
 
 // Empty pools, which grow in `allocator`. Free them with
 // `symbol_instance_pools_destroy`.
 @(private, require_results)
 symbol_instance_pools_default :: proc(allocator := context.allocator) -> Symbol_Instance_Pools {
-	return {collision_boxes = make([dynamic]Collision_Box, allocator), keys = make([dynamic]u8, allocator)}
+	return {
+		collision_boxes = make([dynamic]Collision_Box, allocator),
+		keys = make([dynamic]u8, allocator),
+		images = make([dynamic]Placed_Image, allocator),
+	}
 }
 
 // Returns memory from `allocator`; free it with
@@ -65,9 +93,14 @@ symbol_instance_pools_clone :: proc(
 	self: ^Symbol_Instance_Pools,
 	allocator := context.allocator,
 ) -> Symbol_Instance_Pools {
+	images := make([dynamic]Placed_Image, 0, len(self.images), allocator)
+	for image in self.images {
+		append(&images, Placed_Image{image.symbol, strings.clone(image.name, allocator), image.inline, allocator})
+	}
 	return {
 		collision_boxes = slice.clone_to_dynamic(self.collision_boxes[:], allocator),
 		keys = slice.clone_to_dynamic(self.keys[:], allocator),
+		images = images,
 	}
 }
 
@@ -75,6 +108,7 @@ symbol_instance_pools_clone :: proc(
 symbol_instance_pools_destroy :: proc(self: ^Symbol_Instance_Pools) {
 	delete(self.collision_boxes)
 	delete(self.keys)
+	support.destroy_list(&self.images, placed_image_destroy)
 	self^ = {}
 }
 

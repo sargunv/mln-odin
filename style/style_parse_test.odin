@@ -205,10 +205,153 @@ style__parse__tests__sprite_is_a_url_or_an_array_of_them :: proc(t: ^testing.T) 
 		}
 		sprites := make([dynamic]Pair, context.temp_allocator)
 		for sprite in parser.sprites {
-			append(&sprites, Pair{sprite.id, sprite.sprite_url})
+			append(&sprites, Pair{sprite.id, sprite.source.(string) or_else ""})
 		}
 		testing.expectf(t, slice.equal(c.expected, sprites[:]), "%s", c.sprite)
 	}
+}
+
+@(test)
+style__parse__tests__typed_plugin_sprites_parse_without_experimental_style :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	registry := style_registry_with_builtins()
+	standard := parser_make(registry)
+	support.arc_release(registry)
+	defer parser_destroy(&standard)
+	err := parser_parse(
+		&standard,
+		`{"version":8,"sprite":[
+        {"id":"bad","org.maplibre.mlnrs:type":false,"url":"invalid"},
+        {"id":"icons","org.maplibre.mlnrs:type":"test","url":"{name}"},
+        {"id":"map","url":"sheet"}
+    ]}`,
+	)
+	testing.expect(t, err == nil)
+	if !testing.expect_value(t, len(standard.sprites), 2) {
+		return
+	}
+	collection, is_collection := standard.sprites[0].source.(^Sprite_Collection)
+	testing.expect(t, is_collection && collection.kind == "test" && collection.template == "{name}")
+	testing.expect(t, sprite_equal(&standard.sprites[1], &Sprite{id = "map", source = "sheet"}))
+}
+
+@(test)
+style__parse__tests__resource_urls_include_only_registered_sprite_plugin_assets :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	json_ := `{"version":8,"sprite":[
+        {
+            "id":"known",
+            "org.maplibre.mlnrs:type":"svg",
+            "url":"https://example.org/icons/{name}.svg",
+            "org.maplibre.mlnrs:assets":{
+                "park":{"url":"https://example.org/tree.svg"},
+                "inline":{"inline":"<svg/>"}
+            }
+        },
+        {
+            "id":"unknown",
+            "org.maplibre.mlnrs:type":"unregistered",
+            "org.maplibre.mlnrs:assets":{
+                "other":{"url":"https://example.org/ignored.bin"}
+            }
+        }
+    ]}`
+
+	builtins := style_registry_builtins()
+	style_registry_add_sprite_type(&builtins, "svg")
+	registries := [?]^Style_Registry {
+		style_registry_with_builtins(),
+		support.arc_create(builtins, style_registry_destroy),
+	}
+	expected := [?][]string{{}, {"https://example.org/tree.svg"}}
+	for registry, i in registries {
+		parser := parser_make(registry)
+		support.arc_release(registry)
+		defer parser_destroy(&parser)
+		testing.expect(t, parser_parse(&parser, json_) == nil)
+		urls := parser_resource_urls(&parser)
+		defer sorted_set_destroy(&urls)
+		testing.expect(t, slice.equal(sorted_set_iter(&urls), expected[i]))
+	}
+}
+
+@(test)
+style__parse__tests__plugin_sprite_assets_are_validated_individually :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	log := log_capture_make()
+	defer log_capture_destroy(&log)
+	context.logger = log.logger
+	registry := style_registry_with_builtins()
+	parser := parser_make(registry)
+	support.arc_release(registry)
+	defer parser_destroy(&parser)
+	err := parser_parse(
+		&parser,
+		`{"version":8,"sprite":[
+        {
+            "id":"mixed",
+            "org.maplibre.mlnrs:type":"svg",
+            "org.maplibre.mlnrs:assets":{
+                "good":{"url":"https://example.org/good.svg","scale":2},
+                "empty_url":{"url":""},
+                "bad_url":{"url":42},
+                "not_object":"nope",
+                "":{"url":"https://example.org/unnamed.svg"}
+            }
+        },
+        {
+            "id":"template_survives",
+            "org.maplibre.mlnrs:type":"svg",
+            "url":"https://example.org/{name}.svg",
+            "org.maplibre.mlnrs:assets":{"broken":123}
+        },
+        {
+            "id":"all_bad",
+            "org.maplibre.mlnrs:type":"svg",
+            "org.maplibre.mlnrs:assets":{"broken":{"url":""}}
+        },
+        {
+            "id":"bad_template",
+            "org.maplibre.mlnrs:type":"svg",
+            "url":"https://example.org/no-placeholder.svg",
+            "org.maplibre.mlnrs:assets":{"good":{"url":"https://example.org/good.svg"}}
+        },
+        {
+            "id":"bad_assets_field",
+            "org.maplibre.mlnrs:type":"svg",
+            "url":"https://example.org/{name}.svg",
+            "org.maplibre.mlnrs:assets":[]
+        }
+    ]}`,
+	)
+	testing.expect(t, err == nil)
+	if !testing.expect_value(t, len(parser.sprites), 2) {
+		return
+	}
+	testing.expect(t, parser.sprites[0].id == "mixed" && parser.sprites[1].id == "template_survives")
+
+	mixed, _ := parser.sprites[0].source.(^Sprite_Collection)
+	if !testing.expect(t, mixed != nil) {
+		return
+	}
+	testing.expect(t, mixed.template == nil)
+	testing.expect_value(t, len(mixed.assets), 1)
+	good := mixed.assets["good"]
+	testing.expect_value(t, good.url, "https://example.org/good.svg")
+	testing.expect_value(t, good.options, `{"scale":2}`)
+
+	survives, _ := parser.sprites[1].source.(^Sprite_Collection)
+	if !testing.expect(t, survives != nil) {
+		return
+	}
+	testing.expect_value(t, survives.template, "https://example.org/{name}.svg")
+	testing.expect_value(t, len(survives.assets), 0)
+
+	warned := false
+	for message in log_capture_messages(&log, context.temp_allocator) {
+		warned ||= strings.contains(message.msg, "Invalid sprite asset")
+	}
+	testing.expect(t, warned)
 }
 
 // The font stacks of `stacks`. Returns memory from `context.allocator`; free

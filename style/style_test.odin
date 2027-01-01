@@ -1358,7 +1358,7 @@ golden_style :: proc(b: ^strings.Builder, style: ^Style) {
 	}
 	strings.write_byte(b, '\n')
 	for sprite in style_sprites(style) {
-		fmt.sbprintf(b, "  sprite %s %s\n", quoted(sprite.id), quoted(sprite.sprite_url))
+		fmt.sbprintf(b, "  sprite %s %s\n", quoted(sprite.id), quoted(sprite.source.(string) or_else ""))
 	}
 	if faces := style.font_faces; faces != nil {
 		golden_faces(b, &faces.font_faces)

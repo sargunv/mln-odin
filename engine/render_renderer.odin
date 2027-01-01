@@ -964,6 +964,7 @@ encoder_encode :: proc(
 	// - UPLOAD --------------------------------------------------------
 	// The tiles' atlas first, whose textures the tiles bind, then the
 	// tiles' buckets.
+	render_orchestrator_begin_sprites(orchestrator, parameters.context_, frame.time_point)
 	render_orchestrator_upload_atlas(orchestrator, gpu, parameters.context_)
 	sources_ready := render_orchestrator_upload_sources(
 		orchestrator,
@@ -1136,6 +1137,15 @@ encoder_encode :: proc(
 	layers_uploaded := mln_style.clock_now(nil)
 
 	// - DRAW ----------------------------------------------------------
+	sprite_repaint, sprites_changed := render_orchestrator_draw_sprites(
+		orchestrator,
+		gpu,
+		&parameters,
+		frame.time_point,
+	)
+	if update_parameters.mode == .Continuous && update_parameters.still_image == 0 {
+		prepare_repaint = repaint_merge(prepare_repaint, sprite_repaint)
+	}
 	// The 3D layers draw into depth from 0 to the passes' depth range
 	// size, which the draw groups' count sets, and the layers that the
 	// frame lends its commands draw with the projection that the frame's
@@ -1174,7 +1184,11 @@ encoder_encode :: proc(
 	self.timings.upload = time.tick_diff(start, uploaded) + time.tick_diff(layers_updated, layers_uploaded)
 	self.frame_transform = frame_transform
 	repaint := repaint_merge(repaint_merge(frame.repaint, orchestrator.terrain.drapes.repaint), prepare_repaint)
-	mode: Render_Mode = .Full if frame.loaded && sources_ready else .Partial
+	if sprites_changed {
+		emit(events, pending, Renderer_Event_Invalidate{})
+	}
+	sprites_ready := !sprites_changed && !tile_store_waits_for_layer_images(&orchestrator.tile_store)
+	mode: Render_Mode = .Full if frame.loaded && sources_ready && sprites_ready else .Partial
 	placement_changed, started, symbols_started := frame.placement_changed, frame.started, frame.symbols_started
 	render_orchestrator_recycle_tile_projections(orchestrator, frame_.frame)
 	return {
@@ -1234,6 +1248,7 @@ encoder_finish :: proc(
 		render_orchestrator_invalidate_layer_draws(orchestrator)
 	}
 	if !submitted_ok || error != nil {
+		render_orchestrator_invalidate_sprites(orchestrator)
 		render_orchestrator_invalidate_cached_passes(orchestrator)
 	}
 	counters := &context_.device.stats

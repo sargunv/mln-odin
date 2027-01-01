@@ -127,9 +127,9 @@ resolved_layer_resources_destroy :: proc(self: ^Resolved_Layer_Resources) {
 // Make it with `layer_resource_store_default`, and free it with
 // `layer_resource_store_destroy`.
 //
-// `decodes`, `queued_decodes` and `in_flight_jobs` name a resource by the
-// address of its block, which nothing reads through. A `Decode_State` holds its
-// resource weakly, which keeps the block, so an address names one resource as
+// `decodes`, `queued_decodes` and `in_flight_jobs` name what waits for a decode,
+// a resource or a sprite's preparation, by the address of its block, which
+// nothing reads through. A `Decode_State` holds it weakly, which keeps the block, so an address names one resource as
 // long as `decodes` has it. One that is only in `queued_decodes` or
 // `in_flight_jobs` may name a later resource: a queued one finds the state that
 // is queued anyway, and a job applies only to the state that names it.
@@ -140,12 +140,12 @@ Layer_Resource_Store :: struct {
 	resources:        map[Layer_Resource_Store_Resource]support.Weak(Layer_Resource), // Owned; each value Weak.
 	// The loads in flight, by resolved URL.
 	loads:            map[string]Load, // Owned, keys and values.
-	// Active decode pipelines, keyed by the resource's address.
-	decodes:          map[^Layer_Resource]Decode_State, // Owned.
-	// Resource addresses ready to submit as `Job_Resource` on `Tile_Workers`.
-	queued_decodes:   queue.Queue(^Layer_Resource), // Owned.
-	// In-flight `Job_Resource` jobs, mapping `job_id` to resource address.
-	in_flight_jobs:   map[u64]^Layer_Resource, // Owned.
+	// Active decode pipelines, keyed by the address of what waits for them.
+	decodes:          map[rawptr]Decode_State, // Owned.
+	// Addresses ready to submit as a job on `Tile_Workers`.
+	queued_decodes:   queue.Queue(rawptr), // Owned.
+	// In-flight jobs, mapping `job_id` to the address.
+	in_flight_jobs:   map[u64]rawptr, // Owned.
 	// Layout resources (`(layer_type, kind, url)`) that failed while a tile
 	// was waiting for them, weakly tied to the failed resource so
 	// `layer_resource_store_sweep` prunes entries once no tile holds them
@@ -165,6 +165,8 @@ Layer_Resource_Store :: struct {
 	// Counts the changes of resources' states.
 	revision:         u64,
 	events:           [dynamic]Renderer_Event, // Owned.
+	// How sprites' preparations ended, for the image store to take.
+	sprites:          [dynamic]Sprite_Reply, // Owned.
 	// The allocator of all of the above but what the events own, and of the
 	// resources, their layouts and the requests. Resources outlive the store and
 	// drop on any thread.
@@ -231,14 +233,94 @@ is_held :: proc(resource: support.Weak(Layer_Resource)) -> bool {
 	return support.arc_strong_count(resource.header) > 0
 }
 
+// What waits for a file and its decoding: a layer resource or a sprite. Both
+// share the fetches, the scheduling and the cancellation. Free it with
+// `load_consumer_destroy`.
+@(private = "file")
+Load_Consumer :: union #no_nil {
+	support.Weak(Layer_Resource), // Weak.
+	support.Weak(Shared_Sprite_Prepare), // Weak.
+}
+
+@(private = "file")
+load_consumer_destroy :: proc(self: ^Load_Consumer) {
+	switch &consumer in self {
+	case support.Weak(Layer_Resource):
+		support.weak_release(&consumer)
+	case support.Weak(Shared_Sprite_Prepare):
+		support.weak_release(&consumer)
+	}
+	self^ = {}
+}
+
+@(private = "file", require_results)
+load_consumer_is_held :: proc(self: Load_Consumer) -> bool {
+	switch consumer in self {
+	case support.Weak(Layer_Resource):
+		return is_held(consumer)
+	case support.Weak(Shared_Sprite_Prepare):
+		return support.arc_strong_count(consumer.header) > 0
+	}
+	return false
+}
+
+// The address that names it in the store.
+@(private = "file", require_results)
+load_consumer_addr :: proc(self: Load_Consumer) -> rawptr {
+	switch consumer in self {
+	case support.Weak(Layer_Resource):
+		return consumer.ptr
+	case support.Weak(Shared_Sprite_Prepare):
+		return consumer.ptr
+	}
+	return nil
+}
+
+// The job that decodes `bytes_` for it; not ok when nothing holds it. Returns
+// memory from `allocator`; free it with `job_destroy`.
+@(private = "file", require_results)
+load_consumer_job :: proc(
+	self: Load_Consumer,
+	bytes_: ^mln_wire.Shared_Bytes,
+	allocator: runtime.Allocator,
+) -> (
+	job: Job,
+	ok: bool,
+) {
+	switch consumer in self {
+	case support.Weak(Layer_Resource):
+		resource := support.weak_upgrade(consumer)
+		if resource == nil {
+			return
+		}
+		defer support.arc_release(resource)
+		return Job_Resource {
+				layer_type = support.arc_clone(resource.layer_type),
+				kind = resource.kind,
+				url = strings.clone(resource.url, allocator),
+				bytes = support.arc_clone(bytes_),
+				allocator = allocator,
+			},
+			true
+	case support.Weak(Shared_Sprite_Prepare):
+		input := support.weak_upgrade(consumer)
+		if input == nil {
+			return
+		}
+		defer support.arc_release(input)
+		return sprite_prepare_with_data(input, bytes_, allocator), true
+	}
+	return
+}
+
 // Free it with `load_destroy`.
 @(private = "file")
 Load :: struct {
 	id:      u64,
 	// Destroying it cancels the load.
 	request: Request, // Owned.
-	// The resources waiting for this URL.
-	waiters: [dynamic]support.Weak(Layer_Resource), // Owned; each Weak.
+	// What waits for this URL.
+	waiters: [dynamic]Load_Consumer, // Owned.
 }
 
 // Cancels a load that isn't answered.
@@ -246,7 +328,7 @@ Load :: struct {
 load_destroy :: proc(self: ^Load) {
 	request_destroy(&self.request)
 	for &waiter in self.waiters {
-		support.weak_release(&waiter)
+		load_consumer_destroy(&waiter)
 	}
 	delete(self.waiters)
 	self^ = {}
@@ -255,8 +337,8 @@ load_destroy :: proc(self: ^Load) {
 // Free it with `decode_state_destroy`.
 @(private = "file")
 Decode_State :: struct {
-	resource:  support.Weak(Layer_Resource), // Weak.
-	bytes:     ^mln_wire.Shared_Bytes, // Strong.
+	consumer:  Load_Consumer, // Owned.
+	bytes:     ^mln_wire.Shared_Bytes, // Strong; nil for a sprite without a file.
 	in_flight: Maybe(Decode_State_In_Flight),
 }
 
@@ -269,7 +351,7 @@ Decode_State_In_Flight :: struct {
 
 @(private = "file")
 decode_state_destroy :: proc(self: ^Decode_State) {
-	support.weak_release(&self.resource)
+	load_consumer_destroy(&self.consumer)
 	support.arc_release(self.bytes)
 	self^ = {}
 }
@@ -283,11 +365,12 @@ layer_resource_store_default :: proc(allocator := context.allocator) -> Layer_Re
 	store := Layer_Resource_Store {
 		resources      = make(map[Layer_Resource_Store_Resource]support.Weak(Layer_Resource), allocator),
 		loads          = make(map[string]Load, allocator),
-		decodes        = make(map[^Layer_Resource]Decode_State, allocator),
-		in_flight_jobs = make(map[u64]^Layer_Resource, allocator),
+		decodes        = make(map[rawptr]Decode_State, allocator),
+		in_flight_jobs = make(map[u64]rawptr, allocator),
 		failed_layouts = make(map[Layer_Resource_Store_Failed_Layout]support.Weak(Layer_Resource), allocator),
 		recovered      = recovered_make(allocator),
 		events         = make([dynamic]Renderer_Event, allocator),
+		sprites        = make([dynamic]Sprite_Reply, allocator),
 		allocator      = allocator,
 	}
 	queue.init(&store.queued_decodes, allocator = allocator)
@@ -321,6 +404,7 @@ layer_resource_store_destroy :: proc(self: ^Layer_Resource_Store) {
 	delete(self.failed_layouts)
 	mln_style.sorted_set_destroy(&self.recovered)
 	support.destroy_list(&self.events, renderer_event_destroy)
+	support.destroy_list(&self.sprites, sprite_reply_destroy)
 	self^ = {}
 }
 
@@ -584,6 +668,41 @@ layer_resource_store_load_primary :: proc(self: ^Layer_Resource_Store, resource:
 	}
 }
 
+// Has a worker make the sprite of `input`, which the store holds weakly, once the
+// file `url` loaded, if there is one and `input` lacks it. `sprites` gets the
+// answer. Returns `false` when the map has no file source for it.
+@(private, require_results)
+layer_resource_store_prepare_sprite :: proc(
+	self: ^Layer_Resource_Store,
+	input: ^Shared_Sprite_Prepare,
+	url: Maybe(string),
+	cx: ^Load_Cx,
+) -> bool {
+	consumer := support.arc_downgrade(input)
+	if file, has_file := url.?; has_file && input.data == nil {
+		return layer_resource_store_start_fetch(self, file, consumer, cx)
+	}
+	layer_resource_store_enqueue(self, consumer, input.data)
+	return true
+}
+
+// Queues the decode of `bytes_`, which may be nil, for `consumer`, in place of an
+// earlier one. Takes ownership of `consumer`, and a reference to `bytes_`.
+@(private = "file")
+layer_resource_store_enqueue :: proc(
+	self: ^Layer_Resource_Store,
+	consumer: Load_Consumer,
+	bytes_: ^mln_wire.Shared_Bytes,
+) {
+	addr := load_consumer_addr(consumer)
+	layer_resource_store_remove_decode(self, addr)
+	self.decodes[addr] = Decode_State {
+		consumer = consumer,
+		bytes    = support.arc_clone(bytes_),
+	}
+	queue.push_back(&self.queued_decodes, addr)
+}
+
 // What the callback of a load's request captures. Crosses threads.
 @(private = "file")
 Request_Captures :: struct {
@@ -631,7 +750,7 @@ request_answer :: proc(env: rawptr, response: Response) {
 layer_resource_store_start_fetch :: proc(
 	self: ^Layer_Resource_Store,
 	url: string,
-	waiter: support.Weak(Layer_Resource),
+	waiter: Load_Consumer,
 	cx: ^Load_Cx,
 ) -> bool {
 	waiter := waiter
@@ -640,7 +759,7 @@ layer_resource_store_start_fetch :: proc(
 		return true
 	}
 	if cx.file_source == nil {
-		support.weak_release(&waiter)
+		load_consumer_destroy(&waiter)
 		return false
 	}
 	self.requests += 1
@@ -655,7 +774,7 @@ layer_resource_store_start_fetch :: proc(
 		support.closure_create(captures, request_answer, request_captures_destroy, self.allocator),
 		self.allocator,
 	)
-	waiters := make([dynamic]support.Weak(Layer_Resource), self.allocator)
+	waiters := make([dynamic]Load_Consumer, self.allocator)
 	append(&waiters, waiter)
 	self.loads[strings.clone(url, self.allocator)] = Load {
 		id      = id,
@@ -687,37 +806,53 @@ layer_resource_store_take_response :: proc(
 	key, load := delete_key(&self.loads, url)
 	delete(key, self.allocator)
 	defer load_destroy(&load)
-	if failure, failed := &result.err.?; failed {
-		settled := false
-		for waiter in load.waiters {
-			resource := support.weak_upgrade(waiter)
-			if resource == nil {
+	failure, failed := &result.err.?
+	settled := false
+	for &waiter in load.waiters {
+		switch consumer in waiter {
+		case support.Weak(Layer_Resource):
+			if failed {
+				resource := support.weak_upgrade(consumer)
+				if resource == nil {
+					continue
+				}
+				defer support.arc_release(resource)
+				layer_resource_store_remove_decode(self, resource)
+				layer_resource_store_fail(self, resource, failure.error, failure.retry)
+				settled = true
 				continue
 			}
-			defer support.arc_release(resource)
-			layer_resource_store_remove_decode(self, resource)
-			layer_resource_store_fail(self, resource, failure.error, failure.retry)
-			settled = true
+		case support.Weak(Shared_Sprite_Prepare):
+			too_large := !failed && len(result.value.bytes) > MAX_SPRITE_INPUT_BYTES
+			if failed || too_large {
+				input := support.weak_upgrade(consumer)
+				if input == nil {
+					continue
+				}
+				error := mln_style.error_invalid_argument("sprite input too large") if too_large else failure.error
+				append(
+					&self.sprites,
+					Sprite_Reply {
+						input = input,
+						err = mln_style.error_clone(error, self.allocator),
+						retry = failed && failure.retry,
+						allocator = self.allocator,
+					},
+				)
+				settled = true
+				continue
+			}
 		}
-		return settled
+		if load_consumer_is_held(waiter) {
+			consumer := waiter
+			waiter = {}
+			layer_resource_store_enqueue(self, consumer, result.value)
+		}
 	}
-	for waiter in load.waiters {
-		resource := support.weak_upgrade(waiter)
-		if resource == nil {
-			continue
-		}
-		defer support.arc_release(resource)
-		layer_resource_store_remove_decode(self, resource)
-		self.decodes[resource] = Decode_State {
-			resource = support.arc_downgrade(resource),
-			bytes    = support.arc_clone(result.value),
-		}
-		queue.push_back(&self.queued_decodes, resource)
-	}
-	return false
+	return settled
 }
 
-// Submits queued `Job_Resource` decodes onto `jobs` while lanes have room.
+// Submits queued decodes onto `jobs` while lanes have room.
 @(private)
 layer_resource_store_drive :: proc(self: ^Layer_Resource_Store, jobs: ^Jobs, inbox: ^Inbox_Sender) {
 	for queue.len(self.queued_decodes) > 0 {
@@ -727,28 +862,20 @@ layer_resource_store_drive :: proc(self: ^Layer_Resource_Store, jobs: ^Jobs, inb
 			queue.pop_front(&self.queued_decodes)
 			continue
 		}
-		resource := support.weak_upgrade(state.resource)
-		if resource == nil {
-			queue.pop_front(&self.queued_decodes)
+		lane := jobs_lane(jobs) or_break
+		queue.pop_front(&self.queued_decodes)
+		job, held := load_consumer_job(state.consumer, state.bytes, self.allocator)
+		if !held {
 			layer_resource_store_remove_decode(self, addr)
 			continue
 		}
-		defer support.arc_release(resource)
-		lane := jobs_lane(jobs) or_break
-		queue.pop_front(&self.queued_decodes)
 		self.next_job_id += 1
 		job_id := self.next_job_id
 		state.in_flight = Decode_State_In_Flight{job_id, lane}
 		self.in_flight_jobs[job_id] = addr
 		run := Job_Run {
-			id = job_id,
-			job = Job_Resource {
-				layer_type = support.arc_clone(resource.layer_type),
-				kind = resource.kind,
-				url = strings.clone(resource.url, self.allocator),
-				bytes = support.arc_clone(state.bytes),
-				allocator = self.allocator,
-			},
+			id         = job_id,
+			job        = job,
 			superseded = support.arc_create(In_Flight_Superseded{}, self.allocator),
 		}
 		jobs_submit(jobs, lane, run, inbox)
@@ -769,7 +896,36 @@ layer_resource_store_take_decoded :: proc(self: ^Layer_Resource_Store, job_id: u
 		return false
 	}
 	state.in_flight = nil
-	resource := support.weak_upgrade(state.resource)
+	resource: ^Layer_Resource
+	switch consumer in state.consumer {
+	case support.Weak(Layer_Resource):
+		resource = support.weak_upgrade(consumer)
+	case support.Weak(Shared_Sprite_Prepare):
+		defer layer_resource_store_remove_decode(self, addr)
+		input := support.weak_upgrade(consumer)
+		if input == nil {
+			return false
+		}
+		answer := Sprite_Reply {
+			input     = input,
+			data      = support.arc_clone(state.bytes) if input.file else nil,
+			allocator = self.allocator,
+		}
+		#partial switch &reply in result {
+		case Sprite_Output:
+			answer.output = reply
+			reply = {}
+		case Job_Result_Failed:
+			answer.err = mln_style.error_clone(reply.error, self.allocator)
+		case:
+			answer.err = mln_style.error_clone(
+				mln_style.error_failed("unexpected sprite worker reply"),
+				self.allocator,
+			)
+		}
+		append(&self.sprites, answer)
+		return true
+	}
 	layer_resource_store_remove_decode(self, addr)
 	if resource == nil {
 		return false
@@ -806,7 +962,7 @@ layer_resource_store_take_decoded :: proc(self: ^Layer_Resource_Store, job_id: u
 		layer_resource_store_set_state(self, resource, Resource_State_Loaded{id = id, value = value, layout = layout})
 	case Job_Result_Failed:
 		layer_resource_store_fail(self, resource, reply.error, false)
-	case Layout_Output, Dependencies, Job_Result_Needs_Data, Raster_Image, DEM_Data:
+	case Layout_Output, Dependencies, Job_Result_Needs_Data, Raster_Image, DEM_Data, Sprite_Output:
 		layer_resource_store_fail(
 			self,
 			resource,
@@ -820,10 +976,10 @@ layer_resource_store_take_decoded :: proc(self: ^Layer_Resource_Store, job_id: u
 // Queues the decode of `addr` again, whose job is lost, if a holder still wants
 // it. `addr` only names the resource: it is never read through.
 @(private = "file")
-layer_resource_store_requeue_decode :: proc(self: ^Layer_Resource_Store, addr: ^Layer_Resource) {
+layer_resource_store_requeue_decode :: proc(self: ^Layer_Resource_Store, addr: rawptr) {
 	if state, active := &self.decodes[addr]; active {
 		state.in_flight = nil
-		if is_held(state.resource) {
+		if load_consumer_is_held(state.consumer) {
 			queue.push_back(&self.queued_decodes, addr)
 		}
 	}
@@ -851,7 +1007,7 @@ layer_resource_store_lane_lost :: proc(self: ^Layer_Resource_Store, lane: Tile_W
 @(private)
 layer_resource_store_workers_replaced :: proc(self: ^Layer_Resource_Store) {
 	jobs := self.in_flight_jobs
-	self.in_flight_jobs = make(map[u64]^Layer_Resource, self.allocator)
+	self.in_flight_jobs = make(map[u64]rawptr, self.allocator)
 	defer delete(jobs)
 	for _, addr in jobs {
 		layer_resource_store_requeue_decode(self, addr)
@@ -860,7 +1016,7 @@ layer_resource_store_workers_replaced :: proc(self: ^Layer_Resource_Store) {
 
 // `addr` only names the resource: it is never read through.
 @(private = "file")
-layer_resource_store_remove_decode :: proc(self: ^Layer_Resource_Store, addr: ^Layer_Resource) {
+layer_resource_store_remove_decode :: proc(self: ^Layer_Resource_Store, addr: rawptr) {
 	if addr not_in self.decodes {
 		return
 	}
@@ -879,11 +1035,11 @@ layer_resource_store_sweep :: proc(self: ^Layer_Resource_Store) {
 	for url, &load in self.loads {
 		kept := 0
 		for &waiter in load.waiters {
-			if is_held(waiter) {
+			if load_consumer_is_held(waiter) {
 				load.waiters[kept] = waiter
 				kept += 1
 			} else {
-				support.weak_release(&waiter)
+				load_consumer_destroy(&waiter)
 			}
 		}
 		resize(&load.waiters, kept)
@@ -896,9 +1052,9 @@ layer_resource_store_sweep :: proc(self: ^Layer_Resource_Store) {
 		load_destroy(&load)
 		delete(key, self.allocator)
 	}
-	dead_decodes := make([dynamic]^Layer_Resource, context.temp_allocator)
+	dead_decodes := make([dynamic]rawptr, context.temp_allocator)
 	for addr, state in self.decodes {
-		if !is_held(state.resource) {
+		if !load_consumer_is_held(state.consumer) {
 			append(&dead_decodes, addr)
 		}
 	}

@@ -756,8 +756,6 @@ symbol_size_binder_write :: proc(self: ^Symbol_Size_Binder, w: ^mln_wire.Writer)
 		}
 	case Symbol_Size_Binder_Source_Function:
 		mln_wire.write_tag(w, 1)
-		mln_style.property_expression_write(&v.expression, w)
-		mln_wire.f32_write(&v.default_value, w)
 	case Symbol_Size_Binder_Composite_Function:
 		mln_wire.write_tag(w, 2)
 		mln_style.property_expression_write(&v.expression, w)
@@ -817,10 +815,6 @@ symbol_size_binder_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, o
 		case 1:
 			variant: Symbol_Size_Binder_Source_Function
 			value = variant
-			if v, is := &value.(Symbol_Size_Binder_Source_Function); is {
-				v.expression = mln_style.property_expression_read(type_of(v.expression), r) or_break read
-				v.default_value = mln_wire.f32_read(type_of(v.default_value), r) or_break read
-			}
 		case 2:
 			variant: Symbol_Size_Binder_Composite_Function
 			value = variant

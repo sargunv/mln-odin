@@ -87,7 +87,11 @@ expect_converted :: proc(t: ^testing.T, row: serde_json.Value, $T: typeid, what:
 	} else when T == Sprite {
 		defer sprite_destroy(&value)
 		if ok {
-			json_ = serde_json.json_array(value.id, value.sprite_url, allocator = context.temp_allocator)
+			json_ = serde_json.json_array(
+				value.id,
+				value.source.(string) or_else "",
+				allocator = context.temp_allocator,
+			)
 		}
 	} else {
 		defer converted_value_destroy(&value, context.allocator)

@@ -1350,6 +1350,17 @@ draw_objects_texture :: proc(self: ^Draw_Objects, slot: mln_gfx.Texture_Slot) ->
 	return texture if ok else nil
 }
 
+// Whether it binds `texture`.
+@(private, require_results)
+draw_objects_use_texture :: proc(self: ^Draw_Objects, texture: ^Texture) -> bool {
+	for &slot in self.textures {
+		if bound, ok := &slot.?; ok && store_shared_equal(bound, texture) {
+			return true
+		}
+	}
+	return false
+}
+
 // Makes `texture`, nil for none, the one it binds at its program's texture slot
 // `slot`. The objects keep a handle of their own to it.
 @(private)

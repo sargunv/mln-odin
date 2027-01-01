@@ -979,7 +979,10 @@ style_loader_apply_parsed :: proc(self: ^Style_Loader, result: Style_Result, eve
 	style_loader_clear_sprites(self)
 	style_loader_clear_sprite_list(self)
 	for &sprite in mln_style.style_sprites(parsed) {
-		append(&self.sprite_list, mln_style.sprite_clone(&sprite, self.allocator))
+		// The images of a plugin's collection load when a layer uses them.
+		if _, is_sheet := sprite.source.(string); is_sheet {
+			append(&self.sprite_list, mln_style.sprite_clone(&sprite, self.allocator))
+		}
 	}
 	sprite_events := make([dynamic]Load_Event, events.allocator)
 	defer delete(sprite_events)
@@ -1058,7 +1061,8 @@ style_loader_request_sprite :: proc(self: ^Style_Loader, sprite: mln_style.Sprit
 	}
 
 	sprite := sprite
-	if self.file_source == nil {
+	sheet_url, is_sheet := sprite.source.(string)
+	if self.file_source == nil || !is_sheet {
 		mln_style.sprite_destroy(&sprite, self.allocator)
 		return
 	}
@@ -1066,14 +1070,8 @@ style_loader_request_sprite :: proc(self: ^Style_Loader, sprite: mln_style.Sprit
 
 	load := style_loader_next_load(self)
 	entry := sprite_load_make(sprite, load, self.allocator)
-	append(
-		&entry.requests,
-		request(self, sprite.id, load, .Json, resource_sprite_json(sprite.sprite_url, self.pixel_ratio)),
-	)
-	append(
-		&entry.requests,
-		request(self, sprite.id, load, .Image, resource_sprite_image(sprite.sprite_url, self.pixel_ratio)),
-	)
+	append(&entry.requests, request(self, sprite.id, load, .Json, resource_sprite_json(sheet_url, self.pixel_ratio)))
+	append(&entry.requests, request(self, sprite.id, load, .Image, resource_sprite_image(sheet_url, self.pixel_ratio)))
 	for &other in self.sprites {
 		if sprite_load_id(&other) == sprite_load_id(&entry) {
 			// This cancels the earlier load's requests.

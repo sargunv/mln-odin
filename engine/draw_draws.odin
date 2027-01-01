@@ -1984,6 +1984,29 @@ draws_shadow_group :: proc(self: ^Draws) -> ^Group {
 	return self.shadow if self.started && self.shadow != nil && group_draws(self.shadow) else nil
 }
 
+// Whether a draw of the frame binds `texture`.
+@(private, require_results)
+draws_use_texture :: proc(self: ^Draws, context_: ^Draw_Context, texture: ^Texture) -> bool {
+	uses :: proc(group: ^Group, context_: ^Draw_Context, texture: ^Texture) -> bool {
+		for &draw in group.draws {
+			if mesh := draw_context_mesh(context_, &draw.mesh);
+			   mesh != nil && draw_objects_use_texture(mesh, texture) {
+				return true
+			}
+		}
+		return false
+	}
+	if !self.started {
+		return false
+	}
+	for &target in self.targets[:self.frame_targets] {
+		if uses(&target.group, context_, texture) {
+			return true
+		}
+	}
+	return uses(&self.main, context_, texture) || self.shadow != nil && uses(self.shadow, context_, texture)
+}
+
 // Uploads the meshes of the groups' draws: those into the frame's
 // targets, the shadow-caster group, then the main group's.
 @(private)

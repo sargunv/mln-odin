@@ -238,6 +238,15 @@ Plugin_Registrar :: struct {
 // destroys it with `support.erased_destroy` once it no longer needs it, also on
 // an error, and never calls `table.destroy`, which that runs.
 Plugin_Registrar_VTable :: struct {
+	// nil: the host has no sprite plugins. An instance crosses in a box, as a
+	// layer's does.
+	add_sprite_plugin:            proc(
+		registrar: ^Plugin_Registrar,
+		plugin: support.Erased,
+		table: ^Sprite_Plugin_Type(struct {}, support.Erased),
+	) -> (
+		err: Error,
+	),
 	add_layer_plugin:             proc(
 		registrar: ^Plugin_Registrar,
 		plugin: support.Erased,

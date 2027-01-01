@@ -684,6 +684,7 @@ probes_frame :: proc(self: ^Probes, at: Maybe(time.Tick), fading_tiles := false)
 	buckets: Laid_Buckets
 	placed := placements_place(&self.placements, &self.parameters, nil, &buckets, fading_tiles)
 	changed: Changed_Buckets
+	visible_images: Image_Names
 	placements_update(
 		&self.placements,
 		&self.parameters.view,
@@ -691,6 +692,7 @@ probes_frame :: proc(self: ^Probes, at: Maybe(time.Tick), fading_tiles := false)
 		placed.changed,
 		&buckets,
 		&changed,
+		&visible_images,
 	)
 	return placed, strings.to_string(self.calls)
 }

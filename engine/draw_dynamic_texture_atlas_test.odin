@@ -1080,15 +1080,15 @@ port__draw__dynamic_texture_atlas__images_without_a_position_are_missing :: proc
 	defer image_page_destroy(&page)
 	requested := make(Image_Dependencies)
 	defer delete(requested)
-	requested["wide"] = .Icon
-	requested["icon"] = .Icon
-	requested["pattern"] = .Icon
+	requested["wide"] = image_request(.Icon)
+	requested["icon"] = image_request(.Icon)
+	requested["pattern"] = image_request(.Icon)
 	missing := image_page_missing(&page, &requested)
 	defer mln_style.sorted_set_destroy(&missing)
 	testing.expect(t, slice.equal(mln_style.sorted_set_iter(&missing), []string{"pattern", "wide"}))
 
-	requested["icon"] = .Pattern
-	requested["pattern"] = .Pattern
+	requested["icon"] = image_request(.Pattern)
+	requested["pattern"] = image_request(.Pattern)
 	other := image_page_missing(&page, &requested)
 	defer mln_style.sorted_set_destroy(&other)
 	testing.expect(t, slice.equal(mln_style.sorted_set_iter(&other), []string{"icon", "wide"}))

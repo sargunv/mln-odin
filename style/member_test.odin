@@ -460,7 +460,7 @@ port__member__a_registry_keeps_the_first_of_each_name :: proc(t: ^testing.T) {
 	testing.expect_value(
 		t,
 		strings.to_string(b),
-		`StyleRegistry { layer_types: [], source_types: [], root_members: ["test:theme"], layer_members: ["test:group"], projections: ["identity", "mercator"], .. }`,
+		`StyleRegistry { layer_types: [], source_types: [], root_members: ["test:theme"], layer_members: ["test:group"], projections: ["identity", "mercator"], sprite_types: [], .. }`,
 	)
 	registered := style_registry_projection(&registry, "identity")
 	testing.expect(t, registered != nil && world_mapping_equal(map_projection_world(registered), world))

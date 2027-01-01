@@ -544,7 +544,7 @@ port__registry__debug_text_lists_the_names :: proc(t: ^testing.T) {
 	testing.expect_value(
 		t,
 		strings.to_string(b),
-		`RegistryBuilder { functions: [], experimental_style: true, layer_types: ["circle"], placing_types: [], source_types: [], members: [], feature_transforms: ["test:counted"], projections: ["identity", "mercator", "vertical-perspective"] }`,
+		`RegistryBuilder { functions: [], experimental_style: true, layer_types: ["circle"], placing_types: [], source_types: [], members: [], feature_transforms: ["test:counted"], sprite_types: [], projections: ["identity", "mercator", "vertical-perspective"] }`,
 	)
 	registry := registry_builder_build(builder)
 	builder = {}
@@ -555,7 +555,7 @@ port__registry__debug_text_lists_the_names :: proc(t: ^testing.T) {
 	testing.expect_value(
 		t,
 		strings.to_string(b),
-		`Registry { style: StyleRegistry { layer_types: ["circle"], source_types: [], root_members: [], layer_members: [], projections: ["identity", "mercator", "vertical-perspective"], .. }, .. }`,
+		`Registry { style: StyleRegistry { layer_types: ["circle"], source_types: [], root_members: [], layer_members: [], projections: ["identity", "mercator", "vertical-perspective"], sprite_types: [], .. }, .. }`,
 	)
 	layer_type := registry_layer_type(registry, "circle")
 	defer erased_layer_type_release(layer_type)
