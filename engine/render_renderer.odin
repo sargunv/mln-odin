@@ -483,6 +483,9 @@ renderer_update :: proc(
 ) {
 	context.allocator = self.allocator
 	orchestrator := &self.orchestrator
+	// Before this update: the first complete frame doesn't wait for the
+	// shaders of layers that it doesn't draw.
+	loaded_before := orchestrator.initial_load_complete
 	// Whether terrain draws depends on whether the backend has its shader.
 	render_terrain_make_shader(&orchestrator.terrain, gpu, &self.encoder.context_, update_parameters)
 	updated, drawable := render_orchestrator_update(orchestrator, update_parameters)
@@ -501,6 +504,9 @@ renderer_update :: proc(
 			view_is_globe(&update_parameters.view),
 			terrain,
 			allow_shadows = update_parameters.mode != .Tile,
+			deferred = update_parameters.mode == .Continuous &&
+			update_parameters.still_image == 0 &&
+			(loaded_before || update_parameters.camera_moving),
 		)
 	}
 	if !drawable {
@@ -853,7 +859,8 @@ renderer_tear_down :: proc(self: Renderer, gpu: ^mln_gfx.Gpu) -> mln_gfx.Renderi
 
 // Starts compiling, on `compiles`, the shaders that the layers the
 // update draws are likely to draw with in frames on the globe if
-// `globe`, over terrain if `terrain`, with shadows if `allow_shadows`
+// `globe`, over terrain if `terrain`, with shadows if `allow_shadows`, and
+// then those of the other visible layers if `deferred`
 // (`render_orchestrator_add_shaders`), before their tiles arrive.
 @(private = "file")
 encoder_prepare_shaders :: proc(
@@ -864,9 +871,10 @@ encoder_prepare_shaders :: proc(
 	globe: bool,
 	terrain: bool,
 	allow_shadows: bool,
+	deferred: bool,
 ) {
 	keys := &self.likely_shaders
-	render_orchestrator_add_shaders(orchestrator, gpu, &self.context_, globe, terrain, allow_shadows, keys)
+	render_orchestrator_add_shaders(orchestrator, gpu, &self.context_, globe, terrain, allow_shadows, deferred, keys)
 	jobs := make([dynamic]mln_gfx.Compile_Job, context.temp_allocator)
 	draw_context_prepare_shaders(&self.context_, gpu, keys[:], &jobs)
 	for job in jobs {

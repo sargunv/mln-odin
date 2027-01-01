@@ -1324,9 +1324,13 @@ Hosted :: struct($L, $S, $I, $T: typeid) {
 	prepared_epochs: Maybe(Draw_Frame_Epochs),
 	// The uncovered-region occluders last merged into `draws`'s stencil masks.
 	clip_occluders:  [dynamic]Unwrapped_Tile_ID, // Owned.
-	// The projection and environment whose shaders the layer added with its
-	// values (`Layer_Type.shaders`), until a restyle.
+	// The projection and environment whose shaders the layer added while it
+	// drew (`Layer_Type.shaders`), until a restyle.
 	shaders_added:   Maybe(Shaders_Added),
+	// Those whose shaders it added before it draws. Apart from
+	// `shaders_added`, as the environments of the two may differ, by their
+	// shadows, in one frame.
+	shaders_ahead:   Maybe(Shaders_Added),
 	layer:           L, // Owned.
 	// What the layer and its containers come from, and the hooks'
 	// `context.allocator`.
@@ -1777,6 +1781,7 @@ Render_Layer_VTable :: struct {
 		self: ^Render_Layer,
 		res: Resources,
 		env: Shader_Env,
+		deferred: bool,
 		keys: ^[dynamic]mln_gfx.Shader_Key,
 	),
 	update_draws:             proc(
@@ -1975,7 +1980,8 @@ render_layer_update :: proc(self: ^Render_Layer, parameters: ^Layer_Update_Param
 // Adds to `keys` the keys of the shaders the layer's draws are likely
 // to draw with in a frame of `env` (`Layer_Type.shaders`): once the layer
 // has values and draws in a pass, and again after a restyle or for
-// another projection or environment. None
+// another projection or environment. If `deferred`, also for a layer outside
+// its zoom range, or that draws in no pass but may at another zoom. None
 // by default: the layer's draws compile their shaders as they draw. `keys`
 // owns what is added.
 @(private)
@@ -1983,10 +1989,11 @@ render_layer_add_shaders :: proc(
 	self: ^Render_Layer,
 	res: Resources,
 	env: Shader_Env,
+	deferred: bool,
 	keys: ^[dynamic]mln_gfx.Shader_Key,
 ) {
 	if self.vtable.add_shaders != nil {
-		self.vtable.add_shaders(self, res, env, keys)
+		self.vtable.add_shaders(self, res, env, deferred, keys)
 	}
 }
 
@@ -2393,6 +2400,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 		) {
 			self := self_of(s)
 			self.shaders_added = nil
+			self.shaders_ahead = nil
 			if self.type.RESTYLE_KEEPS_TILES {
 				draws_clear(&self.draws)
 				self.draws_dirty = true
@@ -2513,17 +2521,32 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 				self.draws_dirty = true
 			}
 		},
-		add_shaders = proc(s: ^Render_Layer, res: Resources, env: Shader_Env, keys: ^[dynamic]mln_gfx.Shader_Key) {
+		add_shaders = proc(
+			s: ^Render_Layer,
+			res: Resources,
+			env: Shader_Env,
+			deferred: bool,
+			keys: ^[dynamic]mln_gfx.Shader_Key,
+		) {
 			self := self_of(s)
 			projection := mln_gfx.Projection_Variant.Mercator
 			if meets := hosted_terrain(self); !env.terrain || !on_terrain_drapes(meets) {
 				projection = mln_gfx.projection_variant_make(env.globe, env.terrain && on_terrain_stands(meets))
 			}
 			added := Shaders_Added{projection, env}
-			if self.shaders_added == added || self.values.evaluated.render_passes == {} {
-				return
+			draws := self.values.evaluated.render_passes != {}
+			if deferred {
+				draws ||= .Zoom in self.base.style_dependencies
+				if !draws || self.shaders_added == added || self.shaders_ahead == added {
+					return
+				}
+				self.shaders_ahead = added
+			} else {
+				if !draws || self.shaders_added == added {
+					return
+				}
+				self.shaders_added = added
 			}
-			self.shaders_added = added
 			if self.type.shaders == nil {
 				return
 			}
@@ -2586,6 +2609,7 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			if self.base.raised != raised {
 				hosted_retire_draws(self)
 				self.shaders_added = nil
+				self.shaders_ahead = nil
 				self.base.raised = raised
 			}
 			self.base.elevation_bounds = {heights.min, heights.max}

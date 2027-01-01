@@ -147,7 +147,17 @@ probe_vtable := Render_Layer_VTable {
 	update = proc(self: ^Render_Layer, parameters: ^Layer_Update_Parameters) {
 		render_layer_update(inner(self), parameters)
 	},
-	add_shaders = proc(self: ^Render_Layer, res: Resources, env: Shader_Env, keys: ^[dynamic]mln_gfx.Shader_Key) {
+	add_shaders = proc(
+		self: ^Render_Layer,
+		res: Resources,
+		env: Shader_Env,
+		deferred: bool,
+		keys: ^[dynamic]mln_gfx.Shader_Key,
+	) {
+		if deferred {
+			note(probe_of(self).scene, "ahead %s", render_layer_id(self))
+			return
+		}
 		note(probe_of(self).scene, "shaders %s, globe %v, terrain %v", render_layer_id(self), env.globe, env.terrain)
 	},
 	update_draws = probe_update_draws,
@@ -572,6 +582,10 @@ port__render__renderer__a_flat_frame_draws_front_to_back_then_back_to_front :: p
 		"shaders b, globe false, terrain false",
 		"shaders c, globe false, terrain false",
 		"shaders d, globe false, terrain false",
+		"ahead a",
+		"ahead b",
+		"ahead c",
+		"ahead d",
 		"make a",
 		"make b",
 		"make c",

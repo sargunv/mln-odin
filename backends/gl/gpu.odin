@@ -167,12 +167,13 @@ Gl_Gpu :: struct {
 	// The builds that `gl_gpu_prepare_shader` started, until the `gl_gpu_create_shader` of
 	// their key takes them.
 	prepared:         [dynamic]Prepared_Shader, // Owned.
-	// Whether GL builds programs on threads of its own, after the calls that start a build
-	// return: a context with `KHR_parallel_shader_compile`, unless its driver builds inside
-	// the calls all the same (`Gl_Quirk.Builds_Inside_Calls`). Any other context builds them
-	// one after another, inside those calls or before it answers the first question about
-	// any of them, so builds started ahead of their draws would only move the wait, and add
-	// to it the builds of the programs that no draw comes to use.
+	// Whether GL builds programs off the renderer's thread, after the calls that start a build
+	// return: a browser, whose GPU process does so even without
+	// `KHR_parallel_shader_compile`, or a context with that extension, unless its driver
+	// builds inside the calls all the same (`Gl_Quirk.Builds_Inside_Calls`). Any other
+	// context builds them one after another, inside those calls or before it answers the
+	// first question about any of them, so builds started ahead of their draws would only
+	// move the wait, and add to it the builds of the programs that no draw comes to use.
 	builds_ahead:     bool,
 	layout_tags:      mln_gfx.Layout_Tags, // Owned.
 	pipelines:        mln_gfx.Slot_Map(mln_gfx.Pipeline_Id, Pipeline), // Owned.
@@ -299,7 +300,7 @@ gl_gpu_on :: proc(
 	}
 	khr := gl_has_extension(gl, "KHR_parallel_shader_compile")
 	arb := !khr && gl_has_extension(gl, "ARB_parallel_shader_compile")
-	self.builds_ahead = (khr || arb) && .Builds_Inside_Calls not_in self.quirks
+	self.builds_ahead = (ODIN_OS == .JS || khr || arb) && .Builds_Inside_Calls not_in self.quirks
 	if self.builds_ahead {
 		// As many threads as the driver has for it: some start with none.
 		set_threads := gl.MaxShaderCompilerThreadsKHR if khr else gl.MaxShaderCompilerThreadsARB

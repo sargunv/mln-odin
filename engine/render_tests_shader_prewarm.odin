@@ -43,7 +43,12 @@ view_of :: proc(globe: bool) -> View {
 // Draws a continuous frame. Takes ownership of `style`, a strong reference, and
 // of `view`.
 draw_frame :: proc(renderer: ^Test_Renderer, style: ^mln_style.Shared_Style, view: View) {
-	parameters := support.arc_create(update_parameters(style, view, .Continuous), update_parameters_destroy)
+	draw_update(renderer, update_parameters(style, view, .Continuous))
+}
+
+// Draws the frame of `update`, whose ownership it takes.
+draw_update :: proc(renderer: ^Test_Renderer, update: Update_Parameters) {
+	parameters := support.arc_create(update, update_parameters_destroy)
 	defer support.arc_release(parameters)
 	test_renderer_events_destroy(test_renderer_frame(renderer, parameters))
 }
@@ -95,51 +100,45 @@ made_unprepared :: proc(calls: []Shader_Call) -> []string {
 	return unprepared[:]
 }
 
-// Orders the defines by name, then value, in order, then by how many there are.
-define_values_cmp :: proc(a, b: ^mln_gfx.Shader_Key) -> slice.Ordering {
-	ours := mln_gfx.shader_key_define_values(a, context.temp_allocator)
-	theirs := mln_gfx.shader_key_define_values(b, context.temp_allocator)
-	for i in 0 ..< min(len(ours), len(theirs)) {
-		if order := slice.cmp(ours[i].name, theirs[i].name); order != .Equal {
-			return order
-		}
-		if order := slice.cmp(ours[i].value, theirs[i].value); order != .Equal {
-			return order
-		}
-	}
-	return slice.cmp(len(ours), len(theirs))
-}
-
-// Each key of `calls` that was prepared, or else made, once, by its defines.
-// Temp memory, whose keys borrow `calls`.
-keys :: proc(calls: []Shader_Call, prepared: bool) -> []^mln_gfx.Shader_Key {
-	sorted := make([dynamic]^mln_gfx.Shader_Key, context.temp_allocator)
+// The layers of the test background shaders that `calls` prepared, in order.
+// Temp memory, whose texts borrow `calls`.
+prepared_layers :: proc(calls: []Shader_Call) -> []string {
+	layers := make([dynamic]string, context.temp_allocator)
 	for &call in calls {
-		#partial switch &key in call {
-		case Shader_Call_Prepare:
-			if prepared {
-				append(&sorted, (^mln_gfx.Shader_Key)(&key))
-			}
-		case Shader_Call_Create:
-			if !prepared {
-				append(&sorted, (^mln_gfx.Shader_Key)(&key))
+		key := (&call.(Shader_Call_Prepare)) or_continue
+		for define in mln_gfx.shader_key_define_values((^mln_gfx.Shader_Key)(key), context.temp_allocator) {
+			if strings.has_prefix(define.name, "LAYER_") {
+				append(&layers, define.name[len("LAYER_"):])
+				break
 			}
 		}
 	}
-	slice.sort_by_cmp(sorted[:], define_values_cmp)
-	// Each key once.
-	kept := make([dynamic]^mln_gfx.Shader_Key, context.temp_allocator)
-	for key in sorted {
-		if len(kept) == 0 || !mln_gfx.shader_key_equal(kept[len(kept) - 1], key) {
-			append(&kept, key)
-		}
-	}
-	return kept[:]
+	return layers[:]
 }
 
-// The shaders the renderer prepares are those its frames draw with, each
-// prepared before a frame draws with it: not those of a layer outside its
-// zoom range, until a frame draws it, nor of a hidden layer.
+// How many shaders `calls` prepared.
+count_prepared :: proc(calls: []Shader_Call) -> (count: int) {
+	for call in calls {
+		if _, ok := call.(Shader_Call_Prepare); ok {
+			count += 1
+		}
+	}
+	return count
+}
+
+// Checks that every shader of `calls` was prepared before it was made, and that
+// those of the layers `expected` were, in that order.
+expect_prepared :: proc(t: ^testing.T, calls: []Shader_Call, expected: []string, loc := #caller_location) {
+	unprepared := made_unprepared(calls)
+	testing.expectf(t, len(unprepared) == 0, "made unprepared: %v", unprepared, loc = loc)
+	layers := prepared_layers(calls)
+	testing.expectf(t, slice.equal(layers, expected), "prepared: %v, not %v", layers, expected, loc = loc)
+}
+
+// Until the first complete frame, and in still images, only the layers that
+// draw are prepared. Once a continuous map has drawn one, the visible layers
+// outside their zoom range follow, so that zooming to them compiles nothing. A
+// hidden layer is never prepared.
 @(test)
 render__tests__shader_prewarm__the_prepared_shaders_are_those_the_frames_draw :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -151,51 +150,66 @@ render__tests__shader_prewarm__the_prepared_shaders_are_those_the_frames_draw ::
 	style := mln_style.shared_style_create(style_of(LAYERS))
 	defer support.arc_release(style)
 	pool_ := pool()
+	defer pool_destroy(&pool_)
+	renderer := test_renderer_make(SIZE, &pool_)
+	defer test_renderer_destroy(&renderer)
+	transform_ := transform(false)
+	defer transform_destroy(&transform_)
+	transform_jump_to(&transform_, &Camera_Options{zoom = 2.0})
+
+	// Before the initial load completes, only the layers that draw.
+	loading := update_parameters(support.arc_clone(style), view_clone(&transform_.state.view), .Continuous)
+	loading.style_loaded = false
+	draw_update(&renderer, loading)
+	expect_prepared(t, renderer.gpu.shader_calls[:], {"shown"})
+	// The frame that completes it doesn't wait for the others either.
+	draw_frame(&renderer, support.arc_clone(style), view_clone(&transform_.state.view))
+	expect_prepared(t, renderer.gpu.shader_calls[:], {"shown"})
+	// The next one prepares them.
+	draw_frame(&renderer, support.arc_clone(style), view_clone(&transform_.state.view))
+	expect_prepared(t, renderer.gpu.shader_calls[:], {"shown", "closer"})
+
+	// Zooming to `closer` prepares no other shader.
+	before_zoom := count_prepared(renderer.gpu.shader_calls[:])
+	transform_jump_to(&transform_, &Camera_Options{zoom = 11.0})
+	draw_frame(&renderer, support.arc_clone(style), view_clone(&transform_.state.view))
+	expect_prepared(t, renderer.gpu.shader_calls[:], {"shown", "closer"})
+	testing.expect_value(t, count_prepared(renderer.gpu.shader_calls[:]), before_zoom)
+
+	// A still image prepares only what it draws.
+	still_renderer := test_renderer_make(SIZE, &pool_)
+	defer test_renderer_destroy(&still_renderer)
+	transform_jump_to(&transform_, &Camera_Options{zoom = 2.0})
+	draw_update(
+		&still_renderer,
+		update_parameters(support.arc_clone(style), view_clone(&transform_.state.view), .Static),
+	)
+	expect_prepared(t, still_renderer.gpu.shader_calls[:], {"shown"})
+}
+
+// A visible layer that its opacity hides at this zoom is prepared after the
+// first complete frame, one whose opacity is 0 at every zoom isn't.
+@(test)
+render__tests__shader_prewarm__zoom_faded_layers_prewarm_after_initial_load :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	LAYERS :: `{"version": 8, "sources": {}, "layers": [
+        {"id": "fades_in", "type": "background", "paint": {"background-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 1]}},
+        {"id": "always_zero", "type": "background", "paint": {"background-opacity": 0}}
+    ]}`
+	style := mln_style.shared_style_create(style_of(LAYERS))
+	defer support.arc_release(style)
+	pool_ := pool()
 	renderer := test_renderer_make(SIZE, &pool_)
 	pool_destroy(&pool_)
 	defer test_renderer_destroy(&renderer)
 	transform_ := transform(false)
 	defer transform_destroy(&transform_)
-	expected := []string{"shown"}
-	for zoom in ([?]f64{2.0, 11.0}) {
-		transform_jump_to(&transform_, &Camera_Options{zoom = zoom})
-		draw_frame(&renderer, support.arc_clone(style), view_clone(&transform_.state.view))
-		calls := renderer.gpu.shader_calls[:]
-		unprepared := made_unprepared(calls)
-		testing.expectf(t, len(unprepared) == 0, "zoom %v: %v", zoom, unprepared)
-		prepared := keys(calls, true)
-		layers := make([dynamic]string, context.temp_allocator)
-		for key in prepared {
-			for define in mln_gfx.shader_key_define_values(key, context.temp_allocator) {
-				if strings.has_prefix(define.name, "LAYER_") {
-					append(&layers, define.name[len("LAYER_"):])
-					break
-				}
-			}
-		}
-		testing.expectf(
-			t,
-			slice.equal(layers[:], expected),
-			"zoom %v: the layers whose shaders were prepared: %v, not %v",
-			zoom,
-			layers,
-			expected,
-		)
-		drawn := keys(calls, false)
-		same := len(prepared) == len(drawn)
-		for i in 0 ..< min(len(prepared), len(drawn)) {
-			same &&= mln_gfx.shader_key_equal(prepared[i], drawn[i])
-		}
-		testing.expectf(
-			t,
-			same,
-			"zoom %v: the shaders prepared and those drawn: %d and %d",
-			zoom,
-			len(prepared),
-			len(drawn),
-		)
-		expected = {"closer", "shown"}
-	}
+	transform_jump_to(&transform_, &Camera_Options{zoom = 2.0})
+
+	draw_frame(&renderer, support.arc_clone(style), view_clone(&transform_.state.view))
+	testing.expect_value(t, count_prepared(renderer.gpu.shader_calls[:]), 0)
+	draw_frame(&renderer, support.arc_clone(style), view_clone(&transform_.state.view))
+	expect_prepared(t, renderer.gpu.shader_calls[:], {"fades_in"})
 }
 
 // The first frame's draws, and those of a frame in another projection,

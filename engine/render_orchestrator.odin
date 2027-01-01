@@ -674,9 +674,11 @@ render_orchestrator_clear_data :: proc(self: ^Render_Orchestrator) {
 // `globe`, over terrain if `terrain`, with shadows if `allow_shadows` and
 // the style casts any, of those that haven't added them
 // (`render_layer_add_shaders`), and those of the passes that the frames
-// draw besides the layers. A layer outside its zoom range,
-// hidden, or that the frame clears to rather than draws, adds them
-// once an update draws it. The caller owns each key added.
+// draw besides the layers. If `deferred`, those of the other visible layers
+// follow, outside their zoom range or faded out at this zoom, so that a zoom
+// to them doesn't wait for their shaders. A hidden layer, or one that the
+// frame clears to rather than draws, adds them once an update draws it. The
+// caller owns each key added.
 @(private)
 render_orchestrator_add_shaders :: proc(
 	self: ^Render_Orchestrator,
@@ -685,13 +687,16 @@ render_orchestrator_add_shaders :: proc(
 	globe: bool,
 	terrain: bool,
 	allow_shadows: bool,
+	deferred: bool,
 	keys: ^[dynamic]mln_gfx.Shader_Key,
 ) {
 	light := &self.render_light.evaluated
+	light_casts :=
+		allow_shadows &&
+		mln_style.evaluated_uniform(&light.shadow_intensity) > 0.0 &&
+		mln_style.evaluated_uniform(&light.intensity) > 0.0
 	shadows := false
-	if allow_shadows &&
-	   mln_style.evaluated_uniform(&light.shadow_intensity) > 0.0 &&
-	   mln_style.evaluated_uniform(&light.intensity) > 0.0 {
+	if light_casts {
 		shadows = terrain
 		for layer in self.layers {
 			shadows ||= render_layer_is_renderable(layer) && render_layer_casts_shadow(layer)
@@ -706,7 +711,7 @@ render_orchestrator_add_shaders :: proc(
 	}
 	for layer in self.layers {
 		if render_layer_is_renderable(layer) {
-			render_layer_add_shaders(layer, Resources{gpu = gpu, context_ = context_}, env, keys)
+			render_layer_add_shaders(layer, Resources{gpu = gpu, context_ = context_}, env, false, keys)
 		}
 	}
 	frame_variant: mln_gfx.Projection_Variant = .Globe if globe else .Mercator
@@ -723,15 +728,68 @@ render_orchestrator_add_shaders :: proc(
 		}
 	}
 	if terrain && (shadows || lighting) {
-		key := draw_context_shader_key(context_, &programs_terrain, {}, frame_variant)
-		if shadows {
-			key = mln_gfx.shader_key_with_define(key, TERRAIN_SHADOWS)
-		}
-		if lighting {
-			key = mln_gfx.shader_key_with_define(key, TERRAIN_LIGHTING)
-		}
-		append(keys, key)
+		append(keys, terrain_shader_key(context_, frame_variant, shadows, lighting))
 	}
+	if !deferred {
+		return
+	}
+
+	if light_casts && !shadows {
+		for layer in self.layers {
+			if render_layer_is_visible(layer) && render_layer_casts_shadow(layer) {
+				env.shadows = true
+				break
+			}
+		}
+	}
+	// The layer that the frame clears to rather than draws.
+	backdrop := -1
+	if self.background_layer_as_color && !globe && !terrain && self.render_sky == nil {
+		if index, drawn := render_orchestrator_render_index_of(self, 0); drawn {
+			layer := self.layers[index]
+			base := render_layer_base(layer)
+			if mln_style.erased_layer_style_info(base.style).source == .None &&
+			   !render_layer_is_renderable(layer) &&
+			   base.evaluation.solid != nil {
+				backdrop = index
+			}
+		}
+	}
+	for layer, index in self.layers {
+		if index != backdrop && render_layer_is_visible(layer) {
+			render_layer_add_shaders(layer, Resources{gpu = gpu, context_ = context_}, env, true, keys)
+		}
+	}
+	if env.shadows && !shadows {
+		if terrain {
+			append(keys, terrain_shader_key(context_, frame_variant, true, lighting))
+		} else {
+			append(keys, draw_context_shader_key(context_, &programs_ground_shadow, {}, frame_variant))
+		}
+	}
+}
+
+// The caller owns the key.
+@(private = "file", require_results)
+terrain_shader_key :: proc(
+	context_: ^Draw_Context,
+	variant: mln_gfx.Projection_Variant,
+	shadows, lighting: bool,
+) -> mln_gfx.Shader_Key {
+	key := draw_context_shader_key(context_, &programs_terrain, {}, variant)
+	if shadows {
+		key = mln_gfx.shader_key_with_define(key, TERRAIN_SHADOWS)
+	}
+	if lighting {
+		key = mln_gfx.shader_key_with_define(key, TERRAIN_LIGHTING)
+	}
+	return key
+}
+
+// Whether the layer's style shows it, at whatever zoom it draws.
+@(private = "file")
+render_layer_is_visible :: proc(self: ^Render_Layer) -> bool {
+	return mln_style.erased_layer_style_base(render_layer_base(self).style).visibility != .None
 }
 
 // Drops every render layer, and the shared targets.

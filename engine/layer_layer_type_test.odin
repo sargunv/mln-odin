@@ -1412,27 +1412,27 @@ port__layer__render_layer__a_layer_without_a_source_draws_what_it_picks :: proc(
 	defer {
 		support.destroy_list(&keys, mln_gfx.shader_key_destroy)
 	}
-	render_layer_add_shaders(layer, res, {}, &keys)
+	render_layer_add_shaders(layer, res, {}, false, &keys)
 	expect_calls(t, &log_, "")
 	render_layer_evaluate(layer, &parameters)
-	render_layer_add_shaders(layer, res, {globe = true}, &keys)
-	render_layer_add_shaders(layer, res, {globe = true}, &keys)
+	render_layer_add_shaders(layer, res, {globe = true}, false, &keys)
+	render_layer_add_shaders(layer, res, {globe = true}, false, &keys)
 	expect_calls(t, &log_, "shaders Globe")
 	testing.expect_value(t, len(keys), 2)
 	testing.expect_value(t, keys[0].projection, mln_gfx.Projection_Variant.Globe)
 	testing.expect(t, keys[0].program == &programs_clipping_mask && keys[1].program == &programs_layer_composite)
 	testing.expect_value(t, keys[1].projection, mln_gfx.Projection_Variant.Mercator)
-	render_layer_add_shaders(layer, res, {globe = true, terrain = true}, &keys)
+	render_layer_add_shaders(layer, res, {globe = true, terrain = true}, false, &keys)
 	expect_calls(t, &log_, "shaders Mercator")
 	type.TERRAIN = Render_Layer_Ground_Depth.None
-	render_layer_add_shaders(layer, res, {globe = true, terrain = true}, &keys)
-	render_layer_add_shaders(layer, res, {terrain = true}, &keys)
-	render_layer_add_shaders(layer, res, {}, &keys)
+	render_layer_add_shaders(layer, res, {globe = true, terrain = true}, false, &keys)
+	render_layer_add_shaders(layer, res, {terrain = true}, false, &keys)
+	render_layer_add_shaders(layer, res, {}, false, &keys)
 	expect_calls(t, &log_, "shaders Globe_Terrain; shaders Terrain; shaders Mercator")
 	type.TERRAIN = On_Terrain_Drapes{}
 	transition: mln_style.Transition_Parameters
 	render_layer_restyle(layer, &transition, &style.erased_layer_style)
-	render_layer_add_shaders(layer, res, {}, &keys)
+	render_layer_add_shaders(layer, res, {}, false, &keys)
 	expect_calls(t, &log_, "shaders Mercator")
 	render_layer_evaluate(layer, &parameters)
 

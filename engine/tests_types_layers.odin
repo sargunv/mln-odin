@@ -1295,6 +1295,9 @@ test_background_make :: proc(
 
 @(private = "file")
 test_background_evaluate :: proc(self: ^Test_Background, cx: Evaluate_Cx(mln_style.Background)) -> Evaluation {
+	if mln_style.evaluated_uniform(&cx.evaluated.paint.background_opacity) == 0.0 {
+		return EVALUATION_NONE
+	}
 	evaluation := EVALUATION_TRANSLUCENT
 	evaluation.drapes_by_zoom = !mln_style.transitioning_value_is_undefined(
 		&cx.values.transitioning.background_pattern,
