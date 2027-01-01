@@ -478,7 +478,7 @@ tools/expression-test/testdata/mln-rs/tests/to-string/color-alpha/test.json	file
 tools/render-test/allowed-ohos-llvmpipe.json	file	err	data	missing field `type` at line 26 column 1	err	data	missing field `type`
 tools/render-test/allowed-opengl.json	file	err	data	missing field `type` at line 18 column 1	err	data	missing field `type`
 tools/render-test/allowed-swiftshader.json	file	err	data	missing field `type` at line 30 column 1	err	data	missing field `type`
-tools/render-test/allowed.json	file	err	data	missing field `type` at line 166 column 1	err	data	missing field `type`
+tools/render-test/allowed.json	file	err	data	missing field `type` at line 170 column 1	err	data	missing field `type`
 tools/render-test/expectations/query/fill-features-in/rotated/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/expectations/query/fill-features-in/tilted/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/expectations/query/fill-translate-anchor/viewport/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
