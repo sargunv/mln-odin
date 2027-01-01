@@ -844,29 +844,29 @@ Metal_Gpu_Keep_Alive :: struct {
 // The `Gpu` vtable of `Metal_Gpu`.
 @(private = "file", rodata)
 metal_gpu_vtable := mln_gfx.Gpu_VTable {
-	caps                   = metal_gpu_caps,
-	create_buffer          = metal_gpu_create_buffer,
-	write_buffer           = metal_gpu_write_buffer,
-	create_texture         = metal_gpu_create_texture,
-	write_texture          = metal_gpu_write_texture,
-	write_texture_from_gpu = metal_gpu_write_texture_from_gpu,
-	generate_mipmaps       = metal_gpu_generate_mipmaps,
-	create_sampler         = metal_gpu_create_sampler,
-	create_shader          = metal_gpu_create_shader,
-	prepare_shader         = metal_gpu_prepare_shader,
-	prepares_shaders       = metal_gpu_prepares_shaders,
-	create_pipeline        = metal_gpu_create_pipeline,
-	create_bindings        = metal_gpu_create_bindings,
-	create_geometry        = metal_gpu_create_geometry,
-	import_sampled_planes  = metal_gpu_import_sampled_planes,
-	destroy                = metal_gpu_gpu_destroy,
-	begin_pass             = metal_gpu_begin_pass,
-	draw                   = metal_gpu_draw,
-	lend                   = metal_gpu_lend,
-	end_pass               = metal_gpu_end_pass,
-	flush                  = metal_gpu_flush,
-	read_texture           = metal_gpu_read_texture,
-	take_readback          = metal_gpu_take_readback,
+	caps                  = metal_gpu_caps,
+	create_buffer         = metal_gpu_create_buffer,
+	write_buffer          = metal_gpu_write_buffer,
+	create_texture        = metal_gpu_create_texture,
+	write_texture         = metal_gpu_write_texture,
+	copy_texture          = metal_gpu_copy_texture,
+	generate_mipmaps      = metal_gpu_generate_mipmaps,
+	create_sampler        = metal_gpu_create_sampler,
+	create_shader         = metal_gpu_create_shader,
+	prepare_shader        = metal_gpu_prepare_shader,
+	prepares_shaders      = metal_gpu_prepares_shaders,
+	create_pipeline       = metal_gpu_create_pipeline,
+	create_bindings       = metal_gpu_create_bindings,
+	create_geometry       = metal_gpu_create_geometry,
+	import_sampled_planes = metal_gpu_import_sampled_planes,
+	destroy               = metal_gpu_gpu_destroy,
+	begin_pass            = metal_gpu_begin_pass,
+	draw                  = metal_gpu_draw,
+	lend                  = metal_gpu_lend,
+	end_pass              = metal_gpu_end_pass,
+	flush                 = metal_gpu_flush,
+	read_texture          = metal_gpu_read_texture,
+	take_readback         = metal_gpu_take_readback,
 }
 
 // The `Gpu` of `device`, which it clones. Returns memory from `allocator`;
@@ -1838,10 +1838,10 @@ metal_gpu_write_texture :: proc(
 }
 
 @(private = "file")
-metal_gpu_write_texture_from_gpu :: proc(
+metal_gpu_copy_texture :: proc(
 	gpu: ^mln_gfx.Gpu,
 	texture: mln_gfx.Texture_Id,
-	source: ^mln_gfx.Gpu_Image,
+	source: mln_gfx.Copy_Source,
 	regions: []mln_gfx.Texture_Copy,
 ) -> mln_gfx.Gpu_Error {
 	self := container_of(gpu, Metal_Gpu, "gpu")
@@ -1851,12 +1851,19 @@ metal_gpu_write_texture_from_gpu :: proc(
 	src: ^MTL.Texture // Strong (+1).
 	ready_event: ^MTL.Event // Strong (+1); nil for none.
 	ready_value: u64
-	if image, is_image := as_metal_image(source); is_image {
+	external, is_external := source.(^mln_gfx.Gpu_Image)
+	if id, is_own := source.(mln_gfx.Texture_Id); is_own {
+		from := metal_gpu_texture(self, id) or_return
+		if !from.copy_src || from.format != .Rgba8_Unorm || from.texture->sampleCount() != 1 {
+			return mln_gfx.Gpu_Error_Invalid("incompatible Metal source")
+		}
+		src = from.texture->retain()
+	} else if image, is_image := as_metal_image(external); is_image {
 		src = image.texture->retain()
 		if ready, ok := image.ready.?; ok {
 			ready_event, ready_value = ready.event->retain(), ready.value
 		}
-	} else if io, is_io := as_io_surface_image(source); is_io {
+	} else if io, is_io := as_io_surface_image(external); is_io {
 		descriptor := texture_descriptor(.RGBA8Unorm, io.size)
 		defer descriptor->release()
 		descriptor->setUsage({.ShaderRead})
@@ -1925,7 +1932,9 @@ metal_gpu_write_texture_from_gpu :: proc(
 		)
 	}
 	blit->endEncoding()
-	append(&self.frame_leases, support.arc_clone(source))
+	if is_external {
+		append(&self.frame_leases, support.arc_clone(external))
+	}
 	return nil
 }
 

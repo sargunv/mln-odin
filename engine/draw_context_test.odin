@@ -1637,15 +1637,15 @@ recording_gpu_vtable := mln_gfx.Gpu_VTable {
 		append(&self.writes, region)
 		return mln_gfx.gpu_write_texture(self.inner, texture, region, data)
 	},
-	write_texture_from_gpu = proc(
+	copy_texture = proc(
 		gpu: ^mln_gfx.Gpu,
 		texture: mln_gfx.Texture_Id,
-		source: ^mln_gfx.Gpu_Image,
+		source: mln_gfx.Copy_Source,
 		regions: []mln_gfx.Texture_Copy,
 	) -> mln_gfx.Gpu_Error {
 		self := container_of(gpu, Recording_Gpu, "gpu")
 		append(&self.copies, ..regions)
-		return mln_gfx.gpu_write_texture_from_gpu(self.inner, texture, source, regions)
+		return mln_gfx.gpu_copy_texture(self.inner, texture, source, regions)
 	},
 }
 

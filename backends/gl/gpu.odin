@@ -748,7 +748,7 @@ gl_gpu_vtable := mln_gfx.Gpu_VTable {
 	write_buffer_from_host    = gl_gpu_write_buffer_from_host when ODIN_OS == .JS else nil,
 	create_texture            = gl_gpu_create_texture,
 	write_texture             = gl_gpu_write_texture,
-	write_texture_from_gpu    = gl_gpu_write_texture_from_gpu,
+	copy_texture              = gl_gpu_copy_texture,
 	write_texture_from_bitmap = gl_gpu_write_texture_from_bitmap when ODIN_OS == .JS else nil,
 	generate_mipmaps          = gl_gpu_generate_mipmaps,
 	create_sampler            = gl_gpu_create_sampler,

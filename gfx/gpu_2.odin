@@ -54,10 +54,10 @@ Gpu_VTable :: struct {
 	create_texture:            proc(gpu: ^Gpu, desc: ^Texture_Desc) -> (id: Texture_Id, err: Gpu_Error),
 	write_texture:             proc(gpu: ^Gpu, texture: Texture_Id, region: Texture_Region, data: []u8) -> Gpu_Error,
 	// Optional: without it the call fails with `Gpu_Error_Unsupported`.
-	write_texture_from_gpu:    proc(
+	copy_texture:              proc(
 		gpu: ^Gpu,
 		texture: Texture_Id,
-		source: ^Gpu_Image,
+		source: Copy_Source,
 		regions: []Texture_Copy,
 	) -> Gpu_Error,
 	// Optional, and a browser's alone: without it the call fails with
@@ -158,10 +158,18 @@ gpu_write_texture_from_gpu :: proc(
 	source: ^Gpu_Image,
 	regions: []Texture_Copy,
 ) -> Gpu_Error {
-	if gpu.vtable.write_texture_from_gpu == nil {
+	return gpu_copy_texture(gpu, texture, source, regions)
+}
+
+// Copies premultiplied RGBA8 texels of the top level of `source` into that of a
+// sampled RGBA8 texture, outside a pass. Coordinates count from the top, as those
+// of `gpu_write_texture` do. A texture of this `Gpu` must be `copy_src` and have one
+// sample; the copy comes after the passes before it and before the draws after it.
+gpu_copy_texture :: proc(gpu: ^Gpu, texture: Texture_Id, source: Copy_Source, regions: []Texture_Copy) -> Gpu_Error {
+	if gpu.vtable.copy_texture == nil {
 		return Gpu_Error_Unsupported("GPU image import")
 	}
-	return gpu.vtable.write_texture_from_gpu(gpu, texture, source, regions)
+	return gpu.vtable.copy_texture(gpu, texture, source, regions)
 }
 
 // Copies `bitmap`, a browser's `ImageBitmap` of premultiplied texels, to `x` and

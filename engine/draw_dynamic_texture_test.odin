@@ -210,15 +210,15 @@ recorder_init :: proc(self: ^Recorder, width, height, stride: int) {
 		}
 		return nil
 	}
-	self.vtable.write_texture_from_gpu = proc(
+	self.vtable.copy_texture = proc(
 		gpu: ^mln_gfx.Gpu,
 		texture: mln_gfx.Texture_Id,
-		source: ^mln_gfx.Gpu_Image,
+		source: mln_gfx.Copy_Source,
 		regions: []mln_gfx.Texture_Copy,
 	) -> mln_gfx.Gpu_Error {
 		self := container_of(container_of(gpu, Fake_Gpu, "gpu"), Recorder, "fake")
-		append(&self.copies, Recorder_Copy{source, slice.clone_to_dynamic(regions)})
-		return self.base.write_texture_from_gpu(gpu, texture, source, regions)
+		append(&self.copies, Recorder_Copy{source.(^mln_gfx.Gpu_Image), slice.clone_to_dynamic(regions)})
+		return self.base.copy_texture(gpu, texture, source, regions)
 	}
 	self.fake.gpu.vtable = &self.vtable
 }

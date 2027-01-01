@@ -453,6 +453,14 @@ Texture_Copy :: struct {
 }
 
 // Checks both rectangles before encoding a copy of an RGBA8 image.
+// What a copy reads: a texture of the same `Gpu`, whose first row is the top one
+// if passes drew it, or a native image, for which the copy waits as the image
+// says. The image is borrowed: valid for the call.
+Copy_Source :: union #no_nil {
+	Texture_Id,
+	^Gpu_Image,
+}
+
 texture_copy_validate :: proc(self: ^Texture_Copy, source: Size, destination: Size) -> Gpu_Error {
 	if size_is_empty(self.source.size) {
 		return Gpu_Error_Invalid("empty image region")

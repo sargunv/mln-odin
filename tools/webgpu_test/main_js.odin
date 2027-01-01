@@ -66,6 +66,7 @@ test_run :: proc "c" () {
 		run(check.name, check.check)
 	}
 	run("wall_quads", mln_builtins.wall_quads)
+	run("copied_targets", mln_builtins.copied_targets)
 	// Of a format that shaders can't write, whose levels a pass draws.
 	run("mipmapped_targets_of bgra8unorm", proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error {
 		return mln_builtins.mipmapped_targets_of(gpu, .Bgra8_Unorm)

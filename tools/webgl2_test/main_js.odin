@@ -46,6 +46,7 @@ test_run :: proc "c" () {
 		run(check.name, check.check)
 	}
 	run("wall_quads", mln_builtins.wall_quads)
+	run("copied_targets", mln_builtins.copied_targets)
 	run("host_writes", proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error {
 		return mln_builtins.host_writes(gpu, proc(bytes_: []u8) -> web.Object {
 			return array_create(raw_data(bytes_), i32(len(bytes_)))

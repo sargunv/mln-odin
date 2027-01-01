@@ -693,6 +693,43 @@ dynamic_texture_clear_image :: proc(self: ^Dynamic_Texture, id: Dynamic_Texture_
 	self.images_to_upload[id] = {rect, Queued_Pixels_Transparent{padding = padding}}
 }
 
+// Adds to `copies` those that fill the bin `rect` with `region` of a texture,
+// `padding` texels from the bin's edges, and, for a `pattern`, the texels around it
+// with those of the opposite edge.
+@(private)
+append_copies :: proc(
+	copies: ^[dynamic]mln_gfx.Texture_Copy,
+	rect: Rect_U16,
+	region: mln_gfx.Texture_Region,
+	padding: u16,
+	pattern: bool,
+) {
+	edge :: proc(
+		copies: ^[dynamic]mln_gfx.Texture_Copy,
+		region: mln_gfx.Texture_Region,
+		sx, sy: u32,
+		width, height, x, y: u32,
+	) {
+		append(
+			copies,
+			mln_gfx.Texture_Copy {
+				source = {x = region.x + sx, y = region.y + sy, size = {width, height}},
+				x = x,
+				y = y,
+			},
+		)
+	}
+	x, y := u32(rect.x + padding), u32(rect.y + padding)
+	append(copies, mln_gfx.Texture_Copy{source = region, x = x, y = y})
+	if pattern {
+		w, h := region.size.width, region.size.height
+		edge(copies, region, 0, h - 1, w, 1, x, y - 1)
+		edge(copies, region, 0, 0, w, 1, x, y + h)
+		edge(copies, region, w - 1, 0, 1, h, x - 1, y)
+		edge(copies, region, 0, 0, 1, h, x + w, y)
+	}
+}
+
 // Queues a GPU copy for `id`, discarding any superseded CPU pixel upload
 // while preserving a pending padding clear. The queue takes a reference of its
 // own to `frame`; a frame of pixels queues nothing.
@@ -715,31 +752,8 @@ dynamic_texture_queue_frame :: proc(
 			dynamic_texture_remove_upload(self, id)
 		}
 	}
-	x, y := u32(rect.x + padding), u32(rect.y + padding)
 	copies := make([dynamic]mln_gfx.Texture_Copy, 0, 5 if pattern else 1, self.contents_allocator)
-	append(&copies, mln_gfx.Texture_Copy{source = region, x = x, y = y})
-	if pattern {
-		w, h := region.size.width, region.size.height
-		edge :: proc(
-			copies: ^[dynamic]mln_gfx.Texture_Copy,
-			region: mln_gfx.Texture_Region,
-			sx, sy: u32,
-			width, height, x, y: u32,
-		) {
-			append(
-				copies,
-				mln_gfx.Texture_Copy {
-					source = {x = region.x + sx, y = region.y + sy, size = {width, height}},
-					x = x,
-					y = y,
-				},
-			)
-		}
-		edge(&copies, region, 0, h - 1, w, 1, x, y - 1)
-		edge(&copies, region, 0, 0, w, 1, x, y + h)
-		edge(&copies, region, w - 1, 0, 1, h, x - 1, y)
-		edge(&copies, region, 0, 0, 1, h, x + w, y)
-	}
+	append_copies(&copies, rect, region, padding, pattern)
 	dynamic_texture_remove_copies(self, id)
 	self.copies[id] = {support.arc_clone(frame), copies}
 }

@@ -501,7 +501,7 @@ port__draw__fake_gpu__unknown_resources_and_open_passes_fail_each_call :: proc(t
 	testing.expect_value(
 		t,
 		error_text(mln_gfx.gpu_write_texture_from_gpu(gpu, texture, nil, nil)),
-		"write_texture_from_gpu while a pass is open",
+		"copy_texture while a pass is open",
 	)
 	testing.expect_value(
 		t,

@@ -319,21 +319,34 @@ d3d12_gpu_clear_new_target :: proc(self: ^D3d12_Gpu, texture: mln_gfx.Texture_Id
 }
 
 @(private)
-d3d12_gpu_write_texture_from_gpu :: proc(
+d3d12_gpu_copy_texture :: proc(
 	gpu: ^mln_gfx.Gpu,
 	texture: mln_gfx.Texture_Id,
-	source: ^mln_gfx.Gpu_Image,
+	source: mln_gfx.Copy_Source,
 	regions: []mln_gfx.Texture_Copy,
 ) -> mln_gfx.Gpu_Error {
 	self := container_of(gpu, D3d12_Gpu, "gpu")
 	if self.pass != nil {
 		return mln_gfx.open_pass("copying an image")
 	}
-	image := mln_gfx.gpu_image_downcast(source, D3d12_Image)
-	if image == nil {
-		return mln_gfx.Gpu_Error_Unsupported("expected a D3D12 image")
+	src: ^d3d12.IResource // Borrowed: valid for the call.
+	state: d3d12.RESOURCE_STATES
+	ready: Maybe(D3d12_Ready) // Borrowed: valid for the call.
+	external: ^mln_gfx.Gpu_Image // nil for a texture of this `Gpu`.
+	switch from in source {
+	case mln_gfx.Texture_Id:
+		of := mln_gfx.slot_map_require(&self.textures, from) or_return
+		if !of.info.usage.copy_src {
+			return mln_gfx.Gpu_Error_Invalid("incompatible D3D12 source")
+		}
+		src, state = of.memory.resource, of.rest
+	case ^mln_gfx.Gpu_Image:
+		image := mln_gfx.gpu_image_downcast(from, D3d12_Image)
+		if image == nil {
+			return mln_gfx.Gpu_Error_Unsupported("expected a D3D12 image")
+		}
+		src, state, ready, external = image.resource, image.state, image.ready, from
 	}
-	src := image.resource
 	entry := mln_gfx.slot_map_require(&self.textures, texture) or_return
 	if texture_memory_is_video_plane(&entry.memory) {
 		return mln_gfx.Gpu_Error_Invalid("a write to a video frame's plane")
@@ -362,11 +375,18 @@ d3d12_gpu_write_texture_from_gpu :: proc(
 	if len(regions) == 0 {
 		return nil
 	}
-	list := d3d12_gpu_copy_list(self) or_return
-	if ready, waits := image.ready.?; waits {
-		append(&self.waits, Fence_Value{com_clone(ready.fence), ready.value})
+	// A texture of this `Gpu` has what the frame's passes before drew, so its copy goes
+	// after them, into their list.
+	list: ^d3d12.IGraphicsCommandList
+	if external == nil {
+		list = d3d12_gpu_frame_list(self) or_return
+	} else {
+		list = d3d12_gpu_copy_list(self) or_return
 	}
-	dst, rest, state := entry.memory.resource, entry.rest, image.state
+	if fence, waits := ready.?; waits {
+		append(&self.waits, Fence_Value{com_clone(fence.fence), fence.value})
+	}
+	dst, rest := entry.memory.resource, entry.rest
 	COPY_SOURCE :: d3d12.RESOURCE_STATES{.COPY_SOURCE}
 	COPY_DEST :: d3d12.RESOURCE_STATES{.COPY_DEST}
 	// Both resources live through submission, and return to their resting states.
@@ -380,10 +400,12 @@ d3d12_gpu_write_texture_from_gpu :: proc(
 		list->CopyTextureRegion(&to, region.x, region.y, 0, &from, &area)
 	}
 	barrier(list, after[:count])
-	release :: proc(source: ^^mln_gfx.Gpu_Image) {
-		support.arc_release(source^)
+	if external != nil {
+		release :: proc(source: ^^mln_gfx.Gpu_Image) {
+			support.arc_release(source^)
+		}
+		d3d12_gpu_destroy_later(self, support.erased_make(support.arc_clone(external), release, self.allocator))
 	}
-	d3d12_gpu_destroy_later(self, support.erased_make(support.arc_clone(source), release, self.allocator))
 	return nil
 }
 

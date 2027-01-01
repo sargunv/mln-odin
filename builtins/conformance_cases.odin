@@ -2123,6 +2123,85 @@ when FEATURE_GPU_CONFORMANCE {
 		return check(slice.equal(resumed[:], pixels[:]), "a pass that goes on from another's store resolves the same")
 	}
 
+	// Checks copies from a target that a pass drew into a sampled texture
+	// (`mln_gfx.gpu_copy_texture`): a region's rows count from the top of both,
+	// and a copy has what the passes before it drew, whatever a later one draws.
+	// A copy of a texture into itself, from one that isn't `copy_src`, of a region
+	// outside it, or inside a pass is invalid. Returns the error of a call that should
+	// succeed, or of a check that doesn't hold. Not one of the shared checks, as
+	// mln-rs has none of it.
+	copied_targets :: proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error {
+		// Red over the top half: tile y 0..EXTENT to clip y 0..1.
+		top_half := tile_matrix(1.0)
+		top_half[5] = 1.0 / EXTENT
+		top_half[13] = 0.0
+		frame := solid_at(gpu, .Rgba8_Unorm, {1.0, 0.0, 0.0, 1.0}, top_half) or_return
+		defer solid_destroy(&frame)
+		solid_frame(&frame, gpu, {solid_draw(&frame, frame.pipeline)}) or_return
+
+		// Of 8 rows, the two in the middle are those at the center that `minified`
+		// samples.
+		size := mln_gfx.Size {
+			width  = 4,
+			height = 8,
+		}
+		copied := mln_gfx.gpu_create_texture(
+			gpu,
+			&{label = "copied", size = size, format = .Rgba8_Unorm, usage = {sampled = true}, sample_count = 1},
+		) or_return
+		blue := [4]u8{0, 0, 255, 255}
+		texels: [4 * 8][4]u8
+		slice.fill(texels[:], blue)
+		whole := mln_gfx.texture_region_whole(size)
+		mln_gfx.gpu_write_texture(gpu, copied, whole, slice.to_bytes(texels[:])) or_return
+
+		// Four rows of the target from `from` on, at the row `to` of the texture.
+		rows :: proc(from, to: u32) -> mln_gfx.Texture_Copy {
+			return {source = {x = 2, y = from, size = {4, 4}}, x = 0, y = to}
+		}
+		half := SIZE.height / 2
+		red, black := [4]u8{255, 0, 0, 255}, [4]u8{0, 0, 0, 255}
+		Case :: struct {
+			copy:  mln_gfx.Texture_Copy,
+			color: [4]u8,
+			what:  string,
+		}
+		cases := [?]Case {
+			{rows(0, 2), red, "the target's top rows"},
+			{rows(SIZE.height - 4, 2), black, "the target's last rows"},
+			{rows(half - 2, 3), red, "the first rows of a region"},
+			{rows(half - 2, 1), black, "the last rows of a region"},
+		}
+		state := mln_gfx.SAMPLER_STATE_DEFAULT
+		for case_ in cases {
+			mln_gfx.gpu_copy_texture(gpu, copied, frame.target, {case_.copy}) or_return
+			check_color(minified(gpu, copied, state) or_return, case_.color, case_.what) or_return
+		}
+		// The pass after the copy clears the target.
+		mln_gfx.gpu_copy_texture(gpu, copied, frame.target, {rows(0, 0), rows(0, 4)}) or_return
+		solid_frame(&frame, gpu, {}) or_return
+		check_color(minified(gpu, copied, state) or_return, red, "a copy before a pass") or_return
+
+		check(
+			invalid(mln_gfx.gpu_copy_texture(gpu, frame.target, frame.target, {rows(0, 4)})),
+			"a copy of a texture into itself",
+		) or_return
+		check(
+			invalid(mln_gfx.gpu_copy_texture(gpu, copied, copied, {rows(0, 4)})),
+			"a copy from a texture that is only sampled",
+		) or_return
+		check(
+			invalid(mln_gfx.gpu_copy_texture(gpu, copied, frame.target, {rows(SIZE.height - 3, 0)})),
+			"a copy of rows that the target doesn't have",
+		) or_return
+		pass := solid_pass(&frame)
+		mln_gfx.gpu_begin_pass(gpu, &pass) or_return
+		inside := mln_gfx.gpu_copy_texture(gpu, copied, frame.target, {rows(0, 0)})
+		mln_gfx.gpu_end_pass(gpu) or_return
+		check(invalid(inside), "a copy inside a pass") or_return
+		return nil
+	}
+
 	// Checks readbacks: a region's texels come in rows from the top, a copy
 	// holds what the passes before it drew whatever later passes draw, a write
 	// before a readback reaches it, and a readback is gone once taken or

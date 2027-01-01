@@ -91,7 +91,10 @@ when mln_builtins.FEATURE_GPU_CONFORMANCE {
 	// The failures of the checks on backends of `device`, each on one of its own. In
 	// temp memory.
 	conformance_failures :: proc(device: ^mln_vulkan.Device) -> []string {
-		own := [?]mln_builtins.Checks_Result{{"wall_quads", mln_builtins.wall_quads}}
+		own := [?]mln_builtins.Checks_Result {
+			{"wall_quads", mln_builtins.wall_quads},
+			{"copied_targets", mln_builtins.copied_targets},
+		}
 		failures := mln_builtins.assert_checks_pass(own[:], proc(device: ^mln_vulkan.Device) -> ^mln_gfx.Gpu {
 				made, err := mln_vulkan.vulkan_gpu_make(device)
 				if err != nil do return nil

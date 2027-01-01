@@ -290,18 +290,116 @@ vulkan_gpu_write_texture :: proc(
 }
 
 @(private)
-vulkan_gpu_write_texture_from_gpu :: proc(
+vulkan_gpu_copy_texture :: proc(
 	gpu: ^mln_gfx.Gpu,
+	texture: mln_gfx.Texture_Id,
+	source: mln_gfx.Copy_Source,
+	regions: []mln_gfx.Texture_Copy,
+) -> mln_gfx.Gpu_Error {
+	self := container_of(gpu, Vulkan_Gpu, "gpu")
+	if self.pass != nil {
+		return mln_gfx.open_pass("copying an image")
+	}
+	switch from in source {
+	case mln_gfx.Texture_Id:
+		return vulkan_gpu_copy_own_texture(self, texture, from, regions)
+	case ^mln_gfx.Gpu_Image:
+		return vulkan_gpu_copy_image(self, texture, from, regions)
+	}
+	return nil
+}
+
+// Copies `regions` from `source`, a texture of the backend's, after the passes that the
+// frame has recorded.
+@(private = "file")
+vulkan_gpu_copy_own_texture :: proc(
+	self: ^Vulkan_Gpu,
+	destination, source: mln_gfx.Texture_Id,
+	regions: []mln_gfx.Texture_Copy,
+) -> mln_gfx.Gpu_Error {
+	src := mln_gfx.slot_map_require(&self.textures, source) or_return
+	dst := mln_gfx.slot_map_require(&self.textures, destination) or_return
+	if _, is_video := dst.image.(Image_Video); is_video {
+		return mln_gfx.Gpu_Error_Invalid("a write to a video frame's plane")
+	}
+	from, to := image_handle(&src.image), image_handle(&dst.image)
+	if from == to ||
+	   !src.usage.copy_src ||
+	   !dst.usage.sampled ||
+	   src.format != .Rgba8_Unorm ||
+	   dst.format != .Rgba8_Unorm {
+		return mln_gfx.Gpu_Error_Invalid("incompatible Vulkan texture copy")
+	}
+	layers, range := mip_level_layers({.COLOR}, 0), mip_levels_range({.COLOR}, 0, 1)
+	copies := make([]vk.ImageCopy, len(regions), context.temp_allocator)
+	for &copy_, i in regions {
+		mln_gfx.texture_copy_validate(&copy_, src.size, dst.size) or_return
+		copies[i] = image_copy(copy_, layers)
+	}
+	if len(copies) == 0 {
+		return nil
+	}
+	src_layout, dst_layout := src.layout, dst.layout
+	frame := vulkan_gpu_frame(self) or_return
+	acquired := vulkan_gpu_acquire(self, frame, {{source, true}})
+	vulkan_gpu_take_waits(self, source, acquired)
+	vulkan := &self.device.shared.device
+	EVERY :: vk.AccessFlags{.MEMORY_READ, .MEMORY_WRITE}
+	FROM :: vk.ImageLayout.TRANSFER_SRC_OPTIMAL
+	TO :: vk.ImageLayout.TRANSFER_DST_OPTIMAL
+	transition_image(
+		vulkan,
+		frame,
+		from,
+		range,
+		{src_layout, FROM, EVERY, {.TRANSFER_READ}, {.ALL_COMMANDS}, {.TRANSFER}},
+	)
+	transition_image(
+		vulkan,
+		frame,
+		to,
+		range,
+		{dst_layout, TO, EVERY, {.TRANSFER_WRITE}, {.ALL_COMMANDS}, {.TRANSFER}},
+	)
+	vulkan.CmdCopyImage(frame, from, FROM, to, TO, u32(len(copies)), raw_data(copies))
+	transition_image(
+		vulkan,
+		frame,
+		from,
+		range,
+		{FROM, src_layout, {.TRANSFER_READ}, EVERY, {.TRANSFER}, {.ALL_COMMANDS}},
+	)
+	transition_image(
+		vulkan,
+		frame,
+		to,
+		range,
+		{TO, dst_layout, {.TRANSFER_WRITE}, EVERY, {.TRANSFER}, {.ALL_COMMANDS}},
+	)
+	return nil
+}
+
+@(private = "file")
+image_copy :: proc(region: mln_gfx.Texture_Copy, layers: vk.ImageSubresourceLayers) -> vk.ImageCopy {
+	from := region.source
+	return {
+		srcSubresource = layers,
+		srcOffset = {i32(from.x), i32(from.y), 0},
+		dstSubresource = layers,
+		dstOffset = {i32(region.x), i32(region.y), 0},
+		extent = {from.size.width, from.size.height, 1},
+	}
+}
+
+@(private = "file")
+vulkan_gpu_copy_image :: proc(
+	self: ^Vulkan_Gpu,
 	texture: mln_gfx.Texture_Id,
 	source: ^mln_gfx.Gpu_Image,
 	regions: []mln_gfx.Texture_Copy,
 ) -> (
 	err: mln_gfx.Gpu_Error,
 ) {
-	self := container_of(gpu, Vulkan_Gpu, "gpu")
-	if self.pass != nil {
-		return mln_gfx.open_pass("copying an image")
-	}
 	dst := mln_gfx.slot_map_require(&self.textures, texture) or_return
 	if _, is_video := dst.image.(Image_Video); is_video {
 		return mln_gfx.Gpu_Error_Invalid("a write to a video frame's plane")
@@ -350,14 +448,7 @@ vulkan_gpu_write_texture_from_gpu :: proc(
 	copies := make([]vk.ImageCopy, len(regions), context.temp_allocator)
 	for &copy_, i in regions {
 		mln_gfx.texture_copy_validate(&copy_, src.size, dst.size) or_return
-		r := copy_.source
-		copies[i] = {
-			srcSubresource = layers,
-			srcOffset      = {i32(r.x), i32(r.y), 0},
-			dstSubresource = layers,
-			dstOffset      = {i32(copy_.x), i32(copy_.y), 0},
-			extent         = {r.size.width, r.size.height, 1},
-		}
+		copies[i] = image_copy(copy_, layers)
 	}
 	if len(copies) == 0 {
 		return nil

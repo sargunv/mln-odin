@@ -493,7 +493,7 @@ when FEATURE_TESTING {
 		write_buffer              = fake_gpu_write_buffer,
 		create_texture            = fake_gpu_create_texture,
 		write_texture             = fake_gpu_write_texture,
-		write_texture_from_gpu    = fake_gpu_write_texture_from_gpu,
+		copy_texture              = fake_gpu_copy_texture,
 		write_texture_from_bitmap = fake_gpu_write_texture_from_bitmap,
 		generate_mipmaps          = fake_gpu_generate_mipmaps,
 		create_sampler            = fake_gpu_create_sampler,
@@ -612,14 +612,14 @@ when FEATURE_TESTING {
 	}
 
 	@(private = "file")
-	fake_gpu_write_texture_from_gpu :: proc(
+	fake_gpu_copy_texture :: proc(
 		gpu: ^mln_gfx.Gpu,
 		texture: mln_gfx.Texture_Id,
-		source: ^mln_gfx.Gpu_Image,
+		source: mln_gfx.Copy_Source,
 		regions: []mln_gfx.Texture_Copy,
 	) -> mln_gfx.Gpu_Error {
 		self := container_of(gpu, Fake_Gpu, "gpu")
-		fake_gpu_outside_pass(self, "write_texture_from_gpu") or_return
+		fake_gpu_outside_pass(self, "copy_texture") or_return
 		_ = fake_gpu_texture(self, texture) or_return
 		if error := self.next_texture_write_error; error != nil {
 			self.next_texture_write_error = nil

@@ -536,10 +536,10 @@ gl_gpu_write_texture :: proc(
 }
 
 @(private)
-gl_gpu_write_texture_from_gpu :: proc(
+gl_gpu_copy_texture :: proc(
 	gpu: ^mln_gfx.Gpu,
 	texture: mln_gfx.Texture_Id,
-	source: ^mln_gfx.Gpu_Image,
+	source: mln_gfx.Copy_Source,
 	regions: []mln_gfx.Texture_Copy,
 ) -> mln_gfx.Gpu_Error {
 	self := container_of(gpu, Gl_Gpu, "gpu")
@@ -557,6 +557,10 @@ gl_gpu_write_texture_from_gpu :: proc(
 	if entry.format != .Rgba8_Unorm || !entry.usage.sampled {
 		return mln_gfx.Gpu_Error_Invalid("incompatible GL image destination")
 	}
+	if id, is_own := source.(mln_gfx.Texture_Id); is_own {
+		return gl_gpu_copy_own_texture(self, texture, id, regions)
+	}
+	source, _ := source.(^mln_gfx.Gpu_Image)
 	when ODIN_PLATFORM_SUBTARGET == .Android {
 		if buffer := mln_gfx.gpu_image_downcast(source, mln_gfx.Hardware_Buffer_Image); buffer != nil {
 			for &region in regions {
@@ -601,6 +605,64 @@ gl_gpu_write_texture_from_gpu :: proc(
 	when ODIN_OS != .JS {
 		append(&self.pending_images, support.arc_clone(source))
 	}
+	return nil
+}
+
+// Copies `regions` from `source`, a texture of the backend's, into `destination`, which is
+// sampled RGBA8. A texture that passes drew has its top row last, as GL stores it, and a
+// sampled one first, which a blit turns over.
+@(private = "file")
+gl_gpu_copy_own_texture :: proc(
+	self: ^Gl_Gpu,
+	destination, source: mln_gfx.Texture_Id,
+	regions: []mln_gfx.Texture_Copy,
+) -> mln_gfx.Gpu_Error {
+	from := mln_gfx.slot_map_require(&self.textures, source) or_return
+	to := mln_gfx.slot_map_require(&self.textures, destination) or_return
+	if !from.usage.copy_src ||
+	   from.format != .Rgba8_Unorm ||
+	   from.sample_count != 1 ||
+	   source == destination ||
+	   texture_object_name(from.object) == texture_object_name(to.object) {
+		return mln_gfx.Gpu_Error_Invalid("incompatible GL source")
+	}
+	size, flips := from.size, from.usage.render_target
+	for &region in regions {
+		mln_gfx.texture_copy_validate(&region, size, to.size) or_return
+	}
+	if len(regions) == 0 {
+		return nil
+	}
+	gl_gpu_current(self)
+	gl, state := &self.gl_context.gl, &self.gl_context.state
+	read := gl_gpu_framebuffer_of(self, source, {}, "copy source") or_return
+	draw := gl_gpu_framebuffer_of(self, destination, {}, "copy destination") or_return
+	// The scissor clips a blit.
+	state_set_scissor(state, gl, nil)
+	gl.BindFramebuffer(GL_READ_FRAMEBUFFER, read)
+	gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, draw)
+	for region in regions {
+		x, y := i32(region.source.x), i32(region.source.y)
+		width, height := i32(region.source.size.width), i32(region.source.size.height)
+		top, bottom := y, y + height
+		if flips {
+			top, bottom = i32(size.height) - top, i32(size.height) - bottom
+		}
+		to_x, to_y := i32(region.x), i32(region.y)
+		gl.BlitFramebuffer(
+			x,
+			top,
+			x + width,
+			bottom,
+			to_x,
+			to_y,
+			to_x + width,
+			to_y + height,
+			GL_COLOR_BUFFER_BIT,
+			GL_NEAREST,
+		)
+	}
+	state_dirty_framebuffer(state)
 	return nil
 }
 

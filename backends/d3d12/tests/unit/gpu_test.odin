@@ -64,7 +64,10 @@ when mln_builtins.FEATURE_GPU_CONFORMANCE {
 		device, ok := test_device(t)
 		if !ok do return
 		defer mln_d3d12.device_destroy(&device)
-		own := [?]mln_builtins.Checks_Result{{"wall_quads", mln_builtins.wall_quads}}
+		own := [?]mln_builtins.Checks_Result {
+			{"wall_quads", mln_builtins.wall_quads},
+			{"copied_targets", mln_builtins.copied_targets},
+		}
 		failures := mln_builtins.assert_checks_pass(own[:], proc(device: ^mln_d3d12.Device) -> ^mln_gfx.Gpu {
 				made, err := mln_d3d12.d3d12_gpu_make(device)
 				if err != nil do return nil

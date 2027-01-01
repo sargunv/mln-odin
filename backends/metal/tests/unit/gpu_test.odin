@@ -210,8 +210,8 @@ port__gpu__slots_compare_by_field :: proc(t: ^testing.T) {
 }
 
 when mln_builtins.FEATURE_GPU_CONFORMANCE {
-	// Each check passes on a backend of its own. Metal runs none of its own,
-	// and not `wall_quads`: its devices never rasterize on the CPU
+	// Each check passes on a backend of its own. Metal doesn't run
+	// `wall_quads`: its devices never rasterize on the CPU
 	// (`mln_gfx.Caps.cpu_rasterizer`), so the program of wall quads has no MSL.
 	@(test)
 	gpu__tests__the_backend_passes_the_conformance_checks :: proc(t: ^testing.T) {
@@ -219,7 +219,8 @@ when mln_builtins.FEATURE_GPU_CONFORMANCE {
 		device, ok := metal_device(t)
 		if !ok do return
 		defer mln_mtl.device_destroy(&device)
-		failures := mln_builtins.assert_checks_pass({}, proc(device: ^mln_mtl.Device) -> ^mln_gfx.Gpu {
+		own := [?]mln_builtins.Checks_Result{{"copied_targets", mln_builtins.copied_targets}}
+		failures := mln_builtins.assert_checks_pass(own[:], proc(device: ^mln_mtl.Device) -> ^mln_gfx.Gpu {
 				gpu := new(mln_mtl.Metal_Gpu)
 				gpu^ = mln_mtl.metal_gpu_make(device)
 				return &gpu.gpu

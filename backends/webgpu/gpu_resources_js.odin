@@ -492,38 +492,52 @@ web_gpu_write_texture :: proc(
 }
 
 @(private)
-web_gpu_write_texture_from_gpu :: proc(
+web_gpu_copy_texture :: proc(
 	gpu: ^mln_gfx.Gpu,
 	texture: mln_gfx.Texture_Id,
-	source: ^mln_gfx.Gpu_Image,
+	source: mln_gfx.Copy_Source,
 	regions: []mln_gfx.Texture_Copy,
 ) -> mln_gfx.Gpu_Error {
 	self := container_of(gpu, Web_Gpu, "gpu")
 	if self.pass != nil {
 		return mln_gfx.open_pass("copying an image")
 	}
-	image := mln_gfx.gpu_image_downcast(source, Web_Gpu_Image)
-	if image == nil {
-		return mln_gfx.Gpu_Error_Unsupported("expected a WebGPU image")
+	src: web.Object // Borrowed: valid for the call.
+	size: mln_gfx.Size
+	external, is_external := source.(^mln_gfx.Gpu_Image)
+	if id, is_own := source.(mln_gfx.Texture_Id); is_own {
+		from := mln_gfx.slot_map_require(&self.textures, id) or_return
+		if !from.usage.copy_src || from.format != .Rgba8_Unorm {
+			return mln_gfx.Gpu_Error_Invalid("incompatible WebGPU source")
+		}
+		src, size = from.texture, from.size
+	} else {
+		image := mln_gfx.gpu_image_downcast(external, Web_Gpu_Image)
+		if image == nil {
+			return mln_gfx.Gpu_Error_Unsupported("expected a WebGPU image")
+		}
+		if !device_equal(&image.device, &self.device) {
+			return mln_gfx.Gpu_Error_Invalid("wrong WebGPU device")
+		}
+		src, size = image.texture, image.size
 	}
 	entry := mln_gfx.slot_map_require(&self.textures, texture) or_return
-	if !device_equal(&image.device, &self.device) ||
-	   !entry.usage.sampled ||
-	   entry.format != .Rgba8_Unorm ||
-	   web.object_equal(image.texture, entry.texture) {
+	if !entry.usage.sampled || entry.format != .Rgba8_Unorm || web.object_equal(src, entry.texture) {
 		return mln_gfx.Gpu_Error_Invalid("incompatible WebGPU image")
 	}
 	words := make([dynamic]u32, 0, len(regions) * 6, context.temp_allocator)
 	for &region in regions {
-		mln_gfx.texture_copy_validate(&region, image.size, entry.size) or_return
+		mln_gfx.texture_copy_validate(&region, size, entry.size) or_return
 		from := region.source
 		append(&words, from.x, from.y, region.x, region.y, from.size.width, from.size.height)
 	}
 	if len(words) == 0 {
 		return nil
 	}
-	texture_copy(web_gpu_encoder(self), image.texture, entry.texture, raw_data(words), i32(len(words)))
-	append(&self.image_sources, support.arc_clone(source))
+	texture_copy(web_gpu_encoder(self), src, entry.texture, raw_data(words), i32(len(words)))
+	if is_external {
+		append(&self.image_sources, support.arc_clone(external))
+	}
 	return nil
 }
 
