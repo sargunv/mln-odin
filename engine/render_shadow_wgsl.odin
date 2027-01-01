@@ -61,6 +61,9 @@ wgsl_ground_shadow := mln_gfx.Wgsl_Source {
 struct VertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) shadow_coord: vec3<f32>,
+#ifdef PROJECTION_GLOBE
+    @location(1) globe_normal: vec3<f32>,
+#endif
 };
 
 @vertex
@@ -81,17 +84,28 @@ fn main(in: VertexInput) -> VertexOutput {
         props.shadow_globe_row2.xyz,
         projection,
     );
+#ifdef PROJECTION_GLOBE
+    out.globe_normal = globeSurfaceNormal(pos, pos, projection);
+#endif
     return out;
 }
 `,
 	fragment = mln_plugin.SHADOW_SAMPLE_WGSL_BODY + `
 struct FragmentInput {
     @location(0) shadow_coord: vec3<f32>,
+#ifdef PROJECTION_GLOBE
+    @location(1) globe_normal: vec3<f32>,
+#endif
 };
 
 @fragment
 fn main(in: FragmentInput) -> @location(0) vec4<f32> {
-    let occluded = shadow_occluded(in.shadow_coord, props.shadow_params.w);
+#ifdef PROJECTION_GLOBE
+    let daylight = smoothstep(0.0, 0.15, mln_globe_ndotl(in.globe_normal));
+#else
+    let daylight = 1.0;
+#endif
+    let occluded = shadow_occluded(in.shadow_coord, props.shadow_params.w) * daylight;
     let factor = vec3<f32>(1.0) - props.shadow_params.rgb * occluded;
     return vec4<f32>(factor, 1.0);
 }

@@ -31,24 +31,24 @@ program TerrainShader
     immediate 8524:517d8c6cc8f340b8 10323:1b19b6e7a045bddf
   Mercator [LIGHTING] 10753:709020782c8ac2b2 10604:12f3a131c16edab4 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
     immediate 10708:36b7a0ac1705b796 10559:d73e9c56652b62d8
-  Mercator [SHADOWS] 9502:a0122134115652e5 11228:4db914efb2a3dbaf index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 9457:fe175162391637e1 11183:912ed087f6558ee3
+  Mercator [SHADOWS] 9580:c8a6b41a16edea69 11252:7cd12edda459ef53 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 9535:ef47dbca8bda288d 11207:6ceb1ecf9e18ecdf
   Globe [PROJECTION_GLOBE] 16026:aac56b75a106b096 17825:eafdd4e2405fe66d index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
     immediate 15981:8ead892632f505ce 17780:9c18b0e0200c3505
   Globe [LIGHTING,PROJECTION_GLOBE] 18727:f860f58fa0f56ffd 18061:e424eb0b6086fcca index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
     immediate 18682:070f6416dffff325 18016:ffc9228a1acf3802
-  Globe [PROJECTION_GLOBE,SHADOWS] 17487:74950ff331605764 18685:67d2ef5abc41daad index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 17442:68353fa6af7fa19c 18640:835da0ea10f02c55
+  Globe [PROJECTION_GLOBE,SHADOWS] 17811:4a1f21e0ced7a8fb 18709:b6d66fbcff8f7a59 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 17766:87afe31735859343 18664:9a2309ad08ac2781
 program TerrainDepthShader
   Mercator [] 7841:92a94fd8ec2fbe57 7390:dc1f0b354a078fb3 index=2 buffers=4:vertex:storage,2:vertex:storage,5:vertex:uniform textures=5:vertex:unfilterable-float
     immediate 7796:9a1cd1edae5ec76b 7345:52c3d45f3c716a1f
   Globe [PROJECTION_GLOBE] 15298:74514ad7b6623fb1 14847:d9edc70de7aa0899 index=2 buffers=4:vertex:storage,2:vertex:storage,5:vertex:uniform textures=5:vertex:unfilterable-float
     immediate 15253:d80a54334dfd36b1 14802:3216534cbd8bed99
 program GroundShadowShader
-  Mercator [] 6477:65c9a8908f4a67e8 6146:658d8626681bcbf2 index=2 buffers=4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:comparison,1:fragment:depth
-    immediate 6432:78af87119295dff4 6101:e72008ce982b6ade
-  Globe [PROJECTION_GLOBE] 14462:c8b0926f2c766df3 13603:0fc1766172a21914 index=2 buffers=4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:comparison,1:fragment:depth
-    immediate 14417:5105fd74b70bafb3 13558:c2af0681627ce354
+  Mercator [] 6547:5b258c229780d4fd 8824:fb36412f08e92b32 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:comparison,1:fragment:depth
+    immediate 6502:2da3fedb695fbff7 8779:37794769b982139c
+  Globe [PROJECTION_GLOBE] 14639:8d368d50a606d592 16375:d2122a67a9aa8852 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,5:both:uniform textures=0:fragment:comparison,1:fragment:depth
+    immediate 14594:b977230dab3940ec 16330:facbf48388bedf80
 program BackgroundShader
   Mercator [CLIP_LAYER_DEPTH] 5559:45ba49bc0dfc99f5 8016:69721869d115d726 index=1 buffers=0:fragment:uniform,4:vertex:storage,5:fragment:uniform textures=
     immediate 5514:8aec63927f8a512a 7971:a5927c3d83bbf8eb
@@ -1670,14 +1670,14 @@ program TerrainHillshadeShader
     immediate 9077:e710a8a7d4dc74b7 16203:b9ff15f9c2facef6
   Mercator [LIGHTING] 11306:6d0eea054f7e953b 16484:d1ab627172341777 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
     immediate 11261:f290067127b78539 16439:66f2d48f9c19a73d
-  Mercator [SHADOWS] 10055:6574cd439acf4946 17108:f73ef8f1a657d34c index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 10010:af590cac7fe47cc0 17063:374a7a762a752b2a
+  Mercator [SHADOWS] 10133:6a12f4a71dc4f57a 17132:a4d77cc2c960f350 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 10088:37ab131827c890dc 17087:5f02f5cd3d5df42e
   Globe [PROJECTION_GLOBE] 16579:36d9bf68b48da9d7 23705:0208dcada1ada096 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
     immediate 16534:9b98d823a2831a99 23660:c75a19b4566f36c4
   Globe [LIGHTING,PROJECTION_GLOBE] 19280:3e3099635de3978e 23941:1cabe2762bd8addd index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
     immediate 19235:2bb043b43016dc4c 23896:638b9902ae421347
-  Globe [PROJECTION_GLOBE,SHADOWS] 18040:2996a476b1f7c697 24565:9e6733a7e8efb52a index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
-    immediate 17995:32952c96e6b25181 24520:dab837cdd221b3c4
+  Globe [PROJECTION_GLOBE,SHADOWS] 18364:fbb21299ed441eec 24589:328bffe705f03e2e index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,3:fragment:storage,5:both:uniform,6:fragment:uniform textures=0:fragment:comparison,1:fragment:depth,2:fragment:filtering,3:fragment:float,5:vertex:unfilterable-float
+    immediate 18319:0767b7aa40efcc82 24544:d5fb65d171ba7e68
 program ColorReliefShader
   Mercator [CLIP_LAYER_DEPTH] 6762:a02f21241bb059db 12032:5887acc57a3e6eb6 index=2 buffers=0:fragment:uniform,4:vertex:storage,2:vertex:storage,6:fragment:uniform textures=0:fragment:filtering,1:fragment:float,2:fragment:non-filtering,3:fragment:unfilterable-float,4:fragment:filtering,5:fragment:float
     immediate 6717:333c3e59dad0e70b 11987:15ce8fac68ae2006

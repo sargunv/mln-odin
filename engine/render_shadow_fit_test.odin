@@ -360,6 +360,8 @@ random_light :: proc(r: ^Rng) -> Evaluated_Light {
 		anchor = anchor,
 		position = mln_style.position_make({radial, azimuthal, polar}),
 		intensity = intensity,
+		ambient_color = mln_style.COLOR_NONE,
+		ambient_intensity = mln_style.NO_NUMBER,
 		shadow_intensity = shadow_intensity,
 	}
 }

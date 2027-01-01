@@ -28,6 +28,7 @@ programs_ground_shadow := mln_gfx.Program {
 		mln_gfx.program_buffer_storage(&ground_shadow_drawable_ubo_block, "drawableVector", .Vertex),
 		mln_gfx.program_buffer_uniform(&ground_shadow_props_ubo_block, "props", 0, .Both),
 	},
+	paint_params        = .Fragment,
 	projection          = .Per_Draw,
 	attributes          = []mln_gfx.Attribute{POS},
 	instance_attributes = {},

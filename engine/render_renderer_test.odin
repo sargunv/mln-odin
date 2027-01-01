@@ -718,7 +718,8 @@ port__render__renderer__shadows_draw_first_and_on_the_ground_under_the_first_cas
 		only(scene_frame(&scene), "before", "pass", "shadow", "Translucent", "1"),
 		"shadow group a",
 		"shadow group b",
-		"shadow group c", // The first that casts one.
+		"shadow group c",
+		"shadow group d",
 		"shadow group a",
 		"shadow group b",
 		"shadow group c",

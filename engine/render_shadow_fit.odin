@@ -467,7 +467,11 @@ shadow_fit_compute :: proc(
 	}
 
 	direct := light_intensity * cos_polar
-	total := 1.0 - light_intensity + direct
+	ambient := 1.0 - light_intensity
+	if _, strength, lit := mln_style.light_properties_ambient(light); lit {
+		ambient = f64(support.clamp_nan(strength, 0.0, 1.0))
+	}
+	total := ambient + direct
 	ground_darkening := f32(intensity * direct / total) if total > 1e-6 else 0.0
 
 	texel_meters := texel_px * meters_per_pixel

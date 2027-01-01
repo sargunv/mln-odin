@@ -1809,6 +1809,10 @@ draws_finish :: proc(
 	if self.shadow != nil {
 		// Not asserted that they don't composite: a plugin can give its shadow
 		// draws a composite.
+		//
+		// Only draws that the layer kept use the last frame's shadow depth: new
+		// ones have a new id, as what their buffers hold may have changed.
+		self.shadow.id = simple_identity_make()
 		group_finish(self.shadow, gpu, context_, paint_params, nil)
 		if !group_draws(self.shadow) {
 			draws_destroy_shadow(self)

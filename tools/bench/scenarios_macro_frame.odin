@@ -5,11 +5,15 @@ package mln_tools_bench
 
 // feature: bench
 @(require) import "core:fmt"
+// feature: bench
+@(require) import "core:strings"
 
 // feature: bench
 @(require) import mln_engine "mln:engine"
 // feature: bench
 @(require) import "mln:support"
+// feature: bench
+@(require) import serde_json "mln:third_party/serde_json"
 import mln_bench_workload "mln:tools/bench/workload"
 
 @(private, rodata)
@@ -73,6 +77,18 @@ frame_scenarios := [?]Scenario {
 		kind = .Macro,
 		question = "What does a frame of a city's extruded buildings cost up close, while the camera turns and tilts toward the horizon over loaded tiles?",
 		run = buildings,
+	},
+	{
+		name = "macro/frame/shadows",
+		kind = .Macro,
+		question = "What does a frame of a sunlit city cost as the camera turns and tilts across building shadows?",
+		run = shadows,
+	},
+	{
+		name = "macro/frame/shadows-terrain",
+		kind = .Macro,
+		question = "What does a frame of sunlit terrain cost as the camera circles hills that cast shadows across the map?",
+		run = shadows_terrain,
 	},
 	{
 		name = "macro/frame/buildings-globe",
@@ -188,6 +204,22 @@ buildings :: proc(bench: ^Bench) {
 	path(bench, .Buildings)
 }
 
+// The question: what does the frame of `macro/frame/buildings` cost under a
+// fixed afternoon sun, whose light the buildings keep off one another and the
+// ground? One measured unit is one frame.
+@(private = "file")
+shadows :: proc(bench: ^Bench) {
+	path(bench, .Buildings, sunlit = true)
+}
+
+// The question: what does the frame of `macro/frame/terrain-3d` cost under the
+// sun of `macro/frame/shadows`, whose light the hills keep off one another? One
+// measured unit is one frame.
+@(private = "file")
+shadows_terrain :: proc(bench: ^Bench) {
+	path(bench, .Terrain3d, sunlit = true)
+}
+
 // The question: what does the frame of `macro/frame/buildings` cost on the
 // globe (`Path.Buildings_Globe`)? At zoom 16 the globe draws the map
 // flat, so what it adds over the flat map is what the globe costs where it
@@ -206,14 +238,20 @@ buildings_vertical_perspective :: proc(bench: ^Bench) {
 	path(bench, .Buildings_Vertical_Perspective)
 }
 
+// Draws `path`, `sunlit` under a light that casts shadows.
 @(private = "file")
-path :: proc(bench: ^Bench, path: mln_bench_workload.Path) {
+path :: proc(bench: ^Bench, path: mln_bench_workload.Path, sunlit := false) {
 	when ODIN_TEST || mln_engine.FEATURE_BENCH {
 		fixtures := fixtures_open(bench)
 		defer fixtures_destroy(&fixtures)
 		camera := mln_bench_workload.path_camera(path, &fixtures)
 		style := macro_value(mln_bench_workload.path_style(path, &fixtures))
 		defer delete(style)
+		if sunlit {
+			lit := in_sunlight(style)
+			delete(style)
+			style = lit
+		}
 		first := mln_bench_workload.path_camera_call(camera, 0)
 		map_ := headless_map_open(bench, &fixtures, mln_bench_workload.VIEW, .Continuous, style, &first)
 		headless_map_set_max_pitch(&map_, mln_bench_workload.MAX_PITCH)
@@ -222,6 +260,24 @@ path :: proc(bench: ^Bench, path: mln_bench_workload.Path) {
 }
 
 when ODIN_TEST || mln_engine.FEATURE_BENCH {
+	// The style of the text `style` with an afternoon sun that casts shadows.
+	@(private = "file", require_results)
+	in_sunlight :: proc(style: string, allocator := context.allocator) -> string {
+		value, err := serde_json.from_str(style, context.temp_allocator)
+		ensure(err == nil, "the path's style is JSON")
+		root, ok := &value.(serde_json.Object)
+		ensure(ok, "the path's style is an object")
+		light := serde_json.json_object(
+			{"anchor", "map"},
+			{"position", serde_json.json_array(f64(1.5), i64(248), i64(68), allocator = context.temp_allocator)},
+			{"intensity", f64(0.78)},
+			{"shadow-intensity", f64(0.85)},
+			allocator = context.temp_allocator,
+		)
+		_, _ = serde_json.object_insert(root, strings.clone("light", context.temp_allocator), light)
+		return serde_json.to_string(value, allocator)
+	}
+
 	// Loads the path, drawing it once with its tiles loaded before each
 	// frame, then measures one frame at each of its cameras: the frame, and
 	// the background work it starts, such as the layout of a tile that came

@@ -188,8 +188,8 @@ render_orchestrator_invalidate_layer_draws :: proc(self: ^Render_Orchestrator) {
 	self.draw_frame_state = nil
 }
 
-// Invalidates cached offscreen passes (empty shadow clear state and static
-// ground depth) after a failed render or submission.
+// Invalidates cached offscreen passes (shadow depth and static ground depth)
+// after a failed render or submission.
 @(private)
 render_orchestrator_invalidate_cached_passes :: proc(self: ^Render_Orchestrator) {
 	shadow_pass_invalidate(&self.shadow_pass)

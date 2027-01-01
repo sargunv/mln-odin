@@ -1,5 +1,6 @@
 package mln_engine
 
+import "core:slice"
 import mln_gfx "mln:gfx"
 import "mln:support"
 
@@ -69,11 +70,22 @@ Shadow_Pass_Texture :: struct {
 	size:    u32,
 }
 
-// The last frame's fit, and the shadow map it was for.
+// The last frame's fit, the shadow map it was for, and what else of the view
+// changes the depth of a caster.
 @(private)
 Shadow_Pass_Last_Fit :: struct {
-	fit:         Shadow_Fit,
-	texture_key: Texture_Key,
+	fit:                   Shadow_Fit,
+	texture_key:           Texture_Key,
+	scale:                 f64,
+	projection_transition: f64,
+}
+
+// The ids of the groups that cast shadows in a frame, maybe none.
+@(private)
+Shadow_Casters :: struct {
+	// Whether they are those of a frame, and not left from an earlier one.
+	known:  bool,
+	groups: [dynamic]Simple_Identity, // Owned.
 }
 
 // Owns the renderer's shadow map texture across frames and builds the
@@ -82,19 +94,19 @@ Shadow_Pass_Last_Fit :: struct {
 // The zero value has no shadow map; free it with `shadow_pass_destroy`.
 @(private)
 Shadow_Pass :: struct {
-	texture:       Maybe(Shadow_Pass_Texture), // Owned.
-	last_fit:      Maybe(Shadow_Pass_Last_Fit),
-	epoch:         u64,
-	active_size:   Maybe(u32),
-	has_casters:   bool,
-	// Whether `texture` already holds cleared (empty) depth from a previous
-	// pass with no casters, so subsequent empty frames can skip the pass.
-	cleared_empty: bool,
+	texture:   Maybe(Shadow_Pass_Texture), // Owned.
+	last_fit:  Maybe(Shadow_Pass_Last_Fit),
+	epoch:     u64,
+	// The frame's casters, and those whose depth `texture` holds.
+	requested: Shadow_Casters, // Owned.
+	rendered:  Shadow_Casters, // Owned.
 }
 
 @(private)
 shadow_pass_destroy :: proc(self: ^Shadow_Pass) {
 	destroy_texture(self)
+	delete(self.requested.groups)
+	delete(self.rendered.groups)
 	self^ = {}
 }
 
@@ -146,16 +158,21 @@ shadow_pass_update :: proc(
 
 	map_ := shadow_pass_texture(self, context_, target_size)
 	key := map_.holder.key
+	scale, transition := view_scale(view), camera_view_projection_transition(view)
 	changed := true
 	if last, ok := &self.last_fit.?; ok {
-		changed = !shadow_fit_equal(&last.fit, &fit) || last.texture_key != key
+		changed =
+			!shadow_fit_equal(&last.fit, &fit) ||
+			last.texture_key != key ||
+			last.scale != scale ||
+			last.projection_transition != transition
 	}
 	if changed {
 		self.epoch += 1
-		self.last_fit = Shadow_Pass_Last_Fit{fit, key}
+		self.last_fit = Shadow_Pass_Last_Fit{fit, key, scale, transition}
+		shadow_pass_invalidate(self)
 	}
-	self.active_size = target_size
-	self.has_casters = true
+	self.requested.known = false
 
 	return support.arc_create(
 		Frame_Shadow{map_ = map_, fit = fit, view = view_clone(view), epoch = self.epoch},
@@ -164,34 +181,43 @@ shadow_pass_update :: proc(
 	)
 }
 
-// Records whether any layer emitted shadow-caster draws for this frame.
+// Records the ids of the groups that cast shadows in this frame, which change
+// when a layer makes its draws again, and returns whether there are any. Copies
+// `groups`; the first copies' lists come from `allocator`.
 @(private)
-shadow_pass_set_has_casters :: proc(self: ^Shadow_Pass, has_casters: bool) {
-	self.has_casters = has_casters
-	if has_casters {
-		self.cleared_empty = false
+shadow_pass_set_casters :: proc(
+	self: ^Shadow_Pass,
+	groups: []Simple_Identity,
+	allocator := context.allocator,
+) -> bool {
+	if self.requested.groups.allocator.procedure == nil {
+		self.requested.groups.allocator = allocator
 	}
+	clear(&self.requested.groups)
+	append(&self.requested.groups, ..groups)
+	self.requested.known = true
+	return len(groups) != 0
 }
 
-// Records that the shadow pass encoded cleanly. When no casters drew,
-// the shadow map now holds cleared depth so subsequent empty frames can
-// skip the pass.
+// Records that the shadow pass encoded cleanly, so that the next frames with
+// the same casters can use the depth map again.
 @(private)
 shadow_pass_finish_pass :: proc(self: ^Shadow_Pass) {
-	self.cleared_empty = !self.has_casters
+	self.rendered, self.requested = self.requested, self.rendered
+	self.requested.known = false
 }
 
 // Marks the shadow map's contents unknown (e.g. after a failed render or
-// submission) so the next empty frame clears it again.
+// submission) so the next frame draws or clears it again.
 @(private)
 shadow_pass_invalidate :: proc(self: ^Shadow_Pass) {
-	self.cleared_empty = false
+	self.rendered.known = false
 }
 
 // Target formats of the depth-only shadow pass when active and casting.
 @(private, require_results)
 shadow_pass_targets :: proc(self: ^Shadow_Pass) -> (targets: mln_gfx.Target_Formats, ok: bool) {
-	if self.active_size == nil || !self.has_casters {
+	if self.texture == nil || self.requested.known && len(self.requested.groups) == 0 {
 		return
 	}
 	return {depth_stencil = SHADOW_FORMAT}, true
@@ -199,7 +225,7 @@ shadow_pass_targets :: proc(self: ^Shadow_Pass) -> (targets: mln_gfx.Target_Form
 
 // Begins the depth-only shadow pass descriptor, creating the GPU texture if
 // needed. `ok` is false if shadows are inactive, texture creation fails,
-// or there are no casters and the shadow map is already cleared empty.
+// or an earlier frame drew the same draws already.
 @(private)
 shadow_pass_pass :: proc(
 	self: ^Shadow_Pass,
@@ -209,11 +235,10 @@ shadow_pass_pass :: proc(
 	pass: Open_Pass,
 	ok: bool,
 ) {
-	size := self.active_size.? or_return
-	if !self.has_casters && self.cleared_empty {
+	texture := (&self.texture.?) or_return
+	if self.requested.known && self.rendered.known && slice.equal(self.requested.groups[:], self.rendered.groups[:]) {
 		return
 	}
-	texture := (&self.texture.?) or_return
 	depth_id, err := draw_context_create_texture(context_, gpu, &texture.texture)
 	if err != nil {
 		draw_context_fail(context_, draw_error_message("Making the shadow map failed", err))
@@ -222,7 +247,7 @@ shadow_pass_pass :: proc(
 	pass = {
 		label = "shadow map",
 		depth_stencil = mln_gfx.depth_stencil_attachment_cleared(depth_id, .Store),
-		size = {size, size},
+		size = {texture.size, texture.size},
 		targets = {depth_stencil = SHADOW_FORMAT, sample_count = 1},
 	}
 	return pass, true
@@ -236,9 +261,8 @@ shadow_pass_clear :: proc(self: ^Shadow_Pass) {
 		self.last_fit = nil
 	}
 	destroy_texture(self)
-	self.active_size = nil
-	self.has_casters = false
-	self.cleared_empty = false
+	self.requested.known = false
+	shadow_pass_invalidate(self)
 }
 
 @(private = "file")
@@ -256,7 +280,7 @@ shadow_pass_texture :: proc(self: ^Shadow_Pass, context_: ^Draw_Context, size: u
 	if made, ok := &self.texture.?; ok && made.size == size {
 		return store_shared_clone(&made.texture)
 	}
-	self.cleared_empty = false
+	shadow_pass_invalidate(self)
 	shadow_map := TEXTURE2_D_DEFAULT
 	shadow_map.size = {size, size}
 	shadow_map.format = SHADOW_FORMAT

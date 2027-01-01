@@ -764,16 +764,14 @@ render_orchestrator_update_layer_draws :: proc(
 		shared_targets_finish_frame(&self.shared)
 	}
 	if paint_parameters.shadow != nil {
-		has_shadow_casters := false
+		casters := make([dynamic]Simple_Identity, context.temp_allocator)
 		for layer in self.layers {
 			group := render_layer_shadow_group(layer)
 			if group != nil && group_draws(group) {
-				has_shadow_casters = true
-				break
+				append(&casters, group.id)
 			}
 		}
-		shadow_pass_set_has_casters(&self.shadow_pass, has_shadow_casters)
-		if !has_shadow_casters {
+		if !shadow_pass_set_casters(&self.shadow_pass, casters[:], self.allocator) {
 			support.arc_release(paint_parameters.shadow)
 			paint_parameters.shadow = nil
 		}

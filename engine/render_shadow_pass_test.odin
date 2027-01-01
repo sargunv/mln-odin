@@ -321,6 +321,55 @@ port__render__globe__depth_pass__eviction_drops_the_meshes :: proc(t: ^testing.T
 }
 
 @(test)
+render__shadow__pass__tests__retained_casters_reuse_depth_until_draws_or_texture_change :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	gpu := fake_gpu_default()
+	defer fake_gpu_destroy(&gpu)
+	context_ := draw_context_make(mln_gfx.gpu_caps(&gpu.gpu)^)
+	defer draw_context_destroy(&context_)
+	pass: Shadow_Pass
+	defer shadow_pass_destroy(&pass)
+	view, proj := test_view(800, 600)
+	defer view_destroy(&view)
+	light := eval_light(0.6, 1.0)
+	defer mln_style.light_properties_destroy(&light)
+
+	first, changed := simple_identity_make(), simple_identity_make()
+	// Each frame's caster and the side of its target, whether the shadow map is
+	// lost before it, and whether it draws the map.
+	Case :: struct {
+		group: Simple_Identity,
+		side:  u32,
+		lost:  bool,
+		draws: bool,
+	}
+	cases := [?]Case {
+		{first, 800, false, true},
+		{first, 800, false, false},
+		{changed, 800, false, true},
+		{changed, 800, false, false},
+		{changed, 256, false, true},
+		{changed, 256, false, false},
+		{changed, 256, true, true},
+	}
+	for test_case, index in cases {
+		if test_case.lost {
+			shadow_pass_invalidate(&pass)
+		}
+		size := mln_gfx.Size{test_case.side, test_case.side}
+		shadow := shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 100.0}, true)
+		support.arc_release(shadow)
+		shadow_pass_set_casters(&pass, {test_case.group})
+		_, began := shadow_pass_pass(&pass, &gpu.gpu, &context_)
+		testing.expectf(t, began == test_case.draws, "case %d", index)
+		if began {
+			shadow_pass_finish_pass(&pass)
+		}
+	}
+	draw_context_tear_down(&context_, &gpu.gpu)
+}
+
+@(test)
 render__shadow__pass__tests__empty_shadow_pass_clears_once_and_skips_until_casters_or_invalidation :: proc(
 	t: ^testing.T,
 ) {
@@ -356,7 +405,8 @@ render__shadow__pass__tests__empty_shadow_pass_clears_once_and_skips_until_caste
 		shadow := shadow_pass_update(pass, context_, view, light, proj, size, nil, {0.0, 30.0}, true)
 		defer support.arc_release(shadow)
 		testing.expect(t, shadow != nil, what, loc = loc)
-		shadow_pass_set_has_casters(pass, casts)
+		caster := [1]Simple_Identity{simple_identity_make()}
+		shadow_pass_set_casters(pass, caster[:] if casts else nil)
 		_, targets := shadow_pass_targets(pass)
 		testing.expect_value(t, targets, casts, loc = loc)
 		_, begun := shadow_pass_pass(pass, gpu, context_)

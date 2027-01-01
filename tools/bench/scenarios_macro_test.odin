@@ -101,21 +101,28 @@ port__scenarios__macro__frame__the_scenarios_do_rusts_work__part_2 :: proc(t: ^t
 port__scenarios__macro__frame__the_scenarios_do_rusts_work__part_3 :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	if !testkit.require_ignored(t, "needs a GPU and the installed fixtures (mise run bench:fixtures)") do return
-	expect_frame_work(t, 10, {{"macro/frame/buildings-globe", "frame", 120}})
+	expect_frame_work(t, 10, {{"macro/frame/shadows", "frame", 120}, {"macro/frame/shadows-terrain", "frame", 120}})
 }
 
 @(test)
 port__scenarios__macro__frame__the_scenarios_do_rusts_work__part_4 :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	if !testkit.require_ignored(t, "needs a GPU and the installed fixtures (mise run bench:fixtures)") do return
-	expect_frame_work(t, 11, {{"macro/frame/buildings-vertical-perspective", "frame", 120}})
+	expect_frame_work(t, 12, {{"macro/frame/buildings-globe", "frame", 120}})
+}
+
+@(test)
+port__scenarios__macro__frame__the_scenarios_do_rusts_work__part_5 :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_ignored(t, "needs a GPU and the installed fixtures (mise run bench:fixtures)") do return
+	expect_frame_work(t, 13, {{"macro/frame/buildings-vertical-perspective", "frame", 120}})
 }
 
 // Every scenario is in a part above.
 @(test)
 port__scenarios__macro__frame__the_parts_hold_every_scenario :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	testing.expect_value(t, len(frame_scenarios), 12)
+	testing.expect_value(t, len(frame_scenarios), 14)
 }
 
 @(test)
