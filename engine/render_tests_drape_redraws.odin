@@ -1930,3 +1930,72 @@ port__render__tests__drape_redraws__tile_work_ends_with_its_tiles :: proc(t: ^te
 	tile_work_record(&work, .End_Parse, "source", id)
 	testing.expect(t, tile_work_idle(&work, 0))
 }
+
+// `renderer_reduce_memory_use` frees the drapes of tiles out of view at once, with
+// the repaint that their cleanup asked for. Those of the view stay, and the ancestors
+// that stand in for some.
+@(test)
+render__tests__drape_redraws__reduce_memory_use_drops_offscreen_drape_cache_and_keeps_active_and_stand_ins :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	map_ := draped_map_make(tiles_default())
+	defer draped_map_destroy(&map_)
+	start := start_time()
+	map_.time_point = start
+	transform_jump_to(&map_.transform, &Camera_Options{center = lat_lng(0.0, 90.0), zoom = 3.0})
+	draped_map_settle(&map_)
+	renderer := &map_.renderer.renderer
+	gpu := &map_.renderer.gpu.gpu
+
+	// Onto one of the 4 tiles: those of the others go out of view.
+	map_.camera_moving = true
+	map_.time_point = time.tick_add(start, 1 * time.Second)
+	transform_jump_to(&map_.transform, &Camera_Options{center = lat_lng(21.0, 67.5), zoom = 3.0})
+	draped_map_frame_info(&map_)
+	testing.expect_value(t, drapes_cached_count(draped_map_drapes(&map_)), 3)
+	before := renderer_rendering_stats(renderer)
+	testing.expect_value(t, u64(before.terrain.mem_drapes), 4 * DRAPE_BYTES + DEPTH_STENCIL_BYTES)
+
+	renderer_reduce_memory_use(renderer, gpu)
+	testing.expect_value(t, drapes_cached_count(draped_map_drapes(&map_)), 0)
+	testing.expect_value(t, drapes_pooled_count(draped_map_drapes(&map_)), 0)
+	expect_repaint(t, Repaint_Idle{}, &map_, "nothing is left to clean up")
+	after_ := renderer_rendering_stats(renderer)
+	testing.expect_value(t, after_.terrain.drapes, 1)
+	testing.expect_value(t, u64(after_.terrain.mem_drapes), DRAPE_BYTES + DEPTH_STENCIL_BYTES)
+	testing.expectf(
+		t,
+		u64(before.mem_textures - after_.mem_textures) >= 3 * DRAPE_BYTES,
+		"the textures of 3 drapes: %d, then %d",
+		before.mem_textures,
+		after_.mem_textures,
+	)
+
+	// The same view draws nothing again.
+	map_.camera_moving = false
+	map_.time_point = time.tick_add(start, 2 * time.Second)
+	_, _, _, drawn := draped_map_frame_info(&map_)
+	expect_none(t, drawn)
+
+	// While the drapes of a zoom's tiles wait for their turn, the ancestors that stand
+	// in for them stay, and those out of view go.
+	transform_jump_to(&map_.transform, &Camera_Options{center = lat_lng(0.0, 0.0), zoom = 2.0})
+	draped_map_settle(&map_)
+	transform_jump_to(&map_.transform, &Camera_Options{zoom = 3.5})
+	draped_map_frame_status(&map_)
+	testing.expect_value(t, drapes_retired_count(draped_map_drapes(&map_)), 2)
+	testing.expect(t, drapes_cached_count(draped_map_drapes(&map_)) >= 2)
+	expect_repaint(t, Repaint_Now{}, &map_)
+	renderer_reduce_memory_use(renderer, gpu)
+	testing.expect_value(t, drapes_cached_count(draped_map_drapes(&map_)), 0)
+	testing.expect_value(t, drapes_pooled_count(draped_map_drapes(&map_)), 0)
+	testing.expect_value(t, drapes_retired_count(draped_map_drapes(&map_)), 2)
+	stand_ins := drapes_stand_ins(draped_map_drapes(&map_), context.temp_allocator)
+	testing.expect_value(t, len(stand_ins), 2)
+	expect_repaint(t, Repaint_Now{}, &map_)
+	_, repaint, drawn_finish := draped_map_frame_status(&map_)
+	testing.expect_value(t, len(drawn_finish), 2)
+	testing.expect(t, !repaint)
+	testing.expect_value(t, drapes_retired_count(draped_map_drapes(&map_)), 0)
+}

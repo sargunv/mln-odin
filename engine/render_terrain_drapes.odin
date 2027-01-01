@@ -836,10 +836,11 @@ drapes_clear_cached :: proc(self: ^Drapes) {
 	self.cache_deadline = nil
 }
 
-// Drops the textures kept for drapes to come. The drapes stay, with the ancestors
-// that stand in for them.
+// Drops the drapes of tiles out of view and the textures kept for drapes to come.
+// The cover's drapes stay, with the ancestors that stand in for them.
 @(private)
 drapes_clear_offscreen :: proc(self: ^Drapes) {
+	drapes_clear_cached(self)
 	drapes_clear_pool(self)
 	self.pool_deadline = nil
 	deferred := false
@@ -848,11 +849,11 @@ drapes_clear_offscreen :: proc(self: ^Drapes) {
 			for &layer in stack.layers {
 				draws_sweep_bindings(&layer.draws)
 			}
-			deferred ||= stack.budget_deferred || stack.zoom_deferred
+			deferred ||= stack.budget_deferred || stack.zoom_deferred || stack.size_deferred
 		}
 	}
 	if !deferred {
-		// Only the pool had asked for a repaint.
+		// Only what is gone had asked for a repaint.
 		self.repaint = Repaint_Idle{}
 	}
 }
