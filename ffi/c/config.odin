@@ -20,6 +20,9 @@ FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
 // The OpenGL and OpenGL ES backend, on by default on Linux and Android.
 FEATURE_GL :: #config(MLN_ENGINE_GL, ODIN_OS == .Linux)
 
+// The spatial expressions (`within`, `distance`).
+FEATURE_SPATIAL_EXPRESSIONS :: #config(MLN_STYLE_SPATIAL_EXPRESSIONS, true)
+
 // PMTiles archive file source (`pmtiles://` URLs).
 FEATURE_PMTILES :: #config(MLN_ENGINE_PMTILES, true)
 

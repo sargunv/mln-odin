@@ -90,7 +90,10 @@ expression__tests__equality__expressions_equal_only_what_they_parse_alike :: pro
 	names := make([dynamic]string, context.temp_allocator)
 	for entry in entries {
 		if strings.has_suffix(entry.name, ".a.json") {
-			append(&names, entry.name[:len(entry.name) - len(".a.json")])
+			name := entry.name[:len(entry.name) - len(".a.json")]
+			if !has_left_out_operator(name) {
+				append(&names, name)
+			}
 		}
 	}
 	slice.sort(names[:])

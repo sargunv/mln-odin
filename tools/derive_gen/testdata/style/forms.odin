@@ -72,6 +72,30 @@ Shape :: union #no_nil {
 Shape_Number :: struct {}
 Shape_Tally :: distinct u32
 
+// A variant that a build has by its feature, a constant of the package.
+FEATURE_LABEL :: true
+FEATURE_ARROW :: false
+
+// Rust's variants under `#[cfg(feature = "label")]` and `#[cfg(feature = "arrow")]`.
+// derive(Wire)
+Mark :: union #no_nil {
+	Mark_Dot,
+	Mark_Label, // wire:"when=FEATURE_LABEL"
+	^Shape_Array, // Owned. wire:"when=FEATURE_ARROW"
+	f32,
+}
+Mark_Dot :: struct {}
+Mark_Label :: struct {
+	size: u32,
+}
+
+mark_destroy :: proc(mark: ^Mark) {
+	if array, is := mark.(^Shape_Array); is {
+		shape_array_destroy(array)
+		free(array)
+	}
+}
+
 shape_destroy :: proc(shape: ^Shape) {
 	if array, is := shape.(^Shape_Array); is {
 		shape_array_destroy(array)

@@ -518,3 +518,16 @@ property_map :: proc(entries: []Property_Map_Entry, allocator := context.allocat
 		allocator = allocator,
 	)
 }
+
+// Whether an expression's JSON, or an operator's name, has an operator that this
+// build leaves out by a feature, and so is a parse error.
+@(private)
+has_left_out_operator :: proc(json_: string) -> bool {
+	has :: proc(json_, operator: string) -> bool {
+		return(
+			json_ == operator ||
+			strings.contains(json_, strings.concatenate({"\"", operator, "\""}, context.temp_allocator)) \
+		)
+	}
+	return !FEATURE_SPATIAL_EXPRESSIONS && (has(json_, "within") || has(json_, "distance"))
+}

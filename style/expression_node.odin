@@ -28,7 +28,9 @@ import mln_wire "mln:wire"
 // The kinds of expression node. The tree owns a node, its operands and the
 // strings and lists it holds: they are in the tree's memory.
 //
-// On the wire a pointer variant is the form that it points at.
+// On the wire a pointer variant is the form that it points at. Odin has no way to
+// leave a variant out of a union by a feature, so the forms of a feature that is off
+// stay: nothing parses or reads one, and what calls their procs is under `when`.
 // derive(Wire(arena))
 @(private)
 Node :: union #no_nil {
@@ -55,8 +57,8 @@ Node :: union #no_nil {
 	^Format_Expression, // Owned.
 	^Image_Expression, // Owned.
 	^Number_Format, // Owned.
-	^Within, // Owned.
-	^Distance, // Owned.
+	^Within, // Owned. wire:"when=FEATURE_SPATIAL_EXPRESSIONS"
+	^Distance, // Owned. wire:"when=FEATURE_SPATIAL_EXPRESSIONS"
 	^Semiliteral, // Owned.
 	^Format_Section_Override, // Owned.
 }
@@ -121,9 +123,13 @@ node_clone :: proc(n: ^Node, allocator := context.allocator) -> Node {
 	case ^Number_Format:
 		return new_clone(number_format_clone(v, allocator), allocator)
 	case ^Within:
-		return new_clone(within_clone(v, allocator), allocator)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			return new_clone(within_clone(v, allocator), allocator)
+		}
 	case ^Distance:
-		return new_clone(distance_clone(v, allocator), allocator)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			return new_clone(distance_clone(v, allocator), allocator)
+		}
 	case ^Semiliteral:
 		return new_clone(semiliteral_clone(v, allocator), allocator)
 	case ^Format_Section_Override:
@@ -207,11 +213,15 @@ node_equal :: proc(a, b: ^Node) -> bool {
 		w := b.(^Number_Format) or_return
 		return number_format_equal(v, w)
 	case ^Within:
-		w := b.(^Within) or_return
-		return within_equal(v, w)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			w := b.(^Within) or_return
+			return within_equal(v, w)
+		}
 	case ^Distance:
-		w := b.(^Distance) or_return
-		return distance_equal(v, w)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			w := b.(^Distance) or_return
+			return distance_equal(v, w)
+		}
 	case ^Semiliteral:
 		w := b.(^Semiliteral) or_return
 		return exprs_equal(v.elements, w.elements)
@@ -856,9 +866,13 @@ expr_serialize :: proc(e: ^Expr, allocator := context.allocator) -> Feature_Valu
 	case ^Number_Format:
 		return number_format_serialize(n, allocator)
 	case ^Within:
-		return within_serialize(n, allocator)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			return within_serialize(n, allocator)
+		}
 	case ^Distance:
-		return distance_serialize(n, allocator)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			return distance_serialize(n, allocator)
+		}
 	case ^Semiliteral:
 		return semiliteral_serialize(n, allocator)
 	case ^Format_Section_Override:
@@ -1147,10 +1161,11 @@ expr_eval_num :: proc(e: ^Expr, cx: ^Evaluation_Context) -> (value: f64, err: Ev
 	case ^Index_Of:
 		return index_of_eval_num(n, cx)
 	case ^Distance:
-		return distance_eval_num(n, cx)
-	case:
-		return via_value(f64, e, cx)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			return distance_eval_num(n, cx)
+		}
 	}
+	return via_value(f64, e, cx)
 }
 
 // Evaluates a boolean-typed expression, such as a filter.
@@ -1199,10 +1214,11 @@ expr_eval_bool :: proc(e: ^Expr, cx: ^Evaluation_Context) -> (value: bool, err: 
 	case ^In:
 		return in_eval_bool(n, cx)
 	case ^Within:
-		return within_eval_bool(n, cx), nil
-	case:
-		return via_value(bool, e, cx)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			return within_eval_bool(n, cx), nil
+		}
 	}
+	return via_value(bool, e, cx)
 }
 
 // Evaluates a string-typed expression, borrowing a literal's string: the string

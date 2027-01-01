@@ -418,6 +418,9 @@ port__expression__forms__parse_and_evaluate_as_rust :: proc(t: ^testing.T) {
 			return
 		}
 		rows += 1
+		if rows > 1 && has_left_out_operator(line) {
+			continue
+		}
 		if rows > 1 {
 			switch {
 			case serde_json.value_index(row, "left") != nil:

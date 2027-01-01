@@ -1126,6 +1126,9 @@ port__expression__functions__evaluate_as_rust :: proc(t: ^testing.T) {
 			return
 		}
 		rows += 1
+		if has_left_out_operator(line) {
+			continue
+		}
 		expect_golden_row(t, functions, scenes, row)
 	}
 	testing.expect_value(t, rows, 2402)

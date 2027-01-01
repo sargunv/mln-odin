@@ -887,7 +887,7 @@ port__derive_gen__a_bad_union_variant_is_an_error :: proc(t: ^testing.T) {
 		t,
 		"package p\n\n// derive(Wire)\nX :: union #no_nil {\n\tf32, // wire:\"skip\"\n}\n",
 		5,
-		"a union variant takes `// wire:\"with=<prefix>\"`, not `wire:\"skip\"`",
+		"a union variant takes `// wire:\"with=<prefix>\"` or `// wire:\"when=<FEATURE>\"`, not `wire:\"skip\"`",
 		set = false,
 	)
 }
@@ -1707,6 +1707,31 @@ port__derive_gen__a_boxed_variant_and_a_with_variant_write_rust_s_bytes :: proc(
 	}
 	_, truncated_ok := mln_builtins.wire_read(mln_style.Shape, &truncated)
 	testing.expect(t, !truncated_ok)
+}
+
+// The variants after one that the build leaves out keep their indexes, and its own is
+// one that no variant has.
+@(test)
+port__derive_gen__a_left_out_variant_keeps_the_others_indexes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	label: mln_style.Mark = mln_style.Mark_Label{5}
+	testing.expect(t, slice_equal(wire_bytes(&label), []u8{1, 5}))
+	number: mln_style.Mark = f32(1)
+	got := wire_bytes(&number)
+	testing.expectf(t, slice_equal(got, []u8{3, 0, 0, 128, 63}), "got %v", got)
+
+	for bytes_ in ([][]u8{{1, 5}, {3, 0, 0, 128, 63}}) {
+		r := mln_wire.Reader {
+			bytes = bytes_,
+		}
+		_, ok := mln_style.mark_read(mln_style.Mark, &r)
+		testing.expect(t, ok && len(r.bytes) == 0)
+	}
+	left_out := mln_wire.Reader {
+		bytes = {2, 0, 1},
+	}
+	_, ok := mln_style.mark_read(mln_style.Mark, &left_out)
+	testing.expect(t, !ok)
 }
 
 @(test)

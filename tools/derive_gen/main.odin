@@ -145,7 +145,9 @@ whose type is a struct `<Union>_<Variant>` (or
 variant type is the payload itself. A `^T` variant marked `// Owned.` writes `T`, and a read
 allocates the box (the union then needs `x_destroy`, which frees it, or the marker
 `derive(Wire(arena))`, where the memory of a failed read is dropped whole). A
-variant's line comment `// wire:"with=p"` writes and reads it with `p`, as the field tag does. A
+variant's line comment `// wire:"with=p"` writes and reads it with `p`, as the field tag does.
+With `// wire:"when=FEATURE"` the variant is that of a feature, a constant of the package: a build
+without it has none to write and refuses its index, and the other variants keep theirs. A
 union without `#no_nil` writes a byte first: 0 for nil, 1 before a variant. A
 polymorphic union's procs are polymorphic, as a struct's.
 

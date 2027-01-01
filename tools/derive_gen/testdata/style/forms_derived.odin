@@ -67,6 +67,68 @@ shape_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) wher
 	return {}, false
 }
 
+mark_write :: proc(self: ^Mark, w: ^mln_wire.Writer) {
+	switch &v in self {
+	case Mark_Dot:
+		mln_wire.write_tag(w, 0)
+	case Mark_Label:
+		when FEATURE_LABEL {
+			mln_wire.write_tag(w, 1)
+			mln_wire.u32_write(&v.size, w)
+		}
+	case ^Shape_Array:
+		when FEATURE_ARROW {
+			mln_wire.write_tag(w, 2)
+			shape_array_write(v, w)
+		}
+	case f32:
+		mln_wire.write_tag(w, 3)
+		mln_wire.f32_write(&v, w)
+	}
+}
+
+mark_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Mark {
+	read: {
+		switch mln_wire.reader_tag(r) or_break read {
+		case 0:
+			variant: Mark_Dot
+			value = variant
+		case 1:
+			when FEATURE_LABEL {
+				variant: Mark_Label
+				value = variant
+				if v, is := &value.(Mark_Label); is {
+					v.size = mln_wire.u32_read(type_of(v.size), r) or_break read
+				}
+			} else {
+				mln_wire.reader_fail_tag(r)
+				break read
+			}
+		case 2:
+			when FEATURE_ARROW {
+				variant := new(Shape_Array)
+				value = variant
+				variant^ = shape_array_read(type_of(variant^), r) or_break read
+			} else {
+				mln_wire.reader_fail_tag(r)
+				break read
+			}
+		case 3:
+			variant: f32
+			value = variant
+			if v, is := &value.(f32); is {
+				v^ = mln_wire.f32_read(type_of(v^), r) or_break read
+			}
+		case:
+			mln_wire.reader_fail_tag(r)
+			break read
+		}
+		return value, true
+	}
+	mark_destroy(&value)
+	return {}, false
+}
+
 shape_array_write :: proc(self: ^Shape_Array, w: ^mln_wire.Writer) {
 	shape_write(&self.item, w)
 	mln_wire.u32_write(&self.n, w)

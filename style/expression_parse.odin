@@ -228,7 +228,9 @@ expression_registry :: proc(name: string) -> Parse_Function {
 	case "collator":
 		return collator_expression_parse
 	case "distance":
-		return distance_parse
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			return distance_parse
+		}
 	case "format":
 		return format_expression_parse
 	case "image":
@@ -252,7 +254,9 @@ expression_registry :: proc(name: string) -> Parse_Function {
 	case "var":
 		return var_parse
 	case "within":
-		return within_parse
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			return within_parse
+		}
 	case "index-of":
 		return index_of_parse
 	case "slice":

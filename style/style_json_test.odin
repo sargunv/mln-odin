@@ -2,11 +2,11 @@
 #+private file
 package mln_style
 
-import "base:runtime"
+@(require) import "base:runtime" // feature: spatial-expressions
 import "core:fmt"
 import "core:math"
-import "core:mem"
-import "core:os"
+@(require) import "core:mem" // feature: spatial-expressions
+@(require) import "core:os" // feature: spatial-expressions
 import "core:slice"
 import "core:strconv"
 import "core:strings"
@@ -1139,58 +1139,60 @@ port__style__json__a_layer_goes_below_a_layer_the_style_has :: proc(t: ^testing.
 	testing.expect(t, found && index == 0)
 }
 
-// What the JSON-text calls answer to a script of them, against what mln-rs
-// answers (testdata/style-style-02/README.md): the texts they read back and the
-// kind and message of each error.
-@(test)
-port__style__json__answers_as_rust :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	path := testkit.package_file("testdata/style-style-02/json_calls.txt")
-	golden, read_err := os.read_entire_file(path, context.allocator)
-	defer delete(golden)
-	if read_err != nil {
-		testing.fail_now(t, path)
-	}
-	// The style's memory comes from an allocator of its own, and a call leaves
-	// nothing in its caller's but the answer.
-	styles, callers: mem.Tracking_Allocator
-	mem.tracking_allocator_init(&styles, context.allocator)
-	defer mem.tracking_allocator_destroy(&styles)
-	mem.tracking_allocator_init(&callers, context.allocator)
-	defer mem.tracking_allocator_destroy(&callers)
-	defer testing.expect_value(t, len(styles.allocation_map), 0)
-	styles_allocator := mem.tracking_allocator(&styles)
-	style := style_make(style_registry_with_builtins(styles_allocator), styles_allocator)
-	defer style_destroy(&style)
-	context.allocator = mem.tracking_allocator(&callers)
-	calls, wrong := 0, 0
-	rest := string(golden)
-	for call in strings.split_lines_iterator(&rest) {
-		expected, ok := strings.split_lines_iterator(&rest)
-		if !testing.expect(t, ok && strings.has_prefix(expected, "= "), call) {
-			return
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// What the JSON-text calls answer to a script of them, against what mln-rs
+	// answers (testdata/style-style-02/README.md): the texts they read back and the
+	// kind and message of each error. The script sets a `within` filter.
+	@(test)
+	port__style__json__answers_as_rust :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		path := testkit.package_file("testdata/style-style-02/json_calls.txt")
+		golden, read_err := os.read_entire_file(path, context.allocator)
+		defer delete(golden)
+		if read_err != nil {
+			testing.fail_now(t, path)
 		}
-		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
-		answer := json_call(&style, strings.split(call, "\t", context.temp_allocator))
-		defer delete(answer)
-		if !testing.expectf(
-			t,
-			len(callers.allocation_map) == (1 if answer != "" else 0),
-			"%s\n  leaves memory with its caller",
-			call,
-		) {
-			return
-		}
-		if answer != expected[2:] {
-			testing.expectf(t, false, "%s\n  answers %s\n  not     %s", call, answer, expected[2:])
-			wrong += 1
-			if wrong == 20 {
+		// The style's memory comes from an allocator of its own, and a call leaves
+		// nothing in its caller's but the answer.
+		styles, callers: mem.Tracking_Allocator
+		mem.tracking_allocator_init(&styles, context.allocator)
+		defer mem.tracking_allocator_destroy(&styles)
+		mem.tracking_allocator_init(&callers, context.allocator)
+		defer mem.tracking_allocator_destroy(&callers)
+		defer testing.expect_value(t, len(styles.allocation_map), 0)
+		styles_allocator := mem.tracking_allocator(&styles)
+		style := style_make(style_registry_with_builtins(styles_allocator), styles_allocator)
+		defer style_destroy(&style)
+		context.allocator = mem.tracking_allocator(&callers)
+		calls, wrong := 0, 0
+		rest := string(golden)
+		for call in strings.split_lines_iterator(&rest) {
+			expected, ok := strings.split_lines_iterator(&rest)
+			if !testing.expect(t, ok && strings.has_prefix(expected, "= "), call) {
 				return
 			}
+			runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+			answer := json_call(&style, strings.split(call, "\t", context.temp_allocator))
+			defer delete(answer)
+			if !testing.expectf(
+				t,
+				len(callers.allocation_map) == (1 if answer != "" else 0),
+				"%s\n  leaves memory with its caller",
+				call,
+			) {
+				return
+			}
+			if answer != expected[2:] {
+				testing.expectf(t, false, "%s\n  answers %s\n  not     %s", call, answer, expected[2:])
+				wrong += 1
+				if wrong == 20 {
+					return
+				}
+			}
+			calls += 1
 		}
-		calls += 1
+		testing.expect_value(t, calls, JSON_CALLS)
 	}
-	testing.expect_value(t, calls, JSON_CALLS)
 }
 
 // Runs one call of the script, an operation and its arguments, and returns

@@ -5,7 +5,7 @@ package mln_style
 import "base:runtime"
 import "core:fmt"
 import "core:math"
-import "core:os"
+@(require) import "core:os" // feature: spatial-expressions
 import "core:slice"
 import "core:strings"
 import "core:testing"
@@ -13,8 +13,8 @@ import cheap_ruler "mln:third_party/cheap_ruler"
 
 import "mln:support"
 import "mln:support/testkit"
-import geo_types "mln:third_party/geo_types"
-import geojson "mln:third_party/geojson"
+@(require) import geo_types "mln:third_party/geo_types" // feature: spatial-expressions
+@(require) import geojson "mln:third_party/geojson" // feature: spatial-expressions
 import serde_json "mln:third_party/serde_json"
 import mln_wire "mln:wire"
 
@@ -127,169 +127,177 @@ tile_feature :: proc(kind: Feature_Type, rings: [][][2]i16) -> Feature {
 	}
 }
 
-// Malformed GeoJSON fails to parse with an error, never a panic.
-@(test)
-expression__forms__distance__tests__malformed_argument_is_a_parse_error :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	point := `{"type": "Point", "coordinates": [0, 0]}`
-	for expression in ([]string{`["distance"]`, strings.concatenate({`["distance", `, point, `, `, point, `]`}, context.temp_allocator), `["distance", 1]`, `["distance", "Point"]`, `["distance", {}]`, `["distance", {"type": "Point"}]`, `["distance", {"type": "Point", "coordinates": "here"}]`, `["distance", {"type": "Unknown", "coordinates": [0, 0]}]`, `["distance", {"type": "GeometryCollection", "geometries": [{"type": "Point", "coordinates": [0, 0]}]}]`, `["distance", {"type": "Feature", "properties": {}, "geometry": {"type": "GeometryCollection", "geometries": []}}]`}) {
-		errors := parse_errors(t, expression)
-		testing.expectf(t, len(errors) != 0, "%s", expression)
-	}
-	errors := parse_errors(t, `["distance", {"type": "FeatureCollection", "features": []}]`)
-	testing.expect(t, slice.equal(errors, []string{NO_SUPPORTED_GEOMETRY}))
-}
-
-// A collection's distance is to its nearest supported geometry, wherever
-// it lies in the collection.
-@(test)
-expression__forms__distance__tests__distance_to_a_collection_is_to_its_nearest_geometry :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	near := `{"type": "Point", "coordinates": [24.93, 60.17]}`
-	far := `{"type": "LineString", "coordinates": [[25.0, 60.0], [25.1, 60.0]]}`
-	skipped := `{"type": "GeometryCollection", "geometries": []}`
-	feature := tile_feature(.Point, {{{10, 10}}})
-	defer feature_destroy(&feature)
-	near_value, near_err := evaluate(
-		t,
-		strings.concatenate({`["distance", `, near, `]`}, context.temp_allocator),
-		&feature,
-	)
-	to_near, near_is_number := near_value.(f64)
-	if near_err != nil || !near_is_number {
-		testing.fail_now(t, "distance to the near point")
-	}
-	far_value, far_err := evaluate(
-		t,
-		strings.concatenate({`["distance", `, far, `]`}, context.temp_allocator),
-		&feature,
-	)
-	to_far, far_is_number := far_value.(f64)
-	if far_err != nil || !far_is_number {
-		testing.fail_now(t, "distance to the far line")
-	}
-	testing.expectf(t, to_near < to_far, "%v >= %v", to_near, to_far)
-	feature_of := proc(geometry_: string) -> string {
-		return strings.concatenate(
-			{`{"type": "Feature", "properties": {}, "geometry": `, geometry_, `}`},
-			context.temp_allocator,
-		)
-	}
-	for features in ([][3]string{{skipped, far, near}, {near, skipped, far}}) {
-		joined := strings.join(
-			{feature_of(features[0]), feature_of(features[1]), feature_of(features[2])},
-			", ",
-			context.temp_allocator,
-		)
-		expression := strings.concatenate(
-			{`["distance", {"type": "FeatureCollection", "features": [`, joined, `]}]`},
-			context.temp_allocator,
-		)
-		value, err := evaluate(t, expression, &feature)
-		number, is_number := value.(f64)
-		testing.expectf(t, err == nil && is_number && number == to_near, "%s", expression)
-	}
-}
-
-// Degenerate geometries on either side give an evaluation error, never a
-// panic.
-@(test)
-expression__forms__distance__tests__degenerate_geometry_is_an_evaluation_error :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	point := `["distance", {"type": "Point", "coordinates": [24.93, 60.17]}]`
-	short_line := `["distance", {"type": "LineString", "coordinates": [[24.93, 60.17]]}]`
-	// `geo_types` closes rings, so a ring needs a single position to stay
-	// shorter than the three the algorithms need.
-	short_ring := `["distance", {"type": "Polygon", "coordinates": [[[24.93, 60.17]]]}]`
-	no_rings := `["distance", {"type": "Polygon", "coordinates": []}]`
-	empty_points := `["distance", {"type": "MultiPoint", "coordinates": []}]`
-	good_point := tile_feature(.Point, {{{10, 10}}})
-	defer feature_destroy(&good_point)
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	for expression in ([]string{short_line, short_ring, no_rings, empty_points}) {
-		document, json_err := serde_json.from_str(expression)
-		if json_err != nil {
-			testing.fail_now(t, "test JSON")
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// Malformed GeoJSON fails to parse with an error, never a panic.
+	@(test)
+	expression__forms__distance__tests__malformed_argument_is_a_parse_error :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		point := `{"type": "Point", "coordinates": [0, 0]}`
+		for expression in ([]string{`["distance"]`, strings.concatenate({`["distance", `, point, `, `, point, `]`}, context.temp_allocator), `["distance", 1]`, `["distance", "Point"]`, `["distance", {}]`, `["distance", {"type": "Point"}]`, `["distance", {"type": "Point", "coordinates": "here"}]`, `["distance", {"type": "Unknown", "coordinates": [0, 0]}]`, `["distance", {"type": "GeometryCollection", "geometries": [{"type": "Point", "coordinates": [0, 0]}]}]`, `["distance", {"type": "Feature", "properties": {}, "geometry": {"type": "GeometryCollection", "geometries": []}}]`}) {
+			errors := parse_errors(t, expression)
+			testing.expectf(t, len(errors) != 0, "%s", expression)
 		}
-		defer serde_json.value_destroy(&document)
-		ctx := parsing_context_make(functions)
-		defer parsing_context_destroy(&ctx)
-		convertible := convertible_from_t(&document)
-		parsed, parsed_ok := parsing_context_parse_expression(&ctx, &convertible, nil)
-		if parsed_ok {
-			defer support.arc_release(parsed)
-			canonical := CANONICAL
-			params := Evaluation_Context {
-				feature   = &good_point.geometry_tile_feature,
-				canonical = &canonical,
+		errors := parse_errors(t, `["distance", {"type": "FeatureCollection", "features": []}]`)
+		testing.expect(t, slice.equal(errors, []string{NO_SUPPORTED_GEOMETRY}))
+	}
+}
+
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// A collection's distance is to its nearest supported geometry, wherever
+	// it lies in the collection.
+	@(test)
+	expression__forms__distance__tests__distance_to_a_collection_is_to_its_nearest_geometry :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		near := `{"type": "Point", "coordinates": [24.93, 60.17]}`
+		far := `{"type": "LineString", "coordinates": [[25.0, 60.0], [25.1, 60.0]]}`
+		skipped := `{"type": "GeometryCollection", "geometries": []}`
+		feature := tile_feature(.Point, {{{10, 10}}})
+		defer feature_destroy(&feature)
+		near_value, near_err := evaluate(
+			t,
+			strings.concatenate({`["distance", `, near, `]`}, context.temp_allocator),
+			&feature,
+		)
+		to_near, near_is_number := near_value.(f64)
+		if near_err != nil || !near_is_number {
+			testing.fail_now(t, "distance to the near point")
+		}
+		far_value, far_err := evaluate(
+			t,
+			strings.concatenate({`["distance", `, far, `]`}, context.temp_allocator),
+			&feature,
+		)
+		to_far, far_is_number := far_value.(f64)
+		if far_err != nil || !far_is_number {
+			testing.fail_now(t, "distance to the far line")
+		}
+		testing.expectf(t, to_near < to_far, "%v >= %v", to_near, to_far)
+		feature_of := proc(geometry_: string) -> string {
+			return strings.concatenate(
+				{`{"type": "Feature", "properties": {}, "geometry": `, geometry_, `}`},
+				context.temp_allocator,
+			)
+		}
+		for features in ([][3]string{{skipped, far, near}, {near, skipped, far}}) {
+			joined := strings.join(
+				{feature_of(features[0]), feature_of(features[1]), feature_of(features[2])},
+				", ",
+				context.temp_allocator,
+			)
+			expression := strings.concatenate(
+				{`["distance", {"type": "FeatureCollection", "features": [`, joined, `]}]`},
+				context.temp_allocator,
+			)
+			value, err := evaluate(t, expression, &feature)
+			number, is_number := value.(f64)
+			testing.expectf(t, err == nil && is_number && number == to_near, "%s", expression)
+		}
+	}
+}
+
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// Degenerate geometries on either side give an evaluation error, never a
+	// panic.
+	@(test)
+	expression__forms__distance__tests__degenerate_geometry_is_an_evaluation_error :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		point := `["distance", {"type": "Point", "coordinates": [24.93, 60.17]}]`
+		short_line := `["distance", {"type": "LineString", "coordinates": [[24.93, 60.17]]}]`
+		// `geo_types` closes rings, so a ring needs a single position to stay
+		// shorter than the three the algorithms need.
+		short_ring := `["distance", {"type": "Polygon", "coordinates": [[[24.93, 60.17]]]}]`
+		no_rings := `["distance", {"type": "Polygon", "coordinates": []}]`
+		empty_points := `["distance", {"type": "MultiPoint", "coordinates": []}]`
+		good_point := tile_feature(.Point, {{{10, 10}}})
+		defer feature_destroy(&good_point)
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		for expression in ([]string{short_line, short_ring, no_rings, empty_points}) {
+			document, json_err := serde_json.from_str(expression)
+			if json_err != nil {
+				testing.fail_now(t, "test JSON")
 			}
-			_, err := expr_evaluate(&parsed.expr, &params)
-			testing.expectf(t, err != nil, "%s", expression)
-		} else {
-			testing.expectf(t, parsing_context_has_errors(&ctx), "%s", expression)
+			defer serde_json.value_destroy(&document)
+			ctx := parsing_context_make(functions)
+			defer parsing_context_destroy(&ctx)
+			convertible := convertible_from_t(&document)
+			parsed, parsed_ok := parsing_context_parse_expression(&ctx, &convertible, nil)
+			if parsed_ok {
+				defer support.arc_release(parsed)
+				canonical := CANONICAL
+				params := Evaluation_Context {
+					feature   = &good_point.geometry_tile_feature,
+					canonical = &canonical,
+				}
+				_, err := expr_evaluate(&parsed.expr, &params)
+				testing.expectf(t, err != nil, "%s", expression)
+			} else {
+				testing.expectf(t, parsing_context_has_errors(&ctx), "%s", expression)
+			}
 		}
-	}
 
-	features := [?]Feature {
-		tile_feature(.Point, {}),
-		tile_feature(.Point, {{}}),
-		tile_feature(.Line_String, {{{10, 10}}}),
-		tile_feature(.Line_String, {{{10, 10}, {20, 20}}, {}}),
-		tile_feature(.Unknown, {{{10, 10}}}),
-	}
-	defer for &feature in features {
-		feature_destroy(&feature)
-	}
-	for &feature in features {
-		_, err := evaluate(t, point, &feature)
-		testing.expectf(t, err != nil, "%v", feature.geometry.rings)
-	}
+		features := [?]Feature {
+			tile_feature(.Point, {}),
+			tile_feature(.Point, {{}}),
+			tile_feature(.Line_String, {{{10, 10}}}),
+			tile_feature(.Line_String, {{{10, 10}, {20, 20}}, {}}),
+			tile_feature(.Unknown, {{{10, 10}}}),
+		}
+		defer for &feature in features {
+			feature_destroy(&feature)
+		}
+		for &feature in features {
+			_, err := evaluate(t, point, &feature)
+			testing.expectf(t, err != nil, "%v", feature.geometry.rings)
+		}
 
-	expression, ok := create_expression_from_str(point, functions)
-	if !ok {
-		testing.fail_now(t, "expression parses")
+		expression, ok := create_expression_from_str(point, functions)
+		if !ok {
+			testing.fail_now(t, "expression parses")
+		}
+		defer support.arc_release(expression)
+		from_good_point := Evaluation_Context {
+			feature = &good_point.geometry_tile_feature,
+		}
+		_, err := expr_evaluate(&expression.expr, &from_good_point)
+		testing.expect(t, err != nil)
+		default_params := Evaluation_Context{}
+		_, default_err := expr_evaluate(&expression.expr, &default_params)
+		testing.expect(t, default_err != nil)
 	}
-	defer support.arc_release(expression)
-	from_good_point := Evaluation_Context {
-		feature = &good_point.geometry_tile_feature,
-	}
-	_, err := expr_evaluate(&expression.expr, &from_good_point)
-	testing.expect(t, err != nil)
-	default_params := Evaluation_Context{}
-	_, default_err := expr_evaluate(&expression.expr, &default_params)
-	testing.expect(t, default_err != nil)
 }
 
-@(test)
-expression__forms__distance__tests__serializes_its_geojson :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	expression := `["distance", {"type": "LineString", "coordinates": [[0, 0], [0, 5], [5, 5]]}]`
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	parsed, ok := create_expression_from_str(expression, functions)
-	if !ok {
-		testing.fail_now(t, "expression parses")
+when FEATURE_SPATIAL_EXPRESSIONS {
+	@(test)
+	expression__forms__distance__tests__serializes_its_geojson :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		expression := `["distance", {"type": "LineString", "coordinates": [[0, 0], [0, 5], [5, 5]]}]`
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		parsed, ok := create_expression_from_str(expression, functions)
+		if !ok {
+			testing.fail_now(t, "expression parses")
+		}
+		defer support.arc_release(parsed)
+		value := expr_serialize(&parsed.expr)
+		defer feature_value_destroy(&value)
+		serialized, is_array := value.([dynamic]Feature_Value)
+		if !is_array {
+			testing.fail_now(t, "not an array")
+		}
+		operator, is_string := serialized[0].(string)
+		testing.expect(t, is_string && operator == "distance")
+		geojson_object, is_object := serialized[1].(^Value_Object)
+		if !is_object {
+			testing.fail_now(t, "not an object")
+		}
+		type_, found := sorted_map_get(geojson_object, "type")
+		if !testing.expect(t, found) {
+			return
+		}
+		type_name, type_is_string := type_.(string)
+		testing.expect(t, type_is_string && type_name == "LineString")
 	}
-	defer support.arc_release(parsed)
-	value := expr_serialize(&parsed.expr)
-	defer feature_value_destroy(&value)
-	serialized, is_array := value.([dynamic]Feature_Value)
-	if !is_array {
-		testing.fail_now(t, "not an array")
-	}
-	operator, is_string := serialized[0].(string)
-	testing.expect(t, is_string && operator == "distance")
-	geojson_object, is_object := serialized[1].(^Value_Object)
-	if !is_object {
-		testing.fail_now(t, "not an object")
-	}
-	type_, found := sorted_map_get(geojson_object, "type")
-	if !testing.expect(t, found) {
-		return
-	}
-	type_name, type_is_string := type_.(string)
-	testing.expect(t, type_is_string && type_name == "LineString")
 }
 
 // Pseudo-random points around Helsinki, deterministic. Returns memory from
@@ -400,73 +408,83 @@ expression__forms__distance__tests__invalid_geometries_are_none :: proc(t: ^test
 	testing.expect(t, ok4 && dist == 0.0)
 }
 
-@(test)
-expression__forms__distance__tests__coincident_points_evaluate_to_zero :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	canonical := Canonical_Tile_ID {
-		z = 0,
-		x = 0,
-		y = 0,
+when FEATURE_SPATIAL_EXPRESSIONS {
+	@(test)
+	expression__forms__distance__tests__coincident_points_evaluate_to_zero :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		canonical := Canonical_Tile_ID {
+			z = 0,
+			x = 0,
+			y = 0,
+		}
+		feature := tile_feature(.Point, {{{4096, 4096}}})
+		defer feature_destroy(&feature)
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		expression, ok := create_expression_from_str(
+			`["distance", {"type": "Point", "coordinates": [0, 0]}]`,
+			functions,
+		)
+		if !ok {
+			testing.fail_now(t, "expression parses")
+		}
+		defer support.arc_release(expression)
+		params := Evaluation_Context {
+			feature   = &feature.geometry_tile_feature,
+			canonical = &canonical,
+		}
+		value, err := expr_evaluate(&expression.expr, &params)
+		if err != nil {
+			testing.fail_now(t, "distance")
+		}
+		number, is_number := value.(f64)
+		testing.expect(t, is_number && number == 0.0)
 	}
-	feature := tile_feature(.Point, {{{4096, 4096}}})
-	defer feature_destroy(&feature)
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	expression, ok := create_expression_from_str(`["distance", {"type": "Point", "coordinates": [0, 0]}]`, functions)
-	if !ok {
-		testing.fail_now(t, "expression parses")
-	}
-	defer support.arc_release(expression)
-	params := Evaluation_Context {
-		feature   = &feature.geometry_tile_feature,
-		canonical = &canonical,
-	}
-	value, err := expr_evaluate(&expression.expr, &params)
-	if err != nil {
-		testing.fail_now(t, "distance")
-	}
-	number, is_number := value.(f64)
-	testing.expect(t, is_number && number == 0.0)
 }
 
-// A feature's tile coordinates are a place in the world square of its
-// map's projection: in the identity's, where tile 0/0/0 spans -90 to 90
-// on both axes, the point three quarters across and a quarter down is
-// at 45 E, 45 N, which Web Mercator's formulas would put at 90 E,
-// 66.5 N.
-@(test)
-expression__forms__distance__tests__distance_is_from_the_place_in_the_world_of_the_tile :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	canonical := canonical_tile_id_make(0, 0, 0)
-	feature := tile_feature(.Point, {{{6144, 2048}}})
-	defer feature_destroy(&feature)
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	expression, ok := create_expression_from_str(`["distance", {"type": "Point", "coordinates": [45, 45]}]`, functions)
-	if !ok {
-		testing.fail_now(t, "expression parses")
-	}
-	defer support.arc_release(expression)
-	crs := support.arc_create(crs_identity(), crs_destroy)
-	identity := world_mapping_make(crs)
-	defer world_mapping_destroy(&identity)
-	params := Evaluation_Context {
-		feature   = &feature.geometry_tile_feature,
-		canonical = &canonical,
-	}
-	distance_in :: proc(t: ^testing.T, expression: ^Expr, params: ^Evaluation_Context) -> f64 {
-		value, err := expr_evaluate(expression, params)
-		meters, is_number := value.(f64)
-		if err != nil || !is_number {
-			testing.fail_now(t, fmt.tprintf("not a distance: %v %v", value, err))
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// A feature's tile coordinates are a place in the world square of its
+	// map's projection: in the identity's, where tile 0/0/0 spans -90 to 90
+	// on both axes, the point three quarters across and a quarter down is
+	// at 45 E, 45 N, which Web Mercator's formulas would put at 90 E,
+	// 66.5 N.
+	@(test)
+	expression__forms__distance__tests__distance_is_from_the_place_in_the_world_of_the_tile :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		canonical := canonical_tile_id_make(0, 0, 0)
+		feature := tile_feature(.Point, {{{6144, 2048}}})
+		defer feature_destroy(&feature)
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		expression, ok := create_expression_from_str(
+			`["distance", {"type": "Point", "coordinates": [45, 45]}]`,
+			functions,
+		)
+		if !ok {
+			testing.fail_now(t, "expression parses")
 		}
-		return meters
+		defer support.arc_release(expression)
+		crs := support.arc_create(crs_identity(), crs_destroy)
+		identity := world_mapping_make(crs)
+		defer world_mapping_destroy(&identity)
+		params := Evaluation_Context {
+			feature   = &feature.geometry_tile_feature,
+			canonical = &canonical,
+		}
+		distance_in :: proc(t: ^testing.T, expression: ^Expr, params: ^Evaluation_Context) -> f64 {
+			value, err := expr_evaluate(expression, params)
+			meters, is_number := value.(f64)
+			if err != nil || !is_number {
+				testing.fail_now(t, fmt.tprintf("not a distance: %v %v", value, err))
+			}
+			return meters
+		}
+		in_identity := params
+		in_identity.world = &identity
+		testkit.expect_relative_eq(t, distance_in(t, &expression.expr, &in_identity), 0.0)
+		in_mercator := distance_in(t, &expression.expr, &params)
+		testing.expectf(t, in_mercator > 2_500_000.0, "%v", in_mercator)
 	}
-	in_identity := params
-	in_identity.world = &identity
-	testkit.expect_relative_eq(t, distance_in(t, &expression.expr, &in_identity), 0.0)
-	in_mercator := distance_in(t, &expression.expr, &params)
-	testing.expectf(t, in_mercator > 2_500_000.0, "%v", in_mercator)
 }
 
 // The divide-and-conquer searches find the brute-force minimum.
@@ -532,39 +550,41 @@ expression__forms__distance__tests__divide_and_conquer_matches_brute_force :: pr
 	}
 }
 
-@(test)
-expression__forms__distance__tests__evaluates_large_geometries_from_tiles :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	line := points(300, 7, 24.90)
-	line_geometry := geo_types.Geometry(f64)(geo_types.Line_String(f64){line})
-	feature := Feature {
-		geometry_tile_feature = {vtable = &feature_vtable},
-		kind = .Line_String,
-		geometry = convert_geometry_to_tile(&line_geometry, CANONICAL),
-	}
-	geo_types.geometry_destroy(&line_geometry)
-	defer feature_destroy(&feature)
-	multi_point := points(200, 8, 24.94)
-	defer delete(multi_point)
-	b := strings.builder_make(context.temp_allocator)
-	strings.write_string(&b, `["distance", {"type": "MultiPoint", "coordinates": [`)
-	for p, i in multi_point {
-		if i > 0 {
-			strings.write_string(&b, ", ")
+when FEATURE_SPATIAL_EXPRESSIONS {
+	@(test)
+	expression__forms__distance__tests__evaluates_large_geometries_from_tiles :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		line := points(300, 7, 24.90)
+		line_geometry := geo_types.Geometry(f64)(geo_types.Line_String(f64){line})
+		feature := Feature {
+			geometry_tile_feature = {vtable = &feature_vtable},
+			kind = .Line_String,
+			geometry = convert_geometry_to_tile(&line_geometry, CANONICAL),
 		}
-		strings.write_string(&b, "[")
-		support.write_rust_display_f64(&b, p.x)
-		strings.write_string(&b, ", ")
-		support.write_rust_display_f64(&b, p.y)
-		strings.write_string(&b, "]")
+		geo_types.geometry_destroy(&line_geometry)
+		defer feature_destroy(&feature)
+		multi_point := points(200, 8, 24.94)
+		defer delete(multi_point)
+		b := strings.builder_make(context.temp_allocator)
+		strings.write_string(&b, `["distance", {"type": "MultiPoint", "coordinates": [`)
+		for p, i in multi_point {
+			if i > 0 {
+				strings.write_string(&b, ", ")
+			}
+			strings.write_string(&b, "[")
+			support.write_rust_display_f64(&b, p.x)
+			strings.write_string(&b, ", ")
+			support.write_rust_display_f64(&b, p.y)
+			strings.write_string(&b, "]")
+		}
+		strings.write_string(&b, "]}]")
+		value, err := evaluate(t, strings.to_string(b), &feature)
+		if err != nil {
+			testing.fail_now(t, "distance")
+		}
+		d, is_number := value.(f64)
+		testing.expectf(t, is_number && !math.is_inf(d) && !math.is_nan(d) && d >= 0.0, "%v", value)
 	}
-	strings.write_string(&b, "]}]")
-	value, err := evaluate(t, strings.to_string(b), &feature)
-	if err != nil {
-		testing.fail_now(t, "distance")
-	}
-	d, is_number := value.(f64)
-	testing.expectf(t, is_number && !math.is_inf(d) && !math.is_nan(d) && d >= 0.0, "%v", value)
 }
 
 // GeoJSON as written, or the fixture of `geometry_data/` it names. Returns
@@ -579,99 +599,104 @@ geojson_ :: proc(source: string) -> string {
 	return source
 }
 
-// The distance in meters from each kind of geometry to each kind, and 0
-// where one overlaps the other, within 1 cm; between the two multipoints,
-// whose distance differs by centimeters across platforms, within 10 cm.
-@(test)
-expression__forms__distance__tests__distances_between_kinds_of_geometry :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	point := `{"type": "Point", "coordinates": [24.938492774963375, 60.16980226227959]}`
-	line := "[[24.93621826171875, 60.17131789507754], [24.941453933715817, 60.170229208170014], [24.941110610961914, 60.16850004304534]]"
-	square := `{"type": "Polygon", "coordinates": [[[24.937891960144043, 60.16730451765011], [24.94892120361328, 60.16730451765011], [24.94892120361328, 60.17010112498546], [24.937891960144043, 60.17010112498546], [24.937891960144043, 60.16730451765011]]]}`
-	multi_point := `{"type": "MultiPoint", "coordinates": [[24.931159615516663, 60.16733387258923], [24.936089515686035, 60.169033745694826]]}`
-	multi_line := strings.concatenate(
-		{
-			`{"type": "MultiLineString", "coordinates": [`,
-			line,
-			`, [[24.937773942947388, 60.16940199546824], [24.933900833129883, 60.17007977773949]]]}`,
-		},
-		context.temp_allocator,
-	)
-	line_string := strings.concatenate({`{"type": "LineString", "coordinates": `, line, `}`}, context.temp_allocator)
-	polygon := proc(ring: string) -> string {
-		return strings.concatenate({`{"type": "Polygon", "coordinates": [`, ring, `]}`}, context.temp_allocator)
-	}
-	inside_square := polygon(
-		"[[24.941797256469727, 60.16850004304534], [24.94235515594482, 60.16850004304534], [24.94235515594482, 60.169439353910285], [24.941797256469727, 60.169439353910285], [24.941797256469727, 60.16850004304534]]",
-	)
-	across_square := polygon(
-		"[[24.943385124206543, 60.166066249059554], [24.94596004486084, 60.166066249059554], [24.94596004486084, 60.1714246271462], [24.943385124206543, 60.1714246271462], [24.943385124206543, 60.166066249059554]]",
-	)
-	corner_in_square := polygon(
-		"[[24.94797706604004, 60.1694607015724], [24.952354431152344, 60.1694607015724], [24.952354431152344, 60.17082692309542], [24.94797706604004, 60.17082692309542], [24.94797706604004, 60.1694607015724]]",
-	)
-	near_multi_polygon := polygon(
-		"[[24.94171142578125, 60.16777419352904], [24.948577880859375, 60.16777419352904], [24.948577880859375, 60.170122472217564], [24.94171142578125, 60.170122472217564], [24.94171142578125, 60.16777419352904]]",
-	)
-	line_in_square := `{"type": "LineString", "coordinates": [[24.947097301483154, 60.16921520262075], [24.947311878204346, 60.1680197032483]]}`
-	line_across_square := `{"type": "LineString", "coordinates": [[24.93999481201172, 60.17116846959888], [24.940037727355957, 60.16542574699484]]}`
-	point_feature := `{"type": "Point", "coordinates": [24.931159615516663, 60.16733387258923]}`
-	Case :: struct {
-		argument: string,
-		feature:  string,
-		meters:   f64,
-		within:   f64,
-	}
-	for c in ([]Case{{point, point_feature, 491.307, 0.01}, {point, multi_point, 158.541, 0.01}, {point, line_string, 107.211, 0.01}, {point, multi_line, 59.845, 0.01}, {"multi_point_1.geojson", "multi_point_2.geojson", 283.60, 0.1}, {"multi_point_1.geojson", "line_string_2.geojson", 258.691, 0.01}, {"line_string_2.geojson", "multi_point_1.geojson", 258.691, 0.01}, {"line_string_1.geojson", "line_string_2.geojson", 180.408, 0.01}, {"multi_point_2.geojson", "multi_line_string_1.geojson", 937.632, 0.01}, {"line_string_1.geojson", "multi_line_string_2.geojson", 17.511, 0.01}, {"multi_line_string_1.geojson", "multi_line_string_2.geojson", 384.109, 0.01}, {"multi_polygon_1.geojson", "multi_point_3.geojson", 27.917, 0.01}, {"multi_polygon_1.geojson", "multi_point_2.geojson", 0.0, 0.01}, {"multi_polygon_1.geojson", "multi_line_string_1.geojson", 193.450, 0.01}, {"multi_polygon_1.geojson", "multi_line_string_2.geojson", 0.0, 0.01}, {"multi_polygon_1.geojson", near_multi_polygon, 203.876, 0.01}, {"multi_polygon_1.geojson", "multi_polygon_2.geojson", 21.446, 0.01}, {square, inside_square, 0.0, 0.01}, {square, across_square, 0.0, 0.01}, {square, corner_in_square, 0.0, 0.01}, {square, line_in_square, 0.0, 0.01}, {square, line_across_square, 0.0, 0.01}}) {
-		// The parsed fixture lives in temp memory, which the test runner
-		// frees.
-		parsed, parse_err := geojson.geo_json_from_str(geojson_(c.feature), context.temp_allocator)
-		if parse_err != nil {
-			testing.fail_now(t, "GeoJSON")
-		}
-		features_, features_err := features(parsed, context.temp_allocator)
-		if features_err != nil {
-			testing.fail_now(t, "geometry")
-		}
-		geometry_, has_geometry := &features_[0].geometry.?
-		if !has_geometry {
-			testing.fail_now(t, "a geometry")
-		}
-		kind: Feature_Type
-		switch _ in geometry_ {
-		case geo_types.Point(f64), geo_types.Multi_Point(f64):
-			kind = .Point
-		case geo_types.Line_String(f64), geo_types.Multi_Line_String(f64):
-			kind = .Line_String
-		case geo_types.Polygon(f64),
-		     geo_types.Line(f64),
-		     geo_types.Multi_Polygon(f64),
-		     geo_types.Geometry_Collection(f64),
-		     geo_types.Rect(f64),
-		     geo_types.Triangle(f64):
-			kind = .Polygon
-		}
-		feature_tile := Feature {
-			geometry_tile_feature = {vtable = &feature_vtable},
-			kind = kind,
-			geometry = convert_geometry_to_tile(geometry_, CANONICAL),
-		}
-		defer feature_destroy(&feature_tile)
-		expression := strings.concatenate({`["distance", `, geojson_(c.argument), `]`}, context.temp_allocator)
-		value, err := evaluate(t, expression, &feature_tile)
-		distance, is_number := value.(f64)
-		if err != nil || !is_number {
-			testing.fail_now(t, fmt.tprintf("%s to %s: no distance", c.argument, c.feature))
-		}
-		testing.expectf(
-			t,
-			abs(distance - c.meters) < c.within,
-			"%s to %s: %v, not %v",
-			c.argument,
-			c.feature,
-			distance,
-			c.meters,
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// The distance in meters from each kind of geometry to each kind, and 0
+	// where one overlaps the other, within 1 cm; between the two multipoints,
+	// whose distance differs by centimeters across platforms, within 10 cm.
+	@(test)
+	expression__forms__distance__tests__distances_between_kinds_of_geometry :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		point := `{"type": "Point", "coordinates": [24.938492774963375, 60.16980226227959]}`
+		line := "[[24.93621826171875, 60.17131789507754], [24.941453933715817, 60.170229208170014], [24.941110610961914, 60.16850004304534]]"
+		square := `{"type": "Polygon", "coordinates": [[[24.937891960144043, 60.16730451765011], [24.94892120361328, 60.16730451765011], [24.94892120361328, 60.17010112498546], [24.937891960144043, 60.17010112498546], [24.937891960144043, 60.16730451765011]]]}`
+		multi_point := `{"type": "MultiPoint", "coordinates": [[24.931159615516663, 60.16733387258923], [24.936089515686035, 60.169033745694826]]}`
+		multi_line := strings.concatenate(
+			{
+				`{"type": "MultiLineString", "coordinates": [`,
+				line,
+				`, [[24.937773942947388, 60.16940199546824], [24.933900833129883, 60.17007977773949]]]}`,
+			},
+			context.temp_allocator,
 		)
+		line_string := strings.concatenate(
+			{`{"type": "LineString", "coordinates": `, line, `}`},
+			context.temp_allocator,
+		)
+		polygon := proc(ring: string) -> string {
+			return strings.concatenate({`{"type": "Polygon", "coordinates": [`, ring, `]}`}, context.temp_allocator)
+		}
+		inside_square := polygon(
+			"[[24.941797256469727, 60.16850004304534], [24.94235515594482, 60.16850004304534], [24.94235515594482, 60.169439353910285], [24.941797256469727, 60.169439353910285], [24.941797256469727, 60.16850004304534]]",
+		)
+		across_square := polygon(
+			"[[24.943385124206543, 60.166066249059554], [24.94596004486084, 60.166066249059554], [24.94596004486084, 60.1714246271462], [24.943385124206543, 60.1714246271462], [24.943385124206543, 60.166066249059554]]",
+		)
+		corner_in_square := polygon(
+			"[[24.94797706604004, 60.1694607015724], [24.952354431152344, 60.1694607015724], [24.952354431152344, 60.17082692309542], [24.94797706604004, 60.17082692309542], [24.94797706604004, 60.1694607015724]]",
+		)
+		near_multi_polygon := polygon(
+			"[[24.94171142578125, 60.16777419352904], [24.948577880859375, 60.16777419352904], [24.948577880859375, 60.170122472217564], [24.94171142578125, 60.170122472217564], [24.94171142578125, 60.16777419352904]]",
+		)
+		line_in_square := `{"type": "LineString", "coordinates": [[24.947097301483154, 60.16921520262075], [24.947311878204346, 60.1680197032483]]}`
+		line_across_square := `{"type": "LineString", "coordinates": [[24.93999481201172, 60.17116846959888], [24.940037727355957, 60.16542574699484]]}`
+		point_feature := `{"type": "Point", "coordinates": [24.931159615516663, 60.16733387258923]}`
+		Case :: struct {
+			argument: string,
+			feature:  string,
+			meters:   f64,
+			within:   f64,
+		}
+		for c in ([]Case{{point, point_feature, 491.307, 0.01}, {point, multi_point, 158.541, 0.01}, {point, line_string, 107.211, 0.01}, {point, multi_line, 59.845, 0.01}, {"multi_point_1.geojson", "multi_point_2.geojson", 283.60, 0.1}, {"multi_point_1.geojson", "line_string_2.geojson", 258.691, 0.01}, {"line_string_2.geojson", "multi_point_1.geojson", 258.691, 0.01}, {"line_string_1.geojson", "line_string_2.geojson", 180.408, 0.01}, {"multi_point_2.geojson", "multi_line_string_1.geojson", 937.632, 0.01}, {"line_string_1.geojson", "multi_line_string_2.geojson", 17.511, 0.01}, {"multi_line_string_1.geojson", "multi_line_string_2.geojson", 384.109, 0.01}, {"multi_polygon_1.geojson", "multi_point_3.geojson", 27.917, 0.01}, {"multi_polygon_1.geojson", "multi_point_2.geojson", 0.0, 0.01}, {"multi_polygon_1.geojson", "multi_line_string_1.geojson", 193.450, 0.01}, {"multi_polygon_1.geojson", "multi_line_string_2.geojson", 0.0, 0.01}, {"multi_polygon_1.geojson", near_multi_polygon, 203.876, 0.01}, {"multi_polygon_1.geojson", "multi_polygon_2.geojson", 21.446, 0.01}, {square, inside_square, 0.0, 0.01}, {square, across_square, 0.0, 0.01}, {square, corner_in_square, 0.0, 0.01}, {square, line_in_square, 0.0, 0.01}, {square, line_across_square, 0.0, 0.01}}) {
+			// The parsed fixture lives in temp memory, which the test runner
+			// frees.
+			parsed, parse_err := geojson.geo_json_from_str(geojson_(c.feature), context.temp_allocator)
+			if parse_err != nil {
+				testing.fail_now(t, "GeoJSON")
+			}
+			features_, features_err := features(parsed, context.temp_allocator)
+			if features_err != nil {
+				testing.fail_now(t, "geometry")
+			}
+			geometry_, has_geometry := &features_[0].geometry.?
+			if !has_geometry {
+				testing.fail_now(t, "a geometry")
+			}
+			kind: Feature_Type
+			switch _ in geometry_ {
+			case geo_types.Point(f64), geo_types.Multi_Point(f64):
+				kind = .Point
+			case geo_types.Line_String(f64), geo_types.Multi_Line_String(f64):
+				kind = .Line_String
+			case geo_types.Polygon(f64),
+			     geo_types.Line(f64),
+			     geo_types.Multi_Polygon(f64),
+			     geo_types.Geometry_Collection(f64),
+			     geo_types.Rect(f64),
+			     geo_types.Triangle(f64):
+				kind = .Polygon
+			}
+			feature_tile := Feature {
+				geometry_tile_feature = {vtable = &feature_vtable},
+				kind = kind,
+				geometry = convert_geometry_to_tile(geometry_, CANONICAL),
+			}
+			defer feature_destroy(&feature_tile)
+			expression := strings.concatenate({`["distance", `, geojson_(c.argument), `]`}, context.temp_allocator)
+			value, err := evaluate(t, expression, &feature_tile)
+			distance, is_number := value.(f64)
+			if err != nil || !is_number {
+				testing.fail_now(t, fmt.tprintf("%s to %s: no distance", c.argument, c.feature))
+			}
+			testing.expectf(
+				t,
+				abs(distance - c.meters) < c.within,
+				"%s to %s: %v, not %v",
+				c.argument,
+				c.feature,
+				distance,
+				c.meters,
+			)
+		}
 	}
 }
 
@@ -872,52 +897,54 @@ expect_golden :: proc(
 	}
 }
 
-// `distance` and `within` of GeoJSON values, for features of every kind,
-// against mln-rs's (see the golden's README).
-@(test)
-port__expression__forms__distance__measures_and_contains_as_rust :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	path := testkit.package_file("testdata/style-expression-geo-01/geo.jsonl")
-	text, read_err := os.read_entire_file_from_path(path, context.allocator)
-	defer delete(text)
-	if !testing.expectf(t, read_err == nil, "%s: %v", path, read_err) {
-		return
-	}
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	projection := map_projection_identity()
-	defer map_projection_destroy(&projection)
-	identity := map_projection_world(&projection)
-	mercator: World_Mapping
-	features: [dynamic]Feature
-	tiles: [dynamic]Canonical_Tile_ID
-	defer {
-		for &feature in features {
-			feature_destroy(&feature)
-		}
-		delete(features)
-		delete(tiles)
-	}
-	rows := 0
-	rest := string(text)
-	for line in strings.split_lines_iterator(&rest) {
-		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
-		row, json_err := serde_json.from_str(line, context.temp_allocator)
-		if !testing.expect(t, json_err == nil, line) {
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// `distance` and `within` of GeoJSON values, for features of every kind,
+	// against mln-rs's (see the golden's README).
+	@(test)
+	port__expression__forms__distance__measures_and_contains_as_rust :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		path := testkit.package_file("testdata/style-expression-geo-01/geo.jsonl")
+		text, read_err := os.read_entire_file_from_path(path, context.allocator)
+		defer delete(text)
+		if !testing.expectf(t, read_err == nil, "%s: %v", path, read_err) {
 			return
 		}
-		rows += 1
-		if rows == 1 {
-			features, tiles = golden_features(row)
-			continue
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		projection := map_projection_identity()
+		defer map_projection_destroy(&projection)
+		identity := map_projection_world(&projection)
+		mercator: World_Mapping
+		features: [dynamic]Feature
+		tiles: [dynamic]Canonical_Tile_ID
+		defer {
+			for &feature in features {
+				feature_destroy(&feature)
+			}
+			delete(features)
+			delete(tiles)
 		}
-		expect_golden(t, functions, row, "distance", "distance", features[:], tiles[:], &mercator)
-		expect_golden(t, functions, row, "within", "within", features[:], tiles[:], &mercator)
-		expect_golden(t, functions, row, "identityDistance", "distance", features[:], tiles[:], &identity)
-		expect_golden(t, functions, row, "identityWithin", "within", features[:], tiles[:], &identity)
+		rows := 0
+		rest := string(text)
+		for line in strings.split_lines_iterator(&rest) {
+			runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+			row, json_err := serde_json.from_str(line, context.temp_allocator)
+			if !testing.expect(t, json_err == nil, line) {
+				return
+			}
+			rows += 1
+			if rows == 1 {
+				features, tiles = golden_features(row)
+				continue
+			}
+			expect_golden(t, functions, row, "distance", "distance", features[:], tiles[:], &mercator)
+			expect_golden(t, functions, row, "within", "within", features[:], tiles[:], &mercator)
+			expect_golden(t, functions, row, "identityDistance", "distance", features[:], tiles[:], &identity)
+			expect_golden(t, functions, row, "identityWithin", "within", features[:], tiles[:], &identity)
+		}
+		testing.expect_value(t, len(features), 59)
+		testing.expect_value(t, rows, 74)
 	}
-	testing.expect_value(t, len(features), 59)
-	testing.expect_value(t, rows, 74)
 }
 
 // A ring whose ends differ, which `geo_types` closes but the algorithms take,

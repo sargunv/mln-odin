@@ -97,6 +97,10 @@
 // odin build app -collection:mln=odin -define:MLN_ENGINE_SQLITE_CACHE=false -define:MLN_ENGINE_MEMORY_CACHE=true
 // ```
 //
+// The `spatial-expressions` feature (`-define:MLN_STYLE_SPATIAL_EXPRESSIONS`), on
+// by default, has the expressions `within` and `distance`. Without it, a style that
+// uses one has an unknown expression.
+//
 // The `pmtiles` feature (`-define:MLN_ENGINE_PMTILES`), on by default, reads the
 // archives of `pmtiles://` URLs.
 //

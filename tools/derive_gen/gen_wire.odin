@@ -826,6 +826,9 @@ Variant :: struct {
 	rust_index: int,
 	// A payload's `// wire:"with=p"`.
 	with:       string,
+	// `// wire:"when=<FEATURE>"`: the constant that a build without the variant's
+	// procs has as false.
+	when_:      string,
 }
 
 // The text of the line comment on `line` of `src`, without its `//`; "" when there is none.
@@ -840,22 +843,33 @@ line_comment_on :: proc(src: ^Source, line: int) -> string {
 	return ""
 }
 
-// The `wire:"with=p"` of a union variant's line comment, if it has one.
-variant_with :: proc(wc: ^Wire_Ctx, src: ^Source, v: ^ast.Expr) -> (with: string, ok: bool) {
+// The `wire:"with=p"` and the `wire:"when=FEATURE"` of a union variant's line comment,
+// empty without one.
+variant_options :: proc(wc: ^Wire_Ctx, src: ^Source, v: ^ast.Expr) -> (with, when_: string, ok: bool) {
 	comment := line_comment_on(src, v.pos.line)
 	at := strings.index(comment, "wire:\"")
 	if at < 0 {
-		return "", true
+		return "", "", true
 	}
 	rest := comment[at + len("wire:\""):]
 	end := strings.index_byte(rest, '"')
 	option := end < 0 ? "" : strings.trim_space(rest[:end])
 	key, _, argument := strings.partition(option, "=")
-	if strings.trim_space(key) != "with" || strings.trim_space(argument) == "" {
-		wire_fail(wc, src, v, "a union variant takes `// wire:\"with=<prefix>\"`, not `wire:\"%s\"`", option)
-		return "", false
+	argument = strings.trim_space(argument)
+	switch key = strings.trim_space(key); {
+	case key == "with" && argument != "":
+		return argument, "", true
+	case key == "when" && argument != "":
+		return "", argument, true
 	}
-	return strings.trim_space(argument), true
+	wire_fail(
+		wc,
+		src,
+		v,
+		"a union variant takes `// wire:\"with=<prefix>\"` or `// wire:\"when=<FEATURE>\"`, not `wire:\"%s\"`",
+		option,
+	)
+	return
 }
 
 union_variants :: proc(wc: ^Wire_Ctx, t: ^ast.Union_Type, has_destroy: bool) -> (variants: []Variant) {
@@ -888,9 +902,8 @@ union_variants :: proc(wc: ^Wire_Ctx, t: ^ast.Union_Type, has_destroy: bool) -> 
 		case:
 			variant.rust_index = i
 		}
-		with := variant_with(wc, src, v) or_continue
-		if with != "" {
-			variant.with = with
+		variant.with, variant.when_ = variant_options(wc, src, v) or_continue
+		if variant.with != "" {
 			append(&list, variant)
 			continue
 		}
@@ -987,24 +1000,31 @@ emit_wire_union :: proc(wc: ^Wire_Ctx, t: ^ast.Union_Type, has_destroy: bool, de
 	ln(o, 1, "switch &v in self {")
 	for v in variants {
 		ln(o, 1, "case ", v.type_text, ":")
-		ln(o, 2, api(o, .Wire, "write_tag"), "(w, ", itoa(v.rust_index), ")")
-		if v.with != "" {
-			use_qualifier_of(o, v.with)
-			ln(o, 2, v.with, "_write(&v, w)")
-			continue
+		indent := 2
+		if v.when_ != "" {
+			ln(o, indent, "when ", v.when_, " {")
+			indent += 1
 		}
-		switch v.kind {
-		case .Struct:
+		ln(o, indent, api(o, .Wire, "write_tag"), "(w, ", itoa(v.rust_index), ")")
+		switch {
+		case v.with != "":
+			use_qualifier_of(o, v.with)
+			ln(o, indent, v.with, "_write(&v, w)")
+		case v.kind == .Struct:
 			for f in v.fields {
-				write_field(wc, v.source, f, strings.concatenate({"v.", f.name}), 2)
+				write_field(wc, v.source, f, strings.concatenate({"v.", f.name}), indent)
 			}
-		case .Distinct:
-			write_value(wc, v.source, strings.concatenate({"(^", text_of(v.source, v.type), ")(&v)^"}), v.type, 0, 2)
-		case .Box:
+		case v.kind == .Distinct:
+			base := strings.concatenate({"(^", text_of(v.source, v.type), ")(&v)^"})
+			write_value(wc, v.source, base, v.type, 0, indent)
+		case v.kind == .Box:
 			// `v` is the box, and `v^` the value that is written.
-			write_value(wc, v.source, "v^", v.type, 0, 2)
-		case .Payload:
-			write_value(wc, v.source, "v", v.type, 0, 2)
+			write_value(wc, v.source, "v^", v.type, 0, indent)
+		case:
+			write_value(wc, v.source, "v", v.type, 0, indent)
+		}
+		if v.when_ != "" {
+			ln(o, indent - 1, "}")
 		}
 	}
 	ln(o, 1, "}")
@@ -1032,44 +1052,15 @@ emit_wire_union :: proc(wc: ^Wire_Ctx, t: ^ast.Union_Type, has_destroy: bool, de
 			}
 		}
 		ln(o, indent, "case ", itoa(index), ":")
-		if v.kind == .Box && v.with == "" {
-			// The box is the union's before it is filled, so a failed read frees it.
-			elem := text_of(v.source, v.type)
-			use_aliases_in(o, v.source, elem)
-			ln(o, indent + 1, "variant := new(", elem, ")")
-			ln(o, indent + 1, "value = variant")
-			read_value(wc, v.source, "variant^", v.type, 0, indent + 1)
+		if v.when_ == "" {
+			emit_read_variant(wc, v, indent + 1)
 			continue
 		}
-		ln(o, indent + 1, "variant: ", v.type_text)
-		ln(o, indent + 1, "value = variant")
-		if v.with == "" && v.kind == .Struct && !has_read_fields(v.fields) {
-			continue
-		}
-		ln(o, indent + 1, "if v, is := &value.(", v.type_text, "); is {")
-		if v.with != "" {
-			use_qualifier_of(o, v.with)
-			ln(o, indent + 2, "v^ = ", v.with, "_read(type_of(v^), r) ", wc.or_fail)
-			ln(o, indent + 1, "}")
-			continue
-		}
-		#partial switch v.kind {
-		case .Struct:
-			for f in v.fields {
-				read_field(wc, v.source, f, strings.concatenate({"v.", f.name}), indent + 2)
-			}
-		case .Distinct:
-			read_value(
-				wc,
-				v.source,
-				strings.concatenate({"(^", text_of(v.source, v.type), ")(v)^"}),
-				v.type,
-				0,
-				indent + 2,
-			)
-		case .Payload:
-			read_value(wc, v.source, "v^", v.type, 0, indent + 2)
-		}
+		ln(o, indent + 1, "when ", v.when_, " {")
+		emit_read_variant(wc, v, indent + 2)
+		ln(o, indent + 1, "} else {")
+		ln(o, indent + 2, api(o, .Wire, "reader_fail_tag"), "(r)")
+		ln(o, indent + 2, wc.fail)
 		ln(o, indent + 1, "}")
 	}
 	ln(o, indent, "case:")
@@ -1077,6 +1068,50 @@ emit_wire_union :: proc(wc: ^Wire_Ctx, t: ^ast.Union_Type, has_destroy: bool, de
 	ln(o, indent + 1, wc.fail)
 	ln(o, indent, "}")
 	read_close(wc, has_destroy, destroy)
+}
+
+// The read of a union's variant into `value`.
+emit_read_variant :: proc(wc: ^Wire_Ctx, v: Variant, indent: int) {
+	o := wc.o
+	if v.kind == .Box && v.with == "" {
+		// The box is the union's before it is filled, so a failed read frees it.
+		elem := text_of(v.source, v.type)
+		use_aliases_in(o, v.source, elem)
+		ln(o, indent, "variant := new(", elem, ")")
+		ln(o, indent, "value = variant")
+		read_value(wc, v.source, "variant^", v.type, 0, indent)
+		return
+	}
+	ln(o, indent, "variant: ", v.type_text)
+	ln(o, indent, "value = variant")
+	if v.with == "" && v.kind == .Struct && !has_read_fields(v.fields) {
+		return
+	}
+	ln(o, indent, "if v, is := &value.(", v.type_text, "); is {")
+	if v.with != "" {
+		use_qualifier_of(o, v.with)
+		ln(o, indent + 1, "v^ = ", v.with, "_read(type_of(v^), r) ", wc.or_fail)
+		ln(o, indent, "}")
+		return
+	}
+	#partial switch v.kind {
+	case .Struct:
+		for f in v.fields {
+			read_field(wc, v.source, f, strings.concatenate({"v.", f.name}), indent + 1)
+		}
+	case .Distinct:
+		read_value(
+			wc,
+			v.source,
+			strings.concatenate({"(^", text_of(v.source, v.type), ")(v)^"}),
+			v.type,
+			0,
+			indent + 1,
+		)
+	case .Payload:
+		read_value(wc, v.source, "v^", v.type, 0, indent + 1)
+	}
+	ln(o, indent, "}")
 }
 
 // Whether reading these fields reads or sets anything.

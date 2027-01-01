@@ -105,7 +105,6 @@ expression__tests__evaluate__evaluate_feature_with_context_uses_every_input :: p
 		value_object_destroy_value,
 	)
 	defer sorted_map_destroy(&global_state)
-	canonical := canonical_tile_id_make(0, 0, 0)
 	params := Evaluation_Context {
 		zoom          = 3.0,
 		feature_state = &feature_state,
@@ -134,32 +133,35 @@ expression__tests__evaluate__evaluate_feature_with_context_uses_every_input :: p
 		testing.expect(t, is_ok_value(&value, err, true))
 	}
 
-	polygon := json_(`{
-			"type": "Polygon",
-			"coordinates": [[[0, 0], [5, 0], [5, 5], [0, 5], [0, 0]]]
-		}`)
-	within_document := serde_json.json_array(
-		serde_json.value_from_str("within", context.temp_allocator),
-		polygon,
-		allocator = context.temp_allocator,
-	)
-	within, within_err := parse_expression(&within_document)
-	if !testing.expectf(t, within_err == nil, "%v", within_err) {
-		return
-	}
-	defer support.arc_release(within)
-	{
-		in_tile := params
-		in_tile.canonical = &canonical
-		value, err := evaluate_feature_with_context(&within.expr, &feature, in_tile)
-		defer expression_value_destroy(&value)
-		testing.expect(t, is_ok_value(&value, err, true))
-	}
-	// Without a canonical tile, the feature has no tile geometry to test.
-	{
-		value, err := evaluate_feature_with_context(&within.expr, &feature, params)
-		defer expression_value_destroy(&value)
-		testing.expect(t, is_ok_value(&value, err, false))
+	when FEATURE_SPATIAL_EXPRESSIONS {
+		canonical := canonical_tile_id_make(0, 0, 0)
+		polygon := json_(`{
+				"type": "Polygon",
+				"coordinates": [[[0, 0], [5, 0], [5, 5], [0, 5], [0, 0]]]
+			}`)
+		within_document := serde_json.json_array(
+			serde_json.value_from_str("within", context.temp_allocator),
+			polygon,
+			allocator = context.temp_allocator,
+		)
+		within, within_err := parse_expression(&within_document)
+		if !testing.expectf(t, within_err == nil, "%v", within_err) {
+			return
+		}
+		defer support.arc_release(within)
+		{
+			in_tile := params
+			in_tile.canonical = &canonical
+			value, err := evaluate_feature_with_context(&within.expr, &feature, in_tile)
+			defer expression_value_destroy(&value)
+			testing.expect(t, is_ok_value(&value, err, true))
+		}
+		// Without a canonical tile, the feature has no tile geometry to test.
+		{
+			value, err := evaluate_feature_with_context(&within.expr, &feature, params)
+			defer expression_value_destroy(&value)
+			testing.expect(t, is_ok_value(&value, err, false))
+		}
 	}
 }
 

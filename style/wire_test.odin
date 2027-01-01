@@ -342,6 +342,9 @@ wire__tests__expressions_cross_as_their_nodes :: proc(t: ^testing.T) {
 		strings.concatenate({`["distance", `, polygon, `]`}, context.temp_allocator),
 	}
 	for json in expressions {
+		if has_left_out_operator(json) {
+			continue
+		}
 		value, parse_err := serde_json.from_str(json)
 		if parse_err != nil {
 			testing.fail_now(t, json)

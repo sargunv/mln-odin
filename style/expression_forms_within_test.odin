@@ -5,33 +5,35 @@ package mln_style
 import "core:fmt"
 import "core:testing"
 
-import "mln:support"
+@(require) import "mln:support" // feature: spatial-expressions
 import "mln:support/testkit"
 import serde_json "mln:third_party/serde_json"
 import mln_wire "mln:wire"
 
-@(test)
-expression__forms__within__tests__empty_feature_collection_is_a_parse_error :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	document, json_err := serde_json.from_str(`["within", {"type": "FeatureCollection", "features": []}]`)
-	if json_err != nil {
-		testing.fail_now(t, "test JSON")
-	}
-	defer serde_json.value_destroy(&document)
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	ctx := parsing_context_make(functions)
-	defer parsing_context_destroy(&ctx)
-	convertible := convertible_from_t(&document)
-	parsed, parsed_ok := parsing_context_parse_expression(&ctx, &convertible, nil)
-	if parsed_ok {
-		support.arc_release(parsed)
-	}
-	testing.expect(t, !parsed_ok)
-	errors := parsing_context_errors(&ctx, context.temp_allocator)
-	testing.expect_value(t, len(errors), 1)
-	if len(errors) == 1 {
-		testing.expect_value(t, errors[0].message, POLYGON_REQUIRED)
+when FEATURE_SPATIAL_EXPRESSIONS {
+	@(test)
+	expression__forms__within__tests__empty_feature_collection_is_a_parse_error :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		document, json_err := serde_json.from_str(`["within", {"type": "FeatureCollection", "features": []}]`)
+		if json_err != nil {
+			testing.fail_now(t, "test JSON")
+		}
+		defer serde_json.value_destroy(&document)
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		ctx := parsing_context_make(functions)
+		defer parsing_context_destroy(&ctx)
+		convertible := convertible_from_t(&document)
+		parsed, parsed_ok := parsing_context_parse_expression(&ctx, &convertible, nil)
+		if parsed_ok {
+			support.arc_release(parsed)
+		}
+		testing.expect(t, !parsed_ok)
+		errors := parsing_context_errors(&ctx, context.temp_allocator)
+		testing.expect_value(t, len(errors), 1)
+		if len(errors) == 1 {
+			testing.expect_value(t, errors[0].message, POLYGON_REQUIRED)
+		}
 	}
 }
 
@@ -177,13 +179,14 @@ is_bool :: proc(value: Expression_Value, err: Evaluation_Error, expected: bool) 
 	return err == nil && is_bool_value && b == expected
 }
 
-// A collection's polygons and multi-polygons all count, and its other
-// geometries are skipped.
-@(test)
-expression__forms__within__tests__within_a_collection_is_within_any_of_its_polygons :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	// At z3, tile (4, 3) spans 0° to 45° east and 0° to about 41° north.
-	document := `["within", {"type": "FeatureCollection", "features": [
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// A collection's polygons and multi-polygons all count, and its other
+	// geometries are skipped.
+	@(test)
+	expression__forms__within__tests__within_a_collection_is_within_any_of_its_polygons :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		// At z3, tile (4, 3) spans 0° to 45° east and 0° to about 41° north.
+		document := `["within", {"type": "FeatureCollection", "features": [
 		{"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}},
 		{"type": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [10, 10]}},
 		{"type": "Feature", "properties": {}, "geometry": null},
@@ -192,103 +195,110 @@ expression__forms__within__tests__within_a_collection_is_within_any_of_its_polyg
 			[[[30, 0], [40, 0], [40, 10], [30, 10], [30, 0]]]
 		]}}
 	]}]`
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	ctx := parsing_context_make(functions)
-	defer parsing_context_destroy(&ctx)
-	within := parse_document(t, &ctx, document)
-	defer support.arc_release(within)
-	errors := parsing_context_errors(&ctx, context.temp_allocator)
-	testing.expectf(t, len(errors) == 0, "%v", errors)
-	canonical := canonical_tile_id_make(3, 4, 3)
-	// 35°E 5°N, in the last polygon.
-	value, err := is_within_at(&within.expr, &canonical, {6372, 7281})
-	testing.expect(t, is_bool(value, err, true))
-	// 20°E 5°N, in none.
-	value, err = is_within_at(&within.expr, &canonical, {3641, 7281})
-	testing.expect(t, is_bool(value, err, false))
-}
-
-// Polygons without a position parse, and contain nothing, even a point
-// in a tile's buffer.
-@(test)
-expression__forms__within__tests__nothing_is_within_polygons_without_a_position :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	ctx := parsing_context_make(functions)
-	defer parsing_context_destroy(&ctx)
-	Case :: struct {
-		canonical: Canonical_Tile_ID,
-		point:     [2]i16,
-	}
-	for document in ([]string{`["within", {"type": "MultiPolygon", "coordinates": []}]`, `["within", {"type": "Polygon", "coordinates": [[]]}]`}) {
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		ctx := parsing_context_make(functions)
+		defer parsing_context_destroy(&ctx)
 		within := parse_document(t, &ctx, document)
 		defer support.arc_release(within)
-		for c in ([]Case{{canonical_tile_id_make(3, 3, 3), {10, 10}}, {canonical_tile_id_make(3, 0, 3), {-5, 10}}}) {
-			canonical := c.canonical
-			value, err := is_within_at(&within.expr, &canonical, c.point)
-			testing.expectf(t, is_bool(value, err, false), "%s at %v of %v", document, c.point, c.canonical)
+		errors := parsing_context_errors(&ctx, context.temp_allocator)
+		testing.expectf(t, len(errors) == 0, "%v", errors)
+		canonical := canonical_tile_id_make(3, 4, 3)
+		// 35°E 5°N, in the last polygon.
+		value, err := is_within_at(&within.expr, &canonical, {6372, 7281})
+		testing.expect(t, is_bool(value, err, true))
+		// 20°E 5°N, in none.
+		value, err = is_within_at(&within.expr, &canonical, {3641, 7281})
+		testing.expect(t, is_bool(value, err, false))
+	}
+}
+
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// Polygons without a position parse, and contain nothing, even a point
+	// in a tile's buffer.
+	@(test)
+	expression__forms__within__tests__nothing_is_within_polygons_without_a_position :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		ctx := parsing_context_make(functions)
+		defer parsing_context_destroy(&ctx)
+		Case :: struct {
+			canonical: Canonical_Tile_ID,
+			point:     [2]i16,
+		}
+		for document in ([]string{`["within", {"type": "MultiPolygon", "coordinates": []}]`, `["within", {"type": "Polygon", "coordinates": [[]]}]`}) {
+			within := parse_document(t, &ctx, document)
+			defer support.arc_release(within)
+			for c in ([]Case{{canonical_tile_id_make(3, 3, 3), {10, 10}}, {canonical_tile_id_make(3, 0, 3), {-5, 10}}}) {
+				canonical := c.canonical
+				value, err := is_within_at(&within.expr, &canonical, c.point)
+				testing.expectf(t, is_bool(value, err, false), "%s at %v of %v", document, c.point, c.canonical)
+			}
 		}
 	}
 }
 
-// A polygon keeps its place past Mercator's latitude limit: a point on
-// the top edge of the tile grid, about 85.05 N, is inside one that
-// reaches 86 N, where the polygon's edge is above the grid.
-@(test)
-expression__forms__within__tests__a_polygon_reaches_past_mercators_latitude_limit :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	document := `["within", {"type": "Polygon",
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// A polygon keeps its place past Mercator's latitude limit: a point on
+	// the top edge of the tile grid, about 85.05 N, is inside one that
+	// reaches 86 N, where the polygon's edge is above the grid.
+	@(test)
+	expression__forms__within__tests__a_polygon_reaches_past_mercators_latitude_limit :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		document := `["within", {"type": "Polygon",
 		"coordinates": [[[-10, 80], [10, 80], [10, 86], [-10, 86], [-10, 80]]]}]`
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	ctx := parsing_context_make(functions)
-	defer parsing_context_destroy(&ctx)
-	within := parse_document(t, &ctx, document)
-	defer support.arc_release(within)
-	canonical := canonical_tile_id_make(0, 0, 0)
-	value, err := is_within_at(&within.expr, &canonical, {4096, 0})
-	testing.expect(t, is_bool(value, err, true))
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		ctx := parsing_context_make(functions)
+		defer parsing_context_destroy(&ctx)
+		within := parse_document(t, &ctx, document)
+		defer support.arc_release(within)
+		canonical := canonical_tile_id_make(0, 0, 0)
+		value, err := is_within_at(&within.expr, &canonical, {4096, 0})
+		testing.expect(t, is_bool(value, err, true))
+	}
 }
 
-// A feature's tile coordinates are a place in the world square of its
-// map's projection: in the identity's, where tile 0/0/0 spans -90 to 90
-// on both axes, the point at 45 E, 45 N is three quarters across and a
-// quarter down, which Web Mercator's formulas would put at 90 E, 66.5 N.
-@(test)
-expression__forms__within__tests__features_are_within_in_the_world_of_their_tile :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	document := `["within", {"type": "Polygon",
+when FEATURE_SPATIAL_EXPRESSIONS {
+	// A feature's tile coordinates are a place in the world square of its
+	// map's projection: in the identity's, where tile 0/0/0 spans -90 to 90
+	// on both axes, the point at 45 E, 45 N is three quarters across and a
+	// quarter down, which Web Mercator's formulas would put at 90 E, 66.5 N.
+	@(test)
+	expression__forms__within__tests__features_are_within_in_the_world_of_their_tile :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		document := `["within", {"type": "Polygon",
 		"coordinates": [[[44, 44], [46, 44], [46, 46], [44, 46], [44, 44]]]}]`
-	functions := functions_with_builtins()
-	defer support.arc_release(functions)
-	ctx := parsing_context_make(functions)
-	defer parsing_context_destroy(&ctx)
-	within := parse_document(t, &ctx, document)
-	defer support.arc_release(within)
-	crs := support.arc_create(crs_identity(), crs_destroy)
-	identity := world_mapping_make(crs)
-	defer world_mapping_destroy(&identity)
-	canonical := canonical_tile_id_make(0, 0, 0)
-	point := [2]i16{6144, 2048}
-	value, err := is_within_at(&within.expr, &canonical, point, &identity)
-	testing.expect(t, is_bool(value, err, true))
-	value, err = is_within_at(&within.expr, &canonical, point)
-	testing.expect(t, is_bool(value, err, false))
-	mercator := World_Mapping{}
-	value, err = is_within_at(&within.expr, &canonical, point, &mercator)
-	testing.expect(t, is_bool(value, err, false))
+		functions := functions_with_builtins()
+		defer support.arc_release(functions)
+		ctx := parsing_context_make(functions)
+		defer parsing_context_destroy(&ctx)
+		within := parse_document(t, &ctx, document)
+		defer support.arc_release(within)
+		crs := support.arc_create(crs_identity(), crs_destroy)
+		identity := world_mapping_make(crs)
+		defer world_mapping_destroy(&identity)
+		canonical := canonical_tile_id_make(0, 0, 0)
+		point := [2]i16{6144, 2048}
+		value, err := is_within_at(&within.expr, &canonical, point, &identity)
+		testing.expect(t, is_bool(value, err, true))
+		value, err = is_within_at(&within.expr, &canonical, point)
+		testing.expect(t, is_bool(value, err, false))
+		mercator := World_Mapping{}
+		value, err = is_within_at(&within.expr, &canonical, point, &mercator)
+		testing.expect(t, is_bool(value, err, false))
 
-	// A world that doesn't wrap has no copy to move a point to: one at
-	// the identity's left edge, 90 W, stays there, where a world east
-	// would put it at 90 E, inside the polygon.
-	document = `["within", {"type": "Polygon",
+		// A world that doesn't wrap has no copy to move a point to: one at
+		// the identity's left edge, 90 W, stays there, where a world east
+		// would put it at 90 E, inside the polygon.
+		document = `["within", {"type": "Polygon",
 		"coordinates": [[[80, -10], [100, -10], [100, 10], [80, 10], [80, -10]]]}]`
-	within_east := parse_document(t, &ctx, document)
-	defer support.arc_release(within_east)
-	value, err = is_within_at(&within_east.expr, &canonical, {1, 4096}, &identity)
-	testing.expect(t, is_bool(value, err, false))
+		within_east := parse_document(t, &ctx, document)
+		defer support.arc_release(within_east)
+		value, err = is_within_at(&within_east.expr, &canonical, {1, 4096}, &identity)
+		testing.expect(t, is_bool(value, err, false))
+	}
 }
 
 // `json_` as a style value; the test fails when it isn't JSON. Free it with

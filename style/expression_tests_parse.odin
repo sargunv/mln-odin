@@ -41,7 +41,8 @@ expression__tests__parse__every_operator_of_the_style_spec_is_an_expression :: p
 		convertible := convertible_from_t(&document)
 		functions := functions_with_builtins()
 		defer support.arc_release(functions)
-		testing.expectf(t, is_expression(&convertible, functions), "%s", member.key)
+		want := !has_left_out_operator(member.key)
+		testing.expectf(t, is_expression(&convertible, functions) == want, "%s", member.key)
 	}
 }
 

@@ -82,11 +82,15 @@ node_write :: proc(self: ^Node, w: ^mln_wire.Writer) {
 		mln_wire.write_tag(w, 22)
 		number_format_write(v, w)
 	case ^Within:
-		mln_wire.write_tag(w, 23)
-		within_write(v, w)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			mln_wire.write_tag(w, 23)
+			within_write(v, w)
+		}
 	case ^Distance:
-		mln_wire.write_tag(w, 24)
-		distance_write(v, w)
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			mln_wire.write_tag(w, 24)
+			distance_write(v, w)
+		}
 	case ^Semiliteral:
 		mln_wire.write_tag(w, 25)
 		semiliteral_write(v, w)
@@ -204,13 +208,23 @@ node_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where
 		value = variant
 		variant^ = number_format_read(type_of(variant^), r) or_return
 	case 23:
-		variant := new(Within)
-		value = variant
-		variant^ = within_read(type_of(variant^), r) or_return
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			variant := new(Within)
+			value = variant
+			variant^ = within_read(type_of(variant^), r) or_return
+		} else {
+			mln_wire.reader_fail_tag(r)
+			return
+		}
 	case 24:
-		variant := new(Distance)
-		value = variant
-		variant^ = distance_read(type_of(variant^), r) or_return
+		when FEATURE_SPATIAL_EXPRESSIONS {
+			variant := new(Distance)
+			value = variant
+			variant^ = distance_read(type_of(variant^), r) or_return
+		} else {
+			mln_wire.reader_fail_tag(r)
+			return
+		}
 	case 25:
 		variant := new(Semiliteral)
 		value = variant

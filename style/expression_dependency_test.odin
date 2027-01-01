@@ -71,6 +71,9 @@ expression__dependency__tests__dependencies_are_the_inputs_an_expression_reads :
 		},
 	}
 	for c in cases {
+		if has_left_out_operator(c.json) {
+			continue
+		}
 		expression := parse(t, c.json)
 		got := expression.expr.deps
 		testing.expectf(t, got == c.expected, "%s: expected %s, got %s", c.json, debug(c.expected), debug(got))
@@ -150,6 +153,9 @@ expression__dependency__tests__feature_property_keys_are_all_a_groupable_express
 		{`["within", ` + POLYGON + `]`, nil},
 	}
 	for c in cases {
+		if has_left_out_operator(c.json) {
+			continue
+		}
 		expression := parse(t, c.json)
 		got_keys, got_some := feature_property_keys(&expression.expr)
 		expected_keys, expected_some := c.expected.?
