@@ -28,6 +28,10 @@ Upload_Epochs :: struct {
 	// Raised when vertices that aren't dynamic get new data, and when a texture
 	// gets an image or texels to upload.
 	static_:  u64,
+	// Raised when what a draw binds of a texture that is there changes, the
+	// backend's texture or the sampler, and when it gets an image: until then a
+	// mesh's bindings (`Draw_Buffers`) have the textures that it samples.
+	textures: u64,
 }
 
 @(private)
@@ -39,6 +43,11 @@ upload_epochs_raise_dynamic :: proc(self: ^Upload_Epochs) {
 upload_epochs_raise_static :: proc(self: ^Upload_Epochs) {
 	self.static_ += 1
 	self.dynamic_ += 1
+}
+
+@(private)
+upload_epochs_raise_textures :: proc(self: ^Upload_Epochs) {
+	self.textures += 1
 }
 
 // What the renderer draws with: its device, and the stores of the
@@ -680,24 +689,69 @@ draw_context_set_texture_image :: proc(self: ^Draw_Context, handle: ^Texture, im
 	}
 	texture2_d_set_image(texture, image)
 	upload_epochs_raise_static(&self.epochs)
+	upload_epochs_raise_textures(&self.epochs)
 }
 
-// The texture of `handle` and what changes it, or the error of a handle
-// without one. Both are borrowed: valid until the texture goes.
+// Sets the size that the texture of `handle` is made with. One made with
+// another size goes.
+@(private)
+draw_context_set_texture_size :: proc(self: ^Draw_Context, handle: ^Texture, size: mln_gfx.Size) {
+	if texture := draw_context_texture(self, handle); texture != nil && texture.size != size {
+		texture2_d_set_size(texture, size)
+		upload_epochs_raise_textures(&self.epochs)
+	}
+}
+
+// Sets the format that the texture of `handle` is made with. One made with
+// another format goes.
+@(private)
+draw_context_set_texture_format :: proc(self: ^Draw_Context, handle: ^Texture, format: mln_gfx.Texture_Format) {
+	if texture := draw_context_texture(self, handle); texture != nil && texture.format != format {
+		texture2_d_set_format(texture, format)
+		upload_epochs_raise_textures(&self.epochs)
+	}
+}
+
+// Sets how shaders sample the texture of `handle`, with an anisotropy of at
+// least 1.
+@(private)
+draw_context_set_texture_sampler :: proc(self: ^Draw_Context, handle: ^Texture, sampler: mln_gfx.Sampler_State) {
+	texture := draw_context_texture(self, handle)
+	if texture == nil {
+		return
+	}
+	before := texture.sampler
+	texture2_d_set_sampler(texture, sampler)
+	if texture.sampler != before {
+		upload_epochs_raise_textures(&self.epochs)
+	}
+}
+
+// The texture of `handle` to make or write, or the error of a handle without one,
+// with the id of the backend's texture that it has, which the caller gives
+// `draw_context_raise_if_remade` afterwards. Borrowed: valid until the texture goes.
 @(private = "file")
 draw_context_texture_entry :: proc(
 	self: ^Draw_Context,
 	handle: ^Texture,
 ) -> (
 	texture: ^Texture2_D,
-	device: ^Resources_Device,
+	before: Maybe(mln_gfx.Texture_Id),
 	err: mln_gfx.Gpu_Error,
 ) {
 	texture = store_get(&self.textures, handle)
 	if texture == nil {
 		return nil, nil, mln_gfx.Gpu_Error_Unknown_Id("texture")
 	}
-	return texture, &self.device, nil
+	return texture, texture2_d_id(texture), nil
+}
+
+// Has draws bind `texture` again where its backend's texture is no longer `before`.
+@(private = "file")
+draw_context_raise_if_remade :: proc(self: ^Draw_Context, texture: ^Texture2_D, before: Maybe(mln_gfx.Texture_Id)) {
+	if texture2_d_id(texture) != before {
+		upload_epochs_raise_textures(&self.epochs)
+	}
 }
 
 // Makes the backend's texture of `handle`'s size and format, unless it
@@ -711,8 +765,9 @@ draw_context_create_texture :: proc(
 	texture: mln_gfx.Texture_Id,
 	err: mln_gfx.Gpu_Error,
 ) {
-	entry, device := draw_context_texture_entry(self, handle) or_return
-	return texture2_d_create(entry, gpu, device)
+	entry, before := draw_context_texture_entry(self, handle) or_return
+	defer draw_context_raise_if_remade(self, entry, before)
+	return texture2_d_create(entry, gpu, &self.device)
 }
 
 // Writes `data`, the texels of a texture of `size` in rows from the top,
@@ -727,8 +782,9 @@ draw_context_upload_texture_data :: proc(
 	data: []u8,
 	size: mln_gfx.Size,
 ) -> mln_gfx.Gpu_Error {
-	texture, device := draw_context_texture_entry(self, handle) or_return
-	return texture2_d_upload_data(texture, gpu, device, data, size)
+	texture, before := draw_context_texture_entry(self, handle) or_return
+	defer draw_context_raise_if_remade(self, texture, before)
+	return texture2_d_upload_data(texture, gpu, &self.device, data, size)
 }
 
 // Writes `data`, the texels of a region of `size` in rows from the top,
@@ -742,8 +798,9 @@ draw_context_upload_texture_region :: proc(
 	size: mln_gfx.Size,
 	x, y: u32,
 ) -> mln_gfx.Gpu_Error {
-	texture, device := draw_context_texture_entry(self, handle) or_return
-	return texture2_d_upload_sub_region(texture, gpu, device, data, size, x, y)
+	texture, before := draw_context_texture_entry(self, handle) or_return
+	defer draw_context_raise_if_remade(self, texture, before)
+	return texture2_d_upload_sub_region(texture, gpu, &self.device, data, size, x, y)
 }
 
 // Fills the mip levels below the first of the texture of `handle`,
@@ -761,11 +818,12 @@ draw_context_generate_mipmaps :: proc(self: ^Draw_Context, gpu: ^mln_gfx.Gpu, ha
 // Writes the image the texture of `handle` was given, if any.
 @(private)
 draw_context_upload_texture :: proc(self: ^Draw_Context, gpu: ^mln_gfx.Gpu, handle: ^Texture) -> mln_gfx.Gpu_Error {
-	texture, device := draw_context_texture_entry(self, handle) or_return
+	texture, before := draw_context_texture_entry(self, handle) or_return
 	if !texture2_d_has_image(texture) {
 		return nil
 	}
-	return texture2_d_upload(texture, gpu, device)
+	defer draw_context_raise_if_remade(self, texture, before)
+	return texture2_d_upload(texture, gpu, &self.device)
 }
 
 // What a draw binds of the texture of `handle`, through `gpu`: the
@@ -782,7 +840,9 @@ draw_context_texture_binding :: proc(
 	sampler: mln_gfx.Sampler_Id,
 	err: mln_gfx.Gpu_Error,
 ) {
-	return bind(&self.textures, &self.samplers, &self.device, gpu, handle, state)
+	entry, before := draw_context_texture_entry(self, handle) or_return
+	defer draw_context_raise_if_remade(self, entry, before)
+	return bind(entry, &self.samplers, &self.device, gpu, state)
 }
 
 // The backend's texture of the texture of `handle`, once made, which
@@ -1045,21 +1105,16 @@ refused :: proc(error: mln_gfx.Gpu_Error) -> bool {
 // one.
 @(private = "file")
 bind :: proc(
-	textures: ^Store(Texture_Key, Texture2_D),
+	found: ^Texture2_D,
 	samplers: ^map[mln_gfx.Sampler_State]mln_gfx.Sampler_Id,
 	device: ^Resources_Device,
 	gpu: ^mln_gfx.Gpu,
-	handle: ^Texture,
 	state: Maybe(mln_gfx.Sampler_State),
 ) -> (
 	texture: mln_gfx.Texture_Id,
 	sampler_id: mln_gfx.Sampler_Id,
 	err: mln_gfx.Gpu_Error,
 ) {
-	found := store_get(textures, handle)
-	if found == nil {
-		return {}, {}, mln_gfx.Gpu_Error_Unknown_Id("texture")
-	}
 	texture = texture2_d_bind(found, gpu, device) or_return
 	if own_state, ok := state.?; ok {
 		sampler_id = sampler(samplers, gpu, own_state) or_return

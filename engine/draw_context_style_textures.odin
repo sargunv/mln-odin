@@ -86,10 +86,8 @@ draw_context_upload_image_frame :: proc(
 	case mln_style.Premultiplied_Image:
 		draw_context_upload_texture_data(self, gpu, texture, source.data[:], texture_size(source.size)) or_return
 	case Image_Frame_Texture:
-		if target := draw_context_texture(self, texture); target != nil {
-			texture2_d_set_size(target, source.region.size)
-			texture2_d_set_format(target, .Rgba8_Unorm)
-		}
+		draw_context_set_texture_size(self, texture, source.region.size)
+		draw_context_set_texture_format(self, texture, .Rgba8_Unorm)
 		dest := draw_context_create_texture(self, gpu, texture) or_return
 		copies := [1]mln_gfx.Texture_Copy{{source = source.region, x = 0, y = 0}}
 		mln_gfx.gpu_write_texture_from_gpu(gpu, dest, source.source, copies[:]) or_return

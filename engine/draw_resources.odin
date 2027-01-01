@@ -222,9 +222,7 @@ resources_write_texture_region :: proc(
 // Samples `texture` as `sampler` says, where a mesh doesn't say
 // otherwise (`objects_mesh_set_sampler`).
 resources_set_sampler :: proc(self: ^Resources, texture: ^Texture, sampler: mln_gfx.Sampler_State) {
-	if texture_mut := draw_context_texture(self.context_, texture); texture_mut != nil {
-		texture2_d_set_sampler(texture_mut, sampler)
-	}
+	draw_context_set_texture_sampler(self.context_, texture, sampler)
 }
 
 // The size of `texture`, empty before it has one.

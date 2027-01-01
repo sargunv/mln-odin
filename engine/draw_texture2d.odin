@@ -94,8 +94,15 @@ texture2_d_destroy :: proc(self: ^Texture2_D) {
 	self^ = {}
 }
 
+// The backend's texture, nil until it is made.
+@(private, require_results)
+texture2_d_id :: proc(self: ^Texture2_D) -> Maybe(mln_gfx.Texture_Id) {
+	return self.texture.id if self.texture != nil else nil
+}
+
 // Sets the size the texture is made with. A texture made with another
-// size goes.
+// size goes. That of one that draws bind is set through the context
+// (`draw_context_set_texture_size`), as are its format and its sampler.
 @(private)
 texture2_d_set_size :: proc(self: ^Texture2_D, size: mln_gfx.Size) {
 	if size != self.size {

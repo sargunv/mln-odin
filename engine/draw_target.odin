@@ -100,9 +100,7 @@ target_set_size :: proc(self: ^Target, res: ^Resources, size: mln_gfx.Size) {
 		clear = objects.clear,
 		drawn = false,
 	}
-	if texture := draw_context_texture(context_, &self.texture); texture != nil {
-		texture2_d_set_size(texture, size)
-	}
+	draw_context_set_texture_size(context_, &self.texture, size)
 }
 
 // The format of the target's texture, if it is still in the context's store.

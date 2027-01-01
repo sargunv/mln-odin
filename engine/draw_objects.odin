@@ -225,31 +225,31 @@ vertex_slot_destroy :: proc(self: ^Vertex_Slot) {
 	self^ = {}
 }
 
-// What a mesh's bindings were made of besides its frame's buffers: the epoch of
-// the global uniform buffers, how often the buffers of the vertices the mesh
-// reads as storage buffers changed, and the texture and sampler it bound at
-// each texture slot.
+// The texture and sampler that a mesh's bindings bind at each texture slot.
 @(private = "file")
-Bindings_Stamp :: struct {
-	global:   u64,
-	storage:  u64,
-	textures: [mln_gfx.MAX_TEXTURES]Maybe(Bindings_Stamp_Texture),
-}
+Bound_Textures :: [mln_gfx.MAX_TEXTURES]Maybe(Bound_Texture)
 
-// What a mesh's bindings bind at a texture slot.
 @(private = "file")
-Bindings_Stamp_Texture :: struct {
+Bound_Texture :: struct {
 	texture: mln_gfx.Texture_Id,
 	sampler: mln_gfx.Sampler_Id,
 }
 
-// The bindings a frame made of a mesh, while the mesh lasts. Free it with
-// `mesh_bindings_destroy`.
+// The bindings a frame made of a mesh, while the mesh lasts, and what they were
+// made of besides its frame's buffers. Free it with `mesh_bindings_destroy`.
 @(private = "file")
 Mesh_Bindings :: struct {
-	mesh:     Weak_Shared(Store_Mesh_Key), // Weak.
+	id:       Simple_Identity, // the mesh's
+	// The epoch of the global uniform buffers, and the mesh's
+	// (`Draw_Objects.bindings_epoch`).
+	global:   u64,
+	own:      u64,
+	// The context's `epochs.textures` when `bound` was last what the mesh binds,
+	// or 0 for a mesh without textures.
+	textures: u64,
 	bindings: Owned(mln_gfx.Bindings_Id), // Owned.
-	stamp:    Bindings_Stamp,
+	mesh:     Weak_Shared(Store_Mesh_Key), // Weak.
+	bound:    Bound_Textures,
 }
 
 @(private = "file")
@@ -258,6 +258,11 @@ mesh_bindings_destroy :: proc(self: ^Mesh_Bindings) {
 	owned_destroy(&self.bindings)
 	self^ = {}
 }
+
+// How many bindings are searched one by one, before an index of them is worth
+// its upkeep.
+@(private = "file")
+UNINDEXED_BINDINGS :: 16
 
 // The uniform and storage buffers that a frame's draws bind, by id, and
 // the bindings of each mesh the draws drew, made of them, of the context's
@@ -270,7 +275,12 @@ mesh_bindings_destroy :: proc(self: ^Mesh_Bindings) {
 @(private)
 Draw_Buffers :: struct {
 	buffers:  Uniform_Buffer_Array, // Owned.
-	bindings: map[Simple_Identity]Mesh_Bindings, // Owned.
+	// In the order that the draws first came in, so that those of the next frame
+	// find theirs one after the other.
+	bindings: [dynamic]Mesh_Bindings, // Owned.
+	// Where in `bindings` each mesh's are, while there are more than
+	// `UNINDEXED_BINDINGS`, and empty until then.
+	index:    map[Simple_Identity]int, // Owned.
 }
 
 // No buffers and no bindings. Returns memory from `allocator`; free with
@@ -279,17 +289,16 @@ Draw_Buffers :: struct {
 draw_buffers_default :: proc(allocator := context.allocator) -> Draw_Buffers {
 	return {
 		buffers = uniform_buffer_array_make(allocator),
-		bindings = make(map[Simple_Identity]Mesh_Bindings, allocator),
+		bindings = make([dynamic]Mesh_Bindings, allocator),
+		index = make(map[Simple_Identity]int, allocator),
 	}
 }
 
 @(private)
 draw_buffers_destroy :: proc(self: ^Draw_Buffers) {
 	uniform_buffer_array_destroy(&self.buffers)
-	for _, &made in self.bindings {
-		mesh_bindings_destroy(&made)
-	}
-	delete(self.bindings)
+	support.destroy_list(&self.bindings, mesh_bindings_destroy)
+	delete(self.index)
 	self^ = {}
 }
 
@@ -343,32 +352,79 @@ draw_buffers_write_storage :: proc(
 @(private = "file")
 draw_buffers_made :: proc(self: ^Draw_Buffers, epoch: u64) {
 	if self.buffers.epoch != epoch {
-		for _, &made in self.bindings {
-			mesh_bindings_destroy(&made)
-		}
+		support.destroy_all(self.bindings[:], mesh_bindings_destroy)
 		clear(&self.bindings)
+		clear(&self.index)
 	}
 }
 
 // Drops the bindings of the meshes that dropped.
 @(private)
 draw_buffers_sweep :: proc(self: ^Draw_Buffers) {
-	dropped := make([dynamic]Simple_Identity, context.temp_allocator)
-	for id, &made in self.bindings {
+	kept := 0
+	for &made, i in self.bindings {
 		if !weak_shared_is_held(&made.mesh) {
-			append(&dropped, id)
+			mesh_bindings_destroy(&made)
+			continue
+		}
+		if kept != i {
+			self.bindings[kept] = made
+		}
+		kept += 1
+	}
+	if kept == len(self.bindings) {
+		return
+	}
+	resize(&self.bindings, kept)
+	clear(&self.index)
+	draw_buffers_index(self)
+}
+
+// Fills the empty index where there are enough bindings for one.
+@(private = "file")
+draw_buffers_index :: proc(self: ^Draw_Buffers) {
+	if len(self.bindings) > UNINDEXED_BINDINGS {
+		for made, i in self.bindings {
+			self.index[made.id] = i
 		}
 	}
-	for id in dropped {
-		_, made := delete_key(&self.bindings, id)
-		mesh_bindings_destroy(&made)
+}
+
+// Where the bindings of the mesh `id` are, or -1.
+@(private = "file", require_results)
+draw_buffers_find :: proc(self: ^Draw_Buffers, id: Simple_Identity) -> int {
+	if len(self.index) != 0 {
+		return self.index[id] or_else -1
 	}
+	for made, i in self.bindings {
+		if made.id == id {
+			return i
+		}
+	}
+	return -1
+}
+
+// Drops the bindings at `at`, whose place the last take.
+@(private = "file")
+draw_buffers_remove :: proc(self: ^Draw_Buffers, at: int) {
+	removed := self.bindings[at]
+	unordered_remove(&self.bindings, at)
+	if len(self.index) != 0 {
+		delete_key(&self.index, removed.id)
+		if at < len(self.bindings) {
+			self.index[self.bindings[at].id] = at
+		}
+	}
+	mesh_bindings_destroy(&removed)
 }
 
 // The bindings of what `mesh`'s shader, `shader_id` on `gpu`, reads of
 // the context's global buffers, the frame's buffers, and the mesh's
 // textures and vertices read as storage buffers, made again where one
 // of them changed since the frame last drew the mesh.
+//
+// `cursor` is where the mesh's bindings likely are, and then after them: 0 for
+// the first of several draws, which come in the order of an earlier frame's.
 @(private = "file")
 draw_buffers_bindings :: proc(
 	self: ^Draw_Buffers,
@@ -376,12 +432,45 @@ draw_buffers_bindings :: proc(
 	context_: ^Draw_Context,
 	mesh: ^Draw_Objects,
 	shader_id: mln_gfx.Shader_Id,
+	cursor: ^int,
 ) -> (
 	bindings: mln_gfx.Bindings_Id,
 	err: mln_gfx.Gpu_Error,
 ) {
+	at := cursor^
+	if at >= len(self.bindings) || self.bindings[at].id != mesh.id {
+		at = draw_buffers_find(self, mesh.id)
+	}
+	global_epoch := context_.global_uniform_buffers.epoch
+	if at >= 0 {
+		made := &self.bindings[at]
+		textures_epoch := context_.epochs.textures if mesh.has_textures else 0
+		if made.global == global_epoch && made.own == mesh.bindings_epoch && made.textures == textures_epoch {
+			cursor^ = at + 1
+			return made.bindings.id, nil
+		}
+	}
+	return draw_buffers_make_bindings(self, gpu, context_, mesh, shader_id, at, cursor)
+}
+
+// The bindings of `mesh` that something changed for since they were made, where
+// they are at `at`, or that there are none of yet, where it is -1.
+@(private = "file")
+draw_buffers_make_bindings :: #force_no_inline proc(
+	self: ^Draw_Buffers,
+	gpu: ^mln_gfx.Gpu,
+	context_: ^Draw_Context,
+	mesh: ^Draw_Objects,
+	shader_id: mln_gfx.Shader_Id,
+	at: int,
+	cursor: ^int,
+) -> (
+	bindings: mln_gfx.Bindings_Id,
+	err: mln_gfx.Gpu_Error,
+) {
+	at := at
 	program := mesh.shader.program
-	textures: [mln_gfx.MAX_TEXTURES]Maybe(Bindings_Stamp_Texture)
+	textures: Bound_Textures
 	slots := sampled_slots(program)
 	for slot in sampled_slots_next(&slots) {
 		texture := draw_objects_texture(mesh, slot)
@@ -390,19 +479,20 @@ draw_buffers_bindings :: proc(
 		}
 		state := mesh.samplers[slot]
 		bound, sampler := draw_context_texture_binding(context_, gpu, texture, state) or_return
-		textures[slot] = Bindings_Stamp_Texture{bound, sampler}
+		textures[slot] = Bound_Texture{bound, sampler}
 	}
+	// Binding the textures may have made one.
+	textures_epoch := context_.epochs.textures if mesh.has_textures else 0
 	global := &context_.global_uniform_buffers
-	stamp := Bindings_Stamp {
-		global   = global.epoch,
-		storage  = mesh.storage_epoch,
-		textures = textures,
+	if at >= 0 {
+		made := &self.bindings[at]
+		if made.global == global.epoch && made.own == mesh.bindings_epoch && made.bound == textures {
+			// Another mesh's textures changed.
+			made.textures = textures_epoch
+			cursor^ = at + 1
+			return made.bindings.id, nil
+		}
 	}
-	if made, found := &self.bindings[mesh.id]; found && made.stamp == stamp {
-		return made.bindings.id, nil
-	}
-	_, stale := delete_key(&self.bindings, mesh.id)
-	mesh_bindings_destroy(&stale)
 	entries := entries_make()
 	for id in mln_gfx.Block_Binding(0) ..< mln_gfx.Block_Binding(mln_gfx.BUFFER_IDS) {
 		// The frame's buffer wins over the global one.
@@ -459,13 +549,33 @@ draw_buffers_bindings :: proc(
 	)
 	if err != nil {
 		support.destroy_list(&held, held_destroy)
+		if at >= 0 {
+			draw_buffers_remove(self, at)
+		}
 		return {}, err
 	}
-	self.bindings[mesh.id] = Mesh_Bindings {
-		mesh     = weak_shared_clone(&mesh.handle),
+	made := Mesh_Bindings {
+		id       = mesh.id,
+		global   = global.epoch,
+		own      = mesh.bindings_epoch,
+		textures = textures_epoch,
 		bindings = draw_context_own(context_, bindings, held),
-		stamp    = stamp,
+		mesh     = weak_shared_clone(&mesh.handle),
+		bound    = textures,
 	}
+	if at >= 0 {
+		mesh_bindings_destroy(&self.bindings[at])
+		self.bindings[at] = made
+	} else {
+		at = len(self.bindings)
+		append(&self.bindings, made)
+		if len(self.index) != 0 {
+			self.index[mesh.id] = at
+		} else {
+			draw_buffers_index(self)
+		}
+	}
+	cursor^ = at + 1
 	return bindings, nil
 }
 
@@ -488,7 +598,8 @@ when ODIN_TEST {
 		shader: mln_gfx.Shader_Id
 		shader, err = draw_context_shader(context_, gpu, &objects.shader)
 		if err == nil {
-			bindings, err = draw_buffers_bindings(self, gpu, context_, objects, shader)
+			cursor := 0
+			bindings, err = draw_buffers_bindings(self, gpu, context_, objects, shader, &cursor)
 		}
 		draw_context_put_mesh(context_, mesh, objects)
 		return bindings, err
@@ -504,10 +615,9 @@ when ODIN_TEST {
 // What, besides the draw's own state, a draw's pipeline depends on.
 @(private = "file")
 Pipeline_Variant :: struct {
-	primitive: mln_gfx.Draw_Mode_Type,
-	depth:     mln_gfx.Depth_State,
-	stencil:   mln_gfx.Stencil_State,
-	targets:   mln_gfx.Target_Formats,
+	depth:   mln_gfx.Depth_State,
+	stencil: mln_gfx.Stencil_State,
+	targets: mln_gfx.Target_Formats,
 }
 
 // One draw of a mesh among its group's: its index there, at which shaders
@@ -557,8 +667,9 @@ Draw_Objects :: struct {
 	// The vertices the shader reads as storage buffers, each with the
 	// buffer id it binds at and its buffer as of the last upload.
 	storage_vertices:            [dynamic]Draw_Objects_Storage_Vertex, // Owned.
-	// How often a buffer of `storage_vertices` changed.
-	storage_epoch:               u64,
+	// Raised when what its bindings are made of changes: a buffer of
+	// `storage_vertices`, a texture or sampler that it binds, or its shader.
+	bindings_epoch:              u64,
 	// Whether the mesh changed since its last upload, or that one didn't write
 	// all.
 	upload_dirty:                bool,
@@ -568,6 +679,8 @@ Draw_Objects :: struct {
 	// last upload.
 	has_dynamic_indexes:         bool,
 	has_dynamic_buffers:         bool,
+	// The buffer of its indexes, as of its last upload.
+	index_buffer:                Maybe(mln_gfx.Buffer_Id),
 	// The context's epoch, `dynamic_` with `has_dynamic_buffers` and `static_`
 	// without, as of its last upload.
 	uploaded_epoch:              u64,
@@ -780,16 +893,17 @@ draw_objects_upload :: proc(self: ^Draw_Objects, gpu: ^mln_gfx.Gpu, context_: ^D
 draw_objects_upload_in :: proc(self: ^Draw_Objects, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) -> mln_gfx.Gpu_Error {
 	program := self.shader.program
 	was_dirty := self.upload_dirty
-	uploaded := true
-	if was_dirty || self.has_dynamic_indexes {
+	if was_dirty || self.has_dynamic_indexes || self.index_buffer == nil {
 		if _, made := draw_indexes_buffer(&self.indexes, context_);
 		   !made && draw_indexes_len(&self.indexes, context_) == 0 {
 			// Not an assert: a host's layer type may make a mesh of no indexes.
 			return nil
 		}
 		draw_indexes_upload(&self.indexes, gpu, context_) or_return
-		_, uploaded = draw_indexes_buffer(&self.indexes, context_)
+		buffer, made := draw_indexes_buffer(&self.indexes, context_)
+		self.index_buffer = buffer if made else nil
 	}
+	uploaded := self.index_buffer != nil
 
 	// An attribute binds again where its array changed, or where the
 	// upload writes what it reads, which may be new. A failed upload
@@ -841,7 +955,7 @@ draw_objects_upload_in :: proc(self: ^Draw_Objects, gpu: ^mln_gfx.Gpu, context_:
 		bound, had := storage.uploaded_buffer.?
 		if had != ok || ok && bound != id {
 			storage.uploaded_buffer = id if ok else nil
-			self.storage_epoch += 1
+			self.bindings_epoch += 1
 		}
 	}
 
@@ -893,7 +1007,8 @@ draw_objects_program :: proc(self: ^Draw_Objects) -> ^mln_gfx.Program {
 
 // Draws the ranges `at` selects into the open pass of `target` on `gpu`,
 // the context's, with `depth_mode` and `stencil_mode`, binding the
-// buffers of the draws in `frame`. Returns whether it didn't fail; a
+// buffers of the draws in `frame`, where `cursor` finds the mesh's bindings
+// (`draw_buffers_bindings`). Returns whether it didn't fail; a
 // draw that fails fails the frame (`draw_context_fail`).
 @(private)
 draw_objects_draw :: proc(
@@ -902,11 +1017,12 @@ draw_objects_draw :: proc(
 	context_: ^Draw_Context,
 	target: Draw_Target,
 	frame: ^Draw_Buffers,
+	cursor: ^int,
 	depth_mode: mln_gfx.Depth_Mode,
 	stencil_mode: mln_gfx.Stencil_Mode,
 	at: Draw_At,
 ) -> bool {
-	err := draw_objects_draw_in(self, gpu, context_, target, frame, depth_mode, stencil_mode, at)
+	err := draw_objects_draw_in(self, gpu, context_, target, frame, cursor, depth_mode, stencil_mode, at)
 	if err != nil {
 		message := fmt.tprintf("Drawing %s failed", self.shader.program.name)
 		draw_context_fail(context_, draw_error_message(message, err))
@@ -978,7 +1094,7 @@ draw_objects_pipeline_key :: proc(
 	key = {
 		shader         = shader_id,
 		vertex_buffers = vertex_buffers,
-		state          = fixed_state(variant, &self.color_mode, self.cull_face_mode),
+		state          = fixed_state(self.mode.kind, variant, &self.color_mode, self.cull_face_mode),
 		targets        = variant.targets,
 	}
 	return {}, key, false
@@ -1020,10 +1136,9 @@ draw_objects_prepare_pipeline :: proc(
 	}
 	shader_id := draw_objects_shader_id(self, gpu, context_) or_return
 	variant := Pipeline_Variant {
-		primitive = self.mode.kind,
-		depth     = pass.depth,
-		stencil   = pass.stencil,
-		targets   = pass.targets,
+		depth   = pass.depth,
+		stencil = pass.stencil,
+		targets = pass.targets,
 	}
 	_, key, made := draw_objects_pipeline_key(self, shader_id, variant)
 	if made {
@@ -1042,11 +1157,12 @@ draw_objects_draw_in :: proc(
 	context_: ^Draw_Context,
 	target: Draw_Target,
 	frame: ^Draw_Buffers,
+	cursor: ^int,
 	depth_mode: mln_gfx.Depth_Mode,
 	stencil_mode: mln_gfx.Stencil_Mode,
 	at: Draw_At,
 ) -> mln_gfx.Gpu_Error {
-	index_buffer, uploaded := draw_indexes_buffer(&self.indexes, context_)
+	index_buffer, uploaded := self.index_buffer.?
 	if !uploaded {
 		// Not an assert that an upload failed: a mesh of no indexes, which a
 		// host's layer type may make, uploads nothing without a failure.
@@ -1060,10 +1176,9 @@ draw_objects_draw_in :: proc(
 	mode := self.mode
 	depth_mode, stencil_mode := depth_mode, stencil_mode
 	variant := Pipeline_Variant {
-		primitive = mode.kind,
-		depth     = mln_gfx.depth_state_from_depth_mode(&depth_mode),
-		stencil   = mln_gfx.stencil_state_from_stencil_mode(&stencil_mode),
-		targets   = target.targets,
+		depth   = mln_gfx.depth_state_from_depth_mode(&depth_mode),
+		stencil = mln_gfx.stencil_state_from_stencil_mode(&stencil_mode),
+		targets = target.targets,
 	}
 	pipeline, key, cached := draw_objects_pipeline_key(self, shader_id, variant)
 	if !cached {
@@ -1074,7 +1189,7 @@ draw_objects_draw_in :: proc(
 	ranges := selected(self.ranges[:], at.ranges)
 	// After the pipeline, as bindings can cost less after one
 	// (`mln_gfx.gpu_create_bindings`).
-	bindings := draw_buffers_bindings(frame, gpu, context_, self, shader_id) or_return
+	bindings := draw_buffers_bindings(frame, gpu, context_, self, shader_id, cursor) or_return
 	slots, have_slots := &self.vertex_slots.?
 	if !have_slots {
 		return mln_gfx.Gpu_Error_Invalid("its vertex slots aren't made")
@@ -1091,14 +1206,13 @@ draw_objects_draw_in :: proc(
 		scissor           = target.scissor,
 		stencil_reference = stencil_mode.ref,
 		blend_constant    = self.color_mode.blend_color,
-		line_width        = 1.0,
+		line_width        = mode.size if mln_gfx.draw_mode_primitive_type(mode) == .Line else 1.0,
 	}
 	draws: u32
 	for range in ranges {
 		if range.index_count == 0 {
 			continue
 		}
-		dynamic_.line_width = mode.size if mln_gfx.draw_mode_primitive_type(mode) == .Line else 1.0
 		start, base_vertex := segment_start(range.base_vertex) or_return
 		geometry: mln_gfx.Geometry_Id
 		found := false
@@ -1199,7 +1313,7 @@ draw_objects_read_as_storage :: proc(
 		append(&self.storage_vertices, Draw_Objects_Storage_Vertex{id, buffer, nil})
 	}
 	self.upload_dirty = true
-	self.storage_epoch += 1
+	self.bindings_epoch += 1
 }
 
 when ODIN_TEST {
@@ -1248,6 +1362,7 @@ draw_objects_set_texture :: proc(self: ^Draw_Objects, slot: mln_gfx.Texture_Slot
 		maybe_texture_destroy(&replaced)
 		self.has_textures = textures_any(&self.textures)
 		self.upload_dirty = true
+		self.bindings_epoch += 1
 	}
 }
 
@@ -1259,7 +1374,10 @@ draw_objects_set_sampler :: proc(
 	slot: mln_gfx.Texture_Slot,
 	state: Maybe(mln_gfx.Sampler_State),
 ) {
-	self.samplers[slot] = state
+	if self.samplers[slot] != state {
+		self.samplers[slot] = state
+		self.bindings_epoch += 1
+	}
 }
 
 // Replaces the indexes and the ranges drawn of them. Takes ownership of both.
@@ -1272,6 +1390,7 @@ draw_objects_replace_indexes :: proc(self: ^Draw_Objects, indexes: Draw_Indexes,
 	self.indexes = indexes
 	delete(self.ranges)
 	self.ranges = ranges
+	self.index_buffer = nil
 	self.upload_dirty = true
 }
 
@@ -1321,7 +1440,7 @@ draw_objects_set_shader_define :: proc(self: ^Draw_Objects, define: mln_gfx.Defi
 	clear(&self.pipelines)
 	draw_objects_destroy_geometry(self)
 	self.upload_dirty = true
-	self.storage_epoch += 1
+	self.bindings_epoch += 1
 }
 
 // What a mesh is made of (`resources_mesh`): `vertex_count` vertices
@@ -1662,12 +1781,13 @@ selected :: proc(ranges: []Draw_Range, selection: Maybe(support.Range(int))) -> 
 
 @(private = "file")
 fixed_state :: proc(
+	primitive: mln_gfx.Draw_Mode_Type,
 	variant: Pipeline_Variant,
 	color_mode: ^mln_gfx.Color_Mode,
 	cull: mln_gfx.Cull_Face_Mode,
 ) -> mln_gfx.Fixed_State {
 	return {
-		primitive = variant.primitive,
+		primitive = primitive,
 		cull = cull,
 		blend = color_mode.blend_function,
 		color_mask = color_mode.mask,

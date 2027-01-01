@@ -1518,6 +1518,7 @@ group_render_range :: proc(
 		paint_parameters_render_tile_clipping_masks(parameters, gpu, self.stencil_tiles[:])
 	}
 	masked_run := -1 // None.
+	bindings_cursor := 0
 	drawn := true
 	target, open := paint_parameters_draw_target(parameters)
 	if !open {
@@ -1585,7 +1586,17 @@ group_render_range :: proc(
 			global_index = u32(index),
 			ranges       = draw.ranges,
 		}
-		if !draw_objects_draw(objects, gpu, parameters.context_, target, &self.buffers, depth, stencil, at) {
+		if !draw_objects_draw(
+			objects,
+			gpu,
+			parameters.context_,
+			target,
+			&self.buffers,
+			&bindings_cursor,
+			depth,
+			stencil,
+			at,
+		) {
 			drawn = false
 		}
 		draw_context_put_mesh(parameters.context_, &draw.mesh, objects)

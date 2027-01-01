@@ -313,7 +313,8 @@ draw_it :: proc(
 	stencil_mode.ref = stencil
 	target, open := paint_parameters_draw_target(&scene.parameters)
 	testing.expect(t, open, loc = loc)
-	drawn := draw_objects_draw(objects, gpu, context_, target, &scene.frame, depth, stencil_mode, at)
+	cursor := 0
+	drawn := draw_objects_draw(objects, gpu, context_, target, &scene.frame, &cursor, depth, stencil_mode, at)
 	draw_context_put_mesh(context_, mesh, objects)
 	testing.expect(t, mln_gfx.gpu_end_pass(gpu) == nil, loc = loc)
 	return drawn
@@ -557,11 +558,11 @@ port__draw__objects__a_change_remakes_what_it_touches :: proc(t: ^testing.T) {
 			testing.expect(t, has_pulled)
 			vertices := drawn_vertices(context_, 4)
 			defer vertex_buffer_destroy(&vertices)
-			epoch := draw_context_mesh(context_, &mesh).storage_epoch
+			epoch := draw_context_mesh(context_, &mesh).bindings_epoch
 			objects_mesh_read_as_storage(&mesh, &res, pulled, vertex_buffer_clone(&vertices))
 			expect_made(t, scene, &mesh, {4, 1, 7})
 			// The change and the buffer that the upload made.
-			testing.expect_value(t, draw_context_mesh(context_, &mesh).storage_epoch, epoch + 2)
+			testing.expect_value(t, draw_context_mesh(context_, &mesh).bindings_epoch, epoch + 2)
 			objects_mesh_read_as_storage(&mesh, &res, pulled, nil)
 			expect_made(t, scene, &mesh, {4, 1, 8})
 

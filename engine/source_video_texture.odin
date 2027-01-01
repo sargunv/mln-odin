@@ -474,9 +474,7 @@ video_converter_convert :: proc(
 			append(&plane_ids, texture.id)
 		}
 	}
-	if texture := draw_context_texture(context_, target); texture != nil {
-		texture2_d_set_size(texture, size)
-	}
+	draw_context_set_texture_size(context_, target, size)
 	target_id := draw_context_create_texture(context_, gpu, target) or_return
 	return video_converter_draw(
 		self,
@@ -521,9 +519,7 @@ video_converter_upload :: proc(
 		entry.format = format
 		entry.size = size
 	}
-	if texture := draw_context_texture(context_, &entry.texture); texture != nil {
-		texture2_d_set_format(texture, format)
-	}
+	draw_context_set_texture_format(context_, &entry.texture, format)
 	draw_context_upload_texture_data(context_, gpu, &entry.texture, data, size) or_return
 	return store_shared_clone(&entry.texture), nil
 }

@@ -354,6 +354,121 @@ draw__context__tests__mesh_upload_still_writes_mutated_dynamic_buffers_and_textu
 	)
 }
 
+// Draws of an image with the vertices of `pos`.
+@(rodata)
+textured_attributes := [?]mln_gfx.Attribute{{name = "pos", format = .Short2}}
+
+@(rodata)
+textured_textures := [?]mln_gfx.Program_Texture{{name = "image", stages = .Fragment}}
+
+// Not written after start.
+textured_program := mln_gfx.Program {
+	name       = "TexturedBindTestProgram",
+	projection = .None,
+	attributes = textured_attributes[:],
+	textures   = textured_textures[:],
+	sources    = mln_gfx.SOURCES_NONE,
+}
+
+// A frame keeps the bindings of each of its meshes, also of more than it
+// searches one by one, drops those of dropped meshes, and makes those of a mesh
+// again when its texture takes another size or sampler.
+@(test)
+draw__context__tests__draw_buffers_caches_many_meshes_and_invalidates_on_texture_or_sampler_change :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	with_context(
+		t,
+		proc(t: ^testing.T, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
+			textured_mesh :: proc(
+				context_: ^Draw_Context,
+				vertices: ^Vertex_Buffer,
+				texture: ^Texture,
+			) -> Objects_Mesh {
+				attributes := vertex_attribute_array_make()
+				shared := shared_attribute_make(vertex_buffer_clone(vertices), .Short2, 0, 4)
+				vertex_attribute_array_set(&attributes, "pos", shared)
+				textures: Textures
+				textures[0] = store_shared_clone(texture)
+				return objects_mesh_make(
+					context_,
+					draw_context_shader_key(context_, &textured_program, {}, .Mercator),
+					mln_gfx.COLOR_MODE_ALPHA_BLENDED,
+					mln_gfx.CULL_FACE_MODE_DISABLED,
+					Draw_Geometry {
+						vertices = attributes,
+						vertex_count = 3,
+						mode = mln_gfx.DRAW_MODE_TRIANGLES,
+						indexes = draw_context_add_indexes(
+							context_,
+							indexes_make(slice.clone_to_dynamic([]u16{0, 1, 2})),
+						),
+						ranges = slice.clone_to_dynamic([]Draw_Range{draw_range_indexes(0)}),
+					},
+					textures,
+				)
+			}
+			// The bindings of `mesh`, which are made.
+			bind :: proc(
+				t: ^testing.T,
+				buffers: ^Draw_Buffers,
+				gpu: ^mln_gfx.Gpu,
+				context_: ^Draw_Context,
+				mesh: ^Objects_Mesh,
+				loc := #caller_location,
+			) -> mln_gfx.Bindings_Id {
+				id, err := draw_buffers_bind(buffers, gpu, context_, mesh)
+				testing.expectf(t, err == nil, "the bindings: %v", err, loc = loc)
+				return id
+			}
+
+			vertices := draw_context_add_vertices(context_, slice.clone_to_dynamic([][2]i16{{0, 0}, {1, 0}, {0, 1}}))
+			defer vertex_buffer_destroy(&vertices)
+			res := Resources {
+				gpu      = gpu,
+				context_ = context_,
+			}
+			texels: [64]u8
+			texture := resources_texture(&res, .Rgba8_Unorm, mln_gfx.SAMPLER_STATE_DEFAULT)
+			defer store_shared_destroy(&texture)
+			testing.expect(t, resources_write_texture(&res, &texture, texels[:16], {2, 2}) == nil)
+
+			buffers := draw_buffers_default()
+			defer draw_buffers_destroy(&buffers)
+			meshes := make([dynamic]Objects_Mesh)
+			defer support.destroy_list(&meshes, objects_mesh_destroy)
+			for _ in 0 ..< 24 {
+				append(&meshes, textured_mesh(context_, &vertices, &texture))
+			}
+			first := bind(t, &buffers, gpu, context_, &meshes[0])
+			for &mesh in meshes[1:] {
+				bind(t, &buffers, gpu, context_, &mesh)
+			}
+			testing.expect_value(t, draw_buffers_bound_meshes(&buffers), 24)
+			testing.expect_value(t, bind(t, &buffers, gpu, context_, &meshes[0]), first)
+
+			linear := mln_gfx.SAMPLER_STATE_DEFAULT
+			linear.filter = .Linear
+			resources_set_sampler(&res, &texture, linear)
+			resampled := bind(t, &buffers, gpu, context_, &meshes[0])
+			testing.expect(t, resampled != first, "the sampler")
+
+			testing.expect(t, resources_write_texture(&res, &texture, texels[:], {4, 4}) == nil)
+			resized := bind(t, &buffers, gpu, context_, &meshes[0])
+			testing.expect(t, resized != resampled, "the size")
+
+			for _ in 0 ..< 12 {
+				dropped := pop(&meshes)
+				objects_mesh_destroy(&dropped)
+			}
+			draw_buffers_sweep(&buffers)
+			testing.expect_value(t, draw_buffers_bound_meshes(&buffers), 12)
+			testing.expect_value(t, bind(t, &buffers, gpu, context_, &meshes[0]), resized)
+		},
+	)
+}
+
 // What draws share stays in the context's stores while a handle to it lasts,
 // and goes once the last one drops and the context destroys what the
 // renderer released.
