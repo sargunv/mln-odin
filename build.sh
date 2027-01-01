@@ -256,7 +256,8 @@ package_defines() {
 	tools/render_test | tools/render_test/*)
 		echo "MLN_TESTING=true MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true MLN_ENGINE_MLT_V2=true"
 		;;
-	tools/bench) echo "MLN_BENCH=true" ;;
+	# On macOS it draws with Vulkan too, where MLN_RENDER_BACKEND says so.
+	tools/bench) echo "MLN_BENCH=true${apple:+ MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true}" ;;
 	tools/wasm_test) echo "MLN_TESTING=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	tools/webgpu_test | tools/webgl2_test) echo "MLN_TESTING=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;

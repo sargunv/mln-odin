@@ -1,5 +1,7 @@
 package mln_tools_bench
 
+import mln_engine "mln:engine"
+
 // More code in the harness, which no scenario runs, so that the code of the
 // rest lies at other addresses: main.odin's `layout_probe`, which the binary
 // keeps but never calls. The instructions a scenario retires can change with
@@ -20,3 +22,4 @@ MLN_BENCH_HARNESS :: #config(MLN_BENCH_HARNESS, "")
 // build driver turns it on for this package.
 MLN_BENCH_MTL :: #config(MLN_BENCH, false) && ODIN_OS == .Darwin
 MLN_BENCH_D3D12 :: #config(MLN_BENCH, false) && ODIN_OS == .Windows
+MLN_BENCH_VULKAN :: #config(MLN_BENCH, false) && mln_engine.HAS_VULKAN

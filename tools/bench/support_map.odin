@@ -18,6 +18,8 @@ import "core:os"
 // feature: bench
 @(require) import mln_mtl "mln:backends/metal"
 // feature: bench
+@(require) import mln_vulkan "mln:backends/vulkan"
+// feature: bench
 @(require) import mln_builtins "mln:builtins"
 import mln_engine "mln:engine"
 // feature: bench
@@ -174,6 +176,14 @@ when ODIN_TEST || mln_engine.FEATURE_BENCH {
 					name = strings.clone(name, allocator),
 					backend = strings.clone("OpenGL", allocator),
 					software = software,
+				}
+			}
+		case mln_engine.Backend_Ref_Vulkan:
+			when mln_engine.HAS_VULKAN {
+				return {
+					name = strings.clone(mln_vulkan.renderer_backend_device_name(it), allocator),
+					backend = strings.clone("Vulkan", allocator),
+					software = mln_vulkan.renderer_backend_is_software_device(it),
 				}
 			}
 		case:
