@@ -2006,6 +2006,7 @@ tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-illumination-an
 tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-igor/style.json	file	err	data	missing field `type` at line 50 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-multidirectional/style.json	file	err	data	missing field `type` at line 50 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-standard/style.json	file	err	data	missing field `type` at line 50 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-partly-covered-drape/style.json	file	err	data	missing field `type` at line 59 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/terrain/icon-on-block/style.json	file	err	data	missing field `type` at line 61 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/terrain/icon-on-block/style.json	source:points	ok	48:2c180f22e0629d4a	ok	48:2c180f22e0629d4a
 tools/render-test/testdata/mln-rs/tests/static/terrain/icon-sort-key-on-own-ground/style.json	file	err	data	missing field `type` at line 90 column 1	err	data	missing field `type`

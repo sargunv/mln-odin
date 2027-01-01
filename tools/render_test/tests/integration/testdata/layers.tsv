@@ -643,6 +643,7 @@ testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-comb
 testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-igor/style.json	2	02d49b1ddfd5bbcd	63aacfab4185ac6b
 testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-multidirectional/style.json	2	0d91177d8507831c	69eea7c4b9152711
 testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-standard/style.json	2	ed5ba25e95722d2f	78208bbc67e4d533
+testdata/mln-rs/tests/static/terrain/hillshade-partly-covered-drape/style.json	2	8161df741fa59eec	cb680192fe74f42e
 testdata/mln-rs/tests/static/terrain/icon-on-block/style.json	2	2371eac9a5938798	c01436442029c11a
 testdata/mln-rs/tests/static/terrain/icon-sort-key-on-own-ground/style.json	2	aba2358a9b121e7c	6cd6c6d565589a94
 testdata/mln-rs/tests/static/terrain/translated-icon-on-block/style.json	2	5445641038cc38f6	4e47cbe5b5bdb3bc

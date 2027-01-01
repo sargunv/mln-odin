@@ -101,6 +101,10 @@ terrain_surface_unpack :: proc(self: ^Terrain_Surface) -> Dem_Unpack {
 // `surface_shading_program` using the extra stack uniform and per-tile
 // storage blocks supplied here.
 //
+// Such a drape keeps 10 bits of each color channel and 2 of alpha, and its
+// mips average covered and empty texels, so a program that needs a texel's
+// coverage reads it from a color channel that the layer draws it into.
+//
 // An implementation embeds this interface and points it at its vtable. The
 // layer that lends it owns it.
 Surface_Shading :: struct {

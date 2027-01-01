@@ -26,7 +26,8 @@ package mln_engine
 // `Gpu_Error_Unknown_Id`, destroying a resource that live pipelines,
 // bindings or geometry were made of fails with `Gpu_Error_In_Use` (in
 // debug builds, as every backend's), and a pass, a draw or a flush out of
-// order fails with `Gpu_Error_Invalid`, as does a pass that loads a depth
+// order fails with `Gpu_Error_Invalid`, as does a draw of a pipeline made for
+// attachments of other formats than its pass's, a pass that loads a depth
 // or stencil that the last pass into its texture discarded, whose draws
 // would test undefined values, or that draws into a depth and stencil
 // paired with another color (`fake_gpu_pair_attachments`). A readback
@@ -256,7 +257,8 @@ when FEATURE_TESTING {
 		shaders:                     mln_gfx.Slot_Map(mln_gfx.Shader_Id, struct {}), // Owned.
 		// How many shaders were made, destroyed ones too.
 		shaders_made:                int,
-		pipelines:                   mln_gfx.Slot_Map(mln_gfx.Pipeline_Id, struct {}), // Owned.
+		// The attachments' formats that each pipeline was made for.
+		pipelines:                   mln_gfx.Slot_Map(mln_gfx.Pipeline_Id, mln_gfx.Target_Formats), // Owned.
 		// The shaders that a pipeline was made of.
 		piped_shaders:               map[mln_gfx.Shader_Id]struct{}, // Owned.
 		bindings:                    mln_gfx.Slot_Map(mln_gfx.Bindings_Id, struct {}), // Owned.
@@ -267,6 +269,8 @@ when FEATURE_TESTING {
 		readbacks:                   mln_gfx.Slot_Map(mln_gfx.Readback_Id, int), // Owned.
 		dependents:                  mln_gfx.Dependents, // Owned.
 		in_pass:                     bool,
+		// The formats of the open pass's attachments.
+		open_targets:                Maybe(mln_gfx.Target_Formats),
 		// The depth and stencil attachment of the open pass.
 		open_depth_stencil:          Maybe(mln_gfx.Depth_Stencil_Attachment),
 		// Whether the last pass into each depth texture discarded its depth,
@@ -296,7 +300,7 @@ when FEATURE_TESTING {
 			mip_generations = make(map[mln_gfx.Texture_Id]int, allocator),
 			samplers = mln_gfx.slot_map_make(mln_gfx.Sampler_Id, struct {}, nil, allocator),
 			shaders = mln_gfx.slot_map_make(mln_gfx.Shader_Id, struct {}, nil, allocator),
-			pipelines = mln_gfx.slot_map_make(mln_gfx.Pipeline_Id, struct {}, nil, allocator),
+			pipelines = mln_gfx.slot_map_make(mln_gfx.Pipeline_Id, mln_gfx.Target_Formats, nil, allocator),
 			piped_shaders = make(map[mln_gfx.Shader_Id]struct{}, allocator),
 			bindings = mln_gfx.slot_map_make(mln_gfx.Bindings_Id, struct {}, nil, allocator),
 			bound = make([dynamic]Fake_Gpu_Bound, allocator),
@@ -741,7 +745,7 @@ when FEATURE_TESTING {
 		append(&self.shader_calls, Shader_Call_Create_Pipeline(mln_gfx.pipeline_desc_to_key(desc^, self.allocator)))
 		fake_gpu_build_failure(self, .Pipelines) or_return
 		self.piped_shaders[desc.shader] = {}
-		return mln_gfx.dependents_insert_pipeline(&self.dependents, &self.pipelines, desc.shader, {}), nil
+		return mln_gfx.dependents_insert_pipeline(&self.dependents, &self.pipelines, desc.shader, desc.targets), nil
 	}
 
 	@(private = "file")
@@ -843,7 +847,7 @@ when FEATURE_TESTING {
 		if !has_color && !has_depth {
 			return mln_gfx.Gpu_Error_Invalid("a pass without attachments")
 		}
-		_ = mln_gfx.check_pass(desc, fake_gpu_texture_info, self) or_return
+		target := mln_gfx.check_pass(desc, fake_gpu_texture_info, self) or_return
 		if has_depth {
 			if paired, ok := self.paired[attachment.texture]; ok && (!has_color || color.texture != paired) {
 				return mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s: a depth and stencil with another color", desc.label))
@@ -861,6 +865,7 @@ when FEATURE_TESTING {
 			}
 		}
 		self.in_pass = true
+		self.open_targets = target.targets
 		self.open_depth_stencil = desc.depth_stencil
 		append(&self.passes, Fake_Gpu_Pass{strings.clone(desc.label, self.allocator), desc.depth_stencil})
 		return nil
@@ -872,7 +877,12 @@ when FEATURE_TESTING {
 		if !self.in_pass {
 			return mln_gfx.no_pass("a draw")
 		}
-		mln_gfx.slot_map_check(&self.pipelines, draw.pipeline) or_return
+		made_for := mln_gfx.slot_map_require(&self.pipelines, draw.pipeline) or_return
+		if self.open_targets != made_for^ {
+			return mln_gfx.Gpu_Error_Invalid(
+				fmt.tprintf("a pipeline for %v in a pass over %v", made_for^, self.open_targets),
+			)
+		}
 		mln_gfx.slot_map_check(&self.bindings, draw.bindings) or_return
 		mln_gfx.slot_map_check(&self.geometry, draw.geometry) or_return
 		append(&self.scissors, Fake_Gpu_Scissor{max(len(self.passes) - 1, 0), draw.dynamic_.scissor})

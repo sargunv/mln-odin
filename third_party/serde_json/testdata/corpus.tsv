@@ -399,7 +399,7 @@ tools/expression-test/testdata/mln-rs/tests/to-string/color-alpha/test.json	ok	2
 tools/render-test/allowed-ohos-llvmpipe.json	ok	1332:c11f96b4618d9b4f	1447:d5d1eea801e7eb0b	1332:c11f96b4618d9b4f
 tools/render-test/allowed-opengl.json	ok	1049:1ac884c74ea860c0	1126:4ebb55cf94da7c88	1049:1ac884c74ea860c0
 tools/render-test/allowed-swiftshader.json	ok	1543:68b15f7bd47f05c5	1677:a547bbac6c8f8291	1543:68b15f7bd47f05c5
-tools/render-test/allowed.json	ok	8223:372ca6f76fa0f120	9003:56203f818512905e	8223:372ca6f76fa0f120
+tools/render-test/allowed.json	ok	8223:661eaeb1e59fc28f	9003:a6bb01942c687edb	8223:661eaeb1e59fc28f
 tools/render-test/expectations/query/fill-features-in/rotated/expected.json	ok	12535:64267231c3484966	27482:82b4957e03fa6102	12535:64267231c3484966
 tools/render-test/expectations/query/fill-features-in/tilted/expected.json	ok	4567:87d1be6fdffa01fc	9881:9df6131011983ad6	4567:87d1be6fdffa01fc
 tools/render-test/expectations/query/fill-translate-anchor/viewport/expected.json	ok	4587:a7065a7edf880429	10066:1eb1f96545ad96ed	4587:a7065a7edf880429
@@ -1302,6 +1302,7 @@ tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-illumination-an
 tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-igor/style.json	ok	722:0e3dfe6c8e67c362	1028:b03efdc8047c42b2	722:0e3dfe6c8e67c362
 tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-multidirectional/style.json	ok	745:cd3b17060e66a7c4	1051:d07ee15ed4fb4920	745:cd3b17060e66a7c4
 tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-illumination-anchor/viewport-standard/style.json	ok	729:f989e8f3e1d12314	1035:29aed5b583572418	729:f989e8f3e1d12314
+tools/render-test/testdata/mln-rs/tests/static/terrain/hillshade-partly-covered-drape/style.json	ok	779:6714efcd76cb4d12	1149:79fc549f87926c48	779:6714efcd76cb4d12
 tools/render-test/testdata/mln-rs/tests/static/terrain/icon-on-block/style.json	ok	747:3de20d0a491b3ec6	1150:2ab77bb5d06743f0	747:3de20d0a491b3ec6
 tools/render-test/testdata/mln-rs/tests/static/terrain/icon-sort-key-on-own-ground/style.json	ok	1050:87ed3af6292f5a96	1857:f301ddab9f141558	1050:87ed3af6292f5a96
 tools/render-test/testdata/mln-rs/tests/static/terrain/translated-icon-on-block/style.json	ok	870:ba3b132c4ccd7776	1468:3678b31f3d7dcb9c	870:ba3b132c4ccd7776

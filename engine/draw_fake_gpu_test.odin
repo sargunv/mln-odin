@@ -97,7 +97,14 @@ port__draw__fake_gpu__resources_live_until_destroyed_after_what_was_made_of_them
 	}
 	unpiped, unpiped_err := mln_gfx.gpu_create_bindings(gpu, &bindings_desc)
 	testing.expect_value(t, error_text(unpiped_err), "")
-	pipeline, pipeline_err := mln_gfx.gpu_create_pipeline(gpu, &{shader = shader, state = FIXED_STATE})
+	targets := mln_gfx.Target_Formats {
+		color        = .Rgba8_Unorm,
+		sample_count = 1,
+	}
+	pipeline, pipeline_err := mln_gfx.gpu_create_pipeline(
+		gpu,
+		&{shader = shader, state = FIXED_STATE, targets = targets},
+	)
 	testing.expect_value(t, error_text(pipeline_err), "")
 	bindings, bindings_err := mln_gfx.gpu_create_bindings(gpu, &bindings_desc)
 	testing.expect_value(t, error_text(bindings_err), "")
@@ -451,7 +458,14 @@ port__draw__fake_gpu__unknown_resources_and_open_passes_fail_each_call :: proc(t
 	testing.expect_value(t, error_text(unindexed), "no such buffer")
 	geometry, geometry_err := mln_gfx.gpu_create_geometry(gpu, &{shader = shader, index_buffer = buffer})
 	testing.expect_value(t, error_text(geometry_err), "")
-	pipeline, _ := mln_gfx.gpu_create_pipeline(gpu, &{shader = shader, state = FIXED_STATE})
+	targets := mln_gfx.Target_Formats {
+		color        = .Rgba8_Unorm,
+		sample_count = 1,
+	}
+	pipeline, _ := mln_gfx.gpu_create_pipeline(gpu, &{shader = shader, state = FIXED_STATE, targets = targets})
+	// For a pass over a depth too.
+	targets.depth_stencil = .Depth24_Plus_Stencil8
+	other, _ := mln_gfx.gpu_create_pipeline(gpu, &{shader = shader, state = FIXED_STATE, targets = targets})
 
 	testing.expect_value(t, error_text(mln_gfx.gpu_generate_mipmaps(gpu, {})), "no such texture")
 	testing.expect_value(t, error_text(mln_gfx.gpu_write_texture_from_gpu(gpu, {}, nil, nil)), "no such texture")
@@ -481,6 +495,8 @@ port__draw__fake_gpu__unknown_resources_and_open_passes_fail_each_call :: proc(t
 	for &drawn in draws {
 		testing.expect_value(t, error_text(mln_gfx.gpu_draw(gpu, &drawn.draw)), drawn.text)
 	}
+	mismatched := error_text(mln_gfx.gpu_draw(gpu, &{pipeline = other, bindings = bindings, geometry = geometry}))
+	testing.expectf(t, strings.has_prefix(mismatched, "a pipeline for "), "another pass's formats: %q", mismatched)
 	testing.expect_value(t, len(fake.scissors), 1)
 	testing.expect_value(
 		t,

@@ -60,9 +60,15 @@ import mln_style "mln:style"
 import "mln:support"
 import glam "mln:third_party/glam"
 
-// The format of a drape's texture.
+// The format of the texture of a drape that holds colors.
 @(private = "file")
 COLOR :: mln_gfx.Texture_Format.Rgba8_Unorm
+// The format of the texture of a drape that the surface shades, which holds
+// slopes: shading amplifies their rounding, so 8 bits show as terraces where the
+// DEM is magnified. Of `COLOR`'s bytes a texel. Its alpha has only 2 bits, so the
+// surface doesn't read coverage from it.
+@(private = "file")
+LIT_COLOR :: mln_gfx.Texture_Format.Rgb10a2_Unorm
 // The format of the depth and stencil the drapes draw with.
 @(private)
 DEPTH_STENCIL :: mln_gfx.Texture_Format.Depth24_Plus_Stencil8
@@ -282,8 +288,8 @@ lit_drape_size :: proc(tile_size: u16, max_texture_size: u32) -> u32 {
 	return max(min(u32(tile_size), max_texture_size), 1)
 }
 
-// The bytes of a drape's texture of `side` texels a side, with its mips,
-// as `texture2_d_bytes` counts them.
+// The bytes of a drape's texture of `side` texels a side, plain or surface-lit,
+// whose formats take the same, with its mips, as `texture2_d_bytes` counts them.
 @(private, require_results)
 texture_bytes :: proc(side: u32) -> u64 {
 	bytes_ := attachment_bytes({side, side}, COLOR)
@@ -432,6 +438,12 @@ drape_key_destroy :: proc(self: ^Drape_Key) {
 	delete(self.tiles)
 	support.arc_release(self.global_state)
 	self^ = {}
+}
+
+// The format of the texture of a drape that is drawn from the key.
+@(private = "file", require_results)
+drape_key_format :: proc(self: ^Drape_Key) -> mln_gfx.Texture_Format {
+	return LIT_COLOR if self.lit else COLOR
 }
 
 // What the drapes of the key's stack are, to its layers.
@@ -1754,15 +1766,16 @@ drapes_finish_update :: proc(self: ^Drapes, context_: ^Draw_Context) {
 					draws ||= group_draws(&group)
 				}
 			}
-			texture, textured := drape.texture.?
+			texture, textured := &drape.texture.?
+			format := drape_key_format(&drape.key)
 			if !draws {
 				stack_drape_recycle_texture(&drape, &self.pool)
 				drape.updated = false
 				stack_drape_set_drawn(&drape, self.allocator)
-			} else if !textured || texture.size != drape.size {
+			} else if !textured || texture.size != drape.size || !has_format(context_, &texture.texture, format) {
 				stack_drape_recycle_texture(&drape, &self.pool)
 				drape.texture = Stack_Drape_Texture {
-					texture = take_or_create_texture(&self.pool, context_, drape.size),
+					texture = take_or_create_texture(&self.pool, context_, drape.size, format),
 					size    = drape.size,
 				}
 			}
@@ -2359,6 +2372,7 @@ drape_render :: proc(
 		return draw_error_message("Making a drape's texture failed", color_err)
 	}
 	clear_: mln_gfx.Load_Op(mln_gfx.Rgba) = {0.0, 0.0, 0.0, 0.0}
+	format := drape_key_format(&drape.key)
 	frame_texture, has_frame_texture := layer_composite_frame_texture_for(layer_composite, drape.groups.composited[:])
 	pass := Open_Pass {
 		label = "drape",
@@ -2367,7 +2381,7 @@ drape_render :: proc(
 		// pass reads.
 		depth_stencil = mln_gfx.depth_stencil_attachment_cleared(depth_stencil, .Discard),
 		size = size,
-		targets = {color = COLOR, depth_stencil = DEPTH_STENCIL, sample_count = 1},
+		targets = {color = COLOR if has_frame_texture else format, depth_stencil = DEPTH_STENCIL, sample_count = 1},
 	}
 	// The layers above the lowest group that draws without depth
 	// draw after the opaque pass, in their order.
@@ -2405,7 +2419,7 @@ drape_render :: proc(
 				label = "drape",
 				color = mln_gfx.Color_Attachment{texture = color, load = clear_},
 				size = size,
-				targets = {color = COLOR, sample_count = 1},
+				targets = {color = format, sample_count = 1},
 			}
 			presented = paint_parameters_present_frame(&drape_parameters, gpu, present)
 		}
@@ -2451,27 +2465,40 @@ recycle_into :: proc(pool: ^[dynamic]Stack_Drape_Texture, texture: Texture, side
 	}
 }
 
-// Reuses a pooled drape texture of `side` texels if available, otherwise
-// allocates a new one in `context_`. The caller owns the result.
+// Whether `texture`, of `context_`'s store, is of `format`.
 @(private = "file", require_results)
-take_or_create_texture :: proc(pool: ^[dynamic]Stack_Drape_Texture, context_: ^Draw_Context, side: u32) -> Texture {
-	for pooled, index in pool {
-		if pooled.size == side {
-			unordered_remove(pool, index)
-			return pooled.texture
-		}
-	}
-	return drape_texture(context_, side)
+has_format :: proc(context_: ^Draw_Context, texture: ^Texture, format: mln_gfx.Texture_Format) -> bool {
+	stored := draw_context_texture(context_, texture)
+	return stored != nil && stored.format == format
 }
 
-// A drape's texture of `side` texels a side, made in `context_`'s store,
+// Reuses a pooled drape texture of `side` texels and `format` if available,
+// otherwise allocates a new one in `context_`. The caller owns the result.
+@(private = "file", require_results)
+take_or_create_texture :: proc(
+	pool: ^[dynamic]Stack_Drape_Texture,
+	context_: ^Draw_Context,
+	side: u32,
+	format: mln_gfx.Texture_Format,
+) -> Texture {
+	for &pooled, index in pool {
+		if pooled.size == side && has_format(context_, &pooled.texture, format) {
+			texture := pooled.texture
+			unordered_remove(pool, index)
+			return texture
+		}
+	}
+	return drape_texture(context_, side, format)
+}
+
+// A drape's texture of `side` texels a side and `format`, made in `context_`'s store,
 // mipmapped and sampled through its mips, anisotropically, clamped to its
 // edges. The caller owns the result.
 @(private = "file", require_results)
-drape_texture :: proc(context_: ^Draw_Context, side: u32) -> Texture {
+drape_texture :: proc(context_: ^Draw_Context, side: u32, format: mln_gfx.Texture_Format) -> Texture {
 	texture := TEXTURE2_D_DEFAULT
 	texture.size = {side, side}
-	texture.format = COLOR
+	texture.format = format
 	texture.render_target = true
 	texture.mipmapped = true
 	texture.sampler = {

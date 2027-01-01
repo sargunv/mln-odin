@@ -675,6 +675,13 @@ CIRCLE :: `{
     "layers": [{"id": "circle", "type": "circle", "source": "point"}]
 }`
 
+// Another layer of `CIRCLE`'s source.
+SECOND_CIRCLE :: `{
+    "version": 8,
+    "sources": {},
+    "layers": [{"id": "circle2", "type": "circle", "source": "point"}]
+}`
+
 // A change of a layer in the second of two stacks draws only that stack's
 // drapes again.
 @(test)
@@ -1201,15 +1208,7 @@ render__tests__drape_redraws__a_hillshade_lighting_mode_switch_redraws_while_zoo
 	// viewport-lit or map-lit, by bracketing it with non-draped circle layers.
 	draped_map_add_layer(&map_, CIRCLE, "fill")
 	draped_map_add_layer(&map_, VIEWPORT_LIT_HILLSHADE, "fill")
-	draped_map_add_layer(
-		&map_,
-		`{
-            "version": 8,
-            "sources": {},
-            "layers": [{"id": "circle2", "type": "circle", "source": "point"}]
-        }`,
-		"fill",
-	)
+	draped_map_add_layer(&map_, SECOND_CIRCLE, "fill")
 	draped_map_edit(
 		&map_,
 		set_layer_property(
@@ -1228,6 +1227,35 @@ render__tests__drape_redraws__a_hillshade_lighting_mode_switch_redraws_while_zoo
 	zoom_to(&map_, 2.20)
 	_, _, drawn := draped_map_frame_status(&map_)
 	expect_drapes(t, hillshade[:], drawn, "standalone hillshade stack must redraw when lighting mode flips")
+}
+
+// Under a memory limit that leaves every drape the same side, a hillshade that
+// switches between slopes and colors draws into a texture of the format of what
+// it then holds, not into the one it had, or one that a drape of the other kind
+// let go of.
+@(test)
+render__tests__drape_redraws__a_hillshade_lighting_mode_switch_draws_at_an_unchanged_side :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	map_, drapes := settled(t, tiles_default())
+	defer draped_map_destroy(&map_)
+	draped_map_add_layer(&map_, CIRCLE, "fill")
+	draped_map_add_layer(&map_, VIEWPORT_LIT_HILLSHADE, "fill")
+	draped_map_add_layer(&map_, SECOND_CIRCLE, "fill")
+	map_.terrain.drape_memory_limit = DRAPE_BYTES
+	// While it moves, the map keeps the textures that its drapes let go of.
+	map_.camera_moving = true
+	draped_map_settle(&map_)
+	sides := draped_map_texture_sides(&map_)
+	for drape in sides {
+		testing.expectf(t, drape.side == sides[0].side, "one side: %v", sides)
+	}
+	hillshade := in_stack(drapes, 1)
+	for anchor in ([?]string{`"map"`, `"viewport"`, `"map"`}) {
+		draped_map_edit(&map_, set_layer_property("hillshade", "hillshade-illumination-anchor", anchor))
+		expect_drapes(t, hillshade[:], draped_map_settle(&map_), anchor)
+		now := draped_map_texture_sides(&map_)
+		testing.expectf(t, slice.equal(now, sides), "%s: %v, not %v", anchor, now, sides)
+	}
 }
 
 // A paint transition that finishes on the same frame as a zoom move redraws
