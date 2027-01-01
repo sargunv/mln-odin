@@ -495,10 +495,14 @@ loader_builder_build :: proc(self: Loader_Builder) -> ^Loader {
 		sources.database = self.database
 		self.database = nil
 	}
-	// PMTiles archives load through the same file sources, but a PMTiles
-	// archive inside another isn't one.
-	archives := new_loader(sources_clone(&sources), allocator)
-	sources.pmtiles = &pm_tiles_file_source_create(&archives.file_source, pool, allocator).file_source
+	when FEATURE_PMTILES {
+		// PMTiles archives load through the same file sources, but a PMTiles
+		// archive inside another isn't one.
+		archives := new_loader(sources_clone(&sources), allocator)
+		sources.pmtiles = &pm_tiles_file_source_create(&archives.file_source, pool, allocator).file_source
+	} else {
+		pool_destroy(&pool)
+	}
 	loader_builder_destroy(&self)
 	return new_loader(sources, allocator)
 }

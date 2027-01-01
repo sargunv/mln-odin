@@ -21,6 +21,11 @@ FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
 // `FEATURE_SYSTEM_FONTS` turns it on too.
 FEATURE_FONT_FACE_SHAPER :: #config(MLN_ENGINE_FONT_FACE_SHAPER, true) || FEATURE_SYSTEM_FONTS
 
+// PMTiles archives (`pmtiles://` URLs), read with the pmtiles package. Without it
+// such a URL is one that no file source knows, which the network is asked for as it
+// is.
+FEATURE_PMTILES :: #config(MLN_ENGINE_PMTILES, true)
+
 // Mapbox Vector Tiles (MVT), decoded with fast_mvt. Without it, MVT sources draw
 // nothing: their tiles load and have no data (`tile_tile_data_from_mvt`).
 FEATURE_MVT :: #config(MLN_ENGINE_MVT, true)

@@ -16,6 +16,7 @@ port__config__features_agree_with_the_packages_that_read_them :: proc(t: ^testin
 	testkit.begin(t)
 
 	#assert(FEATURE_METAL == mln_engine.FEATURE_METAL)
+	#assert(FEATURE_PMTILES == mln_engine.FEATURE_PMTILES)
 	#assert(FEATURE_MVT == mln_engine.FEATURE_MVT)
 	#assert(FEATURE_MLT == mln_engine.FEATURE_MLT)
 	#assert(FEATURE_MLT_V2 == mln_engine.FEATURE_MLT_V2)
@@ -26,6 +27,7 @@ port__config__features_agree_with_the_packages_that_read_them :: proc(t: ^testin
 	#assert(BACKEND_METAL == mln_engine.HAS_METAL)
 
 	#assert(FEATURE_METAL == mln_runtime.FEATURE_METAL)
+	#assert(FEATURE_PMTILES == mln_runtime.FEATURE_PMTILES)
 	#assert(FEATURE_MVT == mln_runtime.FEATURE_MVT)
 	#assert(FEATURE_SQLITE_CACHE == mln_runtime.FEATURE_SQLITE_CACHE)
 	#assert(FEATURE_MEMORY_CACHE == mln_runtime.FEATURE_MEMORY_CACHE)

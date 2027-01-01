@@ -850,22 +850,63 @@ when HAS_CACHE_DATABASE {
 		}
 	}
 
-	// A loader reads an archive through its own sources, though not an archive
-	// inside another.
-	@(test)
-	port__storage__loader__an_archive_loads_through_the_loaders_sources :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		pool_ := pool_local() // Its tasks run on this thread, when told to.
-		defer pool_destroy(&pool_)
-		network := stub_file_source_create(.Manual)
-		defer support.arc_release(network)
-		loader := loader_builder_build(
-			loader_builder_network(loader_builder(&pool_), file_source_retain(&network.file_source)),
-		)
-		defer support.arc_release(loader)
-		resource := resource_make(.Source, "pmtiles://http://example.com/a")
-		defer resource_destroy(&resource)
-		{
+	when FEATURE_PMTILES {
+		// A loader reads an archive through its own sources, though not an archive
+		// inside another.
+		@(test)
+		port__storage__loader__an_archive_loads_through_the_loaders_sources :: proc(t: ^testing.T) {
+			testkit.begin(t)
+			pool_ := pool_local() // Its tasks run on this thread, when told to.
+			defer pool_destroy(&pool_)
+			network := stub_file_source_create(.Manual)
+			defer support.arc_release(network)
+			loader := loader_builder_build(
+				loader_builder_network(loader_builder(&pool_), file_source_retain(&network.file_source)),
+			)
+			defer support.arc_release(loader)
+			resource := resource_make(.Source, "pmtiles://http://example.com/a")
+			defer resource_destroy(&resource)
+			{
+				request, kept := request_kept(loader, &resource)
+				defer support.arc_release(kept)
+				defer request_destroy(&request)
+				pool_run_all(&pool_)
+				waiting := stub_file_source_held(network)
+				defer stub_file_source_resources_destroy(&waiting)
+				if testing.expect_value(t, len(waiting), 1) {
+					testing.expect_value(t, waiting[0].url, "http://example.com/a")
+					testing.expect_value(t, waiting[0].data_range, Maybe([2]u64)([2]u64{0, 16_383}))
+				}
+			}
+			nested := resource_make(.Source, "pmtiles://pmtiles://http://example.com/a")
+			defer resource_destroy(&nested)
+			request, kept := request_kept(loader, &nested)
+			defer support.arc_release(kept)
+			defer request_destroy(&request)
+			pool_run_all(&pool_)
+			waiting := stub_file_source_held(network)
+			defer stub_file_source_resources_destroy(&waiting)
+			// The network, which takes every URL here, is asked for it as it is.
+			if testing.expect_value(t, len(waiting), 1) {
+				testing.expect_value(t, waiting[0].url, "pmtiles://http://example.com/a")
+			}
+		}
+	} else {
+		// No file source of a build without `pmtiles` knows an archive's URL, so the
+		// network is asked for it as it is.
+		@(test)
+		port__storage__loader__a_build_without_pmtiles_reads_no_archive :: proc(t: ^testing.T) {
+			testkit.begin(t)
+			pool_ := pool_local()
+			defer pool_destroy(&pool_)
+			network := stub_file_source_create(.Manual)
+			defer support.arc_release(network)
+			loader := loader_builder_build(
+				loader_builder_network(loader_builder(&pool_), file_source_retain(&network.file_source)),
+			)
+			defer support.arc_release(loader)
+			resource := resource_make(.Source, "pmtiles://http://example.com/a")
+			defer resource_destroy(&resource)
 			request, kept := request_kept(loader, &resource)
 			defer support.arc_release(kept)
 			defer request_destroy(&request)
@@ -873,21 +914,9 @@ when HAS_CACHE_DATABASE {
 			waiting := stub_file_source_held(network)
 			defer stub_file_source_resources_destroy(&waiting)
 			if testing.expect_value(t, len(waiting), 1) {
-				testing.expect_value(t, waiting[0].url, "http://example.com/a")
-				testing.expect_value(t, waiting[0].data_range, Maybe([2]u64)([2]u64{0, 16_383}))
+				testing.expect_value(t, waiting[0].url, "pmtiles://http://example.com/a")
+				testing.expect_value(t, waiting[0].data_range, nil)
 			}
-		}
-		nested := resource_make(.Source, "pmtiles://pmtiles://http://example.com/a")
-		defer resource_destroy(&nested)
-		request, kept := request_kept(loader, &nested)
-		defer support.arc_release(kept)
-		defer request_destroy(&request)
-		pool_run_all(&pool_)
-		waiting := stub_file_source_held(network)
-		defer stub_file_source_resources_destroy(&waiting)
-		// The network, which takes every URL here, is asked for it as it is.
-		if testing.expect_value(t, len(waiting), 1) {
-			testing.expect_value(t, waiting[0].url, "pmtiles://http://example.com/a")
 		}
 	}
 

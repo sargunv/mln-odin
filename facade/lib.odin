@@ -97,6 +97,9 @@
 // odin build app -collection:mln=odin -define:MLN_ENGINE_SQLITE_CACHE=false -define:MLN_ENGINE_MEMORY_CACHE=true
 // ```
 //
+// The `pmtiles` feature (`-define:MLN_ENGINE_PMTILES`), on by default, reads the
+// archives of `pmtiles://` URLs.
+//
 // The `mvt` feature (`-define:MLN_ENGINE_MVT`), on by default, decodes Mapbox
 // Vector Tiles. An app whose styles have none, such as one that draws only
 // GeoJSON, raster or MLT sources, can turn it off to leave the MVT decoder out of
