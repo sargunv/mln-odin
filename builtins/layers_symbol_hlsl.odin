@@ -420,23 +420,29 @@ TEXT_AND_ICON_CULL :: `    bool is_halo = drawableVector[ubo_index].draws_halo !
 TEXT_AND_ICON_BRANCH :: `    if (input.planes != 0u) {
         float4 texel = texture_icon_texture.SampleLevel(texture_icon_sampler, uv, 0.0);
         float4 shaded = input.planes == 2u ? float4(fill_color) * texel.a : texel;
-        if (input.planes > 2u) {
+        if (input.planes > 2u || (input.planes == 2u && (texel.r + texel.g + texel.b) > 0.0)) {
             // Compose the glyph in linear light before fading it as a unit.
-            float3 fg = float4(fill_color).rgb / max(float(fill_color.a), 0.000001);
-            float3 fgLinear = lerp(fg / 12.92, pow(max((fg + 0.055) / 1.055, 0.0), 2.4), step(0.04045, fg));
-            float4 tint = float4(fgLinear * float(fill_color.a), float(fill_color.a));
+            float4 tint = linear_paint(float4(fill_color));
             float4 result = 0.0;
             float4 gradient = 0.0;
             float2 coord = uv;
             uint planes = input.planes;
             for (;;) {
                 uint kind = planes & 3u;
-                // Filtering the two planes independently can round their sum above one.
-                float4 src = tint * min(texel.a, 1.0 - gradient.a);
-                if (kind != 2u) {
-                    float3 c = texel.rgb / max(texel.a, 0.000001);
-                    float3 rgb = lerp(c / 12.92, pow((c + 0.055) / 1.055, 2.4), step(0.04045, c));
-                    src = float4(rgb * texel.a, texel.a);
+                float4 src;
+                if (kind == 2u) {
+                    // Alpha includes foreground. Filtering and byte rounding
+                    // can make the weights exceed the remaining opacity.
+                    float sum = texel.r + texel.g + texel.b;
+                    float coverage = min(texel.a, 1.0 - gradient.a);
+#ifdef HAS_UNIFORM_u_palette
+                    src = props.palette_1 * texel.r + props.palette_2 * texel.g + props.palette_3 * texel.b;
+#else
+                    src = input.palette_1 * texel.r + input.palette_2 * texel.g + input.palette_3 * texel.b;
+#endif
+                    src = src * min(1.0, coverage / max(sum, 0.000001)) + tint * max(0.0, coverage - sum);
+                } else {
+                    src = linear_paint(texel);
                 }
                 if (kind == 3u) {
                     gradient = src;
@@ -464,9 +470,43 @@ TEXT_AND_ICON_BRANCH :: `    if (input.planes != 0u) {
     }
 `
 
+// How the text with color glyphs takes a color into linear light.
+@(private = "file")
+LINEAR_PAINT :: `float4 linear_paint(float4 color) {
+    float3 fg = float4(color).rgb / max(float(color.a), 0.000001);
+    float3 fgLinear = lerp(fg / 12.92, pow(max((fg + 0.055) / 1.055, 0.0), 2.4), step(0.04045, fg));
+    return float4(fgLinear * float(color.a), float(color.a));
+}
+`
+
+// The fields of `Varyings` that only `hlsl_symbol_text_and_icon` has.
+@(private = "file")
+TEXT_AND_ICON_VARYINGS :: `    nointerpolation uint planes : TEXCOORD10;
+    nointerpolation float plane_step : TEXCOORD6;
+#ifndef HAS_UNIFORM_u_palette
+    nointerpolation float4 palette_1 : TEXCOORD13;
+    nointerpolation float4 palette_2 : TEXCOORD14;
+    nointerpolation float4 palette_3 : TEXCOORD15;
+#endif
+`
+
+// What the vertex stage of `hlsl_symbol_text_and_icon` adds after `SYMBOL_SDF_VERTEX_TAIL`.
+@(private = "file")
+TEXT_AND_ICON_VERTEX_TAIL :: `    output.planes = is_icon ? max(1u, uint(input.a_pixeloffset.x) | (uint(input.a_pixeloffset.y) << 15u)) : 0u;
+    output.plane_step = float(input.a_pixeloffset.z) / texsize.y;
+#ifndef HAS_UNIFORM_u_palette
+    output.palette_1 = (is_icon && (drawableVector[ubo_index].palette_layout & 65536u) != 0u)
+            ? linear_paint(row_color(ROW_DATA, input.a_feature, drawableVector[ubo_index].palette_layout, 4u, drawableVector[ubo_index].palette_1_t)) : props.palette_1;
+    output.palette_2 = (is_icon && (drawableVector[ubo_index].palette_layout & 131072u) != 0u)
+            ? linear_paint(row_color(ROW_DATA, input.a_feature, drawableVector[ubo_index].palette_layout, 8u, drawableVector[ubo_index].palette_2_t)) : props.palette_2;
+    output.palette_3 = (is_icon && (drawableVector[ubo_index].palette_layout & 262144u) != 0u)
+            ? linear_paint(row_color(ROW_DATA, input.a_feature, drawableVector[ubo_index].palette_layout, 12u, drawableVector[ubo_index].palette_3_t)) : props.palette_3;
+#endif
+`
+
 @(private, rodata)
 hlsl_symbol_text_and_icon := mln_gfx.Hlsl_Source {
-	shared   = SYMBOL_SDF_VARYINGS + "    nointerpolation uint planes : TEXCOORD10;\n    nointerpolation float plane_step : TEXCOORD6;\n" + "};\n",
+	shared   = LINEAR_PAINT + SYMBOL_SDF_VARYINGS + TEXT_AND_ICON_VARYINGS + "};\n",
 	vertex   = []string {
 		UNPACK_OPACITY,
 		mln_plugin.GROUND_VISIBILITY_HLSL,
@@ -481,7 +521,7 @@ hlsl_symbol_text_and_icon := mln_gfx.Hlsl_Source {
 		"is_icon ? drawableVector[ubo_index].texsize_icon : drawableVector[ubo_index].texsize" +
 		SYMBOL_VERTEX_AFTER_TEXSIZE +
 		SYMBOL_SDF_VERTEX_TAIL +
-		"    output.planes = is_icon ? max(1u, uint(input.a_pixeloffset.x) | (uint(input.a_pixeloffset.y) << 15u)) : 0u;\n    output.plane_step = float(input.a_pixeloffset.z) / texsize.y;\n" +
+		TEXT_AND_ICON_VERTEX_TAIL +
 		SYMBOL_VERTEX_END,
 	},
 	fragment = []string{SYMBOL_SDF_FRAGMENT_START + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_END},

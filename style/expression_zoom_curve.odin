@@ -48,6 +48,10 @@ zoom_error :: proc(message: string) -> Parsing_Error {
 find_zoom_curve :: proc(e: ^Expr) -> (curve: Zoom_Curve, err: Parsing_Error) {
 	found: Zoom_Curve
 	#partial switch node in &e.node {
+	case ^Format_Section_Override:
+		if default, ok := node.default_value.(Override_Default_Expression); ok {
+			return find_zoom_curve(&default.expression.expr)
+		}
 	case ^Let:
 		found = find_zoom_curve(&node.result) or_return
 	case ^Coalesce:

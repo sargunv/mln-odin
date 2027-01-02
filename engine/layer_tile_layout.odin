@@ -299,7 +299,7 @@ shapes_satisfied :: proc(self: ^Glyph_Dependencies, resolved: ^Resolved) -> bool
 	stacks := mln_style.sorted_map_iter(&self.shapes)
 	for key, types in mln_style.sorted_map_iter_next(&stacks) {
 		font_stack := key
-		positions := glyph_positions_for_stack(&resolved.glyphs, font_stack_hash(&font_stack))
+		hash := font_stack_hash(&font_stack)
 		// nil for a font stack without shaping, which only an empty list of
 		// texts passes.
 		shaped_stack, _ := mln_style.sorted_map_get(&resolved.shaping, font_stack)
@@ -314,13 +314,20 @@ shapes_satisfied :: proc(self: ^Glyph_Dependencies, resolved: ^Resolved) -> bool
 					return false
 				}
 				result := mln_style.sorted_map_get(shaped, text) or_return
-				for glyph in result^.glyphs {
-					id := glyph.id
-					// A font face's glyph 0 is never drawn.
-					if id.code == 0 && id.font != Glyph_Font_Font_PBF {
-						continue
+				for k := 0;; k += 1 {
+					request := raster_demand_request(&texts.values[i], k) or_break
+					positions := glyph_positions_for_stack(
+						&resolved.glyphs,
+						palette_indices_stack(request.palette, hash),
+					)
+					for glyph in result^.glyphs {
+						id := glyph.id
+						// A font face's glyph 0 is never drawn.
+						if id.code == 0 && id.font != Glyph_Font_Font_PBF {
+							continue
+						}
+						stack_glyphs_has_glyph(positions, id, request.scales) or_return
 					}
-					stack_glyphs_has_glyph(positions, id, texts.values[i]) or_return
 				}
 			}
 		}

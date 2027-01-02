@@ -465,7 +465,15 @@ property_value_parse :: proc(
 		defer converted_value_destroy(&d, allocator)
 		return value_converter_to_expression_value(&d, allocator)
 	}
-	parsed, parse_err := parse_property_for_info(value, expected, convert_default, info, functions, allocator)
+	parsed, parse_err := parse_property_for_info(
+		value,
+		expected,
+		convert_default,
+		info,
+		functions,
+		experimental_style,
+		allocator,
+	)
 	if e, failed := parse_err.?; failed {
 		return {}, convertible_error_into_temp(e)
 	}

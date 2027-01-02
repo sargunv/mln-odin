@@ -275,7 +275,7 @@ port__derive_gen__a_stage_type_it_doesnt_know :: proc(t: ^testing.T) {
 		t,
 		PAINT_OPEN + "\topacity: intrinsics.type_field_type(Other(f32), STAGE[S]) `default:\"1.0\"`,\n}\n",
 		3,
-		"expected `type_field_type(Of(T), STAGE[S])`, `Unevaluated(T)`, `Color_Ramp` or `Derived(T)` in place of `Of(T)`",
+		"expected `type_field_type(Of(T), STAGE[S])`, `Map_Of(T)`, `Unevaluated(T)`, `Color_Ramp` or `Derived(T)` in place of `Of(T)`",
 	)
 }
 
@@ -370,7 +370,7 @@ port__derive_gen__field_not_a_stage :: proc(t: ^testing.T) {
 		t,
 		PAINT_OPEN + "\topacity: f32 `default:\"1.0\"`,\n}\n",
 		3,
-		"expected `type_field_type(Of(T), STAGE[S])`, `Unevaluated(T)`, `Color_Ramp` or `Derived(T)` in place of `Of(T)`",
+		"expected `type_field_type(Of(T), STAGE[S])`, `Map_Of(T)`, `Unevaluated(T)`, `Color_Ramp` or `Derived(T)` in place of `Of(T)`",
 	)
 }
 
@@ -471,7 +471,7 @@ port__derive_gen__of_without_a_type :: proc(t: ^testing.T) {
 		t,
 		PAINT_OPEN + "\topacity: intrinsics.type_field_type(Of, STAGE[S]) `default:\"1.0\"`,\n}\n",
 		3,
-		"expected `type_field_type(Of(T), STAGE[S])`, `Unevaluated(T)`, `Color_Ramp` or `Derived(T)` in place of `Of(T)`",
+		"expected `type_field_type(Of(T), STAGE[S])`, `Map_Of(T)`, `Unevaluated(T)`, `Color_Ramp` or `Derived(T)` in place of `Of(T)`",
 	)
 }
 
@@ -980,6 +980,13 @@ port__derive_gen__a_bad_binders_struct_is_an_error :: proc(t: ^testing.T) {
 		"package p\n\n// derive(PaintPropertyBinders(Props))\nB :: struct {\n\tfeatures: Row_Features,\n\tinterleaved_vertex_buffer: Interleaved_Vertex_Buffer,\n\tblur: Paint_Property_Binder(f32),\n}\n",
 		7,
 		"a binder needs the attributes a program reads its values from: `attributes:\"a,b\"`",
+		set = false,
+	)
+	expect_error(
+		t,
+		"package p\n\n// derive(PaintPropertyBinders(Props))\nB :: struct {\n\tfeatures: Row_Features,\n\tinterleaved_vertex_buffer: Interleaved_Vertex_Buffer,\n\tblur: Paint_Property_Binder(f32) `attributes:\"blur\" value:\"blur\"`,\n}\n",
+		7,
+		"expected `value:\"<proc>(<arguments>)\"`",
 		set = false,
 	)
 	expect_error(

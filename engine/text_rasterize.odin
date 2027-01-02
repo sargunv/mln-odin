@@ -475,8 +475,14 @@ when FEATURE_FONT_FACE_SHAPER {
 	// as a distance field of `FIELD_DENSITY`, whatever the scale. Returns memory from
 	// `allocator`; free it with `glyph_destroy`.
 	@(private, require_results)
-	rasterize_atlas_glyph :: proc(face: ^Face, glyph: Glyph_ID, scale: u8, allocator := context.allocator) -> Glyph {
-		if color, ok := rasterize_color_glyph(face, glyph, scale, allocator); ok {
+	rasterize_atlas_glyph :: proc(
+		face: ^Face,
+		glyph: Glyph_ID,
+		scale: u8,
+		palette: Palette_Indices,
+		allocator := context.allocator,
+	) -> Glyph {
+		if color, ok := rasterize_color_glyph(face, glyph, scale, palette, allocator); ok {
 			return color
 		}
 		if color, ok := rasterize_bitmap_glyph(face, glyph, scale, allocator); ok {

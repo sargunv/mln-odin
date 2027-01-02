@@ -70,6 +70,7 @@ SPEC_TABLES :: [12]Spec_Tables_Entry {
 			{name = "icon-translate", scope = .Paint, interpolated = true},
 			{name = "icon-translate-anchor", scope = .Paint},
 			{name = "org.maplibre.mlnrs:symbol-lighting-mix", scope = .Paint, interpolated = true},
+			{name = "org.maplibre.mlnrs:text-override-colors", scope = .Paint, data_driven = true, overridable = true, interpolated = true},
 			{name = "text-color", scope = .Paint, data_driven = true, overridable = true, interpolated = true},
 			{name = "text-halo-blur", scope = .Paint, data_driven = true, interpolated = true},
 			{name = "text-halo-color", scope = .Paint, data_driven = true, interpolated = true},

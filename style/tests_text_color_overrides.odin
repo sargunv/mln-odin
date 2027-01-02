@@ -21,17 +21,13 @@ destroy_expression_value :: proc(v: ^Expression_Value) {
 	expression_value_destroy(v)
 }
 
-// Takes ownership of `expression`; free the result with `evaluated_destroy`.
-per_feature :: proc(expression: Property_Expression(Color)) -> Evaluated(Color) {
-	return Evaluated_Per_Feature(Color){expression = expression, default = Color{}}
-}
-
 // Takes ownership of `default`; free the result with
 // `property_expression_destroy`.
-text_color_override :: proc(default: Evaluated(Color)) -> Property_Expression(Color) {
+text_color_override :: proc(default: Property_Value(Color)) -> Property_Expression(Color) {
 	default := default
-	defer evaluated_destroy(&default)
-	return property_expression_from_expr(Color, format_section_override(&default, "text-color"))
+	defer property_value_destroy(&default)
+	override := format_section_override(&default, "text-color")
+	return override.(Property_Expression(Color)) or_else {}
 }
 
 // A state whose `labelColor` is "red". Release it with
@@ -66,9 +62,9 @@ label_color_expression :: proc() -> Property_Expression(Color) {
 	return property_expression_make(Color, parsed)
 }
 
-// Free the result with `evaluated_destroy`.
-feature_color :: proc() -> Evaluated(Color) {
-	return per_feature(property_expression_from_expr(Color, to_color(string_(get_str("color"), nil), nil)))
+// Free the result with `property_value_destroy`.
+feature_color :: proc() -> Property_Value(Color) {
+	return property_expression_from_expr(Color, to_color(string_(get_str("color"), nil), nil))
 }
 
 // A section's `text-color` wins; elsewhere the layer's own value shows,
@@ -96,13 +92,13 @@ tests__text_color_overrides__a_section_overrides_the_layers_text_color :: proc(t
 	captured := label_color_expression()
 	property_expression_base_capture_global_state(&captured.base, label_color_state())
 	Case :: struct {
-		default:     Evaluated(Color),
+		default:     Property_Value(Color),
 		plain_color: Color,
 	}
 	cases := [?]Case {
-		{Evaluated(Color)(COLOR_GREEN), COLOR_GREEN},
+		{Property_Value(Color)(COLOR_GREEN), COLOR_GREEN},
 		{feature_color(), COLOR_RED},
-		{per_feature(captured), COLOR_RED},
+		{Property_Value(Color)(captured), COLOR_RED},
 	}
 	for c in cases {
 		expression := text_color_override(c.default)
@@ -112,7 +108,7 @@ tests__text_color_overrides__a_section_overrides_the_layers_text_color :: proc(t
 	}
 
 	// An override reads each feature's section, even over a constant.
-	constant := text_color_override(Evaluated(Color)(COLOR_GREEN))
+	constant := text_color_override(Property_Value(Color)(COLOR_GREEN))
 	defer property_expression_destroy(&constant)
 	testing.expect_value(t, property_expression_base_dependencies(&constant.base), Dependencies{.Override, .Feature})
 }
@@ -120,27 +116,26 @@ tests__text_color_overrides__a_section_overrides_the_layers_text_color :: proc(t
 @(test)
 tests__text_color_overrides__overrides_differ_by_their_default_and_property :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	// Takes ownership of `default`; release the result with
-	// `support.arc_release`.
-	override_of :: proc(default: Evaluated(Color), property: string) -> ^Shared_Expr {
+	// Takes ownership of `default`; free the result with `property_value_destroy`.
+	override_of :: proc(default: Property_Value(Color), property: string) -> Property_Value(Color) {
 		default := default
-		defer evaluated_destroy(&default)
-		return shared_expr_create(format_section_override(&default, property))
+		defer property_value_destroy(&default)
+		return format_section_override(&default, property)
 	}
-	red_text := override_of(Evaluated(Color)(COLOR_RED), "text-color")
-	defer support.arc_release(red_text)
-	green_text := override_of(Evaluated(Color)(COLOR_GREEN), "text-color")
-	defer support.arc_release(green_text)
-	testing.expect(t, !expr_equal(&red_text.expr, &green_text.expr))
-	green_halo := override_of(Evaluated(Color)(COLOR_GREEN), "text-halo-color")
-	testing.expect(t, !expr_equal(&green_text.expr, &green_halo.expr))
-	support.arc_release(green_halo)
+	red_text := override_of(COLOR_RED, "text-color")
+	defer property_value_destroy(&red_text)
+	green_text := override_of(COLOR_GREEN, "text-color")
+	defer property_value_destroy(&green_text)
+	testing.expect(t, !property_value_equal(&red_text, &green_text))
+	green_halo := override_of(COLOR_GREEN, "text-halo-color")
+	testing.expect(t, !property_value_equal(&green_text, &green_halo))
+	property_value_destroy(&green_halo)
 	red_by_feature := override_of(feature_color(), "text-color")
-	testing.expect(t, !expr_equal(&red_text.expr, &red_by_feature.expr))
-	support.arc_release(red_by_feature)
-	red_again := override_of(Evaluated(Color)(COLOR_RED), "text-color")
-	testing.expect(t, expr_equal(&red_text.expr, &red_again.expr))
-	support.arc_release(red_again)
+	testing.expect(t, !property_value_equal(&red_text, &red_by_feature))
+	property_value_destroy(&red_by_feature)
+	red_again := override_of(COLOR_RED, "text-color")
+	testing.expect(t, property_value_equal(&red_text, &red_again))
+	property_value_destroy(&red_again)
 }
 
 // A `text-field` whose section overrides `text-color`. Free it with
@@ -262,19 +257,21 @@ tests__text_color_overrides__an_overridable_text_color_change_is_a_layout_change
 @(test)
 tests__text_color_overrides__an_overridden_global_state_text_color_keeps_its_state :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	paint := Symbol_Paint_Properties(.Possibly_Evaluated) {
-		text_color = Evaluated(Color)(COLOR_RED),
-	}
-	defer symbol_paint_properties_destroy(&paint)
-	transitioning := Symbol_Paint_Properties(.Transitioning) {
-		text_color = {value = Property_Value(Color)(label_color_expression())},
-	}
+	style := layer_style_create(&symbol_style_layer_type, "", "")
+	defer erased_layer_style_release(&style.erased_layer_style)
+	style.layout = overridden_text_field()
+	style.paint.text_color.value = Property_Value(Color)(label_color_expression())
+	parameters := property_evaluation_parameters_make(0.0)
+	defer property_evaluation_parameters_destroy(&parameters)
+	parameters.global_state = label_color_state()
+	overridden, changed := symbol_paint_for_evaluation(style)
+	defer symbol_paint_properties_destroy(&overridden)
+	testing.expect(t, changed)
+	transitioning := symbol_paint_properties_untransitioned(&overridden)
 	defer symbol_paint_properties_destroy(&transitioning)
-	overrides := overridden_text_field()
-	global_state := label_color_state()
-	set_overrides(&overrides, &paint, &transitioning, global_state)
-	support.arc_release(global_state)
-	symbol_layout_properties_destroy(&overrides)
+	previous: Symbol_Paint_Properties(.Possibly_Evaluated)
+	paint := symbol_paint_properties_evaluate_with_previous(&transitioning, &parameters, &previous)
+	defer symbol_paint_properties_destroy(&paint)
 
 	per_feature_value, ok := &paint.text_color.(Evaluated_Per_Feature(Color))
 	if !testing.expectf(t, ok, "not per feature: %v", paint.text_color) {

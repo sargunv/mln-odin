@@ -615,8 +615,12 @@ answer_trimmed :: proc(
 					dynamic_rune_clone(&text, allocator),
 					support.arc_clone(result^),
 				)
-				for glyph in result^.glyphs {
-					keep_glyph(&kept.glyphs, &resolved.glyphs, stack, glyph.id, texts.values[i], allocator)
+				for k := 0;; k += 1 {
+					request := raster_demand_request(&texts.values[i], k) or_break
+					painted := palette_indices_stack(request.palette, stack)
+					for glyph in result^.glyphs {
+						keep_glyph(&kept.glyphs, &resolved.glyphs, painted, glyph.id, request.scales, allocator)
+					}
 				}
 			}
 		}

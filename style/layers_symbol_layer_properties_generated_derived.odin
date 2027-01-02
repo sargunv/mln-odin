@@ -1308,6 +1308,9 @@ SYMBOL_PAINT_PROPERTIES_DEFAULT_ICON_TRANSLATE_ANCHOR: Translate_Anchor_Type : .
 // The default of `org.maplibre.mlnrs:symbol-lighting-mix`.
 SYMBOL_PAINT_PROPERTIES_DEFAULT_SYMBOL_LIGHTING_MIX: f32 : 0.0
 
+// The default of `org.maplibre.mlnrs:text-override-colors`.
+SYMBOL_PAINT_PROPERTIES_DEFAULT_TEXT_OVERRIDE_COLORS: Color : COLOR_BLACK
+
 // The default of `text-color`.
 SYMBOL_PAINT_PROPERTIES_DEFAULT_TEXT_COLOR: Color : COLOR_BLACK
 
@@ -1339,6 +1342,7 @@ symbol_paint_properties_transitioned :: proc(self: ^Symbol_Paint_Properties(.Tra
 	out.icon_translate = transitionable_value_transition(&self.icon_translate, parameters, prior.icon_translate)
 	out.icon_translate_anchor = transitionable_value_transition(&self.icon_translate_anchor, parameters, prior.icon_translate_anchor)
 	out.symbol_lighting_mix = transitionable_value_transition(&self.symbol_lighting_mix, parameters, prior.symbol_lighting_mix)
+	out.text_override_colors = transitionable_map_transition_rows(&self.text_override_colors, parameters, prior.text_override_colors)
 	out.text_color = transitionable_value_transition(&self.text_color, parameters, prior.text_color)
 	out.text_halo_blur = transitionable_value_transition(&self.text_halo_blur, parameters, prior.text_halo_blur)
 	out.text_halo_color = transitionable_value_transition(&self.text_halo_color, parameters, prior.text_halo_color)
@@ -1359,6 +1363,7 @@ symbol_paint_properties_untransitioned :: proc(self: ^Symbol_Paint_Properties(.T
 	out.icon_translate = {value = property_value_clone(&self.icon_translate.value)}
 	out.icon_translate_anchor = {value = property_value_clone(&self.icon_translate_anchor.value)}
 	out.symbol_lighting_mix = {value = property_value_clone(&self.symbol_lighting_mix.value)}
+	out.text_override_colors = transitionable_map_untransitioned(&self.text_override_colors)
 	out.text_color = {value = property_value_clone(&self.text_color.value)}
 	out.text_halo_blur = {value = property_value_clone(&self.text_halo_blur.value)}
 	out.text_halo_color = {value = property_value_clone(&self.text_halo_color.value)}
@@ -1379,6 +1384,7 @@ symbol_paint_properties_has_transition :: proc(self: ^Symbol_Paint_Properties(.T
 		transitioning_value_has_transition(&self.icon_translate) ||
 		transitioning_value_has_transition(&self.icon_translate_anchor) ||
 		transitioning_value_has_transition(&self.symbol_lighting_mix) ||
+		transitioning_map_has_transition(&self.text_override_colors) ||
 		transitioning_value_has_transition(&self.text_color) ||
 		transitioning_value_has_transition(&self.text_halo_blur) ||
 		transitioning_value_has_transition(&self.text_halo_color) ||
@@ -1398,6 +1404,7 @@ symbol_paint_properties_evaluate_with_previous :: proc(self: ^Symbol_Paint_Prope
 	out.icon_translate = transitioning_value_evaluate_with_previous(&self.icon_translate, .Plain, parameters, SYMBOL_PAINT_PROPERTIES_DEFAULT_ICON_TRANSLATE, &previous.icon_translate)
 	out.icon_translate_anchor = transitioning_value_evaluate_with_previous(&self.icon_translate_anchor, .Plain, parameters, SYMBOL_PAINT_PROPERTIES_DEFAULT_ICON_TRANSLATE_ANCHOR, &previous.icon_translate_anchor)
 	out.symbol_lighting_mix = transitioning_value_evaluate_with_previous(&self.symbol_lighting_mix, .Plain, parameters, SYMBOL_PAINT_PROPERTIES_DEFAULT_SYMBOL_LIGHTING_MIX, &previous.symbol_lighting_mix)
+	out.text_override_colors = transitioning_map_evaluate_rows(&self.text_override_colors, .Plain, parameters, SYMBOL_PAINT_PROPERTIES_DEFAULT_TEXT_OVERRIDE_COLORS, &previous.text_override_colors)
 	out.text_color = transitioning_value_evaluate_with_previous(&self.text_color, .Plain, parameters, SYMBOL_PAINT_PROPERTIES_DEFAULT_TEXT_COLOR, &previous.text_color)
 	out.text_halo_blur = transitioning_value_evaluate_with_previous(&self.text_halo_blur, .Plain, parameters, SYMBOL_PAINT_PROPERTIES_DEFAULT_TEXT_HALO_BLUR, &previous.text_halo_blur)
 	out.text_halo_color = transitioning_value_evaluate_with_previous(&self.text_halo_color, .Plain, parameters, SYMBOL_PAINT_PROPERTIES_DEFAULT_TEXT_HALO_COLOR, &previous.text_halo_color)
@@ -1419,6 +1426,7 @@ symbol_paint_properties_dependencies :: proc(self: ^Symbol_Paint_Properties($S))
 		deps |= property_value_dependencies(&self.icon_translate.value)
 		deps |= property_value_dependencies(&self.icon_translate_anchor.value)
 		deps |= property_value_dependencies(&self.symbol_lighting_mix.value)
+		deps |= transitioning_map_dependencies(&self.text_override_colors)
 		deps |= property_value_dependencies(&self.text_color.value)
 		deps |= property_value_dependencies(&self.text_halo_blur.value)
 		deps |= property_value_dependencies(&self.text_halo_color.value)
@@ -1435,6 +1443,7 @@ symbol_paint_properties_dependencies :: proc(self: ^Symbol_Paint_Properties($S))
 		deps |= evaluated_dependencies(&self.icon_translate)
 		deps |= evaluated_dependencies(&self.icon_translate_anchor)
 		deps |= evaluated_dependencies(&self.symbol_lighting_mix)
+		deps |= evaluated_map_dependencies(&self.text_override_colors)
 		deps |= evaluated_dependencies(&self.text_color)
 		deps |= evaluated_dependencies(&self.text_halo_blur)
 		deps |= evaluated_dependencies(&self.text_halo_color)
@@ -1473,6 +1482,7 @@ symbol_paint_properties_collect_global_state_refs :: proc(self: ^Symbol_Paint_Pr
 		if property_refs := property_value_global_state_refs(&self.symbol_lighting_mix.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		transitioning_map_collect_global_state_refs(&self.text_override_colors, refs)
 		if property_refs := property_value_global_state_refs(&self.text_color.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -1503,6 +1513,7 @@ symbol_paint_properties_collect_global_state_refs :: proc(self: ^Symbol_Paint_Pr
 		evaluated_collect_global_state_refs(&self.icon_translate, refs)
 		evaluated_collect_global_state_refs(&self.icon_translate_anchor, refs)
 		evaluated_collect_global_state_refs(&self.symbol_lighting_mix, refs)
+		evaluated_map_collect_global_state_refs(&self.text_override_colors, refs)
 		evaluated_collect_global_state_refs(&self.text_color, refs)
 		evaluated_collect_global_state_refs(&self.text_halo_blur, refs)
 		evaluated_collect_global_state_refs(&self.text_halo_color, refs)
@@ -1540,6 +1551,7 @@ symbol_paint_properties_collect_host_function_refs :: proc(self: ^Symbol_Paint_P
 		if property_refs := property_value_host_function_refs(&self.symbol_lighting_mix.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		transitioning_map_collect_host_function_refs(&self.text_override_colors, refs)
 		if property_refs := property_value_host_function_refs(&self.text_color.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -1570,6 +1582,7 @@ symbol_paint_properties_collect_host_function_refs :: proc(self: ^Symbol_Paint_P
 		evaluated_collect_host_function_refs(&self.icon_translate, refs)
 		evaluated_collect_host_function_refs(&self.icon_translate_anchor, refs)
 		evaluated_collect_host_function_refs(&self.symbol_lighting_mix, refs)
+		evaluated_map_collect_host_function_refs(&self.text_override_colors, refs)
 		evaluated_collect_host_function_refs(&self.text_color, refs)
 		evaluated_collect_host_function_refs(&self.text_halo_blur, refs)
 		evaluated_collect_host_function_refs(&self.text_halo_color, refs)
@@ -1587,12 +1600,21 @@ symbol_paint_properties_constants_mask :: proc(self: ^Symbol_Paint_Properties(.P
 	mask |= u64(evaluated_is_constant(&self.icon_halo_color)) << 2
 	mask |= u64(evaluated_is_constant(&self.icon_halo_width)) << 3
 	mask |= u64(evaluated_is_constant(&self.icon_opacity)) << 4
-	mask |= u64(evaluated_is_constant(&self.text_color)) << 5
-	mask |= u64(evaluated_is_constant(&self.text_halo_blur)) << 6
-	mask |= u64(evaluated_is_constant(&self.text_halo_color)) << 7
-	mask |= u64(evaluated_is_constant(&self.text_halo_width)) << 8
-	mask |= u64(evaluated_is_constant(&self.text_opacity)) << 9
+	mask |= u64(evaluated_map_is_constant(&self.text_override_colors)) << 5
+	mask |= u64(evaluated_is_constant(&self.text_color)) << 6
+	mask |= u64(evaluated_is_constant(&self.text_halo_blur)) << 7
+	mask |= u64(evaluated_is_constant(&self.text_halo_color)) << 8
+	mask |= u64(evaluated_is_constant(&self.text_halo_width)) << 9
+	mask |= u64(evaluated_is_constant(&self.text_opacity)) << 10
 	return
+}
+
+// Whether each property, and each entry of a keyed one, has a row per feature in both or neither.
+symbol_paint_properties_has_same_constants :: proc(a, b: ^Symbol_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if !evaluated_map_non_constant_keys_eq(&a.text_override_colors, &b.text_override_colors) {
+		return false
+	}
+	return symbol_paint_properties_constants_mask(a) == symbol_paint_properties_constants_mask(b)
 }
 
 // Whether any value blends the features' values on its way to another.
@@ -1610,6 +1632,9 @@ symbol_paint_properties_has_feature_transition :: proc(self: ^Symbol_Paint_Prope
 		return true
 	}
 	if _, ok := evaluated_transition_progress(&self.icon_opacity); ok {
+		return true
+	}
+	if evaluated_map_has_feature_transition(&self.text_override_colors) {
 		return true
 	}
 	if _, ok := evaluated_transition_progress(&self.text_color); ok {
@@ -1647,6 +1672,9 @@ symbol_paint_properties_same_for_layout :: proc(a, b: ^Symbol_Paint_Properties(.
 	if !evaluated_same_for_layout(&a.icon_opacity, &b.icon_opacity) {
 		return false
 	}
+	if !evaluated_map_same_for_layout(&a.text_override_colors, &b.text_override_colors) {
+		return false
+	}
 	if !evaluated_same_for_layout(&a.text_color, &b.text_color) {
 		return false
 	}
@@ -1677,6 +1705,7 @@ symbol_paint_properties_table := Set_Table {
 		{name = "icon-translate", scope = .Paint, interpolated = true},
 		{name = "icon-translate-anchor", scope = .Paint},
 		{name = "org.maplibre.mlnrs:symbol-lighting-mix", scope = .Paint, interpolated = true},
+		{name = "org.maplibre.mlnrs:text-override-colors", scope = .Paint, data_driven = true, overridable = true, interpolated = true},
 		{name = "text-color", scope = .Paint, data_driven = true, overridable = true, interpolated = true},
 		{name = "text-halo-blur", scope = .Paint, data_driven = true, interpolated = true},
 		{name = "text-halo-color", scope = .Paint, data_driven = true, interpolated = true},
@@ -1685,7 +1714,7 @@ symbol_paint_properties_table := Set_Table {
 		{name = "text-translate", scope = .Paint, interpolated = true},
 		{name = "text-translate-anchor", scope = .Paint},
 	},
-	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14},
+	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -1713,18 +1742,20 @@ symbol_paint_properties_field :: proc(self: ^Symbol_Paint_Properties(.Transition
 	case 7:
 		field, transition = transitionable_value_as_property_field(&self.symbol_lighting_mix)
 	case 8:
-		field, transition = transitionable_value_as_property_field(&self.text_color)
+		field, transition = transitionable_map_as_property_field(&self.text_override_colors)
 	case 9:
-		field, transition = transitionable_value_as_property_field(&self.text_halo_blur)
+		field, transition = transitionable_value_as_property_field(&self.text_color)
 	case 10:
-		field, transition = transitionable_value_as_property_field(&self.text_halo_color)
+		field, transition = transitionable_value_as_property_field(&self.text_halo_blur)
 	case 11:
-		field, transition = transitionable_value_as_property_field(&self.text_halo_width)
+		field, transition = transitionable_value_as_property_field(&self.text_halo_color)
 	case 12:
-		field, transition = transitionable_value_as_property_field(&self.text_opacity)
+		field, transition = transitionable_value_as_property_field(&self.text_halo_width)
 	case 13:
-		field, transition = transitionable_value_as_property_field(&self.text_translate)
+		field, transition = transitionable_value_as_property_field(&self.text_opacity)
 	case 14:
+		field, transition = transitionable_value_as_property_field(&self.text_translate)
+	case 15:
 		field, transition = transitionable_value_as_property_field(&self.text_translate_anchor)
 	case:
 		return
@@ -1743,6 +1774,7 @@ symbol_paint_properties_write :: proc(self: ^Symbol_Paint_Properties($S), w: ^ml
 		transitionable_value_write(&self.icon_translate, w)
 		transitionable_value_write(&self.icon_translate_anchor, w)
 		transitionable_value_write(&self.symbol_lighting_mix, w)
+		transitionable_map_write(&self.text_override_colors, w)
 		transitionable_value_write(&self.text_color, w)
 		transitionable_value_write(&self.text_halo_blur, w)
 		transitionable_value_write(&self.text_halo_color, w)
@@ -1759,6 +1791,7 @@ symbol_paint_properties_write :: proc(self: ^Symbol_Paint_Properties($S), w: ^ml
 		evaluated_write(&self.icon_translate, w)
 		evaluated_write(&self.icon_translate_anchor, w)
 		evaluated_write(&self.symbol_lighting_mix, w)
+		evaluated_map_write(&self.text_override_colors, w)
 		evaluated_write(&self.text_color, w)
 		evaluated_write(&self.text_halo_blur, w)
 		evaluated_write(&self.text_halo_color, w)
@@ -1780,6 +1813,7 @@ symbol_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value:
 			value.icon_translate = transitionable_value_read(type_of(value.icon_translate), r) or_break read
 			value.icon_translate_anchor = transitionable_value_read(type_of(value.icon_translate_anchor), r) or_break read
 			value.symbol_lighting_mix = transitionable_value_read(type_of(value.symbol_lighting_mix), r) or_break read
+			value.text_override_colors = transitionable_map_read(type_of(value.text_override_colors), r) or_break read
 			value.text_color = transitionable_value_read(type_of(value.text_color), r) or_break read
 			value.text_halo_blur = transitionable_value_read(type_of(value.text_halo_blur), r) or_break read
 			value.text_halo_color = transitionable_value_read(type_of(value.text_halo_color), r) or_break read
@@ -1796,6 +1830,7 @@ symbol_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value:
 			value.icon_translate = evaluated_read(type_of(value.icon_translate), r) or_break read
 			value.icon_translate_anchor = evaluated_read(type_of(value.icon_translate_anchor), r) or_break read
 			value.symbol_lighting_mix = evaluated_read(type_of(value.symbol_lighting_mix), r) or_break read
+			value.text_override_colors = evaluated_map_read(type_of(value.text_override_colors), r) or_break read
 			value.text_color = evaluated_read(type_of(value.text_color), r) or_break read
 			value.text_halo_blur = evaluated_read(type_of(value.text_halo_blur), r) or_break read
 			value.text_halo_color = evaluated_read(type_of(value.text_halo_color), r) or_break read
@@ -1821,6 +1856,7 @@ symbol_paint_properties_equal :: proc(a, b: ^Symbol_Paint_Properties($S)) -> boo
 			transitionable_value_equal(&a.icon_translate, &b.icon_translate) &&
 			transitionable_value_equal(&a.icon_translate_anchor, &b.icon_translate_anchor) &&
 			transitionable_value_equal(&a.symbol_lighting_mix, &b.symbol_lighting_mix) &&
+			transitionable_map_equal(&a.text_override_colors, &b.text_override_colors) &&
 			transitionable_value_equal(&a.text_color, &b.text_color) &&
 			transitionable_value_equal(&a.text_halo_blur, &b.text_halo_blur) &&
 			transitionable_value_equal(&a.text_halo_color, &b.text_halo_color) &&
@@ -1837,6 +1873,7 @@ symbol_paint_properties_equal :: proc(a, b: ^Symbol_Paint_Properties($S)) -> boo
 			evaluated_equal(&a.icon_translate, &b.icon_translate) &&
 			evaluated_equal(&a.icon_translate_anchor, &b.icon_translate_anchor) &&
 			evaluated_equal(&a.symbol_lighting_mix, &b.symbol_lighting_mix) &&
+			evaluated_map_equal(&a.text_override_colors, &b.text_override_colors) &&
 			evaluated_equal(&a.text_color, &b.text_color) &&
 			evaluated_equal(&a.text_halo_blur, &b.text_halo_blur) &&
 			evaluated_equal(&a.text_halo_color, &b.text_halo_color) &&
@@ -1858,6 +1895,7 @@ symbol_paint_properties_clone :: proc(self: ^Symbol_Paint_Properties($S), alloca
 		out.icon_translate = transitionable_value_clone(&self.icon_translate, allocator)
 		out.icon_translate_anchor = transitionable_value_clone(&self.icon_translate_anchor, allocator)
 		out.symbol_lighting_mix = transitionable_value_clone(&self.symbol_lighting_mix, allocator)
+		out.text_override_colors = transitionable_map_clone(&self.text_override_colors, allocator)
 		out.text_color = transitionable_value_clone(&self.text_color, allocator)
 		out.text_halo_blur = transitionable_value_clone(&self.text_halo_blur, allocator)
 		out.text_halo_color = transitionable_value_clone(&self.text_halo_color, allocator)
@@ -1874,6 +1912,7 @@ symbol_paint_properties_clone :: proc(self: ^Symbol_Paint_Properties($S), alloca
 		out.icon_translate = transitioning_value_clone(&self.icon_translate, allocator)
 		out.icon_translate_anchor = transitioning_value_clone(&self.icon_translate_anchor, allocator)
 		out.symbol_lighting_mix = transitioning_value_clone(&self.symbol_lighting_mix, allocator)
+		out.text_override_colors = transitioning_map_clone(&self.text_override_colors, allocator)
 		out.text_color = transitioning_value_clone(&self.text_color, allocator)
 		out.text_halo_blur = transitioning_value_clone(&self.text_halo_blur, allocator)
 		out.text_halo_color = transitioning_value_clone(&self.text_halo_color, allocator)
@@ -1890,6 +1929,7 @@ symbol_paint_properties_clone :: proc(self: ^Symbol_Paint_Properties($S), alloca
 		out.icon_translate = evaluated_clone(&self.icon_translate, allocator)
 		out.icon_translate_anchor = evaluated_clone(&self.icon_translate_anchor, allocator)
 		out.symbol_lighting_mix = evaluated_clone(&self.symbol_lighting_mix, allocator)
+		out.text_override_colors = evaluated_map_clone(&self.text_override_colors, allocator)
 		out.text_color = evaluated_clone(&self.text_color, allocator)
 		out.text_halo_blur = evaluated_clone(&self.text_halo_blur, allocator)
 		out.text_halo_color = evaluated_clone(&self.text_halo_color, allocator)
@@ -1912,6 +1952,7 @@ symbol_paint_properties_destroy :: proc(self: ^Symbol_Paint_Properties($S), allo
 		transitionable_value_destroy(&self.icon_translate, allocator)
 		transitionable_value_destroy(&self.icon_translate_anchor, allocator)
 		transitionable_value_destroy(&self.symbol_lighting_mix, allocator)
+		transitionable_map_destroy(&self.text_override_colors, allocator)
 		transitionable_value_destroy(&self.text_color, allocator)
 		transitionable_value_destroy(&self.text_halo_blur, allocator)
 		transitionable_value_destroy(&self.text_halo_color, allocator)
@@ -1928,6 +1969,7 @@ symbol_paint_properties_destroy :: proc(self: ^Symbol_Paint_Properties($S), allo
 		transitioning_value_destroy(&self.icon_translate, allocator)
 		transitioning_value_destroy(&self.icon_translate_anchor, allocator)
 		transitioning_value_destroy(&self.symbol_lighting_mix, allocator)
+		transitioning_map_destroy(&self.text_override_colors, allocator)
 		transitioning_value_destroy(&self.text_color, allocator)
 		transitioning_value_destroy(&self.text_halo_blur, allocator)
 		transitioning_value_destroy(&self.text_halo_color, allocator)
@@ -1944,6 +1986,7 @@ symbol_paint_properties_destroy :: proc(self: ^Symbol_Paint_Properties($S), allo
 		evaluated_destroy(&self.icon_translate, allocator)
 		evaluated_destroy(&self.icon_translate_anchor, allocator)
 		evaluated_destroy(&self.symbol_lighting_mix, allocator)
+		evaluated_map_destroy(&self.text_override_colors, allocator)
 		evaluated_destroy(&self.text_color, allocator)
 		evaluated_destroy(&self.text_halo_blur, allocator)
 		evaluated_destroy(&self.text_halo_color, allocator)

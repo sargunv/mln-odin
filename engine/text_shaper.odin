@@ -395,7 +395,20 @@ when FEATURE_FONT_FACE_SHAPER {
 		color_scale: u8,
 		allocator := context.allocator,
 	) -> Glyph {
-		return rasterize_atlas_glyph(&self.face, glyph, color_scale, allocator)
+		return shaper_palette_glyph(self, glyph, color_scale, {}, allocator)
+	}
+
+	// `shaper_atlas_glyph` with the coverage of the palette entries of `palette` in
+	// place of their colors, for a glyph with a `COLR` definition.
+	@(require_results)
+	shaper_palette_glyph :: proc(
+		self: ^Shaper,
+		glyph: Glyph_ID,
+		color_scale: u8,
+		palette: Palette_Indices,
+		allocator := context.allocator,
+	) -> Glyph {
+		return rasterize_atlas_glyph(&self.face, glyph, color_scale, palette, allocator)
 	}
 
 	// The plan for the segment properties, cached: a new strong reference,

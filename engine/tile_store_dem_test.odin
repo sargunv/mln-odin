@@ -1491,8 +1491,8 @@ port__tile_store__contents__trimmed_cuts_each_kind :: proc(t: ^testing.T) {
 	defer dependencies_destroy(&deps)
 	glyph_dependencies_record_pbf_glyphs(&deps.glyphs, &font, 0, {{code = 1}})
 	texts := shape_requests_texts_default()
-	mln_style.sorted_map_insert(&texts, text_of('x'), 0)
-	mln_style.sorted_map_insert(&texts, text_of('z'), 0) // Not among the resolved.
+	mln_style.sorted_map_insert(&texts, text_of('x'), {})
+	mln_style.sorted_map_insert(&texts, text_of('z'), {}) // Not among the resolved.
 	faces := shape_requests_stack_default()
 	_, _ = mln_style.sorted_map_insert(&faces, FACE, texts)
 	_, _ = mln_style.sorted_map_insert(&deps.glyphs.shapes, font_stack_clone(&font), faces)

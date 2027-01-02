@@ -203,6 +203,7 @@ port__property__convert__a_property_takes_the_inputs_its_place_allows :: proc(t:
 				},
 				&info,
 				shared,
+				false,
 			)
 			defer parsed_destroy(&parsed)
 			defer if e, failed := &err.?; failed {

@@ -114,6 +114,7 @@ Symbol_Draw_Data :: struct {
 	fill:                      bool,
 	bucket_variable_placement: bool,
 	row_layout:                u32,
+	palette_layout:            u32,
 	symbol_type:               Symbol_Type,
 	alignment:                 Label_Alignment,
 	along_line:                bool,
@@ -450,15 +451,16 @@ symbol_vertices_set_fade_opacity :: proc(
 // Free them with `shared_vertices_destroy`.
 @(private = "file")
 Shared_Vertices :: struct {
-	vertices:   Symbol_Vertices, // Owned.
-	shader:     mln_gfx.Shader_Key, // Owned.
-	row_layout: u32,
+	vertices:       Symbol_Vertices, // Owned.
+	shader:         mln_gfx.Shader_Key, // Owned.
+	row_layout:     u32,
+	palette_layout: u32,
 	// Visible triangles in draw order, separately for each alignment, once a
 	// draw needs them.
-	indexes:    [2]Maybe(Symbol_Indexes), // Owned.
+	indexes:        [2]Maybe(Symbol_Indexes), // Owned.
 	// Counts the changes to what `vertices` bind, which a draw binds again
 	// when it draws next.
-	revision:   u32,
+	revision:       u32,
 }
 
 @(private = "file")
@@ -927,6 +929,7 @@ render_symbol_layer_uniforms :: proc(
 		size_stops = 1
 	}
 
+	palette := &paint_properties.text_binders
 	drawable = {
 		label_plane_matrix = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(label_plane)),
 		coord_matrix       = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(gl_coord)),
@@ -937,6 +940,10 @@ render_symbol_layer_uniforms :: proc(
 		pitch_with_map     = i32(alignment.pitch == .Map),
 		size_stops         = size_stops,
 		row_layout         = data.row_layout,
+		palette_layout     = data.palette_layout,
+		palette_1_t        = mln_engine.paint_property_binder_interpolation_factor(&palette.palette_1, zoom),
+		palette_2_t        = mln_engine.paint_property_binder_interpolation_factor(&palette.palette_2, zoom),
+		palette_3_t        = mln_engine.paint_property_binder_interpolation_factor(&palette.palette_3, zoom),
 		is_offset          = i32(data.is_offset),
 		size_t             = size.size_t,
 		size               = size.size,
@@ -953,6 +960,26 @@ render_symbol_layer_uniforms :: proc(
 		draws_halo         = i32(data.halo),
 	}
 	return drawable, projection, true
+}
+
+// Whether the color glyphs of the tile of `data` don't fit the palette of
+// `layer`: until the tiles laid out for it arrive, a channel can hold the
+// coverage of another entry, or its color still be read from a uniform that has
+// moved to the rows.
+@(private = "file", require_results)
+has_stale_palette :: proc(
+	data: mln_engine.Layer_Bucket(mln_style.Symbol, Symbol_Bucket),
+	layer: ^mln_engine.Evaluated_Layer(mln_style.Symbol),
+) -> bool {
+	if data.bucket.text_images != .Fixed_Color || data.layer == layer {
+		return false
+	}
+	old := &data.layer.paint.text_override_colors
+	new := &layer.paint.text_override_colors
+	return(
+		!slice.equal(mln_style.sorted_map_keys(&old.entries), mln_style.sorted_map_keys(&new.entries)) ||
+		!mln_style.evaluated_map_non_constant_keys_eq(old, new) \
+	)
 }
 
 // Pushes into `out` the frame's draws of the layer's draws of `tiles`
@@ -983,8 +1010,12 @@ render_symbol_layer_push_draws :: proc(
 			continue
 		}
 		assert(tile.data != nil || len(cached.draws) == 0)
+		stale := false
+		if data, ok := tile.data.?; ok {
+			stale = has_stale_palette(data, layer)
+		}
 		for &draw, draw_index in cached.draws {
-			if draw.visible {
+			if draw.visible && !(stale && draw.data.symbol_type == .Text) {
 				key := Draw_Order_Key{draw.data.sort_key, draw.data.symbol_type == .Text, tile.tile.id}
 				append(&self.ordered_draws, Ordered_Draw{key, tile_index, draw_index})
 			}
@@ -1033,7 +1064,15 @@ render_symbol_layer_push_draws :: proc(
 // `evaluated` share.
 @(private = "file", require_results)
 props :: proc(evaluated: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> Symbol_Evaluated_Props_UBO {
+	// The colors of a glyph's layers, which are composited in linear light.
+	linear :: proc(evaluated: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), channel: int) -> [4]f32 {
+		color := mln_style.symbol_paint_properties_palette_color(evaluated, channel)
+		return mln_style.color_to_linear_premultiplied(mln_style.evaluated_uniform(color))
+	}
 	return {
+		palette_1 = linear(evaluated, 0),
+		palette_2 = linear(evaluated, 1),
+		palette_3 = linear(evaluated, 2),
 		text_fill_color = mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.text_color)),
 		text_halo_color = mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.text_halo_color)),
 		text_opacity = mln_style.evaluated_uniform(&evaluated.text_opacity),
@@ -1091,15 +1130,6 @@ render_symbol_layer_evaluate :: proc(
 	self: ^Render_Symbol_Layer,
 	cx: mln_engine.Evaluate_Cx(mln_style.Symbol),
 ) -> mln_engine.Evaluation {
-	parameters := cx.parameters
-	// Does nothing for a `text-field` without overrides.
-	mln_style.set_overrides(
-		&cx.values.style.layout,
-		&cx.evaluated.paint,
-		&cx.values.transitioning,
-		parameters.global_state,
-		cx.evaluated.allocator,
-	)
 	evaluated := &cx.evaluated.paint
 	icon_color := mln_style.SYMBOL_PAINT_PROPERTIES_DEFAULT_ICON_COLOR
 	icon_halo_color := mln_style.SYMBOL_PAINT_PROPERTIES_DEFAULT_ICON_HALO_COLOR
@@ -1137,7 +1167,7 @@ render_symbol_layer_shaders :: proc(self: ^Render_Symbol_Layer, cx: ^mln_engine.
 	paint := &cx.values.evaluated.paint
 	buffer := cx.res.context_.caps.binds_vertex_buffers
 	if has_text {
-		uniforms := symbol_text_binders_uniforms(paint)
+		uniforms := symbol_text_binders_palette_uniforms(symbol_text_binders_uniforms(paint))
 		source_only := symbol_text_binders_source_rows_for(paint)
 		for mixed in ([?]bool{false, true}) {
 			program := symbol_type_program(.Text, mixed, buffer)
@@ -1426,13 +1456,14 @@ symbol_tile_build :: proc(
 			)
 			uniforms: mln_engine.Uniforms
 			source_only: bool
-			row_layout: u32
+			row_layout, palette_layout: u32
 			values: ^mln_engine.Interleaved_Vertex_Buffer
 			if is_text {
 				b := &paint_properties.text_binders
-				uniforms = symbol_text_binders_row_uniforms(b, evaluated)
+				uniforms = symbol_text_binders_palette_uniforms(symbol_text_binders_row_uniforms(b, evaluated))
 				source_only = symbol_text_binders_source_rows(b)
 				row_layout = symbol_text_binders_row_layout(b)
+				palette_layout = symbol_text_binders_palette_layout(b, &uniforms)
 				values = &b.interleaved_vertex_buffer
 			} else {
 				b := &paint_properties.icon_binders
@@ -1453,9 +1484,10 @@ symbol_tile_build :: proc(
 			}
 			vertices := symbol_vertices_make(&cx.res, geometry, buffer, placed_buf, layer_id, indexed) or_continue
 			symbol_tile.shared[group.kind] = Shared_Vertices {
-				vertices   = vertices,
-				shader     = mln_gfx.shader_key_clone(&shader),
-				row_layout = row_layout,
+				vertices       = vertices,
+				shader         = mln_gfx.shader_key_clone(&shader),
+				row_layout     = row_layout,
+				palette_layout = palette_layout,
 			}
 		}
 		shared, _ := &symbol_tile.shared[group.kind].?
@@ -1512,6 +1544,7 @@ symbol_tile_build :: proc(
 				fill                      = pair[1],
 				bucket_variable_placement = has_variable_placement,
 				row_layout                = shared.row_layout,
+				palette_layout            = shared.palette_layout,
 				symbol_type               = group.kind,
 				alignment                 = values.alignment,
 				along_line                = values.along_line,

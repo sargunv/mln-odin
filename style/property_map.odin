@@ -20,7 +20,7 @@ extend_cloned :: proc(refs: ^Sorted_Set(string), names: []string) {
 }
 
 // No entries yet. Returns memory from `allocator`.
-@(private = "file")
+@(private)
 @(require_results)
 property_entries_make :: proc($T: typeid, allocator := context.allocator) -> Sorted_Map(string, Property_Value(T)) {
 	entries := sorted_map_make(string, Property_Value(T), nil, nil, allocator = allocator)
@@ -284,6 +284,66 @@ property_map_value_equal :: proc(a, b: ^Property_Map_Value($T)) -> bool {
 	})
 }
 
+// The field `value`, for `transitionable_map_as_property_field`. Borrows
+// `value`.
+@(private = "file", require_results)
+property_map_value_as_style_value_field :: proc(value: ^Property_Map_Value($T)) -> Style_Value_Field {
+	@(static, rodata)
+	vtable := Style_Value_Field_VTable {
+		style_property = proc(self: Style_Value_Field, allocator: runtime.Allocator) -> Style_Property {
+			return property_map_value_style_property((^Property_Map_Value(T))(self.value), allocator)
+		},
+		differs = proc(self: Style_Value_Field, other: Style_Value_Field, checks: Value_Checks) -> bool {
+			if other.vtable != self.vtable {
+				return false
+			}
+			value, other_value := (^Property_Map_Value(T))(self.value), (^Property_Map_Value(T))(other.value)
+			if (checks.any || (checks.data_driven && checks.constant)) &&
+			   !property_map_value_equal(value, other_value) {
+				return true
+			}
+			return checks.data_driven && property_map_value_has_data_driven_property_difference(value, other_value)
+		},
+		parse_if_changed = proc(
+			self: Style_Value_Field,
+			value: ^Convertible,
+			info: ^Property_Info,
+			functions: ^Functions,
+			error: ^Maybe(Convertible_Error),
+			allocator: runtime.Allocator,
+		) -> support.Erased {
+			parsed, err := property_map_value_convert(T, value, info, functions, allocator)
+			if e, failed := err.?; failed {
+				if old, replaced := &error^.?; replaced {
+					convertible_error_destroy(old)
+				}
+				error^ = e
+				return {}
+			}
+			if property_map_value_equal((^Property_Map_Value(T))(self.value), &parsed) {
+				property_map_value_destroy(&parsed, allocator)
+				return {}
+			}
+			return support.erased_make(
+				parsed,
+				proc(parsed: ^Property_Map_Value(T)) {property_map_value_destroy(parsed)},
+				allocator,
+			)
+		},
+		apply = proc(self: Style_Value_Field, value: support.Erased) {
+			value := value
+			if change, ok := support.erased_get(value, Property_Map_Value(T)); ok {
+				field := (^Property_Map_Value(T))(self.value)
+				property_map_value_destroy(field)
+				field^ = change^
+				change^ = {}
+			}
+			support.erased_destroy(&value)
+		},
+	}
+	return Style_Value_Field{value = value, vtable = &vtable}
+}
+
 // Writes `Undefined` or `Defined({"<key>": .., ..})`.
 @(private)
 property_map_value_debug_format :: proc(b: ^strings.Builder, self: ^Property_Map_Value($T)) {
@@ -350,6 +410,61 @@ transitionable_map_untransitioned :: proc(
 	return untransitioned
 }
 
+// Type-erased access to the value and its transition options, for the code that
+// `derive(PropertySet)` generates. Both borrow `self`.
+@(require_results)
+transitionable_map_as_property_field :: proc(
+	self: ^Transitionable_Map($T),
+) -> (
+	Style_Value_Field,
+	^Property_Transition,
+) {
+	return property_map_value_as_style_value_field(&self.value), &self.options
+}
+
+// How the entries of a keyed map transition.
+@(private = "file")
+Map_Kind :: enum u8 {
+	// Each entry has paint rows and keeps both ends of a transition between
+	// values per feature, but a missing one has no default.
+	Paint_Rows,
+	// A plugin's entries can fade to the default. Values per feature settle at
+	// once.
+	Plugin,
+}
+
+// Whether a layer leaves `value` to the sections of its text: an entry that
+// they reserve while the layer inherits the color baked into the font.
+@(private = "file")
+section_only :: proc(value: ^Property_Value($T)) -> bool {
+	expression := property_value_as_expression(value)
+	if expression == nil {
+		return false
+	}
+	override := expr_as_format_section_override(&expression.base.expression.expr)
+	if override == nil {
+		return false
+	}
+	_, undefined := override.default_value.(Override_Default_Undefined)
+	return undefined
+}
+
+// Each entry of `self`, in transition from `prior`'s as `parameters` and the
+// map's options say. An entry that only one of them has has no value to
+// interpolate from or to, so it changes at once.
+//
+// Takes ownership of `prior`, which came from `allocator`. Returns memory from
+// `allocator`; free it with `transitioning_map_destroy`.
+@(require_results)
+transitionable_map_transition_rows :: proc(
+	self: ^Transitionable_Map($T),
+	parameters: ^Transition_Parameters,
+	prior: Transitioning_Map(T),
+	allocator := context.allocator,
+) -> Transitioning_Map(T) {
+	return transition_entries(self, parameters, prior, .Paint_Rows, allocator)
+}
+
 // Each key of `self` or `prior`, in transition from `prior`'s entry as
 // `parameters` and the map's options say; keys left with neither a value nor
 // a transition are dropped.
@@ -363,35 +478,56 @@ transitionable_map_transition :: proc(
 	prior: Transitioning_Map(T),
 	allocator := context.allocator,
 ) -> Transitioning_Map(T) {
+	return transition_entries(self, parameters, prior, .Plugin, allocator)
+}
+
+// Takes ownership of `prior`, which came from `allocator`.
+@(private = "file")
+transition_entries :: proc(
+	self: ^Transitionable_Map($T),
+	parameters: ^Transition_Parameters,
+	prior: Transitioning_Map(T),
+	kind: Map_Kind,
+	allocator: runtime.Allocator,
+) -> Transitioning_Map(T) {
 	prior := prior
 	defer transitioning_map_destroy(&prior, allocator)
-	key_set := sorted_set_make(string, value_object_destroy_key, allocator = allocator)
-	if entries := property_map_value_entries(&self.value); entries != nil {
-		extend_cloned(&key_set, sorted_map_keys(entries))
-	}
-	extend_cloned(&key_set, sorted_map_keys(&prior.entries))
-
 	transitioning := transitioning_map_default(T, allocator)
-	keys := key_set.items
-	defer delete(keys)
-	for key in keys {
-		target: Property_Value(T)
-		if value := property_map_value_get(&self.value, key); value != nil {
-			target = property_value_clone(value, allocator)
+	if entries := property_map_value_entries(&self.value); entries != nil {
+		it := sorted_map_iter(entries)
+		for key, value in sorted_map_iter_next(&it) {
+			// The zero value, which is undefined, where `prior` has no entry.
+			from, found := sorted_map_remove(&prior.entries, key)
+			next: Transitioning_Value(Property_Value(T))
+			if kind == .Plugin || (found && !section_only(value) && !section_only(&from.value)) {
+				transitionable := Transitionable_Value(Property_Value(T)) {
+					value   = value^, // Borrowed from `self`.
+					options = self.options,
+				}
+				next = transitionable_value_transition(&transitionable, parameters, from, allocator)
+			} else {
+				transitioning_value_destroy(&from, allocator)
+				next = {
+					value = property_value_clone(value, allocator),
+				}
+			}
+			sorted_map_insert(&transitioning.entries, strings.clone(key, allocator), next)
 		}
-		// The zero value, which is undefined, where the prior map has no entry.
-		prior_entry, _ := sorted_map_remove(&prior.entries, key)
-		transitionable := Transitionable_Value(Property_Value(T)) {
-			value   = target,
+	}
+	if kind == .Plugin {
+		removed := Transitionable_Value(Property_Value(T)) {
 			options = self.options,
 		}
-		defer transitionable_value_destroy(&transitionable, allocator)
-		next := transitionable_value_transition(&transitionable, parameters, prior_entry, allocator)
-		if transitioning_value_has_transition(&next) || !transitioning_value_is_undefined(&next) {
-			sorted_map_insert(&transitioning.entries, key, next)
-		} else {
-			transitioning_value_destroy(&next, allocator)
-			delete(key, allocator)
+		for sorted_map_len(&prior.entries) > 0 {
+			key := strings.clone(sorted_map_keys(&prior.entries)[0], allocator)
+			from, _ := sorted_map_remove(&prior.entries, key)
+			next := transitionable_value_transition(&removed, parameters, from, allocator)
+			if transitioning_value_has_transition(&next) || !transitioning_value_is_undefined(&next) {
+				sorted_map_insert(&transitioning.entries, key, next)
+			} else {
+				transitioning_value_destroy(&next, allocator)
+				delete(key, allocator)
+			}
 		}
 	}
 	return transitioning
@@ -472,6 +608,44 @@ transitioning_map_dependencies :: proc(self: ^Transitioning_Map($T)) -> Dependen
 	return deps
 }
 
+// Adds the global-state keys the entries read to `refs`.
+transitioning_map_collect_global_state_refs :: proc(self: ^Transitioning_Map($T), refs: ^Sorted_Set(string)) {
+	for &value in sorted_map_values(&self.entries) {
+		if prop_refs := property_value_global_state_refs(&value.value); prop_refs != nil {
+			extend_cloned(refs, sorted_set_iter(prop_refs))
+		}
+	}
+}
+
+// Adds the host functions the entries call to `refs`.
+transitioning_map_collect_host_function_refs :: proc(self: ^Transitioning_Map($T), refs: ^Sorted_Set(string)) {
+	for &value in sorted_map_values(&self.entries) {
+		if prop_refs := property_value_host_function_refs(&value.value); prop_refs != nil {
+			extend_cloned(refs, sorted_set_iter(prop_refs))
+		}
+	}
+}
+
+// Evaluates every entry, or copies its value from `previous` (nil: none) where
+// it can't have changed. An entry with paint rows keeps both ends of a
+// transition between values per feature.
+//
+// Takes ownership of `default`. Returns memory from `allocator`; free it with
+// `evaluated_map_destroy`.
+@(require_results)
+transitioning_map_evaluate_rows :: proc(
+	self: ^Transitioning_Map($T),
+	evaluation: Evaluation,
+	parameters: ^Property_Evaluation_Parameters,
+	default: T,
+	previous: ^Evaluated_Map(T),
+	allocator := context.allocator,
+) -> Evaluated_Map(T) {
+	default_eval := Evaluated(T)(default)
+	defer evaluated_destroy(&default_eval, allocator)
+	return evaluate_entries(self, evaluation, parameters, &default_eval, previous, .Paint_Rows, false, allocator)
+}
+
 // Evaluates every active key. When `omit_default` is true (used for absent
 // sentinels such as `COLOR_NONE`), keys that evaluate to the constant
 // `default` are omitted from the result.
@@ -488,24 +662,51 @@ transitioning_map_evaluate_with_previous :: proc(
 	allocator := context.allocator,
 ) -> Evaluated_Map(T) {
 	default_eval := Evaluated(T)(default^) // Borrows `default`: never destroyed.
+	return evaluate_entries(self, evaluation, parameters, &default_eval, previous, .Plugin, omit_default, allocator)
+}
+
+// Returns memory from `allocator`; free it with `evaluated_map_destroy`.
+@(private = "file")
+evaluate_entries :: proc(
+	self: ^Transitioning_Map($T),
+	evaluation: Evaluation,
+	parameters: ^Property_Evaluation_Parameters,
+	default: ^Evaluated(T),
+	previous: ^Evaluated_Map(T),
+	kind: Map_Kind,
+	omit_default: bool,
+	allocator: runtime.Allocator,
+) -> Evaluated_Map(T) {
 	evaluated := evaluated_map_default(T, allocator)
 	it := sorted_map_iter(&self.entries)
 	for key, entry in sorted_map_iter_next(&it) {
-		prev, found := sorted_map_get(&previous.entries, key)
-		if !found {
-			prev = &default_eval
+		prev := evaluated_map_get(previous, key) if previous != nil else nil
+		if prev == nil && kind == .Plugin {
+			prev = default
 		}
-		cloned_default, _ := evaluated_constant(&default_eval, allocator)
-		// The keyed properties of plugins don't use indexed paint rows.
-		eval := evaluated_settled(
-			transitioning_value_evaluate_with_previous(entry, evaluation, parameters, cloned_default, prev, allocator),
-			allocator,
-		)
-		active := transitioning_value_has_transition(entry) || !transitioning_value_is_undefined(entry)
-		if active && (!omit_default || !evaluated_equal(&eval, &default_eval)) {
-			sorted_map_insert(&evaluated.entries, strings.clone(key, allocator), eval)
+		cloned_default, _ := evaluated_constant(default, allocator)
+		value: Evaluated(T)
+		if prev != nil {
+			value = transitioning_value_evaluate_with_previous(
+				entry,
+				evaluation,
+				parameters,
+				cloned_default,
+				prev,
+				allocator,
+			)
 		} else {
-			evaluated_destroy(&eval, allocator)
+			value = transitioning_value_evaluate(entry, evaluation, parameters, cloned_default, allocator)
+		}
+		if kind == .Plugin {
+			// The keyed properties of plugins don't use indexed paint rows.
+			value = evaluated_settled(value, allocator)
+		}
+		active := transitioning_value_has_transition(entry) || !transitioning_value_is_undefined(entry)
+		if active && (!omit_default || !evaluated_equal(&value, default)) {
+			sorted_map_insert(&evaluated.entries, strings.clone(key, allocator), value)
+		} else {
+			evaluated_destroy(&value, allocator)
 		}
 	}
 	sorted_map_retain(&self.entries, proc(key: string, entry: ^Transitioning_Value(Property_Value(T))) -> bool {
@@ -558,6 +759,26 @@ evaluated_map_default :: proc($T: typeid, allocator := context.allocator) -> Eva
 				evaluated_destroy(value)
 			}, allocator = allocator),
 	}
+}
+
+// Whether a tile laid out with `self` matches `other`: the same keys, whose
+// values are the same for layout.
+@(require_results)
+evaluated_map_same_for_layout :: proc(self, other: ^Evaluated_Map($T)) -> bool {
+	return sorted_map_equal(&self.entries, &other.entries, proc(a, b: ^Evaluated(T)) -> bool {
+		return evaluated_same_for_layout(a, b)
+	})
+}
+
+// Whether any entry blends the features' values on its way to another.
+@(require_results)
+evaluated_map_has_feature_transition :: proc(self: ^Evaluated_Map($T)) -> bool {
+	for &value in sorted_map_values(&self.entries) {
+		if _, ok := evaluated_transition_progress(&value); ok {
+			return true
+		}
+	}
+	return false
 }
 
 // The keys in order, copied. Returns memory from `allocator`: the array and
@@ -646,21 +867,35 @@ evaluated_map_dependencies :: proc(self: ^Evaluated_Map($T)) -> Dependencies {
 	return deps
 }
 
-// Adds the global-state keys the entries read to `refs`.
+// Adds the global-state keys the entries read to `refs`: of a transition, both
+// ends'.
 evaluated_map_collect_global_state_refs :: proc(self: ^Evaluated_Map($T), refs: ^Sorted_Set(string)) {
-	for &value in sorted_map_values(&self.entries) {
-		if prop_refs := evaluated_global_state_refs(&value); prop_refs != nil {
+	collect :: proc(value: ^Evaluated(T), refs: ^Sorted_Set(string)) {
+		if transition, ok := value.(^Evaluated_Transition(T)); ok {
+			collect(&transition.from, refs)
+			collect(&transition.to, refs)
+		} else if prop_refs := evaluated_global_state_refs(value); prop_refs != nil {
 			extend_cloned(refs, sorted_set_iter(prop_refs))
 		}
 	}
+	for &value in sorted_map_values(&self.entries) {
+		collect(&value, refs)
+	}
 }
 
-// Adds the host functions the entries call to `refs`.
+// Adds the host functions the entries call to `refs`: of a transition, both
+// ends'.
 evaluated_map_collect_host_function_refs :: proc(self: ^Evaluated_Map($T), refs: ^Sorted_Set(string)) {
-	for &value in sorted_map_values(&self.entries) {
-		if prop_refs := evaluated_host_function_refs(&value); prop_refs != nil {
+	collect :: proc(value: ^Evaluated(T), refs: ^Sorted_Set(string)) {
+		if transition, ok := value.(^Evaluated_Transition(T)); ok {
+			collect(&transition.from, refs)
+			collect(&transition.to, refs)
+		} else if prop_refs := evaluated_host_function_refs(value); prop_refs != nil {
 			extend_cloned(refs, sorted_set_iter(prop_refs))
 		}
+	}
+	for &value in sorted_map_values(&self.entries) {
+		collect(&value, refs)
 	}
 }
 

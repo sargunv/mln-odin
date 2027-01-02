@@ -11,6 +11,7 @@ import "core:strings"
 
 Field_Type :: enum {
 	Of,
+	Map_Of,
 	Unevaluated,
 	Color_Ramp,
 	Derived,
@@ -335,6 +336,8 @@ property_field_type :: proc(
 				switch last_name(inner.expr) {
 				case "Of":
 					return .Of, value_type, true
+				case "Map_Of":
+					return .Map_Of, value_type, true
 				case "Unevaluated":
 					return .Unevaluated, value_type, true
 				case "Derived":
@@ -350,7 +353,7 @@ property_field_type :: proc(
 		pkg,
 		set.decl,
 		field.type.pos,
-		"expected `type_field_type(Of(T), STAGE[%s])`, `Unevaluated(T)`, `Color_Ramp` or `Derived(T)` in place of `Of(T)`",
+		"expected `type_field_type(Of(T), STAGE[%s])`, `Map_Of(T)`, `Unevaluated(T)`, `Color_Ramp` or `Derived(T)` in place of `Of(T)`",
 		s,
 	)
 	return
@@ -492,6 +495,9 @@ read_property :: proc(
 		return
 	}
 	switch {
+	case set.scope == .Layout && ft == .Map_Of:
+		set_error(pkg, decl, field.type.pos, "a layout set has no `Map_Of(T)` field")
+		return
 	case set.scope == .Layout && ft == .Color_Ramp:
 		set_error(pkg, decl, field.type.pos, "a layout set has no `Color_Ramp` field")
 		return
@@ -558,7 +564,7 @@ property_set_procs :: proc(set: ^Property_Set, snake: string) -> []string {
 		append(&names, default_name(p, snake))
 	}
 	common :=
-		set.scope == .Paint ? []string{"transitioned", "untransitioned", "dependencies", "has_transition", "evaluate", "evaluate_with_previous", "collect_global_state_refs", "collect_host_function_refs", "constants_mask", "has_feature_transition", "same_for_layout", "table", "table_of", "field", "write", "read", "equal", "clone", "destroy"} : []string{"evaluate", "dependencies", "collect_global_state_refs", "collect_host_function_refs", "constants_mask", "table", "table_of", "field", "write", "read", "equal", "clone", "destroy"}
+		set.scope == .Paint ? []string{"transitioned", "untransitioned", "dependencies", "has_transition", "evaluate", "evaluate_with_previous", "collect_global_state_refs", "collect_host_function_refs", "constants_mask", "has_same_constants", "has_feature_transition", "same_for_layout", "table", "table_of", "field", "write", "read", "equal", "clone", "destroy"} : []string{"evaluate", "dependencies", "collect_global_state_refs", "collect_host_function_refs", "constants_mask", "table", "table_of", "field", "write", "read", "equal", "clone", "destroy"}
 	for name in common {
 		append(&names, strings.concatenate({snake, "_", name}))
 	}
@@ -582,6 +588,7 @@ property_set_impls :: proc(decl: ^Type_Decl, snake: string, impls: ^[dynamic]Imp
 			{"paint_set_dependencies", "dependencies"},
 			{"paint_set_evaluated_dependencies", "dependencies"},
 			{"paint_set_constants_mask", "constants_mask"},
+			{"paint_set_has_same_constants", "has_same_constants"},
 			{"paint_set_has_feature_transition", "has_feature_transition"},
 			{"paint_set_same_for_layout", "same_for_layout"},
 			{"paint_set_collect_evaluated_global_state_refs", "collect_global_state_refs"},
@@ -614,16 +621,22 @@ holder :: proc(ft: Field_Type, stage: string) -> string {
 		#partial switch ft {
 		case .Of, .Color_Ramp:
 			return "transitionable_value"
+		case .Map_Of:
+			return "transitionable_map"
 		}
 	case "Transitioning":
 		#partial switch ft {
 		case .Of, .Color_Ramp, .Derived:
 			return "transitioning_value"
+		case .Map_Of:
+			return "transitioning_map"
 		}
 	case "Possibly_Evaluated":
 		#partial switch ft {
 		case .Of, .Color_Ramp, .Derived:
 			return "evaluated"
+		case .Map_Of:
+			return "evaluated_map"
 		}
 	case "Unevaluated":
 		#partial switch ft {
@@ -798,6 +811,11 @@ style_value_arg :: proc(p: Property, stage: string) -> string {
 
 emit_dependencies_body :: proc(o: ^Out, set: ^Property_Set, stage: string, indent: int) {
 	for p in stage_properties(set, stage) {
+		if p.field_type == .Map_Of {
+			of_map := api(o, .Style, strings.concatenate({holder(p.field_type, stage), "_dependencies"}))
+			ln(o, indent, "deps |= ", of_map, "(&self.", p.field, ")")
+			continue
+		}
 		prefix := stage == "Possibly_Evaluated" ? "evaluated" : style_value(p.field_type)
 		dependencies := api(o, .Style, strings.concatenate({prefix, "_dependencies"}))
 		ln(o, indent, "deps |= ", dependencies, "(", style_value_arg(p, stage), ")")
@@ -805,14 +823,12 @@ emit_dependencies_body :: proc(o: ^Out, set: ^Property_Set, stage: string, inden
 }
 
 emit_refs_body :: proc(o: ^Out, set: ^Property_Set, stage: string, indent: int, what: string) {
-	if stage == "Possibly_Evaluated" {
-		collect := api(o, .Style, strings.concatenate({"evaluated_collect_", what}))
-		for p in stage_properties(set, stage) {
-			ln(o, indent, collect, "(&self.", p.field, ", refs)")
-		}
-		return
-	}
 	for p in stage_properties(set, stage) {
+		if stage == "Possibly_Evaluated" || p.field_type == .Map_Of {
+			collect := api(o, .Style, strings.concatenate({holder(p.field_type, stage), "_collect_", what}))
+			ln(o, indent, collect, "(&self.", p.field, ", refs)")
+			continue
+		}
 		refs := api(o, .Style, strings.concatenate({style_value(p.field_type), "_", what}))
 		call := strings.concatenate({refs, "(", style_value_arg(p, stage), ")"})
 		ln(o, indent, "if property_refs := ", call, "; property_refs != nil {")
@@ -1027,10 +1043,28 @@ emit_constants_mask :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: st
 		if !kind_data_driven(p.kind) {
 			continue
 		}
-		ln(o, 1, "mask |= u64(", api(o, .Style, "evaluated_is_constant"), "(&self.", p.field, ")) << ", itoa(bit))
+		constant := api(o, .Style, strings.concatenate({holder(p.field_type, "Possibly_Evaluated"), "_is_constant"}))
+		ln(o, 1, "mask |= u64(", constant, "(&self.", p.field, ")) << ", itoa(bit))
 		bit += 1
 	}
 	ln(o, 1, "return")
+	ln(o, 0, "}")
+}
+
+emit_has_same_constants :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string) {
+	start_decl(o, strings.concatenate({snake, "_has_same_constants"}))
+	ln(o, 0, "// Whether each property, and each entry of a keyed one, has a row per feature in both or neither.")
+	emit_attr(o, attr)
+	ln(o, 0, snake, "_has_same_constants :: proc(a, b: ^", stage_type(set, "Possibly_Evaluated"), ") -> bool {")
+	for p in set.properties {
+		if p.field_type == .Map_Of {
+			same := api(o, .Style, "evaluated_map_non_constant_keys_eq")
+			ln(o, 1, "if !", same, "(&a.", p.field, ", &b.", p.field, ") {")
+			ln(o, 2, "return false")
+			ln(o, 1, "}")
+		}
+	}
+	ln(o, 1, "return ", snake, "_constants_mask(a) == ", snake, "_constants_mask(b)")
 	ln(o, 0, "}")
 }
 
@@ -1041,6 +1075,12 @@ emit_has_feature_transition :: proc(o: ^Out, set: ^Property_Set, snake: string, 
 	ln(o, 0, snake, "_has_feature_transition :: proc(self: ^", stage_type(set, "Possibly_Evaluated"), ") -> bool {")
 	for p in stage_properties(set, "Possibly_Evaluated") {
 		if !kind_data_driven(p.kind) {
+			continue
+		}
+		if p.field_type == .Map_Of {
+			ln(o, 1, "if ", api(o, .Style, "evaluated_map_has_feature_transition"), "(&self.", p.field, ") {")
+			ln(o, 2, "return true")
+			ln(o, 1, "}")
 			continue
 		}
 		progress := api(o, .Style, "evaluated_transition_progress")
@@ -1061,11 +1101,8 @@ emit_same_for_layout :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: s
 		if !kind_data_driven(p.kind) {
 			continue
 		}
-		same := api(
-			o,
-			.Style,
-			p.kind == .Cross_Faded_Data_Driven ? "evaluated_same_for_pattern_layout" : "evaluated_same_for_layout",
-		)
+		suffix := p.kind == .Cross_Faded_Data_Driven ? "_same_for_pattern_layout" : "_same_for_layout"
+		same := api(o, .Style, strings.concatenate({holder(p.field_type, "Possibly_Evaluated"), suffix}))
 		ln(o, 1, "if !", same, "(&a.", p.field, ", &b.", p.field, ") {")
 		ln(o, 2, "return false")
 		ln(o, 1, "}")
@@ -1131,6 +1168,7 @@ emit_methods :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string, s
 	ln(o, 0, "}")
 	emit_constants_mask(o, set, snake, attr)
 	if set.scope == .Paint {
+		emit_has_same_constants(o, set, snake, attr)
 		emit_has_feature_transition(o, set, snake, attr)
 		emit_same_for_layout(o, set, snake, attr)
 	}
@@ -1233,7 +1271,7 @@ emit_table :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string) {
 				o,
 				2,
 				"field, transition = ",
-				api(o, .Style, "transitionable_value_as_property_field"),
+				api(o, .Style, strings.concatenate({holder(p.field_type, "Transitionable"), "_as_property_field"})),
 				"(&self.",
 				p.field,
 				")",
@@ -1278,7 +1316,11 @@ emit_paint :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string) {
 			"out.",
 			p.field,
 			" = ",
-			api(o, .Style, "transitionable_value_transition"),
+			api(
+				o,
+				.Style,
+				p.field_type == .Map_Of ? "transitionable_map_transition_rows" : "transitionable_value_transition",
+			),
 			"(&self.",
 			source,
 			", parameters, prior.",
@@ -1293,6 +1335,20 @@ emit_paint :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string) {
 	emit_attr(o, attr)
 	ln(o, 0, snake, "_untransitioned :: proc(self: ^", t, ") -> (out: ", tg, ") {")
 	for p in set.properties {
+		if p.field_type == .Map_Of {
+			ln(
+				o,
+				1,
+				"out.",
+				p.field,
+				" = ",
+				api(o, .Style, "transitionable_map_untransitioned"),
+				"(&self.",
+				p.field,
+				")",
+			)
+			continue
+		}
 		source := p.source != "" ? p.source : p.field
 		source_type := p.field_type
 		for other in set.properties {
@@ -1310,7 +1366,8 @@ emit_paint :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string) {
 	emit_attr(o, attr)
 	ln(o, 0, snake, "_has_transition :: proc(self: ^", tg, ") -> bool {")
 	for p, i in set.properties {
-		call := strings.concatenate({api(o, .Style, "transitioning_value_has_transition"), "(&self.", p.field, ")"})
+		has := api(o, .Style, strings.concatenate({holder(p.field_type, "Transitioning"), "_has_transition"}))
+		call := strings.concatenate({has, "(&self.", p.field, ")"})
 		last := i == len(set.properties) - 1
 		if i == 0 {
 			ln(o, 1, "return ", call, last ? "" : " ||")
@@ -1341,14 +1398,18 @@ emit_paint :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string) {
 			"out.",
 			p.field,
 			" = ",
-			api(o, .Style, "transitioning_value_evaluate"),
+			api(
+				o,
+				.Style,
+				p.field_type == .Map_Of ? "transitioning_map_evaluate_rows" : "transitioning_value_evaluate",
+			),
 			"(&self.",
 			p.field,
 			", ",
 			evaluations[p.kind],
 			", parameters, ",
 			default_value(p, snake),
-			")",
+			p.field_type == .Map_Of ? ", nil)" : ")",
 		)
 	}
 	ln(o, 1, "return")
@@ -1377,7 +1438,11 @@ emit_paint :: proc(o: ^Out, set: ^Property_Set, snake: string, attr: string) {
 			"out.",
 			p.field,
 			" = ",
-			api(o, .Style, "transitioning_value_evaluate_with_previous"),
+			api(
+				o,
+				.Style,
+				p.field_type == .Map_Of ? "transitioning_map_evaluate_rows" : "transitioning_value_evaluate_with_previous",
+			),
 			"(&self.",
 			p.field,
 			", ",

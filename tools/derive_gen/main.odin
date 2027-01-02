@@ -77,6 +77,9 @@ Tags are Odin struct tags, `key:"value"` pairs; `\"` escapes a quote in a value.
 	                               tokens, overridable, elevation
 	default:"<Odin expression>"    a property's default value, of its value type
 	attributes:"a,b"               the names of a binder's vertex attributes
+	value:"p(<arguments>)"         the proc that returns the address of a binder's value in the
+	                               paint properties, without `<properties>_` and the properties
+	                               themselves, where that isn't the property of the field's name
 	json:"<name>,<options>"        a field's name in JSON, its own when left out, and its options
 	json:"-"                       the field isn't in the JSON
 	default:"<Odin expression>"    what a field that the JSON leaves out reads as
@@ -178,7 +181,7 @@ list: a container whose items may be downstream types is written inline, as abov
 
 The struct has one parameter, the stage, `$S: <..>Stage = .Transitionable` for paint and
 `= .Unevaluated` for layout; each field is
-`intrinsics.type_field_type(<..>Of(T) | Unevaluated(T) | Derived(T) | Color_Ramp, <..>STAGE[S])`
+`intrinsics.type_field_type(<..>Of(T) | Map_Of(T) | Unevaluated(T) | Derived(T) | Color_Ramp, <..>STAGE[S])`
 with a `default` tag and, optionally, a `property` tag (as style_codegen writes them):
 
 	// derive(PropertySet(paint))

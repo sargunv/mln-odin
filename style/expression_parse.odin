@@ -119,14 +119,17 @@ Type_Annotation_Option :: enum {
 // the expression that a parse returns is a copy from `allocator`. Free it with
 // `parsing_context_destroy`.
 Parsing_Context :: struct {
+	// Whether the sections of a `format` expression may have
+	// `TEXT_OVERRIDE_COLORS`: in the `text-field` of an experimental style.
+	allow_section_palette: bool,
 	// The indices of the operands the parser is in, such as `[1][2]`.
-	key:       strings.Builder, // Owned.
-	expected:  Maybe(Type), // Owned, except in an operand, where it is in temp memory.
-	scope:     ^Scope, // Borrowed: valid while its `let` parses. nil: none.
-	bound:     [dynamic]^Shared_Expr, // Strong: what each `let` bound, for the tree to borrow.
-	errors:    [dynamic]Parsing_Error, // Owned, each a clone from `allocator`.
-	functions: ^Functions, // Strong.
-	allocator: runtime.Allocator,
+	key:                   strings.Builder, // Owned.
+	expected:              Maybe(Type), // Owned, except in an operand, where it is in temp memory.
+	scope:                 ^Scope, // Borrowed: valid while its `let` parses. nil: none.
+	bound:                 [dynamic]^Shared_Expr, // Strong: what each `let` bound, for the tree to borrow.
+	errors:                [dynamic]Parsing_Error, // Owned, each a clone from `allocator`.
+	functions:             ^Functions, // Strong.
+	allocator:             runtime.Allocator,
 }
 
 parsing_context_destroy :: proc(ctx: ^Parsing_Context) {

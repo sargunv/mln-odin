@@ -409,23 +409,29 @@ TEXT_AND_ICON_CULL ::
 TEXT_AND_ICON_BRANCH :: `    if (v_planes != 0u) {
         highp vec4 texel = textureLod(u_texture_icon, uv, 0.0);
         highp vec4 shaded = v_planes == 2u ? vec4(fill_color) * texel.a : texel;
-        if (v_planes > 2u) {
+        if (v_planes > 2u || (v_planes == 2u && (texel.r + texel.g + texel.b) > 0.0)) {
             // Compose the glyph in linear light before fading it as a unit.
-            highp vec3 fg = vec4(fill_color).rgb / max(float(fill_color.a), 0.000001);
-            highp vec3 fgLinear = mix(fg / 12.92, pow(max((fg + 0.055) / 1.055, vec3(0.0)), vec3(2.4)), greaterThan(fg, vec3(0.04045)));
-            highp vec4 tint = vec4(fgLinear * float(fill_color.a), float(fill_color.a));
+            highp vec4 tint = linear_paint(vec4(fill_color));
             highp vec4 result = vec4(0.0);
             highp vec4 gradient = vec4(0.0);
             highp vec2 coord = uv;
             highp uint planes = v_planes;
             for (;;) {
                 highp uint kind = planes & 3u;
-                // Filtering the two planes independently can round their sum above one.
-                highp vec4 src = tint * min(texel.a, 1.0 - gradient.a);
-                if (kind != 2u) {
-                    highp vec3 c = texel.rgb / max(texel.a, 0.000001);
-                    highp vec3 rgb = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), greaterThan(c, vec3(0.04045)));
-                    src = vec4(rgb * texel.a, texel.a);
+                highp vec4 src;
+                if (kind == 2u) {
+                    // Alpha includes foreground. Filtering and byte rounding
+                    // can make the weights exceed the remaining opacity.
+                    highp float sum = texel.r + texel.g + texel.b;
+                    highp float coverage = min(texel.a, 1.0 - gradient.a);
+#ifdef HAS_UNIFORM_u_palette
+                    src = props.palette_1 * texel.r + props.palette_2 * texel.g + props.palette_3 * texel.b;
+#else
+                    src = v_palette_1 * texel.r + v_palette_2 * texel.g + v_palette_3 * texel.b;
+#endif
+                    src = src * min(1.0, coverage / max(sum, 0.000001)) + tint * max(0.0, coverage - sum);
+                } else {
+                    src = linear_paint(texel);
                 }
                 if (kind == 3u) {
                     gradient = src;
@@ -447,6 +453,51 @@ TEXT_AND_ICON_BRANCH :: `    if (v_planes != 0u) {
         fragColor = mln_fog(mln_light(shaded, v_anchor.y, props.lighting_mix), v_anchor.x);
         return;
     }
+`
+
+// How the text with color glyphs takes a color into linear light.
+@(private = "file")
+LINEAR_PAINT :: `highp vec4 linear_paint(highp vec4 color) {
+    highp vec3 fg = vec4(color).rgb / max(float(color.a), 0.000001);
+    highp vec3 fgLinear = mix(fg / 12.92, pow(max((fg + 0.055) / 1.055, vec3(0.0)), vec3(2.4)), greaterThan(fg, vec3(0.04045)));
+    return vec4(fgLinear * float(color.a), float(color.a));
+}
+`
+
+// The varyings of `glsl_symbol_text_and_icon`'s own, as a vertex stage declares them.
+@(private = "file")
+TEXT_AND_ICON_VARYINGS_OUT :: `MLN_LOC(10) flat out highp uint v_planes;
+MLN_LOC(6) flat out highp float v_plane_step;
+#ifndef HAS_UNIFORM_u_palette
+MLN_LOC(13) flat out highp vec4 v_palette_1;
+MLN_LOC(14) flat out highp vec4 v_palette_2;
+MLN_LOC(8) flat out highp vec4 v_palette_3;
+#endif
+`
+
+// `TEXT_AND_ICON_VARYINGS_OUT` as a fragment stage declares them.
+@(private = "file")
+TEXT_AND_ICON_VARYINGS_IN :: `MLN_LOC(10) flat in highp uint v_planes;
+MLN_LOC(6) flat in highp float v_plane_step;
+#ifndef HAS_UNIFORM_u_palette
+MLN_LOC(13) flat in highp vec4 v_palette_1;
+MLN_LOC(14) flat in highp vec4 v_palette_2;
+MLN_LOC(8) flat in highp vec4 v_palette_3;
+#endif
+`
+
+// What the vertex stage of `glsl_symbol_text_and_icon` adds after `SYMBOL_SDF_VERTEX_TAIL`.
+@(private = "file")
+TEXT_AND_ICON_VERTEX_TAIL :: `    v_planes = is_icon ? max(1u, uint(a_pixeloffset.x) | (uint(a_pixeloffset.y) << 15u)) : 0u;
+    v_plane_step = float(a_pixeloffset.z) / texsize.y;
+#ifndef HAS_UNIFORM_u_palette
+    v_palette_1 = (is_icon && (MLN_drawableVector_palette_layout & 65536u) != 0u)
+            ? linear_paint(row_color(uint(a_feature), MLN_drawableVector_palette_layout, 4u, MLN_drawableVector_palette_1_t)) : props.palette_1;
+    v_palette_2 = (is_icon && (MLN_drawableVector_palette_layout & 131072u) != 0u)
+            ? linear_paint(row_color(uint(a_feature), MLN_drawableVector_palette_layout, 8u, MLN_drawableVector_palette_2_t)) : props.palette_2;
+    v_palette_3 = (is_icon && (MLN_drawableVector_palette_layout & 262144u) != 0u)
+            ? linear_paint(row_color(uint(a_feature), MLN_drawableVector_palette_layout, 12u, MLN_drawableVector_palette_3_t)) : props.palette_3;
+#endif
 `
 
 
@@ -492,8 +543,8 @@ glsl_symbol_sdf_es := mln_gfx.glsl_source_es(&glsl_symbol_sdf, &glsl_symbol_decl
 
 @(private, rodata)
 glsl_symbol_text_and_icon := mln_gfx.Glsl_Source {
-	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + "MLN_LOC(10) flat out highp uint v_planes;\nMLN_LOC(6) flat out highp float v_plane_step;\n" + SYMBOL_VERTEX_AFTER_DECLS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "is_icon ? MLN_drawableVector_texsize_icon : MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    v_planes = is_icon ? max(1u, uint(a_pixeloffset.x) | (uint(a_pixeloffset.y) << 15u)) : 0u;\n    v_plane_step = float(a_pixeloffset.z) / texsize.y;\n" + SYMBOL_VERTEX_END,
-	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_VARYINGS_IN + "MLN_LOC(10) flat in highp uint v_planes;\nMLN_LOC(6) flat in highp float v_plane_step;\n" + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_END,
+	vertex   = SYMBOL_VERTEX_START + LINEAR_PAINT + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + TEXT_AND_ICON_VARYINGS_OUT + SYMBOL_VERTEX_AFTER_DECLS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "is_icon ? MLN_drawableVector_texsize_icon : MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + TEXT_AND_ICON_VERTEX_TAIL + SYMBOL_VERTEX_END,
+	fragment = SYMBOL_SDF_FRAGMENT_START + LINEAR_PAINT + SYMBOL_SDF_VARYINGS_IN + TEXT_AND_ICON_VARYINGS_IN + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_END,
 }
 
 // Not written after start.

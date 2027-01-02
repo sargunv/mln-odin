@@ -28,6 +28,10 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Symbol_Drawable_UBO, translation) % 8 == 0, "SymbolDrawableUBO::translation is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Drawable_UBO, gamma_scale) % 4 == 0, "SymbolDrawableUBO::gamma_scale is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Drawable_UBO, draws_halo) % 4 == 0, "SymbolDrawableUBO::draws_halo is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Drawable_UBO, palette_layout) % 4 == 0, "SymbolDrawableUBO::palette_layout is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Drawable_UBO, palette_1_t) % 4 == 0, "SymbolDrawableUBO::palette_1_t is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Drawable_UBO, palette_2_t) % 4 == 0, "SymbolDrawableUBO::palette_2_t is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Drawable_UBO, palette_3_t) % 4 == 0, "SymbolDrawableUBO::palette_3_t is at an offset that the shading languages don't align it to")
 #assert(size_of(Symbol_Drawable_UBO) % 16 == 0, "SymbolDrawableUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Symbol_Drawable_UBO), "SymbolDrawableUBO has padding: name the gap's members `pad*`")
 
@@ -60,6 +64,10 @@ symbol_drawable_ubo_block := mln_gfx.Block {
 		{name = "translation", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Symbol_Drawable_UBO, translation))},
 		{name = "gamma_scale", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Drawable_UBO, gamma_scale))},
 		{name = "draws_halo", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Symbol_Drawable_UBO, draws_halo))},
+		{name = "palette_layout", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Symbol_Drawable_UBO, palette_layout))},
+		{name = "palette_1_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Drawable_UBO, palette_1_t))},
+		{name = "palette_2_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Drawable_UBO, palette_2_t))},
+		{name = "palette_3_t", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Drawable_UBO, palette_3_t))},
 	},
 }
 
@@ -76,6 +84,9 @@ symbol_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Symbol_Evaluated_Props_UBO, icon_halo_width) % 4 == 0, "SymbolEvaluatedPropsUBO::icon_halo_width is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Evaluated_Props_UBO, icon_halo_blur) % 4 == 0, "SymbolEvaluatedPropsUBO::icon_halo_blur is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Evaluated_Props_UBO, pad2) % 4 == 0, "SymbolEvaluatedPropsUBO::pad2 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Evaluated_Props_UBO, palette_1) % 16 == 0, "SymbolEvaluatedPropsUBO::palette_1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Evaluated_Props_UBO, palette_2) % 16 == 0, "SymbolEvaluatedPropsUBO::palette_2 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Evaluated_Props_UBO, palette_3) % 16 == 0, "SymbolEvaluatedPropsUBO::palette_3 is at an offset that the shading languages don't align it to")
 #assert(size_of(Symbol_Evaluated_Props_UBO) % 16 == 0, "SymbolEvaluatedPropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Symbol_Evaluated_Props_UBO), "SymbolEvaluatedPropsUBO has padding: name the gap's members `pad*`")
 
@@ -97,5 +108,8 @@ symbol_evaluated_props_ubo_block := mln_gfx.Block {
 		{name = "icon_halo_width", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, icon_halo_width))},
 		{name = "icon_halo_blur", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, icon_halo_blur))},
 		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, pad2))},
+		{name = "palette_1", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, palette_1))},
+		{name = "palette_2", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, palette_2))},
+		{name = "palette_3", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, palette_3))},
 	},
 }

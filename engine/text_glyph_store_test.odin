@@ -597,7 +597,7 @@ add_texts :: proc(
 
 one_text :: proc(text: []rune) -> Shape_Requests_Texts {
 	texts := shape_requests_texts_default()
-	mln_style.sorted_map_insert(&texts, slice.clone_to_dynamic(text), 0)
+	mln_style.sorted_map_insert(&texts, slice.clone_to_dynamic(text), {})
 	return texts
 }
 
@@ -2746,7 +2746,7 @@ text__glyph_store__tests__font_face_batch_preserves_shaping_when_shape_cache_cle
 
 	texts := one_text(face_text[:])
 	for i in 0 ..< 8200 {
-		mln_style.sorted_map_insert(&texts, slice.clone_to_dynamic(characters_of(fmt.tprintf("l%d", i))), 0)
+		mln_style.sorted_map_insert(&texts, slice.clone_to_dynamic(characters_of(fmt.tprintf("l%d", i))), {})
 	}
 	wanted := glyph_dependencies_default()
 	add_glyphs(&wanted, test_stack(), Glyph_ID{code = 0, font = font_face()})
@@ -3586,7 +3586,11 @@ script_stack :: proc(index: int, allocator := context.allocator) -> Font_Stack {
 script_ask :: proc(deps: ^Glyph_Dependencies, index: int, language: Maybe(string), ids: Glyph_I_Ds) {
 	fonts := script_stack(index)
 	key := glyph_stack_hash(&fonts, language)
-	request := Glyph_Request{fonts, maybe_string_clone(language, context.allocator), ids}
+	request := Glyph_Request {
+		fonts    = fonts,
+		language = maybe_string_clone(language, context.allocator),
+		ids      = ids,
+	}
 	mln_style.sorted_map_insert(&deps.glyphs, key, request)
 }
 
@@ -3611,7 +3615,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 			for c_ in fmt.tprintf("%d", i) {
 				append(&text, c_)
 			}
-			mln_style.sorted_map_insert(&texts, text, 0)
+			mln_style.sorted_map_insert(&texts, text, {})
 		}
 		types := shape_requests_stack_default()
 		mln_style.sorted_map_insert(&types, Shape_Requests_Key{200, .Horizontal, nil}, texts)
@@ -3635,7 +3639,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 				append(&text, c_)
 			}
 			texts := shape_requests_texts_default()
-			mln_style.sorted_map_insert(&texts, text, 0)
+			mln_style.sorted_map_insert(&texts, text, {})
 			types := shape_requests_stack_default()
 			mln_style.sorted_map_insert(&types, script_key(font, .Horizontal, language), texts)
 			mln_style.sorted_map_insert(&deps.shapes, script_stack(index), types)
@@ -3677,7 +3681,7 @@ script_dependencies :: proc(r: ^Script_Rng) -> Glyph_Dependencies {
 					for _ in 0 ..< length {
 						append(&text, script_letters[rng_below(r, 10)])
 					}
-					mln_style.sorted_map_insert(&texts, text, 0)
+					mln_style.sorted_map_insert(&texts, text, {})
 				}
 				mln_style.sorted_map_insert(&types, script_key(font, orientation, script_language(r)), texts)
 			}
@@ -4017,7 +4021,7 @@ script_numbers :: proc(index, first, count: int) -> Glyph_Dependencies {
 		for c_ in fmt.tprintf("%d", i) {
 			append(&text, c_)
 		}
-		mln_style.sorted_map_insert(&texts, text, 0)
+		mln_style.sorted_map_insert(&texts, text, {})
 	}
 	types := shape_requests_stack_default()
 	mln_style.sorted_map_insert(&types, Shape_Requests_Key{200, .Horizontal, nil}, texts)
@@ -4266,10 +4270,15 @@ color_fixture :: proc(kind: Color_Engine_Kind, name: string, response_type: Resp
 color_dependencies :: proc(scales: u8) -> Glyph_Dependencies {
 	dependencies_ := glyph_dependencies_default()
 	add_glyphs(&dependencies_, test_stack(), Glyph_ID{code = 0, font = font_face()})
-	texts := shape_requests_texts_default()
-	mln_style.sorted_map_insert(&texts, slice.clone_to_dynamic([]rune{'a'}), scales)
-	add_texts(&dependencies_, test_stack(), font_face(), .Horizontal, texts)
+	record_color_shape(&dependencies_, {{}, scales})
 	return dependencies_
+}
+
+// Asks for the font face's shape of an `a`, drawn as `request`.
+record_color_shape :: proc(dependencies_: ^Glyph_Dependencies, request: Raster_Request) {
+	stack := test_stack()
+	defer font_stack_destroy(&stack)
+	glyph_dependencies_record_shape(dependencies_, &stack, {font_face(), .Horizontal, nil}, {'a'}, request)
 }
 
 // The answer's glyph of `key` of the test stack's color glyphs, or nil.
@@ -4292,6 +4301,32 @@ test_stack_hash :: proc() -> Font_Stack_Hash {
 pack_answer :: proc(atlas: ^Dynamic_Texture_Atlas, answer: ^Resolved_Glyphs) -> (Glyph_Page, Image_Page) {
 	none: Image_Map
 	return dynamic_texture_atlas_pack_tile(atlas, &answer.glyphs, &answer.color_glyphs, &none, &none)
+}
+
+@(test)
+text__glyph_store__tests__a_shaped_run_returns_each_palette_at_its_requested_scales :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	fixture_ := color_fixture(.Color, "Test Stack", .Synchronous)
+	defer fixture_destroy(&fixture_)
+	wanted := color_dependencies(1)
+	// The CPAL entry 2 in the first channel.
+	palette := Palette_Indices{{3, 0, 0}}
+	for scale in ([?]u8{2, 4}) {
+		record_color_shape(&wanted, {palette, scale})
+	}
+	answer := fixture_answered(&fixture_, wanted)
+	defer resolved_glyphs_destroy(&answer)
+	stack := test_stack_hash()
+	id := Glyph_ID{'a', font_face()}
+	plain := mln_style.sorted_map_get(&answer.color_glyphs, stack) or_else nil
+	tinted := mln_style.sorted_map_get(&answer.color_glyphs, palette_indices_stack(palette, stack)) or_else nil
+	if !testing.expect(t, plain != nil && tinted != nil, "the glyphs of each palette") {
+		return
+	}
+	for scale, i in ([3]u8{1, 2, 4}) {
+		testing.expect_value(t, mln_style.sorted_map_contains_key(plain, Color_Glyph_Key{id, scale}), i == 0)
+		testing.expect_value(t, mln_style.sorted_map_contains_key(tinted, Color_Glyph_Key{id, scale}), i != 0)
+	}
 }
 
 @(test)
@@ -4396,13 +4431,16 @@ text__glyph_store__tests__color_glyph_cache_evicts_least_recently_used_entries_w
 		image := mln_style.bitmap_image_make(mln_style.Premultiplied, {pixels, 1})
 		return support.arc_create(Glyph{bitmap = image, metrics = {paint = GLYPH_PAINT_FIXED}}, glyph_destroy)
 	}
-	keys: [3]Color_Glyph_Key
+	keys: [3]Font_Face_Shaper_Color_Request
 	for &key, i in keys {
-		key = {{1, font_face()}, 1 << uint(i)}
+		key = {
+			id    = {1, font_face()},
+			scale = 1 << uint(i),
+		}
 	}
 
 	// Each glyph has 200 bytes, so that two fit.
-	cache := bitmap_cache_make(Color_Glyph_Key, 400)
+	cache := bitmap_cache_make(Font_Face_Shaper_Color_Request, 400)
 	defer bitmap_cache_destroy(&cache)
 	bitmap_cache_insert(&cache, keys[0], row_of(50))
 	bitmap_cache_insert(&cache, keys[1], row_of(50))
@@ -4419,7 +4457,7 @@ text__glyph_store__tests__color_glyph_cache_evicts_least_recently_used_entries_w
 	testing.expect(t, keys[0] in cache.entries && keys[1] not_in cache.entries && keys[2] in cache.entries)
 
 	// Empty glyphs count too, so that the budget bounds their number.
-	small := bitmap_cache_make(Color_Glyph_Key, 128)
+	small := bitmap_cache_make(Font_Face_Shaper_Color_Request, 128)
 	defer bitmap_cache_destroy(&small)
 	for key in keys {
 		bitmap_cache_insert(&small, key, support.arc_create(Glyph{}, glyph_destroy))

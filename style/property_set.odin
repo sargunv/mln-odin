@@ -498,15 +498,3 @@ transitionable_value_destroy :: proc(self: ^Transitionable_Value($V), allocator 
 	style_value_destroy(&self.value, allocator)
 	self^ = {}
 }
-
-// What an overridable property's override reads: whether a formatted section
-// sets a text color.
-@(require_results)
-formatted_section_has_text_color :: proc(self: ^Formatted_Section) -> bool {
-	return self.text_color != nil
-}
-
-@(require_results)
-format_expression_section_has_text_color :: proc(self: ^Format_Expression_Section) -> bool {
-	return self.text_color != nil
-}

@@ -188,7 +188,9 @@ field :: proc(property: ^Property, scope: Scope) -> (name: string, declaration: 
 		t := tokens(value_type) or_return
 		unevaluated_layout := UNEVALUATED_LAYOUT
 		stage_table := "Of"
-		if scope == .Layout && slice.contains(unevaluated_layout[:], unqualified) {
+		if property_flag(property, "keyed") {
+			stage_table = "Map_Of"
+		} else if scope == .Layout && slice.contains(unevaluated_layout[:], unqualified) {
 			stage_table = "Unevaluated"
 		}
 		table = fmt.tprintf("%s(%s)", stage_table, t)

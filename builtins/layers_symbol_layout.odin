@@ -2,6 +2,7 @@ package mln_builtins
 
 import "base:runtime"
 import "core:slice"
+import "core:strconv"
 import "core:strings"
 import "core:unicode/utf8"
 import mln_engine "mln:engine"
@@ -294,8 +295,67 @@ Feature_Loop :: struct {
 	// The text sizes of every feature, or nil where a feature has its own.
 	text_sizes:        Maybe([2]f32),
 	glyph_type_tables: ^Glyph_Type_Tables, // Borrowed: valid while the layout is made.
+	// The palette entries that the layer or its sections color.
+	channels:          [mln_style.MAX_PALETTE_COLORS]Palette_Channel,
 	// The features that only join the lines of those in the tile.
 	joining:           ^[dynamic]Symbol_Feature, // Borrowed: valid while the layout is made.
+}
+
+// A palette entry whose coverage is baked into the atlas. Its evaluated color
+// and the transitions stay in the layer's paint rows.
+@(private = "file")
+Palette_Channel :: struct {
+	// As in `mln_engine.Palette_Indices`; 0 for an unused one.
+	entry:       u16,
+	// The key of the section colors that the entry needs, where the layer has no
+	// color of its own for it; else empty.
+	section_key: string, // Borrowed: valid while the layout is made.
+}
+
+// The channels of the palette entries of `layer`, in the order of its paint's
+// keys. Borrows `layer`.
+@(private = "file", require_results)
+palette_channels_of :: proc(
+	layer: ^mln_engine.Evaluated_Layer(mln_style.Symbol),
+) -> (
+	channels: [mln_style.MAX_PALETTE_COLORS]Palette_Channel,
+) {
+	layer_colors := &layer.style.paint.text_override_colors.value
+	keys := mln_style.sorted_map_keys(&layer.paint.text_override_colors.entries)
+	for &channel, i in channels {
+		key := slice.get(keys, i) or_break
+		if index, ok := strconv.parse_uint(key, 10); ok && index < uint(max(u16)) {
+			channel.entry = u16(index) + 1
+		}
+		if mln_style.property_map_value_get(layer_colors, key) == nil {
+			channel.section_key = key
+		}
+	}
+	return channels
+}
+
+// The palette entries that `section`'s color glyphs are drawn with the coverage
+// of.
+@(private = "file", require_results)
+palette_of_section :: proc(
+	channels: ^[mln_style.MAX_PALETTE_COLORS]Palette_Channel,
+	section: ^mln_style.Formatted_Section,
+) -> (
+	palette: mln_engine.Palette_Indices,
+) {
+	each: for channel, i in channels {
+		if channel.section_key == "" {
+			palette.channels[i] = channel.entry
+			continue
+		}
+		for color in section.override_colors {
+			if color.key == channel.section_key {
+				palette.channels[i] = channel.entry
+				continue each
+			}
+		}
+	}
+	return palette
 }
 
 // The text sizes of `feature`, or of any for nil, at the tile's zoom and one
@@ -509,12 +569,12 @@ feature_loop_format :: proc(
 		for run in runs {
 			section := mln_engine.section_options(&formatted_text.sections[:][run.section_index])
 			if section != nil && section.font != mln_engine.Glyph_Font_Font_PBF {
-				glyph_dependencies_add_shape(
+				mln_engine.glyph_dependencies_record_shape(
 					cx.parameters.glyph_dependencies,
 					&section.font_stack,
 					{section.font, run.orientation, ft.text_language},
-					section.color_scale,
 					formatted_text.styled_text.text[:][run.range.start:run.range.end],
+					{section.palette, section.color_scale},
 				)
 			}
 		}
@@ -549,6 +609,8 @@ feature_loop_add_run :: proc(
 		font,
 		section.text_color,
 	)
+	palette := palette_of_section(&self.channels, section)
+	mln_engine.section_options_set_palette(&options, palette, section.override_colors)
 	options.key_section = key_section
 	options.vertical_align = section.vertical_align.? or_else .Bottom
 	options.color_scale = color_scale
@@ -574,9 +636,15 @@ feature_loop_add_run :: proc(
 		// each cluster.
 		if font != mln_engine.GLYPH_FONT_SYSTEM {
 			file := [1]mln_engine.Glyph_ID{{code = 0, font = font}}
-			mln_engine.glyph_dependencies_record_section_glyphs(dependencies, &options, nil, file[:])
+			mln_engine.glyph_dependencies_record_pbf_glyphs(dependencies, font_stack, 0, file[:])
 		}
-		glyph_dependencies_add_shape(dependencies, font_stack, {font, .Horizontal, language}, color_scale, run)
+		mln_engine.glyph_dependencies_record_shape(
+			dependencies,
+			font_stack,
+			{font, .Horizontal, language},
+			run,
+			{palette, color_scale},
+		)
 	}
 	mln_engine.tagged_string_add_text_section(formatted_text, run, options)
 }
@@ -592,41 +660,6 @@ formatted_stands_upright :: proc(formatted: ^mln_style.Formatted) -> bool {
 		}
 	}
 	return false
-}
-
-// Asks for the shaping of `text` in `face` of `font_stack`, which it copies
-// where it adds them, with its color glyphs at `color_scale`.
-@(private = "file")
-glyph_dependencies_add_shape :: proc(
-	self: ^mln_engine.Glyph_Dependencies,
-	font_stack: ^mln_engine.Font_Stack,
-	face: mln_engine.Shape_Requests_Key,
-	color_scale: u8,
-	text: []rune,
-) {
-	face := face
-	allocator := self.shapes.allocator
-	stack, has_stack := mln_style.sorted_map_get(&self.shapes, font_stack^)
-	if !has_stack {
-		stack = mln_style.entry_or_insert(
-			mln_style.sorted_map_entry(&self.shapes, mln_engine.font_stack_clone(font_stack, allocator)),
-			mln_engine.shape_requests_stack_default(allocator),
-		)
-	}
-	texts, has_texts := mln_style.sorted_map_get(stack, face)
-	if !has_texts {
-		texts = mln_style.entry_or_insert(
-			mln_style.sorted_map_entry(stack, mln_engine.shape_requests_key_clone(&face, allocator)),
-			mln_engine.shape_requests_texts_default(allocator),
-		)
-	}
-	characters := slice.clone_to_dynamic(text, allocator)
-	if scales, asked := mln_style.sorted_map_get(texts, characters); asked {
-		scales^ |= color_scale
-		delete(characters)
-	} else {
-		mln_style.sorted_map_insert(texts, characters, color_scale)
-	}
 }
 
 // Selects the features of `cx`'s group, evaluates their text and
@@ -771,6 +804,7 @@ symbol_layout_lay_out :: proc(
 		font_faces        = font_coverage,
 		text_sizes        = text_sizes,
 		glyph_type_tables = &glyph_type_tables,
+		channels          = palette_channels_of(layers[0]),
 		joining           = &joining,
 	}
 	candidates := mln_engine.selection_candidates(&selection, mln_engine.tile_layer_len(&geometry_layer))

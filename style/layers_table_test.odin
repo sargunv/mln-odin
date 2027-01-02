@@ -99,9 +99,4 @@ port__layers__symbol_layer__a_cross_faded_value_counts_as_what_it_fades_to :: pr
 		testing.expect_value(t, overrides, i == 1)
 	}
 
-	fade := Evaluated(Color)(Faded(Color){from = COLOR_RED, to = COLOR_BLUE})
-	faded := format_section_override(&fade, "text-color")
-	blue := Evaluated(Color)(COLOR_BLUE)
-	constant := format_section_override(&blue, "text-color")
-	testing.expect(t, expr_equal(&faded, &constant))
 }

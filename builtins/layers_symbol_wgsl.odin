@@ -408,23 +408,29 @@ TEXT_AND_ICON_CULL :: `    let is_halo = drawable.draws_halo != 0 && instance_in
 TEXT_AND_ICON_BRANCH :: `    if (in.planes != 0u) {
         var texel = textureSampleLevel(texture_icon, texture_icon_sampler, uv, 0.0);
         var shaded = select(texel, fill_color * texel.a, in.planes == 2u);
-        if (in.planes > 2u) {
+        if (in.planes > 2u || (in.planes == 2u && (texel.r + texel.g + texel.b) > 0.0)) {
             // Compose the glyph in linear light before fading it as a unit.
-            let fg = fill_color.rgb / max(fill_color.a, 0.000001);
-            let linear = select(fg / 12.92, pow(max((fg + 0.055) / 1.055, vec3<f32>(0.0)), vec3<f32>(2.4)), fg > vec3<f32>(0.04045));
-            let tint = vec4<f32>(linear * fill_color.a, fill_color.a);
+            let tint = linear_paint(fill_color);
             var result = vec4<f32>(0.0);
             var gradient = vec4<f32>(0.0);
             var coord = uv;
             var planes = in.planes;
             loop {
                 let kind = planes & 3u;
-                // Filtering the two planes independently can round their sum above one.
-                var src = tint * min(texel.a, 1.0 - gradient.a);
-                if (kind != 2u) {
-                    let c = texel.rgb / max(texel.a, 0.000001);
-                    let rgb = select(c / 12.92, pow((c + 0.055) / 1.055, vec3<f32>(2.4)), c > vec3<f32>(0.04045));
-                    src = vec4<f32>(rgb * texel.a, texel.a);
+                var src: vec4<f32>;
+                if (kind == 2u) {
+                    // Alpha includes foreground. Filtering and byte rounding
+                    // can make the weights exceed the remaining opacity.
+                    let sum = texel.r + texel.g + texel.b;
+                    let coverage = min(texel.a, 1.0 - gradient.a);
+#ifdef HAS_UNIFORM_u_palette
+                    src = props.palette_1 * texel.r + props.palette_2 * texel.g + props.palette_3 * texel.b;
+#else
+                    src = in.palette_1 * texel.r + in.palette_2 * texel.g + in.palette_3 * texel.b;
+#endif
+                    src = src * min(1.0, coverage / max(sum, 0.000001)) + tint * max(0.0, coverage - sum);
+                } else {
+                    src = linear_paint(texel);
                 }
                 if (kind == 3u) {
                     gradient = src;
@@ -452,12 +458,53 @@ TEXT_AND_ICON_BRANCH :: `    if (in.planes != 0u) {
     }
 `
 
+// How the text with color glyphs takes a color into linear light.
+@(private = "file")
+LINEAR_PAINT :: `fn linear_paint(color: vec4<f32>) -> vec4<f32> {
+    let fg = color.rgb / max(color.a, 0.000001);
+    let linear = select(fg / 12.92, pow(max((fg + 0.055) / 1.055, vec3<f32>(0.0)), vec3<f32>(2.4)), fg > vec3<f32>(0.04045));
+    return vec4<f32>(linear * color.a, color.a);
+}
+
+`
+
+// The fields of `Varyings` that only `wgsl_symbol_text_and_icon` has.
+@(private = "file")
+TEXT_AND_ICON_VARYINGS :: `    @location(8) @interpolate(flat) planes: u32,
+    @location(6) @interpolate(flat) plane_step: f32,
+#ifndef HAS_UNIFORM_u_palette
+    @location(13) @interpolate(flat) palette_1: vec4<f32>,
+    @location(14) @interpolate(flat) palette_2: vec4<f32>,
+    @location(10) @interpolate(flat) palette_3: vec4<f32>,
+#endif
+`
+
+// What the vertex stage of `wgsl_symbol_text_and_icon` adds after `SYMBOL_SDF_VERTEX_TAIL`.
+@(private = "file")
+TEXT_AND_ICON_VERTEX_TAIL :: `    out.planes = select(0u, max(1u, u32(in.pixeloffset.x) | (u32(in.pixeloffset.y) << 15u)), is_icon);
+    out.plane_step = f32(in.pixeloffset.z) / texsize.y;
+#ifndef HAS_UNIFORM_u_palette
+    out.palette_1 = props.palette_1;
+    if (is_icon && (drawable.palette_layout & 65536u) != 0u) {
+        out.palette_1 = linear_paint(row_color(in.feature, drawable.palette_layout, 4u, drawable.palette_1_t));
+    }
+    out.palette_2 = props.palette_2;
+    if (is_icon && (drawable.palette_layout & 131072u) != 0u) {
+        out.palette_2 = linear_paint(row_color(in.feature, drawable.palette_layout, 8u, drawable.palette_2_t));
+    }
+    out.palette_3 = props.palette_3;
+    if (is_icon && (drawable.palette_layout & 262144u) != 0u) {
+        out.palette_3 = linear_paint(row_color(in.feature, drawable.palette_layout, 12u, drawable.palette_3_t));
+    }
+#endif
+`
+
 @(private, rodata)
 wgsl_symbol_text_and_icon := mln_gfx.Wgsl_Source {
-	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + "    @location(8) @interpolate(flat) planes: u32,\n    @location(6) @interpolate(flat) plane_step: f32,\n" + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "select(drawable.texsize, drawable.texsize_icon, is_icon)" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    out.planes = select(0u, max(1u, u32(in.pixeloffset.x) | (u32(in.pixeloffset.y) << 15u)), is_icon);\n    out.plane_step = f32(in.pixeloffset.z) / texsize.y;\n" + SYMBOL_VERTEX_END,
-	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + "    @location(8) @interpolate(flat) planes: u32,\n    @location(6) @interpolate(flat) plane_step: f32,\n" + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + "textureSampleLevel(texture, texture_sampler, uv, 0.0)" + SYMBOL_SDF_FRAGMENT_END,
+	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + TEXT_AND_ICON_VARYINGS + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "select(drawable.texsize, drawable.texsize_icon, is_icon)" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + TEXT_AND_ICON_VERTEX_TAIL + SYMBOL_VERTEX_END,
+	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + TEXT_AND_ICON_VARYINGS + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + "textureSampleLevel(texture, texture_sampler, uv, 0.0)" + SYMBOL_SDF_FRAGMENT_END,
 	prelude  = `
 const c_offscreen_degenerate_triangle_location: f32 = -2.0;
 const SDF_PX: f32 = 8.0;
-`,
+` + LINEAR_PAINT,
 }

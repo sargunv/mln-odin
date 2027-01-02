@@ -43,7 +43,16 @@ convert_property_value :: proc(
 		defer converted_value_destroy(&d, allocator)
 		return value_converter_to_expression_value(&d, allocator)
 	}
-	parsed := parse_property_value(value, expected, convert_default, options, functions, error, allocator) or_return
+	parsed := parse_property_value(
+		value,
+		expected,
+		convert_default,
+		options,
+		functions,
+		false,
+		error,
+		allocator,
+	) or_return
 	return parsed_into_property(T, parsed, value, false, error, allocator)
 }
 
@@ -157,7 +166,8 @@ parsed_destroy :: proc(p: ^Parsed, allocator := context.allocator) {
 //
 // `expected` gives the type an expression must have, and `convert_default`
 // converts a legacy function's `default` to the property's type; what they
-// return comes from the allocator they get. Returns memory from `allocator`;
+// return comes from the allocator they get. With `experimental_style`, the
+// sections of a `text-field` may override palette colors. Returns memory from `allocator`;
 // free it with `parsed_destroy`. On failure `err` holds why, from `allocator`;
 // free it with `convertible_error_destroy`.
 @(private)
@@ -171,6 +181,7 @@ parse_property_for_info :: proc(
 	) -> Maybe(Expression_Value),
 	info: ^Property_Info,
 	functions: ^Functions,
+	experimental_style: bool,
 	allocator := context.allocator,
 ) -> (
 	parsed: Parsed,
@@ -188,6 +199,7 @@ parse_property_for_info :: proc(
 		convert_default,
 		parse_options_from_property_info(info),
 		functions,
+		experimental_style && info.name == "text-field",
 		&error,
 		allocator,
 	)
@@ -240,6 +252,7 @@ parse_property_value :: proc(
 	) -> Maybe(Expression_Value),
 	options: Parse_Options,
 	functions: ^Functions,
+	allow_section_palette: bool,
 	error: ^Convertible_Error,
 	allocator := context.allocator,
 ) -> (
@@ -255,6 +268,7 @@ parse_property_value :: proc(
 	if is_expression(value, functions) {
 		ctx := parsing_context_with_expected(functions, expected(allocator), allocator)
 		defer parsing_context_destroy(&ctx)
+		ctx.allow_section_palette = allow_section_palette
 		expr, ok = parsing_context_parse_layer_property_expression(&ctx, value)
 		if !ok {
 			convertible_error_set(error, parsing_context_combined_errors(&ctx, context.temp_allocator))

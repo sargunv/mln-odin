@@ -88,6 +88,10 @@ Section_Options :: struct {
 	// `format` expression, rather than one of the runs it splits into.
 	key_section:     bool,
 	text_color:      Maybe(mln_style.Color),
+	// The section's own colors for palette entries, by key.
+	override_colors: []mln_style.Section_Color, // Owned, from `font_stack`'s allocator.
+	// The palette entries whose coverage its color glyphs are drawn with.
+	palette:         Palette_Indices,
 	// Where the section sits in a horizontal line that's taller than it.
 	vertical_align:  mln_style.Vertical_Align,
 	// The scale, one of `COLOR_SCALE_BUCKETS`, that any color glyphs of the
@@ -117,16 +121,34 @@ section_options_make :: proc(
 	}
 }
 
+// Draws the section's color glyphs with the coverage of `palette`, which keys
+// them, and gives it `colors`, which it copies.
+section_options_set_palette :: proc(
+	self: ^Section_Options,
+	palette: Palette_Indices,
+	colors: []mln_style.Section_Color,
+) {
+	if self.palette != palette {
+		self.font_stack_hash = palette_indices_stack(palette, font_stack_hash(&self.font_stack))
+	}
+	self.palette = palette
+	allocator := self.font_stack.allocator
+	mln_style.section_colors_destroy(self.override_colors, allocator)
+	self.override_colors = mln_style.section_colors_clone(colors, allocator)
+}
+
 // Returns memory from `allocator`; free it with `section_options_destroy`.
 @(require_results)
 section_options_clone :: proc(self: ^Section_Options, allocator := context.allocator) -> Section_Options {
 	out := self^
 	out.font_stack = font_stack_clone(&self.font_stack, allocator)
+	out.override_colors = mln_style.section_colors_clone(self.override_colors, allocator)
 	return out
 }
 
-// Frees the font stack, with its own allocator.
+// Frees the font stack and the colors, with the font stack's allocator.
 section_options_destroy :: proc(self: ^Section_Options) {
+	mln_style.section_colors_destroy(self.override_colors, self.font_stack.allocator)
 	font_stack_destroy(&self.font_stack)
 	self^ = {}
 }

@@ -385,6 +385,11 @@ circle_paint_properties_constants_mask :: proc(self: ^Circle_Paint_Properties(.P
 	return
 }
 
+// Whether each property, and each entry of a keyed one, has a row per feature in both or neither.
+circle_paint_properties_has_same_constants :: proc(a, b: ^Circle_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	return circle_paint_properties_constants_mask(a) == circle_paint_properties_constants_mask(b)
+}
+
 // Whether any value blends the features' values on its way to another.
 circle_paint_properties_has_feature_transition :: proc(self: ^Circle_Paint_Properties(.Possibly_Evaluated)) -> bool {
 	if _, ok := evaluated_transition_progress(&self.circle_blur); ok {

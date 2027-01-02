@@ -209,13 +209,19 @@ GLYPH_PAINT_OUTLINE :: Glyph_Paint(1 << 30)
 // One RGBA image with its own colors.
 GLYPH_PAINT_FIXED :: Glyph_Paint(1)
 
+// Set with the planes where one has the coverage of a palette entry that the
+// layer or its text's sections color (`Palette_Indices`). Such a plane can be
+// visible even with transparent text, just as one with its own colors.
+@(private)
+GLYPH_PAINT_PALETTE :: Glyph_Paint(1 << 31)
+
 // The color planes, the bottom one first, with two bits for each, or 0 for a
-// distance field. 1 is a plane with its own colors, 2 the coverage of the text's
-// color, and 3 the own colors of a gradient that also has the text's color, whose
-// weight is the next plane.
+// distance field. 1 is a plane with its own colors, 2 the coverage of paints, and
+// 3 the own colors of a gradient that also has such paints, whose weights are the
+// next plane.
 @(require_results)
 glyph_paint_planes :: proc(self: Glyph_Paint) -> u32 {
-	return 0 if self & GLYPH_PAINT_OUTLINE != 0 else u32(self)
+	return 0 if self & GLYPH_PAINT_OUTLINE != 0 else u32(self &~ GLYPH_PAINT_PALETTE)
 }
 
 // Whether the glyph draws from the RGBA atlas.
@@ -231,10 +237,11 @@ glyph_paint_plane_count :: proc(self: Glyph_Paint) -> u16 {
 	return u16((bits + 1) / 2)
 }
 
-// Whether any plane can draw even with a transparent text color.
+// Whether any plane can draw even with a transparent text color, with its own
+// colors or those of palette entries.
 @(require_results)
 glyph_paint_has_fixed_color :: proc(self: Glyph_Paint) -> bool {
-	return glyph_paint_planes(self) & 0x5555_5555 != 0
+	return glyph_paint_is_color(self) && self & (GLYPH_PAINT_PALETTE | 0x1555_5555) != 0
 }
 
 // impl(Wire)
@@ -1394,10 +1401,99 @@ dynamic_rune_cmp :: proc(a, b: [dynamic]rune) -> slice.Ordering {
 	return slice.cmp(len(a), len(b))
 }
 
+// The CPAL entries whose coverage the three color channels of a color glyph's
+// planes hold, each one more than its index. 0, which the text's own color
+// (0xFFFF) comes to, marks an unused channel, as does an override that only other
+// sections have.
+// derive(Wire)
+Palette_Indices :: struct {
+	channels: [3]u16,
+}
+
+// `stack`, the key of a font stack's glyphs, for those drawn with these entries:
+// `stack` itself without any.
+@(private, require_results)
+palette_indices_stack :: proc(self: Palette_Indices, stack: Font_Stack_Hash) -> Font_Stack_Hash {
+	if self == {} {
+		return stack
+	}
+	hasher := support.hasher_make()
+	support.hasher_write_u64(&hasher, stack)
+	support.hasher_write_u64(
+		&hasher,
+		u64(self.channels[0]) | u64(self.channels[1]) << 16 | u64(self.channels[2]) << 32,
+	)
+	return support.hasher_finish(&hasher)
+}
+
+// The scales, a mask of `COLOR_SCALE_BUCKETS`, at which a text's color glyphs are
+// needed with the coverage of palette entries.
+// derive(Wire)
+Raster_Request :: struct {
+	palette: Palette_Indices,
+	scales:  u8,
+}
+
+// How the color glyphs of a text are needed. Shaping depends on the text, never on
+// its paint, so the uses of a text share one shaping; even across many features
+// they usually need one request.
+// derive(Wire)
+Raster_Demand :: struct {
+	first: Raster_Request,
+	// Those of other palettes.
+	more:  []Raster_Request, // Owned.
+}
+
+// The request at `i`; not ok past the last.
+@(require_results)
+raster_demand_request :: proc(self: ^Raster_Demand, i: int) -> (request: Raster_Request, ok: bool) {
+	if i == 0 {
+		return self.first, true
+	}
+	return slice.get(self.more, i - 1)
+}
+
+// Returns memory from `allocator`; free it with `raster_demand_destroy`.
+@(private, require_results)
+raster_demand_clone :: proc(self: ^Raster_Demand, allocator := context.allocator) -> Raster_Demand {
+	return {self.first, slice.clone(self.more, allocator)}
+}
+
+// Frees the requests, which `context.allocator` allocated.
+@(private)
+raster_demand_destroy :: proc(self: ^Raster_Demand) {
+	delete(self.more)
+	self^ = {}
+}
+
+@(private, require_results)
+raster_demand_equal :: proc(a, b: ^Raster_Demand) -> bool {
+	return a.first == b.first && slice.equal(a.more, b.more)
+}
+
+// Adds `request`, in memory from `allocator`.
+@(private = "file")
+raster_demand_add :: proc(self: ^Raster_Demand, request: Raster_Request, allocator: runtime.Allocator) {
+	if self.first.palette == request.palette {
+		self.first.scales |= request.scales
+		return
+	}
+	for &other in self.more {
+		if other.palette == request.palette {
+			other.scales |= request.scales
+			return
+		}
+	}
+	more := make([]Raster_Request, len(self.more) + 1, allocator)
+	copy(more, self.more)
+	more[len(self.more)] = request
+	delete(self.more, allocator)
+	self.more = more
+}
+
 // The texts of one entry of `Shape_Requests`, in the order of
-// `dynamic_rune_cmp`, each with the scales its color glyphs are needed at: a
-// mask of `COLOR_SCALE_BUCKETS`.
-Shape_Requests_Texts :: mln_style.Sorted_Map([dynamic]rune, u8)
+// `dynamic_rune_cmp`, each with how its color glyphs are needed.
+Shape_Requests_Texts :: mln_style.Sorted_Map([dynamic]rune, Raster_Demand)
 
 // The entries of one font stack of `Shape_Requests`.
 Shape_Requests_Stack :: mln_style.Sorted_Map(Shape_Requests_Key, Shape_Requests_Texts)
@@ -1411,7 +1507,14 @@ Shape_Requests :: mln_style.Sorted_Map(Font_Stack, Shape_Requests_Stack)
 // Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
 @(require_results)
 shape_requests_texts_default :: proc(allocator := context.allocator) -> Shape_Requests_Texts {
-	return mln_style.sorted_map_make([dynamic]rune, u8, dynamic_rune_destroy, nil, dynamic_rune_cmp, allocator)
+	return mln_style.sorted_map_make(
+		[dynamic]rune,
+		Raster_Demand,
+		dynamic_rune_destroy,
+		raster_demand_destroy,
+		dynamic_rune_cmp,
+		allocator,
+	)
 }
 
 // No entries. Returns memory from `allocator`; free it with
@@ -1534,7 +1637,7 @@ shape_requests_key_read_value :: proc(r: ^mln_wire.Reader) -> (key: Shape_Reques
 
 @(private = "file")
 shape_requests_texts_write :: proc(texts: ^Shape_Requests_Texts, w: ^mln_wire.Writer) {
-	entries_write(texts, w, shape_results_text_write, mln_wire.u8_write)
+	entries_write(texts, w, shape_results_text_write, raster_demand_write)
 }
 
 @(private = "file")
@@ -1545,7 +1648,10 @@ scales_read :: proc(r: ^mln_wire.Reader) -> (scales: u8, ok: bool) {
 @(private = "file")
 shape_requests_texts_read :: proc(r: ^mln_wire.Reader) -> (value: Shape_Requests_Texts, ok: bool) {
 	texts := shape_requests_texts_default()
-	if !entries_read(&texts, r, shape_results_text_read, scales_read) {
+	demand_read :: proc(r: ^mln_wire.Reader) -> (demand: Raster_Demand, ok: bool) {
+		return raster_demand_read(Raster_Demand, r)
+	}
+	if !entries_read(&texts, r, shape_results_text_read, demand_read) {
 		mln_style.sorted_map_destroy(&texts)
 		return
 	}
@@ -1565,7 +1671,7 @@ shape_requests_texts_clone :: proc(
 	texts: ^Shape_Requests_Texts,
 	allocator: runtime.Allocator,
 ) -> Shape_Requests_Texts {
-	return mln_style.sorted_map_clone(texts, dynamic_rune_clone, nil, allocator)
+	return mln_style.sorted_map_clone(texts, dynamic_rune_clone, raster_demand_clone, allocator)
 }
 
 @(private = "file", require_results)
@@ -1575,7 +1681,7 @@ shape_requests_stack_equal :: proc(a, b: ^Shape_Requests_Stack) -> bool {
 
 @(private = "file", require_results)
 shape_requests_texts_equal :: proc(a, b: ^Shape_Requests_Texts) -> bool {
-	return mln_style.sorted_map_equal(a, b)
+	return mln_style.sorted_map_equal(a, b, raster_demand_equal)
 }
 
 // The writer of a field tagged `wire:"with=shape_requests"`.
@@ -1714,6 +1820,7 @@ shape_results_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 // Free it with `glyph_request_destroy`.
 // derive(Wire)
 Glyph_Request :: struct {
+	palette:  Palette_Indices,
 	fonts:    Font_Stack `wire:"with=font_stack"`, // Owned.
 	// A BCP 47 tag; nil for the map's language.
 	language: Maybe(string), // Owned.
@@ -1732,6 +1839,7 @@ glyph_request_default :: proc(allocator := context.allocator) -> Glyph_Request {
 @(private, require_results)
 glyph_request_clone :: proc(self: ^Glyph_Request, allocator := context.allocator) -> Glyph_Request {
 	return {
+		palette = self.palette,
 		fonts = font_stack_clone(&self.fonts, allocator),
 		language = maybe_string_clone(self.language, allocator),
 		ids = mln_style.sorted_map_clone(&self.ids, nil, nil, allocator),
@@ -1750,6 +1858,7 @@ glyph_request_destroy :: proc(self: ^Glyph_Request) {
 
 @(private, require_results)
 glyph_request_equal :: proc(a, b: ^Glyph_Request) -> bool {
+	(a.palette == b.palette) or_return
 	font_stack_equal(&a.fonts, &b.fonts) or_return
 	(a.language == b.language) or_return
 	return mln_style.sorted_map_equal(&a.ids, &b.ids)
@@ -1804,6 +1913,40 @@ glyph_dependencies_equal :: proc(a, b: ^Glyph_Dependencies) -> bool {
 	return mln_style.sorted_map_equal(&a.shapes, &b.shapes, shape_requests_stack_equal)
 }
 
+// Asks for the shaping of `text` in `face` of `font_stack`, which it copies where
+// it adds them, with the color glyphs that `request` says.
+glyph_dependencies_record_shape :: proc(
+	self: ^Glyph_Dependencies,
+	font_stack: ^Font_Stack,
+	face: Shape_Requests_Key,
+	text: []rune,
+	request: Raster_Request,
+) {
+	face := face
+	allocator := self.shapes.allocator
+	stack, has_stack := mln_style.sorted_map_get(&self.shapes, font_stack^)
+	if !has_stack {
+		stack = mln_style.entry_or_insert(
+			mln_style.sorted_map_entry(&self.shapes, font_stack_clone(font_stack, allocator)),
+			shape_requests_stack_default(allocator),
+		)
+	}
+	texts, has_texts := mln_style.sorted_map_get(stack, face)
+	if !has_texts {
+		texts = mln_style.entry_or_insert(
+			mln_style.sorted_map_entry(stack, shape_requests_key_clone(&face, allocator)),
+			shape_requests_texts_default(allocator),
+		)
+	}
+	characters := slice.clone_to_dynamic(text, allocator)
+	if demand, asked := mln_style.sorted_map_get(texts, characters); asked {
+		raster_demand_add(demand, request, allocator)
+		delete(characters)
+	} else {
+		mln_style.sorted_map_insert(texts, characters, Raster_Demand{first = request})
+	}
+}
+
 // Asks for the glyphs `ids` of `section`, and keys the section by the glyphs
 // asked for. `language` is nil for the map's; only glyphs that are drawn one by
 // one need it, as shaping gives each localized form an id of its own. Copies
@@ -1815,13 +1958,24 @@ glyph_dependencies_record_section_glyphs :: proc(
 	ids: []Glyph_ID,
 ) {
 	if section.font != Glyph_Font_Font_PBF {
-		record_glyphs(self, section.font_stack_hash, &section.font_stack, nil, 0, ids)
+		record_glyphs(self, section.font_stack_hash, &section.font_stack, nil, section.palette, 0, ids)
 		return
 	}
 	if language != nil {
-		section.font_stack_hash = glyph_stack_hash(&section.font_stack, language)
+		section.font_stack_hash = palette_indices_stack(
+			section.palette,
+			glyph_stack_hash(&section.font_stack, language),
+		)
 	}
-	record_glyphs(self, section.font_stack_hash, &section.font_stack, language, section.color_scale, ids)
+	record_glyphs(
+		self,
+		section.font_stack_hash,
+		&section.font_stack,
+		language,
+		section.palette,
+		section.color_scale,
+		ids,
+	)
 }
 
 // Asks for the glyphs `ids` of `font_stack` in the map's language at `scale`,
@@ -1833,7 +1987,7 @@ glyph_dependencies_record_pbf_glyphs :: proc(
 	scale: u8,
 	ids: []Glyph_ID,
 ) {
-	record_glyphs(self, font_stack_hash(font_stack), font_stack, nil, scale, ids)
+	record_glyphs(self, font_stack_hash(font_stack), font_stack, nil, {}, scale, ids)
 }
 
 @(private = "file")
@@ -1842,6 +1996,7 @@ record_glyphs :: proc(
 	key: Font_Stack_Hash,
 	font_stack: ^Font_Stack,
 	language: Maybe(string),
+	palette: Palette_Indices,
 	scale: u8,
 	ids: []Glyph_ID,
 ) {
@@ -1851,6 +2006,7 @@ record_glyphs :: proc(
 		request = mln_style.entry_or_insert(
 			mln_style.sorted_map_entry(&self.glyphs, key),
 			Glyph_Request {
+				palette = palette,
 				fonts = font_stack_clone(font_stack, allocator),
 				language = maybe_string_clone(language, allocator),
 				ids = glyph_i_ds_default(allocator),

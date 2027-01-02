@@ -323,12 +323,18 @@ symbol_icon_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, 
 symbol_text_binders_make :: proc(properties: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated), z: f32) -> (result: Symbol_Text_Binders) {
 	result.features = mln_engine.row_features_default()
 	result.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_default()
+	result.palette_1 = mln_engine.paint_property_binder_make(mln_style.Color, mln_style.symbol_paint_properties_palette_color(properties, 0), z)
+	result.palette_2 = mln_engine.paint_property_binder_make(mln_style.Color, mln_style.symbol_paint_properties_palette_color(properties, 1), z)
+	result.palette_3 = mln_engine.paint_property_binder_make(mln_style.Color, mln_style.symbol_paint_properties_palette_color(properties, 2), z)
 	result.text_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.text_color, z)
 	result.text_halo_color = mln_engine.paint_property_binder_make(mln_style.Color, &properties.text_halo_color, z)
 	result.text_opacity = mln_engine.paint_property_binder_make(f32, &properties.text_opacity, z)
 	result.text_halo_width = mln_engine.paint_property_binder_make(f32, &properties.text_halo_width, z)
 	result.text_halo_blur = mln_engine.paint_property_binder_make(f32, &properties.text_halo_blur, z)
 	source_only := symbol_text_binders_source_rows(&result)
+	mln_engine.paint_property_binder_set_row_field(&result.palette_1, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.palette_2, &result.interleaved_vertex_buffer, source_only)
+	mln_engine.paint_property_binder_set_row_field(&result.palette_3, &result.interleaved_vertex_buffer, source_only)
 	mln_engine.paint_property_binder_set_row_field(&result.text_color, &result.interleaved_vertex_buffer, source_only)
 	mln_engine.paint_property_binder_set_row_field(&result.text_halo_color, &result.interleaved_vertex_buffer, source_only)
 	mln_engine.paint_property_binder_set_row_field(&result.text_opacity, &result.interleaved_vertex_buffer, source_only)
@@ -341,7 +347,10 @@ symbol_text_binders_make :: proc(properties: ^mln_style.Symbol_Paint_Properties(
 // Whether each row holds one stop per field, as no property changes with the zoom too.
 @(private)
 symbol_text_binders_source_rows :: proc(self: ^Symbol_Text_Binders) -> bool {
-	return !mln_engine.paint_property_binder_is_interpolated(&self.text_color) &&
+	return !mln_engine.paint_property_binder_is_interpolated(&self.palette_1) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.palette_2) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.palette_3) &&
+		!mln_engine.paint_property_binder_is_interpolated(&self.text_color) &&
 		!mln_engine.paint_property_binder_is_interpolated(&self.text_halo_color) &&
 		!mln_engine.paint_property_binder_is_interpolated(&self.text_opacity) &&
 		!mln_engine.paint_property_binder_is_interpolated(&self.text_halo_width) &&
@@ -351,6 +360,18 @@ symbol_text_binders_source_rows :: proc(self: ^Symbol_Text_Binders) -> bool {
 // Whether the rows of binders of `paint`'s values hold one stop per field.
 @(private)
 symbol_text_binders_source_rows_for :: proc(paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> bool {
+	if _, animates := mln_style.evaluated_transition_progress(mln_style.symbol_paint_properties_palette_color(paint, 0)); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(mln_style.symbol_paint_properties_palette_color(paint, 0)) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(mln_style.symbol_paint_properties_palette_color(paint, 1)); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(mln_style.symbol_paint_properties_palette_color(paint, 1)) {
+		return false
+	}
+	if _, animates := mln_style.evaluated_transition_progress(mln_style.symbol_paint_properties_palette_color(paint, 2)); !animates &&
+	   !mln_style.evaluated_is_zoom_constant(mln_style.symbol_paint_properties_palette_color(paint, 2)) {
+		return false
+	}
 	if _, animates := mln_style.evaluated_transition_progress(&paint.text_color); !animates &&
 	   !mln_style.evaluated_is_zoom_constant(&paint.text_color) {
 		return false
@@ -384,7 +405,10 @@ symbol_text_binders_repaint :: proc(self: ^Symbol_Text_Binders, paint: ^mln_styl
 		if rows.stride == 0 && next_rows.stride != 0 && rows.vertex_count == 0 {
 			break repaint
 		}
-		if !mln_engine.paint_property_binder_base_repopulates(&next.text_color.paint_property_binder_base) ||
+		if !mln_engine.paint_property_binder_base_repopulates(&next.palette_1.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.palette_2.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.palette_3.paint_property_binder_base) ||
+			!mln_engine.paint_property_binder_base_repopulates(&next.text_color.paint_property_binder_base) ||
 			!mln_engine.paint_property_binder_base_repopulates(&next.text_halo_color.paint_property_binder_base) ||
 			!mln_engine.paint_property_binder_base_repopulates(&next.text_opacity.paint_property_binder_base) ||
 			!mln_engine.paint_property_binder_base_repopulates(&next.text_halo_width.paint_property_binder_base) ||
@@ -436,6 +460,9 @@ symbol_text_binders_write_row :: proc(self: ^Symbol_Text_Binders, cx: ^mln_engin
 		}
 		resize(data, len(data) + added)
 	}
+	mln_engine.paint_property_binder_base_populate(&self.palette_1.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.palette_2.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
+	mln_engine.paint_property_binder_base_populate(&self.palette_3.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.text_color.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.text_halo_color.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
 	mln_engine.paint_property_binder_base_populate(&self.text_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, cx)
@@ -452,6 +479,9 @@ symbol_text_binders_feature_state :: proc(self: ^Symbol_Text_Binders, states: ^m
 	if mln_engine.geometry_list_is_moved(&self.interleaved_vertex_buffer.shared_vertex_vector) {
 		return
 	}
+	mln_engine.paint_property_binder_base_update_vectors(&self.palette_1.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.palette_2.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
+	mln_engine.paint_property_binder_base_update_vectors(&self.palette_3.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.text_color.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.text_halo_color.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
 	mln_engine.paint_property_binder_base_update_vectors(&self.text_opacity.paint_property_binder_base, &self.interleaved_vertex_buffer, states, layer)
@@ -462,7 +492,10 @@ symbol_text_binders_feature_state :: proc(self: ^Symbol_Text_Binders, states: ^m
 // Whether a value depends on feature state.
 @(private)
 symbol_text_binders_depends_on_feature_state :: proc(self: ^Symbol_Text_Binders) -> bool {
-	return mln_engine.paint_property_binder_base_depends_on_feature_state(&self.text_color.paint_property_binder_base) ||
+	return mln_engine.paint_property_binder_base_depends_on_feature_state(&self.palette_1.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.palette_2.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.palette_3.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.text_color.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.text_halo_color.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.text_opacity.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_depends_on_feature_state(&self.text_halo_width.paint_property_binder_base) ||
@@ -472,7 +505,10 @@ symbol_text_binders_depends_on_feature_state :: proc(self: ^Symbol_Text_Binders)
 // Whether time or feature state can change a value in place.
 @(private)
 symbol_text_binders_is_dynamic :: proc(self: ^Symbol_Text_Binders) -> bool {
-	return mln_engine.paint_property_binder_base_is_dynamic(&self.text_color.paint_property_binder_base) ||
+	return mln_engine.paint_property_binder_base_is_dynamic(&self.palette_1.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.palette_2.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.palette_3.paint_property_binder_base) ||
+		mln_engine.paint_property_binder_base_is_dynamic(&self.text_color.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_is_dynamic(&self.text_halo_color.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_is_dynamic(&self.text_opacity.paint_property_binder_base) ||
 		mln_engine.paint_property_binder_base_is_dynamic(&self.text_halo_width.paint_property_binder_base) ||
@@ -482,6 +518,21 @@ symbol_text_binders_is_dynamic :: proc(self: ^Symbol_Text_Binders) -> bool {
 // Advances the values' transitions to `paint`'s in the rows as they are.
 @(private)
 symbol_text_binders_step :: proc(self: ^Symbol_Text_Binders, paint: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> (step: mln_engine.Paint_Step) {
+	{
+		value := mln_style.symbol_paint_properties_palette_color(paint, 0)
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.palette_1.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := mln_style.symbol_paint_properties_palette_color(paint, 1)
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.palette_2.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
+	{
+		value := mln_style.symbol_paint_properties_palette_color(paint, 2)
+		erased := any{value, typeid_of(type_of(value^))}
+		step = max(step, mln_engine.paint_property_binder_base_step(&self.palette_3.paint_property_binder_base, erased, &self.interleaved_vertex_buffer))
+	}
 	{
 		value := &paint.text_color
 		erased := any{value, typeid_of(type_of(value^))}
@@ -514,6 +565,15 @@ symbol_text_binders_step :: proc(self: ^Symbol_Text_Binders, paint: ^mln_style.S
 // one has values per vertex: the constant ones.
 @(private)
 symbol_text_binders_uniforms :: proc(evaluated: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
+	if mln_style.evaluated_is_constant(mln_style.symbol_paint_properties_palette_color(evaluated, 0)) {
+		mln_engine.uniforms_insert(&uniforms, "palette_1")
+	}
+	if mln_style.evaluated_is_constant(mln_style.symbol_paint_properties_palette_color(evaluated, 1)) {
+		mln_engine.uniforms_insert(&uniforms, "palette_2")
+	}
+	if mln_style.evaluated_is_constant(mln_style.symbol_paint_properties_palette_color(evaluated, 2)) {
+		mln_engine.uniforms_insert(&uniforms, "palette_3")
+	}
 	if mln_style.evaluated_is_constant(&evaluated.text_color) {
 		mln_engine.uniforms_insert(&uniforms, "fill_color")
 	}
@@ -537,6 +597,18 @@ symbol_text_binders_uniforms :: proc(evaluated: ^mln_style.Symbol_Paint_Properti
 // without building attribute descriptions for values that the shader fetches by index.
 @(private)
 symbol_text_binders_row_uniforms :: proc(self: ^Symbol_Text_Binders, evaluated: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)) -> (uniforms: mln_engine.Uniforms) {
+	if mln_style.evaluated_is_constant(mln_style.symbol_paint_properties_palette_color(evaluated, 0)) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.palette_1.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "palette_1")
+	}
+	if mln_style.evaluated_is_constant(mln_style.symbol_paint_properties_palette_color(evaluated, 1)) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.palette_2.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "palette_2")
+	}
+	if mln_style.evaluated_is_constant(mln_style.symbol_paint_properties_palette_color(evaluated, 2)) ||
+	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.palette_3.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
+		mln_engine.uniforms_insert(&uniforms, "palette_3")
+	}
 	if mln_style.evaluated_is_constant(&evaluated.text_color) ||
 	   mln_engine.paint_property_binder_base_binder_vertex_count(&self.text_color.paint_property_binder_base, &self.interleaved_vertex_buffer) == 0 {
 		mln_engine.uniforms_insert(&uniforms, "fill_color")
@@ -565,6 +637,9 @@ symbol_text_binders_row_uniforms :: proc(self: ^Symbol_Text_Binders, evaluated: 
 symbol_text_binders_clone :: proc(self: ^Symbol_Text_Binders, allocator := context.allocator) -> (out: Symbol_Text_Binders) {
 	out.features = mln_engine.row_features_clone(&self.features, allocator)
 	out.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_clone(&self.interleaved_vertex_buffer, allocator)
+	out.palette_1 = mln_engine.paint_property_binder_clone(&self.palette_1, allocator)
+	out.palette_2 = mln_engine.paint_property_binder_clone(&self.palette_2, allocator)
+	out.palette_3 = mln_engine.paint_property_binder_clone(&self.palette_3, allocator)
 	out.text_color = mln_engine.paint_property_binder_clone(&self.text_color, allocator)
 	out.text_halo_color = mln_engine.paint_property_binder_clone(&self.text_halo_color, allocator)
 	out.text_opacity = mln_engine.paint_property_binder_clone(&self.text_opacity, allocator)
@@ -578,6 +653,9 @@ symbol_text_binders_clone :: proc(self: ^Symbol_Text_Binders, allocator := conte
 symbol_text_binders_destroy :: proc(self: ^Symbol_Text_Binders) {
 	mln_engine.row_features_destroy(&self.features)
 	mln_engine.interleaved_vertex_buffer_destroy(&self.interleaved_vertex_buffer)
+	mln_engine.paint_property_binder_destroy(&self.palette_1)
+	mln_engine.paint_property_binder_destroy(&self.palette_2)
+	mln_engine.paint_property_binder_destroy(&self.palette_3)
 	mln_engine.paint_property_binder_destroy(&self.text_color)
 	mln_engine.paint_property_binder_destroy(&self.text_halo_color)
 	mln_engine.paint_property_binder_destroy(&self.text_opacity)
@@ -607,6 +685,9 @@ symbol_text_binders_type := mln_engine.Paint_Binders_Type(Symbol_Text_Binders, m
 symbol_text_binders_write :: proc(self: ^Symbol_Text_Binders, w: ^mln_wire.Writer) {
 	mln_engine.row_features_write(&self.features, w)
 	mln_engine.interleaved_vertex_buffer_write(&self.interleaved_vertex_buffer, w)
+	mln_engine.paint_property_binder_write(&self.palette_1, w)
+	mln_engine.paint_property_binder_write(&self.palette_2, w)
+	mln_engine.paint_property_binder_write(&self.palette_3, w)
 	mln_engine.paint_property_binder_write(&self.text_color, w)
 	mln_engine.paint_property_binder_write(&self.text_halo_color, w)
 	mln_engine.paint_property_binder_write(&self.text_opacity, w)
@@ -619,6 +700,9 @@ symbol_text_binders_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, 
 	read: {
 		value.features = mln_engine.row_features_read(type_of(value.features), r) or_break read
 		value.interleaved_vertex_buffer = mln_engine.interleaved_vertex_buffer_read(type_of(value.interleaved_vertex_buffer), r) or_break read
+		value.palette_1 = mln_engine.paint_property_binder_read(type_of(value.palette_1), r) or_break read
+		value.palette_2 = mln_engine.paint_property_binder_read(type_of(value.palette_2), r) or_break read
+		value.palette_3 = mln_engine.paint_property_binder_read(type_of(value.palette_3), r) or_break read
 		value.text_color = mln_engine.paint_property_binder_read(type_of(value.text_color), r) or_break read
 		value.text_halo_color = mln_engine.paint_property_binder_read(type_of(value.text_halo_color), r) or_break read
 		value.text_opacity = mln_engine.paint_property_binder_read(type_of(value.text_opacity), r) or_break read

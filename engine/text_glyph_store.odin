@@ -246,6 +246,7 @@ Color_Request :: struct {
 	face_id: Glyph_ID,
 	// The scales it is needed at, a mask of `COLOR_SCALE_BUCKETS`.
 	mask:    u8,
+	palette: Palette_Indices,
 }
 
 // How to find the bitmap of a shaped glyph, or of a local substitute for a glyph
@@ -752,9 +753,9 @@ Bitmap_Cache :: struct($K: typeid) {
 }
 
 // Color glyphs (both RGBA color bitmaps and distance fields of glyphs without
-// colors), each at a scale.
+// colors), each at a scale and with the coverage of palette entries.
 @(private)
-Color_Glyph_Cache :: Bitmap_Cache(Color_Glyph_Key)
+Color_Glyph_Cache :: Bitmap_Cache(Font_Face_Shaper_Color_Request)
 
 // Distance fields by their own address, which no other glyph can have while the
 // cache holds them.
@@ -1061,7 +1062,7 @@ glyph_store_make :: proc(
 		),
 		face_glyphs = make(map[Glyph_ID]Glyph_Source, allocator),
 		monochrome = bitmap_cache_make(^Glyph, MAX_MONOCHROME_BYTES, allocator),
-		color_glyphs = bitmap_cache_make(Color_Glyph_Key, MAX_COLOR_GLYPH_CACHE_BYTES, allocator),
+		color_glyphs = bitmap_cache_make(Font_Face_Shaper_Color_Request, MAX_COLOR_GLYPH_CACHE_BYTES, allocator),
 		shape_cache = shape_cache_default(allocator),
 		allocator = allocator,
 	}
@@ -1234,9 +1235,13 @@ glyph_store_reduce_memory_use :: proc(self: ^Glyph_Store) {
 	self.monochrome = bitmap_cache_make(^Glyph, budget, self.allocator)
 	glyph_store_sweep_glyphs(self)
 	shrink(&self.face_glyphs)
-	bitmap_cache_retain(&self.color_glyphs, proc(_: Color_Glyph_Key, glyph: ^Glyph, _: ^Glyph_Store) -> bool {
+	bitmap_cache_retain(
+		&self.color_glyphs,
+		proc(_: Font_Face_Shaper_Color_Request, glyph: ^Glyph, _: ^Glyph_Store) -> bool {
 			return support.arc_strong_count(glyph) > 1
-		}, self)
+		},
+		self,
+	)
 	shape_cache_clear(&self.shape_cache, self.shaping_revision)
 }
 
@@ -1619,7 +1624,10 @@ glyph_store_resolve_inner :: proc(
 					glyph = monochrome_cache_lookup(&self.monochrome, self.face_glyphs[id])
 				} else if local, is_local := local_glyphs[id]; is_local {
 					if face_id, is_color := local.source.(Glyph_Source_Color); is_color {
-						append(&colors, Color_Request{stack, id, Glyph_ID(face_id), request.ids.values[k]})
+						append(
+							&colors,
+							Color_Request{stack, id, Glyph_ID(face_id), request.ids.values[k], request.palette},
+						)
 						continue
 					}
 					glyph = monochrome_cache_lookup(&self.monochrome, local.source)
@@ -1990,13 +1998,13 @@ glyph_store_resolve_colors :: proc(
 	requests: []Color_Request,
 	allocator := context.allocator,
 ) -> Color_Glyph_Map {
-	pinned := make(map[Color_Glyph_Key]^Glyph, context.temp_allocator) // Each value Strong.
+	pinned := make(map[Font_Face_Shaper_Color_Request]^Glyph, context.temp_allocator) // Each value Strong.
 	defer for _, glyph in pinned {
 		support.arc_release(glyph)
 	}
 	missing := mln_style.sorted_map_make(
 		Glyph_Font,
-		[dynamic]Color_Glyph_Key,
+		[dynamic]Font_Face_Shaper_Color_Request,
 		nil,
 		nil,
 		allocator = context.temp_allocator,
@@ -2004,7 +2012,7 @@ glyph_store_resolve_colors :: proc(
 	for request in requests {
 		it := color_scales(request.mask)
 		for scale in color_scales_next(&it) {
-			key := Color_Glyph_Key{request.face_id, scale}
+			key := Font_Face_Shaper_Color_Request{request.face_id, scale, request.palette}
 			if key in pinned {
 				continue
 			}
@@ -2013,7 +2021,7 @@ glyph_store_resolve_colors :: proc(
 			if hit == nil {
 				keys := mln_style.entry_or_insert(
 					mln_style.sorted_map_entry(&missing, key.id.font),
-					make([dynamic]Color_Glyph_Key, context.temp_allocator),
+					make([dynamic]Font_Face_Shaper_Color_Request, context.temp_allocator),
 				)
 				append(keys, key)
 			}
@@ -2043,7 +2051,7 @@ glyph_store_resolve_colors :: proc(
 	for request in requests {
 		it := color_scales(request.mask)
 		for scale in color_scales_next(&it) {
-			glyph := pinned[{request.face_id, scale}]
+			glyph := pinned[{request.face_id, scale, request.palette}]
 			if glyph == nil {
 				continue
 			}
@@ -2313,24 +2321,39 @@ glyph_store_rasterize_shaped_glyphs :: proc(
 	glyphs: ^Glyph_Map,
 	colors: ^[dynamic]Color_Request,
 ) {
-	// The glyphs that a font stack's texts shaped to, each with the scales of
-	// the texts.
+	// The glyphs that a font stack's texts shaped to with one palette, each with
+	// the scales of the texts.
 	Requested_Glyphs :: struct {
+		stack:   Font_Stack_Hash,
+		palette: Palette_Indices,
+		ids:     [dynamic]Glyph_ID, // In temp memory: the keys of `masks`, in the order they were met.
+		masks:   map[Glyph_ID]u8, // In temp memory.
+	}
+	// The group of `stack` and `palette`, new if they have none. Borrowed: valid
+	// until the next call.
+	group_of :: proc(
+		requested: ^[dynamic]Requested_Glyphs,
 		stack: Font_Stack_Hash,
-		ids:   [dynamic]Glyph_ID, // In temp memory: the keys of `masks`, in the order they were met.
-		masks: map[Glyph_ID]u8, // In temp memory.
+		palette: Palette_Indices,
+	) -> ^Requested_Glyphs {
+		// Most follow the group before.
+		#reverse for &group in requested {
+			if group.stack == stack && group.palette == palette {
+				return &group
+			}
+		}
+		group := Requested_Glyphs {
+			stack,
+			palette,
+			make([dynamic]Glyph_ID, context.temp_allocator),
+			make(map[Glyph_ID]u8, context.temp_allocator),
+		}
+		append(requested, group)
+		return &requested[len(requested) - 1]
 	}
 	requested := make([dynamic]Requested_Glyphs, 0, len(requests.keys), context.temp_allocator)
 	for &font_stack, i in requests.keys {
-		append(
-			&requested,
-			Requested_Glyphs {
-				font_stack_hash(&font_stack),
-				make([dynamic]Glyph_ID, context.temp_allocator),
-				make(map[Glyph_ID]u8, context.temp_allocator),
-			},
-		)
-		stack_glyphs := &requested[len(requested) - 1]
+		hash := font_stack_hash(&font_stack)
 		stack_results := mln_style.sorted_map_get(shaping, font_stack) or_continue
 		font_types := &requests.values[i]
 		for key, j in font_types.keys {
@@ -2338,13 +2361,16 @@ glyph_store_rasterize_shaped_glyphs :: proc(
 			strs := &font_types.values[j]
 			for str, k in strs.keys {
 				shaped := mln_style.sorted_map_get(shaped_texts, str) or_continue
-				scales := strs.values[k]
-				for glyph in shaped^.glyphs {
-					if mask, met := &stack_glyphs.masks[glyph.id]; met {
-						mask^ |= scales
-					} else {
-						stack_glyphs.masks[glyph.id] = scales
-						append(&stack_glyphs.ids, glyph.id)
+				for l := 0;; l += 1 {
+					request := raster_demand_request(&strs.values[k], l) or_break
+					group := group_of(&requested, palette_indices_stack(request.palette, hash), request.palette)
+					for glyph in shaped^.glyphs {
+						if mask, met := &group.masks[glyph.id]; met {
+							mask^ |= request.scales
+						} else {
+							group.masks[glyph.id] = request.scales
+							append(&group.ids, glyph.id)
+						}
 					}
 				}
 			}
@@ -2412,7 +2438,16 @@ glyph_store_rasterize_shaped_glyphs :: proc(
 		for id in stack_glyphs.ids {
 			source := self.face_glyphs[id]
 			if face_id, is_color := source.(Glyph_Source_Color); is_color {
-				append(colors, Color_Request{stack_glyphs.stack, id, Glyph_ID(face_id), stack_glyphs.masks[id]})
+				append(
+					colors,
+					Color_Request {
+						stack_glyphs.stack,
+						id,
+						Glyph_ID(face_id),
+						stack_glyphs.masks[id],
+						stack_glyphs.palette,
+					},
+				)
 			} else if !mln_style.sorted_map_contains_key(monochrome, id) {
 				mln_style.sorted_map_insert(monochrome, id, monochrome_cache_lookup(&self.monochrome, source))
 			}
@@ -3155,9 +3190,13 @@ glyph_store_set_font_faces :: proc(self: ^Glyph_Store, faces: ^Shared_Font_Faces
 			_, source := delete_key(&self.face_glyphs, id)
 			glyph_source_destroy(&source)
 		}
-		bitmap_cache_retain(&self.color_glyphs, proc(key: Color_Glyph_Key, _: ^Glyph, self: ^Glyph_Store) -> bool {
+		bitmap_cache_retain(
+			&self.color_glyphs,
+			proc(key: Font_Face_Shaper_Color_Request, _: ^Glyph, self: ^Glyph_Store) -> bool {
 				return find_face(self.device_faces[:], key.id.font) != nil
-			}, self)
+			},
+			self,
+		)
 		glyph_store_forget_resolved(self)
 	}
 	support.arc_release(self.font_faces)

@@ -457,6 +457,16 @@ color_to_premultiplied :: proc(self: Color) -> [4]f32 {
 	return {c[0] * c[3], c[1] * c[3], c[2] * c[3], c[3]}
 }
 
+// Premultiplied linear sRGB, clipped to the sRGB gamut before the conversion.
+@(require_results)
+color_to_linear_premultiplied :: proc(self: Color) -> [4]f32 {
+	c := color_to_srgb(self)
+	for i in 0 ..< 3 {
+		c[i] = f32(srgb_to_linear(f64(c[i]))) * c[3]
+	}
+	return c
+}
+
 // Whether every RGB channel lies within the sRGB gamut (`0..=1`).
 @(private = "file")
 color_is_in_srgb :: proc(self: Color) -> bool {

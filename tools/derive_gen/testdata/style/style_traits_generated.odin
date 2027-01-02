@@ -78,6 +78,11 @@ paint_set_has_feature_transition :: proc {
 	every_kind_paint_has_feature_transition,
 }
 
+paint_set_has_same_constants :: proc {
+	circle_paint_properties_has_same_constants,
+	every_kind_paint_has_same_constants,
+}
+
 paint_set_has_transition :: proc {
 	circle_paint_properties_has_transition,
 	every_kind_paint_has_transition,

@@ -148,6 +148,9 @@ Paint_Set_Type :: struct($P, $T, $E: typeid) {
 	dependencies:                         proc(transitioning: ^T) -> Dependencies,
 	evaluated_dependencies:               proc(evaluated: ^E) -> Dependencies,
 	constants_mask:                       proc(evaluated: ^E) -> u64,
+	// Whether each property, and each entry of a keyed one, has the same row
+	// layout. nil: whether the constants masks are the same.
+	has_same_constants:                   proc(a, b: ^E) -> bool,
 	// Whether any value blends the features' values on its way to another.
 	has_feature_transition:               proc(evaluated: ^E) -> bool,
 	// Whether a tile laid out with `a` matches `b`, evaluated from the same layer
@@ -201,6 +204,16 @@ Style_Layer_Type_Type :: struct($T: typeid) {
 	// its layers evaluate that part of the filter where they place each symbol,
 	// as the camera moves.
 	FILTER_READS_CAMERA:             bool,
+	// The paint values that transitions start from, as a section's overrides depend
+	// on the layout and must apply to each end before constants fold; `changed` is
+	// false when they are `style`'s own. Free a changed one with `destroy_paint`. nil:
+	// never changed.
+	paint_for_evaluation:            proc(
+		style: ^Layer_Style(T),
+	) -> (
+		paint: intrinsics.type_field_type(T, "paint"),
+		changed: bool,
+	),
 	// nil: adds nothing.
 	populate_font_stack:             proc(style: ^Layer_Style(T), out: ^Sorted_Set(Layer_Font_Stack)),
 	// Whether a section of a formatted value of `style` overrides the
@@ -539,6 +552,9 @@ property_set_field_debug_format :: proc(b: ^strings.Builder, field: any) {
 		case Transitionable_Value(Property_Value(T)):
 			transitionable_value_debug_format(b, &v)
 			return true
+		case Transitionable_Map(T):
+			transitionable_map_debug_format(b, &v)
+			return true
 		}
 		return false
 	}
@@ -591,7 +607,7 @@ property_set_field_debug_format :: proc(b: ^strings.Builder, field: any) {
 		of(b, field, Icon_Text_Fit_Type) ||
 		of(b, field, Icon_Overlap_Type)
 	if !written {
-		// No layer type's set has a field of another type, or a keyed map.
+		// No layer type's set has a field of another type.
 		fmt.sbprint(b, field)
 	}
 }

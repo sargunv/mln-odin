@@ -4,6 +4,17 @@ package mln_style
 import "base:intrinsics"
 import mln_wire "mln:wire"
 
+section_color_write :: proc(self: ^Section_Color, w: ^mln_wire.Writer) {
+	mln_wire.string_write(&self.key, w)
+	color_write(&self.color, w)
+}
+
+section_color_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Section_Color {
+	value.key = mln_wire.string_read(type_of(value.key), r) or_return
+	value.color = color_read(type_of(value.color), r) or_return
+	return value, true
+}
+
 formatted_section_write :: proc(self: ^Formatted_Section, w: ^mln_wire.Writer) {
 	mln_wire.string_write(&self.text, w)
 	if p0, has0 := &self.image.?; has0 {
@@ -32,6 +43,10 @@ formatted_section_write :: proc(self: ^Formatted_Section, w: ^mln_wire.Writer) {
 		color_write(p0, w)
 	} else {
 		mln_wire.writer_push(w, 0)
+	}
+	mln_wire.write_varint(w, u64(len(self.override_colors)))
+	for &item0 in self.override_colors {
+		section_color_write(&item0, w)
 	}
 	if p0, has0 := &self.vertical_align.?; has0 {
 		mln_wire.writer_push(w, 1)
@@ -95,6 +110,11 @@ formatted_section_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok
 		case:
 			mln_wire.reader_fail(r, "invalid option")
 			break read
+		}
+		len1 := mln_wire.reader_length(r) or_break read
+		value.override_colors = make(type_of(value.override_colors), len1)
+		for &item0 in value.override_colors {
+			item0 = section_color_read(type_of(item0), r) or_break read
 		}
 		switch mln_wire.reader_byte(r) or_break read {
 		case 0:

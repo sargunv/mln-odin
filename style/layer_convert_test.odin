@@ -368,3 +368,199 @@ layer__convert__tests__symbol_height_anchor_defaults_to_the_ground :: proc(t: ^t
 		testing.expectf(t, got == c.expected, "%s at %v: %v != %v", c.layout, c.zoom, got, c.expected)
 	}
 }
+
+// `layer_set_property` of the JSON `value`; whether it is refused.
+set_refused :: proc(layer: ^Layer, name, value: string, scope: Property_Scope) -> bool {
+	json := parse_json(value)
+	defer serde_json.value_destroy(&json)
+	convertible := convertible_from_t(&json)
+	return layer_set_property(layer, name, &convertible, scope) != nil
+}
+
+// The layer `json_` describes in a style with experimental features. Free it with
+// `layer_destroy`.
+convert_experimental :: proc(t: ^testing.T, json_: ^serde_json.Value) -> Layer {
+	registry := style_registry_experimental_builtins()
+	defer support.arc_release(registry)
+	convertible := convertible_from_t(json_)
+	error: Convertible_Error
+	defer convertible_error_destroy(&error)
+	layer, ok := convert_layer(registry, &convertible, &error)
+	testing.expect(t, ok, error.message)
+	return layer
+}
+
+// Free the result with `layer_destroy`.
+layer_with_section_palette :: proc(t: ^testing.T) -> Layer {
+	field :: `["format", "a", {"org.maplibre.mlnrs:text-override-colors":{"4":"#afa"}}, "b", {}]`
+	json := parse_json(symbol(`"text-field":` + field))
+	defer serde_json.value_destroy(&json)
+	layer := convert_experimental(t, &json)
+	palette :: `{"4":"blue", "0":["get","cap"], "42":"white"}`
+	testing.expect(t, !set_refused(&layer, TEXT_OVERRIDE_COLORS, palette, .Paint))
+	return layer
+}
+
+// Whether setting `name` to `json_` is refused and leaves the layer as it was.
+an_invalid_edit_leaves_the_layer_unchanged :: proc(t: ^testing.T, name, json_: string, scope: Property_Scope) {
+	layer := layer_with_section_palette(t)
+	defer layer_destroy(&layer)
+	before := layer_serialize(&layer)
+	defer feature_value_destroy(&before)
+	testing.expect(t, set_refused(&layer, name, json_, scope))
+	after := layer_serialize(&layer)
+	defer feature_value_destroy(&after)
+	testing.expect(t, feature_value_equal(&after, &before))
+}
+
+@(test)
+layer__convert__tests__an_invalid_palette_edit_leaves_the_layer_unchanged__case_1_fourth_index :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	an_invalid_edit_leaves_the_layer_unchanged(t, TEXT_OVERRIDE_COLORS, `{"1":"red", "2":"blue", "3":"white"}`, .Paint)
+}
+
+@(test)
+layer__convert__tests__an_invalid_palette_edit_leaves_the_layer_unchanged__case_2_foreground :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	an_invalid_edit_leaves_the_layer_unchanged(t, TEXT_OVERRIDE_COLORS, `{"65535":"red"}`, .Paint)
+}
+
+@(test)
+layer__convert__tests__an_invalid_palette_edit_leaves_the_layer_unchanged__case_3_leading_zero :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	an_invalid_edit_leaves_the_layer_unchanged(t, TEXT_OVERRIDE_COLORS, `{"02":"red"}`, .Paint)
+}
+
+@(test)
+layer__convert__tests__an_invalid_palette_edit_leaves_the_layer_unchanged__case_4_invalid_key_even_when_null :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	an_invalid_edit_leaves_the_layer_unchanged(t, TEXT_OVERRIDE_COLORS, `{"00":null}`, .Paint)
+}
+
+@(test)
+layer__convert__tests__an_invalid_palette_edit_leaves_the_layer_unchanged__case_5_invalid_color :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	an_invalid_edit_leaves_the_layer_unchanged(t, TEXT_OVERRIDE_COLORS, `{"0":4}`, .Paint)
+}
+
+@(test)
+layer__convert__tests__an_invalid_palette_edit_leaves_the_layer_unchanged__case_6_array :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	an_invalid_edit_leaves_the_layer_unchanged(t, TEXT_OVERRIDE_COLORS, "[]", .Paint)
+}
+
+@(test)
+layer__convert__tests__an_invalid_section_palette_leaves_the_layer_unchanged__case_1_fourth_index :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	an_invalid_edit_leaves_the_layer_unchanged(
+		t,
+		"text-field",
+		`["format", "X", {"org.maplibre.mlnrs:text-override-colors":{"5":"red"}}]`,
+		.Layout,
+	)
+}
+
+@(test)
+layer__convert__tests__an_invalid_section_palette_leaves_the_layer_unchanged__case_2_leading_zero :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	an_invalid_edit_leaves_the_layer_unchanged(
+		t,
+		"text-field",
+		`["format", "X", {"org.maplibre.mlnrs:text-override-colors":{"00":"red"}}]`,
+		.Layout,
+	)
+}
+
+@(test)
+layer__convert__tests__an_invalid_section_palette_leaves_the_layer_unchanged__case_3_image :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	an_invalid_edit_leaves_the_layer_unchanged(
+		t,
+		"text-field",
+		`["format", ["image", "X"], {"org.maplibre.mlnrs:text-override-colors":{"4":"red"}}]`,
+		.Layout,
+	)
+}
+
+@(test)
+layer__convert__tests__a_palette_round_trip_preserves_layer_and_section_overrides :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	layer := layer_with_section_palette(t)
+	defer layer_destroy(&layer)
+	before := layer_serialize(&layer)
+	defer feature_value_destroy(&before)
+	registry := style_registry_experimental_builtins()
+	defer support.arc_release(registry)
+	convertible := convertible_from_t(&before)
+	error: Convertible_Error
+	defer convertible_error_destroy(&error)
+	copy, ok := convert_layer(registry, &convertible, &error)
+	testing.expect(t, ok, error.message)
+	defer layer_destroy(&copy)
+	after := layer_serialize(&copy)
+	defer feature_value_destroy(&after)
+	testing.expect(t, feature_value_equal(&after, &before))
+}
+
+@(test)
+layer__convert__tests__changing_palette_values_reuses_layout_but_removing_an_index_invalidates_it :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	layer := layer_with_section_palette(t)
+	defer layer_destroy(&layer)
+	before := support.arc_clone(layer.style)
+	defer erased_layer_style_release(before)
+	needs_layout :: proc(t: ^testing.T, layer: ^Layer, before: ^Erased_Layer_Style, json_: string) -> bool {
+		testing.expect(t, !set_refused(layer, TEXT_OVERRIDE_COLORS, json_, .Paint))
+		return erased_layer_style_relayout_difference(layer.style, before)
+	}
+	testing.expect(t, !needs_layout(t, &layer, before, `{"0":"green","42":"red","4":"pink"}`))
+	testing.expect(t, needs_layout(t, &layer, before, `{"0":"green"}`))
+}
+
+@(test)
+layer__convert__tests__a_section_palette_requires_experimental_style :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	layer, message := convert(
+		symbol(`"text-field":["format", "a", {"org.maplibre.mlnrs:text-override-colors":{"4":"red"}}]`),
+	)
+	m, failed := message.?
+	testing.expect(t, failed)
+	delete(m)
+	layer_destroy(&layer)
+}
+
+@(test)
+layer__convert__tests__palette_paint_and_its_transition_require_experimental_style :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for c in ([?][2]string{{"", `{"0":"green"}`}, {"-transition", `{"duration":120}`}}) {
+		suffix, value := c[0], c[1]
+		text := fmt.tprintf(
+			`{{"id":"color","type":"symbol","source":"s","paint":{{"org.maplibre.mlnrs:text-override-colors%s":%s}}}}`,
+			suffix,
+			value,
+		)
+		refused, message := convert(text)
+		m, failed := message.?
+		testing.expect(t, failed, suffix)
+		delete(m)
+		layer_destroy(&refused)
+		json := parse_json(text)
+		defer serde_json.value_destroy(&json)
+		layer := convert_experimental(t, &json)
+		defer layer_destroy(&layer)
+		property := layer_property(&layer, fmt.tprintf("org.maplibre.mlnrs:text-override-colors%s", suffix))
+		defer style_property_destroy(&property)
+		_, is_object := property.value.(^Value_Object)
+		testing.expect(t, is_object, suffix)
+	}
+}

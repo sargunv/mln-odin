@@ -8,6 +8,9 @@ import "mln:support"
 K_FORMATTED_SECTION_FONT_SCALE :: "font-scale"
 @(private)
 K_FORMATTED_SECTION_TEXT_FONT :: "text-font"
+// The colors of a layer or of a text section for the font's palette entries, by
+// index.
+TEXT_OVERRIDE_COLORS :: "org.maplibre.mlnrs:text-override-colors"
 K_FORMATTED_SECTION_TEXT_COLOR :: "text-color"
 @(private)
 K_FORMATTED_SECTION_VERTICAL_ALIGN :: "vertical-align"
@@ -16,6 +19,38 @@ K_FORMATTED_SECTION_VERTICAL_ALIGN :: "vertical-align"
 @(private)
 Formatted_Font_Stack :: [dynamic]string
 
+// A section's color for the font's palette entry `key`, a decimal index.
+// derive(Wire)
+Section_Color :: struct {
+	key:   string, // Owned.
+	color: Color,
+}
+
+// A copy. Returns memory from `allocator`; free it with
+// `section_colors_destroy`.
+@(require_results)
+section_colors_clone :: proc(colors: []Section_Color, allocator := context.allocator) -> []Section_Color {
+	if len(colors) == 0 {
+		return nil
+	}
+	clone := make([]Section_Color, len(colors), allocator)
+	for color, i in colors {
+		clone[i] = {
+			key   = strings.clone(color.key, allocator),
+			color = color.color,
+		}
+	}
+	return clone
+}
+
+// Frees the colors, which came from `allocator`.
+section_colors_destroy :: proc(colors: []Section_Color, allocator := context.allocator) {
+	for color in colors {
+		delete(color.key, allocator)
+	}
+	delete(colors, allocator)
+}
+
 // One section of formatted text: its text or image, and the options that
 // override the layer's for it.
 //
@@ -23,24 +58,27 @@ Formatted_Font_Stack :: [dynamic]string
 // `formatted_section_destroy` take.
 // derive(Wire)
 Formatted_Section :: struct {
-	text:           string, // Owned.
-	image:          Maybe(Expression_Image), // Owned.
-	font_scale:     Maybe(f64),
-	font_stack:     Maybe(Formatted_Font_Stack), // Owned.
-	text_color:     Maybe(Color),
+	text:            string, // Owned.
+	image:           Maybe(Expression_Image), // Owned.
+	font_scale:      Maybe(f64),
+	font_stack:      Maybe(Formatted_Font_Stack), // Owned.
+	text_color:      Maybe(Color),
+	// By key. Empty: none.
+	override_colors: []Section_Color, // Owned.
 	// Where the text or image sits in its line. nil is
 	// `Vertical_Align.Bottom`.
-	vertical_align: Maybe(Vertical_Align),
+	vertical_align:  Maybe(Vertical_Align),
 }
 
 // Returns memory from `allocator`; free it with `formatted_section_destroy`.
 @(require_results)
 formatted_section_clone :: proc(s: ^Formatted_Section, allocator := context.allocator) -> Formatted_Section {
 	clone := Formatted_Section {
-		text           = strings.clone(s.text, allocator),
-		font_scale     = s.font_scale,
-		text_color     = s.text_color,
-		vertical_align = s.vertical_align,
+		text            = strings.clone(s.text, allocator),
+		font_scale      = s.font_scale,
+		text_color      = s.text_color,
+		override_colors = section_colors_clone(s.override_colors, allocator),
+		vertical_align  = s.vertical_align,
 	}
 	if image, ok := &s.image.?; ok {
 		clone.image = expression_image_clone(image, allocator)
@@ -55,7 +93,7 @@ formatted_section_clone :: proc(s: ^Formatted_Section, allocator := context.allo
 	return clone
 }
 
-// Frees its text, image and font stack, which came from `allocator`.
+// Frees its text, image, font stack and colors, which came from `allocator`.
 formatted_section_destroy :: proc(s: ^Formatted_Section, allocator := context.allocator) {
 	delete(s.text, allocator)
 	if image, ok := &s.image.?; ok {
@@ -67,6 +105,7 @@ formatted_section_destroy :: proc(s: ^Formatted_Section, allocator := context.al
 		}
 		delete(font_stack)
 	}
+	section_colors_destroy(s.override_colors, allocator)
 	s^ = {}
 }
 
@@ -88,7 +127,11 @@ formatted_section_equal :: proc(a, b: ^Formatted_Section) -> bool {
 	if a_has_stack != b_has_stack || !slice.equal(a_stack[:], b_stack[:]) {
 		return false
 	}
-	return a.text_color == b.text_color && a.vertical_align == b.vertical_align
+	return(
+		a.text_color == b.text_color &&
+		slice.equal(a.override_colors, b.override_colors) &&
+		a.vertical_align == b.vertical_align \
+	)
 }
 
 // Formatted text: its sections, in order. Free it with `formatted_destroy`,

@@ -705,25 +705,6 @@ PALETTE_OPTION :: "org.maplibre.mlnrs:base-palette"
 @(private = "file")
 PALETTE_OVERRIDES_OPTION :: "org.maplibre.mlnrs:override-colors"
 
-// Reads a decimal number, after an optional `+`; not ok for anything else and
-// past `max(u16)`.
-@(private = "file", require_results)
-u16_from_decimal :: proc(s: string) -> (value: u16, ok: bool) {
-	digits := strings.trim_prefix(s, "+")
-	total: u32
-	for i in 0 ..< len(digits) {
-		c := digits[i]
-		if c < '0' || c > '9' {
-			return
-		}
-		total = total * 10 + u32(c - '0')
-		if total > u32(max(u16)) {
-			return
-		}
-	}
-	return u16(total), digits != ""
-}
-
 // The option `name` of a font file. An experimental option that isn't enabled
 // adds a warning, from `allocator`, and is nil. Borrowed: valid while
 // `font_file` doesn't change.
@@ -785,8 +766,8 @@ parse_font_palette_overrides :: proc(
 	defer delete(colors)
 	it := members(object)
 	for key, entry in members_next(&it) {
-		index, index_ok := u16_from_decimal(key)
-		if !index_ok || index == max(u16) {
+		index, index_err := palette_index(key)
+		if index_err != nil {
 			append(warnings, fmt.aprintf("Invalid override-colors index in font-face: %s", key, allocator = allocator))
 			continue
 		}

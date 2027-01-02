@@ -307,7 +307,9 @@ layer_set_type_property :: proc(
 						type_name == "symbol") ||
 					(name == "org.maplibre.mlnrs:line-pitch-alignment" && type_name == "line") ||
 					(name == "org.maplibre.mlnrs:fill-extrusion-roof-orientation" && type_name == "fill-extrusion"))
-		blocked_paint := scope != Property_Scope.Layout && is_experimental_lighting_mix(name, type_name)
+		is_palette := type_name == "symbol" && strings.trim_suffix(name, "-transition") == TEXT_OVERRIDE_COLORS
+		blocked_paint :=
+			scope != Property_Scope.Layout && (is_palette || is_experimental_lighting_mix(name, type_name))
 		if blocked_layout || blocked_paint {
 			return convertible_error_makef(
 					"layer '%s': enable experimental style features to use '%s'",
@@ -315,6 +317,11 @@ layer_set_type_property :: proc(
 					name,
 				),
 				true
+		}
+	}
+	if self.parser.experimental_style && (name == TEXT_OVERRIDE_COLORS || name == "text-field") {
+		if err, known = set_palette_property(&self.style, name, scope, value, self.parser.functions); known {
+			return
 		}
 	}
 	set_err := erased_style_layer_type_set_property(

@@ -6,17 +6,21 @@ import "mln:support"
 import mln_wire "mln:wire"
 
 // `format-section-override`: a property's value that a section of a
-// `formatted` value can override. The style installs it on a symbol layer's
-// `text-color`; it has no style JSON of its own.
+// `formatted` value can override. The style installs it on the foreground and
+// palette colors of a symbol layer; it has no style JSON of its own.
 
 // The value a property takes where no section overrides it.
 //
 // `override_default_write` and `override_default_read` are written by hand, as
 // derive_gen writes no pointer field.
 Override_Default :: union #no_nil {
+	Override_Default_Undefined,
 	Color,
 	Override_Default_Expression,
 }
+
+// Only sections supply this entry. There is no layer value to interpolate.
+Override_Default_Undefined :: struct {}
 
 // The property's expression, and the global state captured for it,
 // which stands in when an evaluation carries none.
@@ -41,6 +45,9 @@ shared_global_state_map_destroy :: proc(self: ^Shared_Global_State_Map) {
 @(require_results)
 override_default_equal :: proc(a, b: ^Override_Default) -> bool {
 	switch x in a {
+	case Override_Default_Undefined:
+		_, undefined := b.(Override_Default_Undefined)
+		return undefined
 	case Color:
 		y := b.(Color) or_return
 		return x == y
@@ -59,17 +66,19 @@ override_default_equal :: proc(a, b: ^Override_Default) -> bool {
 	return false
 }
 
-// Writes a tag (0: a color, 1: an expression), then the color, or the
-// expression and the captured state, if there is one.
+// Writes a tag (0: undefined, 1: a color, 2: an expression), then the color, or
+// the expression and the captured state, if there is one.
 // impl(Wire)
 @(private)
 override_default_write :: proc(self: ^Override_Default, w: ^mln_wire.Writer) {
 	switch &value in self {
-	case Color:
+	case Override_Default_Undefined:
 		mln_wire.write_tag(w, 0)
+	case Color:
+		mln_wire.write_tag(w, 1)
 		color_write(&value, w)
 	case Override_Default_Expression:
-		mln_wire.write_tag(w, 1)
+		mln_wire.write_tag(w, 2)
 		bound_expr_write(&value.expression, w)
 		if value.captured_global_state != nil {
 			mln_wire.writer_push(w, 1)
@@ -123,8 +132,10 @@ captured_global_state_share :: proc(
 override_default_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Override_Default {
 	switch mln_wire.reader_tag(r) or_return {
 	case 0:
-		return color_read(Color, r) or_return, true
+		return Override_Default_Undefined{}, true
 	case 1:
+		return color_read(Color, r) or_return, true
+	case 2:
 		expression := bound_expr_read(^Shared_Expr, r) or_return
 		captured_global_state := captured_global_state_read(r) or_return
 		return Override_Default_Expression{expression = expression, captured_global_state = captured_global_state},
@@ -211,6 +222,8 @@ format_section_override_eval_color :: proc(
 		return expr_eval_color(&default.expression.expr, &context_with_state)
 	case Color:
 		return default, nil
+	case Override_Default_Undefined:
+		return COLOR_BLACK, nil
 	}
 	return {}, nil
 }

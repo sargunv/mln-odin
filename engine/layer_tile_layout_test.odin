@@ -335,7 +335,7 @@ layer__tile_layout__tests__dependencies_are_satisfied_once_each_is_answered :: p
 	{
 		glyph_dependencies_record_pbf_glyphs(&dependencies.glyphs, &stack, 0, {a})
 		texts := shape_requests_texts_default()
-		mln_style.sorted_map_insert(&texts, dynamic_rune_clone(&text), 0)
+		mln_style.sorted_map_insert(&texts, dynamic_rune_clone(&text), {})
 		requests := shape_requests_stack_default()
 		mln_style.sorted_map_insert(&requests, shape_key, texts)
 		mln_style.sorted_map_insert(&dependencies.glyphs.shapes, font_stack_clone(&stack), requests)

@@ -35,6 +35,11 @@ Symbol_Drawable_UBO :: struct #align (16) {
 	// Whether the draw's first instance draws the halos, before the
 	// next draws the fills.
 	draws_halo:         i32,
+	// The rows of the palette's colors: see `symbol_text_binders_palette_layout`.
+	palette_layout:     u32,
+	palette_1_t:        f32,
+	palette_2_t:        f32,
+	palette_3_t:        f32,
 }
 
 // The symbol shader's evaluated properties uniform block. The colors are
@@ -53,4 +58,8 @@ Symbol_Evaluated_Props_UBO :: struct #align (16) {
 	icon_halo_width: f32,
 	icon_halo_blur:  f32,
 	pad2:            f32,
+	// Premultiplied in linear light, as a glyph's layers are composited.
+	palette_1:       [4]f32,
+	palette_2:       [4]f32,
+	palette_3:       [4]f32,
 }

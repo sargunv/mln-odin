@@ -73,9 +73,15 @@ font_face_load_options_equal :: proc(a, b: ^Font_Face_Load_Options) -> bool {
 	)
 }
 
-// A color glyph and the scale to draw it at, one of `COLOR_SCALE_BUCKETS`, for
-// `font_face_shaper_rasterize_color_batch`.
-Font_Face_Shaper_Color_Request :: Color_Glyph_Key
+// A color glyph, the scale to draw it at, one of `COLOR_SCALE_BUCKETS`, and the
+// palette entries whose coverage it keeps, for
+// `font_face_shaper_rasterize_color_batch`. A shaper without `COLR` support keeps
+// the font's own colors.
+Font_Face_Shaper_Color_Request :: struct {
+	id:      Glyph_ID,
+	scale:   u8,
+	palette: Palette_Indices,
+}
 
 // A run of text for `font_face_shaper_shape_batch`.
 Font_Face_Shaper_Shape_Batch_Run :: struct {
@@ -547,7 +553,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		shaper := container_of(self, Shaper, "font_face_shaper")
 		batch := make([]Glyph, len(requests), allocator)
 		for request, i in requests {
-			batch[i] = shaper_atlas_glyph(shaper, request.id, request.scale, allocator)
+			batch[i] = shaper_palette_glyph(shaper, request.id, request.scale, request.palette, allocator)
 		}
 		return batch
 	}

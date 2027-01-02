@@ -335,6 +335,16 @@ evaluated_layer_vtable :: proc($S: typeid) -> ^Erased_Evaluated_Layer_VTable {
 			paint := &self_of(s).paint
 			return any{paint, typeid_of(type_of(paint^))}
 		},
+		has_same_constants = proc(s, o: ^Erased_Evaluated_Layer) -> bool {
+			if s.vtable != o.vtable {
+				return false
+			}
+			self, other := self_of(s), self_of(o)
+			if has_same_constants := self.style.type.paint_set.has_same_constants; has_same_constants != nil {
+				return has_same_constants(&self.paint, &other.paint)
+			}
+			return evaluated_layer_constants_mask(self) == evaluated_layer_constants_mask(other)
+		},
 		same_for_layout = proc(s, o: ^Erased_Evaluated_Layer) -> bool {
 			return s.vtable == o.vtable && evaluated_layer_same_for_layout(self_of(s), self_of(o))
 		},

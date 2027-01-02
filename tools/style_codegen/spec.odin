@@ -353,6 +353,24 @@ load :: proc(text: string) -> (spec: serde_json.Value, err: Maybe(string)) {
 		set_property(&spec, fmt.tprintf("paint_%s", kind), name, mix) or_return
 	}
 
+	text_override_colors := serde_json.json_object(
+		{"type", "color"},
+		{"keyed", true},
+		{"overridable", true},
+		{"default", "#000000"},
+		{"property-type", "data-driven"},
+		{
+			"expression",
+			serde_json.json_object(
+				{"interpolated", true},
+				{"parameters", serde_json.json_array("zoom", "feature", "feature-state")},
+			),
+		},
+		{"transition", true},
+		{"doc", "Overrides by CPAL entry index. Each entry accepts a color or color expression."},
+	)
+	set_property(&spec, "paint_symbol", "org.maplibre.mlnrs:text-override-colors", text_override_colors) or_return
+
 	return spec, nil
 }
 

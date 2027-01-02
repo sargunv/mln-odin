@@ -195,16 +195,37 @@ when FEATURE_FONT_FACE_SHAPER {
 	@(private = "file")
 	MAX_PLANES :: 15
 
-	// Whether a brush has colors of its own, the text's color, or both.
+	// The channel of a mask's texel, which is premultiplied, that weighs the paint
+	// of the palette entry `index`: one of the color channels for an entry of
+	// `bindings`, or the alpha, which is the sum of all, for the text's color. Not ok
+	// for an entry that keeps its own color.
 	@(private = "file", require_results)
-	ink :: proc(brush: read_fonts.Brush) -> u32 {
-		of_index :: proc(index: u16) -> u32 {
-			return MASK if index == FOREGROUND_PALETTE_INDEX else FIXED
+	paint_channel :: proc(bindings: Palette_Indices, index: u16) -> (channel: int, ok: bool) {
+		if index == FOREGROUND_PALETTE_INDEX {
+			return 3, true
+		}
+		for binding, i in bindings.channels {
+			if binding == index + 1 {
+				return i, true
+			}
+		}
+		return
+	}
+
+	// Whether a brush has colors of its own, paints that a mask weighs, or both, and
+	// whether one of those is an entry of `bindings`.
+	@(private = "file", require_results)
+	ink :: proc(bindings: Palette_Indices, brush: read_fonts.Brush) -> (planes: u32, uses_palette: bool) {
+		of_index :: proc(bindings: Palette_Indices, index: u16, uses_palette: ^bool) -> u32 {
+			channel := paint_channel(bindings, index) or_else -1
+			uses_palette^ ||= channel >= 0 && channel < 3
+			return MASK if channel >= 0 else FIXED
 		}
 		stops: []read_fonts.Color_Stop
 		switch b in brush {
 		case read_fonts.Brush_Solid:
-			return of_index(b.palette_index)
+			planes = of_index(bindings, b.palette_index, &uses_palette)
+			return
 		case read_fonts.Brush_Linear_Gradient:
 			stops = b.color_stops
 		case read_fonts.Brush_Radial_Gradient:
@@ -214,22 +235,24 @@ when FEATURE_FONT_FACE_SHAPER {
 		}
 		bits := u32(0)
 		for stop in stops {
-			bits |= of_index(stop.palette_index)
+			bits |= of_index(bindings, stop.palette_index, &uses_palette)
 		}
-		return max(bits, FIXED)
+		return max(bits, FIXED), uses_palette
 	}
 
 	// The planes that painting a glyph needs, found by painting into it.
 	@(private = "file")
 	Paint_Plan :: struct {
-		paint_sink:         read_fonts.Paint_Sink,
-		planes:             u32,
-		count:              u32,
-		last_fixed:         bool,
-		clip_depth:         int,
-		group_depth:        int,
-		needs_isolation:    bool,
-		grouped_foreground: bool,
+		paint_sink:      read_fonts.Paint_Sink,
+		bindings:        Palette_Indices,
+		planes:          u32,
+		count:           u32,
+		last_fixed:      bool,
+		clip_depth:      int,
+		group_depth:     int,
+		needs_isolation: bool,
+		grouped_mask:    bool,
+		uses_palette:    bool,
 	}
 
 	@(private = "file")
@@ -241,15 +264,23 @@ when FEATURE_FONT_FACE_SHAPER {
 	}
 
 	@(private = "file", require_results)
-	paint_plan_for_glyph :: proc(glyph: ^read_fonts.Color_Glyph) -> (plan: Paint_Plan, ok: bool) {
+	paint_plan_for_glyph :: proc(
+		glyph: ^read_fonts.Color_Glyph,
+		bindings: Palette_Indices,
+	) -> (
+		plan: Paint_Plan,
+		ok: bool,
+	) {
 		plan.paint_sink.vtable = &paint_plan_vtable
+		plan.bindings = bindings
 		if read_fonts.color_glyph_paint(glyph, &plan.paint_sink) != .None {
 			return {}, false
 		}
 		// A clipped group applies its outer clip once to the composite. A stack
 		// of source-over planes can't stand for that, or for another blend mode
-		// that uses the text's color.
-		if plan.count > MAX_PLANES || (plan.needs_isolation && plan.grouped_foreground) || plan.planes <= FIXED {
+		// that uses a mask. Such a glyph keeps the font's palette, and black for the
+		// text's color.
+		if plan.count > MAX_PLANES || (plan.needs_isolation && plan.grouped_mask) || plan.planes <= FIXED {
 			return {planes = FIXED, count = 1}, true
 		}
 		return plan, true
@@ -284,8 +315,9 @@ when FEATURE_FONT_FACE_SHAPER {
 	@(private = "file")
 	paint_plan_fill :: proc(sink: ^read_fonts.Paint_Sink, brush: read_fonts.Brush) {
 		self := container_of(sink, Paint_Plan, "paint_sink")
-		kind := ink(brush)
-		self.grouped_foreground ||= kind != FIXED && self.group_depth != 0
+		kind, uses_palette := ink(self.bindings, brush)
+		self.uses_palette ||= uses_palette
+		self.grouped_mask ||= kind != FIXED && self.group_depth != 0
 		if kind != FIXED || !self.last_fixed {
 			paint_plan_push(self, kind)
 			if kind == GRADIENT {
@@ -374,7 +406,8 @@ when FEATURE_FONT_FACE_SHAPER {
 	}
 
 	// Draws `glyph` from its `COLR` definition with the face's palette, at `scale`
-	// times `SDF_FONT_SIZE` pixels per em or as large as an atlas page takes.
+	// times `SDF_FONT_SIZE` pixels per em or as large as an atlas page takes, and with
+	// coverage instead of colors for the palette entries of `bindings`.
 	//
 	// `ok` is false when the font has no definition for it, or a broken one such
 	// as a paint cycle, so that the caller falls back to a bitmap or an outline.
@@ -384,6 +417,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		face: ^Face,
 		glyph: Glyph_ID,
 		scale: u8,
+		bindings: Palette_Indices,
 		allocator := context.allocator,
 	) -> (
 		out: Glyph,
@@ -402,7 +436,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		}
 		advance := whole_advance(linear_advance(face, id))
 
-		plan := paint_plan_for_glyph(&color_glyph) or_return
+		plan := paint_plan_for_glyph(&color_glyph, bindings) or_return
 		extents, extents_err := read_fonts.color_glyph_extents(&color_glyph)
 		if extents_err != .None {
 			return
@@ -457,7 +491,7 @@ when FEATURE_FONT_FACE_SHAPER {
 					top = f32(top_px) / scale_1x - (f32(SDF_FONT_SIZE) + f32(GLYPH_BORDER_SIZE)),
 					advance = advance,
 					texture_scale = {scale_1x, scale_1x},
-					paint = Glyph_Paint(plan.planes),
+					paint = Glyph_Paint(plan.planes) | (GLYPH_PAINT_PALETTE if plan.uses_palette else {}),
 				},
 			},
 			true
@@ -726,6 +760,8 @@ when FEATURE_FONT_FACE_SHAPER {
 		paint_sink:     read_fonts.Paint_Sink,
 		outlines:       read_fonts.Outline_Glyphs,
 		palette:        [][4]u8, // Borrowed: valid while the painter is used.
+		// The palette entries that each channel of a tinted plane covers.
+		bindings:       Palette_Indices,
 		// Whether the glyph has planes for the text's color.
 		dynamic_color:  bool,
 		// Whether a source-over group can paint into its parent.
@@ -770,6 +806,7 @@ when FEATURE_FONT_FACE_SHAPER {
 			paint_sink = {vtable = &software_painter_vtable},
 			outlines = outlines,
 			palette = palette,
+			bindings = plan.bindings,
 			dynamic_color = plan.planes != FIXED,
 			flatten_groups = plan.planes != FIXED && !plan.needs_isolation,
 			output = make([dynamic]u8, 0, size.x * ((size.y + 2) * int(plan.count) - 2) * 4, allocator),
@@ -850,19 +887,29 @@ when FEATURE_FONT_FACE_SHAPER {
 	}
 
 	// The premultiplied linear color of a palette's entry, or of the text's color:
-	// in a mask's plane its weight, transparent next to a mask, and black in a
-	// glyph without masks.
+	// in a mask's plane the weight of a paint that a layer colors, which is
+	// transparent next to a mask. In a glyph without masks the text's color is
+	// black.
 	@(private = "file", require_results)
 	software_painter_color :: proc(self: ^Software_Painter, palette_index: u16, alpha_multiplier: f32) -> Rgba {
 		multiplier := support.clamp_nan(alpha_multiplier, 0.0, 1.0)
 		foreground := palette_index == FOREGROUND_PALETTE_INDEX
-		if self.plane == MASK {
-			return Rgba(multiplier) if foreground else {}
+		if self.dynamic_color {
+			channel, painted := paint_channel(self.bindings, palette_index)
+			if self.plane == MASK {
+				weight: Rgba
+				if painted {
+					weight[channel] = multiplier
+					weight[3] = multiplier
+				}
+				return weight
+			}
+			if painted {
+				return {}
+			}
 		}
 		color: [4]u8
 		switch {
-		case foreground && self.dynamic_color:
-			return {}
 		case foreground:
 			color = {0, 0, 0, 255}
 		case int(palette_index) < len(self.palette):
@@ -1050,8 +1097,7 @@ when FEATURE_FONT_FACE_SHAPER {
 			color := src
 			src = {}
 			if self.plane == MASK {
-				weight := to_u8(color.a)
-				dst[0], dst[1], dst[2], dst[3] = weight, weight, weight, weight
+				dst[0], dst[1], dst[2], dst[3] = to_u8(color.r), to_u8(color.g), to_u8(color.b), to_u8(color.a)
 				continue
 			}
 			alpha := support.clamp_nan(color.a, 0.0, 1.0)
@@ -1159,14 +1205,14 @@ when FEATURE_FONT_FACE_SHAPER {
 	software_painter_fill :: proc(sink: ^read_fonts.Paint_Sink, brush: read_fonts.Brush) {
 		self := container_of(sink, Software_Painter, "paint_sink")
 		if self.dynamic_color {
-			kind := ink(brush)
+			kind, _ := ink(self.bindings, brush)
 			if self.plane != 0 && (kind != FIXED || self.plane != FIXED) {
 				software_painter_flush(self)
 			}
 			self.plane = kind
 			if kind == GRADIENT {
 				// Gradient stops interpolate in premultiplied linear RGB, so the
-				// brush splits into its own colors and the weight of the text's.
+				// brush splits into its own colors and the weights of the paints.
 				software_painter_paint_brush(self, brush)
 				software_painter_flush(self)
 				self.plane = MASK

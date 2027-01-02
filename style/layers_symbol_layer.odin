@@ -1,14 +1,14 @@
 package mln_style
 
 import "base:runtime"
+import "core:slice"
 import "core:strings"
 import "mln:support"
 import mln_wire "mln:wire"
 
-// The format section overrides: the checks of where a symbol layer's
-// properties take one, and `set_overrides`, which installs
-// `format-section-override` in its paint properties. The only overridable
-// property is `text-color`.
+// A section of a symbol layer's text can override the foreground and single
+// palette entries of its color: `symbol_paint_for_evaluation` installs a
+// `format-section-override` in the paint properties where one may.
 
 // The `symbol` layer type.
 //
@@ -34,6 +34,8 @@ symbol_style_layer_type := Style_Layer_Type_Type(Symbol) {
 	INFO = SYMBOL_INFO,
 	REPAINT_ROWS = true,
 	FILTER_READS_CAMERA = SYMBOL_FILTER_READS_CAMERA,
+	paint_for_evaluation = symbol_paint_for_evaluation,
+	paint_lays_out = symbol_paint_lays_out,
 	has_section_overrides = symbol_has_section_overrides,
 	content_elevation = symbol_content_elevation,
 	collision_groups = symbol_collision_groups,
@@ -63,6 +65,7 @@ symbol_style_layer_type := Style_Layer_Type_Type(Symbol) {
 		dependencies = symbol_paint_properties_dependencies,
 		evaluated_dependencies = symbol_paint_properties_dependencies,
 		constants_mask = symbol_paint_properties_constants_mask,
+		has_same_constants = symbol_paint_properties_has_same_constants,
 		has_feature_transition = symbol_paint_properties_has_feature_transition,
 		same_for_layout = symbol_paint_properties_same_for_layout,
 		equal_evaluated = symbol_paint_properties_equal,
@@ -81,6 +84,62 @@ symbol_style_layer_type := Style_Layer_Type_Type(Symbol) {
 			return symbol_paint_properties_read(Symbol_Paint_Properties(.Possibly_Evaluated), r)
 		},
 	},
+}
+
+// The paint with each section's colors over the layer's `text-color` and palette
+// entries; `changed` is false when no section has one. Returns memory from
+// `context.allocator`.
+@(private)
+symbol_paint_for_evaluation :: proc(
+	style: ^Layer_Style(Symbol),
+) -> (
+	paint: Symbol_Paint_Properties(.Transitionable),
+	changed: bool,
+) {
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+	sections := section_overrides_of(property_value_as_formatted_value(&style.layout.text_field))
+	if !section_overrides_any(&sections) {
+		return
+	}
+	paint = symbol_paint_properties_clone(&style.paint)
+	if sections.foreground {
+		color := &paint.text_color.value
+		override := format_section_override(color, "text-color")
+		property_value_destroy(color)
+		color^ = override
+	}
+	if sorted_set_len(&sections.palette) > 0 {
+		colors := &paint.text_override_colors.value
+		if property_map_value_is_undefined(colors) {
+			colors^ = property_entries_make(Color)
+		}
+		entries := property_map_value_entries(colors)
+		for key in sorted_set_iter(&sections.palette) {
+			if color, found := sorted_map_get(entries, key); found {
+				override := format_section_override(color, key)
+				property_value_destroy(color)
+				color^ = override
+			} else {
+				undefined: Property_Value(Color)
+				sorted_map_insert(entries, strings.clone(key), format_section_override(&undefined, key))
+			}
+		}
+	}
+	return paint, true
+}
+
+// Whether `a` and `b` color other palette entries, which the coverage that the
+// tiles draw depends on. Other colors don't change it.
+@(private = "file")
+symbol_paint_lays_out :: proc(a, b: ^Layer_Style(Symbol)) -> bool {
+	keys :: proc(style: ^Layer_Style(Symbol)) -> []string {
+		entries := property_map_value_entries(&style.paint.text_override_colors.value)
+		if entries == nil {
+			return nil
+		}
+		return sorted_map_keys(entries)
+	}
+	return !slice.equal(keys(a), keys(b))
 }
 
 @(private = "file")
@@ -153,7 +212,7 @@ symbol_populate_font_stack :: proc(style: ^Layer_Style(Symbol), font_stack: ^Sor
 }
 
 // The alternatives of a `Property_Value(Formatted)` or an
-// `Evaluated(Formatted)` that `has_override` reads. Borrows the value it was
+// `Evaluated(Formatted)` that `section_overrides_of` reads. Borrows the value it was
 // read from.
 Formatted_Value :: union #no_nil {
 	Formatted_Value_Undefined,
@@ -193,123 +252,222 @@ evaluated_as_formatted_value :: proc(self: ^Evaluated(Formatted)) -> Formatted_V
 	return {}
 }
 
-// Whether a section of `formatted` overrides `text-color`, the only
-// overridable property.
-symbol_layer_paint_property_overrides_has_overrides :: proc(formatted: Formatted_Value) -> bool {
-	check_literal :: proc(literal: ^Formatted) -> bool {
-		for &section in literal.sections {
-			if formatted_section_has_text_color(&section) {
-				return true
+// The overrides that any branch of a formatted text expression can supply.
+@(private = "file")
+Section_Overrides :: struct {
+	foreground: bool,
+	// The palette keys, in temp memory.
+	palette:    Sorted_Set(string),
+}
+
+@(private = "file")
+section_overrides_any :: proc(self: ^Section_Overrides) -> bool {
+	return self.foreground || sorted_set_len(&self.palette) > 0
+}
+
+// The overrides of `formatted`. Borrows it, and temp memory.
+@(private = "file", require_results)
+section_overrides_of :: proc(formatted: Formatted_Value) -> Section_Overrides {
+	add_literal :: proc(self: ^Section_Overrides, literal: ^Formatted) {
+		for section in literal.sections {
+			self.foreground ||= section.text_color != nil
+			for color in section.override_colors {
+				sorted_set_insert(&self.palette, color.key)
 			}
 		}
-		return false
 	}
 
-	check_expression :: proc(e: ^Expr) -> bool {
+	add_expression :: proc(self: ^Section_Overrides, e: ^Expr) {
+		if format_expr := expr_as_format(e); format_expr != nil {
+			for section in format_expr.sections {
+				self.foreground ||= section.text_color != nil
+				for color in section.override_colors {
+					sorted_set_insert(&self.palette, color.key)
+				}
+			}
+			return
+		}
 		if literal := expr_literal_value(e); literal != nil {
 			ty := expr_ty(e, context.temp_allocator)
 			if type_is(&ty, Type_Formatted) {
-				value, ok := from_expression_value(Formatted, literal, context.temp_allocator)
-				return ok && check_literal(&value)
-			}
-		}
-		if format_expr := expr_as_format(e); format_expr != nil {
-			for &section in format_expr.sections {
-				if format_expression_section_has_text_color(&section) {
-					return true
+				if value, ok := from_expression_value(Formatted, literal, context.temp_allocator); ok {
+					add_literal(self, &value)
 				}
 			}
-			return false
+			return
 		}
 		children := expr_children(e)
 		for child in expr_children_next(&children) {
-			if check_expression(child) {
-				return true
-			}
+			add_expression(self, child)
 		}
-		return false
 	}
 
+	result := Section_Overrides {
+		palette = sorted_set_make(string, nil, allocator = context.temp_allocator),
+	}
 	switch value in formatted {
 	case ^Formatted:
-		return check_literal(value)
+		add_literal(&result, value)
 	case ^Property_Expression(Formatted):
-		return check_expression(&value.base.expression.expr)
+		add_expression(&result, &value.base.expression.expr)
 	case Formatted_Value_Undefined:
 	}
-	return false
+	return result
 }
 
-// A `format-section-override` of the color property `property_name`, whose
-// value is `default_value` where no section overrides it. The tree, in temp
-// memory, borrows both.
+// Whether a section of `formatted` overrides an overridable property.
+symbol_layer_paint_property_overrides_has_overrides :: proc(formatted: Formatted_Value) -> bool {
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+	overrides := section_overrides_of(formatted)
+	return section_overrides_any(&overrides)
+}
+
+// Sets `name`, `TEXT_OVERRIDE_COLORS` or `text-field`, of a symbol layer in a
+// style with experimental features, once the palette entries of the layer and its
+// sections together are valid: a shared style is neither copied nor changed
+// before that.
+//
+// `known` is false for another type's style or another scope's property; else
+// `err` says why the value doesn't convert (nil for success; its message is in
+// temp memory).
 @(private)
-format_section_override :: proc(default_value: ^Evaluated(Color), property_name: string) -> Expr {
-	override_default: Override_Default
-	switch &value in default_value {
-	case Color:
-		override_default = value
-	case Faded(Color):
-		override_default = value.to
-	case Evaluated_Per_Feature(Color):
-		expression := &value.expression.base
-		override_default = Override_Default_Expression {
-			expression            = expression.expression,
-			captured_global_state = expression.captured_global_state,
-		}
-	case ^Evaluated_Transition(Color):
-		return format_section_override(&value.to, property_name)
-	}
-	return format_section_override_expr_make(override_default, property_name)
-}
-
-// Installs a `format-section-override` of `text-color` in `overridable` when a
-// section of `overrides`' `text-field` overrides it. `global_state` (nil: none)
-// is borrowed. The new value's memory comes from `allocator`; the value it
-// replaces is destroyed.
-set_overrides :: proc(
-	overrides: ^Symbol_Layout_Properties(.Unevaluated),
-	overridable: ^Symbol_Paint_Properties(.Possibly_Evaluated),
-	transitioning: ^Symbol_Paint_Properties(.Transitioning),
-	global_state: ^Shared_Global_State_Map,
-	allocator := context.allocator,
+set_palette_property :: proc(
+	style: ^^Erased_Layer_Style,
+	name: string,
+	scope: Maybe(Property_Scope),
+	value: ^Convertible,
+	functions: ^Functions,
+) -> (
+	err: Maybe(Convertible_Error),
+	known: bool,
 ) {
-	text_field := property_value_as_formatted_value(&overrides.text_field)
-	if !symbol_layer_paint_property_overrides_has_overrides(text_field) {
+	// The new value is the style data's, so it comes from its block's allocator.
+	context.allocator = style^.owner.allocator
+	slot := Erased_Slot(Symbol){style}
+	current := erased_slot_get(&slot)
+	if current == nil {
 		return
 	}
-	value := &overridable.text_color
-	// Wrapping a folded constant would drop the `.Global_State` dependency from
-	// the wrapper and exempt the bucket from relayout tracking.
-	if evaluated_is_constant(value) {
-		transitioning_value := &transitioning.text_color.value
-		expression := property_value_as_expression(transitioning_value)
-		if expression != nil && .Global_State in property_value_dependencies(transitioning_value) {
-			retained := property_expression_clone(expression, allocator)
-			property_expression_base_capture_global_state(&retained.base, support.arc_clone(global_state))
-			evaluated_destroy(value, allocator)
-			value^ = Evaluated_Per_Feature(Color) {
-				expression = retained,
-				default    = SYMBOL_PAINT_PROPERTIES_DEFAULT_TEXT_COLOR,
-			}
-		}
+	table := properties_table(Layer_Style(Symbol))
+	property := property_table_find(table, name, scope) or_return
+	info := property_table_info(table, property)
+	if name == "text-field" {
+		return set_palette_text_field(&slot, current, value, info, functions), true
 	}
-	override_text_color(value, allocator)
+	return set_palette_colors(&slot, current, value, info, functions), true
 }
 
-// Gives `value`, the text color, the sections' overrides of it; of a
-// transition, gives them to both ends.
+// `set_palette_property` of `text-field`.
+@(private = "file", require_results)
+set_palette_text_field :: proc(
+	slot: ^Erased_Slot(Symbol),
+	current: ^Layer_Style(Symbol),
+	value: ^Convertible,
+	info: ^Property_Info,
+	functions: ^Functions,
+) -> Maybe(Convertible_Error) {
+	field := property_value_parse(Property_Value(Formatted), value, info, functions, true) or_return
+	err := validate_palette(&field, &current.paint.text_override_colors.value)
+	if err != nil || property_value_equal(&field, &current.layout.text_field) {
+		property_value_destroy(&field)
+		return err
+	}
+	target := &erased_slot_make_unique(slot).layout.text_field
+	property_value_destroy(target)
+	target^ = field
+	return nil
+}
+
+// `set_palette_property` of `TEXT_OVERRIDE_COLORS`.
+@(private = "file", require_results)
+set_palette_colors :: proc(
+	slot: ^Erased_Slot(Symbol),
+	current: ^Layer_Style(Symbol),
+	value: ^Convertible,
+	info: ^Property_Info,
+	functions: ^Functions,
+) -> Maybe(Convertible_Error) {
+	if convertible_is_object(value) {
+		// A key must be valid even where its value is null, which drops it.
+		members := convertible_members(value)
+		for key in convertible_members_next(&members) {
+			_ = palette_index(key) or_return
+		}
+	}
+	colors := property_map_value_convert(Color, value, info, functions) or_return
+	err := validate_palette(&current.layout.text_field, &colors)
+	if err != nil || property_map_value_equal(&colors, &current.paint.text_override_colors.value) {
+		property_map_value_destroy(&colors)
+		return err
+	}
+	target := &erased_slot_make_unique(slot).paint.text_override_colors.value
+	property_map_value_destroy(target)
+	target^ = colors
+	return nil
+}
+
+// The palette entries that a symbol layer and its sections can color together.
+MAX_PALETTE_COLORS :: 3
+
+// The layer and all sections share the three RGB coverage channels. A section
+// that omits a key which only sections have leaves its font color baked in.
 @(private = "file")
-override_text_color :: proc(value: ^Evaluated(Color), allocator: runtime.Allocator) {
-	if transition, ok := value.(^Evaluated_Transition(Color)); ok {
-		override_text_color(&transition.from, allocator)
-		override_text_color(&transition.to, allocator)
-		return
+validate_palette :: proc(
+	text: ^Property_Value(Formatted),
+	paint: ^Property_Map_Value(Color),
+) -> Maybe(Convertible_Error) {
+	sections := section_overrides_of(property_value_as_formatted_value(text))
+	if entries := property_map_value_entries(paint); entries != nil {
+		for key in sorted_map_keys(entries) {
+			sorted_set_insert(&sections.palette, key)
+		}
 	}
-	override := shared_expr_create(format_section_override(value, "text-color"), allocator)
-	evaluated_destroy(value, allocator)
-	value^ = Evaluated_Per_Feature(Color) {
-		expression = property_expression_make(Color, override, allocator),
-		default    = SYMBOL_PAINT_PROPERTIES_DEFAULT_TEXT_COLOR,
+	if sorted_set_len(&sections.palette) > MAX_PALETTE_COLORS {
+		return convertible_error_make(
+			"'" + TEXT_OVERRIDE_COLORS + "' supports at most three distinct indices across the layer and its sections",
+			context.temp_allocator,
+		)
 	}
+	return nil
+}
+
+// The color of the palette entry whose coverage is in `channel`; black for an
+// unused one. Paint rows and coverage masks use the same sorted key order.
+// Borrows `self`.
+@(require_results)
+symbol_paint_properties_palette_color :: proc(
+	self: ^Symbol_Paint_Properties(.Possibly_Evaluated),
+	channel: int,
+) -> ^Evaluated(Color) {
+	color, found := slice.get_ptr(sorted_map_values(&self.text_override_colors.entries), channel)
+	return color if found else &unused_palette_color
+}
+
+// Never written.
+@(private = "file")
+unused_palette_color: Evaluated(Color) = COLOR_BLACK
+
+// `value` with a `format-section-override` of the property or palette entry
+// `key`: a section's color wherever it supplies one. Returns memory from
+// `allocator`; free it with `property_value_destroy`.
+@(private, require_results)
+format_section_override :: proc(
+	value: ^Property_Value(Color),
+	key: string,
+	allocator := context.allocator,
+) -> Property_Value(Color) {
+	default: Override_Default
+	switch &v in value {
+	case Property_Value_Undefined:
+	case Color:
+		default = v
+	case Property_Expression(Color):
+		default = Override_Default_Expression {
+			expression            = v.base.expression,
+			captured_global_state = v.base.captured_global_state,
+		}
+	}
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+	override := shared_expr_create(format_section_override_expr_make(default, key), allocator)
+	return property_expression_make(Color, override, allocator)
 }

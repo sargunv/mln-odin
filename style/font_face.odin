@@ -7,6 +7,33 @@ import "mln:support"
 // The font faces of a style's `font-faces`, as the style describes them.
 // A map's text engine turns them into faces it can draw with.
 
+// The CPAL entry that `key` names, which has one decimal spelling. The reserved
+// foreground, 0xFFFF, uses `text-color`. The error's message is in temp memory.
+@(private)
+palette_index :: proc(key: string) -> (index: u16, err: Maybe(Convertible_Error)) {
+	total: u32
+	valid := len(key) > 0 && (key == "0" || key[0] != '0')
+	for i in 0 ..< len(key) {
+		c := key[i]
+		if c < '0' || c > '9' {
+			valid = false
+			break
+		}
+		total = total * 10 + u32(c - '0')
+		if total >= u32(max(u16)) {
+			valid = false
+			break
+		}
+	}
+	if !valid {
+		return 0, convertible_error_makef(
+			"invalid CPAL index '%s' (expected 0 through 65534, foreground uses text-color)",
+			key,
+		)
+	}
+	return u16(total), nil
+}
+
 // The first and last code points of a range that a font face draws.
 // derive(Wire)
 Font_Face_Range :: struct {

@@ -47,11 +47,59 @@ symbol_icon_binders_row_layout :: proc(self: ^Symbol_Icon_Binders) -> u32 {
 Symbol_Text_Binders :: struct {
 	features:                  mln_engine.Row_Features,
 	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
+	palette_1:                 mln_engine.Paint_Property_Binder(
+		mln_style.Color,
+	) `attributes:"palette_1" value:"palette_color(0)"`,
+	palette_2:                 mln_engine.Paint_Property_Binder(
+		mln_style.Color,
+	) `attributes:"palette_2" value:"palette_color(1)"`,
+	palette_3:                 mln_engine.Paint_Property_Binder(
+		mln_style.Color,
+	) `attributes:"palette_3" value:"palette_color(2)"`,
 	text_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"fill_color"`,
 	text_halo_color:           mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"halo_color"`,
 	text_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
 	text_halo_width:           mln_engine.Paint_Property_Binder(f32) `attributes:"halo_width"`,
 	text_halo_blur:            mln_engine.Paint_Property_Binder(f32) `attributes:"halo_blur"`,
+}
+
+// `uniforms` with the one that stands for all three palette colors. The mixed
+// shader has one variant with them in rows, in which a bit for each of them
+// (see `symbol_text_binders_palette_layout`) says whether its is, as variants
+// for each combination would be eight.
+@(private, require_results)
+symbol_text_binders_palette_uniforms :: proc(uniforms: mln_engine.Uniforms) -> mln_engine.Uniforms {
+	out := uniforms
+	if mln_engine.uniforms_contains(&out, "palette_1") &&
+	   mln_engine.uniforms_contains(&out, "palette_2") &&
+	   mln_engine.uniforms_contains(&out, "palette_3") {
+		mln_engine.uniforms_insert(&out, "palette")
+	}
+	return out
+}
+
+// `rows_layout` of the palette colors, and from bit 16 on whether each is in
+// the rows rather than in `uniforms`.
+@(private, require_results)
+symbol_text_binders_palette_layout :: proc(self: ^Symbol_Text_Binders, uniforms: ^mln_engine.Uniforms) -> u32 {
+	if mln_engine.uniforms_contains(uniforms, "palette") {
+		return 0
+	}
+	layout := rows_layout(
+		&self.interleaved_vertex_buffer,
+		symbol_text_binders_source_rows(self),
+		[?]Row_Field {
+			{&self.palette_1.paint_property_binder_base, 0},
+			{&self.palette_2.paint_property_binder_base, 0},
+			{&self.palette_3.paint_property_binder_base, 0},
+		},
+	)
+	return(
+		layout |
+		u32(!mln_engine.uniforms_contains(uniforms, "palette_1")) << 16 |
+		u32(!mln_engine.uniforms_contains(uniforms, "palette_2")) << 17 |
+		u32(!mln_engine.uniforms_contains(uniforms, "palette_3")) << 18 \
+	)
 }
 
 // `rows_layout` of the fields as the shaders name them.

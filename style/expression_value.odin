@@ -364,6 +364,21 @@ write_formatted_section_debug :: proc(b: ^strings.Builder, section: Formatted_Se
 	})
 	strings.write_string(b, ", text_color: ")
 	support.write_rust_debug_maybe(b, section.text_color, write_color_debug)
+	strings.write_string(b, ", override_colors: ")
+	if len(section.override_colors) == 0 {
+		strings.write_string(b, "None")
+	} else {
+		strings.write_string(b, "Some({")
+		for entry, i in section.override_colors {
+			if i > 0 {
+				strings.write_string(b, ", ")
+			}
+			support.write_rust_debug_str(b, entry.key)
+			strings.write_string(b, ": ")
+			write_color_debug(b, entry.color)
+		}
+		strings.write_string(b, "})")
+	}
 	strings.write_string(b, ", vertical_align: ")
 	support.write_rust_debug_maybe(b, section.vertical_align, proc(b: ^strings.Builder, align: Vertical_Align) {
 		strings.write_string(b, vertical_align_debug_names[align])
@@ -780,6 +795,22 @@ to_feature_value :: proc(value: ^Expression_Value, allocator := context.allocato
 					&options,
 					strings.clone(K_FORMATTED_SECTION_TEXT_COLOR, allocator),
 					color_serialize(text_color, allocator),
+				)
+			}
+
+			if len(section.override_colors) > 0 {
+				colors := value_object_make(allocator)
+				for entry in section.override_colors {
+					sorted_map_insert(
+						&colors,
+						strings.clone(entry.key, allocator),
+						color_serialize(entry.color, allocator),
+					)
+				}
+				sorted_map_insert(
+					&options,
+					strings.clone(TEXT_OVERRIDE_COLORS, allocator),
+					feature_value_from_object(colors, allocator),
 				)
 			}
 

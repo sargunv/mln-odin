@@ -166,7 +166,54 @@ shape_requests_key_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, o
 	return {}, false
 }
 
+palette_indices_write :: proc(self: ^Palette_Indices, w: ^mln_wire.Writer) {
+	for &item0 in self.channels {
+		mln_wire.u16_write(&item0, w)
+	}
+}
+
+palette_indices_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Palette_Indices {
+	for &item0 in value.channels {
+		item0 = mln_wire.u16_read(type_of(item0), r) or_return
+	}
+	return value, true
+}
+
+raster_request_write :: proc(self: ^Raster_Request, w: ^mln_wire.Writer) {
+	palette_indices_write(&self.palette, w)
+	mln_wire.u8_write(&self.scales, w)
+}
+
+raster_request_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Raster_Request {
+	value.palette = palette_indices_read(type_of(value.palette), r) or_return
+	value.scales = mln_wire.u8_read(type_of(value.scales), r) or_return
+	return value, true
+}
+
+raster_demand_write :: proc(self: ^Raster_Demand, w: ^mln_wire.Writer) {
+	raster_request_write(&self.first, w)
+	mln_wire.write_varint(w, u64(len(self.more)))
+	for &item0 in self.more {
+		raster_request_write(&item0, w)
+	}
+}
+
+raster_demand_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Raster_Demand {
+	read: {
+		value.first = raster_request_read(type_of(value.first), r) or_break read
+		len0 := mln_wire.reader_length(r) or_break read
+		value.more = make(type_of(value.more), len0)
+		for &item0 in value.more {
+			item0 = raster_request_read(type_of(item0), r) or_break read
+		}
+		return value, true
+	}
+	raster_demand_destroy(&value)
+	return {}, false
+}
+
 glyph_request_write :: proc(self: ^Glyph_Request, w: ^mln_wire.Writer) {
+	palette_indices_write(&self.palette, w)
 	font_stack_write(&self.fonts, w)
 	if p0, has0 := &self.language.?; has0 {
 		mln_wire.writer_push(w, 1)
@@ -180,6 +227,7 @@ glyph_request_write :: proc(self: ^Glyph_Request, w: ^mln_wire.Writer) {
 glyph_request_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Request {
 	read: {
 		value = glyph_request_default()
+		value.palette = palette_indices_read(type_of(value.palette), r) or_break read
 		value.fonts = font_stack_read(type_of(value.fonts), r) or_break read
 		switch mln_wire.reader_byte(r) or_break read {
 		case 0:

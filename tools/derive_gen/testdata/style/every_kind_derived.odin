@@ -203,6 +203,11 @@ every_kind_paint_constants_mask :: proc(self: ^Every_Kind_Paint(.Possibly_Evalua
 	return
 }
 
+// Whether each property, and each entry of a keyed one, has a row per feature in both or neither.
+every_kind_paint_has_same_constants :: proc(a, b: ^Every_Kind_Paint(.Possibly_Evaluated)) -> bool {
+	return every_kind_paint_constants_mask(a) == every_kind_paint_constants_mask(b)
+}
+
 // Whether any value blends the features' values on its way to another.
 every_kind_paint_has_feature_transition :: proc(self: ^Every_Kind_Paint(.Possibly_Evaluated)) -> bool {
 	if _, ok := evaluated_transition_progress(&self.width); ok {

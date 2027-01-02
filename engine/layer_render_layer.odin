@@ -634,6 +634,22 @@ layer_values_dependencies :: proc(self: ^Layer_Values($S)) -> mln_style.Dependen
 	return dependencies(&self.transitioning) if dependencies != nil else {}
 }
 
+// The paint values that the layer's transitions go between, where they aren't
+// those of `style`: see `Style_Layer_Type_Type.paint_for_evaluation`. Free it
+// with the type's `destroy_paint` if `changed`.
+@(private = "file", require_results)
+layer_paint_for_evaluation :: proc(
+	style: ^mln_style.Layer_Style($S),
+) -> (
+	paint: intrinsics.type_field_type(S, "paint"),
+	changed: bool,
+) {
+	if style.type.paint_for_evaluation == nil {
+		return
+	}
+	return style.type.paint_for_evaluation(style)
+}
+
 // The values of the layer `style` of `layer_type`, before any
 // transition, and the base of a render layer that holds them. Takes ownership
 // of one strong reference to each. Returns memory from `allocator`, which must
@@ -650,7 +666,11 @@ layer_values_make :: proc(
 ) {
 	context.allocator = allocator
 	if untransitioned := style.type.paint_set.untransitioned; untransitioned != nil {
-		values.transitioning = untransitioned(&style.paint)
+		paint, changed := layer_paint_for_evaluation(style)
+		values.transitioning = untransitioned(&paint if changed else &style.paint)
+		if changed {
+			style.type.destroy_paint(&paint)
+		}
 	}
 	values.evaluated = evaluated_layer_create(support.arc_clone(style), layer_type)
 	base = render_layer_base_make(erased_evaluated_layer_retain(&values.evaluated.erased_evaluated_layer))
@@ -2912,7 +2932,12 @@ hosted_transition :: proc(self: ^Hosted($L, $S, $I, $T), parameters: ^mln_style.
 	prior := values.transitioning
 	values.transitioning = {}
 	if transitioned := self.type.style.paint_set.transitioned; transitioned != nil {
-		values.transitioning = transitioned(&values.style.paint, parameters, prior)
+		style := values.style
+		paint, changed := layer_paint_for_evaluation(style)
+		values.transitioning = transitioned(&paint if changed else &style.paint, parameters, prior)
+		if changed {
+			style.type.destroy_paint(&paint)
+		}
 	}
 	self.base.style_dependencies = layer_values_dependencies(values)
 }

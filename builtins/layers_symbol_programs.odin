@@ -72,6 +72,19 @@ SYMBOL_HEIGHT_OFFSET :: mln_gfx.Attribute {
 @(private = "file")
 symbol_sdf_properties := [?]mln_gfx.Property{"opacity", "fill_color", "halo_color", "halo_width", "halo_blur"}
 
+// Those of the text with color glyphs, whose palette's colors are all in
+// uniforms or read from rows.
+// Not written after start.
+@(private = "file")
+symbol_text_and_icon_properties := [?]mln_gfx.Property {
+	"opacity",
+	"fill_color",
+	"halo_color",
+	"halo_width",
+	"halo_blur",
+	"palette",
+}
+
 // The glyphs' or icons' atlas.
 @(private = "file")
 SYMBOL_TEXTURE :: mln_gfx.Program_Texture {
@@ -212,7 +225,7 @@ programs_symbol_text_and_icon := mln_gfx.Program {
 		mln_engine.GROUND_DEPTH,
 		ROW_TEXTURE,
 	},
-	properties       = symbol_sdf_properties[:],
+	properties       = symbol_text_and_icon_properties[:],
 	defines          = symbol_defines[:],
 	sources          = mln_gfx.sources_make(
 		vertex_prelude = rows_texture,

@@ -261,7 +261,7 @@ map_with_context :: proc(
 	}
 	_ = validate_scale_factor(options.scale_factor) or_return
 	when FEATURE_SYSTEM_FONTS {
-		if options.system_fonts {
+		if options.system_fonts && options.fallback_font_faces == nil {
 			prefetch()
 		}
 	}

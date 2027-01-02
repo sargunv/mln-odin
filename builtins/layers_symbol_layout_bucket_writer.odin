@@ -24,6 +24,13 @@ section_options_to_object :: proc(
 				mln_style.Expression_Value(text_color),
 			)
 		}
+		for &color in options.override_colors {
+			mln_style.sorted_map_insert(
+				&result,
+				strings.clone(color.key, allocator),
+				mln_style.Expression_Value(color.color),
+			)
+		}
 	}
 	return result
 }
@@ -64,13 +71,29 @@ push_tile_distances :: proc(
 	return range
 }
 
-// Different sections of a feature can share paint if their overrides agree. The
-// straight color bits keep even out-of-gamut colors distinct.
 @(private)
 Text_Paint_Key :: struct {
-	feature:   int,
-	has_color: bool,
-	color:     [4]u32,
+	feature: int,
+	paint:   Section_Paint,
+}
+
+// The paint that a text section gives its glyphs over the feature's. Different
+// sections of a feature can share paint if their overrides agree.
+@(private)
+Section_Paint :: struct {
+	kind:     enum u8 {
+		Plain,
+		Foreground,
+		Palette,
+	},
+	// Whether the palette is a section's of the vertical text, which shaping can
+	// split into different sections than the horizontal.
+	vertical: bool,
+	// The bits of the foreground's straight color, which keep even out-of-gamut
+	// colors distinct.
+	color:    [4]u32,
+	// The section of the palette.
+	section:  int,
 }
 
 // Adds symbols to a bucket, and their quads to its buffers, as runs. Stack-built;
@@ -137,6 +160,8 @@ Text_Writer :: struct {
 	base:         Run_Info,
 	// The sections of the run being added.
 	sections:     []mln_engine.Section, // Borrowed: valid while the text is added.
+	// Whether the run being added is vertical.
+	vertical:     bool,
 	// The index of the section that the run's last quad was added for, nil
 	// without one, and its row; not `has_last` before the first.
 	has_last:     bool,
@@ -178,6 +203,7 @@ text_writer_add :: proc(
 	writing_modes: Writing_Mode,
 ) -> u32 {
 	self.sections = sections
+	self.vertical = writing_modes == .Vertical
 	self.has_last = false
 	info := run_info_in(&self.base, self.writer.allow_vertical_placement, writing_modes)
 	return add_run(self.writer.text, &info, quads, self)
@@ -205,9 +231,17 @@ text_writer_row :: proc(self: ^Text_Writer, section_index: int) -> (row: u32, ok
 	}
 	if section != nil {
 		if options := mln_engine.section_options(section); options != nil {
-			if color, has_color := options.text_color.?; has_color {
-				key.has_color = true
-				key.color = transmute([4]u32)mln_style.color_straight_rgba(color)
+			if len(options.override_colors) != 0 {
+				key.paint = {
+					kind     = .Palette,
+					section  = section_index,
+					vertical = self.vertical,
+				}
+			} else if color, has_color := options.text_color.?; has_color {
+				key.paint = {
+					kind  = .Foreground,
+					color = transmute([4]u32)mln_style.color_straight_rgba(color),
+				}
 			}
 		}
 	}

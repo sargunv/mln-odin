@@ -15,6 +15,9 @@ Binder :: struct {
 	// The binder type's arguments, which its constructor takes first.
 	type_args:  string,
 	attributes: [dynamic]string,
+	// `<proc>(<arguments>)` of the paint properties' proc that returns the
+	// binder's value; empty for the property of the field's name.
+	getter:     string,
 }
 
 Binder_Set :: struct {
@@ -151,6 +154,13 @@ parse_binders :: proc(pkg: ^Package, decl: ^Type_Decl) -> (set: Binder_Set, ok: 
 				}
 				append(&b.attributes, attribute)
 			}
+			if getter, has_getter := tag_value(pkg, src, field, tags, "value"); has_getter {
+				if open := strings.index_byte(getter, '('); open <= 0 || !strings.has_suffix(getter, ")") {
+					error_at(pkg, src.path, field.tag.pos, "expected `value:\"<proc>(<arguments>)\"`")
+					return
+				}
+				b.getter = getter
+			}
 			append(&set.binders, b)
 		}
 	}
@@ -183,6 +193,17 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	base :: proc(b: Binder, owner: string) -> string {
 		return strings.concatenate({"&", owner, ".", b.field, ".", BINDER_BASE_FIELD})
 	}
+	// The address of the value of `b` in `owner`, a pointer to the properties.
+	value_of :: proc(b: Binder, props: string, owner: string) -> string {
+		if b.getter == "" {
+			return strings.concatenate({"&", owner, ".", b.field})
+		}
+		type_name, _, _ := strings.partition(props, "(")
+		dot := strings.last_index_byte(type_name, '.')
+		name, _, arguments := strings.partition(b.getter, "(")
+		prefix := strings.concatenate({type_name[:dot + 1], odin_snake(type_name[dot + 1:]), "_", name})
+		return strings.concatenate({prefix, "(", owner, ", ", arguments})
+	}
 	for b in set.binders {
 		use_aliases_in(o, src, b.type_text)
 	}
@@ -200,7 +221,7 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	}
 	for b in set.binders {
 		args := b.type_args != "" ? strings.concatenate({b.type_args, ", "}) : ""
-		ln(o, 1, "result.", b.field, " = ", b.procs, "_make(", args, "&properties.", b.field, ", z)")
+		ln(o, 1, "result.", b.field, " = ", b.procs, "_make(", args, value_of(b, props, "properties"), ", z)")
 	}
 	pad :: proc(o: ^Out, depth: int) {
 		ln(
@@ -242,8 +263,8 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 				i == 0 ? 1 : 2,
 				i == 0 ? "if !" : "!",
 				api(o, .Style, "evaluated_is_constant"),
-				"(&properties.",
-				b.field,
+				"(",
+				value_of(b, props, "properties"),
 				")",
 				last ? " {" : " ||",
 			)
@@ -283,8 +304,8 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 		ln(o, 0, snake, "_source_rows_for :: proc(paint: ^", props, ") -> bool {")
 		for b in set.binders {
 			progress := api(o, .Style, "evaluated_transition_progress")
-			ln(o, 1, "if _, animates := ", progress, "(&paint.", b.field, "); !animates &&")
-			ln(o, 1, "   !", api(o, .Style, "evaluated_is_zoom_constant"), "(&paint.", b.field, ") {")
+			ln(o, 1, "if _, animates := ", progress, "(", value_of(b, props, "paint"), "); !animates &&")
+			ln(o, 1, "   !", api(o, .Style, "evaluated_is_zoom_constant"), "(", value_of(b, props, "paint"), ") {")
 			ln(o, 2, "return false")
 			ln(o, 1, "}")
 		}
@@ -467,7 +488,7 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	for b in set.binders {
 		advance := api(o, .Engine, "paint_property_binder_base_step")
 		ln(o, 1, "{")
-		ln(o, 2, "value := &paint.", b.field)
+		ln(o, 2, "value := ", value_of(b, props, "paint"))
 		ln(o, 2, "erased := any{value, typeid_of(type_of(value^))}")
 		ln(o, 2, "step = max(step, ", advance, "(", base(b, "self"), ", erased, ", buffer, "))")
 		ln(o, 1, "}")
@@ -482,7 +503,7 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 	emit_attr(o, attr)
 	ln(o, 0, snake, "_uniforms :: proc(evaluated: ^", props, ") -> (uniforms: ", api(o, .Engine, "Uniforms"), ") {")
 	for b in set.binders {
-		ln(o, 1, "if ", is_constant, "(&evaluated.", b.field, ") {")
+		ln(o, 1, "if ", is_constant, "(", value_of(b, props, "evaluated"), ") {")
 		for attribute in b.attributes {
 			ln(o, 2, api(o, .Engine, "uniforms_insert"), "(&uniforms, \"", attribute, "\")")
 		}
@@ -510,7 +531,7 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 			") {",
 		)
 		for b in set.binders {
-			ln(o, 1, "if ", is_constant, "(&evaluated.", b.field, ") ||")
+			ln(o, 1, "if ", is_constant, "(", value_of(b, props, "evaluated"), ") ||")
 			ln(
 				o,
 				1,
@@ -573,8 +594,8 @@ emit_binders :: proc(o: ^Out, set: ^Binder_Set) {
 			strings.to_string(list),
 			"}, ",
 			is_constant,
-			"(&evaluated.",
-			b.field,
+			"(",
+			value_of(b, props, "evaluated"),
 			"), &read, &uniforms)",
 		)
 	}
