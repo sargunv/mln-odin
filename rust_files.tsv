@@ -1172,6 +1172,8 @@ examples/common/app_demos_sunlight_test.odin	examples/common/src/app/demos/sunli
 examples/common/app_demos_test.odin	examples/common/src/app/demos/mod.rs	
 examples/common/app_demos_true_width.odin	examples/common/src/app/demos/true_width.rs	
 examples/common/app_demos_weather.odin	examples/common/src/app/demos/weather.rs	
+examples/common/app_demos_world_flags.odin	examples/common/src/app/demos/world_flags.rs	
+examples/common/app_demos_world_flags_test.odin	examples/common/src/app/demos/world_flags.rs	
 examples/common/app_schema.odin	examples/common/src/app/schema.rs	
 examples/common/app_ui.odin	examples/common/src/app/ui.rs	
 examples/common/lib.odin	examples/common/src/lib.rs	

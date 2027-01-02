@@ -193,6 +193,9 @@ app__demos__tests__standalone_showcase_styles_parse_against_app_registry :: proc
 
 	heat := heat_spread_default()
 	expect_style_parses(t, reg.style, heat_spread_build_style_json(&heat), "heat-spread style parses")
+
+	flags := WORLD_FLAGS_DEFAULT
+	expect_style_parses(t, reg.style, world_flags_build_style_json(&flags), "world-flags style parses")
 }
 
 @(test)

@@ -21,6 +21,7 @@ import mln_particles "mln:plugins/particles"
 import mln_projections "mln:plugins/projections"
 import mln_regex "mln:plugins/regex"
 import mln_space "mln:plugins/space"
+import mln_vector_sprites "mln:plugins/vector_sprites"
 
 // Default simulated local timestamp for `org.maplibre.mlnrs.plugin.is-open-now`:
 // Wednesday, 2024-01-10 14:30:00 (a normal non-holiday weekday afternoon).
@@ -132,6 +133,7 @@ registry_with_clock :: proc(
 		),
 		"forecast sprites register once",
 	)
+	expect_registered(mln_vector_sprites.register(&builder.plugin_registrar), "vector-sprites registers once")
 
 	// Expression plugins
 	expect_registered(

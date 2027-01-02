@@ -1018,6 +1018,12 @@ port__app__demos__highway_shields__goes_through_rusts_session :: proc(t: ^testin
 }
 
 @(test)
+port__app__demos__world_flags__goes_through_rusts_session :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	play_session(t, "world-flags")
+}
+
+@(test)
 port__app__demos__open_now__goes_through_rusts_session :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	play_session(t, "open-now")

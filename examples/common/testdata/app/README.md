@@ -20,6 +20,8 @@ and demos, and `panels` of the toolbar's panels. A line is a step:
 `json.jsonl` has a type, a text and what the type makes of the text: the JSON it
 is written as again, or the error.
 
-Some of a session is this tree's answer, compared by hand with mln-rs's code since
-the Rust program is gone: what `highway-shields` loads since mln-rs 56767f181, and
-the style, the layer's icons and the missing images of `forecast` since 14d080f50.
+The Rust program of those sessions is gone. `forecast`, `highway-shields` and
+`world-flags` were recorded by this tree and then replayed, step by step, by the
+app of mln-rs 5c7a19143 on macOS, which asked for and showed the same. That
+replay left out the log, the size of an image, and the names `app`, `settings`,
+`tile` and `limits`.

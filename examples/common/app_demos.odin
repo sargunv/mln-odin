@@ -18,6 +18,7 @@ gallery := [?]Entry {
 	{TRUE_WIDTH_INFO, true_width_create},
 	{STREET_NAMES_INFO, street_names_create},
 	{HIGHWAY_SHIELDS_INFO, highway_shields_create},
+	{WORLD_FLAGS_INFO, world_flags_create},
 	{OPEN_NOW_INFO, open_now_create},
 	{CITY_FLIGHTS_INFO, city_flights_create},
 	{ROOF_GALLERY_INFO, roof_gallery_create},

@@ -1609,6 +1609,7 @@
       "plugins/projections",
       "plugins/regex",
       "plugins/space",
+      "plugins/vector_sprites",
       "style",
       "support",
       "support/testkit",

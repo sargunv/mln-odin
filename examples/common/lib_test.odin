@@ -68,7 +68,7 @@ tests__registry_registers_all_app_plugins :: proc(t: ^testing.T) {
 	testing.expect(t, has_layer_type(style, mln_image_process.LAYER_TYPE))
 	testing.expect(t, has_layer_type(style, mln_particles.LAYER_TYPE))
 	testing.expect(t, has_layer_type(style, mln_clip.LAYER_TYPE))
-	for name in ([?]string{FORECAST_SPRITE_TYPE}) {
+	for name in ([?]string{FORECAST_SPRITE_TYPE, "svg"}) {
 		testing.expectf(t, mln_engine.registry_sprite_type(registry_, name) != nil, "no sprite type %s", name)
 	}
 	functions := style.parser.functions
