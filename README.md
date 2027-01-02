@@ -19,11 +19,11 @@ checked against mln-rs's own test suites.
 - **Caught up to mln-rs
   [`79a30771c`](https://github.com/maplibre/mln-rs/commit/79a30771c740e5fb99fbc477f9f482293e55d75d).**
 - **Tests.** On macOS with Metal, every test that both run ends as it does in
-  Rust: 4,125 unit and integration tests, 2,506 render and query tests, 659
+  Rust: 4,222 unit and integration tests, 2,520 render and query tests, 659
   expression tests and 505 C ABI tests.
-- **Performance.** By mln-rs's benchmarks on a Mac, the port runs 1.2 times the
-  instructions of the Rust code and makes 0.6 times its allocations, as geometric
-  means of 128 scenarios.
+- **Performance.** By mln-rs's benchmarks on a Mac, the port runs as many
+  instructions as the Rust code and makes 0.3 times its allocations, as geometric
+  means of 130 scenarios.
 - **Dependencies.** Odin's own packages and the system's libraries; the Rust
   crates that mln-rs uses are ported in `third_party`.
 
@@ -34,7 +34,7 @@ checked against mln-rs's own test suites.
 | Windows, x86-64 | Vulkan, Direct3D 12         | WARP, AMD                             |
 | iOS             | Metal                       | the simulator, never an iPhone        |
 | Android         | Vulkan, OpenGL ES           | the emulator, never a phone           |
-| Browsers        | WebGPU, WebGL2              | Chrome on macOS, 19 views of the page |
+| Browsers        | WebGPU, WebGL2              | Chrome on macOS, 21 views of the page |
 
 [REFERENCE.md](REFERENCE.md) has the counts for each row and what is missing
 from mln-rs, and the [issues](https://github.com/sargunv/mln-odin/issues) the

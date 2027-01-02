@@ -16,19 +16,20 @@ suites, and each test that both run ends as it does in Rust, the failures includ
 
 | Suite                      | Outcomes equal to Rust's                               |
 | -------------------------- | ------------------------------------------------------ |
-| Unit and integration tests | 4,125; with the port's own, more than 11,600 pass      |
-| Render and query tests     | 2,506: 2,396 pass, and 110 are on mln-rs's ignore list |
+| Unit and integration tests | 4,222; with the port's own, more than 11,700 pass      |
+| Render and query tests     | 2,520: 2,410 pass, and 110 are on mln-rs's ignore list |
 | Expression tests           | 659: 561 pass, and 98 are failures that mln-rs expects |
 | C ABI tests                | 505: 504 pass, and one fails with both libraries       |
 
 These are the runs of the same render suite and C ABI suite by system and backend.
 A render test that isn't counted here is on the ignore list that mln-rs has for the
-system:
+system. The rows of Linux, Windows, iOS and Android are of mln-rs 79a30771c, which had
+14 render tests less:
 
 | System          | Backend            | Ran on                | Render suite              | C ABI suite           |
 | --------------- | ------------------ | --------------------- | ------------------------- | --------------------- |
-| macOS, arm64    | **Metal**          | Apple's GPU           | 2,396 pass, none fails    | 504 pass, 1 fails (a) |
-|                 | Vulkan (b)         | Apple's GPU, MoltenVK | 2,399 pass, none fails    | 511 pass, none fails  |
+| macOS, arm64    | **Metal**          | Apple's GPU           | 2,410 pass, none fails    | 504 pass, 1 fails (a) |
+|                 | Vulkan (b)         | Apple's GPU, MoltenVK | 2,413 pass, none fails    | 511 pass, none fails  |
 | Linux, x86-64   | **Vulkan**         | Mesa's lavapipe       | 2,400 pass, none fails    | 529 pass, none fails  |
 |                 |                    | Intel GPU             | 2,399 pass, 1 fails (a)   | 529 pass (c)          |
 |                 |                    | AMD GPU               | 2,397 pass, 3 fail (a)    | 529 pass (c)          |
@@ -41,7 +42,7 @@ system:
 | iOS, arm64      | **Metal**          | the simulator         | 2,395 pass, none fails    | not run               |
 | Android, arm64  | **Vulkan**         | the emulator          | 2,400 pass, none fails    | 486 pass, 14 fail (f) |
 |                 | OpenGL ES          | the emulator          | 2,321 pass, 50 fail (a)   | 460 pass, 20 fail (f) |
-| Browsers        | **WebGPU**, WebGL2 | Chrome on macOS       | 19 views, as on Metal (g) | has none              |
+| Browsers        | **WebGPU**, WebGL2 | Chrome on macOS       | 21 views, as on Metal (g) | has none              |
 
 The backend in bold is the system's default.
 
@@ -101,9 +102,9 @@ These parts of mln-rs are missing:
 
 The known faults are [issues](https://github.com/sargunv/mln-odin/issues).
 
-Measured with mln-rs's benchmarks on a Mac, the port runs 1.2 times the
-instructions of the Rust code and makes 0.6 times its allocations, as geometric
-means of 128 scenarios.
+Measured with mln-rs's benchmarks on a Mac, both built for release, the port runs as
+many instructions as the Rust code (1.0 times) and makes 0.3 times its allocations, as
+geometric means of 130 scenarios.
 
 ## Layout
 
