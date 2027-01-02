@@ -1,5 +1,6 @@
 package mln_builtins
 
+import "base:intrinsics"
 import "base:runtime"
 import "core:math"
 import "core:math/linalg"
@@ -124,6 +125,9 @@ Symbol_Draw_Data :: struct {
 	// The segment of those triangles the draw draws, for a layer that
 	// sorts its features by key, or all of them (nil).
 	segment:                   Maybe(int),
+	// The sort key that orders the draw among those of all the layer's tiles,
+	// 0 when the layer has no `symbol-sort-key`.
+	sort_key:                  f32,
 }
 
 // The draw calls of the draw's part of `ranges`, one per segment of the triangles
@@ -779,54 +783,59 @@ symbol_tile_refresh :: proc(self: ^Symbol_Tile, res: ^mln_engine.Resources, cx: 
 	}
 }
 
-// One segment, or all the segments, of the triangles of a buffer of a
-// tile's bucket, which the update builds draws of in the order of
-// `segment_group_draw_order`.
+// What orders the frame's draws of all the layer's tiles.
 @(private)
-Segment_Group :: struct {
-	sort_key:     f32,
-	kind:         Symbol_Type,
-	// Of the triangles of the icons that turn with the map.
-	map_aligned:  bool,
-	// The tile's index among the layer's tiles of the frame.
-	tile_index:   int,
-	tile_id:      mln_engine.Unwrapped_Tile_ID,
-	overscaled_z: u8,
-	// One segment, for a layer that sorts its features by key, or all
-	// segments of the buffer (nil).
-	segment:      Maybe(int),
+Draw_Order_Key :: struct {
+	sort_key: f32,
+	is_text:  bool,
+	tile_id:  mln_engine.Unwrapped_Tile_ID,
 }
 
-// At equal keys, text draws over icons. Both kinds of icon follow the
-// same tile order and keep their insertion order within a tile.
-//
-// It takes both by value, as a `_cmp` proc does, as `slice.sort_by_cmp` calls it.
+// At equal keys, text draws over icons, and tiles follow the order of their ids.
+// A stable sort keeps the order of a tile's draws that are equal here.
 @(private, require_results)
-segment_group_draw_order :: proc(self, other: Segment_Group) -> slice.Ordering {
+draw_order_key_cmp :: proc(self, other: Draw_Order_Key) -> slice.Ordering {
 	if order := compare_sort_keys(self.sort_key, other.sort_key); order != .Equal {
 		return order
 	}
-	if self_text, other_text := self.kind == .Text, other.kind == .Text; self_text != other_text {
-		return .Greater if self_text else .Less
+	if self.is_text != other.is_text {
+		return .Greater if self.is_text else .Less
 	}
 	return mln_engine.unwrapped_tile_id_cmp(self.tile_id, other.tile_id)
+}
+
+// One of the frame's draws: that of the index `draw_index` that the layer keeps of
+// the frame's tile of the index `tile_index`.
+@(private)
+Ordered_Draw :: struct {
+	key:        Draw_Order_Key,
+	tile_index: int,
+	draw_index: int,
+}
+
+// Sorts `draws` into the order that they draw in.
+@(private)
+sort_ordered_draws :: proc(draws: []Ordered_Draw) {
+	slice.stable_sort_by_cmp(draws, proc(a, b: Ordered_Draw) -> slice.Ordering {
+		return draw_order_key_cmp(a.key, b.key)
+	})
 }
 
 // Make it with `render_symbol_layer_make`; free it with
 // `render_symbol_layer_destroy`.
 @(private)
 Render_Symbol_Layer :: struct {
-	// The segments of the tiles the update builds draws of, as it sorts
-	// them, kept from frame to frame for their memory.
-	renderable_segments: [dynamic]Segment_Group, // Owned.
+	// The frame's draws that show symbols, as `render_symbol_layer_push_draws`
+	// sorts them, kept from frame to frame for their memory.
+	ordered_draws: [dynamic]Ordered_Draw, // Owned.
 
 	// The passes the layer's draws were built for.
-	draws_passes:        mln_engine.Passes,
+	draws_passes:  mln_engine.Passes,
 }
 
 @(private = "file")
 render_symbol_layer_destroy :: proc(self: ^Render_Symbol_Layer) {
-	delete(self.renderable_segments)
+	delete(self.ordered_draws)
 	self^ = {}
 }
 
@@ -947,11 +956,14 @@ render_symbol_layer_uniforms :: proc(
 }
 
 // Pushes into `out` the frame's draws of the layer's draws of `tiles`
-// in `cx.tiles` that show any symbols, in `passes`, in the order their
-// meshes were made, which hide behind the ground in front of them
-// where they draw with a variant that stands on terrain (`stands`).
+// in `cx.tiles` that show any symbols, in `passes`, sorted across the tiles by
+// `draw_order_key_cmp`: all icons before all text, so that their programs don't take
+// turns, and by `symbol-sort-key` whichever tile loaded first. They hide behind the
+// ground in front of them where they draw with a variant that stands on terrain
+// (`stands`).
 @(private = "file")
 render_symbol_layer_push_draws :: proc(
+	self: ^Render_Symbol_Layer,
 	cx: ^mln_engine.Render_Layer_Prepare_Cx(mln_style.Symbol, Symbol_Tile),
 	tiles: []mln_engine.Frame_Tile(Input),
 	passes: mln_engine.Passes,
@@ -963,44 +975,54 @@ render_symbol_layer_push_draws :: proc(
 	frame := cx.frame
 	ground := frame.ground if stands else nil
 	depth := mln_engine.frame_ground_depth(ground) if ground != nil else nil
-	for tile in tiles {
-		tile_id := mln_engine.frame_tile_id(tile)
-		cached := mln_engine.tile_map_find(cx.tiles, tile_id)
+
+	clear(&self.ordered_draws)
+	for tile, tile_index in tiles {
+		cached := mln_engine.tile_map_find(cx.tiles, mln_engine.frame_tile_id(tile))
 		if cached == nil {
 			continue
 		}
-		render_data, has_data := tile.data.?
-		assert(has_data || len(cached.draws) == 0)
-		for &draw in cached.draws {
-			if !draw.visible || !has_data {
-				continue
+		assert(tile.data != nil || len(cached.draws) == 0)
+		for &draw, draw_index in cached.draws {
+			if draw.visible {
+				key := Draw_Order_Key{draw.data.sort_key, draw.data.symbol_type == .Text, tile.tile.id}
+				append(&self.ordered_draws, Ordered_Draw{key, tile_index, draw_index})
 			}
-			blocks, projection := render_symbol_layer_uniforms(
-				layer_id,
-				layer,
-				tile_id,
-				render_data.bucket,
-				&draw,
-				frame,
-				&cx.res,
-			) or_continue
-			if depth != nil {
-				mln_engine.objects_mesh_set_texture(&draw.mesh, &cx.res, GROUND_DEPTH_SLOT, depth)
-			}
-			frame_draw := mln_engine.DRAW_DEFAULT
-			frame_draw.order = mln_engine.objects_mesh_seq(&draw.mesh)
-			frame_draw.opaque = .Opaque in passes
-			atlas_binding_bind(&draw.atlases, &draw.mesh, &cx.res, frame)
-			mln_engine.group_push_at(
-				&out.main,
-				&draw.mesh,
-				tile_id,
-				&projection,
-				frame_draw,
-				{&symbol_drawable_ubo_block},
-				blocks,
-			)
 		}
+	}
+	sort_ordered_draws(self.ordered_draws[:])
+
+	for ordered, rank in self.ordered_draws {
+		tile := tiles[ordered.tile_index]
+		tile_id := mln_engine.frame_tile_id(tile)
+		render_data := tile.data.? or_continue
+		cached := mln_engine.tile_map_find(cx.tiles, tile_id)
+		draw := &cached.draws[ordered.draw_index]
+		blocks, projection := render_symbol_layer_uniforms(
+			layer_id,
+			layer,
+			tile_id,
+			render_data.bucket,
+			draw,
+			frame,
+			&cx.res,
+		) or_continue
+		if depth != nil {
+			mln_engine.objects_mesh_set_texture(&draw.mesh, &cx.res, GROUND_DEPTH_SLOT, depth)
+		}
+		frame_draw := mln_engine.DRAW_DEFAULT
+		frame_draw.order = i64(rank)
+		frame_draw.opaque = .Opaque in passes
+		atlas_binding_bind(&draw.atlases, &draw.mesh, &cx.res, frame)
+		mln_engine.group_push_at(
+			&out.main,
+			&draw.mesh,
+			tile_id,
+			&projection,
+			frame_draw,
+			{&symbol_drawable_ubo_block},
+			blocks,
+		)
 	}
 
 	block := props(&layer.paint)
@@ -1061,7 +1083,7 @@ render_symbol_layer_make :: proc(
 	values: ^mln_engine.Layer_Values(mln_style.Symbol),
 	allocator: runtime.Allocator,
 ) -> Render_Symbol_Layer {
-	return {renderable_segments = make([dynamic]Segment_Group, allocator)}
+	return {ordered_draws = make([dynamic]Ordered_Draw, allocator)}
 }
 
 @(private = "file")
@@ -1146,9 +1168,7 @@ render_symbol_layer_shaders :: proc(self: ^Render_Symbol_Layer, cx: ^mln_engine.
 }
 
 // The atlases' textures given to one tile's draws.
-//
-// `render_symbol_layer_prepare` keeps one for each tile. Free it with
-// `tile_atlases_destroy`.
+// Free it with `tile_atlases_destroy`.
 @(private = "file")
 Tile_Atlases :: struct {
 	text:  Maybe(Atlas_Binding), // Owned.
@@ -1191,55 +1211,39 @@ placed_state :: proc(
 	return symbol_placement_bucket_state(placement, bucket, wrap) if placement != nil else nil
 }
 
-// What `add_renderables` captures of `render_symbol_layer_prepare` for a tile's
-// buffers.
+// One segment, or all the segments, of the triangles of a buffer of a tile's bucket,
+// which draw apart from the others.
 @(private)
-Renderables :: struct {
-	segments:          ^[dynamic]Segment_Group, // Borrowed: valid until the tile's buffers are added.
-	serial_key:        f32,
-	constant_sort_key: bool,
-	sort_segments:     bool,
-	tile_index:        int,
-	tile_id:           mln_engine.Unwrapped_Tile_ID,
-	overscaled_z:      u8,
-}
-
-// The group of `segment` of the triangles of a tile's `kind` buffer that turn
-// with the map or not (`map_aligned`).
-@(private = "file", require_results)
-renderables_group :: proc(
-	self: ^Renderables,
-	kind: Symbol_Type,
+Draw_Group :: struct {
+	kind:        Symbol_Type,
+	// Of the triangles of the icons that turn with the map.
 	map_aligned: bool,
-	sort_key: f32,
-	segment: Maybe(int),
-) -> Segment_Group {
-	return {
-		sort_key = sort_key,
-		kind = kind,
-		map_aligned = map_aligned,
-		tile_index = self.tile_index,
-		tile_id = self.tile_id,
-		overscaled_z = self.overscaled_z,
-		segment = segment,
-	}
+	sort_key:    f32,
+	// One segment, for a layer that sorts its features by key, or all
+	// segments of the buffer (nil).
+	segment:     Maybe(int),
 }
 
-// Adds the groups of the segments of `buffer`, a tile's buffer of the symbols of
-// `kind`.
+// Adds to `groups` those of `buffer`, a tile's buffer of the symbols of `kind`: one for
+// each segment where the layer sorts them (`sort_segments`). Without that or a
+// constant key (`constant_sort_key`), their sort key is 0.
 @(private)
-add_renderables :: proc(self: ^Renderables, buffer: ^Buffer, kind: Symbol_Type) {
+add_draw_groups :: proc(
+	groups: ^[dynamic]Draw_Group,
+	buffer: ^Buffer,
+	kind: Symbol_Type,
+	constant_sort_key, sort_segments: bool,
+) {
 	// Icons of both alignments draw each segment of either apart,
 	// in the order of their vertices, which is the order of the
 	// features.
-	if self.sort_segments || buffer_mixes_alignments(buffer) {
-		// Features need to be rendered in a specific order, so we
-		// add each segment individually
+	if sort_segments || buffer_mixes_alignments(buffer) {
 		Listed_Segment :: struct {
 			map_aligned: bool,
 			index:       int,
 			segment:     ^Segment_Base,
 		}
+		// Not in temp memory, where `groups` may grow.
 		segments: [dynamic]Listed_Segment
 		defer delete(segments)
 		for map_aligned in ([2]bool{false, true}) {
@@ -1247,34 +1251,27 @@ add_renderables :: proc(self: ^Renderables, buffer: ^Buffer, kind: Symbol_Type) 
 				append(&segments, Listed_Segment{map_aligned, i, &segment})
 			}
 		}
-		slice.sort_by_key(segments[:], proc(listed: Listed_Segment) -> int {return listed.segment.vertex_offset})
+		slice.stable_sort_by(segments[:], proc(a, b: Listed_Segment) -> bool {
+			return a.segment.vertex_offset < b.segment.vertex_offset
+		})
 		for listed in segments {
-			sort_key := listed.segment.sort_key if self.sort_segments || self.constant_sort_key else self.serial_key
-			append(self.segments, renderables_group(self, kind, listed.map_aligned, sort_key, listed.index))
-			self.serial_key += 1.0
+			sort_key := listed.segment.sort_key if sort_segments || constant_sort_key else 0.0
+			append(groups, Draw_Group{kind, listed.map_aligned, sort_key, listed.index})
 		}
 		return
 	}
 	for map_aligned in ([2]bool{false, true}) {
 		segments := buffer_triangles(buffer, map_aligned).segments[:]
-		if len(segments) == 0 {
-			continue
+		if len(segments) != 0 {
+			append(groups, Draw_Group{kind, map_aligned, segments[0].sort_key if constant_sort_key else 0.0, nil})
+			return
 		}
-		// Features can be rendered in the order produced, and as
-		// grouped by the bucket. With an explicit constant key,
-		// the segment's key keeps text above icons across tiles.
-		sort_key := segments[0].sort_key if self.constant_sort_key else self.serial_key
-		append(self.segments, renderables_group(self, kind, map_aligned, sort_key, nil))
-		self.serial_key += 1.0
-		return
 	}
 }
 
-// Pushes the frame's draws of the layer: those of each of its tiles,
-// which it builds for a tile it keeps none of and refreshes where the
-// tile's bucket changed. It builds them here rather than in the table's `tile`:
-// their meshes, whose `mln_engine.objects_mesh_seq` orders the frame's draws,
-// are made in the order of the segments sorted across the tiles.
+// Pushes the frame's draws of the layer: builds those of a tile that it keeps none
+// of, refreshes those of a tile whose bucket changed, and pushes the ones that show
+// symbols, sorted across the tiles.
 @(private = "file")
 render_symbol_layer_prepare :: proc(
 	self: ^Render_Symbol_Layer,
@@ -1288,154 +1285,107 @@ render_symbol_layer_prepare :: proc(
 		self.draws_passes = passes
 	}
 
-	layout := &cx.values.style.layout
-	sort_features_by_key := mln_style.property_value_is_expression(&layout.symbol_sort_key)
-	constant_sort_key := mln_style.property_value_is_constant(&layout.symbol_sort_key)
-	projection := cx.base.projection_variant
-	is_offset := !mln_style.property_value_is_undefined(&layout.icon_offset)
-
-	renderable_segments := &self.renderable_segments
-	clear(renderable_segments)
-
-	for tile, tile_index in render_tiles {
+	for tile in render_tiles {
 		tile_id := mln_engine.frame_tile_id(tile)
-
+		entry := mln_engine.tile_map_entry(cx.tiles, tile_id) or_continue
 		render_data, drawn := mln_engine.frame_tile_data_for_any_pass(tile, passes)
 		if !drawn {
-			if entry, ok := mln_engine.tile_map_entry(cx.tiles, tile_id); ok {
-				destroy_symbol_tile(&entry)
-			}
+			destroy_symbol_tile(&entry)
 			continue
 		}
 		bucket := render_data.bucket
 		layer_id := mln_style.erased_layer_style_base(&render_data.layer.style.erased_layer_style).id
-
-		has_paint := mln_style.sorted_map_contains_key(&bucket.paint_properties, layer_id)
-		entry := mln_engine.tile_map_entry(cx.tiles, tile_id) or_continue
 		refresh := mln_engine.tile_entry_take_changes(&entry)
-		has_cached := false
-		if cached, ok := &entry.value.?; ok {
-			has_cached = len(cached.draws) != 0
-		}
-		if has_paint && !has_cached {
-			// The draws are built again, below.
-			destroy_symbol_tile(&entry)
-		}
-
+		paint_properties, has_paint := mln_style.sorted_map_get(&bucket.paint_properties, layer_id)
 		assert(has_paint)
 		if !has_paint {
 			continue
 		}
+		placed := placed_state(cx, render_data.id, tile_id.wrap)
 
 		// A tile the layer keeps draws of refreshes them.
-		if has_cached {
-			placed := placed_state(cx, render_data.id, tile_id.wrap)
-			if cached := mln_engine.tile_map_find(cx.tiles, tile_id); cached != nil {
-				refresh_cx := Refresh_Cx {
-					geometry = &render_data.contents.bucket_geometry,
-					bucket   = bucket,
-					placed   = placed,
-					layer_id = layer_id,
-					refresh  = refresh,
-				}
-				symbol_tile_refresh(cached, &cx.res, &refresh_cx)
+		if cached, ok := &entry.value.?; ok && len(cached.draws) != 0 {
+			refresh_cx := Refresh_Cx {
+				geometry = &render_data.contents.bucket_geometry,
+				bucket   = bucket,
+				placed   = placed,
+				layer_id = layer_id,
+				refresh  = refresh,
 			}
+			symbol_tile_refresh(cached, &cx.res, &refresh_cx)
 			continue
 		}
+		destroy_symbol_tile(&entry)
+		if built := symbol_tile_build(cx, render_data, paint_properties, placed, layer_id); len(built.draws) != 0 {
+			entry.value^ = built
+		} else {
+			symbol_tile_destroy(&built)
+		}
+	}
 
+	stands := mln_gfx.projection_variant_stands(cx.base.projection_variant)
+	render_symbol_layer_push_draws(self, cx, render_tiles, passes, stands, out)
+}
+
+// The draws of a tile with the data `render_data`, whose bucket holds the paint
+// `paint_properties` of the layer `layer_id` and which placement keeps `placed` of
+// (nil before placement): one without draws where it has nothing to draw. Free it with
+// `symbol_tile_destroy`.
+@(private = "file", require_results)
+symbol_tile_build :: proc(
+	cx: ^mln_engine.Render_Layer_Prepare_Cx(mln_style.Symbol, Symbol_Tile),
+	render_data: intrinsics.type_field_type(Input, "data"),
+	paint_properties: ^Paint_Properties,
+	placed: ^Symbol_Placement_State,
+	layer_id: string,
+) -> Symbol_Tile {
+	bucket := render_data.bucket
+	evaluated := &render_data.layer.paint
+	bucket_layout := &bucket.layout.symbol_layout_properties
+	atlases := &render_data.contents.textures
+	layout := &cx.values.style.layout
+	is_offset := !mln_style.property_value_is_undefined(&layout.icon_offset)
+	color_mode := mln_gfx.COLOR_MODE_ALPHA_BLENDED if .Translucent in cx.base.passes else mln_gfx.COLOR_MODE_UNBLENDED
+
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = context.allocator == context.temp_allocator)
+	groups := make([dynamic]Draw_Group, context.temp_allocator)
+	{
+		constant_sort_key := mln_style.property_value_is_constant(&layout.symbol_sort_key)
 		// A bucket laid out before a layout change can still have the
 		// previous sort-key expression until it is rebuilt.
-		bucket_sort_key := &bucket.layout.symbol_layout_properties.symbol_sort_key
 		sort_segments :=
-			sort_features_by_key || (constant_sort_key && !mln_style.evaluated_is_constant(bucket_sort_key))
-		renderables := Renderables {
-			segments          = renderable_segments,
-			serial_key        = 1.0,
-			constant_sort_key = constant_sort_key,
-			sort_segments     = sort_segments,
-			tile_index        = tile_index,
-			tile_id           = tile.tile.id,
-			overscaled_z      = tile_id.overscaled_z,
+			mln_style.property_value_is_expression(&layout.symbol_sort_key) ||
+			(constant_sort_key && !mln_style.evaluated_is_constant(&bucket_layout.symbol_sort_key))
+		if mln_engine.tile_atlas_textures_icon(atlases) != nil {
+			add_draw_groups(&groups, &bucket.icon, .Icon_RGBA, constant_sort_key, sort_segments)
+			add_draw_groups(&groups, &bucket.sdf_icon, .Icon_SDF, constant_sort_key, sort_segments)
 		}
-
-		atlases := &render_data.contents.textures
-		has_icon_texture := mln_engine.tile_atlas_textures_icon(atlases) != nil
-		has_glyph_texture := mln_engine.tile_atlas_textures_glyph(atlases) != nil
-
-		if has_icon_texture {
-			add_renderables(&renderables, &bucket.icon, .Icon_RGBA)
-			add_renderables(&renderables, &bucket.sdf_icon, .Icon_SDF)
-		}
-		if has_glyph_texture {
-			add_renderables(&renderables, &bucket.text, .Text)
+		if mln_engine.tile_atlas_textures_glyph(atlases) != nil {
+			add_draw_groups(&groups, &bucket.text, .Text, constant_sort_key, sort_segments)
 		}
 	}
 
-	slice.sort_by_cmp(renderable_segments[:], segment_group_draw_order)
+	black := mln_style.COLOR_BLACK
+	text_halo :=
+		mln_style.evaluated_constant_or(&evaluated.text_halo_color, black).a > 0.0 &&
+		mln_style.evaluated_constant_or(&evaluated.text_halo_width, 1.0) != 0.0
+	text_fill :=
+		mln_style.evaluated_constant_or(&evaluated.text_color, black).a > 0.0 || bucket.text_images == .Fixed_Color
 
-	// Renderables come across tiles, out of order, so the atlases' textures
-	// given to a tile's draws are kept by tile.
-	atlases_by_tile := make(map[mln_engine.Unwrapped_Tile_ID]Tile_Atlases)
-	defer {
-		for _, &tile_atlases in atlases_by_tile {
-			tile_atlases_destroy(&tile_atlases)
-		}
-		delete(atlases_by_tile)
+	icon_halo :=
+		mln_style.evaluated_constant_or(&evaluated.icon_halo_color, black).a > 0.0 &&
+		mln_style.evaluated_constant_or(&evaluated.icon_halo_width, 1.0) != 0.0
+	icon_fill := mln_style.evaluated_constant_or(&evaluated.icon_color, black).a > 0.0
+	has_variable_placement := placed != nil && placed.has_variable_placement
+
+	tile_atlases: Tile_Atlases
+	defer tile_atlases_destroy(&tile_atlases)
+	symbol_tile := Symbol_Tile {
+		draws = make([dynamic]Symbol_Draw),
 	}
-	color_mode := mln_gfx.COLOR_MODE_ALPHA_BLENDED if .Translucent in passes else mln_gfx.COLOR_MODE_UNBLENDED
-
-	for group in renderable_segments {
+	for group in groups {
 		is_text := group.kind == .Text
 		sdf_icons := group.kind == .Icon_SDF
-
-		if group.tile_index >= len(render_tiles) {
-			continue
-		}
-		tile := render_tiles[group.tile_index]
-		render_tile_id := tile.tile.id
-		tile_id := mln_engine.unwrapped_tile_id_overscale_to(render_tile_id, group.overscaled_z)
-		render_data := mln_engine.frame_tile_data_for_any_pass(tile, passes) or_continue
-		bucket := render_data.bucket
-		buffer := symbol_type_buffer(group.kind, bucket)
-
-		evaluated := &render_data.layer.paint
-		layer_id := mln_style.erased_layer_style_base(&render_data.layer.style.erased_layer_style).id
-		bucket_paint_properties := mln_style.sorted_map_get(&bucket.paint_properties, layer_id) or_continue
-
-		placed := placed_state(cx, render_data.id, tile_id.wrap)
-		placed_buf := symbol_type_placed_buffer(group.kind, placed)
-
-		triangles := buffer_triangles(buffer, group.map_aligned)
-		indexes_slice := triangles.indexes[:]
-		if placed_buf != nil {
-			indexes_slice = buffer_placement_state_indexes(placed_buf, buffer, group.map_aligned)
-		}
-		if len(indexes_slice) == 0 {
-			continue
-		}
-		opacities := placed_buf.opacity_attribute_data[:] if placed_buf != nil else nil
-		visible := buffer_segment_has_visible_vertices(buffer, opacities, group.map_aligned, group.segment)
-
-		bucket_layout := &bucket.layout.symbol_layout_properties
-		values: Symbol_Property_Values
-		if is_text {
-			values = text_property_values(bucket_layout)
-		} else {
-			values = icon_property_values(bucket_layout, .Map if group.map_aligned else .Viewport)
-		}
-
-		black := mln_style.COLOR_BLACK
-		text_halo :=
-			mln_style.evaluated_constant_or(&evaluated.text_halo_color, black).a > 0.0 &&
-			mln_style.evaluated_constant_or(&evaluated.text_halo_width, 1.0) != 0.0
-		text_fill :=
-			mln_style.evaluated_constant_or(&evaluated.text_color, black).a > 0.0 || bucket.text_images == .Fixed_Color
-
-		icon_halo :=
-			mln_style.evaluated_constant_or(&evaluated.icon_halo_color, black).a > 0.0 &&
-			mln_style.evaluated_constant_or(&evaluated.icon_halo_width, 1.0) != 0.0
-		icon_fill := mln_style.evaluated_constant_or(&evaluated.icon_color, black).a > 0.0
-
 		// Whether the program draws the halos and the fills.
 		halo, fill: bool
 		if is_text {
@@ -1448,13 +1398,25 @@ render_symbol_layer_prepare :: proc(
 		if !halo && !fill {
 			continue
 		}
-		entry := mln_engine.tile_map_entry(cx.tiles, tile_id) or_continue
-		if entry.value^ == nil {
-			entry.value^ = Symbol_Tile {
-				draws = make([dynamic]Symbol_Draw),
-			}
+		buffer := symbol_type_buffer(group.kind, bucket)
+		placed_buf := symbol_type_placed_buffer(group.kind, placed)
+		triangles := buffer_triangles(buffer, group.map_aligned)
+		indexes_slice := triangles.indexes[:]
+		if placed_buf != nil {
+			indexes_slice = buffer_placement_state_indexes(placed_buf, buffer, group.map_aligned)
 		}
-		symbol_tile, _ := &entry.value.?
+		if len(indexes_slice) == 0 {
+			continue
+		}
+		opacities := placed_buf.opacity_attribute_data[:] if placed_buf != nil else nil
+		visible := buffer_segment_has_visible_vertices(buffer, opacities, group.map_aligned, group.segment)
+
+		values: Symbol_Property_Values
+		if is_text {
+			values = text_property_values(bucket_layout)
+		} else {
+			values = icon_property_values(bucket_layout, .Map if group.map_aligned else .Viewport)
+		}
 		rows := &symbol_tile.text_rows if is_text else &symbol_tile.icon_rows
 		if symbol_tile.shared[group.kind] == nil {
 			program := symbol_type_program(
@@ -1467,19 +1429,22 @@ render_symbol_layer_prepare :: proc(
 			row_layout: u32
 			values: ^mln_engine.Interleaved_Vertex_Buffer
 			if is_text {
-				b := &bucket_paint_properties.text_binders
+				b := &paint_properties.text_binders
 				uniforms = symbol_text_binders_row_uniforms(b, evaluated)
 				source_only = symbol_text_binders_source_rows(b)
 				row_layout = symbol_text_binders_row_layout(b)
 				values = &b.interleaved_vertex_buffer
 			} else {
-				b := &bucket_paint_properties.icon_binders
+				b := &paint_properties.icon_binders
 				uniforms = symbol_icon_binders_row_uniforms(b, evaluated)
 				source_only = symbol_icon_binders_source_rows(b)
 				row_layout = symbol_icon_binders_row_layout(b)
 				values = &b.interleaved_vertex_buffer
 			}
-			shader := rows_shader(mln_engine.resources_shader_key(&cx.res, program, uniforms, projection), source_only)
+			shader := rows_shader(
+				mln_engine.resources_shader_key(&cx.res, program, uniforms, cx.base.projection_variant),
+				source_only,
+			)
 			defer mln_gfx.shader_key_destroy(&shader)
 			indexed := mln_gfx.shader_key_includes(&shader, mln_gfx.Variants_Per_Vertex{})
 			geometry := &render_data.contents.bucket_geometry
@@ -1496,16 +1461,11 @@ render_symbol_layer_prepare :: proc(
 		shared, _ := &symbol_tile.shared[group.kind].?
 
 		// The draws of a tile share the atlases' textures.
-		_, tile_atlases, new_atlases, _ := map_entry(&atlases_by_tile, render_tile_id)
-		if new_atlases {
-			tile_atlases^ = {}
-		}
 		held_atlases := &tile_atlases.text if is_text else &tile_atlases.icons[int(group.map_aligned)]
 		if held_atlases^ == nil {
 			// Without a symbol layer, a build has no `atlas_binding_text` and no
 			// `atlas_binding_icon`.
 			when FEATURE_LAYER_SYMBOL {
-				atlases := &render_data.contents.textures
 				if is_text {
 					text_size := symbol_size_binder_evaluate_for_zoom(
 						&bucket.text_size_binder,
@@ -1546,7 +1506,6 @@ render_symbol_layer_prepare :: proc(
 			halo_and_fill = {{true, false}, {false, true}}
 			draw_count = 2
 		}
-		has_variable_placement := placed != nil && placed.has_variable_placement
 		for pair in halo_and_fill[:draw_count] {
 			data := Symbol_Draw_Data {
 				halo                      = pair[0],
@@ -1560,6 +1519,7 @@ render_symbol_layer_prepare :: proc(
 				is_offset                 = is_offset,
 				map_aligned               = group.map_aligned,
 				segment                   = group.segment,
+				sort_key                  = group.sort_key,
 			}
 			res := &cx.res
 			shader := mln_gfx.shader_key_clone(&shared.shader)
@@ -1601,6 +1561,5 @@ render_symbol_layer_prepare :: proc(
 			)
 		}
 	}
-
-	render_symbol_layer_push_draws(cx, render_tiles, passes, mln_gfx.projection_variant_stands(projection), out)
+	return symbol_tile
 }

@@ -1145,10 +1145,17 @@ render_fill_layer_prepare :: proc(
 		!mln_engine.layer_frame_is_drape(cx.frame) &&
 		!mln_engine.view_is_globe(cx.frame.view) &&
 		!cx.frame.terrain
-	shader_clips_all := can_tile_clip
-	for tile in render_tiles {
-		mask := &tile.tile.mask
-		shader_clips_all &&= mln_engine.tile_mask_is_whole(mask) || mln_engine.tile_mask_is_empty(mask)
+	// All fills draw before the outlines, so that the two don't take turns with the
+	// depth range and pipeline, where the tiles all clip in their shaders or are few
+	// enough for one pass of stencil masks. Masks of more tiles take several passes,
+	// so there a tile's two draws stay together and share one.
+	group_fills_first := len(render_tiles) <= int(max(u8))
+	if !group_fills_first {
+		group_fills_first = can_tile_clip
+		for tile in render_tiles {
+			mask := &tile.tile.mask
+			group_fills_first &&= mln_engine.tile_mask_is_whole(mask) || mln_engine.tile_mask_is_empty(mask)
+		}
 	}
 	for tile in render_tiles {
 		if mln_engine.tile_mask_is_empty(&tile.tile.mask) {
@@ -1178,19 +1185,14 @@ render_fill_layer_prepare :: proc(
 			{&cached.fill, false, cached.opaque, tile_clip},
 			{&cached.outline, true, false, tile_clip && !cached.hardware_line_outline},
 		}
-		// Where every tile clips in its shader, all fills draw before the outlines, so
-		// that the two don't take turns with the depth range and pipeline. Where one
-		// clips to stencil masks, a tile's two draws stay together and share its
-		// stencil reference.
-		fills_first := shader_clips_all && !cached.hardware_line_outline
 		for tile_draw in tile_draws {
 			draw := (&tile_draw.draw.?) or_continue
 			mln_engine.objects_mesh_set_shader_define(&draw.mesh, res, FILL_PROGRAMS_TILE_CLIP, tile_draw.tile_clip)
 			blocks := fill_tile_uniforms_blocks(&uniforms, draw, tile_draw.outline, res) or_continue
-			// The draws draw in the order their meshes were made, those of
-			// `fills_first` ahead of every other.
+			// The draws draw in the order their meshes were made, grouped fills
+			// ahead of every other.
 			order := mln_engine.objects_mesh_seq(&draw.mesh)
-			if fills_first && !tile_draw.outline {
+			if group_fills_first && !tile_draw.outline {
 				order -= max(i64)
 			}
 			how := mln_engine.Draw {
