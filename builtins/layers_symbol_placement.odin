@@ -973,6 +973,21 @@ symbol_placement_prepare :: proc(
 
 @(private = "file")
 symbol_placement_begin :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Place_Cx) {
+	#reverse for placing in self.placing {
+		layer := layer_of_key(self.layers[:self.active], placing.key)
+		if layer == nil {
+			continue
+		}
+		cross_tile_symbol_index_update_layer_viewports(
+			&self.index,
+			layer.style.id,
+			layer.placement_data[:],
+			cx.view,
+			cx.ground,
+			cx.buckets,
+			&self.bucket_states,
+		)
+	}
 	symbol_placement_collect_buckets(self, cx.buckets)
 	current := self.current
 	self.current = symbols_default(self.allocator)

@@ -24,9 +24,9 @@ import glam "mln:third_party/glam"
 // its bucket's order. Each id goes to at most one symbol per zoom, so two
 // symbols of a child never take one parent symbol's id. A symbol without a
 // match takes a new id. In an overscaled tile, symbols outside the viewport
-// take no id until the bucket is added again with them in view, and each add
-// gives up the ids of symbols that left the viewport while symbols that stay
-// in view keep theirs.
+// take no id until a placement refreshes the tile's viewport with them in
+// view; each refresh gives up the ids of symbols that left the viewport while
+// symbols that stay in view keep theirs.
 //
 // The index runs in the frame's placement step, reading buckets immutably
 // (`mln_engine.Laid_Buckets`) and writing per-world-copy ids into
@@ -81,10 +81,12 @@ cross_tile_symbol_index_destroy :: proc(self: ^Cross_Tile_Symbol_Index) {
 	self^ = {}
 }
 
-// Gives the symbols of the buckets the layer `id` places, `placed`, of
+// Gives the symbols of new buckets the layer `id` places, `placed`, of
 // `buckets`, their cross-tile ids in `bucket_states`, and forgets the buckets
-// of the layer it no longer places. `ground` is the ground the symbols stand
-// on, where terrain draws, or nil. Copies `id`.
+// of the layer it no longer places. Buckets that are indexed already keep their
+// ids until `cross_tile_symbol_index_update_layer_viewports` runs before a
+// placement. `ground` is the ground the symbols stand on, where terrain draws,
+// or nil. Copies `id`.
 @(private)
 cross_tile_symbol_index_index_layer :: proc(
 	self: ^Cross_Tile_Symbol_Index,
@@ -107,35 +109,94 @@ cross_tile_symbol_index_index_layer :: proc(
 	clear(&self.current_bucket_ids)
 	buckets_added := false
 	for &item in placed {
-		bucket_id := mln_engine.laid_buckets_id(buckets, &item.bucket) or_continue
-		bucket := mln_engine.laid_buckets_get(buckets, Symbol_Bucket, &item.bucket)
-		if bucket == nil {
+		if !is_first_range(&item) {
 			continue
 		}
+		bucket_id := mln_engine.laid_buckets_id(buckets, &item.bucket) or_continue
 		state := (&bucket_states[{bucket = bucket_id, wrap = item.tile.id.wrap}]) or_continue
-		if state.bucket_instance_id == 0 {
-			state.bucket_instance_id = mln_engine.next_bucket_instance_id()
+		tile := item.tile.overscaled_id
+		if state.bucket_instance_id == 0 || !layer_index_mark_existing(index, tile, state.bucket_instance_id) {
+			bucket := mln_engine.laid_buckets_get(buckets, Symbol_Bucket, &item.bucket)
+			if bucket == nil {
+				continue
+			}
+			if state.bucket_instance_id == 0 {
+				state.bucket_instance_id = mln_engine.next_bucket_instance_id()
+			}
+			viewport := Index_Viewport{view, item.tile.id, &item.tile.projection, ground}
+			buckets_added |= layer_index_add_bucket(index, tile, bucket, state, &self.ids, viewport)
 		}
-		tile := &item.tile
-		projector := mln_engine.Tile_Projector {
-			view    = view,
-			tile_id = tile.id,
-			data    = tile.projection,
-		}
-		heights := symbol_heights_make(ground, tile.id, &bucket.layout.symbol_layout_properties)
-		buckets_added |= layer_index_add_bucket(
-			index,
-			tile.overscaled_id,
-			&projector,
-			bucket,
-			state,
-			&self.ids,
-			heights,
-		)
 		self.current_bucket_ids[state.bucket_instance_id] = {}
 	}
 	buckets_removed := layer_index_remove_stale_buckets(index, &self.current_bucket_ids)
 	return {buckets_added = buckets_added, buckets_removed = buckets_removed}
+}
+
+// Brings the ids of the overscaled buckets that the layer `id` has indexed, of
+// those it places, to the view, right before a placement runs.
+@(private)
+cross_tile_symbol_index_update_layer_viewports :: proc(
+	self: ^Cross_Tile_Symbol_Index,
+	id: string,
+	placed: []Bucket_Placement_Data,
+	view: ^mln_engine.View,
+	ground: ^mln_engine.Terrain_Elevation,
+	buckets: ^mln_engine.Laid_Buckets,
+	bucket_states: ^map[mln_engine.Changed_Buckets_Wrapped]Symbol_Placement_State,
+) {
+	index := mln_style.sorted_map_get(&self.layers, id) or_else nil
+	if index == nil {
+		return
+	}
+	for &item in placed {
+		tile := item.tile.overscaled_id
+		if !is_first_range(&item) || mln_engine.overscaled_tile_id_overscale_factor(tile) <= 1 {
+			continue
+		}
+		bucket_id := mln_engine.laid_buckets_id(buckets, &item.bucket) or_continue
+		state := (&bucket_states[{bucket = bucket_id, wrap = item.tile.id.wrap}]) or_continue
+		bucket := mln_engine.laid_buckets_get(buckets, Symbol_Bucket, &item.bucket)
+		if bucket == nil {
+			continue
+		}
+		viewport := Index_Viewport{view, item.tile.id, &item.tile.projection, ground}
+		layer_index_refresh_viewport(index, tile, bucket, state, &self.ids, viewport)
+	}
+}
+
+// Whether `item` is a whole bucket, or the first of its sort key ranges: a bucket
+// split by sort key is indexed once, from its first range.
+@(private = "file", require_results)
+is_first_range :: proc(item: ^Bucket_Placement_Data) -> bool {
+	range, split := item.sort_key_range.?
+	return !split || range.start == 0
+}
+
+// The camera over a tile, and the ground its symbols stand on, where terrain
+// draws, or nil. Borrowed: valid until the index has read it.
+@(private)
+Index_Viewport :: struct {
+	view:       ^mln_engine.View,
+	tile:       mln_engine.Unwrapped_Tile_ID,
+	projection: ^mln_engine.Projection_Data,
+	ground:     ^mln_engine.Terrain_Elevation,
+}
+
+// What tells whether a symbol of `bucket` is in the viewport. Borrowed: valid as
+// long as `self` is.
+@(private = "file", require_results)
+index_viewport_open :: proc(
+	self: Index_Viewport,
+	bucket: ^Symbol_Bucket,
+) -> (
+	projector: mln_engine.Tile_Projector,
+	heights: Symbol_Heights,
+) {
+	return {
+		view = self.view,
+		tile_id = self.tile,
+		data = self.projection^,
+	}, symbol_heights_make(self.ground, self.tile, &bucket.layout.symbol_layout_properties)
 }
 
 // Shifts every indexed tile's wrap by `wrap_delta` when the camera crosses
@@ -249,36 +310,49 @@ layer_index_position :: proc(self: ^Layer_Index, tile: mln_engine.Overscaled_Til
 	)
 }
 
-// Gives `bucket`'s symbols, in `tile`, their ids in `state`, and indexes
-// them in place of the bucket indexed for `tile` before. Returns whether
-// that changed the index: not when the bucket is indexed already and no
-// symbol of it came into view or left it, standing at `heights`.
-@(private)
-layer_index_add_bucket :: proc(
+// Whether `bucket_instance_id` is indexed already for `tile`. It moves the
+// bucket's entry of another wrap to `tile`, and has the next placement refresh
+// the viewport of an overscaled tile.
+@(private = "file")
+layer_index_mark_existing :: proc(
 	self: ^Layer_Index,
 	tile: mln_engine.Overscaled_Tile_ID,
-	projector: ^mln_engine.Tile_Projector,
-	bucket: ^Symbol_Bucket,
-	state: ^Symbol_Placement_State,
-	ids: ^Id_Allocator,
-	heights: Symbol_Heights,
+	bucket_instance_id: u32,
 ) -> bool {
-	// The tile's index among the tiles, -1 for none.
-	previous, found := layer_index_position(self, tile)
+	at, found := layer_index_position(self, tile)
 	if !found {
 		// During globe-to-Mercator blending, individual tiles can change
 		// wrap without a global wrap jump; `symbol_placement_prepare`
 		// migrates their state (and `bucket_instance_id`), so rekey the
 		// matching index entry here.
-		previous = layer_index_rewrap(self, tile, state.bucket_instance_id) or_else -1
+		at = layer_index_rewrap(self, tile, bucket_instance_id) or_return
 	}
-	if previous >= 0 && self.tiles[previous].bucket_instance_id == state.bucket_instance_id {
-		if mln_engine.overscaled_tile_id_overscale_factor(tile) <= 1 && !state.has_uninitialized_symbols {
-			return false
-		}
-		return layer_index_update_viewport(self, previous, projector, bucket, state, ids, heights)
+	if self.tiles[at].bucket_instance_id != bucket_instance_id {
+		return false
 	}
-	if previous >= 0 {
+	if mln_engine.overscaled_tile_id_overscale_factor(tile) > 1 {
+		self.tiles[at].viewport_current = false
+	}
+	return true
+}
+
+// Gives `bucket`'s symbols, in `tile`, their ids in `state`, and indexes
+// them in place of the bucket indexed for `tile` before. Returns false at once
+// when the bucket is indexed already for `tile`, whose ids
+// `layer_index_refresh_viewport` brings to the view.
+@(private)
+layer_index_add_bucket :: proc(
+	self: ^Layer_Index,
+	tile: mln_engine.Overscaled_Tile_ID,
+	bucket: ^Symbol_Bucket,
+	state: ^Symbol_Placement_State,
+	ids: ^Id_Allocator,
+	viewport: Index_Viewport,
+) -> bool {
+	if layer_index_mark_existing(self, tile, state.bucket_instance_id) {
+		return false
+	}
+	if previous, found := layer_index_position(self, tile); found {
 		// The new bucket replaces this one, and may take its ids. Its
 		// symbols stay indexed until the new ones have matched them.
 		for symbol in self.tiles[previous].symbols {
@@ -293,14 +367,21 @@ layer_index_add_bucket :: proc(
 	// The symbols still without an id, in the bucket's order.
 	unmatched := make([dynamic]int, 0, len(bucket.symbol_instances), self.allocator)
 	state.has_uninitialized_symbols = false
-	check_viewport := mln_engine.overscaled_tile_id_overscale_factor(tile) > 1
-	for &symbol, i in bucket.symbol_instances {
-		// An overscaled tile might be only partly in view: the symbols
-		// out of view, where they stand, wait for a later add.
-		if check_viewport && !symbol_in_viewport(projector, heights, &symbol) {
-			changed |= symbol_placement_state_set_cross_tile_id(state, i, 0)
-			state.has_uninitialized_symbols = true
-		} else {
+	if mln_engine.overscaled_tile_id_overscale_factor(tile) > 1 {
+		projector, heights := index_viewport_open(viewport, bucket)
+		for &symbol, i in bucket.symbol_instances {
+			// An overscaled tile might be only partly in view: the symbols
+			// out of view, where they stand, wait for a later viewport
+			// refresh.
+			if symbol_in_viewport(&projector, heights, &symbol) {
+				append(&unmatched, i)
+			} else {
+				changed |= symbol_placement_state_set_cross_tile_id(state, i, 0)
+				state.has_uninitialized_symbols = true
+			}
+		}
+	} else {
+		for i in 0 ..< len(bucket.symbol_instances) {
 			append(&unmatched, i)
 		}
 	}
@@ -310,6 +391,32 @@ layer_index_add_bucket :: proc(
 	}
 	layer_index_store(self, tile, bucket, state)
 	return true
+}
+
+// Brings the ids of `bucket`, indexed already for the overscaled `tile`, to the
+// view, but not when this frame's `layer_index_add_bucket` did. Returns whether an
+// id changed.
+@(private)
+layer_index_refresh_viewport :: proc(
+	self: ^Layer_Index,
+	tile: mln_engine.Overscaled_Tile_ID,
+	bucket: ^Symbol_Bucket,
+	state: ^Symbol_Placement_State,
+	ids: ^Id_Allocator,
+	viewport: Index_Viewport,
+) -> bool {
+	if mln_engine.overscaled_tile_id_overscale_factor(tile) <= 1 && !state.has_uninitialized_symbols {
+		return false
+	}
+	at := layer_index_position(self, tile) or_return
+	index := &self.tiles[at]
+	if index.bucket_instance_id != state.bucket_instance_id || index.viewport_current {
+		return false
+	}
+	projector, heights := index_viewport_open(viewport, bucket)
+	changed := layer_index_update_viewport(self, at, &projector, bucket, state, ids, heights)
+	index.viewport_current = true
+	return changed
 }
 
 // Brings the ids of `bucket`, indexed already as `self.tiles[at]`, whose
@@ -562,6 +669,8 @@ Tile_Index :: struct {
 	tile:               mln_engine.Overscaled_Tile_ID,
 	bucket_instance_id: u32,
 	bucket_leader_id:   ^support.Shared_String, // Strong.
+	// Whether the ids of an overscaled tile are those of this frame's view.
+	viewport_current:   bool,
 	// The keys of `symbols`, end to end, in one allocation rather than one
 	// each.
 	keys:               [dynamic]u8, // Owned.
@@ -592,6 +701,7 @@ tile_index_make :: proc(
 		tile               = tile,
 		bucket_instance_id = state.bucket_instance_id,
 		bucket_leader_id   = support.arc_clone(bucket.bucket_leader_id),
+		viewport_current   = true,
 		keys               = make([dynamic]u8, allocator),
 		symbols            = make([dynamic]Indexed_Symbol, allocator),
 	}

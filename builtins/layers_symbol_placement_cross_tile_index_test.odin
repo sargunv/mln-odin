@@ -142,8 +142,32 @@ fixture_add_tile :: proc(
 	bucket_: ^Symbol_Bucket,
 	state: ^Symbol_Placement_State,
 ) -> bool {
-	projector := mln_engine.tile_projector_make(&self.camera, mln_engine.overscaled_tile_id_to_unwrapped(tile))
-	return layer_index_add_bucket(&self.index, tile, &projector, bucket_, state, &self.ids, {})
+	projection: mln_engine.Projection_Data
+	viewport := viewport_of(&self.camera, tile, &projection)
+	return layer_index_add_bucket(&self.index, tile, bucket_, state, &self.ids, viewport)
+}
+
+fixture_refresh_viewport :: proc(
+	self: ^Fixture,
+	tile: mln_engine.Overscaled_Tile_ID,
+	bucket_: ^Symbol_Bucket,
+	state: ^Symbol_Placement_State,
+) -> bool {
+	projection: mln_engine.Projection_Data
+	viewport := viewport_of(&self.camera, tile, &projection)
+	return layer_index_refresh_viewport(&self.index, tile, bucket_, state, &self.ids, viewport)
+}
+
+// The viewport of `camera` over `tile`, whose projection it puts in `projection`.
+// Borrowed: valid as long as both are.
+viewport_of :: proc(
+	camera: ^mln_engine.View,
+	tile: mln_engine.Overscaled_Tile_ID,
+	projection: ^mln_engine.Projection_Data,
+) -> Index_Viewport {
+	tile_id := mln_engine.overscaled_tile_id_to_unwrapped(tile)
+	projection^ = mln_engine.view_projection_data(camera, tile_id)
+	return {camera, tile_id, projection, nil}
 }
 
 fixture_keep_only :: proc(self: ^Fixture, buckets: []u32) -> bool {
@@ -279,23 +303,29 @@ layers__symbol__placement__cross_tile_index__tests__symbols_off_the_screen_of_an
 		symbols, state := bucket({{1000.0, 1000.0, "Washington"}, {2000.0, 2000.0, "Richmond"}}, 1)
 		defer symbol_bucket_destroy(&symbols)
 		defer symbol_placement_state_destroy(&state)
+		message := fmt.tprintf("globe %v", globe)
 		set_camera(&fixture, camera_at(60.0, 25.0, 7.0, globe))
-		fixture_add_tile(&fixture, tile, &symbols, &state)
-		expect_ids(t, ids_of(&state), {0, 0}, fmt.tprintf("globe %v", globe))
+		testing.expect(t, fixture_add_tile(&fixture, tile, &symbols, &state), message)
+		expect_ids(t, ids_of(&state), {0, 0}, message)
 
+		// Prepare skips viewport reindexing for already-indexed buckets;
+		// placement refreshes the viewport right before placing.
 		set_camera(&fixture, camera_at(39.0, -76.0, 7.0, globe))
-		fixture_add_tile(&fixture, tile, &symbols, &state)
-		expect_ids(t, ids_of(&state), {1, 2}, fmt.tprintf("globe %v", globe))
+		testing.expect(t, !fixture_add_tile(&fixture, tile, &symbols, &state), message)
+		expect_ids(t, ids_of(&state), {0, 0}, message)
+
+		testing.expect(t, fixture_refresh_viewport(&fixture, tile, &symbols, &state), message)
+		expect_ids(t, ids_of(&state), {1, 2}, message)
 	}
 }
 
-// An overscaled tile with symbols off the screen registers again each
-// frame. Under the same camera that changes nothing, and the index says
-// so; a camera that leaves a symbol and comes back gives it a new one.
-// Placement keys symbols by their ids, so the bucket's revision counts
-// the changes.
+// Re-adding an already-indexed overscaled tile leaves its ids untouched
+// until a placement refreshes its viewport. Under the same camera that
+// changes nothing, and the index says so; a camera that leaves a symbol
+// and comes back gives it a new one. Placement keys symbols by their ids,
+// so the bucket's revision counts the changes.
 @(test)
-layers__symbol__placement__cross_tile_index__tests__registering_again_revises_the_ids_only_when_they_change :: proc(
+layers__symbol__placement__cross_tile_index__tests__refreshing_viewport_revises_the_ids_only_when_they_change :: proc(
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
@@ -309,43 +339,59 @@ layers__symbol__placement__cross_tile_index__tests__registering_again_revises_th
 	defer mln_engine.view_destroy(&over)
 	away := camera_at(60.0, 25.0, 7.0, false)
 	defer mln_engine.view_destroy(&away)
-	// What `register` adds a bucket's symbols with.
-	Register :: struct {
+	// What `frame` adds a bucket's symbols with.
+	Frame :: struct {
 		fixture: ^Fixture,
 		tile:    mln_engine.Overscaled_Tile_ID,
 		symbols: ^Symbol_Bucket,
 		state:   ^Symbol_Placement_State,
 	}
-	registers := Register{&fixture, tile, &symbols, &state}
-	register :: proc(self: ^Register, camera: ^mln_engine.View) -> (changed: bool, ids: []u32, revision: u32) {
+	frames := Frame{&fixture, tile, &symbols, &state}
+	frame :: proc(
+		self: ^Frame,
+		camera: ^mln_engine.View,
+		refresh := true,
+	) -> (
+		changed: bool,
+		ids: []u32,
+		revision: u32,
+	) {
 		set_camera(self.fixture, mln_engine.view_clone(camera))
 		changed = fixture_add_tile(self.fixture, self.tile, self.symbols, self.state)
+		changed |= refresh && fixture_refresh_viewport(self.fixture, self.tile, self.symbols, self.state)
 		return changed, ids_of(self.state), self.state.cross_tile_ids_revision
 	}
 
-	changed, ids, revision := register(&registers, &over)
+	changed, ids, revision := frame(&frames, &over)
 	testing.expect(t, changed)
 	if !testing.expect_value(t, len(ids), 2) {
 		return
 	}
 	testing.expectf(t, ids[1] == 0, "a symbol off the screen: %v", ids)
 	{
-		again, again_ids, again_revision := register(&registers, &over)
+		again, again_ids, again_revision := frame(&frames, &over)
 		testing.expect(t, !again, "the same camera")
 		expect_ids(t, again_ids, ids, "the same camera")
 		testing.expectf(t, again_revision == revision, "the same camera: %v, not %v", again_revision, revision)
 	}
 	{
-		left, left_ids, left_revision := register(&registers, &away)
+		// A non-placement frame only calls `fixture_add_tile`, leaving ids unchanged.
+		moved, moved_ids, moved_revision := frame(&frames, &away, refresh = false)
+		testing.expect(t, !moved)
+		expect_ids(t, moved_ids, ids)
+		testing.expect_value(t, moved_revision, revision)
+	}
+	{
+		left, left_ids, left_revision := frame(&frames, &away)
 		testing.expect(t, left)
 		expect_ids(t, left_ids, {0, 0})
 		testing.expect_value(t, left_revision, revision + 1)
 	}
 	{
-		again, _, _ := register(&registers, &away)
+		again, _, _ := frame(&frames, &away)
 		testing.expect(t, !again, "the same camera, away")
 	}
-	back_changed, back, back_revision := register(&registers, &over)
+	back_changed, back, back_revision := frame(&frames, &over)
 	testing.expect(t, back_changed)
 	testing.expectf(t, !slice.equal(back, ids), "a new id for the symbol the camera left: %v", back)
 	testing.expect(t, back_revision != revision)
@@ -354,7 +400,7 @@ layers__symbol__placement__cross_tile_index__tests__registering_again_revises_th
 // As the view pans back and forth over an overscaled tile, a symbol
 // that stays in view keeps its id, one that comes into view takes one,
 // and one that leaves gives its id up — even after every symbol in the
-// bucket had entered view; the frames between change nothing.
+// bucket had entered view; placements between change nothing.
 @(test)
 layers__symbol__placement__cross_tile_index__tests__panning_over_an_overscaled_tile_changes_only_the_ids_that_enter_or_leave_the_view :: proc(
 	t: ^testing.T,
@@ -373,19 +419,19 @@ layers__symbol__placement__cross_tile_index__tests__panning_over_an_overscaled_t
 	defer mln_engine.view_destroy(&west)
 	middle := camera_at(38.5, -76.0, 7.0, false)
 	defer mln_engine.view_destroy(&middle)
-	// What `register` adds a bucket's symbols with.
-	Register :: struct {
+	// What `expect_placed` places a bucket's symbols with.
+	Placed :: struct {
 		t:       ^testing.T,
 		fixture: ^Fixture,
 		tile:    mln_engine.Overscaled_Tile_ID,
 		symbols: ^Symbol_Bucket,
 		state:   ^Symbol_Placement_State,
 	}
-	registers := Register{t, &fixture, tile, &symbols, &state}
-	// Checks what `register` answers for `camera`: whether an id changed, the
+	placed := Placed{t, &fixture, tile, &symbols, &state}
+	// Checks a frame with a placement at `camera`: whether an id changed, the
 	// ids, and whether symbols still wait for one.
-	expect_register :: proc(
-		self: ^Register,
+	expect_placed :: proc(
+		self: ^Placed,
 		camera: ^mln_engine.View,
 		changed: bool,
 		ids: []u32,
@@ -395,6 +441,7 @@ layers__symbol__placement__cross_tile_index__tests__panning_over_an_overscaled_t
 	) {
 		set_camera(self.fixture, mln_engine.view_clone(camera))
 		did_change := fixture_add_tile(self.fixture, self.tile, self.symbols, self.state)
+		did_change |= fixture_refresh_viewport(self.fixture, self.tile, self.symbols, self.state)
 		testing.expectf(self.t, did_change == changed, "%s: changed %v", message, did_change, loc = loc)
 		expect_ids(self.t, ids_of(self.state), ids, message, loc)
 		testing.expectf(
@@ -407,13 +454,13 @@ layers__symbol__placement__cross_tile_index__tests__panning_over_an_overscaled_t
 		)
 	}
 
-	expect_register(&registers, &west, true, {1, 0}, true)
-	expect_register(&registers, &west, false, {1, 0}, true, "a frame that moves nothing")
-	expect_register(&registers, &middle, true, {1, 2}, false, "Norfolk comes into view")
-	expect_register(&registers, &middle, false, {1, 2}, false)
-	expect_register(&registers, &west, true, {1, 0}, true, "Norfolk leaves the view")
-	expect_register(&registers, &west, false, {1, 0}, true)
-	expect_register(&registers, &middle, true, {1, 3}, false, "Norfolk comes back")
+	expect_placed(&placed, &west, true, {1, 0}, true)
+	expect_placed(&placed, &west, false, {1, 0}, true, "a frame that moves nothing")
+	expect_placed(&placed, &middle, true, {1, 2}, false, "Norfolk comes into view")
+	expect_placed(&placed, &middle, false, {1, 2}, false)
+	expect_placed(&placed, &west, true, {1, 0}, true, "Norfolk leaves the view")
+	expect_placed(&placed, &west, false, {1, 0}, true)
+	expect_placed(&placed, &middle, true, {1, 3}, false, "Norfolk comes back")
 }
 
 // A parent arriving after a child matches symmetrically even when their
@@ -525,8 +572,8 @@ port__layers__symbol__placement__cross_tile_index__layers_shift_and_are_forgotte
 		defer symbol_bucket_destroy(&symbols)
 		defer symbol_placement_state_destroy(&state)
 		tile := mln_engine.overscaled_tile_id_with_zxy(6, wrap, 6, 8, 8)
-		projector := mln_engine.tile_projector_make(camera, mln_engine.overscaled_tile_id_to_unwrapped(tile))
-		layer_index_add_bucket(layer, tile, &projector, &symbols, &state, &index.ids, {})
+		projection: mln_engine.Projection_Data
+		layer_index_add_bucket(layer, tile, &symbols, &state, &index.ids, viewport_of(camera, tile, &projection))
 		return ids_of(&state)
 	}
 
