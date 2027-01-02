@@ -57,6 +57,9 @@ too, is no dependency of this package.
 The oracle, the Rust program that wrote these files, is not in this tree. It ran
 from the root of mln-rs, on an aarch64 Mac, with the style spec's tests installed.
 
+For the images that mln-rs d24c553fc to 8ed253ce8 changed, `differing_pixels` of mln-rs made their lines again. The two
+tests that are new there, `static/light-shadow-intensity/offscreen-roof` and `terrain-ridge`, have none yet.
+
 The files need making again when an expected image, an expectation or a test's
 threshold changes, or when mln-rs moves to another blazediff or png version. The
 generators in `../lib_corpus_test.odin` (`noise`, `perturb`, `disc`, `line`,

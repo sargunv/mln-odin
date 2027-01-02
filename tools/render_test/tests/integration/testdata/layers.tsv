@@ -532,8 +532,10 @@ testdata/mln-rs/tests/static/light-shadow-intensity/anchor-viewport/style.json	2
 testdata/mln-rs/tests/static/light-shadow-intensity/color-elevation/style.json	2	0fd7355665a54d5b	d4e7f53cabaeec13
 testdata/mln-rs/tests/static/light-shadow-intensity/globe/style.json	2	82c08709ee4f7eb0	2b6e015541526b75
 testdata/mln-rs/tests/static/light-shadow-intensity/ground-and-roof/style.json	2	82c08709ee4f7eb0	2b6e015541526b75
+testdata/mln-rs/tests/static/light-shadow-intensity/offscreen-roof/style.json	2	82c08709ee4f7eb0	2b6e015541526b75
 testdata/mln-rs/tests/static/light-shadow-intensity/pattern/style.json	2	ea7982b557a605e0	3e43b93171f42fd6
 testdata/mln-rs/tests/static/light-shadow-intensity/terrain-globe/style.json	2	82c08709ee4f7eb0	2b6e015541526b75
+testdata/mln-rs/tests/static/light-shadow-intensity/terrain-ridge/style.json	1	8574bb48589d3a5d	62134efeddb5b08e
 testdata/mln-rs/tests/static/light-shadow-intensity/terrain-slope/style.json	2	82c08709ee4f7eb0	2b6e015541526b75
 testdata/mln-rs/tests/static/light-shadow-intensity/translucent/style.json	2	8542df13ce21ccbc	47d61a7bfb3b14c8
 testdata/mln-rs/tests/static/light/ambient-color/only/style.json	2	0fd7355665a54d5b	d4e7f53cabaeec13

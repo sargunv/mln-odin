@@ -1622,11 +1622,11 @@ image	1619	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient
 image	1620	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/opacity/expected.png	256	256	f256af6504a06c57	Rgba/8
 image	1621	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/opacity-property-function/expected.png	256	256	9404405feb68302f	Rgba/8
 image	1622	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/pattern/expected.png	256	256	25660800b7ac0b41	Rgba/8
-image	1623	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/pattern-shadow/expected.png	256	256	4e5f64689a2cf4c2	Rgba/8
+image	1623	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/pattern-shadow/expected.png	256	256	0d1c9a4889c4e2a2	Rgba/8
 image	1624	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/radius/expected.png	256	256	f14fe55b8e48648b	Rgba/8
 image	1625	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/radius-zero/expected.png	256	256	c6c61ebff32f60ad	Rgba/8
 image	1626	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/roof/expected.png	256	256	7806a46af0b7a195	Rgba/8
-image	1627	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/shadow/expected.png	256	256	717ba5231a3de65b	Rgba/8
+image	1627	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/shadow/expected.png	256	256	9ae93af85793bb82	Rgba/8
 image	1628	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/terrain/expected.png	256	256	9ac75ba0dba7269c	Rgba/8
 image	1629	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/terrain-flat/expected.png	256	256	29a4e0b0e58bfa84	Rgba/8
 image	1630	tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-ambient-occlusion/terrain-globe/expected.png	256	256	41d42cc0799d1755	Rgba/8
@@ -2039,10 +2039,10 @@ image	2036	tools/render-test/testdata/mln-rs/tests/static/height-mode/scale/expe
 image	2037	tools/render-test/testdata/mln-rs/tests/static/height-mode/separated-casing/expected.png	256	256	6bb71bba50a2c31d	Rgba/8
 image	2038	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows/expected.png	256	256	787dbb4300892116	Rgba/8
 image	2039	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-climb/expected.png	256	256	ed6ac960eadaa490	Rgba/8
-image	2040	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-fog/expected.png	256	256	d4361cb653c575cd	Rgba/8
+image	2040	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-fog/expected.png	256	256	c781f00615c8316e	Rgba/8
 image	2041	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe/expected.png	256	256	4d0bae1c17e90833	Rgba/8
 image	2042	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe-crossing/expected.png	256	256	567bb3fdf32aa931	Rgba/8
-image	2043	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe-light/expected.png	256	256	239210d2698fedad	Rgba/8
+image	2043	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe-light/expected.png	256	256	c3be0be7bd20c176	Rgba/8
 image	2044	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-high/expected.png	256	256	0797230e8f961b71	Rgba/8
 image	2045	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-styles/expected.png	256	256	a98f45e8285b765a	Rgba/8
 image	2046	tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-terrain/expected.png	256	256	44df4406992ce26f	Rgba/8
@@ -2119,16 +2119,16 @@ image	2116	tools/render-test/testdata/style-spec/tests/static/image/raster-satur
 image	2117	tools/render-test/testdata/style-spec/tests/static/image/raster-visibility/expected-native.png	512	512	020859c2d727b43d	Rgba/8
 image	2118	tools/render-test/testdata/style-spec/tests/static/image/raster-visibility/expected.png	512	512	839e505ddcb1516d	Rgba/8
 image	2119	tools/render-test/testdata/style-spec/tests/static/image/world-wrap/expected.png	256	128	8f14c706029ea325	Rgba/8
-image	2120	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/anchor-viewport/expected.png	256	256	cefd0af62cd47f3c	Rgba/8
-image	2121	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/color-elevation/expected.png	256	256	b441b39f8cb35cc2	Rgba/8
-image	2122	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/globe/expected.png	256	256	dad68fe7daf716b3	Rgba/8
-image	2123	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/ground-and-roof/expected.png	256	256	71e688aea66728ab	Rgba/8
-image	2124	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/pattern/expected.png	256	256	30820aa1e5bab16a	Rgba/8
+image	2120	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/anchor-viewport/expected.png	256	256	d8cafe413d86160f	Rgba/8
+image	2121	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/color-elevation/expected.png	256	256	3138daf94210f29c	Rgba/8
+image	2122	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/globe/expected.png	256	256	5c357827fa2d2b74	Rgba/8
+image	2123	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/ground-and-roof/expected.png	256	256	6de54e436178e6c4	Rgba/8
+image	2124	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/pattern/expected.png	256	256	25b8578f9085e890	Rgba/8
 image	2125	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-globe/expected.png	256	256	60e618bbf58ca88e	Rgba/8
-image	2126	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-slope/expected.png	256	256	d7a1bd0c8e923ccb	Rgba/8
-image	2127	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/translucent/expected.png	256	256	405ac48faabf18ee	Rgba/8
+image	2126	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-slope/expected.png	256	256	77b3cdbbc0f64355	Rgba/8
+image	2127	tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/translucent/expected.png	256	256	33eed47115975b16	Rgba/8
 image	2128	tools/render-test/testdata/style-spec/tests/static/light/ambient-color/literal/expected.png	128	128	f2b430483ede9a69	Rgba/8
-image	2129	tools/render-test/testdata/mln-rs/tests/static/light/ambient-color/only/expected.png	256	256	0960373033636f6e	Rgba/8
+image	2129	tools/render-test/testdata/mln-rs/tests/static/light/ambient-color/only/expected.png	256	256	d78479e0dbdb5c2d	Rgba/8
 image	2130	tools/render-test/testdata/style-spec/tests/static/light/ambient-color/pattern/expected.png	128	128	beecc3989a3cc3bd	Rgba/8
 image	2131	tools/render-test/testdata/mln-rs/tests/static/light/ambient-intensity/only/expected.png	256	256	a09a34205f1b9519	Rgba/8
 image	2132	tools/render-test/testdata/mln-rs/tests/static/light/ambient-intensity/zero/expected.png	256	256	87aea9a4736914c9	Rgba/8
@@ -2146,9 +2146,9 @@ image	2143	tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-
 image	2144	tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/globe/expected.png	128	128	2d1f74de8ad932b6	Rgba/8
 image	2145	tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/globe-heatmap/expected.png	192	192	7290c6b835a358cf	Rgba/8
 image	2146	tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/globe-roofs/expected.png	256	256	66d87c0202c316e6	Rgba/8
-image	2147	tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/shadow-overrides/expected.png	256	256	6f9a288c548ac822	Rgba/8
+image	2147	tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/shadow-overrides/expected.png	256	256	ebf68a196fd42784	Rgba/8
 image	2148	tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/terrain-hill/expected.png	128	128	383e45a38f240215	Rgba/8
-image	2149	tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/warm-sun-cool-shadow/expected.png	256	256	52274a3a7fba9182	Rgba/8
+image	2149	tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/warm-sun-cool-shadow/expected.png	256	256	81cf072a0b34207a	Rgba/8
 image	2150	tools/render-test/testdata/style-spec/tests/static/light/intensity/default/expected.png	64	64	e0c21c1f6ee2fdb5	Rgba/8
 image	2151	tools/render-test/testdata/style-spec/tests/static/light/intensity/function/expected.png	64	64	77919aa1e5fc4ef5	Rgba/8
 image	2152	tools/render-test/testdata/style-spec/tests/static/light/intensity/global-state/expected-native.png	64	64	e8b615c5eef21ef5	Rgba/8
@@ -8071,11 +8071,11 @@ pair	self	1621	1621	3fc072b020c49ba6	count 0 ac2fb2d66b4ede93
 pair	sibling	1621	1622	3fc072b020c49ba6	count 8298 b7f620a79c353fd0
 pair	sibling-strict	1621	1622	0000000000000000	count 18280 5de89e900ae93575
 pair	self	1622	1622	3fc072b020c49ba6	count 0 cca5480e7b43dea1
-pair	sibling	1622	1623	3fc072b020c49ba6	count 18499 3488fc77ef407b5a
-pair	sibling-strict	1622	1623	0000000000000000	count 20436 366952ef75c6db54
-pair	self	1623	1623	3fc072b020c49ba6	count 0 7985ab623aeaee11
-pair	sibling	1623	1624	3fc072b020c49ba6	count 20010 ab5b2a16f4219f65
-pair	sibling-strict	1623	1624	0000000000000000	count 28511 28e9b9a40d4220c6
+pair	sibling	1622	1623	3fc072b020c49ba6	count 18468 13eae82a4488feda
+pair	sibling-strict	1622	1623	0000000000000000	count 20441 91171eb9418e2d42
+pair	self	1623	1623	3fc072b020c49ba6	count 0 9a90fdb7b06f9ddd
+pair	sibling	1623	1624	3fc072b020c49ba6	count 20236 762382830981faa4
+pair	sibling-strict	1623	1624	0000000000000000	count 28567 70f701a6ddf5f196
 pair	self	1624	1624	3fc072b020c49ba6	count 0 008c1128f1948580
 pair	sibling	1624	1625	3fc072b020c49ba6	count 4798 3d76f79f1dbc40e6
 pair	sibling-strict	1624	1625	0000000000000000	count 13675 90588b88186841ed
@@ -8083,11 +8083,11 @@ pair	self	1625	1625	3fc072b020c49ba6	count 0 0b28c583bd7c968d
 pair	sibling	1625	1626	3fc072b020c49ba6	count 12051 0b4a7aa34e444412
 pair	sibling-strict	1625	1626	0000000000000000	count 16640 3d5c645f131540b7
 pair	self	1626	1626	3fc072b020c49ba6	count 0 7cb0a7ca70ddbf03
-pair	sibling	1626	1627	3fc072b020c49ba6	count 21377 a7d2ec776c9054a7
-pair	sibling-strict	1626	1627	0000000000000000	count 23120 e4702e3b2f94eb6c
-pair	self	1627	1627	3fc072b020c49ba6	count 0 84099657ae61e889
-pair	sibling	1627	1628	3fc072b020c49ba6	count 23777 973a2c29cdd09e05
-pair	sibling-strict	1627	1628	0000000000000000	count 29731 c77d2bbc82473268
+pair	sibling	1626	1627	3fc072b020c49ba6	count 21193 45e72dd7ec53963c
+pair	sibling-strict	1626	1627	0000000000000000	count 22965 656ec986705fd2e0
+pair	self	1627	1627	3fc072b020c49ba6	count 0 ead094489a934d6b
+pair	sibling	1627	1628	3fc072b020c49ba6	count 23757 a020ec0664198d6c
+pair	sibling-strict	1627	1628	0000000000000000	count 29830 4c4ac07463a99c5b
 pair	self	1628	1628	3fc072b020c49ba6	count 0 aac87ccc373e2e2a
 pair	sibling	1628	1629	3fc072b020c49ba6	count 9450 b9d0448a55ce7c70
 pair	sibling-strict	1628	1629	0000000000000000	count 22753 f69520ba4fdce013
@@ -9474,20 +9474,20 @@ pair	self	2038	2038	3fc072b020c49ba6	count 0 c39c21c2778774c3
 pair	sibling	2038	2039	3fc072b020c49ba6	count 21931 6e06ddb5f34e01aa
 pair	sibling-strict	2038	2039	0000000000000000	count 25192 c933eb3a0457e5a7
 pair	self	2039	2039	3fc072b020c49ba6	count 0 f7ea7f2ca84c4ff0
-pair	sibling	2039	2040	3fc072b020c49ba6	count 16335 1d2045dc78618139
-pair	sibling-strict	2039	2040	0000000000000000	count 32996 db2a410e8d7d1677
-pair	self	2040	2040	3fc072b020c49ba6	count 0 57782267b3afc021
-pair	sibling	2040	2041	3fc072b020c49ba6	count 18270 56cead57969a4ce9
-pair	sibling-strict	2040	2041	0000000000000000	count 36486 fa2c626c23165869
+pair	sibling	2039	2040	3fc072b020c49ba6	count 16340 0ada0b78343785ec
+pair	sibling-strict	2039	2040	0000000000000000	count 32748 abd09377bd076983
+pair	self	2040	2040	3fc072b020c49ba6	count 0 1ab28e3ab88a2a66
+pair	sibling	2040	2041	3fc072b020c49ba6	count 18214 dfe9080c26e27ebc
+pair	sibling-strict	2040	2041	0000000000000000	count 36200 8a445ae73d897553
 pair	self	2041	2041	3fc072b020c49ba6	count 0 be45f243c00fbd02
 pair	sibling	2041	2042	3fc072b020c49ba6	count 27089 95726b64ab3773ce
 pair	sibling-strict	2041	2042	0000000000000000	count 31475 85d4c082ab9ad5c6
 pair	self	2042	2042	3fc072b020c49ba6	count 0 00fe5e635d30307d
-pair	sibling	2042	2043	3fc072b020c49ba6	count 18856 1ff2ac90f4e615ae
-pair	sibling-strict	2042	2043	0000000000000000	count 18858 dc25eb45f38b4a23
-pair	self	2043	2043	3fc072b020c49ba6	count 0 5c9ff2d8343e609a
-pair	sibling	2043	2044	3fc072b020c49ba6	count 22058 ecf780fc0473bff5
-pair	sibling-strict	2043	2044	0000000000000000	count 29073 2138eb622e5ff960
+pair	sibling	2042	2043	3fc072b020c49ba6	count 16496 cefc444c4068766a
+pair	sibling-strict	2042	2043	0000000000000000	count 17836 30988e9966dc2689
+pair	self	2043	2043	3fc072b020c49ba6	count 0 03ba75be09edfae4
+pair	sibling	2043	2044	3fc072b020c49ba6	count 19928 a60be01909f2a538
+pair	sibling-strict	2043	2044	0000000000000000	count 28203 dc5c6a4c565af542
 pair	self	2044	2044	3fc072b020c49ba6	count 0 59eb9145d6916ef7
 pair	sibling	2044	2045	3fc072b020c49ba6	count 14603 1f0eb3fd79b37503
 pair	sibling-strict	2044	2045	0000000000000000	count 18329 d0f29882ba14bb41
@@ -9702,34 +9702,34 @@ pair	cross	2118	2117	3fc072b020c49ba6	count 18541 357f455e189c7a3d
 pair	sibling	2117	2115	3fc072b020c49ba6	count 0 8eb7cd013dbecb30
 pair	sibling-strict	2117	2115	0000000000000000	count 152659 360b99d05258f387
 pair	self	2119	2119	3fc072b020c49ba6	count 0 e995623d746b2325
-pair	self	2120	2120	3fc072b020c49ba6	count 0 144689659649bb9b
-pair	sibling	2120	2121	3fc072b020c49ba6	count 20668 cc2de27055e8828a
-pair	sibling-strict	2120	2121	0000000000000000	count 27771 f3d44fa3ebe38896
-pair	self	2121	2121	3fc072b020c49ba6	count 0 ed749d8afe6f3ea7
-pair	sibling	2121	2122	3fc072b020c49ba6	count 5852 73ab115b94f4d1fc
-pair	sibling-strict	2121	2122	0000000000000000	count 15482 0b1868d65d7e8b46
-pair	self	2122	2122	3fc072b020c49ba6	count 0 339010f9e830c6e4
-pair	sibling	2122	2123	3fc072b020c49ba6	count 175 e17a8bff92a25845
-pair	sibling-strict	2122	2123	0000000000000000	count 13423 d91e383b1b0b4a46
-pair	self	2123	2123	3fc072b020c49ba6	count 0 89425caf7670c064
-pair	sibling	2123	2124	3fc072b020c49ba6	count 5919 58bab3cb8707b98a
-pair	sibling-strict	2123	2124	0000000000000000	count 15285 567dcae3c6b9b994
-pair	self	2124	2124	3fc072b020c49ba6	count 0 27d3d18b52586b7c
-pair	sibling	2124	2125	3fc072b020c49ba6	count 7189 a06c522228301972
-pair	sibling-strict	2124	2125	0000000000000000	count 15683 04b0bb02b9c4ab10
+pair	self	2120	2120	3fc072b020c49ba6	count 0 02dd78916e9a08d1
+pair	sibling	2120	2121	3fc072b020c49ba6	count 21016 43b59f76e3062e80
+pair	sibling-strict	2120	2121	0000000000000000	count 28259 fed153f32d3dfc34
+pair	self	2121	2121	3fc072b020c49ba6	count 0 872b979585a506fd
+pair	sibling	2121	2122	3fc072b020c49ba6	count 5868 ec706d081cebfe88
+pair	sibling-strict	2121	2122	0000000000000000	count 15519 ac287e7211ebed5b
+pair	self	2122	2122	3fc072b020c49ba6	count 0 127b8b08ae15628b
+pair	sibling	2122	2123	3fc072b020c49ba6	count 160 4af8708d0bea0abb
+pair	sibling-strict	2122	2123	0000000000000000	count 11998 e02966a4f27ca15b
+pair	self	2123	2123	3fc072b020c49ba6	count 0 d91ec11b79083bb8
+pair	sibling	2123	2124	3fc072b020c49ba6	count 5936 24a69bfb473c8bde
+pair	sibling-strict	2123	2124	0000000000000000	count 15286 3b98adfc35f911d7
+pair	self	2124	2124	3fc072b020c49ba6	count 0 ba4b79533d235289
+pair	sibling	2124	2125	3fc072b020c49ba6	count 7227 c933d71030c675c2
+pair	sibling-strict	2124	2125	0000000000000000	count 15664 61677ec727741257
 pair	self	2125	2125	3fc072b020c49ba6	count 0 1eb4431a1f94263f
-pair	sibling	2125	2126	3fc072b020c49ba6	count 7452 d9c7d707a6ce98f0
-pair	sibling-strict	2125	2126	0000000000000000	count 20334 194f648703f0a7de
-pair	self	2126	2126	3fc072b020c49ba6	count 0 776e823ea408c835
-pair	sibling	2126	2127	3fc072b020c49ba6	count 12375 d48ff8b3d54abdb0
-pair	sibling-strict	2126	2127	0000000000000000	count 23303 b466b53e42327a72
-pair	self	2127	2127	3fc072b020c49ba6	count 0 b14d1759a3b6de84
-pair	sibling	2127	2126	3fc072b020c49ba6	count 12375 30419ae42347b928
-pair	sibling-strict	2127	2126	0000000000000000	count 23303 b466b53e42327a72
+pair	sibling	2125	2126	3fc072b020c49ba6	count 7487 445423d24ccf84d0
+pair	sibling-strict	2125	2126	0000000000000000	count 20365 d6b244692ba82bfc
+pair	self	2126	2126	3fc072b020c49ba6	count 0 d43bf1e4bbf2bbb7
+pair	sibling	2126	2127	3fc072b020c49ba6	count 12639 6aaf325fd48d1622
+pair	sibling-strict	2126	2127	0000000000000000	count 23734 15b718a7f07e28af
+pair	self	2127	2127	3fc072b020c49ba6	count 0 0b254608a741f685
+pair	sibling	2127	2126	3fc072b020c49ba6	count 12639 e59f30c5979bdb60
+pair	sibling-strict	2127	2126	0000000000000000	count 23734 15b718a7f07e28af
 pair	self	2128	2128	3fc072b020c49ba6	count 0 c714f0a64ff23b61
 pair	sibling	2128	2130	3fc072b020c49ba6	count 2532 f3fb5e16c0ba312a
 pair	sibling-strict	2128	2130	0000000000000000	count 5007 938650d9cc83e938
-pair	self	2129	2129	3fc072b020c49ba6	count 0 3dc63c9254136c14
+pair	self	2129	2129	3fc072b020c49ba6	count 0 b509aa33e012ddfb
 pair	self	2130	2130	3fc072b020c49ba6	count 0 49cc883dae26ee05
 pair	sibling	2130	2128	3fc072b020c49ba6	count 2532 f9f3367f30785bab
 pair	sibling-strict	2130	2128	0000000000000000	count 5007 938650d9cc83e938
@@ -9775,17 +9775,17 @@ pair	sibling	2144	2148	3fc072b020c49ba6	count 11964 86457c3dc590027e
 pair	sibling-strict	2144	2148	0000000000000000	count 15830 020303afe0fb7611
 pair	self	2145	2145	3fc072b020c49ba6	count 0 58e8caef7bb1a4ff
 pair	self	2146	2146	3fc072b020c49ba6	count 0 e468e40526286c5b
-pair	sibling	2146	2147	3fc072b020c49ba6	count 38625 faeceb0c52a98c89
-pair	sibling-strict	2146	2147	0000000000000000	count 48080 3de6ddc4d03474b2
-pair	self	2147	2147	3fc072b020c49ba6	count 0 bc0e8a68854fe9c5
-pair	sibling	2147	2149	3fc072b020c49ba6	count 30875 4aed9f6ca12fa15f
-pair	sibling-strict	2147	2149	0000000000000000	count 63986 fb78e1a2a9cbb431
+pair	sibling	2146	2147	3fc072b020c49ba6	count 39800 2844419013912e84
+pair	sibling-strict	2146	2147	0000000000000000	count 48185 b30a51ed00caa208
+pair	self	2147	2147	3fc072b020c49ba6	count 0 8c174ac3322e1f79
+pair	sibling	2147	2149	3fc072b020c49ba6	count 31342 2d323684c2510212
+pair	sibling-strict	2147	2149	0000000000000000	count 64380 028c53abba8b62f9
 pair	self	2148	2148	3fc072b020c49ba6	count 0 3b87ea80d506cff3
 pair	sibling	2148	2144	3fc072b020c49ba6	count 11964 0a8623a46ff3c7ce
 pair	sibling-strict	2148	2144	0000000000000000	count 15830 020303afe0fb7611
-pair	self	2149	2149	3fc072b020c49ba6	count 0 9e3d023dd2d9abcf
-pair	sibling	2149	2147	3fc072b020c49ba6	count 30875 2b2356540d22da4c
-pair	sibling-strict	2149	2147	0000000000000000	count 63986 fb78e1a2a9cbb431
+pair	self	2149	2149	3fc072b020c49ba6	count 0 6110abe151decf1a
+pair	sibling	2149	2147	3fc072b020c49ba6	count 31342 82cdff74dd0145b7
+pair	sibling-strict	2149	2147	0000000000000000	count 64380 028c53abba8b62f9
 pair	self	2150	2150	3fc072b020c49ba6	count 0 633a8611035029e5
 pair	sibling	2150	2151	3fc072b020c49ba6	count 432 163b46975774a785
 pair	sibling-strict	2150	2151	0000000000000000	count 432 163b46975774a785
