@@ -2,19 +2,21 @@
 
 What each test of [mln-rs](https://github.com/maplibre/mln-rs), the Rust
 renderer, did on macOS with Metal. `build.sh gate` and `build.sh parity` expect
-the same of this tree. Recorded from commit `79a30771c` with Rust 1.101.0 on an
-Apple M6 with macOS 27.0.1. The style spec's tests are those of
-`mise run deps:style-spec`.
+the same of this tree. Recorded from commit `5c7a19143` with Rust 1.101.0 on an
+Apple M6 with macOS 27.0.1, but for the render suite's other files, which are of
+`79a30771c`: the lines of the 14 tests that are new since stand there by hand, with
+what the tests do on macOS with Metal. No run has confirmed them on Linux, Windows
+or Android. The style spec's tests are those of `mise run deps:style-spec`.
 
 | File                         | Holds                                                                                                                                             | Read by                              |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `nextest/<crate>.json`       | Unit and integration tests: 4143, of which 4131 pass, 5 are ignored and 7 are skipped                                                             | `tools/parity`                       |
+| `nextest/<crate>.json`       | Unit and integration tests: 4234, of which 4222 pass, 5 are ignored and 7 are skipped                                                             | `tools/parity`                       |
 | `nextest/engine-mlt-v2.json` | The 4 unit tests that the engine's feature `mlt-v2`, which is off by default, adds                                                                | the same                             |
-| `render-macos-metal.json`    | The render and query tests: 2506, of which 2396 pass and 110 are ignored. `difference` is the share of pixels that differ from the expected image | `build.sh render-test --compare`     |
-| `render-macos-vulkan.json`   | The same tests drawn with Vulkan, through MoltenVK: 2399 pass and 107 are ignored                                                                 | `build.sh render-test --compare`     |
-| `render-linux-vulkan.json`   | The same on Linux with lavapipe, Mesa's software driver: 2400 pass and 106 are ignored                                                            | `build.sh render-test --compare`     |
-| `render-windows-d3d12.json`  | The same on Windows with WARP, Direct3D 12's software adapter: 2398 pass, 107 are ignored and one fails                                           | `build.sh render-test --compare`     |
-| `render-android-opengl.json` | The same on Android's emulator with OpenGL ES: 2321 pass, 135 are ignored and 50 fail                                                             | `build.sh render-test --compare`     |
+| `render-macos-metal.json`    | The render and query tests: 2520, of which 2410 pass and 110 are ignored. `difference` is the share of pixels that differ from the expected image | `build.sh render-test --compare`     |
+| `render-macos-vulkan.json`   | The same tests drawn with Vulkan, through MoltenVK: 2413 pass and 107 are ignored                                                                 | `build.sh render-test --compare`     |
+| `render-linux-vulkan.json`   | The same on Linux with lavapipe, Mesa's software driver: 2414 pass and 106 are ignored                                                            | `build.sh render-test --compare`     |
+| `render-windows-d3d12.json`  | The same on Windows with WARP, Direct3D 12's software adapter: 2412 pass, 107 are ignored and one fails                                           | `build.sh render-test --compare`     |
+| `render-android-opengl.json` | The same on Android's emulator with OpenGL ES: 2335 pass, 135 are ignored and 50 fail                                                             | `build.sh render-test --compare`     |
 | `render-varying.json`        | Those whose `difference` changes from run to run, though they pass each time                                                                      | the same                             |
 | `expression.json`            | The expression tests: 659, of which 98 fail                                                                                                       | `build.sh expression-test --compare` |
 | `c-abi.json`                 | The C ABI suite's 501 cases, of which one fails, and its four exit programs                                                                       | `build.sh c-abi-test`                |
@@ -92,3 +94,8 @@ with their default features, and `mln-rs-example-common` with `webgpu` as well.
 `nextest/engine-mlt-v2.json` is from the engine with `mlt-v2` in place of `mlt`, without
 the tests that `nextest/engine.json` has too. `not_in_baseline` lists the tests
 that only another backend's feature builds.
+
+`a_gpu_map_draws_and_animates_forecast_icons_and_ocean_pattern` of
+`nextest/example-common.json` passed in the recorded run, and is expected to pass
+here. Rust's depends on timing: alone on that machine it ends with "frame never
+settled" each time.

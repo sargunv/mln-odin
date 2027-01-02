@@ -9,6 +9,8 @@
  {"binary_id":"mln-rs-plugin-c","path":"tests::clock_now_ns_is_none_outside_a_plugin_callback","result":"pass"},
  {"binary_id":"mln-rs-plugin-c::plugin_c","path":"clip_plugin::clip_plugin_works_across_c_plugin_abi","result":"pass"},
  {"binary_id":"mln-rs-plugin-c::plugin_c","path":"debug_overlays_plugin::debug_overlays_render_tests_via_c_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"dynamic_loading::a_still_captures_both_gpu_and_cpu_sprites_from_a_dynamic_module","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"dynamic_loading::a_still_waits_for_a_pattern_requested_without_any_source_tiles","result":"pass"},
  {"binary_id":"mln-rs-plugin-c::plugin_c","path":"dynamic_loading::library_path_loads_dynamic_test_plugin_with_config_and_default","result":"pass"},
  {"binary_id":"mln-rs-plugin-c::plugin_c","path":"dynamic_loading::library_path_reports_not_found_for_missing_file_or_symbol","result":"pass"},
  {"binary_id":"mln-rs-plugin-c::plugin_c","path":"expression_plugin::expression_plugins_round_trip_and_drop_cleanly_over_c_plugin_abi","result":"pass"},
@@ -37,6 +39,7 @@
  {"binary_id":"mln-rs-plugin-c::plugin_c","path":"source_plugin::invalid_style_option_override_rejects_source","result":"pass"},
  {"binary_id":"mln-rs-plugin-c::plugin_c","path":"source_plugin::missing_failed_and_unanswered_tile_requests_complete_cleanly","result":"pass"},
  {"binary_id":"mln-rs-plugin-c::plugin_c","path":"space_plugin::space_layers_render_through_the_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"sprite_plugin::vector_sprites_render_tests_via_c_plugin_abi","result":"pass"},
  {"binary_id":"mln-rs-plugin-c::plugin_c","path":"tile_geometry_plugin::plugin_tile_geometry_empty_unsupported_and_error_do_not_blank_sibling_layers","result":"pass"}
 ]
 }

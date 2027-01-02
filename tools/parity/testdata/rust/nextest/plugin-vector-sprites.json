@@ -1,0 +1,15 @@
+{
+"package": "mln-rs-vector-sprites",
+"binaries": [
+ {"binary_id":"mln-rs-vector-sprites","binary_name":"mln_vector_sprites","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-vector-sprites::render_tests","binary_name":"render_tests","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-vector-sprites","path":"tests::invalid_size_option_is_rejected","result":"pass"},
+ {"binary_id":"mln-rs-vector-sprites","path":"tests::size_option_preserves_aspect_ratio_and_logical_dimensions_across_densities","result":"pass"},
+ {"binary_id":"mln-rs-vector-sprites","path":"tests::size_option_preserves_requested_scale_for_thin_aspect_ratios","result":"pass"},
+ {"binary_id":"mln-rs-vector-sprites","path":"tests::size_option_scales_down_large_viewboxes","result":"pass"},
+ {"binary_id":"mln-rs-vector-sprites::render_tests","path":"vector_icons","result":"pass"},
+ {"binary_id":"mln-rs-vector-sprites::render_tests","path":"vector_icons_with_tile_workers","result":"pass"}
+]
+}
