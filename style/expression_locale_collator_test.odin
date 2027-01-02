@@ -24,7 +24,7 @@ debug_text :: proc(c_: ^Locale_Collator) -> string {
 }
 
 @(test)
-expression__locale__collator__tests__sensitivity_selects_what_tells_strings_apart :: proc(t: ^testing.T) {
+expression__locale__collator__tests__locale__sensitivity_selects_what_tells_strings_apart :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
 		return
@@ -53,7 +53,7 @@ expression__locale__collator__tests__sensitivity_selects_what_tells_strings_apar
 }
 
 @(test)
-expression__locale__collator__tests__locale_and_extensions_select_the_order :: proc(t: ^testing.T) {
+expression__locale__collator__tests__locale__locale_and_extensions_select_the_order :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
 		return
@@ -78,7 +78,7 @@ expression__locale__collator__tests__locale_and_extensions_select_the_order :: p
 }
 
 @(test)
-expression__locale__collator__tests__resolved_locale_keeps_the_honored_extensions :: proc(t: ^testing.T) {
+expression__locale__collator__tests__locale__resolved_locale_keeps_the_honored_extensions :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
 		return
