@@ -327,6 +327,9 @@ when FEATURE_VIDEO {
 		stepping:            bool, // atomic
 		// After the first frame, a failure ends playback instead of trying another URL.
 		published_any_frame: bool, // atomic
+		// Whether the current item is ready to play, which a step finds out. Its
+		// first frame can come before.
+		ready:               bool, // atomic
 		source_mutex:        sync.Mutex,
 		// The active URL attempt's byte source, cancelled when replaced or closed.
 		source:              ^mln_engine.Byte_Source, // guarded by source_mutex. Strong; may be nil.
@@ -499,7 +502,7 @@ when FEATURE_VIDEO {
 		shared_on_video(
 			player.shared,
 			support.task_make(position, proc(position: ^time.Duration, step: Shared_On_Video_Step) {
-					video_seek_to(step.video, position^)
+					video_seek_to(step.video, step.shared, position^)
 				}, support.process_allocator()),
 		)
 	}
@@ -611,13 +614,16 @@ when FEATURE_VIDEO {
 				}
 			}
 			free_all(context.temp_allocator)
-			// A paused player needs its first frame, then only seek completion,
+			// A paused player needs its first frame and the steps until its item
+			// is ready, which seek where asked before. Then only seek completion,
 			// resume, GPU refusal or shutdown can require another read.
 			phase := shared_phase(shared)
 			if phase == .Closed {
 				return
 			}
-			if phase == .Paused && sync.atomic_load_explicit(&shared.published_any_frame, .Acquire) {
+			if phase == .Paused &&
+			   sync.atomic_load_explicit(&shared.published_any_frame, .Acquire) &&
+			   sync.atomic_load_explicit(&shared.ready, .Acquire) {
 				sync.park(&shared.thread.parker)
 			} else {
 				park_timeout(&shared.thread.parker, poll)
@@ -652,7 +658,6 @@ when FEATURE_VIDEO {
 		item:   ^AV.PlayerItem, // Strong (+1).
 		// The loader of a URL read through the map's storage, and its queue.
 		loader: Item_Loader, // Owned.
-		ready:  bool,
 	}
 
 	// An item's loader, and the queue that calls it.
@@ -739,6 +744,7 @@ when FEATURE_VIDEO {
 	@(private = "file")
 	video_detach_item :: proc(self: ^Video, shared: ^Shared) {
 		shared_cancel_source(shared)
+		sync.atomic_store_explicit(&shared.ready, false, .Release)
 		if item, ok := self.item.?; ok {
 			self.item = nil
 			item_close(item)
@@ -843,8 +849,8 @@ when FEATURE_VIDEO {
 	}
 
 	@(private = "file")
-	video_seek_to :: proc(self: ^Video, position: time.Duration) {
-		if item, ok := &self.item.?; ok && item.ready {
+	video_seek_to :: proc(self: ^Video, shared: ^Shared, position: time.Duration) {
+		if sync.atomic_load_explicit(&shared.ready, .Acquire) {
 			video_seek(self, position)
 		} else {
 			self.pending_seek = position
@@ -897,16 +903,16 @@ when FEATURE_VIDEO {
 		if status != .ReadyToPlay {
 			return
 		}
-		if !item.ready {
+		if !sync.atomic_load_explicit(&shared.ready, .Acquire) {
 			if !has_video_track(item.item) {
 				video_open_next(self, shared)
 				return
 			}
-			item.ready = true
 			if position, asked := self.pending_seek.?; asked {
 				self.pending_seek = nil
 				video_seek(self, position)
 			}
+			sync.atomic_store_explicit(&shared.ready, true, .Release)
 		}
 		now, duration, rate := item.item->currentTime(), item.item->duration(), self.player->rate()
 		end, has_end := video_time_seconds(duration)
