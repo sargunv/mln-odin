@@ -145,7 +145,7 @@ decode :: proc(path: string) -> (d: Decoded, err_text: string) {
 	}
 	defer delete(data)
 	rgba: []u8
-	d.width, d.height, rgba, err_text = decode_rgba8_png(data)
+	d.width, d.height, rgba, err_text = decode_png8(data)
 	if err_text != "" {
 		return {}, err_text
 	}
@@ -160,17 +160,18 @@ decode :: proc(path: string) -> (d: Decoded, err_text: string) {
 	return d, ""
 }
 
-// The straight pixels of a PNG of 8-bit RGBA without interlacing, which every
-// expected image is; any other PNG is an error. This package can't import the
+// The straight pixels, widened to RGBA, of a PNG of 8-bit RGB or RGBA without
+// interlacing, which every expected image is; any other PNG is an error. This package can't import the
 // engine, whose `decode_png` reads the others too. The caller frees `rgba` with
 // `delete`.
-decode_rgba8_png :: proc(data: []u8) -> (width, height: int, rgba: []u8, err_text: string) {
+decode_png8 :: proc(data: []u8) -> (width, height: int, rgba: []u8, err_text: string) {
 	SIGNATURE :: "\x89PNG\r\n\x1a\n"
 	// A chunk's length, its type and its CRC.
 	CHUNK_OVERHEAD :: 12
 	if !strings.has_prefix(string(data), SIGNATURE) {
 		return 0, 0, nil, "no PNG signature"
 	}
+	channels := 4
 	zlib := make([dynamic]u8)
 	defer delete(zlib)
 	rest := data[len(SIGNATURE):]
@@ -190,8 +191,15 @@ decode_rgba8_png :: proc(data: []u8) -> (width, height: int, rgba: []u8, err_tex
 		body := checked[4:]
 		switch string(checked[:4]) {
 		case "IHDR":
-			if size != 13 || !slice.equal(body[8:], []u8{8, 6, 0, 0, 0}) {
-				return 0, 0, nil, "not a PNG of 8-bit RGBA without interlacing"
+			if size != 13 {
+				return 0, 0, nil, "a PNG header of another size"
+			}
+			switch {
+			case slice.equal(body[8:], []u8{8, 6, 0, 0, 0}):
+			case slice.equal(body[8:], []u8{8, 2, 0, 0, 0}):
+				channels = 3
+			case:
+				return 0, 0, nil, "not a PNG of 8-bit RGB or RGBA without interlacing"
 			}
 			width = int(endian.unchecked_get_u32be(body))
 			height = int(endian.unchecked_get_u32be(body[4:]))
@@ -205,21 +213,21 @@ decode_rgba8_png :: proc(data: []u8) -> (width, height: int, rgba: []u8, err_tex
 	if width == 0 || height == 0 {
 		return 0, 0, nil, "a PNG without pixels"
 	}
-	stride := width * 4
+	stride := width * channels
 	// Each row follows the number of its filter.
 	filtered := make([dynamic]u8)
 	defer delete(filtered)
 	if err := deflate.decompress_zlib_from_bytes(&filtered, zlib[:], (1 + stride) * height); err != nil {
 		return 0, 0, nil, fmt.tprintf("the PNG's pixels: %v", err)
 	}
-	rgba = make([]u8, stride * height)
+	pixels := make([]u8, stride * height)
 	for y in 0 ..< height {
 		source := filtered[y * (1 + stride):][:1 + stride]
-		row := rgba[y * stride:][:stride]
+		row := pixels[y * stride:][:stride]
 		for x in 0 ..< stride {
-			left := int(row[x - 4]) if x >= 4 else 0
-			up := int(rgba[(y - 1) * stride + x]) if y > 0 else 0
-			up_left := int(rgba[(y - 1) * stride + x - 4]) if y > 0 && x >= 4 else 0
+			left := int(row[x - channels]) if x >= channels else 0
+			up := int(pixels[(y - 1) * stride + x]) if y > 0 else 0
+			up_left := int(pixels[(y - 1) * stride + x - channels]) if y > 0 && x >= channels else 0
 			predicted: int
 			switch source[0] {
 			case 0:
@@ -232,11 +240,20 @@ decode_rgba8_png :: proc(data: []u8) -> (width, height: int, rgba: []u8, err_tex
 			case 4:
 				predicted = paeth(left, up, up_left)
 			case:
-				delete(rgba)
+				delete(pixels)
 				return 0, 0, nil, "a PNG row of an unknown filter"
 			}
 			row[x] = source[1 + x] + u8(predicted)
 		}
+	}
+	if channels == 4 {
+		return width, height, pixels, ""
+	}
+	defer delete(pixels)
+	rgba = make([]u8, width * height * 4)
+	for i in 0 ..< width * height {
+		copy(rgba[i * 4:], pixels[i * 3:][:3])
+		rgba[i * 4 + 3] = 255
 	}
 	return width, height, rgba, ""
 }

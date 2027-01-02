@@ -20,4 +20,5 @@ feature of `mln_gfx` and `gpu-conformance` of `mln_builtins`. It registers the
 plugins with a host that keeps their programs, as `tools/plugin_programs` does.
 
 `HeatmapShapeShader`'s vertex stage is digested without the two backquotes of
-its comment on `offset.x *= ...`, which a raw string of Odin can't hold.
+its comment on `offset.x *= ...`, which a raw string of Odin can't hold, and the
+fragment stages of `HillshadeShader` and `TerrainHillshadeShader` without any.

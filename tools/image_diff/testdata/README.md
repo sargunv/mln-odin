@@ -48,7 +48,7 @@ pair at column 1 (a vector chunk) and at column 65 (the remainder); Rust's
 counts differ between the two. No expected-image pair of the suite is
 affected at the thresholds it uses.
 
-Every expected image is 8-bit RGBA without interlacing, the only PNG that the
+Every expected image is 8-bit RGB or RGBA without interlacing, the only PNG that the
 tests' own decoder reads: the engine's `decode_png`, which reads the others
 too, is no dependency of this package.
 
@@ -57,8 +57,8 @@ too, is no dependency of this package.
 The oracle, the Rust program that wrote these files, is not in this tree. It ran
 from the root of mln-rs, on an aarch64 Mac, with the style spec's tests installed.
 
-For the images that mln-rs d24c553fc to 8ed253ce8 changed, `differing_pixels` of mln-rs made their lines again. The two
-tests that are new there, `static/light-shadow-intensity/offscreen-roof` and `terrain-ridge`, have none yet.
+Another Rust program made the `image` and `pair` lines again for mln-rs 5c7a19143. It also writes those of 79a30771c, byte
+for byte.
 
 The files need making again when an expected image, an expectation or a test's
 threshold changes, or when mln-rs moves to another blazediff or png version. The
