@@ -1016,7 +1016,14 @@ cmd_gen() {
 			;;
 		esac
 		ran=$((ran + 1))
-		if ! (cd "$COLL" && "$bin" "$@"); then
+		if ! (
+			# tools/spirv starts thousands of short processes, and a mise shim loads mise
+			# for each: look in the shims last.
+			shims=${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims
+			PATH=$(echo ":$PATH:" | sed -e "s#:$shims:#:#g" -e 's#^:##')$shims
+			export PATH
+			cd "$COLL" && "$bin" "$@"
+		); then
 			echo "build.sh: gen: $tool failed" >&2
 			failed="$failed $tool"
 		fi

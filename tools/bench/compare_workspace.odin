@@ -1,6 +1,6 @@
 package mln_tools_bench
 
-// Git worktree preparation, harness overlay, builds through the build driver,
+// The base's checkout, harness overlay, builds through the build driver,
 // file locking, and kept-sample storage for benchmark comparisons.
 //
 // Both sides are built by this checkout's `build.sh bench --build`, for
@@ -141,14 +141,15 @@ has_layout_probe :: proc(tree: string) -> bool {
 	return err == nil && strings.contains(string(config), "MLN_BENCH_LAYOUT_PROBE")
 }
 
-// Whether the worktree at `tree` has `commit` checked out.
+// Whether the clone at `tree` has `commit` checked out.
 @(private = "file", require_results)
 is_at :: proc(tree, commit: string) -> bool {
 	head, err := git(tree, {"rev-parse", "HEAD"})
 	return err == nil && head == commit
 }
 
-// Checks `commit` out at `tree`, a worktree of the checkout's repository, and
+// Checks `commit` out at `tree`, a clone that borrows the objects of the
+// checkout's repository, which keeps no record of it as it does of a worktree, and
 // with `overlay` lays this checkout's harness over it: `tools/bench`, the
 // fixture manifest it embeds, and each library's `bench` files, in place of all
 // that the commit has in the same directory; a directory whose `bench` files
@@ -158,7 +159,7 @@ is_at :: proc(tree, commit: string) -> bool {
 // The error text lives in temp memory.
 @(private, require_results)
 prepare_tree :: proc(root, tree, commit: string, overlay: bool) -> (err: Maybe(string)) {
-	if os.exists(join(tree, ".git")) {
+	if os.is_directory(join(tree, ".git")) {
 		// With the overlay, the tree keeps the harness of the last
 		// comparison when it has the commit already. Without, it goes back
 		// to the commit's: checking out writes only the files that differ.
@@ -170,7 +171,8 @@ prepare_tree :: proc(root, tree, commit: string, overlay: bool) -> (err: Maybe(s
 		if os.exists(tree) {
 			common.path_error(tree, os.remove_all(tree)) or_return
 		}
-		_ = git(root, {"worktree", "add", "-q", "--force", "--detach", tree, commit}) or_return
+		_ = git(root, {"clone", "-q", "--shared", "--no-checkout", ".", tree}) or_return
+		_ = git(tree, {"checkout", "-q", "--detach", commit}) or_return
 	}
 	if overlay {
 		sync_dir(join(root, "tools/bench"), join(tree, "tools/bench")) or_return
@@ -369,8 +371,8 @@ write_if_changed :: proc(path: string, contents: []u8) -> (err: Maybe(string)) {
 }
 
 // Holds the comparison's lock in `work` until the caller closes the file with
-// `os.close`, so that two comparisons from one checkout take turns with its
-// worktree. The error text lives in temp memory.
+// `os.close`, so that two comparisons from one checkout take turns with the
+// base's. The error text lives in temp memory.
 @(private, require_results)
 lock :: proc(work: string) -> (file: ^os.File, err: Maybe(string)) {
 	path := join(work, "lock")

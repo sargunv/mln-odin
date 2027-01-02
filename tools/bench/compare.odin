@@ -4,7 +4,7 @@ package mln_tools_bench
 // against a Git ref, both sides running this checkout's harness, or with
 // `--own-harness` each side its own.
 //
-// The ref is checked out in a Git worktree under `<target>/bench-compare`,
+// The ref is checked out in a clone under `<target>/bench-compare`,
 // which the next comparison reuses, with this checkout's harness laid over it:
 // `tools/bench`, and the libraries' `bench` files, the entry points that
 // micro scenarios call. Both sides build with this checkout's compiler, build
