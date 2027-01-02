@@ -579,6 +579,73 @@ when mln_engine.FEATURE_BENCH {
 		return dependencies
 	}
 
+	// A label whose characters have no glyph stays when their vertical forms do:
+	// the ideographic comma, which the font lacks here, has the form U+FE11.
+	@(test)
+	port__layers__symbol__layout__a_label_with_only_vertical_glyphs_stays :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		load_vertical_forms :: proc(
+			url: string,
+			allocator: runtime.Allocator,
+			t: ^testing.T,
+		) -> (
+			pbf: [dynamic]u8,
+			ok: bool,
+		) {
+			if strings.has_suffix(url, "/12288-12543.pbf") {
+				return make([dynamic]u8, allocator), true
+			}
+			return load_glyphs(url, allocator, t)
+		}
+		registry_ := registry()
+		defer support.arc_release(registry_)
+		style, err := mln_style.style_from_json(
+			registry_.style,
+			`{"version": 8, "glyphs": "local://glyphs/{fontstack}/{range}.pbf",
+			 "sources": {"source": {"type": "vector", "tiles": ["tiles"]}},
+			 "layers": [{"id": "labels", "type": "symbol", "source": "source", "layout": {
+				"text-field": ["get", "label"],
+				"text-font": ["NotoCJK"],
+				"text-writing-mode": ["horizontal", "vertical"]
+			 }}]}`,
+		)
+		if err != nil {
+			testing.fail_now(t, err.message)
+		}
+		defer mln_style.style_destroy(&style)
+		data := mln_engine.Tile_Tile_Data(
+			mln_engine.shared_geo_json_features_create(
+				slice.clone_to_dynamic([]mln_engine.Geo_Json_Feature{label_feature(1, {100, 100}, "、", 16.0)}),
+			),
+		)
+		defer mln_engine.tile_tile_data_destroy(&data)
+		layout, layout_err := mln_engine.tile_layout_make(
+			registry_,
+			&style,
+			"source",
+			proc(_: string) -> bool {return true},
+			0,
+			0,
+			0,
+			&data,
+			load_vertical_forms,
+			t,
+		)
+		if layout_err != nil {
+			testing.fail_now(t, layout_err.message)
+		}
+		defer mln_engine.tile_layout_destroy(&layout)
+		laid_out, run_err := mln_engine.tile_layout_run(&layout, mln_engine.tile_tile_data_clone(&data))
+		if run_err != nil {
+			testing.fail_now(t, run_err.message)
+		}
+		defer mln_engine.laid_out_destroy(&laid_out)
+		bucket := mln_engine.laid_out_bucket(&laid_out, Symbol_Bucket, "labels")
+		if testing.expect(t, bucket != nil, "the label's bucket") {
+			testing.expect_value(t, len(bucket.symbol_instances), 1)
+		}
+	}
+
 	// A point with `label` and `size`.
 	label_feature :: proc(id: u64, at: [2]i16, label: string, size: f64) -> mln_engine.Geo_Json_Feature {
 		properties := mln_style.value_object_make(context.allocator)

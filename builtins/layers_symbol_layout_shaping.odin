@@ -474,7 +474,7 @@ symbol_layout_prepare_symbols :: proc(
 		if text != nil {
 			self.text_images = max(self.text_images, text.images)
 		}
-		if text != nil || shaped.icon != nil {
+		if text != nil || !mln_engine.shaping_is_empty(&shaped.text.vertical) || shaped.icon != nil {
 			symbol_layout_add_feature(self, &layout_feature, feature, geometry, &shaped, icons, writer)
 		}
 	}
