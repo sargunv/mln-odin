@@ -126,7 +126,7 @@ text_orientation_write :: proc(self: ^Text_Orientation, w: ^mln_wire.Writer) {
 
 text_orientation_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Text_Orientation {
 	tag := mln_wire.reader_tag(r) or_return
-	if tag >= 2 {
+	if tag >= 4 {
 		mln_wire.reader_fail_tag(r)
 		return
 	}

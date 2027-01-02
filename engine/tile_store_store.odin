@@ -289,6 +289,7 @@ store_context_resolve :: proc(self: ^Store_Context, waiting: ^Waiting) -> (resum
 		&wait.glyphs,
 		self.file_source,
 		&self.inbox,
+		.Text,
 		self.allocator,
 	)
 	defer resolved_glyphs_destroy(&glyphs)
@@ -298,7 +299,16 @@ store_context_resolve :: proc(self: ^Store_Context, waiting: ^Waiting) -> (resum
 		inbox       = &self.inbox,
 	}
 	images: Resolved_Images
-	has_images := image_store_request_sprites(&self.images, &needs.images, &wait.images, &self.layer_resources, &cx)
+	failed_ranges, has_images := image_store_request_sprites(
+		&self.images,
+		&needs.images,
+		&wait.images,
+		&self.layer_resources,
+		&cx,
+		&self.glyphs,
+		&wait.glyphs,
+	)
+	defer mln_style.sorted_set_destroy(&failed_ranges)
 	if has_images {
 		images, has_images = image_store_resolve(&self.images, &needs.images, &wait.images, self.allocator)
 	}
@@ -319,6 +329,10 @@ store_context_resolve :: proc(self: ^Store_Context, waiting: ^Waiting) -> (resum
 		return {}, false
 	}
 
+	// An image that lacks a face lays out again with the labels that do.
+	for &range in mln_style.sorted_set_iter(&failed_ranges) {
+		mln_style.sorted_set_insert(&glyphs.failed, glyph_ranges_range_clone(&range, self.allocator))
+	}
 	// The resume takes over all of both pages, and of `glyphs` and
 	// `layer_resources` what is zeroed below.
 	glyph_page, image_page := dynamic_texture_atlas_pack_tile(
@@ -499,13 +513,15 @@ find :: proc(sources: ^map[Source_Key]Source_Tiles, key: Job_Tile_Key) -> (sourc
 @(private = "file")
 Layer_Images :: struct {
 	// What the layers of the last frame asked for.
-	used:    Image_Names, // Owned.
+	used:       Image_Names, // Owned.
 	// Those of them that are yet to come.
-	pending: Image_Dependencies, // Owned.
+	pending:    Image_Dependencies, // Owned.
 	// Those that failed, and that the next still image asks for again, as it does
 	// for the tiles'.
-	failed:  Image_Dependencies, // Owned.
-	wait:    Image_Wait, // Owned.
+	failed:     Image_Dependencies, // Owned.
+	wait:       Image_Wait, // Owned.
+	// The wait for the glyphs of the images that are text.
+	glyph_wait: Glyph_Wait, // Owned.
 }
 
 @(private = "file", require_results)
@@ -514,6 +530,7 @@ layer_images_make :: proc(allocator: runtime.Allocator) -> Layer_Images {
 		used = make(Image_Names, allocator),
 		pending = make(Image_Dependencies, allocator),
 		failed = make(Image_Dependencies, allocator),
+		glyph_wait = glyph_wait_default(allocator),
 	}
 }
 
@@ -523,7 +540,16 @@ layer_images_destroy :: proc(self: ^Layer_Images) {
 	image_dependencies_destroy(&self.pending)
 	image_dependencies_destroy(&self.failed)
 	image_wait_destroy(&self.wait)
+	glyph_wait_destroy(&self.glyph_wait)
 	self^ = {}
+}
+
+// Lets go of what the wait holds, as nothing is `pending` any more.
+@(private = "file")
+layer_images_end_wait :: proc(self: ^Layer_Images) {
+	image_wait_destroy(&self.wait)
+	self.glyph_wait.since = nil
+	mln_style.sorted_set_clear(&self.glyph_wait.no_local)
 }
 
 @(private = "file")
@@ -531,7 +557,7 @@ layer_images_clear :: proc(self: ^Layer_Images) {
 	image_names_clear(&self.used)
 	image_dependencies_clear(&self.pending)
 	image_dependencies_clear(&self.failed)
-	image_wait_destroy(&self.wait)
+	layer_images_end_wait(self)
 }
 
 // Removes the images of `wants` that `used` lacks. Whether there were any.
@@ -871,7 +897,7 @@ tile_store_request_layer_images :: proc(self: ^Tile_Store, wants: ^Image_Depende
 	remove_unused(&layer.failed, &layer.used)
 	if remove_unused(&layer.pending, &layer.used) {
 		if len(layer.pending) == 0 {
-			image_wait_destroy(&layer.wait)
+			layer_images_end_wait(layer)
 		} else {
 			sprites_wait_retain(&layer.wait.sprites, &layer.pending)
 		}
@@ -898,7 +924,17 @@ tile_store_resolve_layer_images :: proc(self: ^Tile_Store) {
 		file_source = ctx.file_source,
 		inbox       = &ctx.inbox,
 	}
-	if !image_store_request_sprites(&ctx.images, &layer.pending, &layer.wait, &ctx.layer_resources, &cx) {
+	failed_ranges, settled := image_store_request_sprites(
+		&ctx.images,
+		&layer.pending,
+		&layer.wait,
+		&ctx.layer_resources,
+		&cx,
+		&ctx.glyphs,
+		&layer.glyph_wait,
+	)
+	defer mln_style.sorted_set_destroy(&failed_ranges)
+	if !settled {
 		return
 	}
 	resolved, ok := image_store_resolve(&ctx.images, &layer.pending, &layer.wait, ctx.allocator)
@@ -907,12 +943,13 @@ tile_store_resolve_layer_images :: proc(self: ^Tile_Store) {
 	}
 	resolved_images_destroy(&resolved)
 	for id, want in layer.pending {
-		if image_store_retryable_sprite(&ctx.images, id) {
+		lacks_face := !mln_style.sorted_set_is_empty(&failed_ranges) && image_store_image(&ctx.images, id) == nil
+		if lacks_face || image_store_retryable_sprite(&ctx.images, id) {
 			image_dependencies_need(&layer.failed, id, want)
 		}
 	}
 	image_dependencies_clear(&layer.pending)
-	image_wait_destroy(&layer.wait)
+	layer_images_end_wait(layer)
 	store_context_changed(ctx)
 }
 

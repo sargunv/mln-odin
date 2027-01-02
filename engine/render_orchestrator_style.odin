@@ -658,6 +658,9 @@ render_orchestrator_apply_layer_changes :: proc(
 		}
 		font_stacks := mln_style.font_stacks(styles[:], self.allocator)
 		defer mln_style.sorted_set_destroy(&font_stacks)
+		for font in sprites_fonts(self.tile_store.ctx.images.sprites) {
+			mln_style.sorted_set_insert(&font_stacks, font_stack_make(font, self.allocator))
+		}
 		glyph_store_evict(&self.tile_store.ctx.glyphs, &font_stacks)
 	}
 }

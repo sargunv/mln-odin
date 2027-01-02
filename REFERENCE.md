@@ -521,6 +521,25 @@ it with `mln_vector_sprites.register(&builder.plugin_registrar)`, or load
 nothing else. It is drawn at the density that is asked for, up to 8 pixels for each of its
 own and 1024 a side.
 
+The type `font` is built in, and takes no plugin: each of its images is a line of text in one
+of the style's `font-faces`, so that an icon font or a route shield needs no sprite sheet. It
+is an experimental style extension (`mln_engine.registry_builder_enable_experimental_style`):
+
+```json
+{
+  "font-faces": { "Signs": "https://example.org/signs.woff2" },
+  "sprite": [{
+    "id": "routes",
+    "org.maplibre.mlnrs:type": "font",
+    "org.maplibre.mlnrs:font": "Signs",
+    "org.maplibre.mlnrs:assets": { "express": "A12" }
+  }]
+}
+```
+
+Without the assets, the name that a layer asks for is the text. A text of one color takes the
+icon's color and halo.
+
 ## Logging from an Odin app
 
 The library logs events: a level, a target such as `mln_engine::database`, a

@@ -33,6 +33,8 @@ has_device :: proc() -> bool {
 // Adds the types that the suite draws with; returns the text of the error, in
 // temp memory.
 register :: proc(env: rawptr, builder: ^mln_engine.Registry_Builder) -> Maybe(string) {
+	// For the tests of `font` sprites.
+	mln_engine.registry_builder_enable_experimental_style(builder)
 	err := mln_vector_sprites.register(&builder.plugin_registrar)
 	if err == nil {
 		return nil

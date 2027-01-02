@@ -274,8 +274,8 @@ SYMBOL_SDF_OFFSET :: `
 SYMBOL_SDF_VERTEX_TAIL :: `
     out.flags = select(0u, 1u, is_halo) | select(0u, 2u, drawable.is_text_prop != 0);
     let halo_blur_gamma = select(0.0, halo_blur * 1.19 / SDF_PX, is_halo);
-    out.gamma_scaled = (halo_blur_gamma + EDGE_GAMMA) / (fontScale * drawable.gamma_scale) * gamma_scale;
-    out.halo_edge = (6.0 - halo_width / fontScale) / SDF_PX;
+    out.gamma_scaled = (halo_blur_gamma + EDGE_GAMMA) / (sdf_scale * drawable.gamma_scale) * gamma_scale;
+    out.halo_edge = (6.0 - halo_width / sdf_scale) / SDF_PX;
 #ifndef HAS_UNIFORM_u_fill_color
     out.fill_color = row_color(in.feature, drawable.row_layout, 4u, drawable.fill_color_t);
 #endif
@@ -328,12 +328,11 @@ SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH :: `
         inner_edge = inner_edge + gamma_scaled;
     }
 
-    let sample = `
+`
 
-// What follows the sample of the SDF.
+// What follows the program's own sample of the distance field.
 @(private = "file")
-SYMBOL_SDF_FRAGMENT_END :: `;
-    let dist = select(sample.a, sample.r, is_text);
+SYMBOL_SDF_FRAGMENT_END :: `
     var alpha = smoothstep(inner_edge - gamma_scaled, inner_edge + gamma_scaled, dist);
 
     // When drawing halos, make the inside transparent so the fill can show through
@@ -383,8 +382,8 @@ const c_offscreen_degenerate_triangle_location: f32 = -2.0;
 
 @(private, rodata)
 wgsl_symbol_sdf := mln_gfx.Wgsl_Source {
-	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + "    let is_halo = drawable.draws_halo != 0 && instance_index == 0u;\n" + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "drawable.texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + SYMBOL_VERTEX_END,
-	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + "textureSample(texture, texture_sampler, uv)" + SYMBOL_SDF_FRAGMENT_END,
+	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + "    let is_halo = drawable.draws_halo != 0 && instance_index == 0u;\n" + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + "    let sdf_scale = fontScale;\n" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "drawable.texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + SYMBOL_VERTEX_END,
+	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + SYMBOL_SDF_SAMPLE + SYMBOL_SDF_FRAGMENT_END,
 	prelude  = `
 const c_offscreen_degenerate_triangle_location: f32 = -2.0;
 const SDF_PX: f32 = 8.0;
@@ -394,8 +393,8 @@ const SDF_PX: f32 = 8.0;
 @(private = "file")
 TEXT_AND_ICON_CULL :: `    let is_halo = drawable.draws_halo != 0 && instance_index == 0u;
     let is_icon = a_size.x - 2.0 * a_size_min == 0.0;
-    // Inline RGBA icons and color glyphs have no halo; cull them during the halo pass.
-    if (is_halo && is_icon) {
+    let color_planes = select(0u, u32(in.pixeloffset.x) | (u32(in.pixeloffset.y) << 15u), is_icon);
+    if (is_halo && color_planes != 0u) {
         out.position = vec4<f32>(c_offscreen_degenerate_triangle_location,
                                  c_offscreen_degenerate_triangle_location,
                                  c_offscreen_degenerate_triangle_location, 1.0);
@@ -478,10 +477,28 @@ TEXT_AND_ICON_VARYINGS :: `    @location(8) @interpolate(flat) planes: u32,
 #endif
 `
 
+// The scale of a quad's distances: an inline image's counts its own scale too.
+@(private = "file")
+TEXT_AND_ICON_SCALE :: "    let sdf_scale = select(fontScale, fontScale * offset.z / 256.0, is_icon && color_planes == 0u);\n"
+
+// The distance at a texel of `wgsl_symbol_sdf`, and of `wgsl_symbol_text_and_icon`,
+// whose inline images have theirs in the atlas of the icons.
+@(private = "file")
+SYMBOL_SDF_SAMPLE :: `    let sample = textureSample(texture, texture_sampler, uv);
+    let dist = select(sample.a, sample.r, is_text);`
+
+@(private = "file")
+TEXT_AND_ICON_SAMPLE :: `    var dist: f32;
+    if (in.plane_step > 0.0) {
+        dist = textureSampleLevel(texture_icon, texture_icon_sampler, uv, 0.0).a;
+    } else {
+        dist = textureSampleLevel(texture, texture_sampler, uv, 0.0).r;
+    }`
+
 // What the vertex stage of `wgsl_symbol_text_and_icon` adds after `SYMBOL_SDF_VERTEX_TAIL`.
 @(private = "file")
-TEXT_AND_ICON_VERTEX_TAIL :: `    out.planes = select(0u, max(1u, u32(in.pixeloffset.x) | (u32(in.pixeloffset.y) << 15u)), is_icon);
-    out.plane_step = f32(in.pixeloffset.z) / texsize.y;
+TEXT_AND_ICON_VERTEX_TAIL :: `    out.planes = color_planes;
+    out.plane_step = select(0.0, offset.z / texsize.y, is_icon);
 #ifndef HAS_UNIFORM_u_palette
     out.palette_1 = props.palette_1;
     if (is_icon && (drawable.palette_layout & 65536u) != 0u) {
@@ -500,8 +517,8 @@ TEXT_AND_ICON_VERTEX_TAIL :: `    out.planes = select(0u, max(1u, u32(in.pixelof
 
 @(private, rodata)
 wgsl_symbol_text_and_icon := mln_gfx.Wgsl_Source {
-	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + TEXT_AND_ICON_VARYINGS + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "select(drawable.texsize, drawable.texsize_icon, is_icon)" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + TEXT_AND_ICON_VERTEX_TAIL + SYMBOL_VERTEX_END,
-	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + TEXT_AND_ICON_VARYINGS + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + "textureSampleLevel(texture, texture_sampler, uv, 0.0)" + SYMBOL_SDF_FRAGMENT_END,
+	vertex   = SYMBOL_VERTEX_START + SYMBOL_VARYINGS_SDF + TEXT_AND_ICON_VARYINGS + SYMBOL_VERTEX_AFTER_VARYINGS + "in: VertexInput, @builtin(instance_index) instance_index: u32" + SYMBOL_VERTEX_AFTER_PARAMS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + TEXT_AND_ICON_SCALE + SYMBOL_VERTEX_AFTER_POS_OFFSET + "select(drawable.texsize, drawable.texsize_icon, is_icon)" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + TEXT_AND_ICON_VERTEX_TAIL + SYMBOL_VERTEX_END,
+	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_VARYINGS_SDF + TEXT_AND_ICON_VARYINGS + SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + TEXT_AND_ICON_SAMPLE + SYMBOL_SDF_FRAGMENT_END,
 	prelude  = `
 const c_offscreen_degenerate_triangle_location: f32 = -2.0;
 const SDF_PX: f32 = 8.0;

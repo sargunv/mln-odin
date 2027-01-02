@@ -364,7 +364,9 @@ crates/plugins/vector-sprites/render-tests/manifest.json	ok	16:2508bf4e6a63b03e	
 crates/plugins/vector-sprites/render-tests/tests/data-uri/style.json	ok	1837:c18f611b56f268fe	2627:0bfbf0eb81dbc4c2	1837:c18f611b56f268fe
 crates/plugins/vector-sprites/render-tests/tests/demand-scaled/style.json	ok	1375:1a089335f7496d0e	2462:17df376cde7b9d52	1375:1a089335f7496d0e
 crates/plugins/vector-sprites/render-tests/tests/fitted-raster/style.json	ok	1176:b40bb0ad5584da92	1713:7bb3bc11befb4454	1176:b40bb0ad5584da92
+crates/plugins/vector-sprites/render-tests/tests/font-icons/style.json	ok	1894:b16788c10cedbcee	3744:04c313a423d596a6	1894:b16788c10cedbcee
 crates/plugins/vector-sprites/render-tests/tests/inline-density/style.json	ok	1175:026cf63508a81197	2476:ced30cba6ed5fcd3	1175:026cf63508a81197
+crates/plugins/vector-sprites/render-tests/tests/inline-fields/style.json	ok	1099:16a71e59a531e8a5	1782:c4d32546546ee2cf	1099:16a71e59a531e8a5
 crates/plugins/vector-sprites/render-tests/tests/template-url/style.json	ok	827:65319c66108e6f77	1855:6c2f64ecf4e085c7	827:65319c66108e6f77
 examples/common/src/app/demos/elevated_streets/dallas.geojson	ok	10809:8127e179dc79a9ad	36435:74dd0d4beca2aecf	10809:8127e179dc79a9ad
 examples/common/src/app/demos/elevated_streets/seattle.geojson	ok	2921:bab1616022df7794	8214:811dcb2a39def398	2921:bab1616022df7794

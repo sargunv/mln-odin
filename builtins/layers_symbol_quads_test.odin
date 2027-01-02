@@ -149,7 +149,8 @@ replay_corpus :: proc(
 		expected := replay_array(replay_member(doc.root, "out"))
 		same := len(found) == len(expected)
 		for i := 0; same && i < len(found); i += 1 {
-			same = same_quad(found[i], replay_quad(expected[i]))
+			is_sdf := replay_bool(replay_member(expected[i], "is_sdf"))
+			same = same_quad(found[i], replay_quad(expected[i])) && same_paint(found[i].paint, is_sdf)
 		}
 		if !same {
 			test, _ := serde_json.value_as_str(replay_member(doc.root, "test"))
@@ -165,8 +166,22 @@ replay_corpus :: proc(
 	testing.expect_value(t, line_number, cases)
 }
 
-// Whether two quads are the same, their floats by their bits, every NaN equal
-// to every NaN.
+// Whether a quad of `paint` samples a distance field, if the oracle's quad says so
+// with `is_sdf`. An icon's quad doesn't say: its bucket knows.
+same_paint :: proc(paint: Quad_Paint, is_sdf: bool) -> bool {
+	switch paint in paint {
+	case Quad_Paint_Icon:
+		return true
+	case Quad_Paint_Inline_Sdf:
+		return is_sdf
+	case mln_engine.Glyph_Paint:
+		return is_sdf == !mln_engine.glyph_paint_is_color(paint)
+	}
+	unreachable()
+}
+
+// Whether two quads are the same but for their paint, their floats by their bits,
+// every NaN equal to every NaN.
 same_quad :: proc(a, b: Symbol_Quad) -> bool {
 	same_vec2 :: proc(a, b: [2]f32) -> bool {
 		for x, i in a {
@@ -186,7 +201,6 @@ same_quad :: proc(a, b: Symbol_Quad) -> bool {
 		same_vec2(a.pixel_offset_br, b.pixel_offset_br) &&
 		same_vec2(a.glyph_offset, b.glyph_offset) &&
 		same_vec2({a.glyph_center_x, 0.0}, {b.glyph_center_x, 0.0}) &&
-		a.is_sdf == b.is_sdf &&
 		a.section_index == b.section_index &&
 		same_vec2(a.min_font_scale, b.min_font_scale) \
 	)
@@ -272,7 +286,6 @@ replay_quad :: proc(v: serde_json.Value) -> Symbol_Quad {
 		pixel_offset_br = replay_f32s(2, replay_member(v, "pixel_offset_br")),
 		glyph_offset = replay_f32s(2, replay_member(v, "glyph_offset")),
 		glyph_center_x = replay_f32(replay_member(v, "glyph_center_x")),
-		is_sdf = replay_bool(replay_member(v, "is_sdf")),
 		section_index = int(replay_int(replay_member(v, "section_index"))),
 		min_font_scale = replay_f32s(2, replay_member(v, "min_font_scale")),
 	}
@@ -333,75 +346,86 @@ port__layers__symbol__quads__replay_symbol_icon_quads :: proc(t: ^testing.T) {
 @(test)
 port__layers__symbol__quads__replay_symbol_glyph_quads :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	replay_corpus(t, "symbol_glyph_quads", 1000, proc(input: serde_json.Value, line_index: int) -> Symbol_Quads {
-		group_size := 1 + line_index % 3
-		shaping := replay_member(input, "shaping")
-		shaped_text := mln_engine.shaping_default(context.temp_allocator)
-		shaped_text.verticalizable = replay_bool(replay_member(shaping, "verticalizable"))
-		for line in replay_array(replay_member(shaping, "lines")) {
-			start := len(shaped_text.glyphs)
-			for glyph in replay_array(replay_member(line, "glyphs")) {
-				content: mln_engine.Positioned_Content
-				if image, ok := serde_json.value_get(replay_member(glyph, "content"), "image"); ok {
-					id, _ := serde_json.value_as_str(image)
-					content = id
-				} else {
-					code := replay_int(replay_member(replay_member(glyph, "content"), "glyph"))
-					content = mln_engine.Glyph_ID {
-						code = u16(code),
+	replay_corpus(
+		t,
+		"symbol_glyph_quads",
+		1000,
+		proc(input: serde_json.Value, line_index: int) -> Symbol_Quads {
+			group_size := 1 + line_index % 3
+			shaping := replay_member(input, "shaping")
+			icons := make(mln_engine.Image_Positions, context.temp_allocator)
+			images, _ := replay_member(input, "icons").(serde_json.Object)
+			for member in images {
+				icons[member.key] = replay_image(member.value)
+			}
+			shaped_text := mln_engine.shaping_default(context.temp_allocator)
+			shaped_text.verticalizable = replay_bool(replay_member(shaping, "verticalizable"))
+			for line in replay_array(replay_member(shaping, "lines")) {
+				start := len(shaped_text.glyphs)
+				for glyph in replay_array(replay_member(line, "glyphs")) {
+					content: mln_engine.Positioned_Content
+					paint := mln_engine.GLYPH_PAINT_SDF
+					if image, ok := serde_json.value_get(replay_member(glyph, "content"), "image"); ok {
+						id, _ := serde_json.value_as_str(image)
+						content = id
+						// As shaping says, which the corpus doesn't have.
+						if !icons[id].sdf {
+							paint = mln_engine.GLYPH_PAINT_FIXED
+						}
+					} else {
+						code := replay_int(replay_member(replay_member(glyph, "content"), "glyph"))
+						content = mln_engine.Glyph_ID {
+							code = u16(code),
+						}
 					}
-				}
-				metrics := replay_member(glyph, "metrics")
-				append(
-					&shaped_text.glyphs,
-					mln_engine.Positioned_Glyph {
-						content = content,
-						x = replay_f32(replay_member(glyph, "x")),
-						y = replay_f32(replay_member(glyph, "y")),
-						vertical = replay_bool(replay_member(glyph, "vertical")),
-						scale = replay_f32(replay_member(glyph, "scale")),
-						rect = replay_rect(replay_member(glyph, "rect")),
-						metrics = {
-							left = replay_f32(replay_member(metrics, "left")),
-							top = replay_f32(replay_member(metrics, "top")),
-							advance = u32(replay_int(replay_member(metrics, "advance"))),
-							texture_scale = 2.0 if replay_bool(replay_member(metrics, "is_double_resolution")) else 1.0,
+					metrics := replay_member(glyph, "metrics")
+					append(
+						&shaped_text.glyphs,
+						mln_engine.Positioned_Glyph {
+							content = content,
+							x = replay_f32(replay_member(glyph, "x")),
+							y = replay_f32(replay_member(glyph, "y")),
+							vertical = replay_bool(replay_member(glyph, "vertical")),
+							scale = replay_f32(replay_member(glyph, "scale")),
+							rect = replay_rect(replay_member(glyph, "rect")),
+							metrics = {
+								left = replay_f32(replay_member(metrics, "left")),
+								top = replay_f32(replay_member(metrics, "top")),
+								advance = u32(replay_int(replay_member(metrics, "advance"))),
+								texture_scale = 2.0 if replay_bool(replay_member(metrics, "is_double_resolution")) else 1.0,
+								paint = paint,
+							},
+							section_index = int(replay_int(replay_member(glyph, "section_index"))),
+							group = u32((len(shaped_text.glyphs) - start) / group_size),
 						},
-						section_index = int(replay_int(replay_member(glyph, "section_index"))),
-						group = u32((len(shaped_text.glyphs) - start) / group_size),
+					)
+				}
+				append(
+					&shaped_text.lines,
+					mln_engine.Positioned_Line {
+						start = u32(start),
+						len = u32(len(shaped_text.glyphs) - start),
+						line_offset = replay_f32(replay_member(line, "line_offset")),
 					},
 				)
 			}
-			append(
-				&shaped_text.lines,
-				mln_engine.Positioned_Line {
-					start = u32(start),
-					len = u32(len(shaped_text.glyphs) - start),
-					line_offset = replay_f32(replay_member(line, "line_offset")),
-				},
+			alignment, _ := replay_enum(
+				mln_style.Text_Rotation_Alignment_Type,
+				replay_member(input, "text_rotation_alignment"),
 			)
-		}
-		icons := make(mln_engine.Image_Positions, context.temp_allocator)
-		images, _ := replay_member(input, "icons").(serde_json.Object)
-		for member in images {
-			icons[member.key] = replay_image(member.value)
-		}
-		alignment, _ := replay_enum(
-			mln_style.Text_Rotation_Alignment_Type,
-			replay_member(input, "text_rotation_alignment"),
-		)
-		placement, _ := replay_enum(mln_style.Symbol_Placement_Type, replay_member(input, "placement"))
-		return glyph_quads(
-			&shaped_text,
-			replay_f32s(2, replay_member(input, "text_offset")),
-			replay_f32(replay_member(input, "text_rotate")),
-			alignment,
-			placement,
-			&icons,
-			replay_bool(replay_member(input, "allow_vertical_placement")),
-			context.temp_allocator,
-		)
-	})
+			placement, _ := replay_enum(mln_style.Symbol_Placement_Type, replay_member(input, "placement"))
+			return glyph_quads(
+				&shaped_text,
+				replay_f32s(2, replay_member(input, "text_offset")),
+				replay_f32(replay_member(input, "text_rotate")),
+				alignment,
+				placement,
+				&icons,
+				replay_bool(replay_member(input, "allow_vertical_placement")),
+				context.temp_allocator,
+			)
+		},
+	)
 }
 
 @(test)

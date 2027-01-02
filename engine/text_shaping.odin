@@ -886,6 +886,7 @@ line_shaper_shape_line :: proc(
 				top           = -f32(GLYPH_BORDER_SIZE),
 				advance       = pixel_height if vertical else pixel_width,
 				texture_scale = {1.0, 1.0},
+				paint         = GLYPH_PAINT_SDF if image.sdf else GLYPH_PAINT_FIXED,
 			}
 			content = strings.clone(section.id, glyphs.allocator)
 			rect = image.padded_rect
@@ -1015,10 +1016,11 @@ shape_lines :: proc(
 		glyph.x += shift.x
 		glyph.y += shift.y
 		out.verticalizable ||= glyph.vertical
-		if paint := glyph.metrics.paint; glyph_paint_is_color(paint) {
+		paint := glyph.metrics.paint
+		if _, is_image := glyph.content.(string); is_image {
+			out.images = max(out.images, .Inline if glyph_paint_is_color(paint) else .Foreground)
+		} else if glyph_paint_is_color(paint) {
 			out.images = max(out.images, .Fixed_Color if glyph_paint_has_fixed_color(paint) else .Foreground)
-		} else if _, is_image := glyph.content.(string); is_image {
-			out.images = max(out.images, .Inline)
 		}
 	}
 

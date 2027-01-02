@@ -212,27 +212,67 @@ style__parse__tests__sprite_is_a_url_or_an_array_of_them :: proc(t: ^testing.T) 
 }
 
 @(test)
-style__parse__tests__typed_plugin_sprites_parse_without_experimental_style :: proc(t: ^testing.T) {
+style__parse__tests__only_font_sprites_require_experimental_style :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	json_ := `{"version":8,"sprite":[
+        {"id":"bad","org.maplibre.mlnrs:type":false,"url":"invalid"},
+        {"id":"icons","org.maplibre.mlnrs:type":"test","url":"{name}"},
+        {"id":"map","url":"sheet"},
+        {"id":"routes","org.maplibre.mlnrs:type":"font","org.maplibre.mlnrs:font":"Signs",
+         "org.maplibre.mlnrs:assets":{"express":"A12"}}
+    ]}`
 	registry := style_registry_with_builtins()
 	standard := parser_make(registry)
 	support.arc_release(registry)
 	defer parser_destroy(&standard)
-	err := parser_parse(
-		&standard,
-		`{"version":8,"sprite":[
-        {"id":"bad","org.maplibre.mlnrs:type":false,"url":"invalid"},
-        {"id":"icons","org.maplibre.mlnrs:type":"test","url":"{name}"},
-        {"id":"map","url":"sheet"}
-    ]}`,
-	)
-	testing.expect(t, err == nil)
+	testing.expect(t, parser_parse(&standard, json_) == nil)
 	if !testing.expect_value(t, len(standard.sprites), 2) {
 		return
 	}
 	collection, is_collection := standard.sprites[0].source.(^Sprite_Collection)
 	testing.expect(t, is_collection && collection.kind == "test" && collection.template == "{name}")
 	testing.expect(t, sprite_equal(&standard.sprites[1], &Sprite{id = "map", source = "sheet"}))
+
+	experimental_registry := style_registry_experimental_builtins()
+	experimental := parser_make(experimental_registry)
+	support.arc_release(experimental_registry)
+	defer parser_destroy(&experimental)
+	testing.expect(t, parser_parse(&experimental, json_) == nil)
+	if !testing.expect_value(t, len(experimental.sprites), 3) {
+		return
+	}
+	for &sprite, i in standard.sprites {
+		testing.expect(t, sprite_equal(&experimental.sprites[i], &sprite))
+	}
+	font, _ := experimental.sprites[2].source.(^Sprite_Font)
+	testing.expect(t, font != nil && len(font.assets) == 1 && font.assets["express"] == "A12")
+}
+
+@(test)
+style__parse__tests__font_sprite_assets_are_optional_for_direct_text_shaping :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	registry := style_registry_experimental_builtins()
+	parser := parser_make(registry)
+	support.arc_release(registry)
+	defer parser_destroy(&parser)
+	err := parser_parse(
+		&parser,
+		`{"version":8,"sprite":[
+        {"id":"shields","org.maplibre.mlnrs:type":"font","org.maplibre.mlnrs:font":"AmericanaShields"},
+        {"id":"empty","org.maplibre.mlnrs:type":"font","org.maplibre.mlnrs:font":"Signs","org.maplibre.mlnrs:assets":{}},
+        {"id":"bad_assets","org.maplibre.mlnrs:type":"font","org.maplibre.mlnrs:font":"Signs","org.maplibre.mlnrs:assets":[]}
+    ]}`,
+	)
+	testing.expect(t, err == nil)
+	if !testing.expect_value(t, len(parser.sprites), 1) {
+		return
+	}
+	font, _ := parser.sprites[0].source.(^Sprite_Font)
+	testing.expect(t, font != nil && font.family == "AmericanaShields" && len(font.assets) == 0)
+	testing.expect(t, sprite_font_is_valid_text("shield|US:I|90"))
+	testing.expect(t, !sprite_font_is_valid_text(""))
+	testing.expect(t, !sprite_font_is_valid_text("line1\nline2"))
+	testing.expect(t, !sprite_font_is_valid_text(strings.repeat("a", 257, context.temp_allocator)))
 }
 
 @(test)

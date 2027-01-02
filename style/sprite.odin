@@ -64,12 +64,74 @@ sprite_collection_equal :: proc(a, b: ^Sprite_Collection) -> bool {
 	return true
 }
 
+// A collection of icons, each a text that a font face of the style draws
+// (experimental).
+//
+// Shared by the clones of its `Sprite`: made by `support.arc_create(..,
+// sprite_font_destroy, allocator)`. It doesn't change. Crosses threads.
+Sprite_Font :: struct {
+	using arc:          support.Arc,
+	// The name of the style's font faces that draw the texts.
+	family:             string, // Owned.
+	// The texts of the images, by their names, or empty where each name is
+	// itself the text that its image shows.
+	assets:             map[string]string, // Owned, keys and values.
+	contents_allocator: runtime.Allocator, // Its strings'.
+}
+
+// Leaves the zero value but for `arc`.
+sprite_font_destroy :: proc(self: ^Sprite_Font) {
+	allocator := self.contents_allocator
+	delete(self.family, allocator)
+	for name, text in self.assets {
+		delete(text, allocator)
+		delete(name, allocator)
+	}
+	delete(self.assets)
+	arc := self.arc
+	self^ = {}
+	self.arc = arc
+}
+
+// The text of the image `name`; `ok` is false for one that the collection lacks.
+// Borrowed from `self` or `name`.
+@(require_results)
+sprite_font_text :: proc(self: ^Sprite_Font, name: string) -> (text: string, ok: bool) {
+	if len(self.assets) != 0 {
+		return self.assets[name]
+	}
+	return name, sprite_font_is_valid_text(name)
+}
+
+// Whether `text` can be an icon: one line of 1 to 256 bytes.
+@(require_results)
+sprite_font_is_valid_text :: proc(text: string) -> bool {
+	return text != "" && len(text) <= 256 && !strings.contains_any(text, "\r\n")
+}
+
+@(private = "file", require_results)
+sprite_font_equal :: proc(a, b: ^Sprite_Font) -> bool {
+	if a == b {
+		return true
+	}
+	if a.family != b.family || len(a.assets) != len(b.assets) {
+		return false
+	}
+	for name, text in a.assets {
+		if other, ok := b.assets[name]; !ok || text != other {
+			return false
+		}
+	}
+	return true
+}
+
 // How a sprite's images load: the URL of a sprite sheet, whose index and image
-// are `<url>.json` and `<url>.png`, or a plugin's collection, which loads an
-// image when a layer uses it.
+// are `<url>.json` and `<url>.png`, or a collection of a plugin or of a font,
+// which makes an image when a layer uses it.
 Sprite_Source :: union #no_nil {
 	string, // Owned.
 	^Sprite_Collection, // Strong.
+	^Sprite_Font, // Strong.
 }
 
 // A sprite that a style names: its id and how its images load.
@@ -97,6 +159,8 @@ sprite_clone :: proc(s: ^Sprite, allocator := context.allocator) -> Sprite {
 		source = strings.clone(from, allocator)
 	case ^Sprite_Collection:
 		source = support.arc_clone(from)
+	case ^Sprite_Font:
+		source = support.arc_clone(from)
 	}
 	return Sprite{id = strings.clone(s.id, allocator), source = source}
 }
@@ -108,6 +172,8 @@ sprite_destroy :: proc(s: ^Sprite, allocator := context.allocator) {
 	case string:
 		delete(source, allocator)
 	case ^Sprite_Collection:
+		support.arc_release(source)
+	case ^Sprite_Font:
 		support.arc_release(source)
 	}
 	s^ = {}
@@ -125,6 +191,9 @@ sprite_equal :: proc(a, b: ^Sprite) -> bool {
 	case ^Sprite_Collection:
 		other, ok := b.source.(^Sprite_Collection)
 		return ok && sprite_collection_equal(source, other)
+	case ^Sprite_Font:
+		other, ok := b.source.(^Sprite_Font)
+		return ok && sprite_font_equal(source, other)
 	}
 	return false
 }

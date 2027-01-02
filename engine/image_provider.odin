@@ -8,7 +8,8 @@ import mln_style "mln:style"
 import "mln:support"
 import mln_wire "mln:wire"
 
-// The images that sprite plugins make, one for each name, on the render thread.
+// The images that sprite plugins make, and those that are text of the style's font
+// faces (image_glyph.odin), one for each name, on the render thread.
 //
 // A layout that waits for an image holds its preparation (`Sprites_Wait`),
 // which ends once nothing holds it. The store keeps what was made, whoever asked
@@ -366,14 +367,21 @@ sprite_entry_bytes :: proc(self: ^Sprite_Entry) -> int {
 	return held
 }
 
+// A collection that a plugin makes the images of.
 @(private = "file")
-Sprites_Collection :: struct {
+Sprites_Plugin :: struct {
 	collection: ^mln_style.Sprite_Collection, // Strong.
 	provider:   ^Sprite_Provider, // Strong.
 }
 
-// The collections of a style's sprite plugins and the images that they made.
-// Nil is allowed where a procedure only asks something of it.
+@(private = "file")
+Sprites_Collection :: union #no_nil {
+	Sprites_Plugin,
+	^mln_style.Sprite_Font, // Strong.
+}
+
+// The collections of a style's sprite plugins and fonts, and the images that they
+// made. Nil is allowed where a procedure only asks something of it.
 @(private)
 Sprites :: struct {
 	collections: map[string]Sprites_Collection, // Owned, keys and values.
@@ -464,9 +472,9 @@ sprite_template_url :: proc(
 	return replaced if allocated else strings.clone(replaced, allocator), true
 }
 
-// The collections of `sprites` whose types `registry` has, without images. An
-// unknown type is left out, with a warning. Returns memory from `allocator`; free
-// it with `sprites_destroy`.
+// The collections of `sprites`, without images. A plugin's whose type `registry`
+// lacks is left out, with a warning. Returns memory from `allocator`; free it with
+// `sprites_destroy`.
 @(private, require_results)
 sprites_create :: proc(sprites: []mln_style.Sprite, registry: ^Registry, allocator := context.allocator) -> ^Sprites {
 	self := new(Sprites, allocator)
@@ -478,16 +486,21 @@ sprites_create :: proc(sprites: []mln_style.Sprite, registry: ^Registry, allocat
 		allocator   = allocator,
 	}
 	for sprite in sprites {
-		collection := sprite.source.(^mln_style.Sprite_Collection) or_continue
-		provider := registry_sprite_type(registry, collection.kind)
-		if provider == nil {
-			support.log_event(.Warn, LOG_TARGET_STYLE, "Unknown sprite type", {"kind", support.Str(collection.kind)})
+		of: Sprites_Collection
+		switch source in sprite.source {
+		case string:
 			continue
+		case ^mln_style.Sprite_Font:
+			of = support.arc_clone(source)
+		case ^mln_style.Sprite_Collection:
+			provider := registry_sprite_type(registry, source.kind)
+			if provider == nil {
+				support.log_event(.Warn, LOG_TARGET_STYLE, "Unknown sprite type", {"kind", support.Str(source.kind)})
+				continue
+			}
+			of = Sprites_Plugin{support.arc_clone(source), support.arc_clone(provider)}
 		}
-		self.collections[strings.clone(sprite.id, allocator)] = {
-			collection = support.arc_clone(collection),
-			provider   = support.arc_clone(provider),
-		}
+		self.collections[strings.clone(sprite.id, allocator)] = of
 	}
 	return self
 }
@@ -498,9 +511,14 @@ sprites_destroy :: proc(self: ^Sprites) {
 	if self == nil {
 		return
 	}
-	for id, of in self.collections {
-		support.arc_release(of.collection)
-		support.arc_release(of.provider.owner)
+	for id, collection in self.collections {
+		switch of in collection {
+		case Sprites_Plugin:
+			support.arc_release(of.collection)
+			support.arc_release(of.provider.owner)
+		case ^mln_style.Sprite_Font:
+			support.arc_release(of)
+		}
 		delete(id, self.allocator)
 	}
 	delete(self.collections)
@@ -522,6 +540,22 @@ sprites_destroy :: proc(self: ^Sprites) {
 @(private, require_results)
 sprites_entry :: proc(self: ^Sprites, id: string) -> ^Sprite_Entry {
 	return &self.entries[id] if self != nil else nil
+}
+
+// The names of the style's font faces that the collections draw with, in temp memory.
+// They borrow the collections. Nil is allowed.
+@(private, require_results)
+sprites_fonts :: proc(self: ^Sprites) -> []string {
+	if self == nil {
+		return nil
+	}
+	fonts := make([dynamic]string, context.temp_allocator)
+	for _, of in self.collections {
+		if font, is_font := of.(^mln_style.Sprite_Font); is_font {
+			append(&fonts, font.family)
+		}
+	}
+	return fonts[:]
 }
 
 // Whether `id` names an image of a collection. Nil is allowed.
@@ -593,7 +627,8 @@ sprites_reject :: proc(self: ^Sprites, id: string) {
 
 // Starts to make the images of `wants` that aren't there at their scales, but
 // for those that `images` has. Whether `wait` has to wait for any: it holds the
-// preparations.
+// preparations. Adds the images that are text to `texts`, for the caller to resolve
+// with the faces of `glyphs`.
 @(private, require_results)
 sprites_request :: proc(
 	self: ^Sprites,
@@ -602,6 +637,8 @@ sprites_request :: proc(
 	wait: ^Sprites_Wait,
 	resources: ^Layer_Resource_Store,
 	cx: ^Load_Cx,
+	glyphs: ^Glyph_Store,
+	texts: ^Glyph_Image_Batch,
 ) -> bool {
 	since, begun := wait.since.?
 	if !begun {
@@ -635,7 +672,16 @@ sprites_request :: proc(
 	support.sort_unstable(wanted[:])
 	deferred := false
 	for id in wanted {
-		input, started := sprites_start(self, id, wants[id].scale, resources, cx)
+		prefix, name := split_sprite_id(id)
+		collection := self.collections[prefix]
+		if font, is_font := collection.(^mln_style.Sprite_Font); is_font {
+			if text, has_text := mln_style.sprite_font_text(font, name); has_text {
+				glyph_image_batch_add(texts, id, font.family, text, wants[id].scale, glyphs)
+			}
+			continue
+		}
+		of := collection.(Sprites_Plugin) or_continue
+		input, started := sprites_start(self, id, of, name, wants[id].scale, resources, cx)
 		if input != nil {
 			append(&held, input)
 		}
@@ -646,13 +692,15 @@ sprites_request :: proc(
 	return deferred || len(held) > 0
 }
 
-// Starts to make the image `id` of a collection: a strong reference to its
-// preparation, or nil for an image that the collection lacks or that failed.
+// Starts to make the image `id`, which is `name` in the collection `of`: a strong
+// reference to its preparation, or nil for one that the collection lacks or that failed.
 // `started` is false where too many others are under way.
 @(private = "file", require_results)
 sprites_start :: proc(
 	self: ^Sprites,
 	id: string,
+	of: Sprites_Plugin,
+	name: string,
 	scale: u8,
 	resources: ^Layer_Resource_Store,
 	cx: ^Load_Cx,
@@ -660,8 +708,6 @@ sprites_start :: proc(
 	input: ^Shared_Sprite_Prepare,
 	started: bool,
 ) {
-	prefix, name := split_sprite_id(id)
-	of := self.collections[prefix]
 	url, options: string
 	has_url := true
 	if asset, known := of.collection.assets[name]; known {
@@ -750,9 +796,29 @@ sprites_fail :: proc(self: ^Sprites, entry: ^Sprite_Entry, scale: u8, retry: boo
 	entry.failure = Sprite_Failure{scale, self.failures if retry else SPRITE_FAILURE_PERMANENT}
 }
 
-// Keeps what `provider` made of the image `id` at `scale` from the file `data`,
-// which may be nil and which it takes a reference to. Takes ownership of `output`
-// on every path. The error, for an output that it can't use, lives in temp memory.
+// Keeps `output`, a text drawn as the image `id` at `scale`, or notes that it can't
+// be drawn without one. Takes ownership of `output`. The error lives in temp memory.
+@(private)
+sprites_publish_text :: proc(
+	self: ^Sprites,
+	id: string,
+	scale: u8,
+	output: Maybe(Sprite_Output),
+) -> (
+	err: mln_style.Error,
+) {
+	drawn, ok := output.?
+	if !ok {
+		sprites_fail(self, sprites_add_entry(self, id), scale, false)
+		return mln_style.error_failed("font image has missing glyphs or no ink")
+	}
+	return sprites_publish(self, id, scale, drawn, nil, nil)
+}
+
+// Keeps what `provider`, which is nil for a text, made of the image `id` at `scale`
+// from the file `data`, which may be nil and which it takes a reference to. Takes
+// ownership of `output` on every path. The error, for an output that it can't use,
+// lives in temp memory.
 @(private = "file")
 sprites_publish :: proc(
 	self: ^Sprites,

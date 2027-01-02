@@ -3,6 +3,7 @@ package mln_engine
 import "base:intrinsics"
 import "base:runtime"
 import "core:fmt"
+import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:sync"
@@ -221,10 +222,27 @@ GLYPH_PAINT_FIXED :: Glyph_Paint(1)
 @(private)
 GLYPH_PAINT_PALETTE :: Glyph_Paint(1 << 31)
 
-// The color planes, the bottom one first, with two bits for each, or 0 for a
-// distance field. 1 is a plane with its own colors, 2 the coverage of paints, and
-// 3 the own colors of a gradient that also has such paints, whose weights are the
-// next plane.
+// The kinds of a plane (`glyph_paint_planes`): one with its own colors, the
+// coverage of paints, and the own colors of a gradient that also has such paints,
+// whose weights are the next plane.
+@(private)
+GLYPH_PLANE_FIXED :: u32(1)
+@(private)
+GLYPH_PLANE_MASK :: u32(2)
+@(private)
+GLYPH_PLANE_GRADIENT :: u32(3)
+
+// The transparent rows between the planes of a color glyph.
+@(private)
+GLYPH_PLANE_GAP :: 2
+
+// The margin around the field of a `GLYPH_PAINT_OUTLINE` glyph, in units of 24 per
+// em, with the texel that the atlas adds.
+@(private = "file")
+OUTLINE_MARGIN :: f32(6.0)
+
+// The color planes, the bottom one first, with the kind of each in two bits, or 0
+// for a distance field.
 @(require_results)
 glyph_paint_planes :: proc(self: Glyph_Paint) -> u32 {
 	return 0 if self & GLYPH_PAINT_OUTLINE != 0 else u32(self &~ GLYPH_PAINT_PALETTE)
@@ -288,6 +306,38 @@ glyph_metrics_texture_scale :: proc(self: ^Glyph_Metrics) -> [2]f32 {
 		}
 	}
 	return scale
+}
+
+// The margin of the glyph's bitmap on each side, in units of 24 per em, without the
+// texel that the atlas adds.
+@(private, require_results)
+glyph_metrics_bitmap_padding :: proc(self: ^Glyph_Metrics) -> [2]f32 {
+	switch {
+	case self.paint == GLYPH_PAINT_OUTLINE:
+		return OUTLINE_MARGIN - 1.0 / glyph_metrics_texture_scale(self)
+	case !glyph_paint_is_color(self.paint):
+		return f32(GLYPH_BORDER_SIZE)
+	}
+	return 0.0
+}
+
+// Takes a color channel in 0..=1 from sRGB to linear light.
+@(private, require_results)
+srgb_to_linear :: proc(c_: f32) -> f32 {
+	return c_ / 12.92 if c_ <= 0.04045 else math.pow((c_ + 0.055) / 1.055, 2.4)
+}
+
+// Takes a color channel, held to 0..=1, from linear light to sRGB.
+@(private, require_results)
+linear_to_srgb :: proc(c_: f32) -> f32 {
+	in_range := support.clamp_nan(c_, 0.0, 1.0)
+	return in_range * 12.92 if in_range <= 0.003_130_8 else 1.055 * math.pow(in_range, f32(1.0 / 2.4)) - 0.055
+}
+
+// The byte nearest to `v`, held to 0..=1.
+@(private, require_results)
+to_u8 :: proc(v: f32) -> u8 {
+	return support.saturating_cast(u8, support.clamp_nan(v, 0.0, 1.0) * 255.0 + 0.5)
 }
 
 // A glyph's pixels. The zero value is an empty alpha image.
@@ -429,6 +479,89 @@ GLYPH_MAX_COLOR_DIMENSION :: u32(512)
 // also need to be reencoded.
 @(private)
 GLYPH_BORDER_SIZE :: u8(3)
+
+// The glyph's pixels as one image: a distance field, or sRGB with the planes of a
+// color glyph drawn over one another and the text's color opaque black, its default
+// in OpenType. Not ok for a glyph without pixels or with too few for its planes.
+//
+// Borrowed from `self`, or in temp memory.
+@(private, require_results)
+glyph_flatten_bitmap :: proc(self: ^Glyph) -> (flat: Glyph_Bitmap, ok: bool) {
+	if mln_style.size_is_empty(glyph_bitmap_size(&self.bitmap)) || !glyph_bitmap_valid(&self.bitmap) {
+		return
+	}
+	paint := self.metrics.paint
+	image, is_color := self.bitmap.(mln_style.Premultiplied_Image)
+	if is_color != glyph_paint_is_color(paint) {
+		return
+	}
+	if !is_color || paint == GLYPH_PAINT_FIXED {
+		return self.bitmap, true
+	}
+
+	count := u32(glyph_paint_plane_count(paint))
+	rows := (image.size.height + GLYPH_PLANE_GAP) / count
+	if rows * count != image.size.height + GLYPH_PLANE_GAP || rows <= GLYPH_PLANE_GAP {
+		return
+	}
+	size := mln_style.Size{image.size.width, rows - GLYPH_PLANE_GAP}
+	flattened := mln_style.bitmap_image_make(mln_style.Premultiplied, size, context.temp_allocator)
+	step := int(rows) * int(size.width) * 4
+	for i := 0; i < len(flattened.data); i += 4 {
+		pixel := compose_planes(image.data[i:], step, glyph_paint_planes(paint)) or_return
+		copy(flattened.data[i:], pixel[:])
+	}
+	return flattened, true
+}
+
+// Draws the pixels at the start of `data` and at each `step` bytes after it over one
+// another, one of each plane of `planes`, in linear light. The mask of a paint adds
+// its coverage alone, as the text's color is black. The two halves of a gradient add
+// up before they are drawn.
+@(private = "file", require_results)
+compose_planes :: proc(data: []u8, step: int, planes: u32) -> (pixel: [4]u8, ok: bool) {
+	color, gradient: [3]f32
+	alpha, gradient_alpha: f32
+	offset := 0
+	for rest := planes; rest != 0; rest >>= 2 {
+		if offset + 4 > len(data) {
+			return
+		}
+		texel := data[offset:][:4]
+		a := f32(texel[3]) / 255.0
+		kind := rest & 3
+		rgb: [3]f32
+		switch kind {
+		case GLYPH_PLANE_FIXED, GLYPH_PLANE_GRADIENT:
+			if a > 0.0 {
+				for &channel, i in rgb {
+					channel = srgb_to_linear(support.clamp_nan(f32(texel[i]) / 255.0 / a, 0.0, 1.0)) * a
+				}
+			}
+		case GLYPH_PLANE_MASK:
+		case:
+			return
+		}
+		if kind == GLYPH_PLANE_GRADIENT {
+			gradient, gradient_alpha = rgb, a
+		} else {
+			a = min(a + gradient_alpha, 1.0)
+			color = rgb + gradient + color * (1.0 - a)
+			alpha = a + alpha * (1.0 - a)
+			gradient, gradient_alpha = {}, 0.0
+		}
+		offset += step
+	}
+	a := to_u8(alpha)
+	if a == 0 {
+		return {}, true
+	}
+	for channel, i in color {
+		pixel[i] = min(to_u8(linear_to_srgb(channel / alpha) * alpha), a)
+	}
+	pixel[3] = a
+	return pixel, true
+}
 
 // A glyph held by value (its `arc` is zero) with a copy of the bitmap. Returns
 // memory from `allocator`; free it with `glyph_destroy`.
@@ -673,7 +806,8 @@ Text_Images :: enum u8 {
 	None,
 	// Inline images draw from the image atlas, next to the glyph atlas.
 	Inline,
-	// Color glyphs also need linear filtering at a constant text size.
+	// Distance fields of inline images and color glyphs also need linear filtering
+	// at a constant text size.
 	Foreground,
 	// A glyph with its own colors can draw with a transparent `text-color`.
 	Fixed_Color,
@@ -1326,13 +1460,34 @@ style_font_faces :: proc(
 	return shared_font_faces_create(faces, allocator)
 }
 
-// How a font face shapes a text: along a horizontal line, in the
-// direction its characters run, or upright down a vertical line, with the
-// font's vertical forms.
+// How a font face shapes a text.
 // derive(Wire)
 Text_Orientation :: enum u8 {
+	// Along a horizontal line, in the directions its characters run.
 	Horizontal,
+	// Along a horizontal line in this direction, which was found before the text was
+	// split by face.
+	Left_To_Right,
+	Right_To_Left,
+	// Upright down a vertical line, with the font's vertical forms.
 	Upright,
+}
+
+// The direction that the whole text shapes in; `ok` is false for one whose runs
+// have directions of their own.
+@(private, require_results)
+text_orientation_direction :: proc(self: Text_Orientation) -> (direction: Shape_Direction, ok: bool) {
+	switch self {
+	case .Horizontal:
+		return
+	case .Left_To_Right:
+		return .Left_To_Right, true
+	case .Right_To_Left:
+		return .Right_To_Left, true
+	case .Upright:
+		return .Top_To_Bottom, true
+	}
+	return
 }
 
 // The key of `Shape_Requests` and `Shape_Results`: the font face that shapes a

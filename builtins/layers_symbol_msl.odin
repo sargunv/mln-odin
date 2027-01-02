@@ -293,8 +293,8 @@ SYMBOL_SDF_OFFSET :: `
 @(private = "file")
 SYMBOL_SDF_VERTEX_TAIL :: `
     const float haloBlurGamma = is_halo ? halo_blur * 1.19 / SDF_PX : 0.0;
-    const float gamma_scaled = (haloBlurGamma + EDGE_GAMMA) / (fontScale * drawable.gamma_scale) * position.w;
-    const float halo_edge = (6.0 - halo_width / fontScale) / SDF_PX;
+    const float gamma_scaled = (haloBlurGamma + EDGE_GAMMA) / (sdf_scale * drawable.gamma_scale) * position.w;
+    const float halo_edge = (6.0 - halo_width / sdf_scale) / SDF_PX;
 `
 
 // The result of the shared SDF vertex stage: this, and the field of the
@@ -312,7 +312,9 @@ SYMBOL_SDF_RESULT :: `#if !defined(HAS_UNIFORM_u_fill_color)
 `
 
 // Shared fragment stage for `msl_symbol_sdf` and `msl_symbol_text_and_icon`:
-// this, the program's branch for icons, if any, and `SYMBOL_SDF_FRAGMENT_END`.
+// this, the program's branch for icons, if any,
+// `SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH`, its sample of the distance field and
+// `SYMBOL_SDF_FRAGMENT_END`.
 @(private = "file")
 SYMBOL_SDF_FRAGMENT_START :: `
 half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
@@ -338,16 +340,17 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
     const float2 uv = atlas_pos(in.tex_origin, in.tex);
 `
 
-// What follows `SYMBOL_SDF_FRAGMENT_START` and the program's branch for icons.
 @(private = "file")
-SYMBOL_SDF_FRAGMENT_END :: `
+SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH :: `
     const float gammaScaled = in.gamma_scaled;
     const half4 color = is_halo ? halo_color : fill_color;
     // A halo's inner edge sits a gamma outside the fill's.
     const float fillInnerEdge = (256.0 - 64.0) / 256.0;
     const float innerEdge = is_halo ? fillInnerEdge + gammaScaled : fillInnerEdge;
-    const float4 texel = texture.sample(texture_sampler, uv);
-    const float dist = is_text ? texel.r : texel.a;
+`
+
+@(private = "file")
+SYMBOL_SDF_FRAGMENT_END :: `
 
     float alpha = smoothstep(innerEdge - gammaScaled, innerEdge + gammaScaled, dist);
     if (is_halo) {
@@ -388,8 +391,8 @@ struct FragmentStage {
 @(private = "file")
 TEXT_AND_ICON_CULL :: `    const bool is_halo = drawable.draws_halo && instance_id == 0;
     const bool is_icon = a_size[0] - 2.0 * a_size_min == 0.0;
-    // Inline RGBA icons and color glyphs have no halo; cull them during the halo pass.
-    if (is_halo && is_icon) {
+    const uint color_planes = is_icon ? (uint(vertx.pixeloffset.x) | (uint(vertx.pixeloffset.y) << 15u)) : 0u;
+    if (is_halo && color_planes != 0u) {
         return {
             .position     = float4(c_offscreen_degenerate_triangle_location,
                                    c_offscreen_degenerate_triangle_location,
@@ -463,6 +466,19 @@ LINEAR_PAINT :: `float4 linear_paint(float4 color) {
 }
 `
 
+// The scale of a quad's distances: an inline image's counts its own scale too.
+@(private = "file")
+TEXT_AND_ICON_SCALE :: "    float sdf_scale = is_icon && color_planes == 0u ? fontScale * offset.z / 256.0 : fontScale;\n"
+
+// The distance at a texel of `msl_symbol_sdf`, and of `msl_symbol_text_and_icon`,
+// whose inline images have theirs in the atlas of the icons.
+@(private = "file")
+SYMBOL_SDF_SAMPLE :: `    const float4 texel = texture.sample(texture_sampler, uv);
+    const float dist = is_text ? texel.r : texel.a;`
+
+@(private = "file")
+TEXT_AND_ICON_SAMPLE :: "    float dist = in.plane_step > 0.0 ? texture_icon.sample(texture_icon_sampler, uv, level(0.0)).a : texture.sample(texture_sampler, uv, level(0.0)).r;"
+
 // The fields of the vertex stage's result that only `msl_symbol_text_and_icon` has.
 @(private = "file")
 TEXT_AND_ICON_VARYINGS :: `    uint planes [[flat]];
@@ -476,8 +492,8 @@ TEXT_AND_ICON_VARYINGS :: `    uint planes [[flat]];
 
 // The values of `TEXT_AND_ICON_VARYINGS`.
 @(private = "file")
-TEXT_AND_ICON_RESULT :: `        .planes = is_icon ? max(1u, uint(vertx.pixeloffset.x) | (uint(vertx.pixeloffset.y) << 15u)) : 0u,
-        .plane_step = float(vertx.pixeloffset.z) / texsize.y,
+TEXT_AND_ICON_RESULT :: `        .planes = color_planes,
+        .plane_step = is_icon ? offset.z / texsize.y : 0.0,
 #ifndef HAS_UNIFORM_u_palette
         .palette_1 = (is_icon && (drawable.palette_layout & 65536u) != 0u)
             ? linear_paint(row_color(ROW_DATA, vertx.feature, drawable.palette_layout, 4u, drawable.palette_1_t)) : props.palette_1,
@@ -541,6 +557,7 @@ SYMBOL_SDF_SOURCE ::
 	"    const bool is_halo = drawable.draws_halo && instance_id == 0;\n" +
 	SYMBOL_VERTEX_AFTER_EARLY_CULL +
 	SYMBOL_SDF_OFFSET +
+	"    float sdf_scale = fontScale;\n" +
 	SYMBOL_VERTEX_AFTER_POS_OFFSET +
 	"drawable.texsize" +
 	SYMBOL_VERTEX_AFTER_TEXSIZE +
@@ -549,6 +566,8 @@ SYMBOL_SDF_SOURCE ::
 	SYMBOL_SDF_RESULT +
 	SYMBOL_VERTEX_END +
 	SYMBOL_SDF_FRAGMENT_START +
+	SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH +
+	SYMBOL_SDF_SAMPLE +
 	SYMBOL_SDF_FRAGMENT_END
 
 @(private, rodata)
@@ -573,6 +592,7 @@ SYMBOL_TEXT_AND_ICON_SOURCE ::
 	TEXT_AND_ICON_CULL +
 	SYMBOL_VERTEX_AFTER_EARLY_CULL +
 	SYMBOL_SDF_OFFSET +
+	TEXT_AND_ICON_SCALE +
 	SYMBOL_VERTEX_AFTER_POS_OFFSET +
 	"is_icon ? drawable.texsize_icon : drawable.texsize" +
 	SYMBOL_VERTEX_AFTER_TEXSIZE +
@@ -583,6 +603,8 @@ SYMBOL_TEXT_AND_ICON_SOURCE ::
 	SYMBOL_VERTEX_END +
 	SYMBOL_SDF_FRAGMENT_START +
 	TEXT_AND_ICON_BRANCH +
+	SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH +
+	TEXT_AND_ICON_SAMPLE +
 	SYMBOL_SDF_FRAGMENT_END
 
 @(private, rodata)

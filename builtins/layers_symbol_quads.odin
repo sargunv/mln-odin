@@ -6,6 +6,26 @@ import mln_style "mln:style"
 import "mln:support"
 import glam "mln:third_party/glam"
 
+// How a quad samples its atlas.
+@(private)
+Quad_Paint :: union #no_nil {
+	// An icon of its own, distance field or not.
+	Quad_Paint_Icon,
+	// A glyph, whose paint determines the atlas margin and any additional planes.
+	mln_engine.Glyph_Paint,
+	// The distance field of an image within a text. It lies in the icons' atlas, but
+	// takes the text's fill and halo, and its scale.
+	Quad_Paint_Inline_Sdf,
+}
+
+@(private)
+Quad_Paint_Icon :: struct {}
+
+@(private)
+Quad_Paint_Inline_Sdf :: struct {
+	scale: f32,
+}
+
 // A glyph's or an icon's quad, relative to its symbol's anchor.
 @(private)
 Symbol_Quad :: struct {
@@ -26,9 +46,7 @@ Symbol_Quad :: struct {
 	// `glyph_offset.x` but for grouped line glyphs, where `glyph_offset.x`
 	// is the shared group center.
 	glyph_center_x:  f32,
-	is_sdf:          bool,
-	// Glyph paint determines the atlas margin and any additional planes.
-	paint:           mln_engine.Glyph_Paint,
+	paint:           Quad_Paint,
 	section_index:   int,
 	// The smallest scale of a stretched icon, where its fixed parts fill it.
 	min_font_scale:  [2]f32,
@@ -179,7 +197,6 @@ icon_quads :: proc(
 		rotation:       Maybe([2]f32),
 		image_origin:   [2]f32,
 		fixed_scale:    f32,
-		is_sdf:         bool,
 		min_font_scale: [2]f32,
 	}
 	rotate :: proc(env: ^Quad_Env, p: [2]f32) -> [2]f32 {
@@ -203,8 +220,7 @@ icon_quads :: proc(
 			},
 			pixel_offset_tl = [2]f32{stretch_axis_px(x, left), stretch_axis_px(y, top)} * env.fixed_scale,
 			pixel_offset_br = [2]f32{stretch_axis_px(x, right), stretch_axis_px(y, bottom)} * env.fixed_scale,
-			is_sdf = env.is_sdf,
-			paint = mln_engine.GLYPH_PAINT_SDF if env.is_sdf else mln_engine.GLYPH_PAINT_FIXED,
+			paint = Quad_Paint_Icon{},
 			min_font_scale = env.min_font_scale,
 		}
 	}
@@ -240,7 +256,6 @@ icon_quads :: proc(
 		rotation       = rotation,
 		image_origin   = {f32(image.padded_rect.x + BORDER), f32(image.padded_rect.y + BORDER)},
 		fixed_scale    = fixed_scale,
-		is_sdf         = image.sdf,
 		min_font_scale = [2]f32{x.fixed_content, y.fixed_content} * fixed_scale / [2]f32{x.icon_size, y.icon_size},
 	}
 
@@ -295,9 +310,9 @@ glyph_quads :: proc(
 				group_center_x = group_center(line_glyphs[i:])
 			}
 			rect := glyph.rect
-			paint := glyph.metrics.paint
-			if mln_engine.glyph_paint_planes(paint) > 2 {
-				rect.h /= mln_engine.glyph_paint_plane_count(paint)
+			glyph_paint := glyph.metrics.paint
+			if mln_engine.glyph_paint_planes(glyph_paint) > 2 {
+				rect.h /= mln_engine.glyph_paint_plane_count(glyph_paint)
 			}
 			if rect.w == 0 || rect.h == 0 {
 				continue
@@ -306,22 +321,24 @@ glyph_quads :: proc(
 			scale := glyph.metrics.texture_scale
 			rect_buffer: [2]f32
 			pixel_ratio, image_width: f32
-			is_sdf, is_image: bool
+			is_image: bool
+			paint: Quad_Paint = glyph_paint
 			switch content in glyph.content {
 			case string:
 				image := (&icons[content]) or_continue
 				rect_buffer = f32(mln_engine.IMAGE_POSITION_PADDING) / image.pixel_ratio
 				pixel_ratio = image.pixel_ratio
-				is_sdf = image.sdf
+				if image.sdf {
+					paint = Quad_Paint_Inline_Sdf{glyph.scale}
+				}
 				is_image = true
 				image_width = f32(support.saturating_cast(u32, mln_engine.image_position_display_size(image)[0]))
 			case mln_engine.Glyph_ID:
 				pixel_ratio = 1.0
-				if mln_engine.glyph_paint_is_color(paint) {
+				if mln_engine.glyph_paint_is_color(glyph_paint) {
 					rect_buffer = f32(mln_engine.IMAGE_POSITION_PADDING) / scale
 				} else {
-					rect_buffer = 6.0 if paint == mln_engine.GLYPH_PAINT_OUTLINE else GLYPH_RECT_BUFFER
-					is_sdf = true
+					rect_buffer = 6.0 if glyph_paint == mln_engine.GLYPH_PAINT_OUTLINE else GLYPH_RECT_BUFFER
 				}
 			}
 
@@ -418,7 +435,6 @@ glyph_quads :: proc(
 					tex = rect,
 					glyph_offset = glyph_offset,
 					glyph_center_x = glyph_center_x,
-					is_sdf = is_sdf,
 					paint = paint,
 					section_index = glyph.section_index,
 				},

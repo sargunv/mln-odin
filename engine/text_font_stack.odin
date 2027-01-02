@@ -8,6 +8,15 @@ import "mln:support"
 // `font_stack_destroy`: its names come from the list's own allocator.
 Font_Stack :: [dynamic]string
 
+// The stack of the font `name` alone, which it copies. Returns memory from
+// `allocator`; free it with `font_stack_destroy`.
+@(private, require_results)
+font_stack_make :: proc(name: string, allocator := context.allocator) -> Font_Stack {
+	names := make(Font_Stack, 0, 1, allocator)
+	append(&names, strings.clone(name, allocator))
+	return names
+}
+
 // Copies the list and its names. Returns memory from `allocator`; free it with
 // `font_stack_destroy`.
 @(require_results)

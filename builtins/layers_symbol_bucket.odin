@@ -1336,14 +1336,33 @@ symbol_bucket_layout_vertex :: proc(
 		return min(MAX_PACKED_SIZE, support.saturating_cast(u16, size * f32(SIZE_PACK_FACTOR)))
 	}
 	offset, tex, pixel_offset := corner.offset, corner.tex, corner.pixel_offset
-	// Text has no stretched-icon offsets. Their attribute has the plane types
-	// and the padded height of one plane instead. For outline fields, it has the
-	// inward diagonal in both rotated label and atlas space. The shader can trim
-	// 5.25 of the six layout units for each fill and halo, leaving one texel for
-	// filtering at 32 px/em.
+	// Whether the quad samples the atlas of glyphs, as opposed to that of icons, where
+	// color glyphs and the images within a text are too.
+	glyph_atlas := false
 	a3: [4]i16
-	planes := mln_engine.glyph_paint_planes(quad.paint)
-	if quad.paint == mln_engine.GLYPH_PAINT_OUTLINE {
+	switch paint in quad.paint {
+	case Quad_Paint_Icon:
+		a3 = {
+			support.saturating_cast(i16, pixel_offset.x * 16.0),
+			support.saturating_cast(i16, pixel_offset.y * 16.0),
+			support.saturating_cast(i16, quad.min_font_scale.x * 256.0),
+			support.saturating_cast(i16, quad.min_font_scale.y * 256.0),
+		}
+	case Quad_Paint_Inline_Sdf:
+		// Zero planes mean a distance field. The third number has the image's scale
+		// in text units; the field already counts the pixel density.
+		a3[2] = support.saturating_cast(i16, max(support.round(paint.scale * 256.0), 1.0))
+	case mln_engine.Glyph_Paint:
+		glyph_atlas = !mln_engine.glyph_paint_is_color(paint)
+		if paint != mln_engine.GLYPH_PAINT_OUTLINE {
+			// The plane types and the padded height of one plane.
+			planes := mln_engine.glyph_paint_planes(paint)
+			a3 = {i16(planes & 0x7fff), i16(planes >> 15), i16(quad.tex.h), 0}
+			break
+		}
+		// The inward diagonal in both rotated label and atlas space. The shader can
+		// trim 5.25 of the six layout units for each fill and halo, leaving one texel
+		// for filtering at 32 px/em.
 		x: i16 = 1 if tex[0] == quad.tex.x else -1
 		y: i16 = 1 if tex[1] == quad.tex.y else -1
 		dx := (quad.tr - quad.tl) * (f32(x) / f32(quad.tex.w))
@@ -1354,15 +1373,6 @@ symbol_bucket_layout_vertex :: proc(
 			support.saturating_cast(i16, support.round(inset.y)),
 			x,
 			y,
-		}
-	} else if planes > 1 {
-		a3 = {i16(planes & 0x7fff), i16(planes >> 15), i16(quad.tex.h), 0}
-	} else {
-		a3 = {
-			support.saturating_cast(i16, pixel_offset.x * 16.0),
-			support.saturating_cast(i16, pixel_offset.y * 16.0),
-			support.saturating_cast(i16, quad.min_font_scale.x * 256.0),
-			support.saturating_cast(i16, quad.min_font_scale.y * 256.0),
 		}
 	}
 	return {
@@ -1375,7 +1385,7 @@ symbol_bucket_layout_vertex :: proc(
 			support.saturating_cast(i16, support.round(offset.x * 32.0)),
 			support.saturating_cast(i16, support.round((offset.y + quad.glyph_offset.y) * 32.0)),
 		},
-		a2 = {tex[0], tex[1], (pack(size.min) << 1) + u16(quad.is_sdf), pack(size.max)},
+		a2 = {tex[0], tex[1], (pack(size.min) << 1) + u16(glyph_atlas), pack(size.max)},
 		a3 = a3,
 		a4 = {quad.tex.x, quad.tex.y},
 		a5 = height_offset,

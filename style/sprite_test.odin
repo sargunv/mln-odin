@@ -49,3 +49,36 @@ port__sprite__clones_of_a_plugins_sprite_share_its_collection :: proc(t: ^testin
 	testing.expect(t, !sprite_equal(&other, &sprite))
 	testing.expect(t, !sprite_equal(&Sprite{id = "icons", source = "svg"}, &sprite))
 }
+
+@(test)
+port__sprite__a_fonts_sprite_has_a_text_for_each_name :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	font :: proc(assets: [][2]string) -> Sprite {
+		made := Sprite_Font {
+			family             = strings.clone("Signs"),
+			contents_allocator = context.allocator,
+		}
+		for asset in assets {
+			made.assets[strings.clone(asset[0])] = strings.clone(asset[1])
+		}
+		return {id = strings.clone("routes"), source = support.arc_create(made, sprite_font_destroy)}
+	}
+	named, direct := font({{"express", "A12"}}), font({})
+	defer sprite_destroy(&named)
+	defer sprite_destroy(&direct)
+	clone := sprite_clone(&named)
+	defer sprite_destroy(&clone)
+	same := font({{"express", "A12"}})
+	defer sprite_destroy(&same)
+	testing.expect(t, clone.source == named.source && sprite_equal(&clone, &named))
+	testing.expect(t, sprite_equal(&same, &named) && !sprite_equal(&direct, &named))
+
+	text, ok := sprite_font_text(named.source.(^Sprite_Font), "express")
+	testing.expect(t, ok && text == "A12")
+	_, ok = sprite_font_text(named.source.(^Sprite_Font), "A12")
+	testing.expect(t, !ok)
+	text, ok = sprite_font_text(direct.source.(^Sprite_Font), "A12")
+	testing.expect(t, ok && text == "A12")
+	_, ok = sprite_font_text(direct.source.(^Sprite_Font), "")
+	testing.expect(t, !ok)
+}

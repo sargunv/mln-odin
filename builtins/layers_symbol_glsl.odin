@@ -314,8 +314,8 @@ SYMBOL_SDF_OFFSET :: `
 SYMBOL_SDF_VERTEX_TAIL :: `
     v_flags = (is_halo ? 1u : 0u) | (is_text_prop != 0 ? 2u : 0u);
     float haloBlurGamma = is_halo ? halo_blur * 1.19 / SDF_PX : 0.0;
-    v_gamma_scaled = (haloBlurGamma + EDGE_GAMMA) / (fontScale * MLN_drawableVector_gamma_scale) * pos.w;
-    v_halo_edge = (6.0 - halo_width / fontScale) / SDF_PX;
+    v_gamma_scaled = (haloBlurGamma + EDGE_GAMMA) / (sdf_scale * MLN_drawableVector_gamma_scale) * pos.w;
+    v_halo_edge = (6.0 - halo_width / sdf_scale) / SDF_PX;
 
 #if !defined(HAS_UNIFORM_u_fill_color)
     v_fill_color = row_color(uint(a_feature), MLN_drawableVector_row_layout, 4u, MLN_drawableVector_fill_color_t);
@@ -359,14 +359,17 @@ void main() {
 `
 
 @(private = "file")
-SYMBOL_SDF_FRAGMENT_END :: `
+SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH :: `
     float gammaScaled = v_gamma_scaled;
     lowp vec4 color = is_halo ? halo_color : fill_color;
     // A halo's inner edge sits a gamma outside the fill's.
     lowp float fillInnerEdge = (256.0 - 64.0) / 256.0;
     lowp float innerEdge = is_halo ? fillInnerEdge + gammaScaled : fillInnerEdge;
-    lowp vec4 texel = texture(u_texture, uv);
-    lowp float dist = is_text ? texel.r : texel.a;
+`
+
+// What follows the program's own sample of the distance field.
+@(private = "file")
+SYMBOL_SDF_FRAGMENT_END :: `
     highp float alpha = smoothstep(innerEdge - gammaScaled, innerEdge + gammaScaled, dist);
     if (is_halo) {
         // When drawing halos, if the fill is translucent we want
@@ -395,8 +398,8 @@ MLN_LOC(2) flat out highp vec2 v_tex_origin;
 TEXT_AND_ICON_CULL ::
 	SYMBOL_SDF_INSTANCE +
 	`    bool is_icon = a_size[0] - 2.0 * a_size_min == 0.0;
-    // Inline RGBA icons and color glyphs have no halo; cull them during the halo pass.
-    if (is_halo && is_icon) {
+    uint color_planes = is_icon ? (uint(a_pixeloffset.x) | (uint(a_pixeloffset.y) << 15u)) : 0u;
+    if (is_halo && color_planes != 0u) {
         gl_Position = vec4(-2.0, -2.0, -2.0, 1.0);
         return;
     }
@@ -484,10 +487,23 @@ MLN_LOC(8) flat in highp vec4 v_palette_3;
 #endif
 `
 
+// The scale of a quad's distances: an inline image's counts its own scale too.
+@(private = "file")
+TEXT_AND_ICON_SCALE :: "    float sdf_scale = is_icon && color_planes == 0u ? fontScale * offset.z / 256.0 : fontScale;\n"
+
+// The distance at a texel of `glsl_symbol_sdf`, and of `glsl_symbol_text_and_icon`,
+// whose inline images have theirs in the atlas of the icons.
+@(private = "file")
+SYMBOL_SDF_SAMPLE :: `    lowp vec4 texel = texture(u_texture, uv);
+    lowp float dist = is_text ? texel.r : texel.a;`
+
+@(private = "file")
+TEXT_AND_ICON_SAMPLE :: "    lowp float dist = v_plane_step > 0.0 ? textureLod(u_texture_icon, uv, 0.0).a : textureLod(u_texture, uv, 0.0).r;"
+
 // What the vertex stage of `glsl_symbol_text_and_icon` adds after `SYMBOL_SDF_VERTEX_TAIL`.
 @(private = "file")
-TEXT_AND_ICON_VERTEX_TAIL :: `    v_planes = is_icon ? max(1u, uint(a_pixeloffset.x) | (uint(a_pixeloffset.y) << 15u)) : 0u;
-    v_plane_step = float(a_pixeloffset.z) / texsize.y;
+TEXT_AND_ICON_VERTEX_TAIL :: `    v_planes = color_planes;
+    v_plane_step = is_icon ? offset.z / texsize.y : 0.0;
 #ifndef HAS_UNIFORM_u_palette
     v_palette_1 = (is_icon && (MLN_drawableVector_palette_layout & 65536u) != 0u)
             ? linear_paint(row_color(uint(a_feature), MLN_drawableVector_palette_layout, 4u, MLN_drawableVector_palette_1_t)) : props.palette_1;
@@ -531,8 +547,8 @@ glsl_symbol_icon_es := mln_gfx.glsl_source_es(&glsl_symbol_icon, &glsl_symbol_de
 
 @(private, rodata)
 glsl_symbol_sdf := mln_gfx.Glsl_Source {
-	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + SYMBOL_VERTEX_AFTER_DECLS + SYMBOL_SDF_INSTANCE + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + SYMBOL_VERTEX_END,
-	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_VARYINGS_IN + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + SYMBOL_SDF_FRAGMENT_END,
+	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + SYMBOL_VERTEX_AFTER_DECLS + SYMBOL_SDF_INSTANCE + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + "    float sdf_scale = fontScale;\n" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + SYMBOL_VERTEX_END,
+	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_VARYINGS_IN + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + SYMBOL_SDF_SAMPLE + SYMBOL_SDF_FRAGMENT_END,
 }
 
 // Not written after start.
@@ -541,8 +557,8 @@ glsl_symbol_sdf_es := mln_gfx.glsl_source_es(&glsl_symbol_sdf, &glsl_symbol_decl
 
 @(private, rodata)
 glsl_symbol_text_and_icon := mln_gfx.Glsl_Source {
-	vertex   = SYMBOL_VERTEX_START + LINEAR_PAINT + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + TEXT_AND_ICON_VARYINGS_OUT + SYMBOL_VERTEX_AFTER_DECLS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + SYMBOL_VERTEX_AFTER_POS_OFFSET + "is_icon ? MLN_drawableVector_texsize_icon : MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + TEXT_AND_ICON_VERTEX_TAIL + SYMBOL_VERTEX_END,
-	fragment = SYMBOL_SDF_FRAGMENT_START + LINEAR_PAINT + SYMBOL_SDF_VARYINGS_IN + TEXT_AND_ICON_VARYINGS_IN + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_END,
+	vertex   = SYMBOL_VERTEX_START + LINEAR_PAINT + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + TEXT_AND_ICON_VARYINGS_OUT + SYMBOL_VERTEX_AFTER_DECLS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + SYMBOL_SDF_OFFSET + TEXT_AND_ICON_SCALE + SYMBOL_VERTEX_AFTER_POS_OFFSET + "is_icon ? MLN_drawableVector_texsize_icon : MLN_drawableVector_texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + TEXT_AND_ICON_VERTEX_TAIL + SYMBOL_VERTEX_END,
+	fragment = SYMBOL_SDF_FRAGMENT_START + LINEAR_PAINT + SYMBOL_SDF_VARYINGS_IN + TEXT_AND_ICON_VARYINGS_IN + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH + TEXT_AND_ICON_SAMPLE + SYMBOL_SDF_FRAGMENT_END,
 }
 
 // Not written after start.

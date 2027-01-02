@@ -322,6 +322,7 @@ store_answer :: proc(self: ^Store) {
 			&wait.wait,
 			file_source,
 			&self.inbox.sender,
+			.Text,
 		)
 		if ok {
 			queue.push_back(&self.answers, resolved)
@@ -945,14 +946,14 @@ text__glyph_store__tests__a_wait_resolves_a_range_that_failed_during_it_as_missi
 	defer glyph_wait_destroy(&wait)
 	wanted := dependencies({'a'})
 	defer glyph_dependencies_destroy(&wanted)
-	early, answered := glyph_store_resolve(fixture_glyphs(&fixture), &wanted, &wait, file_source, &inbox)
+	early, answered := glyph_store_resolve(fixture_glyphs(&fixture), &wanted, &wait, file_source, &inbox, .Text)
 	defer resolved_glyphs_destroy(&early)
 	testing.expect(t, !answered)
 	fixture_turn(&fixture)
 	store_take_responses(fixture.store)
 	glyph_store_update(fixture_glyphs(&fixture))
 	for _ in 0 ..< 2 {
-		resolved, ok := glyph_store_resolve(fixture_glyphs(&fixture), &wanted, &wait, file_source, &inbox)
+		resolved, ok := glyph_store_resolve(fixture_glyphs(&fixture), &wanted, &wait, file_source, &inbox, .Text)
 		defer resolved_glyphs_destroy(&resolved)
 		if !testing.expect(t, ok, "answered") {
 			return
@@ -1382,6 +1383,58 @@ text__glyph_store__tests__a_font_face_engine_failure_leaves_the_face_out :: proc
 	defer resolved_glyphs_destroy(&answer)
 	testing.expect_value(t, deferred_engine_loads(engine), 0)
 	expect_codes(t, face_codes(&answer), {})
+}
+
+// An icon's face is optional, and a label's is not. A label that needs the face that an
+// icon asked for first, under `text_stack`, still reports its file's failure.
+expect_text_reports_the_icons_download :: proc(t: ^testing.T, text_stack: string, loc := #caller_location) {
+	engine := deferred_engine_create()
+	defer support.arc_release(engine)
+	fixture := font_face_fixture(engine)
+	defer fixture_destroy(&fixture)
+	fixture_respond(
+		&fixture,
+		support.closure_create(int(0), proc(_: rawptr, _: ^Resource) -> Maybe(Response) {return failure(.Other)}),
+	)
+	for usage in ([]Glyph_Use{.Sprite, .Text}) {
+		deps := glyph_dependencies_default()
+		defer glyph_dependencies_destroy(&deps)
+		add_glyphs(&deps, stack_of("Icon" if usage == .Sprite else text_stack), Glyph_ID{code = 0, font = font_face()})
+		wait := glyph_wait_default()
+		defer glyph_wait_destroy(&wait)
+		_, ok := glyph_store_resolve(
+			fixture_glyphs(&fixture),
+			&deps,
+			&wait,
+			fixture.store.file_source,
+			&fixture.store.inbox.sender,
+			usage,
+		)
+		testing.expect(t, !ok, loc = loc)
+	}
+	store_take_responses(fixture.store)
+	reported := false
+	for event in fixture.store.events {
+		_, is_error := event.(Renderer_Event_Resource_Error)
+		reported ||= is_error
+	}
+	testing.expect(t, reported, "the failure is reported", loc = loc)
+}
+
+@(test)
+text__glyph_store__tests__text_joining_an_optional_icon_download_still_reports_a_resource_error__case_1_same_stack :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	expect_text_reports_the_icons_download(t, "Icon")
+}
+
+@(test)
+text__glyph_store__tests__text_joining_an_optional_icon_download_still_reports_a_resource_error__case_2_alias :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	expect_text_reports_the_icons_download(t, "Label")
 }
 
 // A face whose file fails to load while a wait shapes text with it leaves
@@ -3741,7 +3794,7 @@ mix_dependencies :: proc(log_: ^Script_Log, deps: ^Glyph_Dependencies) {
 		mix_stack(log_, &stack)
 		types := mln_style.sorted_map_iter(&deps.shapes.values[i])
 		for key, texts in mln_style.sorted_map_iter_next(&types) {
-			mix(log_, u64(u16(key.font)) | u64(key.orientation) << 16)
+			mix(log_, u64(u16(key.font)) | u64(key.orientation == .Upright) << 16)
 			mix_language(log_, key.language)
 			for text in mln_style.sorted_map_keys(texts) {
 				mix_chars(log_, text[:])
@@ -3770,7 +3823,7 @@ mix_resolved :: proc(log_: ^Script_Log, resolved: ^Resolved_Glyphs) {
 		mix_stack(log_, &stack)
 		types := mln_style.sorted_map_iter(&resolved.shaping.values[i])
 		for key, texts in mln_style.sorted_map_iter_next(&types) {
-			mix(log_, u64(u16(key.font)) | u64(key.orientation) << 16)
+			mix(log_, u64(u16(key.font)) | u64(key.orientation == .Upright) << 16)
 			mix_language(log_, key.language)
 			it := mln_style.sorted_map_iter(texts)
 			for text, shaped in mln_style.sorted_map_iter_next(&it) {
@@ -3905,7 +3958,7 @@ script :: proc(seed: u64) -> u64 {
 			}
 			from := &source.file_source if rng_below(r, 12) != 0 else nil
 			wait := &waits[slot].?
-			resolved, ok := glyph_store_resolve(&store, &wait.deps, &wait.wait, from, &inbox.sender)
+			resolved, ok := glyph_store_resolve(&store, &wait.deps, &wait.wait, from, &inbox.sender, .Text)
 			mix(&log_, u64(ok))
 			if ok {
 				mix_resolved(&log_, &resolved)
@@ -4060,7 +4113,7 @@ port__text__glyph_store__a_full_shape_cache_starts_over :: proc(t: ^testing.T) {
 		defer glyph_dependencies_destroy(&deps)
 		wait := glyph_wait_default()
 		defer glyph_wait_destroy(&wait)
-		resolved, ok := glyph_store_resolve(&store, &deps, &wait, nil, &inbox.sender)
+		resolved, ok := glyph_store_resolve(&store, &deps, &wait, nil, &inbox.sender, .Text)
 		defer resolved_glyphs_destroy(&resolved)
 		testing.expect(t, ok)
 		testing.expect_value(t, store.shape_cache.texts, case_.cached)
@@ -4109,7 +4162,7 @@ port__text__glyph_store__a_stand_in_answers_the_waits_that_overlap :: proc(t: ^t
 	waits: [2]Glyph_Wait
 	for &wait in waits {
 		wait = glyph_wait_default()
-		_, ok := glyph_store_resolve(&store, &deps, &wait, &source.file_source, &inbox.sender)
+		_, ok := glyph_store_resolve(&store, &deps, &wait, &source.file_source, &inbox.sender, .Text)
 		testing.expect(t, !ok)
 	}
 	defer for &wait in waits {
@@ -4132,7 +4185,7 @@ port__text__glyph_store__a_stand_in_answers_the_waits_that_overlap :: proc(t: ^t
 
 	asked: [2]u64
 	for &wait, i in waits {
-		resolved, ok := glyph_store_resolve(&store, &deps, &wait, &source.file_source, &inbox.sender)
+		resolved, ok := glyph_store_resolve(&store, &deps, &wait, &source.file_source, &inbox.sender, .Text)
 		defer resolved_glyphs_destroy(&resolved)
 		asked[i] = log_.hash
 		if !testing.expect(t, ok) {

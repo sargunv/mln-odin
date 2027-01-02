@@ -266,8 +266,8 @@ SYMBOL_SDF_OFFSET :: `
 SYMBOL_SDF_VERTEX_TAIL :: `
     output.flags = (is_halo ? 1u : 0u) | (is_text_prop != 0 ? 2u : 0u);
     float haloBlurGamma = is_halo ? halo_blur * 1.19 / SDF_PX : 0.0;
-    output.gamma_scaled = (haloBlurGamma + EDGE_GAMMA) / (fontScale * drawableVector[ubo_index].gamma_scale) * pos.w;
-    output.halo_edge = (6.0 - halo_width / fontScale) / SDF_PX;
+    output.gamma_scaled = (haloBlurGamma + EDGE_GAMMA) / (sdf_scale * drawableVector[ubo_index].gamma_scale) * pos.w;
+    output.halo_edge = (6.0 - halo_width / sdf_scale) / SDF_PX;
 
 #if !defined(HAS_UNIFORM_u_fill_color)
     output.fill_color = row_color(ROW_DATA, input.a_feature, drawableVector[ubo_index].row_layout, 4u, drawableVector[ubo_index].fill_color_t);
@@ -278,7 +278,8 @@ SYMBOL_SDF_VERTEX_TAIL :: `
 `
 
 // The fragment stage of the two SDF programs: this, a branch of the program's
-// own, if any, and `SYMBOL_SDF_FRAGMENT_END`.
+// own, if any, `SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH`, its sample of the distance
+// field and `SYMBOL_SDF_FRAGMENT_END`.
 @(private = "file")
 SYMBOL_SDF_FRAGMENT_START :: `
 // The texture coordinate is relative to the quad's atlas origin, which
@@ -308,14 +309,16 @@ float4 main(Varyings input) : SV_Target {
 `
 
 @(private = "file")
-SYMBOL_SDF_FRAGMENT_END :: `
+SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH :: `
     float gammaScaled = input.gamma_scaled;
     float4 color = is_halo ? halo_color : fill_color;
     // A halo's inner edge sits a gamma outside the fill's.
     float fillInnerEdge = (256.0 - 64.0) / 256.0;
     float innerEdge = is_halo ? fillInnerEdge + gammaScaled : fillInnerEdge;
-    float4 texel = texture_texture.Sample(texture_sampler, uv);
-    float dist = is_text ? texel.r : texel.a;
+`
+
+@(private = "file")
+SYMBOL_SDF_FRAGMENT_END :: `
     float alpha = smoothstep(innerEdge - gammaScaled, innerEdge + gammaScaled, dist);
     if (is_halo) {
         // When drawing halos, if the fill is translucent we want
@@ -395,21 +398,27 @@ hlsl_symbol_sdf := mln_gfx.Hlsl_Source {
 		"    bool is_halo = drawableVector[ubo_index].draws_halo != 0 && (instance_id + first_instance) == 0u;\n" +
 		SYMBOL_VERTEX_AFTER_EARLY_CULL +
 		SYMBOL_SDF_OFFSET +
+		"    float sdf_scale = fontScale;\n" +
 		SYMBOL_VERTEX_AFTER_POS_OFFSET +
 		"drawableVector[ubo_index].texsize" +
 		SYMBOL_VERTEX_AFTER_TEXSIZE +
 		SYMBOL_SDF_VERTEX_TAIL +
 		SYMBOL_VERTEX_END,
 	},
-	fragment = []string{SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_FRAGMENT_END},
+	fragment = []string {
+		SYMBOL_SDF_FRAGMENT_START +
+		SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH +
+		SYMBOL_SDF_SAMPLE +
+		SYMBOL_SDF_FRAGMENT_END,
+	},
 }
 
 // Which of a text and icon quad's kinds this is, and whether it draws.
 @(private = "file")
 TEXT_AND_ICON_CULL :: `    bool is_halo = drawableVector[ubo_index].draws_halo != 0 && (instance_id + first_instance) == 0u;
     bool is_icon = a_size[0] - 2.0 * a_size_min == 0.0;
-    // Inline RGBA icons and color glyphs have no halo; cull them during the halo pass.
-    if (is_halo && is_icon) {
+    uint color_planes = is_icon ? (uint(input.a_pixeloffset.x) | (uint(input.a_pixeloffset.y) << 15u)) : 0u;
+    if (is_halo && color_planes != 0u) {
         output.position = float4(-2.0, -2.0, -2.0, 1.0);
         return output;
     }
@@ -490,10 +499,23 @@ TEXT_AND_ICON_VARYINGS :: `    nointerpolation uint planes : TEXCOORD10;
 #endif
 `
 
+// The scale of a quad's distances: an inline image's counts its own scale too.
+@(private = "file")
+TEXT_AND_ICON_SCALE :: "    float sdf_scale = is_icon && color_planes == 0u ? fontScale * offset.z / 256.0 : fontScale;\n"
+
+// The distance at a texel of `hlsl_symbol_sdf`, and of `hlsl_symbol_text_and_icon`,
+// whose inline images have theirs in the atlas of the icons.
+@(private = "file")
+SYMBOL_SDF_SAMPLE :: `    float4 texel = texture_texture.Sample(texture_sampler, uv);
+    float dist = is_text ? texel.r : texel.a;`
+
+@(private = "file")
+TEXT_AND_ICON_SAMPLE :: "    float dist = input.plane_step > 0.0 ? texture_icon_texture.SampleLevel(texture_icon_sampler, uv, 0.0).a : texture_texture.SampleLevel(texture_sampler, uv, 0.0).r;"
+
 // What the vertex stage of `hlsl_symbol_text_and_icon` adds after `SYMBOL_SDF_VERTEX_TAIL`.
 @(private = "file")
-TEXT_AND_ICON_VERTEX_TAIL :: `    output.planes = is_icon ? max(1u, uint(input.a_pixeloffset.x) | (uint(input.a_pixeloffset.y) << 15u)) : 0u;
-    output.plane_step = float(input.a_pixeloffset.z) / texsize.y;
+TEXT_AND_ICON_VERTEX_TAIL :: `    output.planes = color_planes;
+    output.plane_step = is_icon ? offset.z / texsize.y : 0.0;
 #ifndef HAS_UNIFORM_u_palette
     output.palette_1 = (is_icon && (drawableVector[ubo_index].palette_layout & 65536u) != 0u)
             ? linear_paint(row_color(ROW_DATA, input.a_feature, drawableVector[ubo_index].palette_layout, 4u, drawableVector[ubo_index].palette_1_t)) : props.palette_1;
@@ -517,6 +539,7 @@ hlsl_symbol_text_and_icon := mln_gfx.Hlsl_Source {
 		TEXT_AND_ICON_CULL +
 		SYMBOL_VERTEX_AFTER_EARLY_CULL +
 		SYMBOL_SDF_OFFSET +
+		TEXT_AND_ICON_SCALE +
 		SYMBOL_VERTEX_AFTER_POS_OFFSET +
 		"is_icon ? drawableVector[ubo_index].texsize_icon : drawableVector[ubo_index].texsize" +
 		SYMBOL_VERTEX_AFTER_TEXSIZE +
@@ -524,5 +547,11 @@ hlsl_symbol_text_and_icon := mln_gfx.Hlsl_Source {
 		TEXT_AND_ICON_VERTEX_TAIL +
 		SYMBOL_VERTEX_END,
 	},
-	fragment = []string{SYMBOL_SDF_FRAGMENT_START + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_END},
+	fragment = []string {
+		SYMBOL_SDF_FRAGMENT_START +
+		TEXT_AND_ICON_BRANCH +
+		SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH +
+		TEXT_AND_ICON_SAMPLE +
+		SYMBOL_SDF_FRAGMENT_END,
+	},
 }

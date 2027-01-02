@@ -435,7 +435,7 @@ parser_parse_sprites :: proc(self: ^Parser, value: ^Json) {
 
 			sprite: Sprite
 			if kind := borrowed_member(object, "org.maplibre.mlnrs:type"); kind != nil {
-				sprite = parse_sprite_collection(object, kind, self.allocator) or_continue
+				sprite = parser_parse_sprite_collection(self, object, kind) or_continue
 			} else {
 				error: Convertible_Error
 				defer convertible_error_destroy(&error)
@@ -467,30 +467,38 @@ parser_parse_sprites :: proc(self: ^Parser, value: ^Json) {
 	}
 }
 
-// Reads `object`, a sprite whose type `type` names a plugin's. Not ok, with a
-// warning, for an invalid one. An asset that is invalid is left out. Returns
-// memory from `allocator`; free it with `sprite_destroy`.
+// The text of `value`, which is nil for a member that the object lacks; `ok` is
+// false unless it is a string that isn't empty. Borrowed from the document.
 @(private = "file")
-parse_sprite_collection :: proc(
+non_empty_str :: proc(value: ^Json) -> (text: string, ok: bool) {
+	if value == nil {
+		return
+	}
+	text = json_as_str(value) or_return
+	return text, text != ""
+}
+
+// Reads `object`, a sprite whose type `type` is "font" or names a plugin's. Not
+// ok, with a warning, for an invalid one, and for a font's without experimental
+// syntax. An asset that is invalid is left out. Returns memory from the parser's
+// allocator; free it with `sprite_destroy`.
+@(private = "file")
+parser_parse_sprite_collection :: proc(
+	self: ^Parser,
 	object: ^serde_json.Object,
 	type: ^Json,
-	allocator: runtime.Allocator,
 ) -> (
 	sprite: Sprite,
 	ok: bool,
 ) {
-	// A non-empty string, borrowed from the document.
-	non_empty_str :: proc(value: ^Json) -> (text: string, ok: bool) {
-		if value == nil {
-			return
-		}
-		text = json_as_str(value) or_return
-		return text, text != ""
-	}
-
+	allocator := self.allocator
 	kind, kind_ok := non_empty_str(type)
 	if !kind_ok {
 		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Invalid sprite type")
+		return
+	}
+	if kind == "font" && !self.registry.parser.experimental_style {
+		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Experimental font sprites disabled")
 		return
 	}
 	id, id_ok := non_empty_str(borrowed_member(object, "id"))
@@ -499,6 +507,13 @@ parse_sprite_collection :: proc(
 		return
 	}
 
+	defer if !ok {
+		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Invalid sprite collection", {"id", id}, {"kind", kind})
+	}
+	if kind == "font" {
+		font := parse_sprite_font(object, id, allocator) or_return
+		return Sprite{id = strings.clone(id, allocator), source = font}, true
+	}
 	collection := support.arc_create(
 		Sprite_Collection {
 			kind = strings.clone(kind, allocator),
@@ -509,7 +524,6 @@ parse_sprite_collection :: proc(
 		allocator,
 	)
 	defer if !ok {
-		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Invalid sprite collection", {"id", id}, {"kind", kind})
 		support.arc_release(collection)
 	}
 	if url := borrowed_member(object, "url"); url != nil {
@@ -545,6 +559,60 @@ parse_sprite_collection :: proc(
 		return
 	}
 	return Sprite{id = strings.clone(id, allocator), source = collection}, true
+}
+
+// Reads the members of the font's collection `id`. A text that can't be an icon is
+// left out. The caller owns the strong reference, whose memory is from `allocator`.
+@(private = "file")
+parse_sprite_font :: proc(
+	object: ^serde_json.Object,
+	id: string,
+	allocator: runtime.Allocator,
+) -> (
+	font: ^Sprite_Font,
+	ok: bool,
+) {
+	if borrowed_member(object, "url") != nil {
+		return
+	}
+	family := non_empty_str(borrowed_member(object, "org.maplibre.mlnrs:font")) or_return
+	items: ^serde_json.Object
+	assets := borrowed_member(object, "org.maplibre.mlnrs:assets")
+	if assets != nil {
+		items = (&assets.(serde_json.Object)) or_return
+	}
+	font = support.arc_create(
+		Sprite_Font {
+			family = strings.clone(family, allocator),
+			assets = make(map[string]string, allocator),
+			contents_allocator = allocator,
+		},
+		sprite_font_destroy,
+		allocator,
+	)
+	if items == nil {
+		return font, true
+	}
+	it := members(items)
+	for name, item in members_next(&it) {
+		text, is_string := json_as_str(item)
+		if name == "" || !is_string || !sprite_font_is_valid_text(text) {
+			support.log_event(
+				.Warn,
+				LOG_TARGET_PARSE_STYLE,
+				"Invalid font sprite asset",
+				{"sprite", id},
+				{"asset", name},
+			)
+			continue
+		}
+		font.assets[strings.clone(name, allocator)] = strings.clone(text, allocator)
+	}
+	if len(font.assets) == 0 {
+		support.arc_release(font)
+		return nil, false
+	}
+	return font, true
 }
 
 // Returns memory from `allocator`; free it with `sprite_asset_destroy`.

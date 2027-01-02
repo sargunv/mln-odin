@@ -184,11 +184,11 @@ when FEATURE_FONT_FACE_SHAPER {
 	// flattens here. Each fill with the text's color keeps a plane, because
 	// overlapping translucent fills compound.
 	@(private = "file")
-	FIXED :: u32(GLYPH_PAINT_FIXED)
+	FIXED :: GLYPH_PLANE_FIXED
 	@(private = "file")
-	MASK :: u32(2)
+	MASK :: GLYPH_PLANE_MASK
 	@(private = "file")
-	GRADIENT :: u32(3)
+	GRADIENT :: GLYPH_PLANE_GRADIENT
 
 	// The most planes of a glyph: two nonnegative shorts of a text vertex hold
 	// their kinds.
@@ -450,7 +450,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		// Every plane and its padding fits on a page of 2048 pixels, with two
 		// pixels left for rounding the scaled edges outwards.
 		max_width := f64(GLYPH_MAX_COLOR_DIMENSION)
-		max_height := f64(min(GLYPH_MAX_COLOR_DIMENSION, 2046 / plan.count - 2))
+		max_height := f64(min(GLYPH_MAX_COLOR_DIMENSION, (2048 - GLYPH_PLANE_GAP) / plan.count - GLYPH_PLANE_GAP))
 		if bounds.width > 0.0 && bounds.height > 0.0 && (bounds.width > max_width || bounds.height > max_height) {
 			texture_scale *= min((max_width - 2.0) / bounds.width, (max_height - 2.0) / bounds.height)
 			bounds = colr_bounds(extents, units_per_em, texture_scale)
@@ -809,7 +809,12 @@ when FEATURE_FONT_FACE_SHAPER {
 			bindings = plan.bindings,
 			dynamic_color = plan.planes != FIXED,
 			flatten_groups = plan.planes != FIXED && !plan.needs_isolation,
-			output = make([dynamic]u8, 0, size.x * ((size.y + 2) * int(plan.count) - 2) * 4, allocator),
+			output = make(
+				[dynamic]u8,
+				0,
+				size.x * ((size.y + GLYPH_PLANE_GAP) * int(plan.count) - GLYPH_PLANE_GAP) * 4,
+				allocator,
+			),
 			scale = scale,
 			left_px = origin.x,
 			top_px = origin.y,
@@ -1085,10 +1090,10 @@ when FEATURE_FONT_FACE_SHAPER {
 	// Appends the bitmap to the output as the plane it holds, and clears it.
 	@(private = "file")
 	software_painter_flush :: proc(self: ^Software_Painter) {
-		// The atlas pads the glyph. Two transparent rows between planes keep
+		// The atlas pads the glyph. The transparent rows between planes keep
 		// linear filtering inside each.
 		if len(self.output) != 0 {
-			resize(&self.output, len(self.output) + 8 * self.width)
+			resize(&self.output, len(self.output) + GLYPH_PLANE_GAP * self.width * 4)
 		}
 		start := len(self.output)
 		resize(&self.output, start + self.width * self.height * 4)
@@ -1258,22 +1263,6 @@ when FEATURE_FONT_FACE_SHAPER {
 			}
 		}
 		software_painter_drop_layer(self)
-	}
-
-	@(private = "file", require_results)
-	srgb_to_linear :: proc(c_: f32) -> f32 {
-		return c_ / 12.92 if c_ <= 0.04045 else math.pow((c_ + 0.055) / 1.055, 2.4)
-	}
-
-	@(private = "file", require_results)
-	linear_to_srgb :: proc(c_: f32) -> f32 {
-		in_range := support.clamp_nan(c_, 0.0, 1.0)
-		return in_range * 12.92 if in_range <= 0.003_130_8 else 1.055 * math.pow(in_range, f32(1.0 / 2.4)) - 0.055
-	}
-
-	@(private = "file", require_results)
-	to_u8 :: proc(v: f32) -> u8 {
-		return support.saturating_cast(u8, support.clamp_nan(v, 0.0, 1.0) * 255.0 + 0.5)
 	}
 
 	@(private = "file", require_results)

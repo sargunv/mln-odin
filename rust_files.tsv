@@ -608,6 +608,8 @@ engine/image_browser_decoder_js.odin	crates/core/engine/src/image/browser_decode
 engine/image_decoder.odin	crates/core/engine/src/image/decoder.rs	
 engine/image_decoder_test.odin	crates/core/engine/src/image/decoder.rs	
 engine/image_frame.odin	crates/core/engine/src/image/frame.rs	
+engine/image_glyph.odin	crates/core/engine/src/image/glyph.rs	
+engine/image_glyph_test.odin	crates/core/engine/src/image/glyph.rs	
 engine/image_image.odin	crates/core/engine/src/image/image.rs	
 engine/image_image_store.odin	crates/core/engine/src/image/image_store.rs	
 engine/image_image_store_test.odin	crates/core/engine/src/image/image_store_test.rs	

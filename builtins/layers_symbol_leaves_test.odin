@@ -381,7 +381,11 @@ check_vertices :: proc(g: ^Golden, r: ^Rng) {
 		size: mln_style.Range(f32)
 		size.min = rng_odd(r, -10.0, 300.0)
 		size.max = rng_odd(r, -10.0, 300.0)
-		quad.is_sdf = rng_one_in(r, 2)
+		// The quad of an icon, or of a glyph with one distance field.
+		quad.paint = Quad_Paint_Icon{}
+		if rng_one_in(r, 2) {
+			quad.paint = mln_engine.GLYPH_PAINT_SDF
+		}
 		corner.tex[0] = u16(rng_int(r, 0, 65535))
 		corner.tex[1] = u16(rng_int(r, 0, 65535))
 		quad.tex.x = u16(rng_int(r, 0, 65535))

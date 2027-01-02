@@ -245,7 +245,7 @@ Image_Store :: struct {
 	// with it.
 	loaded:                      bool,
 	images:                      Image_Map, // Owned.
-	// The images of sprite plugins; nil for a style without their collections.
+	// The images of sprite plugins and fonts; nil for a style without their collections.
 	// An image of `images` hides one of the same id here.
 	sprites:                     ^Sprites, // Owned.
 	frames:                      ^Shared_Image_Frames, // Strong, never nil.
@@ -417,8 +417,8 @@ image_store_set_sprites :: proc(self: ^Image_Store, sprites: []mln_style.Sprite,
 	changed := make(Image_Names, self.allocator)
 	typed := false
 	for sprite in sprites {
-		_, is_collection := sprite.source.(^mln_style.Sprite_Collection)
-		typed ||= is_collection
+		_, is_sheet := sprite.source.(string)
+		typed ||= !is_sheet
 	}
 	if !typed && self.sprites == nil {
 		return changed
@@ -459,8 +459,10 @@ image_store_sweep_sprites :: proc(self: ^Image_Store) {
 	}
 }
 
-// Asks the sprite plugins for the images of `wants` that they have yet to
-// make. Whether each is there or failed.
+// Asks the sprite plugins for the images of `wants` that they have yet to make, and
+// draws those that are text with the faces of `glyphs`. `settled` is false until each
+// is there or failed. `failed` then has the files of font faces that didn't load, so
+// that the caller asks again once one does; free it with `mln_style.sorted_set_destroy`.
 @(private, require_results)
 image_store_request_sprites :: proc(
 	self: ^Image_Store,
@@ -468,11 +470,55 @@ image_store_request_sprites :: proc(
 	wait: ^Image_Wait,
 	resources: ^Layer_Resource_Store,
 	cx: ^Load_Cx,
-) -> bool {
+	glyphs: ^Glyph_Store,
+	glyph_wait: ^Glyph_Wait,
+) -> (
+	failed: Glyph_Ranges,
+	settled: bool,
+) {
 	if self.sprites == nil {
-		return true
+		return {}, true
 	}
-	return !sprites_request(self.sprites, wants, &self.images, &wait.sprites, resources, cx)
+	texts := glyph_image_batch_make(context.temp_allocator)
+	waiting := sprites_request(self.sprites, wants, &self.images, &wait.sprites, resources, cx, glyphs, &texts)
+	if len(texts.requests) == 0 {
+		return {}, !waiting
+	}
+	resolved := glyph_store_resolve(
+		glyphs,
+		&texts.dependencies,
+		glyph_wait,
+		cx.file_source,
+		cx.inbox,
+		.Sprite,
+		self.allocator,
+	) or_return
+	defer resolved_glyphs_destroy(&resolved)
+	for &request in texts.requests {
+		output, drawn := glyph_image_request_draw(&request, &resolved, self.allocator)
+		if !drawn && glyph_ranges_has_stack(&resolved.failed, &request.stack) {
+			continue
+		}
+		self.revision += 1
+		if sprites_publish_text(self.sprites, request.id, request.scale, output if drawn else nil) == nil {
+			image_store_sprite_made(self, request.id)
+		}
+	}
+	if waiting {
+		return
+	}
+	failed, resolved.failed = resolved.failed, {}
+	return failed, true
+}
+
+// Takes note that the sprite `id` has an image, or another.
+@(private = "file")
+image_store_sprite_made :: proc(self: ^Image_Store, id: string) {
+	mln_style.sorted_set_remove(&self.requested, id)
+	self.images_version += 1
+	available := support.arc_make_unique(&self.available_images, available_images_clone)
+	mln_style.sorted_set_insert(&available.sorted_set, strings.clone(id, available.arc.allocator))
+	image_names_add(&self.changes, id)
 }
 
 // Tells the layouts that use `page` which scales its images satisfy. Whether a
@@ -560,11 +606,7 @@ image_store_receive_sprite :: proc(self: ^Image_Store, reply: Sprite_Reply) {
 	if mln_style.sorted_map_contains_key(&self.images, id) {
 		return
 	}
-	mln_style.sorted_set_remove(&self.requested, id)
-	self.images_version += 1
-	available := support.arc_make_unique(&self.available_images, available_images_clone)
-	mln_style.sorted_set_insert(&available.sorted_set, strings.clone(id, available.arc.allocator))
-	image_names_add(&self.changes, id)
+	image_store_sprite_made(self, id)
 }
 
 // Takes ownership of `image`, a strong reference.

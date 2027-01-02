@@ -874,8 +874,15 @@ corpus	crates/plugins/vector-sprites/render-tests/tests/demand-scaled/style.json
 corpus	crates/plugins/vector-sprites/render-tests/tests/demand-scaled/style.json	source:points	1	ok	40:601fc9d33295dc25	40:d97b8ba8c1caa730
 corpus	crates/plugins/vector-sprites/render-tests/tests/demand-scaled/style.json	source:points	2	ok	40:4cfe826fc6b0fef9	40:cc6537e4dee00468
 corpus	crates/plugins/vector-sprites/render-tests/tests/fitted-raster/style.json	source:points	0	ok	40:6337fb6a68b3dff8	40:0dcb86ae28719d45
+corpus	crates/plugins/vector-sprites/render-tests/tests/font-icons/style.json	source:points	0	ok	40:51aed1a4ba1f512a	40:cb0bb703b20e4caf
+corpus	crates/plugins/vector-sprites/render-tests/tests/font-icons/style.json	source:points	1	ok	40:6ff7f2f0372d5c6f	40:e8256c7f5d8323da
+corpus	crates/plugins/vector-sprites/render-tests/tests/font-icons/style.json	source:points	2	ok	40:427fbdba474067e2	40:97acd0085a2b947b
+corpus	crates/plugins/vector-sprites/render-tests/tests/font-icons/style.json	source:points	3	ok	40:fdb7be3fb72545d3	40:da8a3f3ee263216a
+corpus	crates/plugins/vector-sprites/render-tests/tests/font-icons/style.json	source:points	4	ok	40:fdb3af23de4960ff	40:3b547e4f19e4b6e6
+corpus	crates/plugins/vector-sprites/render-tests/tests/font-icons/style.json	source:points	5	ok	40:6337fb6a68b3dff8	40:0dcb86ae28719d45
 corpus	crates/plugins/vector-sprites/render-tests/tests/inline-density/style.json	source:points	0	ok	40:6337fb6a68b3dff8	40:0dcb86ae28719d45
 corpus	crates/plugins/vector-sprites/render-tests/tests/inline-density/style.json	source:points	1	ok	180:d36ce1b569fbab51	190:e5e31116e95dfe6f
+corpus	crates/plugins/vector-sprites/render-tests/tests/inline-fields/style.json	source:points	0	ok	40:6337fb6a68b3dff8	40:0dcb86ae28719d45
 corpus	crates/plugins/vector-sprites/render-tests/tests/template-url/style.json	source:points	0	ok	40:e11cd948d565eb97	40:c80dac0ed446ece6
 corpus	crates/plugins/vector-sprites/render-tests/tests/template-url/style.json	source:points	1	ok	40:2c3a7ff4c3c31298	40:9c9eecb2bfc5dae9
 corpus	crates/plugins/vector-sprites/render-tests/tests/template-url/style.json	source:points	2	ok	40:6337fb6a68b3dff8	40:0dcb86ae28719d45

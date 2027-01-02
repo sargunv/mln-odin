@@ -333,7 +333,10 @@ render_orchestrator_update :: proc(
 	style := &update_parameters.style.style
 
 	glyph_store_set_url(&self.tile_store.ctx.glyphs, mln_style.style_glyph_url(style))
-	glyph_store_set_font_faces(&self.tile_store.ctx.glyphs, support.arc_clone(update_parameters.font_faces))
+	faces_changed := glyph_store_set_font_faces(
+		&self.tile_store.ctx.glyphs,
+		support.arc_clone(update_parameters.font_faces),
+	)
 	tile_store_set_file_source(&self.tile_store, file_source_retain(update_parameters.file_source))
 
 	// What arrived for the tiles before the sources update, so that a
@@ -383,7 +386,7 @@ render_orchestrator_update :: proc(
 	}
 	style_changed := self.style != update_parameters.style
 	previous := self.style
-	if style_changed && !(previous != nil && same_sprites(&previous.style, style)) {
+	if faces_changed || (style_changed && !(previous != nil && same_sprites(&previous.style, style))) {
 		tile_store_set_sprites(&self.tile_store, mln_style.style_sprites(style))
 	}
 	self.style = support.arc_clone(update_parameters.style)
@@ -1084,7 +1087,10 @@ render_orchestrator_collect_placed_symbol_data :: proc(self: ^Render_Orchestrato
 // Copies `language`; nil for the fonts' default forms.
 @(private)
 render_orchestrator_set_text_language :: proc(self: ^Render_Orchestrator, language: Maybe(string)) {
-	glyph_store_set_language(&self.tile_store.ctx.glyphs, language)
+	changed := glyph_store_set_language(&self.tile_store.ctx.glyphs, language)
+	if changed && self.style != nil && len(sprites_fonts(self.tile_store.ctx.images.sprites)) != 0 {
+		tile_store_set_sprites(&self.tile_store, mln_style.style_sprites(&self.style.style))
+	}
 }
 
 @(private)

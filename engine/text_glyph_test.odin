@@ -941,3 +941,67 @@ text__glyph__tests__color_scale_buckets_and_bitmask_iteration :: proc(t: ^testin
 	testing.expect(t, slice.equal(scales_of(0), []u8{DEFAULT_COLOR_SCALE}))
 	testing.expect(t, slice.equal(scales_of(1 | 4 | 8), []u8{1, 4, 8}))
 }
+
+@(test)
+text__glyph__tests__bitmap_padding_matches_each_paint_kind :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	outline := Glyph_Metrics {
+		paint         = GLYPH_PAINT_OUTLINE,
+		texture_scale = 4.0 / 3.0,
+	}
+	testing.expect_value(t, glyph_metrics_bitmap_padding(&outline), [2]f32{5.25, 5.25})
+	sdf: Glyph_Metrics
+	testing.expect_value(t, glyph_metrics_bitmap_padding(&sdf), [2]f32{3.0, 3.0})
+	color := Glyph_Metrics {
+		paint         = GLYPH_PAINT_FIXED,
+		texture_scale = 2.0,
+	}
+	testing.expect_value(t, glyph_metrics_bitmap_padding(&color), [2]f32{0.0, 0.0})
+}
+
+@(test)
+text__glyph__tests__flatten_bitmap_composites_multi_plane_strips_and_rejects_malformed_input :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// A glyph of one pixel a plane, its bitmap in temp memory.
+	planes_glyph :: proc(paint: Glyph_Paint, height: u32, first, second: [4]u8) -> Glyph {
+		pixels := make([dynamic]u8, int(height) * 4, context.temp_allocator)
+		if height == 2 + GLYPH_PLANE_GAP {
+			first, second := first, second
+			copy(pixels[:4], first[:])
+			copy(pixels[4 * (1 + GLYPH_PLANE_GAP):], second[:])
+		}
+		return {bitmap = mln_style.Premultiplied_Image{size = {1, height}, data = pixels}, metrics = {paint = paint}}
+	}
+	blue_and_mask := Glyph_Paint(GLYPH_PLANE_FIXED | GLYPH_PLANE_MASK << 2)
+	half_and_half := Glyph_Paint(GLYPH_PLANE_GRADIENT | GLYPH_PLANE_MASK << 2)
+	glyphs := [?]Glyph {
+		// The text's color at half its strength, over blue.
+		planes_glyph(blue_and_mask, 4, {0, 0, 255, 255}, {0, 0, 0, 128}),
+		// A gradient, half of it blue and half of it the text's color.
+		planes_glyph(half_and_half, 4, {0, 0, 127, 127}, {0, 0, 0, 128}),
+	}
+	for &glyph in glyphs {
+		flat, ok := glyph_flatten_bitmap(&glyph)
+		if !testing.expect(t, ok) {
+			continue
+		}
+		image, is_color := flat.(mln_style.Premultiplied_Image)
+		testing.expect(t, is_color && image.size == {1, 1})
+		pixel := image.data[:4]
+		testing.expectf(t, pixel[0] == 0 && pixel[1] == 0 && pixel[3] == 255, "%v", pixel)
+		// Half of the linear light is about 187 in sRGB.
+		testing.expectf(t, pixel[2] >= 185 && pixel[2] <= 190, "%v", pixel)
+	}
+
+	// A height that isn't that of whole planes with their gaps.
+	malformed := planes_glyph(blue_and_mask, 3, {}, {})
+	_, ok := glyph_flatten_bitmap(&malformed)
+	testing.expect(t, !ok)
+	// Coverage whose paint claims a color.
+	mismatched := Glyph {
+		bitmap = mln_style.bitmap_image_make(mln_style.Exclusive, {2, 2}, context.temp_allocator),
+		metrics = {paint = GLYPH_PAINT_FIXED},
+	}
+	_, ok = glyph_flatten_bitmap(&mismatched)
+	testing.expect(t, !ok)
+}

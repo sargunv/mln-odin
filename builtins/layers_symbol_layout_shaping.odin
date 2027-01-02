@@ -600,14 +600,12 @@ with_shaping :: proc(
 		}
 		shaped := shaping_of(results, section, orientation, language, sub_string) or_else unshaped
 		switch orientation {
-		case .Horizontal:
-			mln_engine.tagged_string_add_shaped_section(
-				&shaped_string,
-				shaped,
-				mln_engine.starts_right_to_left(sub_string),
-				range,
-				options,
-			)
+		case .Horizontal, .Left_To_Right, .Right_To_Left:
+			rtl := orientation == .Right_To_Left
+			if orientation == .Horizontal {
+				rtl = mln_engine.starts_right_to_left(sub_string)
+			}
+			mln_engine.tagged_string_add_shaped_section(&shaped_string, shaped, rtl, range, options)
 		case .Upright:
 			mln_engine.tagged_string_add_upright_section(&shaped_string, shaped, range, options)
 		}

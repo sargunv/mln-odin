@@ -443,8 +443,12 @@ crates/plugins/vector-sprites/render-tests/tests/demand-scaled/style.json	file	e
 crates/plugins/vector-sprites/render-tests/tests/demand-scaled/style.json	source:points	ok	339:e793681164df3458	ok	339:e793681164df3458
 crates/plugins/vector-sprites/render-tests/tests/fitted-raster/style.json	file	err	data	missing field `type` at line 62 column 1	err	data	missing field `type`
 crates/plugins/vector-sprites/render-tests/tests/fitted-raster/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+crates/plugins/vector-sprites/render-tests/tests/font-icons/style.json	file	err	data	missing field `type` at line 151 column 1	err	data	missing field `type`
+crates/plugins/vector-sprites/render-tests/tests/font-icons/style.json	source:points	ok	705:ad12a1cbd8a966e6	ok	705:ad12a1cbd8a966e6
 crates/plugins/vector-sprites/render-tests/tests/inline-density/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
 crates/plugins/vector-sprites/render-tests/tests/inline-density/style.json	source:points	ok	277:792de50f64f5a563	ok	277:792de50f64f5a563
+crates/plugins/vector-sprites/render-tests/tests/inline-fields/style.json	file	err	data	missing field `type` at line 76 column 1	err	data	missing field `type`
+crates/plugins/vector-sprites/render-tests/tests/inline-fields/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
 crates/plugins/vector-sprites/render-tests/tests/template-url/style.json	file	err	data	missing field `type` at line 81 column 1	err	data	missing field `type`
 crates/plugins/vector-sprites/render-tests/tests/template-url/style.json	source:points	ok	357:4ae1a03896dc0392	ok	357:4ae1a03896dc0392
 examples/common/src/app/demos/elevated_streets/dallas.geojson	file	ok	11191:43bafb121496e31d	ok	11191:43bafb121496e31d
