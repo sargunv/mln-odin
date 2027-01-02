@@ -408,7 +408,7 @@ tools/render-test/expectations/query/line-translate-anchor/map/expected.json	ok	
 tools/render-test/expectations/query/line-translate-anchor/viewport/expected.json	ok	956:14937211223ed18e	1992:21f1c7da2aeed32c	956:14937211223ed18e
 tools/render-test/expectations/query/symbol-features-in/tilted-inside/expected.json	ok	1298:825b390bab00f404	2766:7e08a4e52fad2732	1298:825b390bab00f404
 tools/render-test/expectations/query/symbol/rotated-inside/expected.json	ok	956:14937211223ed18e	1992:21f1c7da2aeed32c	956:14937211223ed18e
-tools/render-test/expectations/reasons.json	ok	40729:c7a6bbbf61a3a8ae	41262:fb1dc04cc16d569c	40729:c7a6bbbf61a3a8ae
+tools/render-test/expectations/reasons.json	ok	40905:22cbfed29ddddc09	41442:0a63c0d5c89581e5	40905:22cbfed29ddddc09
 tools/render-test/ignores/all.json	ok	23199:ea79e3522852585e	23728:04b95b846948a494	23199:ea79e3522852585e
 tools/render-test/ignores/d3d12.json	ok	147:0c8e150a3b2ad397	152:c5194b0f109c8a1d	147:0c8e150a3b2ad397
 tools/render-test/ignores/ios.json	ok	135:2b76f689b5386382	140:e0ae76f6a214caa8	135:2b76f689b5386382

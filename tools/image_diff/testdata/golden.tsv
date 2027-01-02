@@ -4,7 +4,7 @@ image	1	tools/render-test/testdata/style-spec/tests/placement/collator/resolved-
 image	2	tools/render-test/testdata/mln-rs/tests/placement/collision-groups/default/expected.png	64	64	78f24453b89a2fae	Rgba/8
 image	3	tools/render-test/testdata/mln-rs/tests/placement/color-font/feature-state/expected.png	192	96	0ec0dcd88595a025	Rgba/8
 image	4	tools/render-test/testdata/mln-rs/tests/placement/color-font/gradients-and-clips/expected.png	336	96	fd1b9246aa2238f7	Rgba/8
-image	5	tools/render-test/testdata/mln-rs/tests/placement/color-font/inline/expected.png	192	160	e8b3b61a769ba3ed	Rgba/8
+image	5	tools/render-test/testdata/mln-rs/tests/placement/color-font/inline/expected.png	192	160	258693ab2828ab98	Rgba/8
 image	6	tools/render-test/testdata/mln-rs/tests/placement/color-font/layers/expected.png	240	96	24160fac8899a651	Rgba/8
 image	7	tools/render-test/testdata/mln-rs/tests/placement/color-font/paint-edit/expected.png	96	96	414449d6642538ed	Rgba/8
 image	8	tools/render-test/testdata/mln-rs/tests/placement/color-font/palettes/expected.png	448	160	870ca856b11e63e7	Rgba/8
@@ -100,22 +100,22 @@ image	97	tools/render-test/testdata/style-spec/tests/placement/filter/pitch/expe
 image	98	tools/render-test/testdata/style-spec/tests/placement/font-faces/complex-scripts/expected-ubuntu.png	500	340	897836a29f5fba7d	Rgba/8
 image	99	tools/render-test/testdata/style-spec/tests/placement/font-faces/complex-scripts/expected-windows.png	500	340	7058ba409eff649b	Rgba/8
 image	100	tools/render-test/testdata/style-spec/tests/placement/font-faces/complex-scripts/expected.png	500	340	519d00a115c00b51	Rgba/8
-image	101	tools/render-test/testdata/mln-rs/tests/placement/font-faces/curved-road-marks/expected.png	720	440	982836cfbbdb1a65	Rgba/8
-image	102	tools/render-test/testdata/mln-rs/tests/placement/font-faces/fallback-missing-mark/expected.png	600	340	71cd43c2faf78163	Rgba/8
-image	103	tools/render-test/testdata/mln-rs/tests/placement/font-faces/features/expected.png	640	168	c18519508ee6abcf	Rgba/8
-image	104	tools/render-test/testdata/mln-rs/tests/placement/font-faces/language/expected.png	640	192	d7c72e4023e2e405	Rgba/8
-image	105	tools/render-test/testdata/mln-rs/tests/placement/font-faces/letter-spacing-vowel-marks/expected.png	720	280	282dcd1db199a701	Rgba/8
-image	106	tools/render-test/testdata/mln-rs/tests/placement/font-faces/ligatures/expected.png	320	168	091adc8a1c69da3f	Rgba/8
-image	107	tools/render-test/testdata/mln-rs/tests/placement/font-faces/variations/expected.png	640	168	cd03357d1521c7ee	Rgba/8
+image	101	tools/render-test/testdata/mln-rs/tests/placement/font-faces/curved-road-marks/expected.png	720	440	ded13f26897fda5c	Rgba/8
+image	102	tools/render-test/testdata/mln-rs/tests/placement/font-faces/fallback-missing-mark/expected.png	600	340	84d495bd7eb4494b	Rgba/8
+image	103	tools/render-test/testdata/mln-rs/tests/placement/font-faces/features/expected.png	640	168	1567e408f7c0b6cb	Rgba/8
+image	104	tools/render-test/testdata/mln-rs/tests/placement/font-faces/language/expected.png	640	192	34df654e3ed4143e	Rgba/8
+image	105	tools/render-test/testdata/mln-rs/tests/placement/font-faces/letter-spacing-vowel-marks/expected.png	720	280	2f7736f427c1d969	Rgba/8
+image	106	tools/render-test/testdata/mln-rs/tests/placement/font-faces/ligatures/expected.png	320	168	1ea86f74b143c46b	Rgba/8
+image	107	tools/render-test/testdata/mln-rs/tests/placement/font-faces/variations/expected.png	640	168	45d91deca922c1ae	Rgba/8
 image	108	tools/render-test/testdata/style-spec/tests/placement/font-faces/vertical-alternates/expected-ubuntu.png	1000	400	05877693f55e6746	Rgba/8
 image	109	tools/render-test/testdata/style-spec/tests/placement/font-faces/vertical-alternates/expected-windows.png	1000	400	4fbbe4013ad9096b	Rgba/8
 image	110	tools/render-test/testdata/style-spec/tests/placement/font-faces/vertical-alternates/expected.png	1000	400	847f559e09f60e75	Rgba/8
-image	111	tools/render-test/expectations/placement/font-faces/vertical-alternates/expected.png	1000	400	5f77572674beb1bc	Rgba/8
+image	111	tools/render-test/expectations/placement/font-faces/vertical-alternates/expected.png	1000	400	76cfd59bcc07526f	Rgba/8
 image	112	tools/render-test/testdata/style-spec/tests/placement/font-faces/vertical-forms/expected-ubuntu.png	500	420	673c96391cb9e18d	Rgba/8
 image	113	tools/render-test/testdata/style-spec/tests/placement/font-faces/vertical-forms/expected-windows.png	500	420	01780e7e9af67abc	Rgba/8
 image	114	tools/render-test/testdata/style-spec/tests/placement/font-faces/vertical-forms/expected.png	500	420	6d53fe1dcd46ea1c	Rgba/8
-image	115	tools/render-test/expectations/placement/font-faces/vertical-forms/expected.png	500	420	26f9e64d32d7681f	Rgba/8
-image	116	tools/render-test/testdata/mln-rs/tests/placement/font-faces/wrap-japanese/expected.png	560	300	39ff328d45f5b7dd	Rgba/8
+image	115	tools/render-test/expectations/placement/font-faces/vertical-forms/expected.png	500	420	b6f8997901b4ae11	Rgba/8
+image	116	tools/render-test/testdata/mln-rs/tests/placement/font-faces/wrap-japanese/expected.png	560	300	a33e1e2d9eb9003d	Rgba/8
 image	117	tools/render-test/testdata/style-spec/tests/placement/geojson/clustered/expected-native.png	512	512	2468e1ff38142eba	Rgba/8
 image	118	tools/render-test/testdata/style-spec/tests/placement/geojson/clustered/expected.png	512	512	92a26aca56b18559	Rgba/8
 image	119	tools/render-test/testdata/style-spec/tests/placement/geojson/clustered-filter/expected.png	256	128	cd77decc3b9b75f8	Rgba/8
@@ -330,8 +330,8 @@ image	327	tools/render-test/testdata/style-spec/tests/placement/is-supported-scr
 image	328	tools/render-test/testdata/style-spec/tests/placement/is-supported-script/filter/expected-ubuntu.png	128	128	a06794ff2e09e116	Rgba/8
 image	329	tools/render-test/testdata/style-spec/tests/placement/is-supported-script/filter/expected-windows.png	128	128	a667d3f5043efbf1	Rgba/8
 image	330	tools/render-test/testdata/style-spec/tests/placement/is-supported-script/filter/expected.png	128	128	f5193d89e32fc09e	Rgba/8
-image	331	tools/render-test/testdata/mln-rs/tests/placement/is-supported-script/font-faces-filter/expected.png	128	128	83135684251a7988	Rgba/8
-image	332	tools/render-test/testdata/mln-rs/tests/placement/is-supported-script/font-faces-layout/expected.png	128	128	2b6f7ee44cef089a	Rgba/8
+image	331	tools/render-test/testdata/mln-rs/tests/placement/is-supported-script/font-faces-filter/expected.png	128	128	3dd63e0e6a7c8f03	Rgba/8
+image	332	tools/render-test/testdata/mln-rs/tests/placement/is-supported-script/font-faces-layout/expected.png	128	128	e972b4f194fb3ba5	Rgba/8
 image	333	tools/render-test/testdata/style-spec/tests/placement/is-supported-script/layout/expected-native.png	128	128	713b4663bc3f9bb6	Rgba/8
 image	334	tools/render-test/testdata/style-spec/tests/placement/is-supported-script/layout/expected-ubuntu.png	128	128	a06794ff2e09e116	Rgba/8
 image	335	tools/render-test/testdata/style-spec/tests/placement/is-supported-script/layout/expected-windows.png	128	128	a667d3f5043efbf1	Rgba/8
@@ -663,7 +663,7 @@ image	660	tools/render-test/testdata/style-spec/tests/placement/text-field/forma
 image	661	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-grapheme-sections/expected-ubuntu.png	256	256	3bc3aa9d62ce6db6	Rgba/8
 image	662	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-grapheme-sections/expected-windows.png	256	256	5f9e5f7eff1f6e35	Rgba/8
 image	663	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-grapheme-sections/expected.png	256	256	5bf255da5ea8385c	Rgba/8
-image	664	tools/render-test/testdata/mln-rs/tests/placement/text-field/formatted-image-font-faces/expected.png	256	128	9bff756b2033294c	Rgba/8
+image	664	tools/render-test/testdata/mln-rs/tests/placement/text-field/formatted-image-font-faces/expected.png	256	128	6fac6a658a30d565	Rgba/8
 image	665	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-images/expected-native.png	128	128	d2fb51b1d41f4fff	Rgba/8
 image	666	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-images/expected.png	128	128	34bdb52582aeba29	Rgba/8
 image	667	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-images-constant-size/expected.png	128	128	255e9cc66cd544b3	Rgba/8
@@ -680,13 +680,13 @@ image	677	tools/render-test/testdata/style-spec/tests/placement/text-field/forma
 image	678	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-vertical-align/expected.png	512	512	dad4346aa045583d	Rgba/8
 image	679	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-vertical-align-line/expected.png	512	512	ed2bfdfc91b86596	Rgba/8
 image	680	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-vertical-align-vertical-text/expected.png	512	512	49bebdf484cb7463	Rgba/8
-image	681	tools/render-test/testdata/mln-rs/tests/placement/text-field/formatted-vertical-font-faces/expected.png	256	256	299fd0a74a490dcb	Rgba/8
+image	681	tools/render-test/testdata/mln-rs/tests/placement/text-field/formatted-vertical-font-faces/expected.png	256	256	d6b8586084b01879	Rgba/8
 image	682	tools/render-test/testdata/style-spec/tests/placement/text-field/formatted-within-step-zoom/expected.png	512	512	516072b4195cc5c1	Rgba/8
 image	683	tools/render-test/testdata/style-spec/tests/placement/text-field/global-state/expected.png	256	256	5aceb9467c7fe971	Rgba/8
 image	684	tools/render-test/testdata/style-spec/tests/placement/text-field/literal/expected.png	64	64	9264f30b9de428c2	Rgba/8
 image	685	tools/render-test/testdata/style-spec/tests/placement/text-field/property-function/expected.png	64	64	a427021618eab9ea	Rgba/8
 image	686	tools/render-test/testdata/style-spec/tests/placement/text-field/token/expected.png	64	64	aeca62c2cb4fcd75	Rgba/8
-image	687	tools/render-test/testdata/mln-rs/tests/placement/text-field/vertical-variation-selector-font-faces/expected.png	256	256	dcd41ec375977b78	Rgba/8
+image	687	tools/render-test/testdata/mln-rs/tests/placement/text-field/vertical-variation-selector-font-faces/expected.png	256	256	1c2826c764918023	Rgba/8
 image	688	tools/render-test/testdata/style-spec/tests/placement/text-font/alphabet-cjk/expected.png	512	512	bf628a378d415c27	Rgba/8
 image	689	tools/render-test/testdata/style-spec/tests/placement/text-font/burmese/expected-gl-js-ubuntu.png	512	512	36a0d11464f3959f	Rgba/8
 image	690	tools/render-test/testdata/style-spec/tests/placement/text-font/burmese/expected-gl-js-windows.png	512	512	df1e08e10823aabe	Rgba/8
@@ -701,12 +701,12 @@ image	698	tools/render-test/testdata/style-spec/tests/placement/text-font/devana
 image	699	tools/render-test/testdata/style-spec/tests/placement/text-font/devanagari/expected1.png	512	512	e123f8253ff88b90	Rgba/8
 image	700	tools/render-test/testdata/style-spec/tests/placement/text-font/devanagari/expected2.png	512	512	518f62da5c001139	Rgba/8
 image	701	tools/render-test/testdata/style-spec/tests/placement/text-font/devanagari/expected3.png	512	512	810d1820c8f4bd23	Rgba/8
-image	702	tools/render-test/testdata/mln-rs/tests/placement/text-font/font-faces-bidi/expected.png	256	192	b31dd273ad144cf7	Rgba/8
+image	702	tools/render-test/testdata/mln-rs/tests/placement/text-font/font-faces-bidi/expected.png	256	192	bcb17732679ca488	Rgba/8
 image	703	tools/render-test/testdata/style-spec/tests/placement/text-font/khmer/expected-gl-js-ubuntu.png	512	512	7218643a572b9620	Rgba/8
 image	704	tools/render-test/testdata/style-spec/tests/placement/text-font/khmer/expected-gl-js-windows.png	512	512	00408527b91fd232	Rgba/8
 image	705	tools/render-test/testdata/style-spec/tests/placement/text-font/khmer/expected1.png	512	512	1a869bc692362a98	Rgba/8
 image	706	tools/render-test/testdata/style-spec/tests/placement/text-font/khmer/expected2.png	512	512	73a817e5ec2035ae	Rgba/8
-image	707	tools/render-test/expectations/placement/text-font/khmer/expected.png	512	512	3f441dd44ce12269	Rgba/8
+image	707	tools/render-test/expectations/placement/text-font/khmer/expected.png	512	512	6b6e17d4673ce37a	Rgba/8
 image	708	tools/render-test/testdata/style-spec/tests/placement/text-font/literal/expected.png	512	256	ae363afa9d0175f9	Rgba/8
 image	709	tools/render-test/testdata/style-spec/tests/placement/text-halo-blur/default/expected.png	64	64	c8a8d2a24477b9b1	Rgba/8
 image	710	tools/render-test/testdata/style-spec/tests/placement/text-halo-blur/function/expected.png	64	64	acc197e7791a361b	Rgba/8
@@ -2925,7 +2925,7 @@ pair	self	3	3	3fc072b020c49ba6	count 0 a606eb06a5f7036d
 pair	self	4	4	3fc072b020c49ba6	count 0 25bc575d16ba9f54
 pair	sibling	4	10	3fc072b020c49ba6	count 12904 4527d38dd718160d
 pair	sibling-strict	4	10	0000000000000000	count 12921 022b0bf0bea2ae3c
-pair	self	5	5	3fc072b020c49ba6	count 0 164d834c2e4a48d5
+pair	self	5	5	3fc072b020c49ba6	count 0 f5fcc28a9bf6874f
 pair	self	6	6	3fc072b020c49ba6	count 0 73744317c69b4b25
 pair	self	7	7	3fc072b020c49ba6	count 0 6701c377084a6fa5
 pair	sibling	7	11	3fc072b020c49ba6	count 1764 94346cea52e18c3d
@@ -3267,50 +3267,50 @@ pair	cross	99	98	3fc072b020c49ba6	count 500 58937bb08ff798d3
 pair	cross	99	100	3fc072b020c49ba6	count 1125 b6dcee3b77e85b95
 pair	cross	100	98	3fc072b020c49ba6	count 892 b06aece01f9a05fd
 pair	cross	100	99	3fc072b020c49ba6	count 1125 aef627dd5f6ad362
-pair	self	101	101	3fc072b020c49ba6	count 0 369a06963a7c6caf
-pair	self	102	102	3fc072b020c49ba6	count 0 74f5d902cdfe3964
-pair	self	103	103	3fc072b020c49ba6	count 0 5c76bf81f54777fa
-pair	sibling	103	107	3fc072b020c49ba6	count 13495 c441923d8bbbfc0d
-pair	sibling-strict	103	107	0000000000000000	count 13990 1ad3a97571675268
-pair	self	104	104	3fc072b020c49ba6	count 0 817ad8f6b7544f85
-pair	self	105	105	3fc072b020c49ba6	count 0 acc2483e97580426
-pair	self	106	106	3fc072b020c49ba6	count 0 1904a4915e9128d0
-pair	self	107	107	3fc072b020c49ba6	count 0 70d613268fa7885a
-pair	sibling	107	103	3fc072b020c49ba6	count 13495 4465f23cffc649a1
-pair	sibling-strict	107	103	0000000000000000	count 13990 1ad3a97571675268
+pair	self	101	101	3fc072b020c49ba6	count 0 abc56494d792b7dd
+pair	self	102	102	3fc072b020c49ba6	count 0 89667b3f54d8a7d1
+pair	self	103	103	3fc072b020c49ba6	count 0 7c647b45f338dd8b
+pair	sibling	103	107	3fc072b020c49ba6	count 13454 eabe6f16fef1207d
+pair	sibling-strict	103	107	0000000000000000	count 13930 b8ab7249ce750509
+pair	self	104	104	3fc072b020c49ba6	count 0 25696d847bf815f4
+pair	self	105	105	3fc072b020c49ba6	count 0 3cb25d98c7c49301
+pair	self	106	106	3fc072b020c49ba6	count 0 d50d4bc1e67df543
+pair	self	107	107	3fc072b020c49ba6	count 0 d20b1b04ea4c4012
+pair	sibling	107	103	3fc072b020c49ba6	count 13454 f936abfe4d168a0b
+pair	sibling-strict	107	103	0000000000000000	count 13930 b8ab7249ce750509
 pair	self	108	108	3fc072b020c49ba6	count 0 9f5a5113e106c3b7
 pair	self	109	109	3fc072b020c49ba6	count 0 513505f3976f5378
 pair	self	110	110	3fc072b020c49ba6	count 0 8abd2aa1979918a4
-pair	self	111	111	3fc072b020c49ba6	count 0 41d8f7cc5409669c
+pair	self	111	111	3fc072b020c49ba6	count 0 6097cd420086551d
 pair	cross	108	109	3fc072b020c49ba6	count 427 fe387d2414da18ce
 pair	cross	108	110	3fc072b020c49ba6	count 1202 ea76254ebce60efa
-pair	cross	108	111	3fc072b020c49ba6	count 1697 386f975955d5d0ed
+pair	cross	108	111	3fc072b020c49ba6	count 817 e416852920d65be6
 pair	cross	109	108	3fc072b020c49ba6	count 427 a05e5f028275bf67
 pair	cross	109	110	3fc072b020c49ba6	count 805 e94270f549c79aae
-pair	cross	109	111	3fc072b020c49ba6	count 2764 efcfb2fd887bcb38
+pair	cross	109	111	3fc072b020c49ba6	count 945 21f6d5c81f0a4880
 pair	cross	110	108	3fc072b020c49ba6	count 1202 9a3ee21d4db6240f
 pair	cross	110	109	3fc072b020c49ba6	count 805 b1ee72ac5d2f87e2
-pair	cross	110	111	3fc072b020c49ba6	count 3590 970a506ecd6cb440
-pair	cross	111	108	3fc072b020c49ba6	count 1697 447529ced5771af3
-pair	cross	111	109	3fc072b020c49ba6	count 2764 f94936b3e05334c0
-pair	cross	111	110	3fc072b020c49ba6	count 3590 14ca20b8df2947ea
+pair	cross	110	111	3fc072b020c49ba6	count 1704 7142f2c7931b09ca
+pair	cross	111	108	3fc072b020c49ba6	count 817 653410488d183acf
+pair	cross	111	109	3fc072b020c49ba6	count 945 3e15aea3ae78f309
+pair	cross	111	110	3fc072b020c49ba6	count 1704 57bc8b2f71057a21
 pair	self	112	112	3fc072b020c49ba6	count 0 607e2efa58a9094d
 pair	self	113	113	3fc072b020c49ba6	count 0 28dbf80459feb725
 pair	self	114	114	3fc072b020c49ba6	count 0 97a909cae6ad444d
-pair	self	115	115	3fc072b020c49ba6	count 0 926125f2df43928c
+pair	self	115	115	3fc072b020c49ba6	count 0 b9af3b472b5f6347
 pair	cross	112	113	3fc072b020c49ba6	count 400 8748cbc08352db9b
 pair	cross	112	114	3fc072b020c49ba6	count 1155 b9d933b50e995e5c
-pair	cross	112	115	3fc072b020c49ba6	count 923 331dc318f05dd8c1
+pair	cross	112	115	3fc072b020c49ba6	count 494 d57f6fd2bace2c58
 pair	cross	113	112	3fc072b020c49ba6	count 400 07a330fc9db1b5ec
 pair	cross	113	114	3fc072b020c49ba6	count 921 c88a7fa3b124fb4f
-pair	cross	113	115	3fc072b020c49ba6	count 1370 8863f8c5fa4cbe87
+pair	cross	113	115	3fc072b020c49ba6	count 744 fee0aa1e50a37537
 pair	cross	114	112	3fc072b020c49ba6	count 1155 4942c4b5c9caf43e
 pair	cross	114	113	3fc072b020c49ba6	count 921 e2f817d2b8d4c0c0
-pair	cross	114	115	3fc072b020c49ba6	count 2053 2d2a54380df8aa1f
-pair	cross	115	112	3fc072b020c49ba6	count 923 7679c75463042e1c
-pair	cross	115	113	3fc072b020c49ba6	count 1370 1b5d2bfc371f1e7d
-pair	cross	115	114	3fc072b020c49ba6	count 2053 08e294a313916911
-pair	self	116	116	3fc072b020c49ba6	count 0 3cdec8e7bedf2495
+pair	cross	114	115	3fc072b020c49ba6	count 1434 237294143d46896d
+pair	cross	115	112	3fc072b020c49ba6	count 494 ea2f8e29f4f08044
+pair	cross	115	113	3fc072b020c49ba6	count 744 28166d6f8a598043
+pair	cross	115	114	3fc072b020c49ba6	count 1434 6bf4dc7068ca1532
+pair	self	116	116	3fc072b020c49ba6	count 0 b086a681c26e72bd
 pair	self	117	117	3fc072b020c49ba6	count 0 513c27bf6bd902a5
 pair	self	118	118	3fc072b020c49ba6	count 0 77f01b6474ca0e90
 pair	cross	117	118	3fc072b020c49ba6	count 0 513c27bf6bd902a5
@@ -4083,14 +4083,14 @@ pair	cross	329	330	3fc072b020c49ba6	count 540 e683d1799daebbed
 pair	cross	330	327	3fc072b020c49ba6	count 360 7a4e2a921f86ddfd
 pair	cross	330	328	3fc072b020c49ba6	count 365 d4f899a693e7d3ea
 pair	cross	330	329	3fc072b020c49ba6	count 540 e9b775a7e32f6199
-pair	sibling	327	331	3fc072b020c49ba6	count 342 b5d94ce920186fc6
-pair	sibling-strict	327	331	0000000000000000	count 378 e85bca5911cc5941
-pair	self	331	331	3fc072b020c49ba6	count 0 30a560888bd3fccf
-pair	sibling	331	332	3fc072b020c49ba6	count 432 d054bfa16998909b
-pair	sibling-strict	331	332	0000000000000000	count 499 70341d6c144ad415
-pair	self	332	332	3fc072b020c49ba6	count 0 f8325b494221d2dd
-pair	sibling	332	333	3fc072b020c49ba6	count 1083 6aa248919341e5a5
-pair	sibling-strict	332	333	0000000000000000	count 1293 2518709d043b835c
+pair	sibling	327	331	3fc072b020c49ba6	count 307 77592d33437434a0
+pair	sibling-strict	327	331	0000000000000000	count 344 93e07d8ca66e6011
+pair	self	331	331	3fc072b020c49ba6	count 0 8091aca0890a9e75
+pair	sibling	331	332	3fc072b020c49ba6	count 425 4735d550ebc5fc6b
+pair	sibling-strict	331	332	0000000000000000	count 492 aa6952208f42b66a
+pair	self	332	332	3fc072b020c49ba6	count 0 218b468906286819
+pair	sibling	332	333	3fc072b020c49ba6	count 1071 becfb36641ff165f
+pair	sibling-strict	332	333	0000000000000000	count 1273 e8879cd17ad178e3
 pair	self	333	333	3fc072b020c49ba6	count 0 974f1d0056d96106
 pair	self	334	334	3fc072b020c49ba6	count 0 5fc42361cff64230
 pair	self	335	335	3fc072b020c49ba6	count 0 41d5b11479327838
@@ -4107,8 +4107,8 @@ pair	cross	335	336	3fc072b020c49ba6	count 540 e683d1799daebbed
 pair	cross	336	333	3fc072b020c49ba6	count 632 ce66be419ab719c5
 pair	cross	336	334	3fc072b020c49ba6	count 365 d4f899a693e7d3ea
 pair	cross	336	335	3fc072b020c49ba6	count 540 e9b775a7e32f6199
-pair	sibling	333	332	3fc072b020c49ba6	count 1083 6aef03e12eb04a0a
-pair	sibling-strict	333	332	0000000000000000	count 1293 2518709d043b835c
+pair	sibling	333	332	3fc072b020c49ba6	count 1071 54ec48b0d5edf259
+pair	sibling-strict	333	332	0000000000000000	count 1273 e8879cd17ad178e3
 pair	self	337	337	3fc072b020c49ba6	count 0 250973f4210c1664
 pair	sibling	337	338	3fc072b020c49ba6	count 520 f434ce732556529c
 pair	sibling-strict	337	338	0000000000000000	count 3540 ef627d12099cb61f
@@ -5148,9 +5148,9 @@ pair	cross	662	661	3fc072b020c49ba6	count 620 efa9416a0f4bf48e
 pair	cross	662	663	3fc072b020c49ba6	count 1106 d12cd40f5033727b
 pair	cross	663	661	3fc072b020c49ba6	count 1052 92e18fa10e95f160
 pair	cross	663	662	3fc072b020c49ba6	count 1106 d86d9f0671d4709b
-pair	sibling	661	681	3fc072b020c49ba6	count 61593 cbaed7f94d00f475
-pair	sibling-strict	661	681	0000000000000000	count 61594 6983451ab694fe21
-pair	self	664	664	3fc072b020c49ba6	count 0 1eb520b92ffa4cc2
+pair	sibling	661	681	3fc072b020c49ba6	count 61543 5eacef5fdcc2d452
+pair	sibling-strict	661	681	0000000000000000	count 61544 bcc30edabaa6acf9
+pair	self	664	664	3fc072b020c49ba6	count 0 1f1fac24dc732024
 pair	self	665	665	3fc072b020c49ba6	count 0 0fdf49633678efb4
 pair	self	666	666	3fc072b020c49ba6	count 0 1ed205e583815ce3
 pair	cross	665	666	3fc072b020c49ba6	count 0 798d033ee478a5a2
@@ -5191,15 +5191,15 @@ pair	sibling-strict	679	680	0000000000000000	count 7910 a08a4e74fc84a32a
 pair	self	680	680	3fc072b020c49ba6	count 0 22812a9afec873c1
 pair	sibling	680	682	3fc072b020c49ba6	count 1905 3b7b97e01257fdca
 pair	sibling-strict	680	682	0000000000000000	count 2489 48ed08342c0c55c0
-pair	self	681	681	3fc072b020c49ba6	count 0 2f9fa2c481f6d932
-pair	sibling	681	683	3fc072b020c49ba6	count 1624 30313678545aeac6
-pair	sibling-strict	681	683	0000000000000000	count 1700 88670d191e23d736
+pair	self	681	681	3fc072b020c49ba6	count 0 1f90ee9b55bd1c22
+pair	sibling	681	683	3fc072b020c49ba6	count 1689 b499322ab3e0cc3d
+pair	sibling-strict	681	683	0000000000000000	count 1796 d8ed0d238510bb66
 pair	self	682	682	3fc072b020c49ba6	count 0 4891a326131d1e3a
 pair	sibling	682	680	3fc072b020c49ba6	count 1905 faaf21414992c8b4
 pair	sibling-strict	682	680	0000000000000000	count 2489 48ed08342c0c55c0
 pair	self	683	683	3fc072b020c49ba6	count 0 0e73d2c9a3954152
-pair	sibling	683	687	3fc072b020c49ba6	count 2411 c592d5f1b036b319
-pair	sibling-strict	683	687	0000000000000000	count 2447 784fe69326c0bb3b
+pair	sibling	683	687	3fc072b020c49ba6	count 2440 82f0c9bb1e36c43b
+pair	sibling-strict	683	687	0000000000000000	count 2496 bb0d3bc6825c1f22
 pair	self	684	684	3fc072b020c49ba6	count 0 caf72497aba615fa
 pair	sibling	684	685	3fc072b020c49ba6	count 324 7c15c36fd72df100
 pair	sibling-strict	684	685	0000000000000000	count 369 283fe584fb8dfd48
@@ -5209,9 +5209,9 @@ pair	sibling-strict	685	686	0000000000000000	count 592 7b0a6b3e30c0abdc
 pair	self	686	686	3fc072b020c49ba6	count 0 67deb302a8fd4e0b
 pair	sibling	686	685	3fc072b020c49ba6	count 486 2eb60ceb8f5467ae
 pair	sibling-strict	686	685	0000000000000000	count 592 7b0a6b3e30c0abdc
-pair	self	687	687	3fc072b020c49ba6	count 0 e40dd826c45ff4d9
-pair	sibling	687	683	3fc072b020c49ba6	count 2411 a5cca5433362a0b1
-pair	sibling-strict	687	683	0000000000000000	count 2447 784fe69326c0bb3b
+pair	self	687	687	3fc072b020c49ba6	count 0 ceebac0d9d88ba22
+pair	sibling	687	683	3fc072b020c49ba6	count 2440 3152d508e8f0d8f2
+pair	sibling-strict	687	683	0000000000000000	count 2496 bb0d3bc6825c1f22
 pair	self	688	688	3fc072b020c49ba6	count 0 eddae53542ff5716
 pair	sibling	688	689	3fc072b020c49ba6	count 21134 d0fc72f75adf5ea4
 pair	sibling-strict	688	689	0000000000000000	count 24342 e8dac2e5313eb645
@@ -5272,32 +5272,32 @@ pair	cross	701	699	3fc072b020c49ba6	count 304 326694ae73e35685
 pair	cross	701	700	3fc072b020c49ba6	count 140 79f78ae083a8b043
 pair	sibling	697	703	3fc072b020c49ba6	count 40323 3b1961867cad7c92
 pair	sibling-strict	697	703	0000000000000000	count 49670 4b0b1324985b1bbc
-pair	self	702	702	3fc072b020c49ba6	count 0 7df062f40c67bb57
+pair	self	702	702	3fc072b020c49ba6	count 0 3a36aef39beaba1b
 pair	self	703	703	3fc072b020c49ba6	count 0 0c9323da266ad44a
 pair	self	704	704	3fc072b020c49ba6	count 0 6a6af952fe0f21c2
 pair	self	705	705	3fc072b020c49ba6	count 0 725b431b164ce00c
 pair	self	706	706	3fc072b020c49ba6	count 0 4975437a0f940fc0
-pair	self	707	707	3fc072b020c49ba6	count 0 b32ec2af5abb27ac
+pair	self	707	707	3fc072b020c49ba6	count 0 cadf0b06fdf9c9de
 pair	cross	703	704	3fc072b020c49ba6	count 2559 db3b4f49b3a5974f
 pair	cross	703	705	3fc072b020c49ba6	count 20922 d510fbb320c92b6a
 pair	cross	703	706	3fc072b020c49ba6	count 21419 594ad390b54c7780
-pair	cross	703	707	3fc072b020c49ba6	count 20386 8aa99ec4a31b1276
+pair	cross	703	707	3fc072b020c49ba6	count 18934 88ac81040e05ab8b
 pair	cross	704	703	3fc072b020c49ba6	count 2559 30172098431b7335
 pair	cross	704	705	3fc072b020c49ba6	count 23173 79b0cfed1339f543
 pair	cross	704	706	3fc072b020c49ba6	count 23877 540d87fbc445725c
-pair	cross	704	707	3fc072b020c49ba6	count 22827 752834c2068d7044
+pair	cross	704	707	3fc072b020c49ba6	count 21934 0016cd01ac0214ac
 pair	cross	705	703	3fc072b020c49ba6	count 20922 d746fbfdc9e0a5da
 pair	cross	705	704	3fc072b020c49ba6	count 23173 e784f86699353e7d
 pair	cross	705	706	3fc072b020c49ba6	count 107 d0f4beac62935a0c
-pair	cross	705	707	3fc072b020c49ba6	count 1662 45ccd50b2db55427
+pair	cross	705	707	3fc072b020c49ba6	count 1621 25c566214f760883
 pair	cross	706	703	3fc072b020c49ba6	count 21419 ae63e68169d5afac
 pair	cross	706	704	3fc072b020c49ba6	count 23877 7e3323e1cd765799
 pair	cross	706	705	3fc072b020c49ba6	count 107 bc48935083071c75
-pair	cross	706	707	3fc072b020c49ba6	count 1795 d011fc528fcfaeef
-pair	cross	707	703	3fc072b020c49ba6	count 20386 d8157ec1bba80365
-pair	cross	707	704	3fc072b020c49ba6	count 22827 89f3a76b857f7fdb
-pair	cross	707	705	3fc072b020c49ba6	count 1662 05dbe1504c368e3e
-pair	cross	707	706	3fc072b020c49ba6	count 1795 5a75b2f651e3a2c3
+pair	cross	706	707	3fc072b020c49ba6	count 2361 9a4f82838a6456f3
+pair	cross	707	703	3fc072b020c49ba6	count 18934 e2259d2301840ca5
+pair	cross	707	704	3fc072b020c49ba6	count 21934 777f68c2107ea844
+pair	cross	707	705	3fc072b020c49ba6	count 1621 8b3c349cbfec4625
+pair	cross	707	706	3fc072b020c49ba6	count 2361 affc76ba049e4bc6
 pair	sibling	703	697	3fc072b020c49ba6	count 40323 90e612e8f821c67a
 pair	sibling-strict	703	697	0000000000000000	count 49670 4b0b1324985b1bbc
 pair	self	708	708	3fc072b020c49ba6	count 0 f1541a81c3d1ac9c

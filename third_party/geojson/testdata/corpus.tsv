@@ -487,7 +487,7 @@ tools/render-test/expectations/query/line-translate-anchor/map/expected.json	fil
 tools/render-test/expectations/query/line-translate-anchor/viewport/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/expectations/query/symbol-features-in/tilted-inside/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/expectations/query/symbol/rotated-inside/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
-tools/render-test/expectations/reasons.json	file	err	data	missing field `type` at line 135 column 1	err	data	missing field `type`
+tools/render-test/expectations/reasons.json	file	err	data	missing field `type` at line 136 column 1	err	data	missing field `type`
 tools/render-test/ignores/all.json	file	err	data	missing field `type` at line 134 column 1	err	data	missing field `type`
 tools/render-test/ignores/d3d12.json	file	err	data	missing field `type` at line 3 column 1	err	data	missing field `type`
 tools/render-test/ignores/ios.json	file	err	data	missing field `type` at line 3 column 1	err	data	missing field `type`
