@@ -17,7 +17,7 @@ checked against mln-rs's own test suites.
 ## Status
 
 - **Caught up to mln-rs
-  [`79a30771c`](https://github.com/maplibre/mln-rs/commit/79a30771c740e5fb99fbc477f9f482293e55d75d).**
+  [`5c7a19143`](https://github.com/maplibre/mln-rs/commit/5c7a19143566cd2e7893a1102bf086cd82bafb1d).**
 - **Tests.** On macOS with Metal, every test that both run ends as it does in
   Rust: 4,222 unit and integration tests, 2,520 render and query tests, 659
   expression tests and 505 C ABI tests.
