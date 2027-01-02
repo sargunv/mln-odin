@@ -751,12 +751,12 @@ symbol_placement_buckets_unchanged :: proc(
 // wrap at a time), a departing state is migrated to the tile's new wrap in O(1)
 // so its `bucket_instance_id` and cross-tile symbol identities survive
 // globe-to-Mercator blending; on flat maps, world copies never inherit state
-// across wraps.
+// across wraps. Without `retain_offscreen`, no state out of view stays.
 @(private)
 symbol_placement_sync_bucket_states :: proc(
 	self: ^Symbol_Placement,
 	buckets: ^mln_engine.Laid_Buckets,
-	migrate_wraps: bool,
+	migrate_wraps, retain_offscreen: bool,
 ) {
 	clear(&self.active_bucket_states)
 	has_missing := false
@@ -790,7 +790,7 @@ symbol_placement_sync_bucket_states :: proc(
 		if key in self.active_bucket_states {
 			continue
 		}
-		if first_wrap <= key.wrap && key.wrap <= last_wrap {
+		if retain_offscreen && first_wrap <= key.wrap && key.wrap <= last_wrap {
 			if bucket, known := &state.bucket_key.?; known {
 				if id, laid := mln_engine.laid_buckets_id(buckets, bucket); laid && id == key.bucket {
 					continue
@@ -845,6 +845,17 @@ symbol_placement_sync_bucket_states :: proc(
 					self.bucket_states[key] = state
 				}
 			}
+		}
+	}
+}
+
+// Lists in `live_bucket_ids` the numbers of the buckets that have a state.
+@(private = "file")
+symbol_placement_collect_live_ids :: proc(self: ^Symbol_Placement) {
+	clear(&self.live_bucket_ids)
+	for _, state in self.bucket_states {
+		if state.bucket_instance_id != 0 {
+			self.live_bucket_ids[state.bucket_instance_id] = {}
 		}
 	}
 }
@@ -955,6 +966,7 @@ symbol_placement_type := Symbol_Placement_Table {
 	update           = symbol_placement_update,
 	forget_buckets   = symbol_placement_forget_buckets,
 	forget_placement = symbol_placement_forget_placement,
+	clear_offscreen  = symbol_placement_clear_offscreen,
 	handle_wrap_jump = symbol_placement_handle_wrap_jump,
 }
 
@@ -991,7 +1003,7 @@ symbol_placement_collect :: proc(
 	return len(symbol_layer.placement_data) != 0
 }
 
-@(private = "file")
+@(private)
 symbol_placement_begin_frame :: proc(self: ^Symbol_Placement) {
 	self.active = 0
 }
@@ -1018,7 +1030,7 @@ symbol_placement_has_stale_opacities :: proc(
 	return false
 }
 
-@(private = "file")
+@(private)
 symbol_placement_prepare :: proc(
 	self: ^Symbol_Placement,
 	layers: []mln_engine.Placing_Layer,
@@ -1033,13 +1045,13 @@ symbol_placement_prepare :: proc(
 	clear(&self.placing)
 	append(&self.placing, ..layers)
 
-	symbol_placement_sync_bucket_states(self, cx.buckets, mln_engine.view_is_globe(cx.view))
-	clear(&self.live_bucket_ids)
-	for _, &state in self.bucket_states {
-		if state.bucket_instance_id != 0 {
-			self.live_bucket_ids[state.bucket_instance_id] = {}
-		}
-	}
+	symbol_placement_sync_bucket_states(
+		self,
+		cx.buckets,
+		mln_engine.view_is_globe(cx.view),
+		retain_offscreen = cx.mode == .Continuous,
+	)
+	symbol_placement_collect_live_ids(self)
 
 	added := false
 	#reverse for placing in layers {
@@ -1368,8 +1380,29 @@ symbol_placement_forget_placement :: proc(self: ^Symbol_Placement) {
 		symbol_placement_state_destroy(&state)
 	}
 	clear(&self.bucket_states)
+	clear(&self.active_bucket_states)
+	clear(&self.live_bucket_ids)
 	positions_inputs_forget_placement(&self.positions_inputs)
 	symbol_placement_forget_current(self)
+}
+
+// Drops the states of the buckets that the last frame didn't draw, and what the
+// cross-tile index has of them.
+@(private)
+symbol_placement_clear_offscreen :: proc(self: ^Symbol_Placement) {
+	// The keys come first: a map must not change while it is iterated.
+	dropped := make([dynamic]Symbol_Placement_Bucket_State, context.temp_allocator)
+	for key in self.bucket_states {
+		if key not_in self.active_bucket_states {
+			append(&dropped, key)
+		}
+	}
+	for key in dropped {
+		_, state := delete_key(&self.bucket_states, key)
+		symbol_placement_state_destroy(&state)
+	}
+	symbol_placement_collect_live_ids(self)
+	cross_tile_symbol_index_remove_stale_buckets(&self.index, &self.live_bucket_ids)
 }
 
 @(private)
@@ -1382,6 +1415,12 @@ symbol_placement_handle_wrap_jump :: proc(self: ^Symbol_Placement, wrap_delta: i
 	reserve(&self.bucket_states, len(old) + len(old) / 3 + 1)
 	for key, state in old {
 		self.bucket_states[{bucket = key.bucket, wrap = key.wrap + wrap_delta}] = state
+	}
+	old_active := self.active_bucket_states
+	defer delete(old_active)
+	self.active_bucket_states = make(map[Symbol_Placement_Bucket_State]struct{}, self.allocator)
+	for key in old_active {
+		self.active_bucket_states[{bucket = key.bucket, wrap = key.wrap + wrap_delta}] = {}
 	}
 }
 
@@ -1559,7 +1598,7 @@ when FEATURE_BENCH {
 		view: ^mln_engine.View,
 		buckets: ^mln_engine.Laid_Buckets,
 	) -> int {
-		symbol_placement_sync_bucket_states(self, buckets, mln_engine.view_is_globe(view))
+		symbol_placement_sync_bucket_states(self, buckets, mln_engine.view_is_globe(view), true)
 		added := 0
 		#reverse for &layer in self.layers[:self.active] {
 			result := cross_tile_symbol_index_index_layer(
@@ -1605,7 +1644,7 @@ when FEATURE_BENCH {
 		symbol_placement_forget_current(self)
 		clear(&self.placing)
 		append(&self.placing, ..layers)
-		symbol_placement_sync_bucket_states(self, buckets, false)
+		symbol_placement_sync_bucket_states(self, buckets, false, true)
 		symbol_placement_collect_buckets(self, buckets)
 	}
 }

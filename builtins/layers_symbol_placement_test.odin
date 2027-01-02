@@ -140,21 +140,28 @@ layers__symbol__placement__tests__sync_bucket_states_evicts_distant_inactive_wor
 		key          = key,
 		id           = id,
 	}
-	symbol_placement_sync_bucket_states(&placement, &live.laid_buckets, false)
+	symbol_placement_sync_bucket_states(&placement, &live.laid_buckets, false, true)
 	expect_wraps(t, &placement, {-1, 0, 1})
 
 	// A wrap jump moves -1 to -2, which the next sync evicts.
 	symbol_placement_handle_wrap_jump(&placement, -1)
-	symbol_placement_sync_bucket_states(&placement, &live.laid_buckets, false)
+	symbol_placement_sync_bucket_states(&placement, &live.laid_buckets, false, true)
 	expect_wraps(t, &placement, {-1, 0})
 
+	// A map that keeps nothing out of view drops even the wraps next to the active one.
+	symbol_placement_sync_bucket_states(&placement, &live.laid_buckets, false, false)
+	expect_wraps(t, &placement, {0})
+
 	// Once the bucket isn't laid any more, no wrap stays.
+	back := symbol_placement_state_make(&bucket)
+	back.bucket_key = key
+	placement.bucket_states[{bucket = id, wrap = -1}] = back
 	bucket_placement_data_destroy(&layer.placement_data[0])
 	clear(&layer.placement_data)
 	evicted := Fake_Buckets {
 		laid_buckets = {&fake_buckets_vtable},
 	}
-	symbol_placement_sync_bucket_states(&placement, &evicted.laid_buckets, false)
+	symbol_placement_sync_bucket_states(&placement, &evicted.laid_buckets, false, true)
 	expect_wraps(t, &placement, {})
 }
 

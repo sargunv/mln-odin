@@ -216,6 +216,14 @@ cross_tile_symbol_index_handle_wrap_jump :: proc(self: ^Cross_Tile_Symbol_Index,
 	}
 }
 
+// Forgets the buckets of every layer whose numbers aren't in `live`.
+@(private)
+cross_tile_symbol_index_remove_stale_buckets :: proc(self: ^Cross_Tile_Symbol_Index, live: ^map[u32]struct{}) {
+	for &layer in mln_style.sorted_map_values(&self.layers) {
+		_ = layer_index_remove_stale_buckets(&layer, live)
+	}
+}
+
 // Forgets the layers whose ids `keep`, which gets `data`, refuses.
 @(private)
 cross_tile_symbol_index_retain_layers :: proc(

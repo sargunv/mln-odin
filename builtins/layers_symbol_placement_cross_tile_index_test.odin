@@ -5,6 +5,7 @@ package mln_builtins
 import "core:fmt"
 import "core:math"
 import "core:slice"
+import "core:strings"
 import "core:testing"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
@@ -593,4 +594,124 @@ port__layers__symbol__placement__cross_tile_index__layers_shift_and_are_forgotte
 
 	cross_tile_symbol_index_reset(&index)
 	expect_ids(t, add(&index, &camera, "a", 1, 8), {5}, "a, after a reset")
+}
+
+// Buckets under their keys. An `mln_engine.Laid_Buckets`.
+Keyed_Buckets :: struct {
+	using laid_buckets: mln_engine.Laid_Buckets,
+	keys:               [2]mln_engine.Bucket_Key,
+	buckets:            [2]^mln_engine.Erased_Bucket, // Owned.
+}
+
+keyed_buckets_find :: proc(self: ^mln_engine.Laid_Buckets, key: ^mln_engine.Bucket_Key) -> ^mln_engine.Erased_Bucket {
+	buckets := container_of(self, Keyed_Buckets, "laid_buckets")
+	for other, i in buckets.keys {
+		if other == key^ {
+			return buckets.buckets[i]
+		}
+	}
+	return nil
+}
+
+@(rodata)
+keyed_buckets_vtable := mln_engine.Laid_Buckets_VTable {
+	id = proc(
+		self: ^mln_engine.Laid_Buckets,
+		key: ^mln_engine.Bucket_Key,
+	) -> (
+		id: mln_engine.Simple_Identity,
+		ok: bool,
+	) {
+		found := keyed_buckets_find(self, key)
+		if found == nil {
+			return
+		}
+		return mln_engine.erased_bucket_id(found), true
+	},
+	bucket = keyed_buckets_find,
+}
+
+@(test)
+layers__symbol__placement__tests__clear_offscreen_drops_inactive_states_and_index_entries :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	ACTIVE :: 0
+	OFFSCREEN :: 1
+	buckets := Keyed_Buckets {
+		laid_buckets = {&keyed_buckets_vtable},
+	}
+	defer for erased in buckets.buckets {
+		mln_engine.erased_bucket_destroy(erased)
+	}
+	tiles: [2]Bucket_Placement_Data
+	ids: [2]mln_engine.Simple_Identity
+	defer for &tile in tiles {
+		bucket_placement_data_destroy(&tile)
+	}
+	for label, i in ([2]string{"Active", "Offscreen"}) {
+		canonical := mln_style.canonical_tile_id_make(2, 1 + u32(i), 1)
+		bucket_, state := bucket({{1000.0, 1000.0, label}}, 0)
+		symbol_placement_state_destroy(&state)
+		buckets.keys[i] = {
+			tile = mln_engine.data_tile_id_make(1, canonical),
+		}
+		buckets.buckets[i] = mln_engine.erase(bucket_, &symbol_bucket_type)
+		ids[i] = mln_engine.erased_bucket_id(buckets.buckets[i])
+		overscaled := mln_engine.overscaled_tile_id_make(2, 0, canonical)
+		tiles[i] = {
+			bucket = buckets.keys[i],
+			tile = {id = mln_engine.overscaled_tile_id_to_unwrapped(overscaled), overscaled_id = overscaled},
+			source_id = support.shared_string_create("src"),
+		}
+	}
+
+	style := mln_style.layer_style_create(
+		&mln_style.symbol_style_layer_type,
+		strings.clone("test"),
+		strings.clone("src"),
+	)
+	defer support.arc_release(style)
+	view := mln_engine.view_default()
+	defer mln_engine.view_destroy(&view)
+	cx := mln_engine.Placement_Prepare_Cx {
+		view    = &view,
+		mode    = .Continuous,
+		buckets = &buckets.laid_buckets,
+	}
+	placement := symbol_placement_default(context.allocator)
+	defer symbol_placement_destroy(&placement)
+	prepare :: proc(
+		placement: ^Symbol_Placement,
+		style: ^mln_style.Layer_Style(mln_style.Symbol),
+		cx: ^mln_engine.Placement_Prepare_Cx,
+		tiles: []Bucket_Placement_Data,
+	) -> mln_engine.Prepared {
+		symbol_placement_begin_frame(placement)
+		layer := symbol_placement_next_layer(placement, 0, style)
+		for &tile in tiles {
+			append(&layer.placement_data, bucket_placement_data_clone(&tile))
+		}
+		return symbol_placement_prepare(placement, {{}}, cx)
+	}
+	expect_tiles :: proc(t: ^testing.T, placement: ^Symbol_Placement, count: int, loc := #caller_location) {
+		testing.expect_value(t, len(placement.bucket_states), count, loc = loc)
+		layer, indexed := mln_style.sorted_map_get(&placement.index.layers, "test")
+		testing.expect(t, indexed, loc = loc)
+		testing.expect_value(t, len(layer.tiles), count, loc = loc)
+	}
+
+	// Both tiles are drawn, and then one leaves the view while it stays cached.
+	prepare(&placement, style, &cx, tiles[:])
+	instance := symbol_placement_bucket_state(&placement, ids[ACTIVE], 0).bucket_instance_id
+	prepare(&placement, style, &cx, tiles[:1])
+	expect_tiles(t, &placement, 2)
+
+	symbol_placement_clear_offscreen(&placement)
+	expect_tiles(t, &placement, 1)
+	testing.expect(t, symbol_placement_bucket_state(&placement, ids[OFFSCREEN], 0) == nil)
+	testing.expect_value(t, symbol_placement_bucket_state(&placement, ids[ACTIVE], 0).bucket_instance_id, instance)
+
+	// A tile that returns is indexed again, and the drawn one keeps its state.
+	testing.expect(t, prepare(&placement, style, &cx, tiles[:]).added)
+	expect_tiles(t, &placement, 2)
+	testing.expect_value(t, symbol_placement_bucket_state(&placement, ids[ACTIVE], 0).bucket_instance_id, instance)
 }

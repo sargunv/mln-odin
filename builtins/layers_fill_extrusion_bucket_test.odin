@@ -601,6 +601,44 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
+	layers__fill_extrusion__bucket__tests__unified_pulled_indices_split_segment_across_chunks_with_exact_local_offsets :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		// Two polygons that one triangle segment has room for, but not one
+		// pulled draw.
+		POLYGON_A :: MAX_UNIFIED_PULLED_VERTICES - 4
+		POLYGON_B :: 10
+		TOTAL :: POLYGON_A + POLYGON_B
+		vertices := make([]Fill_Extrusion_Layout_Vertex, TOTAL)
+		defer delete(vertices)
+		for &vertex, i in vertices {
+			vertex.a1 = {i16(i % 1000), i16(i / 1000)}
+		}
+		vertices[POLYGON_A - 1].a2[0] = 1
+		vertices[TOTAL - 1].a2[0] = 1
+		// A roof triangle of each. The second's indices, by
+		// `PULLED_INDEX_STRIDE`, don't fit in 16 bits.
+		triangles := []u16{0, 1, 2, u16(POLYGON_A + 5), u16(POLYGON_A + 6), u16(POLYGON_A + 7)}
+		indices, ranges := build_unified_pulled_indices(
+			vertices,
+			triangles,
+			{segment_base_with_lengths(0, 0, TOTAL, len(triangles))},
+			{{vertex_count = u32(POLYGON_A)}, {point = {10, 10}, vertex_count = POLYGON_B}},
+		)
+		defer delete(indices)
+		defer delete(ranges)
+		testing.expect_value(t, len(ranges), 2)
+		testing.expect_value(t, ranges[0].first_instance, 0)
+		testing.expect_value(t, ranges[1].first_instance, u32(POLYGON_A))
+		for range, i in ranges {
+			for index, k in indices[range.first_index:][:3] {
+				testing.expect_value(t, index, u16(PULLED_INDEX_STRIDE * (5 * i + k) + 4))
+			}
+		}
+	}
+
+	@(test)
 	layers__fill_extrusion__bucket__tests__packed_wall_normal_round_trips_accurately :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		for degrees in 0 ..< 360 {

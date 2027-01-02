@@ -979,14 +979,14 @@ draw_uniforms_cache_matrices :: proc(
 	return held
 }
 
-// The blocks and the projection of `draw`, of the tile `tile_id` and its
+// The blocks and the projection of `draw`, of `tile` and its
 // `bucket`, in `frame`, with the textures of `res`, and `cache`, the values of the
 // layer that the tiles share. Not ok where the bucket holds no paint of the
 // layer's.
 @(private = "file", require_results)
 render_symbol_layer_uniforms :: proc(
 	cache: ^Draw_Uniforms_Cache,
-	tile_id: mln_engine.Overscaled_Tile_ID,
+	tile: mln_engine.Frame_Tile(Input),
 	bucket_id: mln_engine.Simple_Identity,
 	bucket: ^Symbol_Bucket,
 	draw: ^Symbol_Draw,
@@ -1002,11 +1002,11 @@ render_symbol_layer_uniforms :: proc(
 	paint_properties := draw_uniforms_cache_paint_properties(cache, bucket_id, bucket) or_return
 
 	data := &draw.data
-	unwrapped := mln_engine.overscaled_tile_id_to_unwrapped(tile_id)
+	unwrapped := mln_engine.overscaled_tile_id_to_unwrapped(mln_engine.frame_tile_draw_id(tile))
 	is_text := data.symbol_type == .Text
 
 	translate := &cache.text_translate if is_text else &cache.icon_translate
-	projection = mln_engine.tile_projection_ubo(unwrapped, frame, mln_engine.TILE_TRANSFORM_NONE)
+	projection = mln_engine.frame_tile_projection_ubo(tile, frame)
 	// The translation stays out of the matrices on every projection: the
 	// shader adds it to point anchors, and placement to the positions it
 	// lays out (variable anchors, line labels), so it applies once.
@@ -1175,7 +1175,7 @@ render_symbol_layer_push_draws :: proc(
 		draw := ordered.draw
 		blocks, projection := render_symbol_layer_uniforms(
 			&cache,
-			tile_id,
+			tile,
 			render_data.id,
 			render_data.bucket,
 			draw,

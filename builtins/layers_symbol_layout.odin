@@ -994,13 +994,7 @@ symbol_layout_build :: proc(
 	if self.has_font_text {
 		symbol_layout_finalize_symbols(&self, &resolved.shaping)
 	}
-	built := symbol_layout_build_bucket(
-		&self,
-		cx,
-		&source_layer,
-		&resolved.glyphs,
-		&resolved.icons,
-	) or_return
+	built := symbol_layout_build_bucket(&self, cx, &source_layer, &resolved.glyphs, &resolved.icons) or_return
 	if !symbol_bucket_has_data(&built) {
 		symbol_bucket_destroy(&built)
 		return {}, false, nil
