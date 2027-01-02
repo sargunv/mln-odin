@@ -33,13 +33,15 @@ static float3 shadow_coord_3d(
         return globe_pos;
     }
     const float3 flat_pos = float3(
-        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat.x + dot(pos, shadow_flat.zw),
+        shadow_flat.y + (pos.y * shadow_flat.z - pos.x * shadow_flat.w) * shadow_flat_z.x + shadow_flat_z.y * elevation,
         shadow_flat_z.w + shadow_flat_z.z * elevation
     );
     return mix(flat_pos, globe_pos, projection.projection_transition);
 #else
     return float3(
-        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat.x + dot(pos, shadow_flat.zw),
+        shadow_flat.y + (pos.y * shadow_flat.z - pos.x * shadow_flat.w) * shadow_flat_z.x + shadow_flat_z.y * elevation,
         shadow_flat_z.w + shadow_flat_z.z * elevation
     );
 #endif
@@ -95,7 +97,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 #else
     const float daylight = 1.0;
 #endif
-    const float occluded = shadow_occluded(in.shadow_coord, props.shadow_params.w, shadow_map, shadow_map_sampler) * daylight;
+    const float occluded = shadow_occluded(in.shadow_coord, props.shadow_params.w, props.shadow_filter.x, daylight > 0.0, false, shadow_map, shadow_map_sampler) * daylight;
     const float3 factor = float3(1.0) - props.shadow_params.rgb * occluded;
     return half4(half3(factor), 1.0h);
 }

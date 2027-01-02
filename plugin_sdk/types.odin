@@ -459,33 +459,31 @@ LIGHT_INFO_DEFAULT :: Light_Info {
 Shadow_Params :: struct {
 	// Effective shadow intensity in `[0, 1]`, faded near the horizon.
 	intensity:        f32,
-	// Ground darkening factor matching a bright horizontal roof's directional share.
+	// Fraction to subtract from unlit map colors in full shadow.
 	ground_darkening: f32,
-	// Receiver normal-offset bias in meters.
-	normal_bias_m:    f32,
 	// Constant receiver depth bias in `[0, 1]` shadow-map depth units.
 	depth_bias:       f32,
-	// Additional receiver depth bias scaled by `1 - N·L`.
-	slope_bias:       f32,
-	// Reciprocal of the shadow map resolution (`1.0 / map_size`).
+	// Normalized depth interval subtended by a one-texel solar penumbra.
+	penumbra:         f32,
+	// Reciprocal of the near shadow map width, also the atlas height.
 	texel_size:       f32,
 }
 
-// Packed `[intensity, normal_bias_m, depth_bias, slope_bias]` for shader UBOs.
+// Packed `[intensity, depth_bias, penumbra, texel_size]` for shader UBOs.
 @(require_results)
 shadow_params_packed :: proc(p: ^Shadow_Params) -> [4]f32 {
-	return {p.intensity, p.normal_bias_m, p.depth_bias, p.slope_bias}
+	return {p.intensity, p.depth_bias, p.penumbra, p.texel_size}
 }
 
 // Per-frame affine shadow receiver transform shared by all tiles of a frame.
 //
 // Paired with `Shadow_Tile_Receiver`:
-// - Flat Mercator: `u = flat.x + pos.x * flat.z + flat_z.x * elev`,
-//   `v = flat.y + pos.y * flat.w + flat_z.y * elev`,
+// - Flat Mercator: `u = flat.x + dot(pos, flat.zw)`,
+//   `v = flat.y + (pos.y * flat.z - pos.x * flat.w) * flat_z.x + flat_z.y * elev`,
 //   `depth = flat_z.w + flat_z.z * elev`.
 // - Globe: `coord = globe.xyz + vec3(dot(globe_rows[0].xyz, offset), dot(globe_rows[1].xyz, offset), dot(globe_rows[2].xyz, offset))`.
 Shadow_Frame_Receiver :: struct {
-	// `[shear_u, shear_v, z_scale, z_offset]` for flat Mercator elevation terms.
+	// `[foreshortening, v_per_meter, z_scale, z_offset]` for flat Mercator elevation terms.
 	flat_z:     [4]f32,
 	// Rows 0..2 of the globe shadow linear 3×3 transform (`w = 0`).
 	globe_rows: [3][4]f32,
@@ -494,7 +492,7 @@ Shadow_Frame_Receiver :: struct {
 // Per-tile affine shadow receiver coordinates (`32` bytes total), paired with
 // `Shadow_Frame_Receiver`.
 Shadow_Tile_Receiver :: struct {
-	// `[u_offset, v_offset, u_scale, v_scale]` for flat Mercator tile coordinates.
+	// `[u_offset, v_offset, du_dx, du_dy]` for flat Mercator tile coordinates.
 	flat:  [4]f32,
 	// `[origin_u, origin_v, origin_z, 0.0]` for globe anchor-relative offsets.
 	globe: [4]f32,

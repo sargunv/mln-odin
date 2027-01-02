@@ -384,8 +384,8 @@ Fill_Extrusion_Bucket :: struct {
 	// Positions kept at upload when `keep_positions` is set so wall occlusion
 	// can follow changes to the terrain. Doesn't cross the wire.
 	positions:               [dynamic][2]i16, // Owned.
-	// Inclusive `{min, max}` bounds of `positions`, computed once at upload.
-	// Doesn't cross the wire.
+	// Inclusive `{min, max}` bounds of the vertices, for culling shadow casters
+	// and sampling the ground, computed once at upload. Doesn't cross the wire.
 	position_bounds:         Fill_Extrusion_Bucket_Position_Bounds,
 	triangles:               mln_engine.Geometry_List(u16), // Owned.
 	triangle_segments:       [dynamic]Segment_Base, // Owned.
@@ -1145,25 +1145,28 @@ fill_extrusion_bucket_upload :: proc(self: ^Fill_Extrusion_Bucket, up: ^mln_engi
 			)
 		}
 	}
-	if self.keep_positions && caps != nil && !moved {
+	if caps != nil && !moved {
 		vertices := mln_engine.geometry_list_data(&self.vertices)
 		row_vertices := mln_engine.geometry_list_data(&self.row_vertices)
 		// One of them is empty.
-		positions := make([dynamic][2]i16, 0, len(vertices) + len(row_vertices), self.positions.allocator)
-		for vertex in vertices {
-			append(&positions, vertex.a1)
-		}
-		for vertex in row_vertices {
-			append(&positions, vertex.pos)
-		}
 		min_, max_: [2]i16 = max(i16), min(i16)
-		for p in positions {
-			min_ = linalg.min(min_, p)
-			max_ = linalg.max(max_, p)
+		for &vertex in vertices {
+			min_, max_ = linalg.min(min_, vertex.a1), linalg.max(max_, vertex.a1)
 		}
-		delete(self.positions)
-		self.positions = positions
-		self.position_bounds = {} if len(self.positions) == 0 else {min_, max_}
+		for &vertex in row_vertices {
+			min_, max_ = linalg.min(min_, vertex.pos), linalg.max(max_, vertex.pos)
+		}
+		self.position_bounds = {} if min_.x > max_.x else {min_, max_}
+		if self.keep_positions {
+			clear(&self.positions)
+			reserve(&self.positions, len(vertices) + len(row_vertices))
+			for &vertex in vertices {
+				append(&self.positions, vertex.a1)
+			}
+			for &vertex in row_vertices {
+				append(&self.positions, vertex.pos)
+			}
+		}
 	}
 	if indexed {
 		mln_engine.upload_list(up, &self.row_vertices)

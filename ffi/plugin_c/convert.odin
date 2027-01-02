@@ -722,9 +722,8 @@ shadow_frame_from_wire :: proc(
 	params = mln_plugin.Shadow_Params {
 		intensity        = s.intensity,
 		ground_darkening = s.ground_darkening,
-		normal_bias_m    = s.normal_bias_m,
 		depth_bias       = s.depth_bias,
-		slope_bias       = s.slope_bias,
+		penumbra         = s.penumbra,
 		texel_size       = s.texel_size,
 	}
 	receiver = mln_plugin.Shadow_Frame_Receiver {

@@ -1712,7 +1712,7 @@ port__layer__render_layer__draws_clip_to_the_tiles_and_go_with_the_layer :: proc
 		state := pass_state_make(.Translucent, LAYER_DEPTH_LAYOUT_DEFAULT, mln_gfx.scissor_whole({64, 64}))
 		outer, err := paint_parameters_enter_pass(&scene.parameters, &scene.gpu.gpu, pass, state)
 		testing.expectf(t, err == nil, "%v", err)
-		render_layer_render_shadows(layer, &scene.gpu.gpu, &scene.parameters)
+		render_layer_render_shadows(layer, &scene.gpu.gpu, &scene.parameters, .Near)
 		err = paint_parameters_leave_pass(&scene.parameters, &scene.gpu.gpu, outer)
 		testing.expectf(t, err == nil, "%v", err)
 		testing.expect_value(t, len(scene.gpu.scissors) - drawn, 1 if renderable else 0)

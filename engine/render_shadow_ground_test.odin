@@ -94,6 +94,7 @@ port__render__shadow__ground__layers_of_another_mix_take_their_own_shadow :: pro
 		nil,
 		{0.0, 30.0},
 		true,
+		true,
 	)
 	if !testing.expect(t, shadow != nil) {
 		return

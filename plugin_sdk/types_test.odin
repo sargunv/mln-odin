@@ -436,14 +436,14 @@ port__shaders__texts_are_rusts :: proc(t: ^testing.T) {
 		{"GROUND_VISIBILITY_GLSL", GROUND_VISIBILITY_GLSL, 1333, 0xa81d330d5de1d8b3},
 		{"GROUND_VISIBILITY_HLSL", GROUND_VISIBILITY_HLSL, 1778, 0xd79b72813a77d6da},
 		{"SHADOWS_DEFINE", SHADOWS_DEFINE, 7, 0x431a88bd148b6276},
-		{"SHADOW_SAMPLE_WGSL_BODY", SHADOW_SAMPLE_WGSL_BODY, 582, 0xf50dccebce578d04},
-		{"SHADOW_SAMPLE_WGSL", SHADOW_SAMPLE_WGSL, 604, 0x4f5c89553100d051},
-		{"SHADOW_SAMPLE_MSL_BODY", SHADOW_SAMPLE_MSL_BODY, 667, 0x80eb3e1eee61fdea},
-		{"SHADOW_SAMPLE_MSL", SHADOW_SAMPLE_MSL, 695, 0xd50b08ff77ef89f6},
-		{"SHADOW_SAMPLE_GLSL_BODY", SHADOW_SAMPLE_GLSL_BODY, 595, 0x0c3e57e98735f0bd},
-		{"SHADOW_SAMPLE_GLSL", SHADOW_SAMPLE_GLSL, 617, 0xc41343a9b7a9272e},
-		{"SHADOW_SAMPLE_HLSL_BODY", SHADOW_SAMPLE_HLSL_BODY, 575, 0xd1dbb11800363b82},
-		{"SHADOW_SAMPLE_HLSL", SHADOW_SAMPLE_HLSL, 597, 0x0b08a8ab468ca1eb},
+		{"SHADOW_SAMPLE_WGSL_BODY", SHADOW_SAMPLE_WGSL_BODY, 2456, 0xca2d8aa089f8c2f6},
+		{"SHADOW_SAMPLE_WGSL", SHADOW_SAMPLE_WGSL, 2478, 0xcd4cf457a330d447},
+		{"SHADOW_SAMPLE_MSL_BODY", SHADOW_SAMPLE_MSL_BODY, 2462, 0xf12970194564f29f},
+		{"SHADOW_SAMPLE_MSL", SHADOW_SAMPLE_MSL, 2490, 0x7087e16d78c784d3},
+		{"SHADOW_SAMPLE_GLSL_BODY", SHADOW_SAMPLE_GLSL_BODY, 2387, 0x43b1690c3cb3d1ba},
+		{"SHADOW_SAMPLE_GLSL", SHADOW_SAMPLE_GLSL, 2409, 0x1cc0090e1c9c8863},
+		{"SHADOW_SAMPLE_HLSL_BODY", SHADOW_SAMPLE_HLSL_BODY, 2383, 0x57848bbe5ff3d685},
+		{"SHADOW_SAMPLE_HLSL", SHADOW_SAMPLE_HLSL, 2405, 0x4a4b2049b8b75846},
 	}
 	for c_ in cases {
 		testing.expectf(t, len(c_.text) == c_.len, "%s: %d", c_.name, len(c_.text))
@@ -2979,10 +2979,9 @@ port__types__conversions_and_constructors_are_rusts :: proc(t: ^testing.T) {
 	params := Shadow_Params {
 		intensity        = 1.0,
 		ground_darkening = 2.0,
-		normal_bias_m    = 3.0,
-		depth_bias       = 4.0,
-		slope_bias       = 5.0,
-		texel_size       = 6.0,
+		depth_bias       = 3.0,
+		penumbra         = 4.0,
+		texel_size       = 5.0,
 	}
 	testing.expect_value(t, shadow_params_packed(&params), [4]f32{1.0, 3.0, 4.0, 5.0})
 

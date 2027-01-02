@@ -19,7 +19,7 @@ Terrain_Drawable_UBO :: struct #align (16) {
 	// Reciprocal horizontal meters per DEM texel along the grid axes at
 	// the tile's north and south edges: `{inv_mx_n, inv_my_n, inv_mx_s, inv_my_s}`.
 	dem_scale:    [4]f32,
-	// `{u_offset, v_offset, u_scale, v_scale}` for flat Mercator tile
+	// `{origin_u, origin_v, du_dx, du_dy}` for flat Mercator tile
 	// shadow coordinates when `SHADOWS` is enabled.
 	shadow_flat:  [4]f32,
 	// `{origin_u, origin_v, origin_z, 0.0}` for globe anchor-relative
@@ -61,7 +61,9 @@ Terrain_Surface_UBO :: struct #align (16) {
 	light_ambient:     [4]f32,
 	// `{direct_r, direct_g, direct_b, shadow_depth_bias}`.
 	light_direct:      [4]f32,
-	// `{shear_u, shear_v, z_scale, z_offset}` for flat Mercator elevation terms.
+	// `{shadow_penumbra, 0.0, 0.0, 0.0}`.
+	shadow_filter:     [4]f32,
+	// `{foreshortening, dv_dz, depth_scale, depth_offset}` for flat Mercator elevation terms.
 	shadow_flat_z:     [4]f32,
 	// Rows 0..2 of the globe shadow linear 3×3 transform (`w = 0`).
 	shadow_globe_row0: [4]f32,
@@ -99,6 +101,7 @@ terrain_surface_ubo_for_frame :: proc(
 		block.ground_darkening = params.ground_darkening
 		block.light_ambient.a = params.intensity
 		block.light_direct.a = params.depth_bias
+		block.shadow_filter.x = params.penumbra
 		block.shadow_flat_z = receiver.flat_z
 		block.shadow_globe_row0 = receiver.globe_rows[0]
 		block.shadow_globe_row1 = receiver.globe_rows[1]

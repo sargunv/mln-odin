@@ -1629,7 +1629,7 @@ host_check_frame :: proc(seen_log: ^Host_Log, frame: ^mln_plugin.Frame) {
 	shadow, active := mln_plugin.frame_shadow(frame)
 	testing.expect(t, active)
 	params := shadow.params
-	testing.expect_value(t, params, mln_plugin.Shadow_Params{1, 2, 3, 4, 5, 6})
+	testing.expect_value(t, params, mln_plugin.Shadow_Params{1, 2, 3, 4, 5})
 	receiver := shadow.frame_receiver
 	testing.expect(t, receiver.flat_z == f.shadow.fit.frame_receiver.flat_z && receiver.flat_z != {})
 	map_: ^mln_plugin.Texture
@@ -1957,7 +1957,7 @@ host_frame :: proc(t: ^testing.T, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
 		Frame_Shadow {
 			map_ = resources_texture(&res, .Rgba8_Unorm, sampler),
 			fit = {
-				params = {1, 2, 3, 4, 5, 6},
+				params = {1, 2, 3, 4, 5},
 				frame_receiver = {flat_z = 7},
 				flat_caster_matrix = identity,
 				flat_receiver_matrix = identity,

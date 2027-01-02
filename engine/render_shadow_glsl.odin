@@ -33,13 +33,15 @@ highp vec3 shadow_coord_3d(
         return globe_pos;
     }
     highp vec3 flat_pos = vec3(
-        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat.x + dot(pos, shadow_flat.zw),
+        shadow_flat.y + (pos.y * shadow_flat.z - pos.x * shadow_flat.w) * shadow_flat_z.x + shadow_flat_z.y * elevation,
         shadow_flat_z.w + shadow_flat_z.z * elevation
     );
     return mix(flat_pos, globe_pos, MLN_PROJECTION_projection_transition);
 #else
     return vec3(
-        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat.x + dot(pos, shadow_flat.zw),
+        shadow_flat.y + (pos.y * shadow_flat.z - pos.x * shadow_flat.w) * shadow_flat_z.x + shadow_flat_z.y * elevation,
         shadow_flat_z.w + shadow_flat_z.z * elevation
     );
 #endif
@@ -91,7 +93,7 @@ void main() {
 #else
     highp float daylight = 1.0;
 #endif
-    highp float occluded = shadow_occluded(v_shadow_coord, props.shadow_params.w) * daylight;
+    highp float occluded = shadow_occluded(v_shadow_coord, props.shadow_params.w, props.shadow_filter.x, daylight > 0.0, false) * daylight;
     highp vec3 factor = vec3(1.0) - props.shadow_params.rgb * occluded;
     fragColor = vec4(factor, 1.0);
 }

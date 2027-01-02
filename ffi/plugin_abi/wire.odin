@@ -1014,9 +1014,8 @@ Ground_Height_F32_Req :: struct {
 Wire_Shadow_Frame :: struct {
 	intensity:        f32,
 	ground_darkening: f32,
-	normal_bias_m:    f32,
 	depth_bias:       f32,
-	slope_bias:       f32,
+	penumbra:         f32,
 	texel_size:       f32,
 	flat_z:           [4]f32,
 	globe_rows:       [3][4]f32,

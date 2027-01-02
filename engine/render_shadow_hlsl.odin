@@ -31,13 +31,15 @@ float3 shadow_coord_3d(
         return globe_pos;
     }
     float3 flat_pos = float3(
-        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat.x + dot(pos, shadow_flat.zw),
+        shadow_flat.y + (pos.y * shadow_flat.z - pos.x * shadow_flat.w) * shadow_flat_z.x + shadow_flat_z.y * elevation,
         shadow_flat_z.w + shadow_flat_z.z * elevation
     );
     return lerp(flat_pos, globe_pos, MLN_PROJECTION.projection_transition);
 #else
     return float3(
-        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat.x + dot(pos, shadow_flat.zw),
+        shadow_flat.y + (pos.y * shadow_flat.z - pos.x * shadow_flat.w) * shadow_flat_z.x + shadow_flat_z.y * elevation,
         shadow_flat_z.w + shadow_flat_z.z * elevation
     );
 #endif
@@ -92,7 +94,7 @@ float4 main(Varyings input) : SV_Target {
 #else
     float daylight = 1.0;
 #endif
-    float occluded = shadow_occluded(input.shadow_coord, props.shadow_params.w) * daylight;
+    float occluded = shadow_occluded(input.shadow_coord, props.shadow_params.w, props.shadow_filter.x, daylight > 0.0, false) * daylight;
     float3 factor = (float3)1.0 - props.shadow_params.rgb * occluded;
     return float4(factor, 1.0);
 }

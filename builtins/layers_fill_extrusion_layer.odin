@@ -1296,12 +1296,16 @@ render_fill_extrusion_layer_prepare :: proc(
 			}
 		}
 		if !in_drape && shadow != nil && !mln_engine.tile_mask_is_empty(mask) {
-			caster_proj := mln_engine.frame_shadow_caster_projection(
+			bounds := bucket.position_bounds
+			caster_proj, cascades := mln_engine.frame_shadow_bounded_caster(
 				shadow,
 				mln_engine.overscaled_tile_id_to_unwrapped(tile_id),
 				uniforms.transform,
+				bounds[0],
+				bounds[1],
 			)
-			for &caster in cached.shadow_casters {
+			casters := cached.shadow_casters[:] if cascades != {} else nil
+			for &caster in casters {
 				mln_engine.objects_mesh_set_shader_define(&caster.mesh, res, PARTIAL_TILE, clip)
 				if atlases, ok := &caster.atlases.?; ok {
 					atlas_binding_bind(atlases, &caster.mesh, res, cx.frame)
@@ -1322,6 +1326,7 @@ render_fill_extrusion_layer_prepare :: proc(
 					clips,
 					has_pattern,
 					res,
+					cascades,
 				)
 				cast_shadow = true
 			}
@@ -1985,7 +1990,6 @@ extrusion_tile_uniforms_make :: proc(
 	if frame.shadow != nil && receives_shadow {
 		shadow_tile = mln_engine.frame_shadow_tile_receiver(frame.shadow, unwrapped, transform)
 	}
-	units_per_meter := f32(tile_bucket.bucket.units_per_meter)
 
 	factor :: mln_engine.paint_property_binder_interpolation_factor
 	drawable := Fill_Extrusion_Drawable_UBO {
@@ -2006,12 +2010,7 @@ extrusion_tile_uniforms_make :: proc(
 		ground_occlusion_intensity = occlusion.intensity,
 		ground_occlusion_radius    = occlusion.radius,
 		shadow_flat                = shadow_tile.flat,
-		shadow_globe               = {
-			shadow_tile.globe[0],
-			shadow_tile.globe[1],
-			shadow_tile.globe[2],
-			units_per_meter,
-		},
+		shadow_globe               = shadow_tile.globe,
 	}
 
 	pattern_from, pattern_to: [4]f32
@@ -2091,7 +2090,8 @@ Extrusion_Pattern_Blocks :: struct {
 
 // Pushes `draw` of the extrusions' `mesh`, or its shadow caster's, into `group`
 // with the blocks of its program, for each of `clips`: a pattern's draw also
-// reads the tile's patterns. A whole tile keeps its buffered walls and roofs, and
+// reads the tile's patterns. A shadow caster draws into `cascades` of the shadow
+// map. A whole tile keeps its buffered walls and roofs, and
 // only a fallback that finer tiles share needs its fragments clipped.
 @(private = "file")
 push_extrusion_draw :: proc(
@@ -2104,6 +2104,7 @@ push_extrusion_draw :: proc(
 	clips: []Tile_Clip,
 	has_pattern: bool,
 	res: ^mln_engine.Resources,
+	cascades := mln_engine.SHADOW_CASCADES_ALL,
 ) {
 	blocks := Extrusion_Pattern_Blocks {
 		drawable = uniforms.drawable,
@@ -2120,6 +2121,7 @@ push_extrusion_draw :: proc(
 		} else {
 			mln_engine.group_push_at(group, mesh, tile, projection, draw, layouts[:1], blocks.drawable)
 		}
+		mln_engine.group_cast_into(group, cascades)
 	}
 }
 

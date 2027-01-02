@@ -33,13 +33,15 @@ fn shadow_coord_3d(
         return globe_pos;
     }
     let flat_pos = vec3<f32>(
-        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat.x + dot(pos, shadow_flat.zw),
+        shadow_flat.y + (pos.y * shadow_flat.z - pos.x * shadow_flat.w) * shadow_flat_z.x + shadow_flat_z.y * elevation,
         shadow_flat_z.w + shadow_flat_z.z * elevation,
     );
     return mix(flat_pos, globe_pos, projection.projection_transition);
 #else
     return vec3<f32>(
-        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat.x + dot(pos, shadow_flat.zw),
+        shadow_flat.y + (pos.y * shadow_flat.z - pos.x * shadow_flat.w) * shadow_flat_z.x + shadow_flat_z.y * elevation,
         shadow_flat_z.w + shadow_flat_z.z * elevation,
     );
 #endif
@@ -105,7 +107,7 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #else
     let daylight = 1.0;
 #endif
-    let occluded = shadow_occluded(in.shadow_coord, props.shadow_params.w) * daylight;
+    let occluded = shadow_occluded(in.shadow_coord, props.shadow_params.w, props.shadow_filter.x, daylight > 0.0, false) * daylight;
     let factor = vec3<f32>(1.0) - props.shadow_params.rgb * occluded;
     return vec4<f32>(factor, 1.0);
 }

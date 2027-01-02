@@ -23,6 +23,7 @@ ground_shadow_drawable_ubo_block := mln_gfx.Block {
 
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Ground_Shadow_Props_UBO, shadow_params) % 16 == 0, "GroundShadowPropsUBO::shadow_params is at an offset that the shading languages don't align it to")
+#assert(offset_of(Ground_Shadow_Props_UBO, shadow_filter) % 16 == 0, "GroundShadowPropsUBO::shadow_filter is at an offset that the shading languages don't align it to")
 #assert(offset_of(Ground_Shadow_Props_UBO, shadow_flat_z) % 16 == 0, "GroundShadowPropsUBO::shadow_flat_z is at an offset that the shading languages don't align it to")
 #assert(offset_of(Ground_Shadow_Props_UBO, shadow_globe_row0) % 16 == 0, "GroundShadowPropsUBO::shadow_globe_row0 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Ground_Shadow_Props_UBO, shadow_globe_row1) % 16 == 0, "GroundShadowPropsUBO::shadow_globe_row1 is at an offset that the shading languages don't align it to")
@@ -37,6 +38,7 @@ ground_shadow_props_ubo_block := mln_gfx.Block {
 	size    = size_of(Ground_Shadow_Props_UBO),
 	members = {
 		{name = "shadow_params", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Ground_Shadow_Props_UBO, shadow_params))},
+		{name = "shadow_filter", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Ground_Shadow_Props_UBO, shadow_filter))},
 		{name = "shadow_flat_z", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Ground_Shadow_Props_UBO, shadow_flat_z))},
 		{name = "shadow_globe_row0", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Ground_Shadow_Props_UBO, shadow_globe_row0))},
 		{name = "shadow_globe_row1", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Ground_Shadow_Props_UBO, shadow_globe_row1))},

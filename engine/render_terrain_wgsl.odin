@@ -220,7 +220,8 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
     var shaded = color;
 ` + SHADE + `
 #ifdef SHADOWS
-    let occluded = shadow_occluded(in.shadow_coord.xyz, terrain.light_direct.w) * in.shadow_coord.w;
+    let daylight = in.shadow_coord.w;
+    let occluded = shadow_occluded(in.shadow_coord.xyz, terrain.light_direct.w, terrain.shadow_filter.x, daylight > 0.0, true) * daylight;
     let neutral = 1.0 - terrain.ground_darkening * occluded;
 #else
     let neutral = 1.0;

@@ -257,7 +257,9 @@ struct FragmentInput {
 };
 
 @fragment
-fn main(in: FragmentInput) -> @location(0) vec4<f32> {
+fn main(in: FragmentInput) -> @location(0) vec4<f32> {` +
+	SAMPLE_LINE_SHADOW +
+	`
 #ifdef PROJECTION_GLOBE
     if (clippedAtAntimeridian(in.v_tile_x)) {
         discard;
@@ -365,6 +367,19 @@ CLIP_LINE_TO_TILE :: `
 #endif
 `
 
+// Receiver derivatives must precede tile/antimeridian/depth discards.
+@(private = "file")
+SAMPLE_LINE_SHADOW :: `
+#ifdef PROJECTION_GLOBE
+    let ndotl = mln_globe_ndotl(in.v_globe_normal);
+#else
+    let ndotl = paintParams.light_ambient.w;
+#endif
+#ifdef SHADOWS
+    let shadow_occlusion = shadow_occluded(in.v_shadow_coord, shadow.depth_bias, shadow.penumbra, ndotl > 0.0, true);
+#endif
+`
+
 // Depth needs paint and coverage only. Shade surviving color fragments.
 @(private = "file")
 FINISH_RAISED_LINE ::
@@ -381,18 +396,12 @@ FINISH_RAISED_LINE ::
         return vec4<f32>(0.0);
     }
 #endif
-#ifdef PROJECTION_GLOBE
-    let ndotl = mln_globe_ndotl(in.v_globe_normal);
-#else
-    let ndotl = paintParams.light_ambient.w;
-#endif
     let surface = color * (alpha * opacity);
     var lighting = mln_light(surface, ndotl, props.lighting_mix);
 #ifdef SHADOWS
-    let occlusion = shadow_occluded(in.v_shadow_coord, shadow.depth_bias);
     let indirect = mln_light(surface, ndotl * (1.0 - shadow.intensity), 1.0).rgb;
     let shadowed = mix(surface.rgb * (1.0 - shadow.ground_darkening), indirect, props.lighting_mix);
-    lighting = vec4<f32>(mix(lighting.rgb, shadowed, occlusion), surface.a);
+    lighting = vec4<f32>(mix(lighting.rgb, shadowed, shadow_occlusion), surface.a);
 #endif
     let shaded = mln_fog_at(lighting, in.position.w, in.position.xy);
 #ifdef LINE_HEIGHT
@@ -624,7 +633,8 @@ LINE_SDF_VERTEX_TAIL :: `
 `
 
 @(private = "file")
-LINE_SDF_FRAGMENT :: `
+LINE_SDF_FRAGMENT ::
+	`
 struct FragmentInput {
     @builtin(position) position: vec4<f32>,
     @location(0) v_width2: vec2<f32>,
@@ -668,7 +678,9 @@ struct FragmentInput {
 };
 
 @fragment
-fn main(in: FragmentInput) -> @location(0) vec4<f32> {
+fn main(in: FragmentInput) -> @location(0) vec4<f32> {` +
+	SAMPLE_LINE_SHADOW +
+	`
 #ifdef PROJECTION_GLOBE
     if (clippedAtAntimeridian(in.v_tile_x)) {
         discard;
@@ -840,7 +852,8 @@ LINE_VERTEX_TAIL :: `
 `
 
 @(private = "file")
-LINE_FRAGMENT :: `
+LINE_FRAGMENT ::
+	`
 struct FragmentInput {
     @builtin(position) position: vec4<f32>,
     @location(0) v_width2: vec2<f32>,
@@ -876,7 +889,9 @@ struct FragmentInput {
 };
 
 @fragment
-fn main(in: FragmentInput) -> @location(0) vec4<f32> {
+fn main(in: FragmentInput) -> @location(0) vec4<f32> {` +
+	SAMPLE_LINE_SHADOW +
+	`
 #ifdef PROJECTION_GLOBE
     if (clippedAtAntimeridian(in.v_tile_x)) {
         discard;

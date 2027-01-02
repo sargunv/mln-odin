@@ -142,6 +142,7 @@ ground_shadow_pass_update :: proc(
 		receiver := &shadow.fit.frame_receiver
 		return {
 			shadow_params = {rgb.r, rgb.g, rgb.b, shadow.fit.params.depth_bias},
+			shadow_filter = {shadow.fit.params.penumbra, 0.0, 0.0, 0.0},
 			shadow_flat_z = receiver.flat_z,
 			shadow_globe_row0 = receiver.globe_rows[0],
 			shadow_globe_row1 = receiver.globe_rows[1],

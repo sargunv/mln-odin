@@ -1623,11 +1623,11 @@ watched 0-3 124-131 252-255 4096-4099 4220-4227 4348-4351 7936-7939 8060-8067 81
 0 create_texture "dem" 260x260 Rgba8Unorm sampled=true render_target=false copy_src=false mipmapped=false -> t1
 0 write_texture t1 0 0 260x260 270400 f155c31ce45cc352 -> ok
 0 create_sampler Nearest Clamp Clamp 1 mipmapped=false none -> s0
-0 create_buffer "test" Uniform 160 -> b0
-0 write_buffer b0 0 160 026e9ac07fc9f3e9 -> ok
+0 create_buffer "test" Uniform 176 -> b0
+0 write_buffer b0 0 176 5dd47a8eae41c629 -> ok
 0 create_buffer "test" Storage 208 -> b1
 0 write_buffer b1 0 208 b1e9f32be9d2d365 -> ok
-0 create_bindings "terrain probes" sh0 slot2=t1/s0 block5=b0+0..160 block4=b1+0..208 -> bg0
+0 create_bindings "terrain probes" sh0 slot2=t1/s0 block5=b0+0..176 block4=b1+0..208 -> bg0
 0 create_buffer "test" Vertex 52608 -> b2
 0 write_buffer b2 0 52608 7a9e8e31ae4e181d -> ok
 0 create_buffer "test" Index 4932 -> b3
@@ -1643,11 +1643,11 @@ watched 0-3 124-131 252-255 4096-4099 4220-4227 4348-4351 7936-7939 8060-8067 81
 0 create_texture "dem" 20x20 Rgba8Unorm sampled=true render_target=false copy_src=false mipmapped=false -> t3
 0 write_texture t3 0 0 20x20 1600 c781c0fb5e20f183 -> ok
 0 create_sampler Nearest Clamp Clamp 1 mipmapped=false none -> s1
-0 create_buffer "test" Uniform 160 -> b4
-0 write_buffer b4 0 160 798d1750f95de8b4 -> ok
+0 create_buffer "test" Uniform 176 -> b4
+0 write_buffer b4 0 176 43358089916cf5b4 -> ok
 0 create_buffer "test" Storage 208 -> b5
 0 write_buffer b5 0 208 b1e9f32be9d2d365 -> ok
-0 create_bindings "terrain probes" sh0 slot2=t3/s1 block5=b4+0..160 block4=b5+0..208 -> bg1
+0 create_bindings "terrain probes" sh0 slot2=t3/s1 block5=b4+0..176 block4=b5+0..208 -> bg1
 0 create_buffer "test" Vertex 64896 -> b6
 0 write_buffer b6 0 64896 310e676a033b875d -> ok
 0 create_buffer "test" Index 6084 -> b7
@@ -1663,11 +1663,11 @@ watched 0-3 124-131 252-255 4096-4099 4220-4227 4348-4351 7936-7939 8060-8067 81
 0 create_texture "dem" 20x20 Rgba8Unorm sampled=true render_target=false copy_src=false mipmapped=false -> t5
 0 write_texture t5 0 0 20x20 1600 c781c0fb5e20f183 -> ok
 0 create_sampler Nearest Clamp Clamp 1 mipmapped=false none -> s2
-0 create_buffer "test" Uniform 160 -> b8
-0 write_buffer b8 0 160 49b81cb3511d3b55 -> ok
+0 create_buffer "test" Uniform 176 -> b8
+0 write_buffer b8 0 176 2d353f5782f50895 -> ok
 0 create_buffer "test" Storage 208 -> b9
 0 write_buffer b9 0 208 b1e9f32be9d2d365 -> ok
-0 create_bindings "terrain probes" sh0 slot2=t5/s2 block5=b8+0..160 block4=b9+0..208 -> bg2
+0 create_bindings "terrain probes" sh0 slot2=t5/s2 block5=b8+0..176 block4=b9+0..208 -> bg2
 0 create_buffer "test" Vertex 64896 -> b10
 0 write_buffer b10 0 64896 310e676a033b875d -> ok
 0 create_buffer "test" Index 6084 -> b11
@@ -1683,11 +1683,11 @@ watched 0-3 124-131 252-255 4096-4099 4220-4227 4348-4351 7936-7939 8060-8067 81
 0 create_texture "dem" 1x1 Rgba8Unorm sampled=true render_target=false copy_src=false mipmapped=false -> t7
 0 write_texture t7 0 0 1x1 4 994f76653e2a3951 -> ok
 0 create_sampler Nearest Clamp Clamp 1 mipmapped=false none -> s3
-0 create_buffer "test" Uniform 160 -> b12
-0 write_buffer b12 0 160 026e9ac07fc9f3e9 -> ok
+0 create_buffer "test" Uniform 176 -> b12
+0 write_buffer b12 0 176 5dd47a8eae41c629 -> ok
 0 create_buffer "test" Storage 208 -> b13
 0 write_buffer b13 0 208 b1e9f32be9d2d365 -> ok
-0 create_bindings "terrain probes" sh0 slot2=t7/s3 block5=b12+0..160 block4=b13+0..208 -> bg3
+0 create_bindings "terrain probes" sh0 slot2=t7/s3 block5=b12+0..176 block4=b13+0..208 -> bg3
 0 create_buffer "test" Vertex 8192 -> b14
 0 write_buffer b14 0 8192 71ea9b23b7c5217d -> ok
 0 create_buffer "test" Index 768 -> b15

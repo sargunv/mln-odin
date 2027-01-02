@@ -3595,10 +3595,15 @@ dynamic_hosted_upload :: proc(
 }
 
 @(private = "file")
-dynamic_hosted_render_shadows :: proc(self: ^Render_Layer, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) {
+dynamic_hosted_render_shadows :: proc(
+	self: ^Render_Layer,
+	gpu: ^mln_gfx.Gpu,
+	parameters: ^Paint_Parameters,
+	cascade: Shadow_Cascade,
+) {
 	hosted := dynamic_hosted_self(self)
 	if hosted.base.is_renderable {
-		draws_render_shadows(&hosted.draws, gpu, parameters)
+		draws_render_shadows(&hosted.draws, gpu, parameters, cascade)
 	}
 }
 

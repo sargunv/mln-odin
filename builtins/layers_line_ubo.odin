@@ -149,7 +149,7 @@ Line_Shadow_UBO :: struct #align (16) {
 	intensity:        f32,
 	ground_darkening: f32,
 	depth_bias:       f32,
-	pad1:             f32,
+	penumbra:         f32,
 	flat_z:           [4]f32,
 	row0:             [4]f32,
 	row1:             [4]f32,

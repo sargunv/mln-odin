@@ -228,8 +228,9 @@ LINE_PATTERN_TAIL ::
     };
 }
 
-half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
-
+half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {` +
+	SAMPLE_LINE_SHADOW +
+	`
 #if defined(PROJECTION_GLOBE)
     if (clippedAtAntimeridian(in.tile_x)) {
         discard_fragment();
@@ -327,6 +328,19 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 
 `
 
+// Receiver derivatives must precede tile/antimeridian/depth discards.
+@(private = "file")
+SAMPLE_LINE_SHADOW :: `
+#if defined(PROJECTION_GLOBE)
+    const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
+#else
+    const float ndotl = paintParams.light_ambient.w;
+#endif
+#if defined(SHADOWS)
+    const float shadow_occlusion = shadow_occluded(in.shadow_coord, shadow.depth_bias, shadow.penumbra, ndotl > 0.0, true, shadow_map, shadow_map_sampler);
+#endif
+`
+
 // Depth needs paint and coverage only. Shade surviving color fragments.
 @(private = "file")
 FINISH_RAISED_LINE ::
@@ -343,18 +357,12 @@ FINISH_RAISED_LINE ::
         return half4(0.0);
     }
 #endif
-#if defined(PROJECTION_GLOBE)
-    const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
-#else
-    const float ndotl = paintParams.light_ambient.w;
-#endif
     float4 surface = float4(color * (alpha * opacity));
     float4 lighting = mln_light(surface, ndotl, props.lighting_mix, paintParams);
 #if defined(SHADOWS)
-    float occlusion = shadow_occluded(in.shadow_coord, shadow.depth_bias, shadow_map, shadow_map_sampler);
     float3 indirect = mln_light(surface, ndotl * (1.0 - shadow.intensity), 1.0, paintParams).rgb;
     float3 shadowed = mix(surface.rgb * (1.0 - shadow.ground_darkening), indirect, props.lighting_mix);
-    lighting.rgb = mix(lighting.rgb, shadowed, occlusion);
+    lighting.rgb = mix(lighting.rgb, shadowed, shadow_occlusion);
 #endif
     float4 drawn = mln_fog_at(lighting, in.position.w, in.position.xy, paintParams);
 #if defined(LINE_HEIGHT)
@@ -575,8 +583,9 @@ LINE_SDF_TAIL ::
     };
 }
 
-half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
-
+half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {` +
+	SAMPLE_LINE_SHADOW +
+	`
 #if defined(PROJECTION_GLOBE)
     if (clippedAtAntimeridian(in.tile_x)) {
         discard_fragment();
@@ -723,7 +732,8 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 `
 
 @(private = "file")
-LINE_TAIL :: `
+LINE_TAIL ::
+	`
     return {
         .position    = clip_position,
 #if defined(PROJECTION_GLOBE)
@@ -755,7 +765,9 @@ LINE_TAIL :: `
     };
 }
 
-half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
+half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {` +
+	SAMPLE_LINE_SHADOW +
+	`
 #if defined(PROJECTION_GLOBE)
     if (clippedAtAntimeridian(in.tile_x)) {
         discard_fragment();

@@ -26,10 +26,9 @@ Fill_Extrusion_Drawable_UBO :: struct #align (16) {
 	// How far from a wall it darkens the ground: in meters, then in
 	// the tile's units.
 	ground_occlusion_radius:    [2]f32,
-	// `[u_offset, v_offset, u_scale, v_scale]` for flat Mercator shadow projection.
+	// `[origin_u, origin_v, du_dx, du_dy]` for flat Mercator shadow projection.
 	shadow_flat:                [4]f32,
-	// `[origin_u, origin_v, origin_z, units_per_meter]` for globe shadow
-	// projection and receiver normal-offset bias.
+	// `[origin_u, origin_v, origin_z, 0.0]` for globe shadow projection.
 	shadow_globe:               [4]f32,
 	// The origin and scale that map the uncovered part to a full tile.
 	tile_part:                  [4]f32,
@@ -84,9 +83,9 @@ Fill_Extrusion_Props_UBO :: struct #align (16) {
 	globe_light_position:     [3]f32,
 	roof_height:              f32,
 	roof_color:               [4]f32,
-	// `[intensity, normal_bias_m, depth_bias, slope_bias]` when shadows are active.
+	// `[intensity, depth_bias, penumbra, texel_size]` when shadows are active.
 	shadow_params:            [4]f32,
-	// `[shear_u, shear_v, z_scale, z_offset]` for flat Mercator shadow projection.
+	// `[foreshortening, dv_dz, depth_scale, depth_offset]` for flat Mercator shadow projection.
 	shadow_flat_z:            [4]f32,
 	// Rows 0..2 of the globe shadow linear 3×3 transform (`w = 0`).
 	shadow_globe_row0:        [4]f32,

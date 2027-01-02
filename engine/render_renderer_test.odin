@@ -217,7 +217,12 @@ probe_vtable := Render_Layer_VTable {
 			note(probe_of(self).scene, "upload %s", render_layer_id(self))
 		}
 	},
-	render_shadows = proc(self: ^Render_Layer, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) {
+	render_shadows = proc(
+		self: ^Render_Layer,
+		gpu: ^mln_gfx.Gpu,
+		parameters: ^Paint_Parameters,
+		cascade: Shadow_Cascade,
+	) {
 		state := &parameters.pass_state
 		note(
 			probe_of(self).scene,

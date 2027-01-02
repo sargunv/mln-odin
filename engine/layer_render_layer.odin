@@ -1567,6 +1567,9 @@ finish_layer_draws :: proc(
 ) {
 	own, has_own := paint_parameters_own_paint_params(parameters)
 	paint_params := &own if has_own else nil
+	if parameters.shadow != nil && parameters.shadow.fit.cascades {
+		draws_project_cascades(draws)
+	}
 	if len(occluders) == 0 {
 		draws_finish(draws, gpu, parameters.context_, paint_params, draw_tiles)
 		return
@@ -1781,7 +1784,12 @@ Render_Layer_VTable :: struct {
 		context_: ^Draw_Context,
 		clip_depth: Maybe(Clip_Layer_Depth),
 	),
-	render_shadows:           proc(self: ^Render_Layer, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters),
+	render_shadows:           proc(
+		self: ^Render_Layer,
+		gpu: ^mln_gfx.Gpu,
+		parameters: ^Paint_Parameters,
+		cascade: Shadow_Cascade,
+	),
 	render:                   proc(
 		self: ^Render_Layer,
 		gpu: ^mln_gfx.Gpu,
@@ -2198,8 +2206,13 @@ render_layer_upload :: proc(
 
 // Draws the layer's shadow-caster draws into the open depth-only shadow pass.
 @(private)
-render_layer_render_shadows :: proc(self: ^Render_Layer, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) {
-	self.vtable.render_shadows(self, gpu, parameters)
+render_layer_render_shadows :: proc(
+	self: ^Render_Layer,
+	gpu: ^mln_gfx.Gpu,
+	parameters: ^Paint_Parameters,
+	cascade: Shadow_Cascade,
+) {
+	self.vtable.render_shadows(self, gpu, parameters, cascade)
 }
 
 // Draws the pass's draws of the layer's groups into the open pass of
@@ -2682,10 +2695,15 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 				draws_upload(&self.draws, gpu, context_, clip_depth)
 			}
 		},
-		render_shadows = proc(s: ^Render_Layer, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) {
+		render_shadows = proc(
+			s: ^Render_Layer,
+			gpu: ^mln_gfx.Gpu,
+			parameters: ^Paint_Parameters,
+			cascade: Shadow_Cascade,
+		) {
 			self := self_of(s)
 			if self.base.is_renderable {
-				draws_render_shadows(&self.draws, gpu, parameters)
+				draws_render_shadows(&self.draws, gpu, parameters, cascade)
 			}
 		},
 		render = proc(

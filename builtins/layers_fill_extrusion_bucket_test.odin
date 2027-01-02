@@ -266,8 +266,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		}
 	}
 
-	// An upload keeps the positions of a bucket whose walls the ground may darken, with
-	// their bounds, moves the vertices and roofs, and makes quads of the walls where the
+	// An upload keeps the positions of a bucket whose walls the ground may darken, and
+	// the bounds of every bucket's, moves the vertices and roofs, and makes quads of the walls where the
 	// device doesn't draw them as instances.
 	@(test)
 	port__layers__fill_extrusion__bucket__an_upload_keeps_positions_and_makes_wall_quads :: proc(t: ^testing.T) {
@@ -299,15 +299,14 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 					testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.triangles))
 					if keep {
 						testing.expect(t, slice.equal(bucket.positions[:], expected[:]))
-						testing.expect_value(
-							t,
-							bucket.position_bounds,
-							Fill_Extrusion_Bucket_Position_Bounds{{-20, 30}, {300, 170}},
-						)
 					} else {
 						testing.expect_value(t, len(bucket.positions), 0)
-						testing.expect_value(t, bucket.position_bounds, Fill_Extrusion_Bucket_Position_Bounds{})
 					}
+					testing.expect_value(
+						t,
+						bucket.position_bounds,
+						Fill_Extrusion_Bucket_Position_Bounds{{-20, 30}, {300, 170}},
+					)
 
 					// The walls of hipped roofs that are instances draw no triangles of their own.
 					testing.expect_value(t, len(bucket.wall_segments), 1 if keep else 0)

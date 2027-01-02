@@ -161,8 +161,10 @@ render__shadow__fit__tests__compact_tile_receiver_matches_world_receiver_matrice
 				),
 			)
 			compact := [3]f32 {
-				tile_rx.flat[0] + pos.x * tile_rx.flat[2] + frame_rx.flat_z[0] * elev,
-				tile_rx.flat[1] + pos.y * tile_rx.flat[3] + frame_rx.flat_z[1] * elev,
+				tile_rx.flat[0] + pos.x * tile_rx.flat[2] + pos.y * tile_rx.flat[3],
+				tile_rx.flat[1] +
+				(pos.y * tile_rx.flat[2] - pos.x * tile_rx.flat[3]) * frame_rx.flat_z[0] +
+				frame_rx.flat_z[1] * elev,
 				frame_rx.flat_z[3] + frame_rx.flat_z[2] * elev,
 			}
 			testing.expectf(t, linalg.length(full - compact) < 1e-6, "flat mismatch: %v vs %v", full, compact)
@@ -238,6 +240,50 @@ render__shadow__fit__tests__oblique_camera_and_horizon_fade_stay_valid :: proc(t
 		finite &&= support.is_finite(v)
 	}
 	testing.expect(t, finite)
+}
+
+// The size, pitch, field of view and focus of the case's view of New York, where
+// the near map doesn't hold the ground that it sees.
+@(test)
+render__shadow__fit__tests__off_center_focus_enables_far_cascade_to_cover_viewport :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Case :: struct {
+		size:    mln_style.Size,
+		pitch:   f64,
+		fov:     Maybe(f64),
+		focus:   Maybe(Focus),
+		azimuth: f32,
+		what:    string,
+	}
+	cases := [?]Case {
+		{{1200, 600}, 0.0, nil, Focus{0.25, 0.5}, 180.0, "asymmetric padding extends ground past the near cascade"},
+		{{400, 800}, 14.0, 90.0, nil, 180.0, "wide-FOV perspective reach extends ground past the near cascade"},
+		// A square viewport at a 90° FOV and 14° pitch magnifies far corners laterally.
+		{{800, 800}, 14.0, 90.0, nil, 45.0, "wide-FOV far corners extend past the near cascade"},
+	}
+	for test_case in cases {
+		transform := transform_make(.Height_Only)
+		defer transform_destroy(&transform)
+		_ = transform_resize(&transform, test_case.size)
+		transform_jump_to(
+			&transform,
+			&{
+				center = place(40.7128, -74.0060),
+				zoom = 16.0,
+				pitch = test_case.pitch,
+				fov = test_case.fov,
+				focus = test_case.focus,
+			},
+		)
+		view := view_clone(&transform.state.view)
+		defer view_destroy(&view)
+		proj := projection_of(&view)
+		light := eval_light({1.15, test_case.azimuth, 30.0}, 0.5, 1.0, .Map)
+		defer mln_style.light_properties_destroy(&light)
+		fit, ok := shadow_fit_compute(&view, &light, &proj, nil, {0.0, 10.0}, 2048, .Zero_To_One, .Top_Left)
+		testing.expect(t, ok)
+		testing.expect(t, fit.cascades, test_case.what)
+	}
 }
 
 // Differential tests of the shadow fit, the globe and the sky pass against the
@@ -462,7 +508,15 @@ expect_views :: proc(
 
 hash_fit :: proc(h: ^[Function]Hash, fit: ^Shadow_Fit) {
 	p := fit.params
-	hash_f32s(&h[.Params], p.intensity, p.ground_darkening, p.normal_bias_m, p.depth_bias, p.slope_bias, p.texel_size)
+	hash_f32s(
+		&h[.Params],
+		p.intensity,
+		p.ground_darkening,
+		p.depth_bias,
+		p.penumbra,
+		p.texel_size,
+		f32(int(fit.cascades)),
+	)
 	hash_f32s(&h[.Matrices], ..fit.frame_receiver.flat_z[:])
 	for &row in fit.frame_receiver.globe_rows {
 		hash_f32s(&h[.Matrices], ..row[:])
@@ -501,9 +555,9 @@ port__render__shadow__fit__mercator_fits_match_rust :: proc(t: ^testing.T) {
 		#partial [Function]Hash {
 			.Light = 0xfa72c06734bee57d,
 			.Globe_Light = 0xebb203bfeb9147bc,
-			.Params = 0xfeca03ce8bc0e234,
-			.Matrices = 0x6b72b82c31ba1bf5,
-			.Tile_Receiver = 0xe3f8875f185de68c,
+			.Params = 0x90931d1c7237d818,
+			.Matrices = 0x4e8ca189cf8fd897,
+			.Tile_Receiver = 0x92ee0a21fdcb9088,
 		},
 		.Zero_To_One,
 		mercator,
@@ -516,8 +570,8 @@ port__render__shadow__fit__mercator_projections_match_rust :: proc(t: ^testing.T
 	expect_views(
 		t,
 		#partial [Function]Hash {
-			.Params = 0xfeca03ce8bc0e234,
-			.Caster = 0x7bdf142df519aea2,
+			.Params = 0x90931d1c7237d818,
+			.Caster = 0x545b99ae0b329342,
 			.Ground = 0xbb4cb1641d2eaaa8,
 		},
 		.Zero_To_One,
@@ -542,10 +596,10 @@ port__render__shadow__fit__globe_fits_match_rust :: proc(t: ^testing.T) {
 	expect_views(
 		t,
 		#partial [Function]Hash {
-			.Params = 0xc61058de24a22f10,
-			.Matrices = 0x36a50d8224c3f2c0,
-			.Tile_Receiver = 0x200f6f82eec0e86c,
-			.Caster = 0x777f32036bb2a187,
+			.Params = 0xd23050b3cde78adb,
+			.Matrices = 0x5bb6fa98edd0d665,
+			.Tile_Receiver = 0xe58f61bdfbfebd7e,
+			.Caster = 0x271c26c696ebe66d,
 			.Ground = 0xf3885d8d730b0a81,
 		},
 		.Negative_One_To_One,
@@ -561,10 +615,10 @@ port__render__shadow__fit__transition_fits_match_rust :: proc(t: ^testing.T) {
 		#partial [Function]Hash {
 			.Light = 0x8dc73424415a5e73,
 			.Globe_Light = 0x7c8a93070787c586,
-			.Params = 0xfbfb7a0627480e29,
-			.Matrices = 0x13bd07ee8a16fe3c,
-			.Tile_Receiver = 0xcc53714708b747b7,
-			.Caster = 0xa1e83b75e773b26f,
+			.Params = 0x4cb1e971e5138ab0,
+			.Matrices = 0x1852581bdf6a5fde,
+			.Tile_Receiver = 0xbfbf5df5eab85363,
+			.Caster = 0xc05730eda33f691c,
 			.Ground = 0xa732403c01b8f06c,
 		},
 		.Zero_To_One,
@@ -619,10 +673,10 @@ expect_ground_fits :: proc(t: ^testing.T, expected: Hash, projection: proc() -> 
 				&h[.Params],
 				p.intensity,
 				p.ground_darkening,
-				p.normal_bias_m,
 				p.depth_bias,
-				p.slope_bias,
+				p.penumbra,
 				p.texel_size,
+				f32(int(fit.cascades)),
 			)
 			hash_mat4(&h[.Params], fit.flat_caster_matrix)
 			hash_mat4(&h[.Params], fit.globe_caster_matrix)
@@ -662,13 +716,13 @@ ground_of_tile :: proc(
 @(test)
 port__render__shadow__fit__mercator_fits_over_terrain_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_ground_fits(t, 0x1adf07076edb8662, view_projection_mercator)
+	expect_ground_fits(t, 0x7323109008ad691f, view_projection_mercator)
 }
 
 @(test)
 port__render__shadow__fit__globe_fits_over_terrain_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_ground_fits(t, 0x44d3202413509d14, view_projection_vertical_perspective)
+	expect_ground_fits(t, 0xf77d0b47dd320e2f, view_projection_vertical_perspective)
 }
 
 // A ground that drew no tile is at sea level.
@@ -707,9 +761,10 @@ port__render__shadow__fit__fits_are_equal_by_value :: proc(t: ^testing.T) {
 	other.flat_receiver_matrix[2, 1] = math.copy_sign(f64(0.0), -1.0)
 	testing.expect(t, shadow_fit_equal(&fit, &other))
 
-	changes := [9]proc(fit: ^Shadow_Fit) {
-		proc(fit: ^Shadow_Fit) {fit.params.slope_bias = 1.0},
+	changes := [10]proc(fit: ^Shadow_Fit) {
+		proc(fit: ^Shadow_Fit) {fit.params.penumbra = 1.0},
 		proc(fit: ^Shadow_Fit) {fit.frame_receiver.globe_rows[2][1] = 1.0},
+		proc(fit: ^Shadow_Fit) {fit.cascades = true},
 		proc(fit: ^Shadow_Fit) {fit.flat_caster_matrix[3, 3] = 1.0},
 		proc(fit: ^Shadow_Fit) {fit.flat_receiver_matrix[0, 3] = 1.0},
 		proc(fit: ^Shadow_Fit) {fit.globe_caster_matrix[0, 0] = 2.0},
@@ -854,6 +909,7 @@ expect_passes :: proc(
 			nil,
 			{0.0, high},
 			true,
+			true,
 		)
 		defer support.arc_release(shadow)
 		caster: Ground_Layer
@@ -910,19 +966,19 @@ expect_passes :: proc(
 @(test)
 port__render__sky_pass__mercator_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x549b458d86e2d4ee, 0x13f631ef6a6fdd25, 0x173f1d0b0c432bdc, 22, mercator)
+	expect_passes(t, 0x549b458d86e2d4ee, 0x13f631ef6a6fdd25, 0xe88eb3b26e004c8a, 22, mercator)
 }
 
 @(test)
 port__render__sky_pass__globe_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x1da3a07eb10cdde4, 0xd829f5107edfbdbe, 0xaa3e46dd5da4add8, 22, globe)
+	expect_passes(t, 0x1da3a07eb10cdde4, 0xd829f5107edfbdbe, 0xfaa91f9cf0d6549e, 22, globe)
 }
 
 @(test)
 port__render__sky_pass__transition_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0xbf36ca27040be0ef, 0xb847e8e5e20e6bb3, 0x3eaeebb464473e25, 5, transition)
+	expect_passes(t, 0xbf36ca27040be0ef, 0xb847e8e5e20e6bb3, 0xff430c2a1bfb91e2, 5, transition)
 }
 
 @(test)

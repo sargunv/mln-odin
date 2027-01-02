@@ -339,12 +339,14 @@ program_blocks_of :: proc(program: ^mln_gfx.Program) -> Program_Blocks {
 }
 
 // A draw as it was pushed: the index of its program's blocks, its
-// projection, and where its blocks start in the pushes' bytes.
+// projection, where its blocks start in the pushes' bytes, and the parts of the
+// shadow map that it draws into, which only a group of shadow casters reads.
 @(private = "file")
 Pushed :: struct {
 	program:    int,
 	projection: mln_gfx.Projection_UBO,
 	blocks:     int,
+	cascades:   Shadow_Cascades,
 }
 
 // A frame's draws as a layer pushed them, by the index it pushed them at,
@@ -446,7 +448,12 @@ pushes_push_unchecked :: proc(
 	}
 	append(
 		&self.pushed,
-		Pushed{program = index, projection = projection^ if projection != nil else {}, blocks = start},
+		Pushed {
+			program = index,
+			projection = projection^ if projection != nil else {},
+			blocks = start,
+			cascades = SHADOW_CASCADES_ALL,
+		},
 	)
 }
 
@@ -692,6 +699,9 @@ Group :: struct {
 	// The pushed draws' orders, each with the draw's index in `pending`.
 	order:               [dynamic]Group_Order, // Owned.
 	pushes:              Pushes, // Owned.
+	// For shadow casters drawn into a shadow map of two cascades, the index of
+	// the first draw into the far one (`group_project_cascades`).
+	cascade_split:       Maybe(int),
 	allocator:           runtime.Allocator, // the lists'
 }
 
@@ -904,6 +914,12 @@ group_add_bytes :: proc(
 	)
 }
 
+// Has the draw that was pushed last, a shadow caster's, draw into `cascades` of
+// the shadow map alone (`frame_shadow_bounded_caster`).
+group_cast_into :: proc(self: ^Group, cascades: Shadow_Cascades) {
+	self.pushes.pushed[len(self.pushes.pushed) - 1].cascades = cascades
+}
+
 // Makes `block` the value that the next frame's draws read of their programs'
 // uniform block of its layout `layout`, the last given. A draw whose program
 // has none ignores it. Copies `block`.
@@ -1025,6 +1041,7 @@ group_clear :: proc(self: ^Group) {
 		group_clear(self.late_depth)
 	}
 	group_clear_draws(self)
+	self.cascade_split = nil
 	clear(&self.projections)
 	self.projections_dirty = false
 	self.uploaded_clip_depth = nil
@@ -1067,6 +1084,71 @@ group_clear_pending :: proc(self: ^Group) {
 	clear(&self.pending)
 }
 
+@(private = "file")
+group_order_less :: proc(a, b: Group_Order) -> bool {
+	return a.order < b.order || a.order == b.order && a.pending_index < b.pending_index
+}
+
+@(private = "file")
+group_sort_pushed :: proc(self: ^Group) {
+	if !slice.is_sorted_by(self.order[:], group_order_less) {
+		support.sort_unstable_by(self.order[:], group_order_less)
+	}
+}
+
+// Has each pushed draw draw into the cascades of the shadow map that it casts
+// into: first every draw into the near one, in their order, then those into the
+// far one. Without `two_cascades`, all draw into the near one, which is the map.
+@(private)
+group_project_cascades :: proc(self: ^Group, two_cascades: bool) {
+	if !two_cascades {
+		self.cascade_split = nil
+		return
+	}
+	group_sort_pushed(self)
+	count, near := len(self.order), 0
+	for i in 0 ..< count {
+		pushed := self.order[i]
+		draw := (&self.pending[pushed.pending_index].?) or_continue
+		cascades := self.pushes.pushed[pushed.pending_index].cascades
+		if .Far in cascades {
+			far := self.pushes.pushed[pushed.pending_index]
+			frame_shadow_atlas_projection(&far.projection, .Far)
+			again := draw^
+			again.mesh = objects_mesh_clone(&draw.mesh)
+			append(&self.order, Group_Order{pushed.order, len(self.pending)})
+			append(&self.pushes.pushed, far)
+			append(&self.pending, again)
+		}
+		if .Near in cascades {
+			frame_shadow_atlas_projection(&self.pushes.pushed[pushed.pending_index].projection, .Near)
+			self.order[near] = pushed
+			near += 1
+		}
+	}
+	remove_range(&self.order, near, count)
+	self.cascade_split = near
+}
+
+// Draws the draws into `cascade` of the shadow map, as `group_render` does. The
+// pass's scissor is the cascade's.
+@(private)
+group_render_cascade :: proc(
+	self: ^Group,
+	gpu: ^mln_gfx.Gpu,
+	parameters: ^Paint_Parameters,
+	cascade: Shadow_Cascade,
+) -> bool {
+	split := self.cascade_split.? or_else len(self.draws)
+	switch cascade {
+	case .Near:
+		return group_render_range(self, gpu, parameters, {0, split})
+	case .Far:
+		return group_render_range(self, gpu, parameters, {split, len(self.draws)})
+	}
+	return true
+}
+
 // Makes the pushed draws the frame's, in their order and in the order
 // they were pushed among draws of the same order. Where there are any,
 // it first writes the buffers they read, with `paint_params` where the
@@ -1086,11 +1168,8 @@ group_finish :: proc(
 			group_drop_late_depth(self)
 		}
 	}
-	in_order :: proc(a, b: Group_Order) -> bool {
-		return a.order < b.order || a.order == b.order && a.pending_index < b.pending_index
-	}
-	if !slice.is_sorted_by(self.order[:], in_order) {
-		support.sort_unstable_by(self.order[:], in_order)
+	if self.cascade_split == nil {
+		group_sort_pushed(self)
 	}
 	if len(self.order) == 0 {
 		clear(&self.projections)
@@ -1368,7 +1447,18 @@ group_stencil_budget :: proc(self: ^Group) -> int {
 // own. Returns whether no draw failed.
 @(private)
 group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) -> bool {
-	if len(self.draws) == 0 {
+	return group_render_range(self, gpu, parameters, {0, len(self.draws)})
+}
+
+// `group_render` of the draws of `range` alone.
+@(private = "file")
+group_render_range :: proc(
+	self: ^Group,
+	gpu: ^mln_gfx.Gpu,
+	parameters: ^Paint_Parameters,
+	range: support.Range(int),
+) -> bool {
+	if range.start >= range.end {
 		return true
 	}
 	if _, _, open := paint_parameters_pass_target(parameters); !open {
@@ -1405,7 +1495,7 @@ group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Paramet
 	if begun, ok := &composited.?; ok {
 		drawing &&= begun.began
 	}
-	draws := self.draws[:] if drawing else nil
+	draws := self.draws[range.start:range.end] if drawing else nil
 	in_pass :: proc(draw: ^Group_Draw, pass, drawn_in: Pass) -> bool {
 		return pass in draw.passes && (pass == drawn_in || draw.passes != PASSES_ALL)
 	}
@@ -1436,10 +1526,11 @@ group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Paramet
 	// The stencil mode of the tile whose draws come next to each other.
 	clip_tile: Maybe(Unwrapped_Tile_ID)
 	clip_mode: mln_gfx.Stencil_Mode
-	for &draw, index in draws {
+	for &draw, in_range in draws {
 		if !in_pass(&draw, pass, drawn_in) {
 			continue
 		}
+		index := range.start + in_range
 		if in_runs && draw.clip && draw.tile != nil {
 			// The last run that starts at or before the draw, -1 for none.
 			run := stencil_run_at(self.stencil_runs[:], index)
@@ -1793,6 +1884,14 @@ draws_destroy_shadow :: proc(self: ^Draws) {
 	}
 }
 
+// See `group_project_cascades`, for the shadow casters.
+@(private)
+draws_project_cascades :: proc(self: ^Draws) {
+	if self.shadow != nil {
+		group_project_cascades(self.shadow, true)
+	}
+}
+
 // See `group_finish`, for every group: the draws into the frame's
 // targets, which don't clip, first, whose targets then hold what the
 // draws draw (`draw_context_declare_target`). The groups of the targets
@@ -1868,11 +1967,11 @@ draws_upload :: proc(self: ^Draws, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context, c
 	group_upload(&self.main, gpu, context_, clip_depth)
 }
 
-// Draws the layer's shadow-caster draws into the open shadow pass.
+// Draws the layer's shadow-caster draws into `cascade` of the open shadow pass.
 @(private)
-draws_render_shadows :: proc(self: ^Draws, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) {
+draws_render_shadows :: proc(self: ^Draws, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters, cascade: Shadow_Cascade) {
 	if shadow := draws_shadow_group(self); shadow != nil {
-		group_render(shadow, gpu, parameters)
+		group_render_cascade(shadow, gpu, parameters, cascade)
 	}
 }
 

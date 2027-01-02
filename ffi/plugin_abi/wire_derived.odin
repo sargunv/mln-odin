@@ -1631,9 +1631,8 @@ ground_height_f32_req_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T
 wire_shadow_frame_write :: proc(self: ^Wire_Shadow_Frame, w: ^mln_wire.Writer) {
 	mln_wire.f32_write(&self.intensity, w)
 	mln_wire.f32_write(&self.ground_darkening, w)
-	mln_wire.f32_write(&self.normal_bias_m, w)
 	mln_wire.f32_write(&self.depth_bias, w)
-	mln_wire.f32_write(&self.slope_bias, w)
+	mln_wire.f32_write(&self.penumbra, w)
 	mln_wire.f32_write(&self.texel_size, w)
 	for &item0 in self.flat_z {
 		mln_wire.f32_write(&item0, w)
@@ -1648,9 +1647,8 @@ wire_shadow_frame_write :: proc(self: ^Wire_Shadow_Frame, w: ^mln_wire.Writer) {
 wire_shadow_frame_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Wire_Shadow_Frame {
 	value.intensity = mln_wire.f32_read(type_of(value.intensity), r) or_return
 	value.ground_darkening = mln_wire.f32_read(type_of(value.ground_darkening), r) or_return
-	value.normal_bias_m = mln_wire.f32_read(type_of(value.normal_bias_m), r) or_return
 	value.depth_bias = mln_wire.f32_read(type_of(value.depth_bias), r) or_return
-	value.slope_bias = mln_wire.f32_read(type_of(value.slope_bias), r) or_return
+	value.penumbra = mln_wire.f32_read(type_of(value.penumbra), r) or_return
 	value.texel_size = mln_wire.f32_read(type_of(value.texel_size), r) or_return
 	for &item0 in value.flat_z {
 		item0 = mln_wire.f32_read(type_of(item0), r) or_return

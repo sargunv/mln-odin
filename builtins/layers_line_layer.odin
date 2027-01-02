@@ -893,7 +893,8 @@ render_line_layer_prepare :: proc(
 		block := Line_Shadow_UBO {
 			intensity        = params.intensity,
 			ground_darkening = params.ground_darkening,
-			depth_bias       = shadow.fit.receiver_bias,
+			depth_bias       = params.depth_bias,
+			penumbra         = params.penumbra,
 			flat_z           = receiver.flat_z,
 			row0             = receiver.globe_rows[0],
 			row1             = receiver.globe_rows[1],

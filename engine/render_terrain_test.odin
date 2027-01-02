@@ -70,7 +70,7 @@ port__render__terrain__skirts_grow_with_the_tiles_down_to_zoom_0 :: proc(t: ^tes
 		skirt_length = f32(skirt_length(.Auto, 11.55649951496926, world).? or_else 0.0),
 	}
 	block := terrain_surface_ubo_make(&props)
-	testing.expect_value(t, hash.fnv64a(mem.ptr_to_bytes(&block)), 0x1fd4a38733556f0e)
+	testing.expect_value(t, hash.fnv64a(mem.ptr_to_bytes(&block)), 0x07f7a8543140828e)
 }
 
 // The terrain's draws and its frames. The tests of render_tests_terrain.odin
@@ -352,7 +352,7 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			layers := [3]^Render_Layer{&plain.render_layer, &plain.render_layer, &lit.render_layer}
 
 			fit := Shadow_Fit {
-				params = {intensity = 0.9, ground_darkening = 0.5, depth_bias = 0.25},
+				params = {intensity = 0.9, ground_darkening = 0.5, depth_bias = 0.25, penumbra = 0.125},
 				frame_receiver = {
 					flat_z = {1.0, 2.0, 3.0, 4.0},
 					globe_rows = {{5.0, 6.0, 7.0, 0.0}, {8.0, 9.0, 10.0, 0.0}, {11.0, 12.0, 13.0, 0.0}},
@@ -540,6 +540,7 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 				globe_light_dir   = {light.globe_dir.x, light.globe_dir.y, light.globe_dir.z, 0.0},
 				light_ambient     = {light.ambient.r, light.ambient.g, light.ambient.b, 0.9},
 				light_direct      = {light.direct.r, light.direct.g, light.direct.b, 0.25},
+				shadow_filter     = {0.125, 0.0, 0.0, 0.0},
 				shadow_flat_z     = {1.0, 2.0, 3.0, 4.0},
 				shadow_globe_row0 = {5.0, 6.0, 7.0, 0.0},
 				shadow_globe_row1 = {8.0, 9.0, 10.0, 0.0},
@@ -601,6 +602,21 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			)
 			testing.expect_value(t, len(plain.tiles), 0)
 
+			// The tiles cast shadows without their skirts, and from both sides.
+			casters := terrain_draws_shadow_group(draws)
+			testing.expect(t, casters != nil)
+			testing.expect_value(t, len(casters.draws), len(ids))
+			for &draw, i in casters.draws {
+				testing.expect_value(t, draw.tile, ids[i])
+				testing.expect(t, draw.mesh.program == &programs_terrain_depth)
+				objects := draw_context_mesh(context_, &draw.mesh)
+				testing.expect(t, objects.color_mode == mln_gfx.Color_Mode{})
+				testing.expect(t, objects.cull_face_mode == mln_gfx.CULL_FACE_MODE_DISABLED)
+				testing.expect_value(t, objects.ranges[0], draw_range_indexes(GRID))
+				bound := draw_objects_texture(objects, GROUND_DEM_SLOT)
+				testing.expect(t, store_shared_equal(bound, dem if i == 0 else flat))
+			}
+
 			// A shadow too faint to see, and then none, draws as none. The layer no
 			// longer shades its stack, whose drape in the third tile then goes, and
 			// no stack mixes in the light.
@@ -636,13 +652,18 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 				)
 				entry, held := tile_map_entry(&draws.stacks[1].tiles, ids[2])
 				testing.expect(t, held && (entry.value^ != nil) == faint, "nothing is kept without a drape")
+				testing.expect(t, (terrain_draws_shadow_group(draws) != nil) == faint)
 				unshadowed := surface
 				unshadowed.light_dir.w = 0.0
-				unshadowed.ground_darkening = 0.0
-				unshadowed.light_ambient.a, unshadowed.light_direct.a = 0.0, 0.0
-				unshadowed.shadow_flat_z = {}
-				unshadowed.shadow_globe_row0, unshadowed.shadow_globe_row1 = {}, {}
-				unshadowed.shadow_globe_row2 = {}
+				unshadowed.ground_darkening = 1e-6
+				if !faint {
+					unshadowed.ground_darkening = 0.0
+					unshadowed.light_ambient.a, unshadowed.light_direct.a = 0.0, 0.0
+					unshadowed.shadow_filter = {}
+					unshadowed.shadow_flat_z = {}
+					unshadowed.shadow_globe_row0, unshadowed.shadow_globe_row1 = {}, {}
+					unshadowed.shadow_globe_row2 = {}
+				}
 				expect_blocks(t, gpu, draws, unshadowed)
 			}
 

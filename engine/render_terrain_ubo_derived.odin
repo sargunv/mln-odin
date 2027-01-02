@@ -37,6 +37,7 @@ terrain_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Terrain_Surface_UBO, globe_light_dir) % 16 == 0, "TerrainSurfaceUBO::globe_light_dir is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, light_ambient) % 16 == 0, "TerrainSurfaceUBO::light_ambient is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, light_direct) % 16 == 0, "TerrainSurfaceUBO::light_direct is at an offset that the shading languages don't align it to")
+#assert(offset_of(Terrain_Surface_UBO, shadow_filter) % 16 == 0, "TerrainSurfaceUBO::shadow_filter is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, shadow_flat_z) % 16 == 0, "TerrainSurfaceUBO::shadow_flat_z is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, shadow_globe_row0) % 16 == 0, "TerrainSurfaceUBO::shadow_globe_row0 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, shadow_globe_row1) % 16 == 0, "TerrainSurfaceUBO::shadow_globe_row1 is at an offset that the shading languages don't align it to")
@@ -59,6 +60,7 @@ terrain_surface_ubo_block := mln_gfx.Block {
 		{name = "globe_light_dir", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, globe_light_dir))},
 		{name = "light_ambient", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, light_ambient))},
 		{name = "light_direct", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, light_direct))},
+		{name = "shadow_filter", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, shadow_filter))},
 		{name = "shadow_flat_z", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, shadow_flat_z))},
 		{name = "shadow_globe_row0", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, shadow_globe_row0))},
 		{name = "shadow_globe_row1", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, shadow_globe_row1))},

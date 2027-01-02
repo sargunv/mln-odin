@@ -238,7 +238,7 @@ line_evaluated_props_ubo_block := mln_gfx.Block {
 #assert(offset_of(Line_Shadow_UBO, intensity) % 4 == 0, "LineShadowUBO::intensity is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Shadow_UBO, ground_darkening) % 4 == 0, "LineShadowUBO::ground_darkening is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Shadow_UBO, depth_bias) % 4 == 0, "LineShadowUBO::depth_bias is at an offset that the shading languages don't align it to")
-#assert(offset_of(Line_Shadow_UBO, pad1) % 4 == 0, "LineShadowUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Line_Shadow_UBO, penumbra) % 4 == 0, "LineShadowUBO::penumbra is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Shadow_UBO, flat_z) % 16 == 0, "LineShadowUBO::flat_z is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Shadow_UBO, row0) % 16 == 0, "LineShadowUBO::row0 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Line_Shadow_UBO, row1) % 16 == 0, "LineShadowUBO::row1 is at an offset that the shading languages don't align it to")
@@ -255,7 +255,7 @@ line_shadow_ubo_block := mln_gfx.Block {
 		{name = "intensity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Shadow_UBO, intensity))},
 		{name = "ground_darkening", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Shadow_UBO, ground_darkening))},
 		{name = "depth_bias", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Shadow_UBO, depth_bias))},
-		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Shadow_UBO, pad1))},
+		{name = "penumbra", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Line_Shadow_UBO, penumbra))},
 		{name = "flat_z", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Shadow_UBO, flat_z))},
 		{name = "row0", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Shadow_UBO, row0))},
 		{name = "row1", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Line_Shadow_UBO, row1))},

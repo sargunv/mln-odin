@@ -98,6 +98,9 @@ render_orchestrator_prepare_pipelines :: proc(
 		}
 	}
 	if shadow_targets, ok := shadow_pass_targets(&self.shadow_pass); ok {
+		if group := terrain_draws_shadow_group(&self.terrain.draws); group != nil {
+			group_prepare_pipelines(group, gpu, context_, layer_composite, shadow_targets, false, jobs)
+		}
 		for layer in self.layers {
 			if group := render_layer_shadow_group(layer); group != nil {
 				group_prepare_pipelines(group, gpu, context_, layer_composite, shadow_targets, false, jobs)
@@ -323,19 +326,23 @@ render_orchestrator_render_shadows :: proc(
 	if !active {
 		return
 	}
+	near_scissor, far_scissor := shadow_pass_atlas_scissors(pass.size)
 	// Full [0, 1] depth range and translucent-only selection so both opaque
 	// and translucent casters render in a single depth-only pass.
-	state := pass_state_make(
-		.Translucent,
-		LAYER_DEPTH_LAYOUT_DEFAULT,
-		mln_gfx.scissor_whole(pass.size),
-		self.allocator,
-	)
+	state := pass_state_make(.Translucent, LAYER_DEPTH_LAYOUT_DEFAULT, near_scissor, self.allocator)
 	state.opaque_pass_cutoff = max(u32)
 	outer, err := paint_parameters_enter_pass(parameters, gpu, pass, state)
 	if err == nil {
-		for layer in self.layers {
-			render_layer_render_shadows(layer, gpu, parameters)
+		for cascade in Shadow_Cascade {
+			if cascade == .Far {
+				parameters.pass_state.scissor_rect = far_scissor.? or_break
+			}
+			if group := terrain_draws_shadow_group(&self.terrain.draws); group != nil {
+				group_render_cascade(group, gpu, parameters, cascade)
+			}
+			for layer in self.layers {
+				render_layer_render_shadows(layer, gpu, parameters, cascade)
+			}
 		}
 		err = paint_parameters_leave_pass(parameters, gpu, outer)
 	}
@@ -661,17 +668,18 @@ render_orchestrator_update_layer_draws :: proc(
 	support.arc_release(paint_parameters.ground)
 	paint_parameters.ground = ground
 
-	shadow_wanted := false
-	if update_parameters.mode != .Tile &&
-	   mln_style.evaluated_uniform(&paint_parameters.light.shadow_intensity) > 0.0 &&
-	   mln_style.evaluated_uniform(&paint_parameters.light.intensity) > 0.0 {
-		for index in frame.layers {
-			if render_layer_casts_shadow(self.layers[index]) {
-				shadow_wanted = true
-				break
-			}
+	has_layer_casters := false
+	for index in frame.layers {
+		if render_layer_casts_shadow(self.layers[index]) {
+			has_layer_casters = true
+			break
 		}
 	}
+	shadow_wanted :=
+		(frame.terrain || has_layer_casters) &&
+		update_parameters.mode != .Tile &&
+		mln_style.evaluated_uniform(&paint_parameters.light.shadow_intensity) > 0.0 &&
+		mln_style.evaluated_uniform(&paint_parameters.light.intensity) > 0.0
 	content_elevation_m: [2]f64
 	if shadow_wanted {
 		content, raised := render_orchestrator_content_elevation(self, frame)
@@ -691,6 +699,7 @@ render_orchestrator_update_layer_draws :: proc(
 		paint_parameters.renderable_size,
 		self.terrain.elevation,
 		content_elevation_m,
+		has_layer_casters,
 		shadow_wanted,
 		self.allocator,
 	)
@@ -771,7 +780,8 @@ render_orchestrator_update_layer_draws :: proc(
 				append(&casters, group.id)
 			}
 		}
-		if !shadow_pass_set_casters(&self.shadow_pass, casters[:], self.allocator) {
+		terrain := self.terrain.elevation.id if self.terrain.elevation != nil else 0
+		if !shadow_pass_set_casters(&self.shadow_pass, terrain, casters[:], self.allocator) {
 			support.arc_release(paint_parameters.shadow)
 			paint_parameters.shadow = nil
 		}

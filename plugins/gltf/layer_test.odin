@@ -1516,9 +1516,8 @@ fake_frame_vtable := mln_plugin.Frame_VTable {
 		params = {
 			intensity        = first[0],
 			ground_darkening = first[1],
-			normal_bias_m    = first[2],
 			depth_bias       = first[3],
-			slope_bias       = second[0],
+			penumbra         = second[0],
 			texel_size       = second[1],
 		}
 		receiver.flat_z = four(f)

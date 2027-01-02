@@ -7,7 +7,7 @@ package mln_engine
 // derive(UniformBlock)
 @(private)
 Ground_Shadow_Drawable_UBO :: struct #align (16) {
-	// `{u_offset, v_offset, u_scale, v_scale}` for flat Mercator tile coordinates.
+	// `{origin_u, origin_v, du_dx, du_dy}` for flat Mercator tile coordinates.
 	shadow_flat:  [4]f32,
 	// `{origin_u, origin_v, origin_z, 0.0}` for globe anchor-relative offsets.
 	shadow_globe: [4]f32,
@@ -19,7 +19,9 @@ Ground_Shadow_Drawable_UBO :: struct #align (16) {
 Ground_Shadow_Props_UBO :: struct #align (16) {
 	// `{ground_darkening_r, ground_darkening_g, ground_darkening_b, depth_bias}`.
 	shadow_params:     [4]f32,
-	// `{shear_u, shear_v, z_scale, z_offset}` for flat Mercator elevation terms.
+	// `{penumbra, 0.0, 0.0, 0.0}`.
+	shadow_filter:     [4]f32,
+	// `{foreshortening, dv_dz, depth_scale, depth_offset}` for flat Mercator elevation terms.
 	shadow_flat_z:     [4]f32,
 	// Rows 0..2 of the globe shadow linear 3×3 transform (`w = 0`).
 	shadow_globe_row0: [4]f32,

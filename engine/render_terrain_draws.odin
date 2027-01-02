@@ -101,6 +101,9 @@ Terrain_Draws :: struct {
 	// The draws of the ground's depth into its texture
 	// (`terrain_draws_render_ground`).
 	ground:    Maybe(Stack_Draws), // Owned.
+	// The draws of the surface without skirts, as the sun sees it, into the
+	// shadow map.
+	shadow:    Maybe(Stack_Draws), // Owned.
 	// The grids the draws hold: on the globe, the tiles of the first and
 	// last rows draw grids with caps to the poles.
 	meshes:    [dynamic]Shared_Mesh, // Owned.
@@ -138,6 +141,7 @@ terrain_draws_clear :: proc(self: ^Terrain_Draws) {
 	clear(&self.stacks)
 	maybe_stack_draws_destroy(&self.depth)
 	maybe_stack_draws_destroy(&self.ground)
+	maybe_stack_draws_destroy(&self.shadow)
 	support.destroy_all(self.meshes[:], shared_mesh_destroy)
 	clear(&self.meshes)
 }
@@ -183,8 +187,8 @@ terrain_draws_update :: proc(
 	depth_first, ground: bool,
 ) {
 	stacks := drapes_stacks(drapes)
-	draws := stacks > 0 || ground
 	shadow := parameters.shadow
+	draws := stacks > 0 || ground || shadow != nil
 	has_shadows := shadow != nil && shadow.fit.params.ground_darkening > 1e-5
 	has_lighting := false
 	for stack in 0 ..< stacks {
@@ -230,9 +234,6 @@ terrain_draws_update :: proc(
 	}
 	cull_face_mode := mln_gfx.CULL_FACE_MODE_BACK_CCW
 	view, proj_matrix := &parameters.transform_params.view, &parameters.transform_params.proj_matrix
-	if !has_shadows {
-		shadow = nil
-	}
 	context_ := parameters.context_
 	proj_variant := variant(view)
 	built_for := Built_For{proj_variant, surface.skirts}
@@ -284,11 +285,12 @@ terrain_draws_update :: proc(
 	}
 	want_set(&self.depth, depth_first, self.allocator)
 	want_set(&self.ground, ground, self.allocator)
+	want_set(&self.shadow, shadow != nil, self.allocator)
 	tile_ids := make([dynamic]Overscaled_Tile_ID, 0, len(terrain_cover.tiles), context.temp_allocator)
 	for tile in terrain_cover.tiles {
 		append(&tile_ids, tile.id)
 	}
-	tiled := sets(self.stacks[:], &self.depth, &self.ground)
+	tiled := sets(self.stacks[:], &self.depth, &self.ground, &self.shadow)
 	for _, stack in sets_next(&tiled) {
 		tile_map_set_tiles(&stack.tiles, tile_ids[:])
 	}
@@ -325,11 +327,11 @@ terrain_draws_update :: proc(
 		// edge-on draws the depth of no ground, as a rasterizer makes it.
 		tile_poles := poles(view, tile.id.canonical)
 		surface_mesh := mesh(&self.meshes, context_, surface.skirts, tile_poles)
-		ground_mesh := -1 // Without draws of the ground.
-		if self.ground != nil {
+		ground_mesh := -1 // Without draws of the ground or into the shadow map.
+		if self.ground != nil || self.shadow != nil {
 			ground_mesh = mesh(&self.meshes, context_, false, tile_poles)
 		}
-		each := sets(self.stacks[:], &self.depth, &self.ground)
+		each := sets(self.stacks[:], &self.depth, &self.ground, &self.shadow)
 		for set, set_draws in sets_next(&each) {
 			entry := tile_map_entry(&set_draws.tiles, tile.id) or_continue
 			// Where a stack draws nothing in the tile, it has no drape
@@ -341,17 +343,20 @@ terrain_draws_update :: proc(
 			stack_shadow := is_stack && has_shadows
 			stack_lighting := is_stack && drape_stacks_lighting_mix(lights, stack) > 0.0
 			draw, made_draw := &entry.value.?
-			if _, is_ground := set.(Set_Ground); is_ground {
+			_, is_ground := set.(Set_Ground)
+			_, is_shadow := set.(Set_Shadow)
+			if is_ground || is_shadow {
 				if ground_mesh < 0 {
 					continue
 				}
 				if !made_draw {
+					// The sun may see a slope from behind.
 					entry.value^ = mesh_objects(
 						context_,
 						depth_shader,
-						mln_gfx.COLOR_MODE_UNBLENDED,
+						mln_gfx.Color_Mode{} if is_shadow else mln_gfx.COLOR_MODE_UNBLENDED,
 						&self.meshes[ground_mesh],
-						cull_face_mode,
+						mln_gfx.CULL_FACE_MODE_DISABLED if is_shadow else cull_face_mode,
 					)
 					draw, _ = &entry.value.?
 				}
@@ -409,6 +414,28 @@ terrain_draws_update :: proc(
 				shadow_flat  = receiver.flat,
 				shadow_globe = receiver.globe,
 			}
+			if is_shadow {
+				caster, cascades := frame_shadow_bounded_caster(
+					shadow,
+					unwrapped,
+					TILE_TRANSFORM_NONE,
+					{},
+					i16(mln_style.EXTENT),
+				)
+				if cascades != {} {
+					group_push_at(
+						&set_draws.frame,
+						draw,
+						tile.id,
+						&caster,
+						frame_draw,
+						{&terrain_drawable_ubo_block},
+						drawable,
+					)
+					group_cast_into(&set_draws.frame, cascades)
+				}
+				continue
+			}
 			clear(&tile_block)
 			if is_stack && stack_shadings[stack] != nil {
 				surface_shading_write_tile_block(stack_shadings[stack], tile.id.canonical, &tile_block)
@@ -443,7 +470,7 @@ terrain_draws_update :: proc(
 	}
 	props := surface.props
 	projection_transition := f32(camera_view_projection_transition(view))
-	finished := sets(self.stacks[:], &self.depth, &self.ground)
+	finished := sets(self.stacks[:], &self.depth, &self.ground, &self.shadow)
 	for set, set_draws in sets_next(&finished) {
 		frame := &set_draws.frame
 		stack, is_stack := set_stack(set)
@@ -469,6 +496,9 @@ terrain_draws_update :: proc(
 					)
 				}
 			}
+		}
+		if _, is_shadow := set.(Set_Shadow); is_shadow {
+			group_project_cascades(frame, shadow.fit.cascades)
 		}
 		group_finish(frame, gpu, context_, nil, {})
 	}
@@ -534,7 +564,7 @@ terrain_draws_shaders :: proc(
 // Uploads the meshes of the frame's draws.
 @(private)
 terrain_draws_upload :: proc(self: ^Terrain_Draws, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
-	each := sets(self.stacks[:], &self.depth, &self.ground)
+	each := sets(self.stacks[:], &self.depth, &self.ground, &self.shadow)
 	for _, draws in sets_next(&each) {
 		group_upload(&draws.frame, gpu, context_, nil)
 	}
@@ -547,6 +577,14 @@ terrain_draws_render :: proc(self: ^Terrain_Draws, stack: int, gpu: ^mln_gfx.Gpu
 	if stack < len(self.stacks) {
 		group_render(&self.stacks[stack].frame, gpu, parameters)
 	}
+}
+
+// The draws into the shadow map, nil where the frame has none. Borrowed: valid
+// until the next update.
+@(private, require_results)
+terrain_draws_shadow_group :: proc(self: ^Terrain_Draws) -> ^Group {
+	shadow, ok := &self.shadow.?
+	return &shadow.frame if ok else nil
 }
 
 // Whether the frame's draws draw the ground's depth.
@@ -581,6 +619,7 @@ Set :: union #no_nil {
 	int,
 	Set_Depth,
 	Set_Ground,
+	Set_Shadow,
 }
 
 // The surface's depth, in the frame's pass.
@@ -590,6 +629,10 @@ Set_Depth :: struct {}
 // The ground's depth, in its own pass.
 @(private = "file")
 Set_Ground :: struct {}
+
+// The surface without skirts, in the shadow map.
+@(private = "file")
+Set_Shadow :: struct {}
 
 // The stack, for a stack's set.
 @(private = "file", require_results)
@@ -603,16 +646,17 @@ Sets_Iter :: struct {
 	stacks: []Stack_Draws, // Borrowed: valid while the draws keep their sets.
 	depth:  ^Maybe(Stack_Draws), // Borrowed: valid while the draws keep their sets.
 	ground: ^Maybe(Stack_Draws), // Borrowed: valid while the draws keep their sets.
-	// The next set: of `stacks`, then `len(stacks)` for `depth` and the one
-	// after it for `ground`.
+	shadow: ^Maybe(Stack_Draws), // Borrowed: valid while the draws keep their sets.
+	// The next set: of `stacks`, then `len(stacks)` for `depth` and the ones
+	// after it for `ground` and `shadow`.
 	index:  int,
 }
 
-// The sets of draws: each of `stacks`, then `depth` and `ground` where the
-// frame has them. Loop with `for set, draws in sets_next(&it)`.
+// The sets of draws: each of `stacks`, then `depth`, `ground` and `shadow` where
+// the frame has them. Loop with `for set, draws in sets_next(&it)`.
 @(private = "file", require_results)
-sets :: proc(stacks: []Stack_Draws, depth, ground: ^Maybe(Stack_Draws)) -> Sets_Iter {
-	return {stacks = stacks, depth = depth, ground = ground}
+sets :: proc(stacks: []Stack_Draws, depth, ground, shadow: ^Maybe(Stack_Draws)) -> Sets_Iter {
+	return {stacks = stacks, depth = depth, ground = ground, shadow = shadow}
 }
 
 @(private = "file")
@@ -632,6 +676,12 @@ sets_next :: proc(it: ^Sets_Iter) -> (set: Set, draws: ^Stack_Draws, ok: bool) {
 		it.index += 1
 		if ground, drawn := &it.ground.?; drawn {
 			return Set_Ground{}, ground, true
+		}
+	}
+	if it.index == len(it.stacks) + 2 {
+		it.index += 1
+		if shadow, drawn := &it.shadow.?; drawn {
+			return Set_Shadow{}, shadow, true
 		}
 	}
 	return {}, nil, false

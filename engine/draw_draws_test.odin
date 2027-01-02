@@ -1345,6 +1345,71 @@ port__draw__draws__raw_errors_say_what_is_wrong :: proc(t: ^testing.T) {
 	)
 }
 
+// The shadow casters draw once into each cascade that they cast into, the near
+// one's first, projected into its part of the shadow map.
+@(test)
+port__draw__draws__shadow_casters_draw_into_their_cascades :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	scene: Scene
+	gpu, context_ := scene_init(t, &scene)
+	defer scene_destroy(t, &scene)
+	mesh := drawn_mesh(context_, &plain_program)
+	defer objects_mesh_destroy(&mesh)
+	tile := overscaled_tile_id_with_zxy(0, 0, 0, 0, 0)
+	volume := Depth_Volume{.Read_Write}
+
+	group := group_default()
+	defer group_destroy(&group)
+	for two_cascades in ([3]bool{true, false, true}) {
+		// Pushed out of their order, with the identity scaled by 2, 4, 6 and 8.
+		cascades := [4]Shadow_Cascades{{.Far}, SHADOW_CASCADES_ALL, {.Near}, {.Near}}
+		orders := [4]i64{0, 2, 1, 2}
+		for cast_, i in cascades {
+			proj: mln_gfx.Projection_UBO
+			scale := f32(2 * (i + 1))
+			proj.matrix_[0], proj.matrix_[5], proj.matrix_[12], proj.matrix_[15] = scale, scale, 0.5, 1.0
+			group_push_at(&group, &mesh, tile, &proj, draw_of(orders[i], volume))
+			group_cast_into(&group, cast_)
+		}
+		group_project_cascades(&group, two_cascades)
+		group_finish(&group, gpu, context_, nil, nil)
+		group_upload(&group, gpu, context_, nil)
+		testing.expect(t, group.cascade_split == (Maybe(int)(3) if two_cascades else nil))
+
+		drawn: [Shadow_Cascade]int
+		for cascade in Shadow_Cascade {
+			clear(&scene.recorder.draws)
+			outer, err := paint_parameters_enter_pass(&scene.params, gpu, scene.target, state_of(.Translucent, 0))
+			testing.expectf(t, err == nil, "%v", err)
+			testing.expect(t, group_render_cascade(&group, gpu, &scene.params, cascade))
+			err = paint_parameters_leave_pass(&scene.params, gpu, outer)
+			testing.expectf(t, err == nil, "%v", err)
+			drawn[cascade] = len(scene.recorder.draws)
+			for draw, i in scene.recorder.draws {
+				testing.expect_value(t, draw.global_index, u32(i + (drawn[.Near] if cascade == .Far else 0)))
+			}
+		}
+		x, y: [dynamic; 8]f32
+		for projection in group.projections {
+			append(&x, projection.matrix_[0])
+			append(&y, projection.matrix_[5])
+		}
+		if !two_cascades {
+			testing.expect_value(t, drawn, [Shadow_Cascade]int{.Near = 4, .Far = 0})
+			testing.expect(t, slice.equal(x[:], []f32{2, 6, 4, 8}))
+			continue
+		}
+		testing.expect_value(t, drawn, [Shadow_Cascade]int{.Near = 3, .Far = 2})
+		NEAR, FAR :: f32(2.0 / 3.0), f32(1.0 / 3.0) / 3.0
+		testing.expect(t, slice.equal(x[:], []f32{NEAR * 6, NEAR * 4, NEAR * 8, FAR * 2, FAR * 4}))
+		HALF :: f32(1.0 / 3.0) / 2.0
+		testing.expect(t, slice.equal(y[:], []f32{6, 4, 8, HALF * 2, HALF * 4}))
+		// The near part's center is left of the map's, and the far part's right.
+		testing.expect_value(t, group.projections[0].matrix_[12], NEAR * 0.5 - f32(1.0 / 3.0))
+		testing.expect_value(t, group.projections[3].matrix_[12], FAR * 0.5 + f32(2.0 / 3.0))
+	}
+}
+
 // The groups of a layer's targets are the frame's in the order it asks for them,
 // keep their buffers from frame to frame, and go when a frame doesn't ask.
 @(test)
@@ -1400,7 +1465,8 @@ port__draw__draws__targets_shadows_and_lends_are_the_frames :: proc(t: ^testing.
 	testing.expect(t, len(scene.recorder.draws) == 1 && scene.recorder.draws[0].pass == 1)
 	outer, err := paint_parameters_enter_pass(&scene.params, gpu, scene.target, state_of(.Translucent, 0))
 	testing.expectf(t, err == nil, "%v", err)
-	draws_render_shadows(&draws, gpu, &scene.params)
+	draws_render_shadows(&draws, gpu, &scene.params, .Near)
+	draws_render_shadows(&draws, gpu, &scene.params, .Far)
 	err = paint_parameters_leave_pass(&scene.params, gpu, outer)
 	testing.expectf(t, err == nil, "%v", err)
 	testing.expect(t, len(scene.recorder.draws) == 2 && scene.recorder.draws[1].depth.write, "the shadow's 3D draw")

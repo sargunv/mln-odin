@@ -456,9 +456,8 @@ engine_frame_shadow_frame :: proc(
 	params = {
 		intensity        = p.intensity,
 		ground_darkening = p.ground_darkening,
-		normal_bias_m    = p.normal_bias_m,
 		depth_bias       = p.depth_bias,
-		slope_bias       = p.slope_bias,
+		penumbra         = p.penumbra,
 		texel_size       = p.texel_size,
 	}
 	return params, {flat_z = frame_rx.flat_z, globe_rows = frame_rx.globe_rows}, true

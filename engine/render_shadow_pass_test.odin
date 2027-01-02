@@ -57,7 +57,7 @@ render__shadow__pass__tests__shadow_pass_allocates_nothing_when_disabled_or_zero
 		defer mln_style.light_properties_destroy(&light)
 		testing.expect(
 			t,
-			shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 30.0}, true) == nil,
+			shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 30.0}, true, true) == nil,
 		)
 		testing.expect(t, testkit.maybe(shadow_pass_targets(&pass)) == nil)
 		testing.expect(t, testkit.maybe(shadow_pass_pass(&pass, &gpu.gpu, &context_)) == nil)
@@ -69,7 +69,7 @@ render__shadow__pass__tests__shadow_pass_allocates_nothing_when_disabled_or_zero
 		defer mln_style.light_properties_destroy(&light)
 		testing.expect(
 			t,
-			shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 30.0}, true) == nil,
+			shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 30.0}, true, true) == nil,
 		)
 		testing.expect(t, testkit.maybe(shadow_pass_pass(&pass, &gpu.gpu, &context_)) == nil)
 	}
@@ -80,7 +80,7 @@ render__shadow__pass__tests__shadow_pass_allocates_nothing_when_disabled_or_zero
 		defer mln_style.light_properties_destroy(&light)
 		testing.expect(
 			t,
-			shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 30.0}, false) == nil,
+			shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 30.0}, false, false) == nil,
 		)
 		testing.expect(t, testkit.maybe(shadow_pass_pass(&pass, &gpu.gpu, &context_)) == nil)
 	}
@@ -100,34 +100,76 @@ render__shadow__pass__tests__shadow_pass_allocates_depth16_and_releases_when_dis
 	light := eval_light(0.6, 1.0)
 	defer mln_style.light_properties_destroy(&light)
 
-	// Small viewport -> 1024^2 Depth16_Unorm
+	// Small viewport -> 1024 + 512 cascaded atlas
 	view_sm, proj_sm := test_view(256, 256)
 	defer view_destroy(&view_sm)
-	frame_sm := shadow_pass_update(&pass, &context_, &view_sm, &light, &proj_sm, {256, 256}, nil, {0.0, 30.0}, true)
+	frame_sm := shadow_pass_update(
+		&pass,
+		&context_,
+		&view_sm,
+		&light,
+		&proj_sm,
+		{256, 256},
+		nil,
+		{0.0, 30.0},
+		true,
+		true,
+	)
 	if !testing.expect(t, frame_sm != nil, "active shadow") {
 		return
 	}
 	testing.expect_value(t, frame_sm.fit.params.texel_size, f32(1.0) / f32(SMALL_MAP_SIZE))
 	open, began := shadow_pass_pass(&pass, &gpu.gpu, &context_)
 	testing.expect(t, began, "shadow pass")
-	testing.expect_value(t, open.size, {SMALL_MAP_SIZE, SMALL_MAP_SIZE})
+	testing.expect_value(t, open.size, {SMALL_MAP_SIZE * 3 / 2, SMALL_MAP_SIZE})
 	testing.expect_value(
 		t,
 		open.targets,
 		mln_gfx.Target_Formats{color = nil, depth_stencil = mln_gfx.Texture_Format.Depth16_Unorm, sample_count = 1},
 	)
 
-	// Full viewport -> 2048^2 Depth16_Unorm
+	// Narrow high-density screen -> compact 1536 + 768 atlas
+	phone, proj_phone := test_view(390, 844)
+	defer view_destroy(&phone)
+	frame_phone := shadow_pass_update(
+		&pass,
+		&context_,
+		&phone,
+		&light,
+		&proj_phone,
+		{1170, 2532},
+		nil,
+		{0.0, 30.0},
+		true,
+		true,
+	)
+	defer support.arc_release(frame_phone)
+	open, began = shadow_pass_pass(&pass, &gpu.gpu, &context_)
+	testing.expect(t, began, "shadow pass")
+	testing.expect_value(t, open.size, {COMPACT_MAP_SIZE * 3 / 2, COMPACT_MAP_SIZE})
+
+	// Full viewport -> 2048 + 1024 cascaded atlas
 	view_lg, proj_lg := test_view(1024, 768)
 	defer view_destroy(&view_lg)
-	frame_lg := shadow_pass_update(&pass, &context_, &view_lg, &light, &proj_lg, {1024, 768}, nil, {0.0, 30.0}, true)
+	frame_lg := shadow_pass_update(
+		&pass,
+		&context_,
+		&view_lg,
+		&light,
+		&proj_lg,
+		{1024, 768},
+		nil,
+		{0.0, 30.0},
+		true,
+		true,
+	)
 	if !testing.expect(t, frame_lg != nil, "active shadow") {
 		return
 	}
 	testing.expect_value(t, frame_lg.fit.params.texel_size, f32(1.0) / f32(DEFAULT_MAP_SIZE))
 	open, began = shadow_pass_pass(&pass, &gpu.gpu, &context_)
 	testing.expect(t, began, "shadow pass")
-	testing.expect_value(t, open.size, {DEFAULT_MAP_SIZE, DEFAULT_MAP_SIZE})
+	testing.expect_value(t, open.size, {DEFAULT_MAP_SIZE * 3 / 2, DEFAULT_MAP_SIZE})
 
 	// Disabling releases the texture and bumps epoch
 	prev_epoch := frame_lg.epoch
@@ -137,7 +179,8 @@ render__shadow__pass__tests__shadow_pass_allocates_depth16_and_releases_when_dis
 	defer mln_style.light_properties_destroy(&off)
 	testing.expect(
 		t,
-		shadow_pass_update(&pass, &context_, &view_lg, &off, &proj_lg, {1024, 768}, nil, {0.0, 30.0}, true) == nil,
+		shadow_pass_update(&pass, &context_, &view_lg, &off, &proj_lg, {1024, 768}, nil, {0.0, 30.0}, true, true) ==
+		nil,
 	)
 	testing.expect(t, testkit.maybe(shadow_pass_targets(&pass)) == nil)
 	testing.expect(t, pass.texture == nil)
@@ -192,6 +235,7 @@ port__render__shadow__pass__the_epoch_follows_the_map_and_the_fit :: proc(t: ^te
 			nil,
 			{0.0, test_case.high},
 			test_case.enabled,
+			test_case.enabled,
 		)
 		defer support.arc_release(shadow)
 		testing.expectf(t, (shadow != nil) == test_case.enabled, "case %d", index)
@@ -199,7 +243,7 @@ port__render__shadow__pass__the_epoch_follows_the_map_and_the_fit :: proc(t: ^te
 		if shadow != nil {
 			testing.expectf(t, shadow.epoch == test_case.epoch, "case %d", index)
 			map_ := draw_context_texture(&context_, &shadow.map_)
-			testing.expect_value(t, map_.size, {test_case.map_size, test_case.map_size})
+			testing.expect_value(t, map_.size, {test_case.map_size * 3 / 2, test_case.map_size})
 			testing.expect_value(t, map_.format, mln_gfx.Texture_Format.Depth16_Unorm)
 			testing.expect(t, map_.render_target)
 			sampler := mln_gfx.SAMPLER_STATE_DEFAULT
@@ -225,20 +269,22 @@ port__render__shadow__pass__the_map_fits_the_backend :: proc(t: ^testing.T) {
 	view, proj := test_view(1024, 1024)
 	defer view_destroy(&view)
 	size := mln_gfx.Size{1024, 1024}
-	for expected, index in ([2]u32{SMALL_MAP_SIZE, 512}) {
+	// The widest texture of each has room for the far cascade or not.
+	for expected, index in ([4]mln_gfx.Size{{SMALL_MAP_SIZE * 3 / 2, SMALL_MAP_SIZE}, {SMALL_MAP_SIZE * 3 / 2, SMALL_MAP_SIZE}, {SMALL_MAP_SIZE, SMALL_MAP_SIZE}, {512, 512}}) {
 		caps := mln_gfx.gpu_caps(&gpu.gpu)^
 		caps.cpu_rasterizer = index == 0
-		caps.max_texture_size = 8192 if index == 0 else 512
+		widest := [4]u32{8192, DEFAULT_MAP_SIZE, 1200, 512}
+		caps.max_texture_size = widest[index]
 		context_ := draw_context_make(caps)
 		defer draw_context_destroy(&context_)
 		pass: Shadow_Pass
 		defer shadow_pass_destroy(&pass)
-		shadow := shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 30.0}, true)
+		shadow := shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 30.0}, true, true)
 		if !testing.expect(t, shadow != nil) {
 			return
 		}
 		defer support.arc_release(shadow)
-		testing.expect_value(t, shadow.fit.params.texel_size, 1.0 / f32(expected))
+		testing.expect_value(t, shadow.fit.params.texel_size, 1.0 / f32(expected.height))
 
 		gpu.next_texture_creation_error = mln_gfx.Gpu_Error_Out_Of_Memory("no room")
 		testing.expect(t, testkit.maybe(shadow_pass_pass(&pass, &gpu.gpu, &context_)) == nil)
@@ -254,7 +300,7 @@ port__render__shadow__pass__the_map_fits_the_backend :: proc(t: ^testing.T) {
 		open, began := shadow_pass_pass(&pass, &gpu.gpu, &context_)
 		testing.expect(t, began)
 		testing.expect_value(t, open.label, "shadow map")
-		testing.expect_value(t, open.size, {expected, expected})
+		testing.expect_value(t, open.size, expected)
 		testing.expect(t, open.color == nil)
 		attachment, ok := open.depth_stencil.?
 		testing.expect(t, ok && attachment == mln_gfx.depth_stencil_attachment_cleared(attachment.texture, .Store))
@@ -335,31 +381,35 @@ render__shadow__pass__tests__retained_casters_reuse_depth_until_draws_or_texture
 	defer mln_style.light_properties_destroy(&light)
 
 	first, changed := simple_identity_make(), simple_identity_make()
-	// Each frame's caster and the side of its target, whether the shadow map is
-	// lost before it, and whether it draws the map.
+	// Each frame's caster, the side of its target, the id of its ground, whether
+	// the shadow map is lost before it, and whether it draws the map.
 	Case :: struct {
-		group: Simple_Identity,
-		side:  u32,
-		lost:  bool,
-		draws: bool,
+		group:   Simple_Identity,
+		side:    u32,
+		terrain: u64,
+		lost:    bool,
+		draws:   bool,
 	}
 	cases := [?]Case {
-		{first, 800, false, true},
-		{first, 800, false, false},
-		{changed, 800, false, true},
-		{changed, 800, false, false},
-		{changed, 256, false, true},
-		{changed, 256, false, false},
-		{changed, 256, true, true},
+		{first, 800, 0, false, true},
+		{first, 800, 0, false, false},
+		{changed, 800, 0, false, true},
+		{changed, 800, 0, false, false},
+		{changed, 256, 0, false, true},
+		{changed, 256, 1, false, true},
+		{changed, 256, 1, false, false},
+		{changed, 256, 2, false, true},
+		{changed, 256, 0, false, true},
+		{changed, 256, 0, true, true},
 	}
 	for test_case, index in cases {
 		if test_case.lost {
 			shadow_pass_invalidate(&pass)
 		}
 		size := mln_gfx.Size{test_case.side, test_case.side}
-		shadow := shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 100.0}, true)
+		shadow := shadow_pass_update(&pass, &context_, &view, &light, &proj, size, nil, {0.0, 100.0}, true, true)
 		support.arc_release(shadow)
-		shadow_pass_set_casters(&pass, {test_case.group})
+		shadow_pass_set_casters(&pass, test_case.terrain, {test_case.group})
 		_, began := shadow_pass_pass(&pass, &gpu.gpu, &context_)
 		testing.expectf(t, began == test_case.draws, "case %d", index)
 		if began {
@@ -402,11 +452,10 @@ render__shadow__pass__tests__empty_shadow_pass_clears_once_and_skips_until_caste
 		what: string,
 		loc := #caller_location,
 	) {
-		shadow := shadow_pass_update(pass, context_, view, light, proj, size, nil, {0.0, 30.0}, true)
+		shadow := shadow_pass_update(pass, context_, view, light, proj, size, nil, {0.0, 30.0}, true, true)
 		defer support.arc_release(shadow)
 		testing.expect(t, shadow != nil, what, loc = loc)
-		caster := [1]Simple_Identity{simple_identity_make()}
-		shadow_pass_set_casters(pass, caster[:] if casts else nil)
+		shadow_pass_set_casters(pass, 1 if casts else 0, nil)
 		_, targets := shadow_pass_targets(pass)
 		testing.expect_value(t, targets, casts, loc = loc)
 		_, begun := shadow_pass_pass(pass, gpu, context_)
@@ -487,6 +536,7 @@ port__render__shadow__ground__meshes_last_while_the_shadow_map_does :: proc(t: ^
 					nil,
 					{0.0, 30.0},
 					true,
+					true,
 				)
 				if !testing.expect(t, shadow != nil) {
 					return
@@ -520,6 +570,7 @@ port__render__shadow__ground__meshes_last_while_the_shadow_map_does :: proc(t: ^
 				{1024, 768},
 				nil,
 				{0.0, 30.0},
+				true,
 				true,
 			)
 			defer support.arc_release(shadow)
@@ -629,6 +680,7 @@ port__render__shadow__ground__draws_have_their_state :: proc(t: ^testing.T) {
 					{1024, 768},
 					nil,
 					{0.0, 30.0},
+					true,
 					true,
 				)
 				defer support.arc_release(shadow)
@@ -758,6 +810,7 @@ port__render__shadow__ground__keeps_the_globes_meshes_drawn_most_recently :: pro
 				{1024, 768},
 				nil,
 				{0.0, 30.0},
+				true,
 				true,
 			)
 			defer support.arc_release(shadow)

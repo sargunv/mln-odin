@@ -692,11 +692,9 @@ render_orchestrator_add_shaders :: proc(
 	if allow_shadows &&
 	   mln_style.evaluated_uniform(&light.shadow_intensity) > 0.0 &&
 	   mln_style.evaluated_uniform(&light.intensity) > 0.0 {
+		shadows = terrain
 		for layer in self.layers {
-			if render_layer_is_renderable(layer) && render_layer_casts_shadow(layer) {
-				shadows = true
-				break
-			}
+			shadows ||= render_layer_is_renderable(layer) && render_layer_casts_shadow(layer)
 		}
 	}
 	lighting := mln_style.evaluated_uniform(&light.ground_lighting_mix) > 0.0
