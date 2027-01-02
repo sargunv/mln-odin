@@ -1219,6 +1219,10 @@ gltf_instance_prepare :: proc(
 		}
 		tile_id := mln_plugin.tile_id(tile)
 		draw_id := mln_plugin.tile_draw_id(tile)
+		shadow_only := mln_plugin.tile_shadow_only(tile)
+		if shadow_only && !casts_shadow {
+			continue
+		}
 		changes := mln_plugin.prepare_cx_take_tile_changes(cx, tile_id)
 
 		tile_res, res, res_err := mln_plugin.prepare_cx_tile_resources_and_allocator(cx, tile_id)
@@ -1287,16 +1291,18 @@ gltf_instance_prepare :: proc(
 		if frame_info.has_ground {
 			anchors := tile_res.anchors[:]
 			for &d in tile_res.draws {
-				_ = mln_plugin.ground_heights_apply(
-					d.ground_heights,
-					d.mesh,
-					res,
-					frame,
-					draw_id,
-					"ground_height",
-					anchors,
-				)
-				if d.depth_mesh != nil && d.depth_ground_heights != nil {
+				if !shadow_only {
+					_ = mln_plugin.ground_heights_apply(
+						d.ground_heights,
+						d.mesh,
+						res,
+						frame,
+						draw_id,
+						"ground_height",
+						anchors,
+					)
+				}
+				if !shadow_only && d.depth_mesh != nil && d.depth_ground_heights != nil {
 					_ = mln_plugin.ground_heights_apply(
 						d.depth_ground_heights,
 						d.depth_mesh,
@@ -1325,11 +1331,14 @@ gltf_instance_prepare :: proc(
 			matrix_      = .Main if frame_info.terrain else .Near_Clipped,
 			volume_depth = true,
 		}
-		color_proj := mln_plugin.frame_tile_projection(frame, draw_id, color_transform) or_continue
+		color_proj: mln_plugin.Projection_Ubo
+		if !shadow_only {
+			color_proj = mln_plugin.frame_tile_projection(frame, draw_id, color_transform) or_continue
+		}
 
 		depth_proj: mln_plugin.Projection_Ubo
 		has_depth_proj := false
-		if render_mode.use_depth_prepass {
+		if !shadow_only && render_mode.use_depth_prepass {
 			depth_transform := color_transform
 			depth_transform.depth_setback = DEPTH_PASS_SETBACK
 			depth_err: mln_plugin.Error
@@ -1338,7 +1347,7 @@ gltf_instance_prepare :: proc(
 		}
 
 		shadow_tile: mln_plugin.Shadow_Tile_Receiver
-		if shadow_map != nil {
+		if shadow_map != nil && !shadow_only {
 			shadow_tile = mln_plugin.frame_shadow_tile_receiver(shadow_ref, draw_id, {}) or_else {}
 		}
 		caster_proj: mln_plugin.Projection_Ubo
@@ -1446,8 +1455,10 @@ gltf_instance_prepare :: proc(
 				depth = depth,
 				clip  = render_mode.use_depth_prepass && !is_blend,
 			}
-			main_group := mln_plugin.draws_main(draws)
-			_ = mln_plugin.draw_group_push_at(main_group, d.mesh, draw_id, &color_proj, opts, blocks[:])
+			if !shadow_only {
+				main_group := mln_plugin.draws_main(draws)
+				_ = mln_plugin.draw_group_push_at(main_group, d.mesh, draw_id, &color_proj, opts, blocks[:])
+			}
 
 			if d.shadow_mesh != nil && has_caster_proj {
 				caster_opts := mln_plugin.Draw_Options {

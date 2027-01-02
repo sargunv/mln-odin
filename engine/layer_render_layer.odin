@@ -451,12 +451,13 @@ Frame_Stores :: struct {
 	placements: ^Placements,
 }
 
-// The source's tiles, and their indexes in `order`; `ok` is false for a layer
-// without a source. Borrowed: valid until the source updates.
+// The source's tiles, and their indexes in `order`, with the tiles that only the
+// sun sees where the layer `casters`; `ok` is false for a layer without a source. Borrowed: valid until the source updates.
 @(private, require_results)
 layer_update_parameters_tiles :: proc(
 	self: ^Layer_Update_Parameters,
 	order: Tile_Order,
+	casters: bool,
 ) -> (
 	tiles: Frame_Source_Tiles,
 	indexes: []int,
@@ -467,7 +468,7 @@ layer_update_parameters_tiles :: proc(
 		return {}, nil, false
 	}
 	return {tiles = render_source_render_tiles(source), contents = self.contents, occluders = self.occluders},
-		render_source_tile_order(source, order),
+		render_source_tile_order(source, order, casters),
 		true
 }
 
@@ -1542,7 +1543,9 @@ hosted_draw :: proc(
 	}
 	draw_tiles := make([dynamic]Unwrapped_Tile_ID, 0, len(tiles), context.temp_allocator)
 	for tile in tiles {
-		append(&draw_tiles, overscaled_tile_id_to_unwrapped(frame_tile_draw_id(tile)))
+		if !frame_tile_shadow_only(tile) {
+			append(&draw_tiles, overscaled_tile_id_to_unwrapped(frame_tile_draw_id(tile)))
+		}
 	}
 	finish_layer_draws(draws, gpu, parameters, draw_tiles[:], occluders)
 	if is_map {
@@ -2421,7 +2424,8 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			start := len(parameters.found)
 			tiles: []Frame_Tile(I) // none where the layer doesn't update
 			ids: []Overscaled_Tile_ID
-			if source, order, ok := layer_update_parameters_tiles(parameters, self.type.TILE_ORDER); ok {
+			casters := render_layer_casts_shadow(s)
+			if source, order, ok := layer_update_parameters_tiles(parameters, self.type.TILE_ORDER, casters); ok {
 				layer_id := mln_style.erased_layer_style_base(base.style).id
 				if updates {
 					tiles = frame_source_tiles_find(source, I, order, layer_id, parameters.found)

@@ -127,6 +127,9 @@ Rendered :: struct {
 	// For an entry the view left, held so that its symbols fade out, how
 	// many placements had committed when it left.
 	held_since:      Maybe(u64),
+	// Whether only the sun sees the tile. Its symbols may still fade out
+	// (`held_since`).
+	shadow_only:     bool,
 	// The time of the continuous update that started rendering the entry,
 	// since it last did, from which a layer that fades tiles in fades it.
 	shown_since:     Maybe(time.Tick),
@@ -169,6 +172,12 @@ rendered_is_held :: proc(self: ^Rendered) -> bool {
 	return self.held_since != nil
 }
 
+// Whether the entry stays for its symbols' fade alone, casting no shadow.
+@(private = "file")
+rendered_is_held_only :: proc(self: ^Rendered) -> bool {
+	return self.held_since != nil && !self.shadow_only
+}
+
 // A tile that `source_tiles_rendered_next` gives: a view of the source's tiles,
 // valid until they or what they render change.
 @(private)
@@ -179,6 +188,8 @@ Rendered_Tile :: struct {
 	slot:          int,
 	// The entry is no longer ideal, and stays so that its symbols fade out.
 	hold_for_fade: bool,
+	// Whether only the sun sees the tile.
+	shadow_only:   bool,
 	// How the tile fades, while it does.
 	fade:          Maybe(Source_Tiles_Tile_Fade),
 	// The parts of the tile's extent drawn here.
@@ -222,6 +233,8 @@ Source_Tiles :: struct {
 	// Whether the active world wraps horizontally across the antimeridian.
 	world_wraps:                  bool,
 	rendered:                     mln_style.Sorted_Map(Unwrapped_Tile_ID, Rendered), // Owned.
+	// The last update's ideal tiles that only the sun sees, sorted.
+	shadow_only:                  [dynamic]Unwrapped_Tile_ID, // Owned.
 	// Ideal regions whose search for a stand-in stopped without finding one,
 	// sorted by id, so coarser ancestors standing in for neighbors don't
 	// paint over them.
@@ -269,6 +282,7 @@ source_tiles_make :: proc(info: Source_Info, allocator := context.allocator) -> 
 		tiles                        = source_tiles_tiles_default(allocator),
 		world_wraps                  = true,
 		rendered                     = source_tiles_rendered_default(allocator),
+		shadow_only                  = make([dynamic]Unwrapped_Tile_ID, allocator),
 		occluders                    = make([dynamic]Unwrapped_Tile_ID, allocator),
 		clip_occluders               = make([dynamic]Unwrapped_Tile_ID, allocator),
 		cache_enabled                = true,
@@ -291,6 +305,7 @@ source_tiles_destroy :: proc(self: ^Source_Tiles) {
 	source_info_destroy(&self.info)
 	mln_style.sorted_map_destroy(&self.tiles)
 	mln_style.sorted_map_destroy(&self.rendered)
+	delete(self.shadow_only)
 	delete(self.occluders)
 	delete(self.clip_occluders)
 	support.arc_release(self.style)
@@ -844,6 +859,7 @@ source_tiles_compute_desired_covers :: proc(
 	source_prefetch_zoom_delta := style_source.common.prefetch_zoom_delta
 	max_parent_tile_overscale_factor := style_source.common.max_overscale_factor
 
+	clear(&self.shadow_only)
 	ideal_tiles, pan_tiles: []Overscaled_Tile_ID
 
 	requested_zoom := zoom + support.log2(mln_style.TILE_SIZE_D / f64(tile_size))
@@ -913,7 +929,23 @@ source_tiles_compute_desired_covers :: proc(
 			}
 		}
 
-		ideal_tiles = cover_of(update, &tile_cover_parameters, u8(ideal_zoom), u8(tile_zoom), allocator)
+		if parameters.shadow_displacement != {} &&
+		   self.info.kind == .Geometry &&
+		   !view_is_globe(view) &&
+		   ideal_zoom > 0 {
+			ideal_tiles = shadow_tile_cover(
+				&tile_cover_parameters,
+				u8(ideal_zoom),
+				zoom_range,
+				u8(tile_zoom) if info.overscale else nil,
+				&parameters.terrain.ranges if parameters.terrain != nil else nil,
+				parameters.shadow_displacement,
+				&self.shadow_only,
+				allocator,
+			)
+		} else {
+			ideal_tiles = cover_of(update, &tile_cover_parameters, u8(ideal_zoom), u8(tile_zoom), allocator)
+		}
 
 		// The globe cover leaves out the far side of the planet, so a
 		// view turned there would find no parent to draw until its tiles
@@ -1063,6 +1095,7 @@ source_tiles_apply_cover :: proc(
 		// Fades start from the update that starts rendering the entry, and
 		// keep their start time and fade-in parent while it stays rendered.
 		entry := rendered_ideal(key)
+		entry.shadow_only = desired_covers_shadow_only(desired, id, self.shadow_only[:])
 		entry.shown_since = previous.shown_since if previous != nil else parameters.time
 		if previous != nil {
 			if previous_fade, ok := previous.fade.?; ok && previous_fade.fade_in {
@@ -1073,12 +1106,16 @@ source_tiles_apply_cover :: proc(
 	}
 
 	// An entry the view left stays, held, until enough placements have
-	// committed since it left, when the source draws any placing layers.
+	// committed since it left, when the source draws any placing layers. A tile
+	// that the camera left for the sun alone fades its symbols out too.
 	clear(&scratch.previously)
 	if has_placing_layers {
 		it := mln_style.sorted_map_iter(&scratch.previously_rendered)
 		for id, entry in mln_style.sorted_map_iter_next(&it) {
-			if !mln_style.sorted_map_contains_key(&self.rendered, id) && id not_in scratch.relocated_prev {
+			if entry.shadow_only && !rendered_is_held(entry) || id in scratch.relocated_prev {
+				continue
+			}
+			if current, stays := mln_style.sorted_map_get(&self.rendered, id); !stays || current.shadow_only {
 				append(&scratch.previously, Cover_Scratch_Previously{id, entry.key, entry.held_since})
 			}
 		}
@@ -1092,11 +1129,17 @@ source_tiles_apply_cover :: proc(
 		}
 		held_since := left.held_since.? or_else commits
 		if tile_fades_out(tile) && commits < held_since + PLACEMENTS_HELD_FOR_FADE {
+			if current, stays := mln_style.sorted_map_get(&self.rendered, unwrapped); stays {
+				if current.key == key {
+					current.held_since = held_since
+				}
+				continue
+			}
 			entry := rendered_ideal(key)
 			entry.held_since = held_since
 			// Optional, so that it requests nothing.
 			cover_plan_retain_optional_tail(&scratch.plan, key)
-			_ = mln_style.entry_or_insert(mln_style.sorted_map_entry(&self.rendered, unwrapped), entry)
+			source_tiles_insert_rendered(self, unwrapped, entry)
 		}
 	}
 
@@ -1279,7 +1322,7 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 		// The contents to sync with the layers' values, nil where every layer
 		// has to be asked.
 		geometry: ^Geometry_Contents
-		if contents := tile_contents(&slot.tile); contents != nil && !rendered_is_held(&entry) {
+		if contents := tile_contents(&slot.tile); contents != nil && !rendered_is_held_only(&entry) {
 			geometry, _ = contents.(^Geometry_Contents)
 		}
 		if geometry != nil && !relayout_requested {
@@ -1295,7 +1338,7 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 			transforms = update.transforms,
 		}
 		for layer_properties in update.layers {
-			if rendered_is_held(&entry) &&
+			if rendered_is_held_only(&entry) &&
 			   !erased_layer_type_fades_tiles(erased_evaluated_layer_entry(layer_properties)) {
 				continue
 			}
@@ -1360,9 +1403,9 @@ source_tiles_update_rendered_layers_and_masks :: proc(
 	it := mln_style.sorted_map_iter(&self.rendered)
 	for id, entry in mln_style.sorted_map_iter_next(&it) {
 		// A shown vector tile owns its area even if it has no
-		// features for the layer. A tile held for symbols owns none.
+		// features for the layer. A tile held only for symbols owns none.
 		fade, fades := entry.fade.?
-		shown := !rendered_is_held(entry) && (!fades || fade.fade_in)
+		shown := !rendered_is_held_only(entry) && (!fades || fade.fade_in)
 		occludes :=
 			shown if geometry else entry.needs_rendering || (shown && source_tiles_shows_empty(self, entry.key))
 		append(&scratch.mask_renderables, Cover_Scratch_Mask_Renderable{id, entry.needs_rendering && occludes})
@@ -1664,6 +1707,7 @@ source_tiles_rendered_next :: proc(it: ^Source_Tiles_Rendered_Iter) -> (tile: Re
 			tile          = slot_tile,
 			slot          = slot,
 			hold_for_fade = rendered_is_held(entry),
+			shadow_only   = entry.shadow_only,
 			fade          = entry.fade,
 			mask          = &entry.mask,
 		}

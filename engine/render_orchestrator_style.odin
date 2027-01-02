@@ -1099,6 +1099,8 @@ render_orchestrator_update_one_source :: proc(
 	source_needs_rendering := false
 	source_needs_relayout := false
 	source_min_elevation := f32(0.0)
+	// The layers that cast shadows only where their vertices have heights.
+	height_shadow_layers := make([dynamic]^Erased_Evaluated_Layer, context.temp_allocator)
 	source_tiles := &self.tile_store.sources[source_key] if has_key else nil
 	for index in indexes {
 		layer := self.layers[index]
@@ -1163,6 +1165,17 @@ render_orchestrator_update_one_source :: proc(
 			}
 			if zoom_fits_layer {
 				source_needs_rendering = true
+				if update_parameters.mode != .Tile && render_layer_tile_order(layer) == .By_Id {
+					if render_layer_casts_shadow(layer) {
+						tile_parameters.shadow_displacement = shadow_displacement(
+							&self.render_light.evaluated,
+							&update_parameters.view,
+						)
+					} else if base.evaluation.casts_shadow &&
+					   erased_layer_type_draws_heights(erased_evaluated_layer_entry(base.evaluated_properties)) {
+						append(&height_shadow_layers, base.evaluated_properties)
+					}
+				}
 				will_render[index] = true
 				evaluation := base.evaluation
 				if evaluation.min_elevation < source_min_elevation {
@@ -1206,6 +1219,22 @@ render_orchestrator_update_one_source :: proc(
 			self,
 			self.allocator,
 		)
+	}
+	if tile_parameters.shadow_displacement == {} && len(height_shadow_layers) != 0 {
+		displacement := shadow_displacement(&self.render_light.evaluated, &update_parameters.view)
+		if displacement != {} {
+			// Gives the source's height ranges.
+			render_source_update_origin(render_source, &self.tile_store, &style_source, update_parameters)
+			tiles := &self.tile_store.sources[source_key] if has_key else nil
+			if tiles != nil {
+				for layer in height_shadow_layers {
+					if source_tiles_height_range(tiles, layer) != nil {
+						tile_parameters.shadow_displacement = displacement
+						break
+					}
+				}
+			}
+		}
 	}
 	owned_source := style_source
 	style_source = {}

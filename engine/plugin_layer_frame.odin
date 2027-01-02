@@ -742,6 +742,7 @@ engine_tile_destroy :: proc(self: ^Engine_Tile) {
 engine_tile_vtable := mln_plugin.Tile_VTable {
 	id                         = engine_tile_id,
 	draw_id                    = engine_tile_draw_id,
+	shadow_only                = engine_tile_shadow_only,
 	render_passes              = engine_tile_render_passes,
 	has_data_for_pass          = engine_tile_has_data_for_pass,
 	geometry                   = engine_tile_geometry,
@@ -764,6 +765,11 @@ engine_tile_id :: proc(backend: ^mln_plugin.Tile) -> mln_plugin.Tile_Id {
 engine_tile_draw_id :: proc(backend: ^mln_plugin.Tile) -> mln_plugin.Tile_Id {
 	self := container_of(backend, Engine_Tile, "tile_backend")
 	return from_overscaled_tile_id(dynamic_frame_tile_draw_id(&self.inner))
+}
+
+@(private = "file")
+engine_tile_shadow_only :: proc(backend: ^mln_plugin.Tile) -> bool {
+	return container_of(backend, Engine_Tile, "tile_backend").inner.tile.shadow_only
 }
 
 @(private = "file")

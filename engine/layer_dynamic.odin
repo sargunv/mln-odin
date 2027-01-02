@@ -3051,7 +3051,9 @@ dynamic_hosted_draw :: proc(
 	dynamic_layer_instance_prepare(self.instance, &cx, tiles, draws)
 	draw_tiles := make([dynamic]Unwrapped_Tile_ID, 0, len(tiles), context.temp_allocator)
 	for &tile in tiles {
-		append(&draw_tiles, overscaled_tile_id_to_unwrapped(dynamic_frame_tile_draw_id(&tile)))
+		if !tile.tile.shadow_only {
+			append(&draw_tiles, overscaled_tile_id_to_unwrapped(dynamic_frame_tile_draw_id(&tile)))
+		}
 	}
 	finish_layer_draws(draws, gpu, parameters, draw_tiles[:], occluders)
 }
@@ -3268,7 +3270,8 @@ dynamic_hosted_update :: proc(self: ^Render_Layer, parameters: ^Layer_Update_Par
 	start := len(parameters.found)
 	placement := dynamic_hosted_placement(hosted, parameters.placements)
 	frame_tiles := make([dynamic]Dynamic_Frame_Tile, context.temp_allocator)
-	if source_tiles, order, ok := layer_update_parameters_tiles(parameters, layer_type.config.tile_order); ok {
+	tile_order, casters := layer_type.config.tile_order, base.evaluation.casts_shadow
+	if source_tiles, order, ok := layer_update_parameters_tiles(parameters, tile_order, casters); ok {
 		layer_id := mln_style.erased_layer_style_base(base.style).id
 		reserve(&frame_tiles, len(order))
 		for index in order {

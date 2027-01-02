@@ -83,6 +83,9 @@ Planar_Space :: struct {
 	max_content_elevation: f64,
 	allowance:             [2]f64,
 	edge:                  [3]f64,
+	// How far a tile's volume reaches toward the sun's side, for the tiles whose
+	// shadows alone fall into the view.
+	shadow:                [3]f64,
 	wraps:                 bool,
 	home:                  f64,
 	valid:                 mln_style.World_Box,
@@ -198,7 +201,10 @@ planar_space_tile_volume :: proc(
 	}
 	side := self.num_tiles / support.powi(f64(2.0), i32(node.zoom))
 	corner := [3]f64{f64(node.wrap) * self.num_tiles + f64(node.x) * side, f64(node.y) * side, elevations[0]}
-	return {min = corner - self.edge, max = [3]f64{corner.x + side, corner.y + side, elevations[1]} + self.edge}
+	return {
+		min = corner - self.edge + linalg.min(self.shadow, 0.0),
+		max = [3]f64{corner.x + side, corner.y + side, elevations[1]} + self.edge + linalg.max(self.shadow, 0.0),
+	}
 }
 
 // impl(CoverSpace)
@@ -1108,6 +1114,84 @@ view_tile_cover :: proc(
 		&tile_zoom,
 		allocator,
 	)
+}
+
+// The tiles that cover the view and those on the sun's side of it whose
+// shadows reach in, nearest the center first; `displacement` is where a shadow
+// falls per meter of height. Adds to `extra` the ones that only the sun sees,
+// sorted. Each tile keeps the camera's level of detail. Nil `ranges` are flat
+// ground. Returns memory from `allocator`.
+@(private)
+shadow_tile_cover :: proc(
+	state: ^Tile_Cover_Parameters,
+	z: u8,
+	zoom_range: mln_style.Range(u8),
+	overscaled_z: Maybe(u8),
+	ranges: ^Elevation_Ranges,
+	displacement: [2]f64,
+	extra: ^[dynamic]Unwrapped_Tile_ID,
+	allocator := context.allocator,
+) -> []Overscaled_Tile_ID {
+	if zoom_range.min > zoom_range.max {
+		return nil
+	}
+	view := state.view
+	fov_degrees := math.to_degrees(view_fov(view))
+	pitch, _ := view_upright_pitch_and_roll(view)
+	space, distance_z, distance_to_center_3d, ok := planar_space_make(state, z, fov_degrees, math.to_degrees(pitch))
+	if !ok {
+		return nil
+	}
+	transform_zoom := view_zoom(view)
+	tile_zoom := tile_zoom_function_make(
+		fov_degrees,
+		state.zoom_tolerance,
+		state.requested_zoom.? or_else transform_zoom + (f64(z) - support.floor(transform_zoom)),
+		distance_z,
+		distance_to_center_3d,
+	)
+	// The limit bounds what tall content and a low sun load. The heights seen so
+	// far are only a lower bound while tiles on the sun's side are still to
+	// load, so the floor holds after low buildings did.
+	size := view_size(view)
+	limit := 0.5 * f64(max(size.width, size.height))
+	height := support.max_num(state.max_content_elevation, 64.0)
+	reach := glam.d_vec2_clamp_length_max(displacement * (height / view_meters_per_pixel(view)), limit)
+	reach *= space.num_tiles / world_size(view_scale(view))
+	space.shadow = {reach.x, reach.y, 0.0}
+	tiles := run_tile_cover(
+		&space,
+		Bounding_Volumes_Aabb,
+		state,
+		zoom_range,
+		overscaled_z,
+		ranges,
+		&tile_zoom,
+		allocator,
+	)
+	space.shadow = {}
+	for id in tiles {
+		tile := id.canonical
+		node := Node {
+			zoom = tile.z,
+			x    = tile.x,
+			y    = tile.y,
+			wrap = id.wrap,
+		}
+		range: Maybe([2]f64)
+		if ranges != nil {
+			if low, high, known := elevation_ranges_culling_range(ranges, tile); known {
+				range = [2]f64{low, high}
+			}
+		}
+		volume := cover_space_tile_volume(&space, node, tile, range)
+		if cover_space_test_visible(&space, &volume) == .Separate ||
+		   !cover_space_test_visible_precise(&space, &volume) {
+			append(extra, overscaled_tile_id_to_unwrapped(id))
+		}
+	}
+	support.sort_unstable_by_cmp(extra[:], unwrapped_tile_id_cmp)
+	return tiles
 }
 
 // The world copy offsets (`Unwrapped_Tile_ID.wrap`) of the root tile `0/0/0`

@@ -1683,6 +1683,7 @@ wire_shadow_tile_receiver_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (valu
 tile_info_reply_write :: proc(self: ^Tile_Info_Reply, w: ^mln_wire.Writer) {
 	wire_tile_id_write(&self.id, w)
 	wire_tile_id_write(&self.draw_id, w)
+	mln_wire.bool_write(&self.shadow_only, w)
 	mln_wire.u32_write(&self.render_passes, w)
 	mln_wire.u32_write(&self.data_passes, w)
 	mln_wire.u64_write(&self.geometry_handle, w)
@@ -1692,6 +1693,7 @@ tile_info_reply_write :: proc(self: ^Tile_Info_Reply, w: ^mln_wire.Writer) {
 tile_info_reply_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Tile_Info_Reply {
 	value.id = wire_tile_id_read(type_of(value.id), r) or_return
 	value.draw_id = wire_tile_id_read(type_of(value.draw_id), r) or_return
+	value.shadow_only = mln_wire.bool_read(type_of(value.shadow_only), r) or_return
 	value.render_passes = mln_wire.u32_read(type_of(value.render_passes), r) or_return
 	value.data_passes = mln_wire.u32_read(type_of(value.data_passes), r) or_return
 	value.geometry_handle = mln_wire.u64_read(type_of(value.geometry_handle), r) or_return

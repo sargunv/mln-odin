@@ -1780,6 +1780,7 @@ port__calls__tile_calls_the_slot_of_each_method :: proc(t: ^testing.T) {
 	host_vtable := Tile_VTable {
 		id = proc(_: ^Tile) -> Tile_Id {return give(Tile_Id{canonical_z = 7}, "id")},
 		draw_id = proc(_: ^Tile) -> Tile_Id {return give(Tile_Id{canonical_z = 7}, "draw_id")},
+		shadow_only = proc(_: ^Tile) -> bool {return give(true, "shadow_only")},
 		render_passes = proc(_: ^Tile) -> Render_Passes {return give(RENDER_PASSES_ALL, "render_passes")},
 		has_data_for_pass = proc(_: ^Tile, pass: Render_Pass) -> bool {
 			return give(true, "has_data_for_pass", pass)
@@ -1823,6 +1824,7 @@ port__calls__tile_calls_the_slot_of_each_method :: proc(t: ^testing.T) {
 
 	expect_call(t, "id() = tile 7", tile_id(tile_))
 	expect_call(t, "draw_id() = tile 7", Tile_Id(tile_draw_id(tile_)))
+	expect_call(t, "shadow_only() = true", tile_shadow_only(tile_))
 	expect_call(t, "render_passes() = 3", tile_render_passes(tile_))
 	expect_call(t, "has_data_for_pass(Translucent) = true", tile_has_data_for_pass(tile_, .Translucent))
 	expect_call(t, "geometry() = nil", tile_geometry(tile_))

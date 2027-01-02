@@ -24,6 +24,7 @@ const VIEWS = [
   { id: "runtime/real-world/sanfrancisco" },
   // A pass of depth alone, and a comparison sampler for the buildings' shadows.
   { id: "static/light-shadow-intensity/ground-and-roof" },
+  { id: "static/light-shadow-intensity/offscreen-roof" },
   { id: "static/light-shadow-intensity/terrain-ridge" },
   { id: "static/raster-rotation/45" },
   // Two edges of the fill run through the centers of a row of pixels, which SwiftShader's

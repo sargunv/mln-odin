@@ -1134,6 +1134,12 @@ tile_draw_id :: proc(tile: ^Tile) -> Draw_Tile_Id {
 	return Draw_Tile_Id(tile->draw_id())
 }
 
+// Whether only the sun sees the tile. Draw it into the shadow map alone.
+@(require_results)
+tile_shadow_only :: proc(tile: ^Tile) -> bool {
+	return tile->shadow_only()
+}
+
 @(require_results)
 tile_render_passes :: proc(tile: ^Tile) -> Render_Passes {
 	return tile->render_passes()

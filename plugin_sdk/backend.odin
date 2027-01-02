@@ -428,6 +428,7 @@ Tile_Geometry_VTable :: struct {
 Tile_VTable :: struct {
 	id:                         proc(tile: ^Tile) -> Tile_Id,
 	draw_id:                    proc(tile: ^Tile) -> Tile_Id,
+	shadow_only:                proc(tile: ^Tile) -> bool,
 	render_passes:              proc(tile: ^Tile) -> Render_Passes,
 	has_data_for_pass:          proc(tile: ^Tile, pass: Render_Pass) -> bool,
 	geometry:                   proc(tile: ^Tile) -> ^Tile_Geometry,

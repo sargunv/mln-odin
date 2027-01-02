@@ -1680,6 +1680,7 @@ Abi_Tile :: struct {
 abi_tile_vtable := mln_plugin.Tile_VTable {
 	id                         = abi_tile_id,
 	draw_id                    = abi_tile_draw_id,
+	shadow_only                = abi_tile_shadow_only,
 	render_passes              = abi_tile_render_passes,
 	has_data_for_pass          = abi_tile_has_data_for_pass,
 	geometry                   = abi_tile_geometry,
@@ -1735,6 +1736,11 @@ abi_tile_id :: proc(backend: ^mln_plugin.Tile) -> mln_plugin.Tile_Id {
 @(private = "file")
 abi_tile_draw_id :: proc(backend: ^mln_plugin.Tile) -> mln_plugin.Tile_Id {
 	return tile_id_from_wire(container_of(backend, Abi_Tile, "tile_backend").info.draw_id)
+}
+
+@(private = "file")
+abi_tile_shadow_only :: proc(backend: ^mln_plugin.Tile) -> bool {
+	return container_of(backend, Abi_Tile, "tile_backend").info.shadow_only
 }
 
 @(private = "file")

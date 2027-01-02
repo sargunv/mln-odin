@@ -1744,6 +1744,7 @@ replay_geometry :: proc(r: ^Replay, g: ^mln_plugin.Tile_Geometry) {
 replay_whole_tile :: proc(r: ^Replay, tile: ^mln_plugin.Tile) {
 	tr(r, "tile", mln_plugin.tile_id(tile))
 	tr(r, "draw_id", mln_plugin.Tile_Id(mln_plugin.tile_draw_id(tile)))
+	tr(r, "shadow_only", mln_plugin.tile_shadow_only(tile))
 	tr(r, "passes", mln_plugin.tile_render_passes(tile))
 	tr(r, "opaque", mln_plugin.tile_has_data_for_pass(tile, .Opaque))
 	tr(r, "translucent", mln_plugin.tile_has_data_for_pass(tile, .Translucent))

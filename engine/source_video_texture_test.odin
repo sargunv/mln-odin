@@ -1068,9 +1068,9 @@ port__source__render_source__tiles_order_down_the_screen :: proc(t: ^testing.T) 
 		frames_update_rendering(&frames, true)
 		make_render_tiles(&frames, true)
 		tiles := render_source_render_tiles(&frames.render_source)
-		order := render_source_tile_order(&frames.render_source, .By_Y)
+		order := render_source_tile_order(&frames.render_source, .By_Y, false)
 		testing.expect(t, len(tiles) >= 9 && len(order) == len(tiles))
-		by_id := render_source_tile_order(&frames.render_source, .By_Id)
+		by_id := render_source_tile_order(&frames.render_source, .By_Id, false)
 		testing.expect(t, len(by_id) == len(tiles))
 		for index, i in by_id {
 			testing.expect_value(t, index, i)
@@ -1100,10 +1100,10 @@ port__source__render_source__tiles_order_down_the_screen :: proc(t: ^testing.T) 
 		testing.expect(t, card(seen) == len(tiles) && card(wraps) == 2)
 	}
 	make_render_tiles(&frames, false)
-	testing.expect_value(t, len(render_source_tile_order(&frames.render_source, .By_Y)), 0)
+	testing.expect_value(t, len(render_source_tile_order(&frames.render_source, .By_Y, false)), 0)
 	render_source_release_render_data(&frames.render_source)
 	testing.expect_value(t, len(render_source_render_tiles(&frames.render_source)), 0)
-	testing.expect_value(t, len(render_source_tile_order(&frames.render_source, .By_Id)), 0)
+	testing.expect_value(t, len(render_source_tile_order(&frames.render_source, .By_Id, false)), 0)
 }
 
 // Raster tiles that fade in from parents the frame doesn't render have those
@@ -1132,7 +1132,7 @@ port__source__render_source__fading_tiles_find_their_parents :: proc(t: ^testing
 	frames_update(&frames, 30.0, 3.0)
 	make_render_tiles(&frames, true)
 	tiles := render_source_render_tiles(&frames.render_source)
-	order := render_source_tile_order(&frames.render_source, .By_Id)
+	order := render_source_tile_order(&frames.render_source, .By_Id, false)
 	parents := make(map[Unwrapped_Tile_ID]struct{}, context.temp_allocator)
 	for &tile, i in tiles {
 		id := tile.id
@@ -1156,7 +1156,7 @@ port__source__render_source__fading_tiles_find_their_parents :: proc(t: ^testing
 	// Two of them of two tiles.
 	testing.expect_value(t, len(parents), 4)
 	testing.expect_value(t, len(order), 6)
-	testing.expect_value(t, len(render_source_tile_order(&frames.render_source, .By_Y)), len(order))
+	testing.expect_value(t, len(render_source_tile_order(&frames.render_source, .By_Y, false)), len(order))
 	contents := make([dynamic]Maybe(Tile_Content), context.temp_allocator)
 	render_source_tile_contents(&frames.render_source, &frames.store.sources, &contents)
 	testing.expect_value(t, len(contents), len(tiles))
@@ -1296,7 +1296,7 @@ port__source__render_source__held_tiles_are_not_in_the_order_by_id :: proc(t: ^t
 	frames_update(&frames, 120.0, 3.0)
 	make_render_tiles(&frames, true)
 	tiles := render_source_render_tiles(&frames.render_source)
-	order := render_source_tile_order(&frames.render_source, .By_Id)
+	order := render_source_tile_order(&frames.render_source, .By_Id, false)
 	held := 0
 	for &tile, i in tiles {
 		if tile.tile_hold_for_fade {
@@ -1306,7 +1306,7 @@ port__source__render_source__held_tiles_are_not_in_the_order_by_id :: proc(t: ^t
 	}
 	testing.expect(t, held > 0)
 	testing.expect_value(t, len(order), len(tiles) - held)
-	testing.expect_value(t, len(render_source_tile_order(&frames.render_source, .By_Y)), len(tiles))
+	testing.expect_value(t, len(render_source_tile_order(&frames.render_source, .By_Y, false)), len(tiles))
 }
 
 // A render tile has its rendered tile's mask; a source clips its occluders while

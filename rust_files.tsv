@@ -1076,6 +1076,7 @@ engine/tile_store_pipeline.odin	crates/core/engine/src/tile_store/pipeline.rs
 engine/tile_store_raster.odin	crates/core/engine/src/tile_store/raster.rs	
 engine/tile_store_source_tiles.odin	crates/core/engine/src/tile_store/source_tiles.rs	
 engine/tile_store_source_tiles_cover.odin	crates/core/engine/src/tile_store/source_tiles/cover.rs	
+engine/tile_store_source_tiles_cover_test.odin	crates/core/engine/src/tile_store/source_tiles/cover.rs	
 engine/tile_store_source_tiles_query.odin	crates/core/engine/src/tile_store/source_tiles/query.rs	
 engine/tile_store_store.odin	crates/core/engine/src/tile_store/store.rs	
 engine/tile_store_tile.odin	crates/core/engine/src/tile_store/tile.rs	

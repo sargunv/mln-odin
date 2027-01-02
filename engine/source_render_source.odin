@@ -89,6 +89,9 @@ Tile_Source :: struct {
 	prepared_origin:  Maybe(Tile_Source_Prepared_Origin), // Owned.
 	render_tiles:     [dynamic]Render_Tile, // Owned.
 	order_by_id:      [dynamic]int, // Owned.
+	// `order_by_id` with the tiles that only the sun sees; empty while there
+	// are none.
+	with_casters:     [dynamic]int, // Owned.
 	order_by_y:       [dynamic]int, // Owned.
 }
 
@@ -109,6 +112,7 @@ tile_source_destroy :: proc(self: ^Tile_Source) {
 	clear_render_tiles(&self.render_tiles)
 	delete(self.render_tiles)
 	delete(self.order_by_id)
+	delete(self.with_casters)
 	delete(self.order_by_y)
 	self^ = {}
 }
@@ -130,7 +134,7 @@ tile_source_sort_by_y :: proc(self: ^Tile_Source, bearing: f64) {
 	rotation := glam.d_vec2_from_angle(bearing)
 	order := &self.order_by_y
 	for &tile, i in tiles {
-		if !tile.fade_parent_only {
+		if !tile.fade_parent_only && (!tile.shadow_only || tile.tile_hold_for_fade) {
 			append(order, i)
 		}
 	}
@@ -369,6 +373,7 @@ render_source_update_render_tiles :: proc(
 					render_tile_make(rendered.id, rendered.tile, rendered.slot, rendered.hold_for_fade),
 					tile_mask_clone(rendered.mask, ts.render_tiles.allocator),
 				)
+				render_tile.shadow_only = rendered.shadow_only
 				render_tile_set_projection(&render_tile, parameters.transform)
 				if fade, ok := rendered.fade.?; ok {
 					append(&fades, Fade{len(ts.render_tiles), fade})
@@ -406,9 +411,19 @@ render_source_update_render_tiles :: proc(
 			}
 		}
 		clear(&ts.order_by_id)
+		clear(&ts.with_casters)
+		casters := false
 		for &tile, i in ts.render_tiles {
-			if !tile.tile_hold_for_fade && !tile.fade_parent_only {
+			casters ||= tile.shadow_only
+			if !tile.tile_hold_for_fade && !tile.fade_parent_only && !tile.shadow_only {
 				append(&ts.order_by_id, i)
+			}
+		}
+		if casters {
+			for &tile, i in ts.render_tiles {
+				if !tile.fade_parent_only && (!tile.tile_hold_for_fade || tile.shadow_only) {
+					append(&ts.with_casters, i)
+				}
 			}
 		}
 		clear(&ts.order_by_y)
@@ -467,6 +482,7 @@ render_source_release_render_data :: proc(self: ^Render_Source) {
 	case Tile_Source:
 		clear_render_tiles(&source.render_tiles)
 		clear(&source.order_by_id)
+		clear(&source.with_casters)
 		clear(&source.order_by_y)
 	case Render_Image_Source:
 		render_image_source_release_render_data(&source)
@@ -527,14 +543,16 @@ render_source_clip_occluders :: proc(
 
 // The source's tiles in `order`, as indexes into
 // `render_source_render_tiles`, as of the last
-// `render_source_update_render_tiles`. Borrowed: valid until the next one.
+// `render_source_update_render_tiles`. `casters` adds to those by id the tiles
+// that only the sun sees, for a layer that casts shadows. Borrowed: valid until
+// the next one.
 @(private)
-render_source_tile_order :: proc(self: ^Render_Source, order: Tile_Order) -> []int {
+render_source_tile_order :: proc(self: ^Render_Source, order: Tile_Order, casters: bool) -> []int {
 	switch &source in self {
 	case Tile_Source:
 		switch order {
 		case .By_Id:
-			return source.order_by_id[:]
+			return source.with_casters[:] if casters && len(source.with_casters) != 0 else source.order_by_id[:]
 		case .By_Y:
 			return source.order_by_y[:]
 		}
@@ -651,6 +669,7 @@ create :: proc(
 			key = key,
 			render_tiles = make([dynamic]Render_Tile, allocator),
 			order_by_id = make([dynamic]int, allocator),
+			with_casters = make([dynamic]int, allocator),
 			order_by_y = make([dynamic]int, allocator),
 		}
 	case Image_Of:

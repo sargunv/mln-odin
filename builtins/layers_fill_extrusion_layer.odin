@@ -1258,8 +1258,9 @@ render_fill_extrusion_layer_prepare :: proc(
 		mask := &tile.tile.mask
 		clip := !mln_engine.tile_mask_is_whole(mask)
 		clips := tile_clips_of(mask)
+		shadow_only := mln_engine.frame_tile_shadow_only(tile)
 		// A drape holds the ground, not what stands on it.
-		if !in_drape {
+		if !in_drape && !shadow_only {
 			for &draw_ in cached.draws {
 				mln_engine.objects_mesh_set_shader_define(&draw_.mesh, res, PARTIAL_TILE, clip)
 				mln_engine.objects_mesh_set_cull_face_mode(&draw_.mesh, res, cull_face_mode)
@@ -1332,6 +1333,9 @@ render_fill_extrusion_layer_prepare :: proc(
 			}
 		}
 
+		if shadow_only {
+			continue
+		}
 		if !has_target {
 			// The drapes' draws stay through the map's frame.
 			if !occlusion_darkens_ground(occlusion) {

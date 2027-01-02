@@ -237,7 +237,9 @@ source_tiles_query_rendered_features :: proc(
 	sorted_tiles := make([dynamic]Sorted_Tile, 0, mln_style.sorted_map_len(&self.rendered), context.temp_allocator)
 	rendered := mln_style.sorted_map_iter(&self.rendered)
 	for id, entry in mln_style.sorted_map_iter_next(&rendered) {
-		append(&sorted_tiles, Sorted_Tile{id, entry})
+		if !entry.shadow_only {
+			append(&sorted_tiles, Sorted_Tile{id, entry})
+		}
 	}
 	slice.sort_by_cmp(sorted_tiles[:], proc(a, b: Sorted_Tile) -> slice.Ordering {
 		x, y := a.id, b.id

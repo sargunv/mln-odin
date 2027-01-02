@@ -2364,3 +2364,33 @@ port__tile_store__tile_cover__random_views_match_rust :: proc(t: ^testing.T) {
 		}
 	}
 }
+
+@(test)
+tile_store__tile_cover__tests__low_sun_adds_only_sunward_tiles_and_preserves_the_visible_cover :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	transform_ := transform(256, 256)
+	defer transform_destroy(&transform_)
+	jump_to(&transform_, at(0.0, 0.00072, 17.0))
+	levels := mln_style.Range(u8) {
+		min = 0,
+		max = 17,
+	}
+	for max_content_elevation in ([?]f64{0.0, 15.0, 52.0}) {
+		state := params(&transform_)
+		state.max_content_elevation = max_content_elevation
+		ordinary := cover_of(&state, 17, levels)
+		extra := make([dynamic]Unwrapped_Tile_ID, context.temp_allocator)
+		expanded := shadow_tile_cover(&state, 17, levels, nil, nil, {2.0, 0.0}, &extra, context.temp_allocator)
+		testing.expectf(t, len(extra) == 2, "elevation %v: %v", max_content_elevation, extra)
+		for tile in extra {
+			testing.expect_value(t, tile.canonical.x, (1 << 16) - 1)
+		}
+		camera := make([dynamic]Overscaled_Tile_ID, context.temp_allocator)
+		for id in expanded {
+			if !slice.contains(extra[:], overscaled_tile_id_to_unwrapped(id)) {
+				append(&camera, id)
+			}
+		}
+		expect_tiles(t, camera[:], ordinary)
+	}
+}

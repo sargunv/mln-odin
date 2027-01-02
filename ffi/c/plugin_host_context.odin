@@ -818,6 +818,7 @@ when FEATURE_PLUGINS {
 		value := mln_plugin_abi.Tile_Info_Reply {
 			id                = from_overscaled_tile_id(mln_engine.dynamic_frame_tile_id(&tile.frame_tile)),
 			draw_id           = from_overscaled_tile_id(mln_engine.dynamic_frame_tile_draw_id(&tile.frame_tile)),
+			shadow_only       = tile.frame_tile.tile.shadow_only,
 			render_passes     = passes_to_flags(mln_engine.dynamic_frame_tile_render_passes(&tile.frame_tile)),
 			data_passes       = data_passes,
 			geometry_handle   = geometry_handle,

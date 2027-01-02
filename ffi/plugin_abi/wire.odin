@@ -1036,6 +1036,7 @@ Wire_Shadow_Tile_Receiver :: struct {
 Tile_Info_Reply :: struct {
 	id:                Wire_Tile_Id,
 	draw_id:           Wire_Tile_Id,
+	shadow_only:       bool,
 	render_passes:     u32,
 	data_passes:       u32,
 	// Borrowed `Tile_Geometry` handle, or `0` if this tile has no geometry.

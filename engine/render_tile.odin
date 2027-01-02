@@ -26,6 +26,8 @@ Render_Tile :: struct {
 	// (`>= id.canonical.z`).
 	overscaled_z:       u8,
 	tile_hold_for_fade: bool,
+	// Whether only the sun sees the tile.
+	shadow_only:        bool,
 	// Where the tile is among its source's, which finds its contents
 	// first; nil for a tile that isn't among a source's.
 	slot:               Maybe(int),
@@ -434,6 +436,13 @@ frame_tile_data_for_any_pass :: proc(
 @(require_results)
 frame_tile_id :: proc(self: Frame_Tile($I)) -> Overscaled_Tile_ID {
 	return render_tile_overscaled_tile_id(self.tile)
+}
+
+// Whether only the sun sees the tile, so that a layer draws it into the shadow
+// map alone.
+@(require_results)
+frame_tile_shadow_only :: proc(self: Frame_Tile($I)) -> bool {
+	return self.tile.shadow_only
 }
 
 // The id that the layer draws the tile under: its own, but in a drape in the

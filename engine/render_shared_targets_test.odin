@@ -2208,12 +2208,12 @@ port__render__orchestrator__a_source_that_no_layer_shows_keeps_cached_tiles_alon
 	settle(&updating, style)
 	source := render_orchestrator_render_source(self, "s")
 	testing.expect(t, len(render_source_render_tiles(source)) != 0, "the frame's tiles")
-	testing.expect(t, len(render_source_tile_order(source, .By_Id)) != 0, "their order")
+	testing.expect(t, len(render_source_tile_order(source, .By_Id, false)) != 0, "their order")
 
 	transform_jump_to(&updating.transform, &Camera_Options{zoom = 3.0})
 	testing.expect(t, updating_run(&updating, updating_parameters(&updating, style)))
 	testing.expect_value(t, len(render_source_render_tiles(source)), 0)
-	testing.expect_value(t, len(render_source_tile_order(source, .By_Id)), 0)
+	testing.expect_value(t, len(render_source_tile_order(source, .By_Id, false)), 0)
 	testing.expect(t, tiles_of(&updating).cached_count != 0, "the cached tiles")
 
 	render_orchestrator_reduce_memory_use(self)
@@ -2238,7 +2238,7 @@ port__render__orchestrator__tiles_are_in_order_by_y_for_the_layers_that_draw_the
 		source := render_orchestrator_render_source(self, "s")
 		count := len(render_source_render_tiles(source))
 		testing.expect(t, count != 0)
-		testing.expect_value(t, len(render_source_tile_order(source, .By_Y)), count if order == .By_Y else 0)
+		testing.expect_value(t, len(render_source_tile_order(source, .By_Y, false)), count if order == .By_Y else 0)
 	}
 }
 

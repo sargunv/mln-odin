@@ -2,6 +2,7 @@ package mln_engine
 
 import "base:intrinsics"
 import "base:runtime"
+import "core:slice"
 import "core:time"
 import mln_style "mln:style"
 import "mln:support"
@@ -202,6 +203,35 @@ desired_covers_destroy :: proc(self: ^Desired_Covers) {
 	delete(self.ideal, self.allocator)
 	delete(self.coarse, self.allocator)
 	self^ = {}
+}
+
+// Whether the plan draws `id` for the sun alone: `extra` holds the ideal tiles
+// that only the sun sees, sorted. A stand-in is as visible as the region it
+// covers, so one shared with a tile of the camera's is the camera's too.
+@(private, require_results)
+desired_covers_shadow_only :: proc(self: ^Desired_Covers, id: Unwrapped_Tile_ID, extra: []Unwrapped_Tile_ID) -> bool {
+	holds :: proc(extra: []Unwrapped_Tile_ID, id: Unwrapped_Tile_ID) -> bool {
+		_, found := slice.binary_search_by(extra, id, unwrapped_tile_id_cmp)
+		return found
+	}
+	if holds(extra, id) {
+		return true
+	}
+	for tile in extra {
+		if unwrapped_tile_id_is_child_of(id, tile) {
+			return true
+		}
+		if unwrapped_tile_id_is_child_of(tile, id) {
+			for ideal in self.ideal {
+				region := overscaled_tile_id_to_unwrapped(ideal)
+				if unwrapped_tile_id_is_child_of(region, id) && !holds(extra, region) {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	return false
 }
 
 // Refreshes an active cover tile if its recorded `source_version` lags behind

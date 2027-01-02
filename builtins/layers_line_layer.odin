@@ -856,7 +856,10 @@ render_line_layer_prepare :: proc(
 				}
 			}
 			clips := tile_clips_of(&tile.tile.mask if raised else &whole_mask)
-			line_blocks_push(blocks, &out.main, &cached.mesh, tile_id, &projection, draw, clips)
+			shadow_only := mln_engine.frame_tile_shadow_only(tile)
+			if !shadow_only {
+				line_blocks_push(blocks, &out.main, &cached.mesh, tile_id, &projection, draw, clips)
+			}
 			mesh, has_depth := &cached.depth.?
 			draw.depth = mln_engine.Depth_Volume {
 				mask = .Read_Write,
@@ -873,7 +876,7 @@ render_line_layer_prepare :: proc(
 				line_blocks_push(blocks, mln_engine.draws_shadow(out), mesh, tile_id, &caster_projection, cast_, clips)
 				casts = true
 			}
-			if has_depth && depth_passes.scene {
+			if has_depth && depth_passes.scene && !shadow_only {
 				depth_projection := mln_engine.tile_projection_ubo_with_depth(
 					uniform_tile.tile_id,
 					cx.frame,

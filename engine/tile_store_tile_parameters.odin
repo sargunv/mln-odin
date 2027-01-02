@@ -11,6 +11,9 @@ import "mln:support"
 // `tile_parameters_destroy` releases; the rest it borrows.
 @(private)
 Tile_Parameters :: struct {
+	// Where a shadow falls per meter of height (`shadow_displacement`), for a
+	// source whose layers cast any; zero for the others.
+	shadow_displacement:     [2]f64,
 	pixel_ratio:             f32,
 	view:                    ^View, // Borrowed: valid until the update ends.
 	// The map's zoom range, which tiles load within.

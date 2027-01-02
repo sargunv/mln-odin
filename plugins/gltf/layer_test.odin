@@ -1667,6 +1667,7 @@ fake_tile_vtable := mln_plugin.Tile_VTable {
 		line(tile.fake, "tile id %s", tile_text(tile.id))
 		return tile.id
 	},
+	shadow_only = proc(_: ^mln_plugin.Tile) -> bool {return false},
 	draw_id = proc(self: ^mln_plugin.Tile) -> mln_plugin.Tile_Id {
 		tile := container_of(self, Fake_Tile, "tile_backend")
 		line(tile.fake, "tile draw_id %s", tile_text(tile.draw_id))
