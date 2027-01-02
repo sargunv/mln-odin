@@ -15,10 +15,11 @@ and demos, and `panels` of the toolbar's panels. A line is a step:
 - `shown`: what can be seen that wasn't so after the step before, by name; null
   when it is gone. The names are those of the app's state (its controls, the
   popup, the camera) and of the map's: its layers and sources, their data, its
-  images, and hashes of the frames that the forecast draws.
+  images, and hashes of the frames that a demo gives them.
 
 `json.jsonl` has a type, a text and what the type makes of the text: the JSON it
 is written as again, or the error.
 
 Some of a session is this tree's answer, compared by hand with mln-rs's code since
-the Rust program is gone: what `highway-shields` loads since mln-rs 56767f181.
+the Rust program is gone: what `highway-shields` loads since mln-rs 56767f181, and
+the style, the layer's icons and the missing images of `forecast` since 14d080f50.

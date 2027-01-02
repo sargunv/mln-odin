@@ -1134,7 +1134,6 @@ engine/worker_worker_codec_transport.odin	crates/core/engine/src/worker/worker_c
 engine/worker_worker_codec_worker_side.odin	crates/core/engine/src/worker/worker_codec/worker_side.rs	
 examples/common/catalog.odin	examples/common/src/catalog.rs	
 examples/common/catalog_test.odin	examples/common/src/catalog.rs	
-examples/common/config.odin	examples/common/Cargo.toml	
 examples/common/app.odin	examples/common/src/app/mod.rs	
 examples/common/app_camera.odin	examples/common/src/app/camera.rs	
 examples/common/app_camera_test.odin	examples/common/src/app/camera.rs	
@@ -1151,15 +1150,7 @@ examples/common/app_demos_drone_flight_test.odin	examples/common/src/app/demos/d
 examples/common/app_demos_elevated_streets.odin	examples/common/src/app/demos/elevated_streets.rs	
 examples/common/app_demos_elevated_streets_test.odin	examples/common/src/app/demos/elevated_streets.rs	
 examples/common/app_demos_forecast.odin	examples/common/src/app/demos/forecast.rs	
-examples/common/app_demos_forecast_gpu.odin	examples/common/src/app/demos/forecast/gpu.rs	
-examples/common/app_demos_forecast_gpu_d3d12_stub.odin	examples/common/src/app/demos/forecast/gpu/d3d12.rs	
-examples/common/app_demos_forecast_gpu_d3d12_windows.odin	examples/common/src/app/demos/forecast/gpu/d3d12.rs	
-examples/common/app_demos_forecast_gpu_d3d12_windows_test.odin	examples/common/src/app/demos/forecast/gpu/d3d12.rs	
-examples/common/app_demos_forecast_gpu_gl.odin	examples/common/src/app/demos/forecast/gpu/gl_native.rs	
-examples/common/app_demos_forecast_gpu_metal_darwin.odin	examples/common/src/app/demos/forecast/gpu/metal.rs	
-examples/common/app_demos_forecast_gpu_metal_stub.odin	examples/common/src/app/demos/forecast/gpu/metal.rs	
-examples/common/app_demos_forecast_gpu_vulkan.odin	examples/common/src/app/demos/forecast/gpu/vulkan.rs	
-examples/common/app_demos_forecast_gpu_vulkan_test.odin	examples/common/src/app/demos/forecast/gpu/vulkan.rs	
+examples/common/app_demos_forecast_sprite.odin	examples/common/src/app/demos/forecast/sprite.rs	
 examples/common/app_demos_forecast_test.odin	examples/common/src/app/demos/forecast.rs	
 examples/common/app_demos_global_atmosphere.odin	examples/common/src/app/demos/global_atmosphere.rs	
 examples/common/app_demos_heat_spread.odin	examples/common/src/app/demos/heat_spread.rs	

@@ -50,7 +50,7 @@ plugin_handles_set_opening_hours_unix_seconds :: proc(self: ^Plugin_Handles, uni
 }
 
 // Builds the demo app's runtime registry — all built-ins plus every first-party
-// layer, expression, and projection plugin — along with its shared host
+// layer, sprite, expression, and projection plugin — along with its shared host
 // handles.
 //
 // The registry is a strong reference (release it with `support.arc_release`),
@@ -122,6 +122,16 @@ registry_with_clock :: proc(
 	expect_registered(mln_particles.register(&builder.plugin_registrar), "particles registers once")
 	expect_registered(mln_space.register(&builder.plugin_registrar), "space registers once")
 	expect_registered(mln_clip.register(&builder.plugin_registrar), "clip registers once")
+
+	// Sprite plugins
+	expect_registered(
+		mln_plugin.plugin_registrar_add_sprite_plugin(
+			&builder.plugin_registrar,
+			Forecast_Sprites{},
+			&forecast_sprites_type,
+		),
+		"forecast sprites register once",
+	)
 
 	// Expression plugins
 	expect_registered(

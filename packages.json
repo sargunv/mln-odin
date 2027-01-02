@@ -1593,9 +1593,6 @@
     "layer": 8,
     "rust_sources": ["examples/common (mln_example_common)"],
     "depends_on": [
-      "backends/d3d12",
-      "backends/gl",
-      "backends/metal",
       "backends/vulkan",
       "builtins",
       "engine",
@@ -1617,11 +1614,10 @@
       "support/testkit",
       "third_party/geo_types",
       "third_party/geojson",
-      "third_party/raw_window_handle",
       "third_party/serde_json",
       "wire"
     ],
-    "test_only": ["support/testkit"]
+    "test_only": ["backends/vulkan", "gfx", "support/testkit"]
   },
   {
     "dir": "examples/custom_layer",
@@ -2274,6 +2270,7 @@
       "backends/glsl",
       "builtins",
       "engine",
+      "examples/common",
       "gfx",
       "plugin_sdk",
       "support/testkit",

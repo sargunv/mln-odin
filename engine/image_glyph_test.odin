@@ -6,7 +6,6 @@ import "core:slice"
 import "core:testing"
 
 import mln_style "mln:style"
-import "mln:support"
 import "mln:support/testkit"
 
 // A part at `origin`, with the bitmap's corner there and `ratio` texels for each unit.

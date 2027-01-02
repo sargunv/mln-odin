@@ -3,19 +3,15 @@ package mln_examples_common
 // A live forecast for the world's large cities, drawn with animated
 // weather icons and a shimmering animated ocean pattern.
 //
-// Each weather condition and the ocean fill-pattern are dynamic style images
-// rendered on the GPU into one shared RGBA8 texture sheet per frame. A map on
-// Metal or Vulkan has a painter for it; on another backend the images stay empty.
-// Cities (Natural Earth) and forecast data (Open-Meteo) are fetched at runtime
-// when the showcase opens.
+// The icons and the ocean's fill-pattern are sprites of the `forecast` sprite type,
+// each drawn on the GPU when the map needs it. Cities (Natural Earth) and forecast
+// data (Open-Meteo) are fetched at runtime when the showcase opens.
 
 import "base:runtime"
 import "core:fmt"
 import "core:math"
 import "core:slice"
 import "core:strings"
-import mln_engine "mln:engine"
-import mln_style "mln:style"
 import "mln:support"
 import serde_json "mln:third_party/serde_json"
 
@@ -26,19 +22,19 @@ LAYER :: "app-forecast"
 @(private = "file")
 WATER_LAYER :: "ocean"
 @(private = "file")
-WATER_PATTERN_ID :: "forecast-water-pattern"
+SPRITE_COLLECTION :: "forecast"
 @(private = "file")
-FORECAST_SIDE :: u16(GPU_SIDE)
-@(private = "file")
-PIXEL_RATIO :: f32(2.0)
+WATER_PATTERN_LOCAL :: "water-pattern"
+@(private)
+WATER_PATTERN_ID :: SPRITE_COLLECTION + ":" + WATER_PATTERN_LOCAL
 // Seconds that each forecast hour stays up during playback.
-@(private = "file")
+@(private)
 HOUR_SECONDS :: f64(2.0)
 
 @(private)
 CITIES_URL :: "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_110m_populated_places_simple.geojson"
 
-@(private)
+@(private = "file")
 ICONS :: [18]string {
 	"clear-day",
 	"clear-night",
@@ -90,6 +86,24 @@ icon :: proc(code: u8, day: bool) -> string {
 		return "thunderstorms-hail"
 	}
 	return "overcast"
+}
+
+// The style's sprite collection of every icon and the ocean's pattern. Returns
+// memory from `allocator`; free it with `serde_json.value_destroy`.
+@(private)
+forecast_sprite_collection_json :: proc(allocator := context.allocator) -> serde_json.Value {
+	object :: serde_json.json_object
+	context.allocator = allocator
+	members: [len(ICONS) + 1]serde_json.Member
+	for name, i in ICONS {
+		members[i] = {name, object()}
+	}
+	members[len(ICONS)] = {WATER_PATTERN_LOCAL, object()}
+	return object(
+		{"id", SPRITE_COLLECTION},
+		{"org.maplibre.mlnrs:type", FORECAST_SPRITE_TYPE},
+		{"org.maplibre.mlnrs:assets", object(..members[:])},
+	)
 }
 
 // It holds no allocator: `places_collection_destroy` takes that of what it
@@ -231,151 +245,22 @@ hourly_destroy :: proc(self: ^Hourly, allocator := context.allocator) {
 	self^ = {}
 }
 
-// Make it with `sheet_make`; free it with `sheet_destroy`.
-@(private = "file")
-Sheet :: struct {
-	ids:       [dynamic]string, // Owned, as each string is.
-	seconds:   f64,
-	gpu:       Maybe(Gpu_Painter), // Owned.
-	allocator: runtime.Allocator,
-}
-
-@(private = "file")
-sheet_destroy :: proc(self: ^Sheet) {
-	for id in self.ids {
-		delete(id, self.allocator)
-	}
-	delete(self.ids)
-	sheet_destroy_gpu(self)
-	self^ = {}
-}
-
-// Returns memory from `allocator`; free it with `sheet_destroy`.
-@(private = "file")
-sheet_make :: proc(allocator := context.allocator) -> Sheet {
-	ids := make([dynamic]string, 0, len(ICONS), allocator)
-	for name in ICONS {
-		append(&ids, fmt.aprintf("forecast-%s", name, allocator = allocator))
-	}
-	return Sheet{ids = ids, allocator = allocator}
-}
-
-// The sheet's image ids, then the water pattern's: a list from temp memory of
-// strings lent from the sheet.
-@(private = "file")
-sheet_image_ids :: proc(self: ^Sheet) -> []string {
-	ids := make([]string, len(self.ids) + 1, context.temp_allocator)
-	copy(ids, self.ids[:])
-	ids[len(self.ids)] = WATER_PATTERN_ID
-	return ids
-}
-
-@(private = "file")
-sheet_destroy_gpu :: proc(self: ^Sheet) {
-	if painter, ok := &self.gpu.?; ok {
-		gpu_painter_destroy(painter)
-	}
-	self.gpu = nil
-}
-
-@(private = "file")
-sheet_register :: proc(self: ^Sheet, cx: ^Scene) {
-	size := mln_style.Size{u32(FORECAST_SIDE), u32(FORECAST_SIDE)}
-	for id in sheet_image_ids(self) {
-		image, err := mln_style.style_image_make(
-			strings.clone(id, self.allocator),
-			size,
-			PIXEL_RATIO,
-			false,
-			{},
-			{},
-			nil,
-			nil,
-			nil,
-			self.allocator,
-		)
-		if err == nil {
-			scene_set_style_image(cx, image)
-		}
-	}
-}
-
-@(private = "file")
-sheet_publish :: proc(self: ^Sheet, cx: ^Scene) {
-	if !cx.map_.loader.document_loaded {
-		return
-	}
-	if mln_engine.map_device(cx.map_) != nil {
-		if painter, ok := &self.gpu.?; !ok || !gpu_painter_matches(painter, cx.map_) {
-			made, supported := gpu_painter_make(cx.map_, self.allocator)
-			sheet_destroy_gpu(self)
-			if supported {
-				self.gpu = made
-			}
-		}
-		if painter, ok := &self.gpu.?; ok {
-			frames, rendered := gpu_painter_render_frames(
-				painter,
-				cx.map_,
-				self.ids[:],
-				WATER_PATTERN_ID,
-				f32(self.seconds),
-				context.temp_allocator,
-			)
-			if rendered {
-				log_err(mln_engine.map_update_style_images(cx.map_, frames))
-			}
-		}
-		return
-	}
-	sheet_destroy_gpu(self)
-
-	// Headless fallback only when no GPU target is attached (e.g. unit tests).
-	size := mln_style.Size{u32(FORECAST_SIDE), u32(FORECAST_SIDE)}
-	phase := u8(support.saturating_cast(u32, self.seconds * 40.0) & 0xff)
-	ids := sheet_image_ids(self)
-	frames := make([dynamic]Gpu_Painter_Render_Frames_Result, 0, len(ids), context.temp_allocator)
-	for id, i in ids {
-		data := make([dynamic]u8, int(size.width * size.height * 4), self.allocator)
-		pixel := [4]u8{phase + u8(i) * 11, 120, 200, 255}
-		for start := 0; start < len(data); start += 4 {
-			copy(data[start:], pixel[:])
-		}
-		image := mln_style.Bitmap_Image(mln_style.Premultiplied) {
-			size = size,
-			data = data,
-		}
-		append(&frames, Gpu_Painter_Render_Frames_Result{id, mln_engine.Image_Frame(image)})
-	}
-	log_err(mln_engine.map_update_style_images(cx.map_, frames[:]))
-}
-
-@(private = "file")
-sheet_remove :: proc(self: ^Sheet, cx: ^Scene) {
-	for id in sheet_image_ids(self) {
-		scene_remove_style_image(cx, id)
-	}
-	sheet_destroy_gpu(self)
-}
-
 // Make it with `forecast_make`; free it with `forecast_destroy`.
 @(private)
 Forecast :: struct {
-	demo:              Demo,
-	cities:            [dynamic]Forecast_City, // Owned, as each city's name is.
-	sheet:             Sheet, // Owned.
+	demo:             Demo,
+	cities:           [dynamic]Forecast_City, // Owned, as each city's name is.
 	// The hours of the loaded forecast, as Unix seconds.
-	hours:             [dynamic]i64, // Owned.
-	features:          Maybe(string), // Owned.
-	images_registered: bool,
-	attached:          bool,
-	cities_request:    Maybe(u64),
-	forecast_request:  Maybe(u64),
-	failed:            bool,
-	hour:              int,
-	playing:           bool,
-	since_hour:        f64,
-	allocator:         runtime.Allocator,
+	hours:            [dynamic]i64, // Owned.
+	features:         Maybe(string), // Owned.
+	attached:         bool,
+	cities_request:   Maybe(u64),
+	forecast_request: Maybe(u64),
+	failed:           bool,
+	hour:             int,
+	playing:          bool,
+	since_hour:       f64,
+	allocator:        runtime.Allocator,
 }
 
 // A city's name, longitude and latitude.
@@ -390,7 +275,6 @@ Forecast_City :: struct {
 forecast_destroy :: proc(self: ^Forecast) {
 	forecast_clear_cities(self)
 	delete(self.cities)
-	sheet_destroy(&self.sheet)
 	delete(self.hours)
 	forecast_clear_features(self)
 	self^ = {}
@@ -413,14 +297,11 @@ forecast_clear_features :: proc(self: ^Forecast) {
 	self.features = nil
 }
 
-// Returns memory from `allocator`, which must be thread-safe, as the renderer
-// lets go of the sheet's images on its own thread; free it with
-// `forecast_destroy`.
+// Returns memory from `allocator`; free it with `forecast_destroy`.
 @(private, require_results)
 forecast_make :: proc(allocator := context.allocator) -> Forecast {
 	return Forecast {
 		cities = make([dynamic]Forecast_City, allocator),
-		sheet = sheet_make(allocator),
 		hours = make([dynamic]i64, allocator),
 		allocator = allocator,
 	}
@@ -431,7 +312,7 @@ FORECAST_INFO :: Demo_Info {
 	id          = "forecast",
 	title       = "Forecast",
 	icon        = "cloud-sun",
-	description = "Standard symbol icons and fill-pattern water from one GPU texture.",
+	description = "Animated weather icons and ocean waves from a sprite plugin.",
 	base        = Base_Standalone{},
 }
 
@@ -449,6 +330,7 @@ forecast_build_style_json :: proc(allocator := context.allocator) -> string {
 	style := object(
 		{"version", u64(8)},
 		{"name", "Forecast"},
+		{"sprite", array(forecast_sprite_collection_json())},
 		{"glyphs", "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf"},
 		{"sources", object({"earth", object({"type", "vector"}, {"url", "https://tiles.openfreemap.org/planet"})})},
 		{
@@ -565,18 +447,7 @@ forecast_load_forecast :: proc(self: ^Forecast, body: string) -> bool {
 }
 
 @(private = "file")
-forecast_ensure_images :: proc(self: ^Forecast, cx: ^Scene) {
-	if self.images_registered || !cx.map_.loader.document_loaded {
-		return
-	}
-	sheet_register(&self.sheet, cx)
-	self.images_registered = true
-	sheet_publish(&self.sheet, cx)
-}
-
-@(private = "file")
 forecast_attach :: proc(self: ^Forecast, cx: ^Scene) {
-	forecast_ensure_images(self, cx)
 	features, ok := self.features.?
 	if !ok || self.attached || !cx.map_.loader.document_loaded {
 		return
@@ -591,7 +462,6 @@ forecast_attach :: proc(self: ^Forecast, cx: ^Scene) {
 	)
 	scene_add_layer_json(cx, forecast_layer_json(self, context.temp_allocator), nil)
 	self.attached = true
-	sheet_publish(&self.sheet, cx)
 }
 
 // The symbol layer's JSON, from `allocator`.
@@ -607,7 +477,7 @@ forecast_layer_json :: proc(self: ^Forecast, allocator := context.allocator) -> 
 		{
 			"layout",
 			object(
-				{"icon-image", icon_image_expr(self.sheet.ids[:], self.hour)},
+				{"icon-image", icon_image_expr(self.hour)},
 				{"icon-size", array("interpolate", array("linear"), array("zoom"), u64(1), 0.55, u64(5), 0.85)},
 				{"text-field", text_field_expr(self.hour)},
 				{"text-font", array("Noto Sans Regular")},
@@ -629,7 +499,7 @@ forecast_show_hour :: proc(self: ^Forecast, hour: int, cx: ^Scene) {
 		return
 	}
 	self.hour = hour
-	icon_image := icon_image_expr(self.sheet.ids[:], self.hour, context.temp_allocator)
+	icon_image := icon_image_expr(self.hour, context.temp_allocator)
 	scene_set_layer_property(cx, LAYER, "icon-image", serde_json.to_string(icon_image, context.temp_allocator))
 	text_field := text_field_expr(self.hour, context.temp_allocator)
 	scene_set_layer_property(cx, LAYER, "text-field", serde_json.to_string(text_field, context.temp_allocator))
@@ -649,12 +519,12 @@ forecast_hour_label :: proc(self: ^Forecast, allocator := context.allocator) -> 
 
 // Returns memory from `allocator`; free it with `serde_json.value_destroy`.
 @(private = "file")
-icon_image_expr :: proc(ids: []string, hour: int, allocator := context.allocator) -> serde_json.Value {
+icon_image_expr :: proc(hour: int, allocator := context.allocator) -> serde_json.Value {
 	array :: serde_json.json_array
 	context.allocator = allocator
-	literal := make(serde_json.Array, 0, len(ids))
-	for id in ids {
-		append(&literal, serde_json.value_from_str(id))
+	literal := make(serde_json.Array, 0, len(ICONS))
+	for name in ICONS {
+		append(&literal, strings.concatenate({SPRITE_COLLECTION, ":", name}))
 	}
 	return array("image", array("at", array("at", u64(hour), array("get", "icons")), array("literal", literal)))
 }
@@ -727,7 +597,6 @@ forecast_open :: proc(self: ^Demo, cx: ^Scene) {
 @(private = "file")
 forecast_setup :: proc(self: ^Demo, cx: ^Scene) {
 	self := container_of(self, Forecast, "demo")
-	self.images_registered = false
 	self.attached = false
 	forecast_attach(self, cx)
 }
@@ -764,16 +633,12 @@ forecast_on_fetch_result :: proc(self: ^Demo, request_id: u64, body: string, err
 @(private = "file")
 forecast_needs_tick :: proc(self: ^Demo) -> bool {
 	self := container_of(self, Forecast, "demo")
-	return self.images_registered && !self.failed
+	return self.playing && len(self.hours) > 1
 }
 
 @(private = "file")
 forecast_tick :: proc(self: ^Demo, dt_ms: f64, cx: ^Scene) -> bool {
 	self := container_of(self, Forecast, "demo")
-	self.sheet.seconds += dt_ms / 1000.0
-	if self.images_registered {
-		sheet_publish(&self.sheet, cx)
-	}
 	if self.playing && len(self.hours) > 1 {
 		self.since_hour += dt_ms / 1000.0
 		if self.since_hour >= HOUR_SECONDS {
@@ -794,8 +659,5 @@ forecast_close :: proc(self: ^Demo, cx: ^Scene) {
 	if self.attached {
 		scene_remove_layer(cx, LAYER)
 		scene_remove_source(cx, SOURCE)
-	}
-	if self.images_registered {
-		sheet_remove(&self.sheet, cx)
 	}
 }

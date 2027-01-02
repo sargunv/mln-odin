@@ -6,6 +6,7 @@ import "core:slice"
 import "core:strings"
 import "core:testing"
 
+@(require) import mln_mtl "mln:backends/metal" // feature: metal
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
@@ -1346,6 +1347,173 @@ port__draw__dynamic_texture_atlas__released_revisions_are_forgotten :: proc(t: ^
 	defer queued_pixels_destroy(&queued.pixels)
 	bytes_, ok := queued.pixels.([dynamic]u8)
 	testing.expect(t, ok && slice.all_of(bytes_[:], 0))
+}
+
+when HAS_METAL {
+	// A frame that is a part of a texture on the GPU replaces an icon's texels, and a
+	// pattern's with the row or column of the opposite edge around them, and nothing
+	// else of their bins.
+	@(test)
+	draw__dynamic_texture_atlas__tests__gpu_sub_rect_frames_copy_icons_and_wrapped_patterns_into_the_atlas :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		device, device_err := mln_mtl.device_make(nil)
+		if !testkit.require_metal(t, device_err == nil || !testkit.device_missing(device_err.message)) do return
+		if device_err != nil {
+			testing.fail_now(t, device_err.message)
+		}
+		defer mln_mtl.device_destroy(&device)
+		support.autorelease_scope()
+		gpu := mln_mtl.metal_gpu_make(&device)
+		defer mln_mtl.metal_gpu_destroy(&gpu)
+		context_ := draw_context_make(mln_gfx.gpu_caps(&gpu.gpu)^)
+		defer draw_context_destroy(&context_)
+		defer draw_context_tear_down(&context_, &gpu.gpu)
+
+		icon := shared_style_image("badge", mln_style.Size{8, 8}, false)
+		defer support.arc_release(icon)
+		pattern := shared_style_image("tile", mln_style.Size{8, 8}, false)
+		defer support.arc_release(pattern)
+		icons, patterns := map_(icon), map_(pattern)
+		defer mln_style.sorted_map_destroy(&icons)
+		defer mln_style.sorted_map_destroy(&patterns)
+		atlas := dynamic_texture_atlas_make(64)
+		defer dynamic_texture_atlas_destroy(&atlas)
+		page := dynamic_texture_atlas_pack_images(&atlas, &icons, &patterns)
+		defer image_page_destroy(&page)
+		icon_at := corner(page.lease.texture_handles[0])
+		pattern_at := corner(page.lease.texture_handles[1])
+
+		// The icon from the top left of the sheet and the pattern from its bottom right,
+		// then from a second sheet in place of the first.
+		for quads in ([2][4]u8{{0, 1, 2, 3}, {2, 3, 0, 1}}) {
+			sheet := make_sheet(t, &gpu, quads)
+			frames := make(Image_Frames)
+			frames[strings.clone("badge")] = shared_image_frame_create(
+				Image_Frame_Texture{source = support.arc_clone(sheet), region = {x = 0, y = 0, size = {8, 8}}},
+			)
+			frames[strings.clone("tile")] = shared_image_frame_create(
+				Image_Frame_Texture{source = sheet, region = {x = 8, y = 8, size = {8, 8}}},
+			)
+			published := shared_image_frames_create(frames)
+			testing.expect(t, dynamic_texture_atlas_set_frames(&atlas, published))
+			support.arc_release(published)
+			dynamic_texture_atlas_upload(&atlas, &gpu.gpu, &context_)
+			testing.expect(t, !resources_device_failed(&context_.device))
+			texture := draw_context_gpu_texture(&context_, dynamic_texture_atlas_page_texture(&atlas, page.lease.page))
+			if texture == nil {
+				testing.fail_now(t, "the page has no texture")
+			}
+			pixels, size := read_page(t, &gpu, texture.id)
+
+			expect_texels(t, pixels, size, icon_at, quads[0])
+			expect_texel(t, pixels, size, icon_at + {1, 5}, {})
+			expect_texel(t, pixels, size, icon_at + {10, 5}, {})
+
+			expect_texels(t, pixels, size, pattern_at, quads[3])
+			expect_texel(t, pixels, size, pattern_at + {1, 2}, quad_texel(quads[3], 7, 0))
+			expect_texel(t, pixels, size, pattern_at + {10, 2}, quad_texel(quads[3], 0, 0))
+			expect_texel(t, pixels, size, pattern_at + {2, 1}, quad_texel(quads[3], 0, 7))
+			expect_texel(t, pixels, size, pattern_at + {2, 10}, quad_texel(quads[3], 0, 0))
+			expect_texel(t, pixels, size, pattern_at + {1, 1}, {})
+			expect_texel(t, pixels, size, pattern_at + {0, 5}, {})
+		}
+		dynamic_texture_atlas_clear_frames(&atlas)
+	}
+
+	corner :: proc(bin: Texture_Handle) -> [2]int {
+		return {int(bin.rectangle.x), int(bin.rectangle.y)}
+	}
+
+	// The texel (x, y) of an 8 by 8 quadrant: each has its own color.
+	quad_texel :: proc(quad: u8, x, y: int) -> [4]u8 {
+		return {quad * 50 + 20, u8(x) * 24 + 10, u8(y) * 24 + 10, 255}
+	}
+
+	// A texture of 16 by 16 texels: a quadrant for each of `quads`. A strong reference.
+	make_sheet :: proc(
+		t: ^testing.T,
+		gpu: ^mln_mtl.Metal_Gpu,
+		quads: [4]u8,
+		loc := #caller_location,
+	) -> ^mln_gfx.Gpu_Image {
+		pixels: [16 * 16][4]u8
+		for &texel, i in pixels {
+			x, y := i % 16, i / 16
+			texel = quad_texel(quads[y / 8 * 2 + x / 8], x % 8, y % 8)
+		}
+		desc := mln_gfx.Texture_Desc {
+			label = "sheet",
+			size = {16, 16},
+			format = .Rgba8_Unorm,
+			usage = {sampled = true, copy_src = true},
+			sample_count = 1,
+		}
+		id, create_err := mln_gfx.gpu_create_texture(&gpu.gpu, &desc)
+		testing.expectf(t, create_err == nil, "%v", create_err, loc = loc)
+		region := mln_gfx.texture_region_whole(desc.size)
+		write_err := mln_gfx.gpu_write_texture(&gpu.gpu, id, region, slice.to_bytes(pixels[:]))
+		testing.expectf(t, write_err == nil, "%v", write_err, loc = loc)
+		// The image is read by commands that follow those which write it.
+		flush_err := mln_gfx.gpu_flush(&gpu.gpu, .Until_Done)
+		testing.expectf(t, flush_err == nil, "%v", flush_err, loc = loc)
+		image_, image_err := mln_mtl.metal_image_make(mln_gfx.slot_map_get(&gpu.textures, id).texture)
+		testing.expectf(t, image_err == nil, "%v", image_err, loc = loc)
+		return mln_gfx.gpu_image_create(image_, mln_mtl.metal_image_destroy)
+	}
+
+	// The texels of the texture of `id`, row by row, in temp memory.
+	read_page :: proc(
+		t: ^testing.T,
+		gpu: ^mln_mtl.Metal_Gpu,
+		id: mln_gfx.Texture_Id,
+		loc := #caller_location,
+	) -> (
+		pixels: [][4]u8,
+		size: mln_gfx.Size,
+	) {
+		texture := mln_gfx.slot_map_get(&gpu.textures, id)
+		// The renderer doesn't read an atlas back, so it has no such usage.
+		texture.copy_src = true
+		size = {u32(texture.texture->width()), u32(texture.texture->height())}
+		read, read_err := mln_gfx.gpu_read_texture(&gpu.gpu, id, mln_gfx.texture_region_whole(size))
+		testing.expectf(t, read_err == nil, "%v", read_err, loc = loc)
+		taken, take_err := mln_gfx.gpu_take_readback(&gpu.gpu, read, .Until_Done, context.temp_allocator)
+		testing.expectf(t, take_err == nil, "%v", take_err, loc = loc)
+		bytes_, ok := taken.?
+		if !ok {
+			testing.fail_now(t, "no readback", loc = loc)
+		}
+		return slice.reinterpret([][4]u8, bytes_[:]), size
+	}
+
+	expect_texel :: proc(
+		t: ^testing.T,
+		pixels: [][4]u8,
+		size: mln_gfx.Size,
+		at: [2]int,
+		expected: [4]u8,
+		loc := #caller_location,
+	) {
+		testing.expectf(t, pixels[at.y * int(size.width) + at.x] == expected, "the texel %v", at, loc = loc)
+	}
+
+	// Expects the texels of the bin at `at`, within its padding, to be those of `quad`.
+	expect_texels :: proc(
+		t: ^testing.T,
+		pixels: [][4]u8,
+		size: mln_gfx.Size,
+		at: [2]int,
+		quad: u8,
+		loc := #caller_location,
+	) {
+		for y in 0 ..< 8 {
+			for x in 0 ..< 8 {
+				expect_texel(t, pixels, size, at + {2 + x, 2 + y}, quad_texel(quad, x, y), loc)
+			}
+		}
+	}
 }
 
 // An upload makes the textures of the pages, those of a layout with nothing on

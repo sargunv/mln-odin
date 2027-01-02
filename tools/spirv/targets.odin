@@ -8,6 +8,7 @@ import "core:slice"
 import mln_glsl "mln:backends/glsl"
 import mln_builtins "mln:builtins"
 import mln_engine "mln:engine"
+import mln_example_common "mln:examples/common"
 import mln_gfx "mln:gfx"
 import mln_plugin "mln:plugin_sdk"
 import mln_tools_plugin_programs "mln:tools/plugin_programs"
@@ -65,7 +66,7 @@ image_process_defines := [?][]string {
 	{"KERNEL_MORPH", "HAS_OPS", "HAS_NOISE"},
 }
 
-// The packs of the plugins' programs. The debug overlays' two programs have one.
+// The packs of the plugins' programs and of those outside the plugins. The debug overlays' two programs have one.
 @(private)
 plugin_packs := [?]Plugin_Pack {
 	{"CollisionBoxesShader", "plugins/debug_overlays/shader.br", no_defines[:]},
@@ -77,6 +78,7 @@ plugin_packs := [?]Plugin_Pack {
 	{"StarfieldShader", "plugins/space/starfield.br", no_defines[:]},
 	{"BackdropShader", "plugins/space/backdrop.br", no_defines[:]},
 	{"GltfShader", "plugins/gltf/shader.br", gltf_defines[:]},
+	{"ForecastSpriteShader", "examples/common/forecast_sprite.br", no_defines[:]},
 	{"quad", "ffi/plugin_c/examples/quad.br", no_defines[:]},
 }
 
@@ -119,7 +121,12 @@ pack_targets :: proc(allocator := context.allocator) -> (targets: []Pack_Target,
 	if quad_err != nil {
 		return nil, mln_glsl.plugin_error_text(quad_err)
 	}
-	for program in slice.concatenate([][]^mln_gfx.Program{plugins, {quad}}, context.temp_allocator) {
+	forecast_desc := mln_example_common.forecast_sprite_program_desc()
+	forecast, forecast_err := plugin_program(&forecast_desc)
+	if forecast_err != nil {
+		return nil, mln_glsl.plugin_error_text(forecast_err)
+	}
+	for program in slice.concatenate([][]^mln_gfx.Program{plugins, {forecast, quad}}, context.temp_allocator) {
 		pack: ^Plugin_Pack
 		for &candidate in plugin_packs {
 			if candidate.program == program.name {

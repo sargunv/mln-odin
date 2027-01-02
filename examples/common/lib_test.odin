@@ -3,6 +3,7 @@
 package mln_examples_common
 
 import "core:testing"
+import mln_engine "mln:engine"
 import mln_camera_scale "mln:plugins/camera_scale"
 import mln_clip "mln:plugins/clip"
 import mln_debug_overlays "mln:plugins/debug_overlays"
@@ -67,6 +68,9 @@ tests__registry_registers_all_app_plugins :: proc(t: ^testing.T) {
 	testing.expect(t, has_layer_type(style, mln_image_process.LAYER_TYPE))
 	testing.expect(t, has_layer_type(style, mln_particles.LAYER_TYPE))
 	testing.expect(t, has_layer_type(style, mln_clip.LAYER_TYPE))
+	for name in ([?]string{FORECAST_SPRITE_TYPE}) {
+		testing.expectf(t, mln_engine.registry_sprite_type(registry_, name) != nil, "no sprite type %s", name)
+	}
 	functions := style.parser.functions
 	testing.expect(t, mln_style.functions_get(functions, mln_camera_scale.CAMERA_SCALE_EXPRESSION) != nil)
 	testing.expect(t, mln_style.functions_get(functions, mln_debug_overlays.TILE_DEBUG_COLOR_EXPRESSION) != nil)
