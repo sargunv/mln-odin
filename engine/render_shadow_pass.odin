@@ -328,7 +328,7 @@ shadow_pass_targets :: proc(self: ^Shadow_Pass) -> (targets: mln_gfx.Target_Form
 	if self.texture == nil || self.requested.known && shadow_casters_is_empty(&self.requested) {
 		return
 	}
-	return {depth_stencil = SHADOW_FORMAT}, true
+	return {depth_stencil = SHADOW_FORMAT, sample_count = 1}, true
 }
 
 // The parts of a shadow map of `size` that hold each cascade. A square map has

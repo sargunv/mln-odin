@@ -456,10 +456,14 @@ render__shadow__pass__tests__empty_shadow_pass_clears_once_and_skips_until_caste
 		defer support.arc_release(shadow)
 		testing.expect(t, shadow != nil, what, loc = loc)
 		shadow_pass_set_casters(pass, 1 if casts else 0, nil)
-		_, targets := shadow_pass_targets(pass)
-		testing.expect_value(t, targets, casts, loc = loc)
-		_, begun := shadow_pass_pass(pass, gpu, context_)
+		targets, draws := shadow_pass_targets(pass)
+		testing.expect_value(t, draws, casts, loc = loc)
+		open, begun := shadow_pass_pass(pass, gpu, context_)
 		testing.expect(t, begun == begins, what, loc = loc)
+		if draws && begun {
+			// The pipelines are prepared for the pass that draws with them.
+			testing.expect_value(t, targets, open.targets, loc = loc)
+		}
 		if begun {
 			shadow_pass_finish_pass(pass)
 		}
