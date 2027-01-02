@@ -36,9 +36,8 @@ SYMBOL_VARYINGS_SDF :: `
     @location(1) fade_opacity: f32,
     @location(2) gamma_scaled: f32,
     @location(3) halo_edge: f32,
-    // Whether the quad is a halo's: the first instance's, where the draw
-    // draws halos, and the fill's otherwise.
-    @location(7) @interpolate(flat) is_halo: u32,
+    // Bit 0: halo pass (first instance when drawing halos); bit 1: text symbol.
+    @location(7) @interpolate(flat) flags: u32,
 #ifndef HAS_UNIFORM_u_fill_color
     @location(4) fill_color: vec4<f32>,
 #endif
@@ -273,7 +272,7 @@ SYMBOL_SDF_OFFSET :: `
 // Shared SDF vertex tail (`gamma_scaled`, `halo_edge`, `is_halo`, colors).
 @(private = "file")
 SYMBOL_SDF_VERTEX_TAIL :: `
-    out.is_halo = select(0u, 1u, is_halo);
+    out.flags = select(0u, 1u, is_halo) | select(0u, 2u, drawable.is_text_prop != 0);
     let halo_blur_gamma = select(0.0, halo_blur * 1.19 / SDF_PX, is_halo);
     out.gamma_scaled = (halo_blur_gamma + EDGE_GAMMA) / (fontScale * drawable.gamma_scale) * gamma_scale;
     out.halo_edge = (6.0 - halo_width / fontScale) / SDF_PX;
@@ -297,21 +296,22 @@ SYMBOL_SDF_FRAGMENT_AFTER_VARYINGS :: `};
 
 @fragment
 fn main(in: FragmentInput) -> @location(0) vec4<f32> {
-    let drawable = drawableVector[globalIndex.value];
+    let is_halo = (in.flags & 1u) != 0u;
+    let is_text = (in.flags & 2u) != 0u;
 #ifndef HAS_UNIFORM_u_fill_color
     let fill_color = in.fill_color;
 #else
-    let fill_color = select(props.icon_fill_color, props.text_fill_color, drawable.is_text_prop != 0);
+    let fill_color = select(props.icon_fill_color, props.text_fill_color, is_text);
 #endif
 #ifndef HAS_UNIFORM_u_halo_color
     let halo_color = in.halo_color;
 #else
-    let halo_color = select(props.icon_halo_color, props.text_halo_color, drawable.is_text_prop != 0);
+    let halo_color = select(props.icon_halo_color, props.text_halo_color, is_text);
 #endif
 #ifndef HAS_UNIFORM_u_opacity
     let opacity = in.fade_opacity;
 #else
-    let opacity = select(props.icon_opacity, props.text_opacity, drawable.is_text_prop != 0) * in.fade_opacity;
+    let opacity = select(props.icon_opacity, props.text_opacity, is_text) * in.fade_opacity;
 #endif
     let uv = atlas_pos(in.tex_origin, in.tex);
 `
@@ -319,12 +319,12 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 // What follows the program's branch for icons.
 @(private = "file")
 SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH :: `
-    let color = select(fill_color, halo_color, in.is_halo != 0u);
+    let color = select(fill_color, halo_color, is_halo);
     let gamma_scaled = in.gamma_scaled;
 
     // For halos, offset the inner edge outward to create the ring
     var inner_edge = (256.0 - 64.0) / 256.0;
-    if (in.is_halo != 0u) {
+    if (is_halo) {
         inner_edge = inner_edge + gamma_scaled;
     }
 
@@ -333,11 +333,11 @@ SYMBOL_SDF_FRAGMENT_AFTER_ICON_BRANCH :: `
 // What follows the sample of the SDF.
 @(private = "file")
 SYMBOL_SDF_FRAGMENT_END :: `;
-    let dist = select(sample.a, sample.r, drawable.is_text_prop != 0);
+    let dist = select(sample.a, sample.r, is_text);
     var alpha = smoothstep(inner_edge - gamma_scaled, inner_edge + gamma_scaled, dist);
 
     // When drawing halos, make the inside transparent so the fill can show through
-    if (in.is_halo != 0u) {
+    if (is_halo) {
         alpha = min(smoothstep(in.halo_edge - gamma_scaled, in.halo_edge + gamma_scaled, dist), 1.0 - alpha);
     }
 
@@ -363,8 +363,7 @@ struct FragmentInput {
 @fragment
 fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #ifdef HAS_UNIFORM_u_opacity
-    let drawable = drawableVector[globalIndex.value];
-    let opacity = select(props.icon_opacity, props.text_opacity, drawable.is_text_prop != 0) * in.fade_opacity;
+    let opacity = props.icon_opacity * in.fade_opacity;
 #else
     // The vertex stage multiplies the fade opacity in.
     let opacity = in.fade_opacity;

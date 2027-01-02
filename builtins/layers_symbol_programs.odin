@@ -8,7 +8,7 @@ import mln_gfx "mln:gfx"
 // Not written after start.
 @(private = "file")
 symbol_buffers := [?]mln_gfx.Program_Buffer {
-	mln_gfx.program_buffer_storage(&symbol_drawable_ubo_block, "drawableVector", .Both),
+	mln_gfx.program_buffer_storage(&symbol_drawable_ubo_block, "drawableVector", .Vertex),
 	mln_gfx.program_buffer_uniform(&symbol_evaluated_props_ubo_block, "props", 1, .Both),
 }
 
