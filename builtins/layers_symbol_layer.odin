@@ -627,8 +627,8 @@ Symbol_Tile :: struct {
 	icon_rows: Maybe(mln_engine.Feature_Rows), // Owned.
 	draws:     [dynamic]Symbol_Draw, // Owned.
 	// What the draws of the text, the icons and the SDF icons share, by
-	// `Symbol_Type`.
-	shared:    [Symbol_Type]Maybe(Shared_Vertices), // Owned.
+	// `Symbol_Type`; nil for a kind that the tile doesn't draw.
+	shared:    [Symbol_Type]^Shared_Vertices, // Owned.
 }
 
 @(private = "file")
@@ -639,9 +639,10 @@ symbol_tile_destroy :: proc(self: ^Symbol_Tile) {
 		}
 	}
 	support.destroy_list(&self.draws, symbol_draw_destroy)
-	for &held in self.shared {
-		if shared, ok := &held.?; ok {
+	for shared in self.shared {
+		if shared != nil {
 			shared_vertices_destroy(shared)
+			free(shared)
 		}
 	}
 	self^ = {}
@@ -714,8 +715,10 @@ symbol_tile_refresh :: proc(self: ^Symbol_Tile, res: ^mln_engine.Resources, cx: 
 	// The triangles changed for the draws that show no symbols
 	// too, which write the new indices over the shared ones once they show some.
 	if cx.refresh.sort {
-		for &held in self.shared {
-			shared := (&held.?) or_continue
+		for shared in self.shared {
+			if shared == nil {
+				continue
+			}
 			for &held_indexes in shared.indexes {
 				if indexes, ok := &held_indexes.?; ok {
 					indexes.dirty = true
@@ -750,8 +753,8 @@ symbol_tile_refresh :: proc(self: ^Symbol_Tile, res: ^mln_engine.Resources, cx: 
 		mln_engine.bucket_changes_bitor_assign(&changes[draw.data.symbol_type], draw.changes)
 	}
 
-	for &held, kind in self.shared {
-		if shared, ok := &held.?; ok && mln_engine.bucket_changes_any(changes[kind]) {
+	for shared, kind in self.shared {
+		if shared != nil && mln_engine.bucket_changes_any(changes[kind]) {
 			shared_vertices_refresh(
 				shared,
 				res,
@@ -767,8 +770,8 @@ symbol_tile_refresh :: proc(self: ^Symbol_Tile, res: ^mln_engine.Resources, cx: 
 		kind := draw.data.symbol_type
 		draw_changes := draw.changes
 		draw.changes = {}
-		shared, ok := &self.shared[kind].?
-		if !ok || !mln_engine.bucket_changes_any(draw_changes) {
+		shared := self.shared[kind]
+		if shared == nil || !mln_engine.bucket_changes_any(draw_changes) {
 			continue
 		}
 		if draw.bound != shared.revision {
@@ -806,13 +809,13 @@ draw_order_key_cmp :: proc(self, other: Draw_Order_Key) -> slice.Ordering {
 	return mln_engine.unwrapped_tile_id_cmp(self.tile_id, other.tile_id)
 }
 
-// One of the frame's draws: that of the index `draw_index` that the layer keeps of
-// the frame's tile of the index `tile_index`.
+// One of the frame's draws: `draw`, which the layer keeps of the frame's tile of
+// the index `tile_index`.
 @(private)
 Ordered_Draw :: struct {
 	key:        Draw_Order_Key,
 	tile_index: int,
-	draw_index: int,
+	draw:       ^Symbol_Draw, // Borrowed: valid during the layer's prepare.
 }
 
 // Sorts `draws` into the order that they draw in.
@@ -827,8 +830,9 @@ sort_ordered_draws :: proc(draws: []Ordered_Draw) {
 // `render_symbol_layer_destroy`.
 @(private)
 Render_Symbol_Layer :: struct {
-	// The frame's draws that show symbols, as `render_symbol_layer_push_draws`
-	// sorts them, kept from frame to frame for their memory.
+	// The frame's draws that show symbols, which `collect_visible_draws` adds
+	// and `render_symbol_layer_push_draws` sorts, kept from frame to frame for
+	// their memory.
 	ordered_draws: [dynamic]Ordered_Draw, // Owned.
 
 	// The passes the layer's draws were built for.
@@ -841,15 +845,149 @@ render_symbol_layer_destroy :: proc(self: ^Render_Symbol_Layer) {
 	self^ = {}
 }
 
-// The blocks and the projection of `draw`, of the tile `tile_id` and
-// its `bucket`, of the layer `layer_id` with the values `layer`, in
-// `frame`, with the textures of `res`. Not ok where the bucket holds no paint of
-// the layer's.
+// The matrices of the draws of the tiles of one zoom in one alignment.
+@(private = "file")
+Cached_Symbol_Matrices :: struct {
+	zoom:                 u8,
+	alignment:            Label_Alignment,
+	identity_label_plane: bool,
+	label_plane:          [16]f32,
+	coord:                [16]f32,
+}
+
+// A `text-translate` or `icon-translate` and its anchor.
+@(private = "file")
+Cached_Translate :: struct {
+	value:  [2]f32,
+	anchor: mln_style.Translate_Anchor_Type,
+}
+
+// What the draws of a layer's tiles share in a frame: the values that are the
+// same for all of them, and the last matrices, paint and size, which the next
+// draw mostly needs again.
+//
+// Stack-built; its pointers are borrowed: valid while the draws are pushed.
+@(private = "file")
+Draw_Uniforms_Cache :: struct {
+	layer_id:         string,
+	zoom:             f32,
+	pitched_scale:    f32,
+	// The gamma scale of labels pitched with the map.
+	map_gamma_scale:  f32,
+	text_translate:   Cached_Translate,
+	icon_translate:   Cached_Translate,
+	matrices:         Maybe(Cached_Symbol_Matrices),
+	// nil before the first bucket.
+	paint_properties: ^Paint_Properties,
+	paint_bucket:     mln_engine.Simple_Identity,
+	size:             Maybe(Zoom_Evaluated_Size),
+	size_bucket:      mln_engine.Simple_Identity,
+	size_is_text:     bool,
+}
+
+// Borrows `layer_id`.
 @(private = "file", require_results)
-render_symbol_layer_uniforms :: proc(
+draw_uniforms_cache_make :: proc(
 	layer_id: string,
 	layer: ^mln_engine.Evaluated_Layer(mln_style.Symbol),
+	state: ^mln_engine.View,
+) -> Draw_Uniforms_Cache {
+	paint := &layer.paint
+	return {
+		layer_id = layer_id,
+		zoom = f32(mln_engine.view_zoom(state)),
+		pitched_scale = f32(mln_engine.projection_map_aligned_scale(mln_engine.view_projection(state), state)),
+		map_gamma_scale = f32(
+			math.cos(mln_engine.view_pitch(state)) * mln_engine.view_camera_to_center_distance(state),
+		),
+		text_translate = {
+			mln_style.evaluated_uniform(&paint.text_translate),
+			mln_style.evaluated_uniform(&paint.text_translate_anchor),
+		},
+		icon_translate = {
+			mln_style.evaluated_uniform(&paint.icon_translate),
+			mln_style.evaluated_uniform(&paint.icon_translate_anchor),
+		},
+	}
+}
+
+// The layer's paint in `bucket`; not ok where the bucket holds none. Borrowed:
+// valid while `bucket` is.
+@(private = "file", require_results)
+draw_uniforms_cache_paint_properties :: proc(
+	self: ^Draw_Uniforms_Cache,
+	bucket_id: mln_engine.Simple_Identity,
+	bucket: ^Symbol_Bucket,
+) -> (
+	paint: ^Paint_Properties,
+	ok: bool,
+) {
+	if self.paint_properties == nil || self.paint_bucket != bucket_id {
+		paint = mln_style.sorted_map_get(&bucket.paint_properties, self.layer_id) or_return
+		self.paint_properties, self.paint_bucket = paint, bucket_id
+	}
+	return self.paint_properties, true
+}
+
+// The text or the icon size of `bucket` at the zoom of `state`.
+@(private = "file", require_results)
+draw_uniforms_cache_size :: proc(
+	self: ^Draw_Uniforms_Cache,
+	bucket_id: mln_engine.Simple_Identity,
+	bucket: ^Symbol_Bucket,
+	is_text: bool,
+	state: ^mln_engine.View,
+) -> Zoom_Evaluated_Size {
+	if size, ok := self.size.?; ok && self.size_bucket == bucket_id && self.size_is_text == is_text {
+		return size
+	}
+	size_binder := &bucket.text_size_binder if is_text else &bucket.icon_size_binder
+	size := symbol_size_binder_evaluate_for_zoom(size_binder, mln_engine.view_zoom(state))
+	self.size, self.size_bucket, self.size_is_text = size, bucket_id, is_text
+	return size
+}
+
+// The matrices of a draw of the tile `tile_id`, its label plane the identity
+// where `identity_label_plane`.
+@(private = "file", require_results)
+draw_uniforms_cache_matrices :: proc(
+	self: ^Draw_Uniforms_Cache,
+	tile_id: mln_engine.Unwrapped_Tile_ID,
+	alignment: Label_Alignment,
+	identity_label_plane: bool,
+	state: ^mln_engine.View,
+) -> ^Cached_Symbol_Matrices {
+	zoom := tile_id.canonical.z
+	if held, ok := &self.matrices.?;
+	   ok && held.zoom == zoom && held.alignment == alignment && held.identity_label_plane == identity_label_plane {
+		return held
+	}
+	pixels_to_tile_units := mln_engine.unwrapped_tile_id_pixels_to_tile_units(tile_id, 1.0, self.zoom)
+	label_plane := linalg.MATRIX4F64_IDENTITY
+	if !identity_label_plane {
+		label_plane = label_plane_matrix(alignment, state, pixels_to_tile_units)
+	}
+	gl_coord := gl_coord_matrix(alignment, state, pixels_to_tile_units)
+	self.matrices = Cached_Symbol_Matrices {
+		zoom                 = zoom,
+		alignment            = alignment,
+		identity_label_plane = identity_label_plane,
+		label_plane          = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(label_plane)),
+		coord                = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(gl_coord)),
+	}
+	held, _ := &self.matrices.?
+	return held
+}
+
+// The blocks and the projection of `draw`, of the tile `tile_id` and its
+// `bucket`, in `frame`, with the textures of `res`, and `cache`, the values of the
+// layer that the tiles share. Not ok where the bucket holds no paint of the
+// layer's.
+@(private = "file", require_results)
+render_symbol_layer_uniforms :: proc(
+	cache: ^Draw_Uniforms_Cache,
 	tile_id: mln_engine.Overscaled_Tile_ID,
+	bucket_id: mln_engine.Simple_Identity,
 	bucket: ^Symbol_Bucket,
 	draw: ^Symbol_Draw,
 	frame: ^mln_engine.Layer_Frame,
@@ -860,41 +998,36 @@ render_symbol_layer_uniforms :: proc(
 	ok: bool,
 ) {
 	state := frame.view
-	evaluated := &layer.paint
-	zoom := f32(mln_engine.view_zoom(state))
-	paint_properties := mln_style.sorted_map_get(&bucket.paint_properties, layer_id) or_return
+	zoom := cache.zoom
+	paint_properties := draw_uniforms_cache_paint_properties(cache, bucket_id, bucket) or_return
 
 	data := &draw.data
 	unwrapped := mln_engine.overscaled_tile_id_to_unwrapped(tile_id)
 	is_text := data.symbol_type == .Text
 
-	translate := &evaluated.text_translate if is_text else &evaluated.icon_translate
-	anchor := &evaluated.text_translate_anchor if is_text else &evaluated.icon_translate_anchor
+	translate := &cache.text_translate if is_text else &cache.icon_translate
 	projection = mln_engine.tile_projection_ubo(unwrapped, frame, mln_engine.TILE_TRANSFORM_NONE)
 	// The translation stays out of the matrices on every projection: the
 	// shader adds it to point anchors, and placement to the positions it
 	// lays out (variable anchors, line labels), so it applies once.
 	tile_translation := mln_engine.render_tile_tile_unit_translation(
 		unwrapped,
-		mln_style.evaluated_uniform(translate),
-		mln_style.evaluated_uniform(anchor),
+		translate.value,
+		translate.anchor,
 		state,
 	)
 
-	pixels_to_tile_units := mln_engine.unwrapped_tile_id_pixels_to_tile_units(unwrapped, 1.0, zoom)
 	alignment := data.alignment
 	along_line := data.along_line
 	has_variable_placement := data.bucket_variable_placement && (is_text || data.text_fit != .None)
 	gpu_variable_placement := has_variable_placement && is_text && uses_gpu_variable_anchors(bucket)
-	label_plane := linalg.MATRIX4F64_IDENTITY
-	if !along_line && (!has_variable_placement || gpu_variable_placement) {
-		label_plane = label_plane_matrix(alignment, state, pixels_to_tile_units)
-	}
-	gl_coord := gl_coord_matrix(alignment, state, pixels_to_tile_units)
-	gamma_scale := f32(1.0)
-	if alignment.pitch == .Map {
-		gamma_scale = f32(math.cos(mln_engine.view_pitch(state)) * mln_engine.view_camera_to_center_distance(state))
-	}
+	matrices := draw_uniforms_cache_matrices(
+		cache,
+		unwrapped,
+		alignment,
+		along_line || (has_variable_placement && !gpu_variable_placement),
+		state,
+	)
 
 	// Line labels rotate as their placement projects them along their
 	// lines (`reproject_line_labels`). Pitched point labels rotate with
@@ -902,8 +1035,7 @@ render_symbol_layer_uniforms :: proc(
 	// their rotation applied after projection.
 	rotate_in_shader := alignment.rotation == .Map && alignment.pitch == .Viewport && !along_line
 
-	size_binder := &bucket.text_size_binder if is_text else &bucket.icon_size_binder
-	size := symbol_size_binder_evaluate_for_zoom(size_binder, mln_engine.view_zoom(state))
+	size := draw_uniforms_cache_size(cache, bucket_id, bucket, is_text, state)
 
 	fill_color_t, halo_color_t, opacity_t, halo_width_t, halo_blur_t: f32
 	if is_text {
@@ -931,8 +1063,8 @@ render_symbol_layer_uniforms :: proc(
 
 	palette := &paint_properties.text_binders
 	drawable = {
-		label_plane_matrix = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(label_plane)),
-		coord_matrix       = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(gl_coord)),
+		label_plane_matrix = matrices.label_plane,
+		coord_matrix       = matrices.coord,
 		texsize            = texture_size(res, &draw.mesh, TEXTURE_SLOT),
 		texsize_icon       = texture_size(res, &draw.mesh, TEXTURE_ICON_SLOT),
 		is_text_prop       = i32(is_text),
@@ -954,9 +1086,9 @@ render_symbol_layer_uniforms :: proc(
 		halo_blur_t        = halo_blur_t,
 		is_along_line      = i32(along_line),
 		is_variable_anchor = 2 if gpu_variable_placement else i32(has_variable_placement),
-		pitched_scale      = f32(mln_engine.projection_map_aligned_scale(mln_engine.view_projection(state), state)),
+		pitched_scale      = cache.pitched_scale,
 		translation        = tile_translation,
-		gamma_scale        = gamma_scale,
+		gamma_scale        = cache.map_gamma_scale if alignment.pitch == .Map else 1.0,
 		draws_halo         = i32(data.halo),
 	}
 	return drawable, projection, true
@@ -982,8 +1114,38 @@ has_stale_palette :: proc(
 	)
 }
 
-// Pushes into `out` the frame's draws of the layer's draws of `tiles`
-// in `cx.tiles` that show any symbols, in `passes`, sorted across the tiles by
+// Adds to the layer's draws of the frame those of `cached`, what it keeps of the
+// tile of the index `tile_index`, that show any symbols: not the text where its
+// palette is stale (`stale_palette`), and not the labels along lines that are all
+// off screen by `placed`, what placement keeps of the tile's bucket (nil before
+// placement).
+@(private = "file")
+collect_visible_draws :: proc(
+	self: ^Render_Symbol_Layer,
+	cached: ^Symbol_Tile,
+	placed: ^Symbol_Placement_State,
+	layer_id: string,
+	tile_id: mln_engine.Unwrapped_Tile_ID,
+	tile_index: int,
+	stale_palette: bool,
+) {
+	for &draw in cached.draws {
+		is_text := draw.data.symbol_type == .Text
+		if !draw.visible || (stale_palette && is_text) {
+			continue
+		}
+		if draw.data.along_line {
+			placed_buf := symbol_type_placed_buffer(draw.data.symbol_type, placed)
+			if placed_buf != nil && buffer_placement_state_is_all_clipped(placed_buf, layer_id) {
+				continue
+			}
+		}
+		append(&self.ordered_draws, Ordered_Draw{{draw.data.sort_key, is_text, tile_id}, tile_index, &draw})
+	}
+}
+
+// Pushes into `out` the draws that `collect_visible_draws` added, of `tiles`, in
+// `passes`, sorted across the tiles by
 // `draw_order_key_cmp`: all icons before all text, so that their programs don't take
 // turns, and by `symbol-sort-key` whichever tile loaded first. They hide behind the
 // ground in front of them where they draw with a variant that stands on terrain
@@ -1003,36 +1165,18 @@ render_symbol_layer_push_draws :: proc(
 	ground := frame.ground if stands else nil
 	depth := mln_engine.frame_ground_depth(ground) if ground != nil else nil
 
-	clear(&self.ordered_draws)
-	for tile, tile_index in tiles {
-		cached := mln_engine.tile_map_find(cx.tiles, mln_engine.frame_tile_id(tile))
-		if cached == nil {
-			continue
-		}
-		assert(tile.data != nil || len(cached.draws) == 0)
-		stale := false
-		if data, ok := tile.data.?; ok {
-			stale = has_stale_palette(data, layer)
-		}
-		for &draw, draw_index in cached.draws {
-			if draw.visible && !(stale && draw.data.symbol_type == .Text) {
-				key := Draw_Order_Key{draw.data.sort_key, draw.data.symbol_type == .Text, tile.tile.id}
-				append(&self.ordered_draws, Ordered_Draw{key, tile_index, draw_index})
-			}
-		}
-	}
 	sort_ordered_draws(self.ordered_draws[:])
 
+	cache := draw_uniforms_cache_make(layer_id, layer, frame.view)
 	for ordered, rank in self.ordered_draws {
 		tile := tiles[ordered.tile_index]
 		tile_id := mln_engine.frame_tile_id(tile)
 		render_data := tile.data.? or_continue
-		cached := mln_engine.tile_map_find(cx.tiles, tile_id)
-		draw := &cached.draws[ordered.draw_index]
+		draw := ordered.draw
 		blocks, projection := render_symbol_layer_uniforms(
-			layer_id,
-			layer,
+			&cache,
 			tile_id,
+			render_data.id,
 			render_data.bucket,
 			draw,
 			frame,
@@ -1229,16 +1373,33 @@ destroy_symbol_tile :: proc(entry: ^mln_engine.Tile_Entry(Symbol_Tile)) {
 	}
 }
 
-// What placement keeps of the world copy `wrap` of the bucket `bucket`, nil for
-// none. Borrowed: valid until `cx`'s hook returns.
+// Whether no symbol of `bucket` shows in the layer `layer_id`, by its state
+// `placed`: all of them are hidden or, along lines, off screen.
 @(private = "file", require_results)
-placed_state :: proc(
-	cx: ^mln_engine.Render_Layer_Prepare_Cx(mln_style.Symbol, Symbol_Tile),
-	bucket: mln_engine.Simple_Identity,
-	wrap: i16,
-) -> ^Symbol_Placement_State {
-	placement := mln_engine.render_layer_prepare_cx_placement(cx, Symbol_Placement)
-	return symbol_placement_bucket_state(placement, bucket, wrap) if placement != nil else nil
+shows_no_symbol :: proc(bucket: ^Symbol_Bucket, placed: ^Symbol_Placement_State, layer_id: string) -> bool {
+	layout := &bucket.layout.symbol_layout_properties
+	along_line := mln_style.evaluated_uniform(&layout.symbol_placement) != .Point
+	for kind in Symbol_Type {
+		buffer := symbol_type_buffer(kind, bucket)
+		if !buffer_has_triangles(buffer) {
+			continue
+		}
+		state := symbol_type_placed_buffer(kind, placed)
+		if len(state.opacity_attribute_data) == 0 {
+			return false
+		}
+		// Whether all of the buffer's symbols follow their lines.
+		only_lines := along_line
+		if kind == .Text {
+			only_lines &&= mln_style.evaluated_uniform(&layout.text_rotation_alignment) != .Viewport
+		} else {
+			only_lines &&= len(buffer.triangles.segments) == 0
+		}
+		if !state.all_hidden && !(only_lines && buffer_placement_state_is_all_clipped(state, layer_id)) {
+			return false
+		}
+	}
+	return true
 }
 
 // One segment, or all the segments, of the triangles of a buffer of a tile's bucket,
@@ -1300,8 +1461,8 @@ add_draw_groups :: proc(
 }
 
 // Pushes the frame's draws of the layer: builds those of a tile that it keeps none
-// of, refreshes those of a tile whose bucket changed, and pushes the ones that show
-// symbols, sorted across the tiles.
+// of, once a symbol of the tile shows, refreshes those of a tile whose bucket
+// changed, and pushes the ones that show symbols, sorted across the tiles.
 @(private = "file")
 render_symbol_layer_prepare :: proc(
 	self: ^Render_Symbol_Layer,
@@ -1315,7 +1476,10 @@ render_symbol_layer_prepare :: proc(
 		self.draws_passes = passes
 	}
 
-	for tile in render_tiles {
+	layer_id := mln_style.erased_layer_style_base(cx.base.style).id
+	placement := mln_engine.render_layer_prepare_cx_placement(cx, Symbol_Placement)
+	clear(&self.ordered_draws)
+	for tile, tile_index in render_tiles {
 		tile_id := mln_engine.frame_tile_id(tile)
 		entry := mln_engine.tile_map_entry(cx.tiles, tile_id) or_continue
 		render_data, drawn := mln_engine.frame_tile_data_for_any_pass(tile, passes)
@@ -1324,14 +1488,17 @@ render_symbol_layer_prepare :: proc(
 			continue
 		}
 		bucket := render_data.bucket
-		layer_id := mln_style.erased_layer_style_base(&render_data.layer.style.erased_layer_style).id
 		refresh := mln_engine.tile_entry_take_changes(&entry)
 		paint_properties, has_paint := mln_style.sorted_map_get(&bucket.paint_properties, layer_id)
 		assert(has_paint)
 		if !has_paint {
 			continue
 		}
-		placed := placed_state(cx, render_data.id, tile_id.wrap)
+		placed: ^Symbol_Placement_State
+		if placement != nil {
+			placed = symbol_placement_bucket_state(placement, render_data.id, tile_id.wrap)
+		}
+		stale_palette := has_stale_palette(render_data, cx.values.evaluated)
 
 		// A tile the layer keeps draws of refreshes them.
 		if cached, ok := &entry.value.?; ok && len(cached.draws) != 0 {
@@ -1343,11 +1510,17 @@ render_symbol_layer_prepare :: proc(
 				refresh  = refresh,
 			}
 			symbol_tile_refresh(cached, &cx.res, &refresh_cx)
+			collect_visible_draws(self, cached, placed, layer_id, tile.tile.id, tile_index, stale_palette)
 			continue
 		}
 		destroy_symbol_tile(&entry)
+		if placed != nil && shows_no_symbol(bucket, placed, layer_id) {
+			continue
+		}
 		if built := symbol_tile_build(cx, render_data, paint_properties, placed, layer_id); len(built.draws) != 0 {
 			entry.value^ = built
+			cached, _ := &entry.value.?
+			collect_visible_draws(self, cached, placed, layer_id, tile.tile.id, tile_index, stale_palette)
 		} else {
 			symbol_tile_destroy(&built)
 		}
@@ -1483,14 +1656,16 @@ symbol_tile_build :: proc(
 				rows^ = mln_engine.feature_rows_upload(&cx.res, geometry, values) or_continue
 			}
 			vertices := symbol_vertices_make(&cx.res, geometry, buffer, placed_buf, layer_id, indexed) or_continue
-			symbol_tile.shared[group.kind] = Shared_Vertices {
-				vertices       = vertices,
-				shader         = mln_gfx.shader_key_clone(&shader),
-				row_layout     = row_layout,
-				palette_layout = palette_layout,
-			}
+			symbol_tile.shared[group.kind] = new_clone(
+				Shared_Vertices {
+					vertices = vertices,
+					shader = mln_gfx.shader_key_clone(&shader),
+					row_layout = row_layout,
+					palette_layout = palette_layout,
+				},
+			)
 		}
-		shared, _ := &symbol_tile.shared[group.kind].?
+		shared := symbol_tile.shared[group.kind]
 
 		// The draws of a tile share the atlases' textures.
 		held_atlases := &tile_atlases.text if is_text else &tile_atlases.icons[int(group.map_aligned)]

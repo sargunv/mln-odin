@@ -3,6 +3,7 @@ package mln_builtins
 import "base:runtime"
 import "core:slice"
 import "core:strings"
+import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
 
@@ -67,6 +68,14 @@ Buffer_Placement_State :: struct {
 	// Whether every placed symbol in this buffer was hidden on the last
 	// opacity update.
 	all_hidden:                   bool,
+	// The indices of the placed symbols that aren't hidden, in order, which the
+	// opacity updates list for labels along lines, so that laying them out
+	// skips the others.
+	visible_runs:                 [dynamic]u32, // Owned.
+	// Whether the leader's last layout of labels along lines left none of them
+	// on screen, and each follower's that has positions of its own.
+	all_clipped:                  bool,
+	layer_all_clipped:            mln_style.Sorted_Map(string, bool), // Owned, with its ids.
 	// Sorted indices for non-map-aligned triangles when `sort_features_by_y`
 	// has sorted this world copy.
 	sorted_indexes:               Maybe([dynamic]u16), // Owned.
@@ -102,6 +111,9 @@ buffer_placement_state_clone :: proc(
 		hidden = slice.clone_to_dynamic(self.hidden[:], allocator),
 		line_ids = slice.clone_to_dynamic(self.line_ids[:], allocator),
 		all_hidden = self.all_hidden,
+		visible_runs = slice.clone_to_dynamic(self.visible_runs[:], allocator),
+		all_clipped = self.all_clipped,
+		layer_all_clipped = mln_style.sorted_map_clone(&self.layer_all_clipped, clone_layer_id, nil, allocator),
 		sorted_indexes = maybe_indexes_clone(self.sorted_indexes, allocator),
 		sorted_map_indexes = maybe_indexes_clone(self.sorted_map_indexes, allocator),
 		allocator = allocator,
@@ -116,6 +128,8 @@ buffer_placement_state_destroy :: proc(self: ^Buffer_Placement_State) {
 	delete(self.elevation_attribute_data)
 	delete(self.hidden)
 	delete(self.line_ids)
+	delete(self.visible_runs)
+	mln_style.sorted_map_destroy(&self.layer_all_clipped)
 	if indexes, ok := self.sorted_indexes.?; ok {
 		delete(indexes)
 	}
@@ -147,12 +161,58 @@ buffer_placement_state_make :: proc(
 		elevation_attribute_data = make([dynamic]f32, allocator),
 		hidden = make([dynamic]bool, placed_symbols_len, allocator),
 		line_ids = make([dynamic]u32, allocator),
+		visible_runs = make([dynamic]u32, allocator),
+		layer_all_clipped = mln_style.sorted_map_make(string, bool, destroy_layer_id, nil, nil, allocator),
 		allocator = allocator,
 	}
 }
 
+// The positions of the leader (`layer_id` nil), or of the follower, which gets
+// an empty list if it has none. Borrowed: valid until `self` next changes.
+@(private, require_results)
+buffer_placement_state_positions :: proc(
+	self: ^Buffer_Placement_State,
+	layer_id: Maybe(string),
+) -> ^[dynamic]Symbol_Dynamic_Layout_Vertex {
+	id, ok := layer_id.?
+	if !ok {
+		return &self.dynamic_attribute_data
+	}
+	return mln_style.sorted_map_get_or_insert_with(
+		&self.layer_dynamic_attribute_data,
+		id,
+		proc(data: ^runtime.Allocator) -> [dynamic]Symbol_Dynamic_Layout_Vertex {
+			return make([dynamic]Symbol_Dynamic_Layout_Vertex, data^)
+		},
+		&self.allocator,
+	)
+}
+
+// Notes whether the last layout of the leader's labels along lines (`layer_id`
+// nil), or of the follower's, left none on screen. Copies `layer_id`.
+@(private)
+buffer_placement_state_set_all_clipped :: proc(self: ^Buffer_Placement_State, layer_id: Maybe(string), clipped: bool) {
+	id, ok := layer_id.?
+	if !ok {
+		self.all_clipped = clipped
+		return
+	}
+	slot := mln_style.sorted_map_get_or_insert_with(&self.layer_all_clipped, id, proc() -> bool {return false})
+	slot^ = clipped
+}
+
+// Whether the last layout of the labels along lines that the layer `layer_id`
+// draws, its own or the leader's, left none on screen.
+@(private, require_results)
+buffer_placement_state_is_all_clipped :: proc(self: ^Buffer_Placement_State, layer_id: string) -> bool {
+	if clipped, ok := mln_style.sorted_map_get(&self.layer_all_clipped, layer_id); ok {
+		return clipped^
+	}
+	return self.all_clipped
+}
+
 // Mutable leader or follower positions (cleared and pre-sized to
-// `vertex_count`) alongside the per-run hidden flags and cross-tile ids.
+// `vertex_count`) alongside the per-run hidden flags.
 // `layer_id` nil is the leader. All are borrowed: valid until `self` next
 // changes.
 @(private, require_results)
@@ -163,23 +223,11 @@ buffer_placement_state_positions_and_hidden :: proc(
 ) -> (
 	positions: ^[dynamic]Symbol_Dynamic_Layout_Vertex,
 	hidden: []bool,
-	line_ids: []u32,
 ) {
-	if id, ok := layer_id.?; ok {
-		positions = mln_style.sorted_map_get_or_insert_with(
-			&self.layer_dynamic_attribute_data,
-			id,
-			proc(data: ^runtime.Allocator) -> [dynamic]Symbol_Dynamic_Layout_Vertex {
-				return make([dynamic]Symbol_Dynamic_Layout_Vertex, data^)
-			},
-			&self.allocator,
-		)
-	} else {
-		positions = &self.dynamic_attribute_data
-	}
+	positions = buffer_placement_state_positions(self, layer_id)
 	clear(positions)
 	reserve(positions, vertex_count)
-	return positions, self.hidden[:], self.line_ids[:]
+	return positions, self.hidden[:]
 }
 
 // The positions of the layer `layer_id`: its own, or the leader's. Borrowed:
@@ -223,6 +271,16 @@ Symbol_Placement_State :: struct {
 	// Counts the times the cross-tile index changed `cross_tile_ids`, which
 	// placement keys its symbols by.
 	cross_tile_ids_revision:   u32,
+	// Counts the times a run of the bucket was hidden or shown, or the buffers
+	// of its opacities were filled first, so that the labels along lines stay
+	// where they are laid out while the same ones are hidden.
+	hidden_revision:           u32,
+	// Where the bucket is among the laid ones, which says whether it is still
+	// there once its tile is out of view; nil until a frame places it.
+	bucket_key:                Maybe(mln_engine.Bucket_Key),
+	// The `Positions_Inputs.placement` that the opacities were last updated
+	// for; nil before the first update.
+	opacities_placement:       Maybe(u64),
 	has_uninitialized_symbols: bool,
 	has_variable_placement:    bool,
 	sorted_angle:              f32,
@@ -254,6 +312,9 @@ symbol_placement_state_clone :: proc(
 		bucket_instance_id = self.bucket_instance_id,
 		cross_tile_ids = slice.clone_to_dynamic(self.cross_tile_ids[:], allocator),
 		cross_tile_ids_revision = self.cross_tile_ids_revision,
+		hidden_revision = self.hidden_revision,
+		bucket_key = self.bucket_key,
+		opacities_placement = self.opacities_placement,
 		has_uninitialized_symbols = self.has_uninitialized_symbols,
 		has_variable_placement = self.has_variable_placement,
 		sorted_angle = self.sorted_angle,

@@ -91,8 +91,7 @@ Update_Stamps :: struct {
 }
 
 // What a bucket's dynamic positions, the leader's or a layer's own, were laid
-// out from. It owns nothing. Compare it with `positions_stamp_equal`: `==`
-// compares the matrices of the tile as memory.
+// out from. It owns nothing.
 @(private)
 Positions_Stamp :: struct {
 	// What placement showed: the hidden symbols, their orientations, and
@@ -101,15 +100,21 @@ Positions_Stamp :: struct {
 	// The bucket's cross-tile id revision, so reindexing one bucket
 	// invalidates its own positions without invalidating other layers.
 	cross_tile_ids_revision: u32,
+	// `Symbol_Placement_State.hidden_revision`, so that the labels along lines
+	// are laid out in place over the placements that hide the same ones.
+	hidden_revision:         u32,
 	// For positions that follow the camera, such as those of labels along
-	// lines or at variable anchors: the view, the tile as it drew under
-	// it, and the text's and the icons' translations in tile units.
+	// lines or at variable anchors: the view, the tile, whose projection
+	// follows from both, and the text's and the icons' translations in tile
+	// units.
 	view:                    Maybe(Positions_Stamp_View),
 }
 
 @(private = "file", require_results)
 positions_stamp_equal :: proc(a, b: ^Positions_Stamp) -> bool {
-	if a.placement != b.placement || a.cross_tile_ids_revision != b.cross_tile_ids_revision {
+	if a.placement != b.placement ||
+	   a.cross_tile_ids_revision != b.cross_tile_ids_revision ||
+	   a.hidden_revision != b.hidden_revision {
 		return false
 	}
 	x, x_ok := &a.view.?
@@ -117,18 +122,14 @@ positions_stamp_equal :: proc(a, b: ^Positions_Stamp) -> bool {
 	if !x_ok || !y_ok {
 		return x_ok == y_ok
 	}
-	return(
-		x.view_version == y.view_version &&
-		mln_engine.placed_tile_equal(&x.tile, &y.tile) &&
-		x.translations == y.translations \
-	)
+	return x.view_version == y.view_version && x.tile == y.tile && x.translations == y.translations
 }
 
 // The view that a tile's positions were laid out for.
 @(private)
 Positions_Stamp_View :: struct {
 	view_version: u64,
-	tile:         mln_engine.Placed_Tile,
+	tile:         mln_engine.Overscaled_Tile_ID,
 	translations: [2][2]f32,
 }
 
@@ -173,14 +174,17 @@ shown_shows_run :: proc(
 // Sets the opacities of the bucket's symbols from the placement, and
 // their heights where they stand on its ground. Returns which vertex data
 // changed, with the order of the triangles, which sorting for the map's
-// bearing changes. A symbol seen in an earlier bucket of the layer hides as
-// a duplicate.
+// bearing changes: it sorts only where `resort`, or where nothing sorted them
+// yet. A symbol seen in an earlier bucket of the layer hides as a duplicate.
+// `any_just_reloaded` says whether any of the layer's buckets is `just_reloaded`.
 @(private)
 shown_update_bucket_opacities :: proc(
 	self: ^Shown,
 	bucket: ^Symbol_Bucket,
 	state: ^Symbol_Placement_State,
 	just_reloaded: bool,
+	any_just_reloaded: bool,
+	resort: bool,
 	view: ^mln_engine.View,
 	data: ^Bucket_Placement_Data,
 	seen_cross_tile_ids: ^map[u32]struct{},
@@ -210,17 +214,35 @@ shown_update_bucket_opacities :: proc(
 		},
 	)
 	duplicate_opacity := joint_opacity_state_make({skip_fade = true})
+	// Where no bucket of the layer shows a symbol before placement reaches it,
+	// one without an opacity hides wherever the layer has it, whether it was seen
+	// or not.
+	skips_unplaced := !any_just_reloaded && joint_opacity_state_is_hidden(&default_opacity)
 
 	heights := symbol_heights_make(self.ground, data.tile.id, layout)
-	for pair in ([3]Buffer_And_State{{&bucket.text, &state.text, false}, {&bucket.icon, &state.icon, false}, {&bucket.sdf_icon, &state.sdf_icon, true}}) {
+	on_ground := symbol_heights_on_ground(&heights)
+	was_all_hidden: [3]bool
+	any_was_empty := false
+	for pair, i in ([3]Buffer_And_State{{&bucket.text, &state.text, false}, {&bucket.icon, &state.icon, false}, {&bucket.sdf_icon, &state.sdf_icon, true}}) {
 		vertices := mln_engine.geometry_list_len(&pair.buffer.attribute_data)
-		elevations := vertices if symbol_heights_on_ground(&heights) else 0
+		elevations := vertices if on_ground else 0
+		was_empty := vertices > 0 && len(pair.state.opacity_attribute_data) == 0
 		resized := len(pair.state.opacity_attribute_data) != vertices
 		changes.sort |= resized
 		changes.opacity |= resized || len(pair.state.elevation_attribute_data) != elevations
 		resize(&pair.state.opacity_attribute_data, vertices)
 		resize(&pair.state.elevation_attribute_data, elevations)
+		known := len(pair.state.hidden)
 		resize(&pair.state.hidden, len(pair.buffer.placed_symbols))
+		// The opacities of new runs are those of hidden ones.
+		if was_empty {
+			known = 0
+			any_was_empty = true
+		}
+		if known < len(pair.state.hidden) {
+			slice.fill(pair.state.hidden[known:], true)
+		}
+		was_all_hidden[i] = vertices == 0 || was_empty || pair.state.all_hidden
 		pair.state.all_hidden = true
 	}
 
@@ -238,11 +260,35 @@ shown_update_bucket_opacities :: proc(
 	for &symbol, index in bucket.symbol_instances {
 		id := symbol_placement_state_cross_tile_id(state, index)
 		opacity := duplicate_opacity
-		if id != 0 && id not_in seen_cross_tile_ids {
-			seen_cross_tile_ids[id] = {}
-			opacity = self.symbols.opacities[id] or_else default_opacity
+		if id != 0 {
+			shown, has_opacity := self.symbols.opacities[id]
+			if (has_opacity || !skips_unplaced) && id not_in seen_cross_tile_ids {
+				seen_cross_tile_ids[id] = {}
+				opacity = shown if has_opacity else default_opacity
+			}
 		}
 		hidden := joint_opacity_state_is_hidden(&opacity)
+		if hidden && !on_ground {
+			// The vertices of a hidden run are all the same, so one that was
+			// hidden stays as it is.
+			if text, ok := &symbol.text.?; ok && !was_all_hidden[0] {
+				runs := text_runs_all(&text.runs)
+				for run in text_runs_all_next(&runs) {
+					hidden_changed |= hide_run(&bucket.text, &state.text, run, heights, &changes)
+				}
+			}
+			if icon, ok := &symbol.icon.?; ok && !was_all_hidden[2 if icon.sdf else 1] {
+				bucket_buf, state_buf := &bucket.icon, &state.icon
+				if icon.sdf {
+					bucket_buf, state_buf = &bucket.sdf_icon, &state.sdf_icon
+				}
+				runs := icon_part_runs(icon)
+				for run in icon_part_runs_next(&runs) {
+					hidden_changed |= hide_run(bucket_buf, state_buf, run, heights, &changes)
+				}
+			}
+			continue
+		}
 		if text, ok := &symbol.text.?; ok {
 			vertex := symbol_bucket_opacity_attributes(opacity.text.placed, opacity.text.opacity)
 			line_id := id if !mln_engine.opacity_state_is_hidden(opacity.text) else 0
@@ -270,13 +316,32 @@ shown_update_bucket_opacities :: proc(
 			}
 		}
 	}
+	if mln_style.evaluated_uniform(&layout.symbol_placement) != .Point {
+		for buffer in ([3]^Buffer_Placement_State{&state.text, &state.icon, &state.sdf_icon}) {
+			clear(&buffer.visible_runs)
+			if buffer.all_hidden {
+				continue
+			}
+			for hidden, run in buffer.hidden {
+				if !hidden {
+					append(&buffer.visible_runs, u32(run))
+				}
+			}
+		}
+	}
+	if hidden_changed || any_was_empty {
+		state.hidden_revision += 1
+	}
 	if hidden_changed {
 		// Reindexing another bucket in the same layer can flip duplicate
 		// suppression here without changing this bucket's own revision.
 		state.positions_stamp = nil
 		mln_style.sorted_map_clear(&state.layer_positions_stamps)
 	}
-	changes.sort |= symbol_placement_state_sort_features(state, bucket, f32(-mln_engine.view_bearing_rad(view)))
+	if resort || state.sorted_angle == max(f32) {
+		changes.sort |= symbol_placement_state_sort_features(state, bucket, f32(-mln_engine.view_bearing_rad(view)))
+	}
+	state.opacities_placement = self.stamps.placement
 	return changes
 }
 
@@ -324,11 +389,12 @@ shown_update_bucket_positions :: proc(
 	stamp := Positions_Stamp {
 		placement               = self.stamps.placement,
 		cross_tile_ids_revision = state.cross_tile_ids_revision,
+		hidden_revision         = state.hidden_revision,
 	}
 	if follows_view {
 		stamp.view = Positions_Stamp_View {
 			view_version = self.stamps.view,
-			tile         = tile^,
+			tile         = tile.overscaled_id,
 			translations = {text_translation, icon_translation},
 		}
 	}
@@ -341,9 +407,9 @@ shown_update_bucket_positions :: proc(
 	if laid_out_from != nil && positions_stamp_equal(laid_out_from, &stamp) {
 		return false
 	}
-	same_placement :=
+	same_hidden :=
 		laid_out_from != nil &&
-		laid_out_from.placement == stamp.placement &&
+		laid_out_from.hidden_revision == stamp.hidden_revision &&
 		laid_out_from.cross_tile_ids_revision == stamp.cross_tile_ids_revision
 	laid_out := shown_lay_out_positions(
 		self,
@@ -353,7 +419,7 @@ shown_update_bucket_positions :: proc(
 		tile,
 		layer_id,
 		{text_translation, icon_translation},
-		same_placement,
+		same_hidden,
 	)
 	if !is_follower {
 		state.positions_stamp = stamp
@@ -370,7 +436,8 @@ shown_update_bucket_positions :: proc(
 }
 
 // `shown_update_bucket_positions`' layout, at the text's and the icons'
-// translations in tile units, in that order.
+// translations in tile units, in that order. `same_hidden`: the symbols hidden at
+// the last layout are, with the same ids.
 @(private = "file")
 shown_lay_out_positions :: proc(
 	self: ^Shown,
@@ -380,7 +447,7 @@ shown_lay_out_positions :: proc(
 	tile: ^mln_engine.Placed_Tile,
 	layer_id: Maybe(string),
 	translations: [2][2]f32,
-	same_placement: bool,
+	same_hidden: bool,
 ) -> bool {
 	text_translation, icon_translation := translations[0], translations[1]
 	_, is_follower := layer_id.?
@@ -432,12 +499,13 @@ shown_lay_out_positions :: proc(
 		if len(buffer.map_triangles.segments) == 0 {
 			continue
 		}
-		if same_placement && buf_state.all_hidden && len(buffer.triangles.segments) == 0 {
+		only_lines := len(buffer.triangles.segments) == 0
+		if same_hidden && buf_state.all_hidden && only_lines {
 			continue
 		}
 		// The runs that follow their lines, where not all of them do.
 		follows: []bool
-		if len(buffer.triangles.segments) > 0 {
+		if !only_lines {
 			follows = make([]bool, len(buffer.placed_symbols), context.temp_allocator)
 			for &symbol in bucket.symbol_instances {
 				icon, ok := &symbol.icon.?
@@ -452,13 +520,12 @@ shown_lay_out_positions :: proc(
 				}
 			}
 		}
-		positions, hidden, ids := buffer_placement_state_positions_and_hidden(
-			buf_state,
-			layer_id,
-			mln_engine.geometry_list_len(&buffer.attribute_data),
-		)
+		visible_runs: Maybe([]u32)
+		if same_hidden && len(buf_state.opacity_attribute_data) != 0 {
+			visible_runs = buf_state.visible_runs[:]
+		}
 		history := Line_History {
-			ids          = ids,
+			ids          = buf_state.line_ids[:],
 			orientations = &self.symbols.icon_line_orientations,
 			leader       = !is_follower,
 		}
@@ -468,28 +535,32 @@ shown_lay_out_positions :: proc(
 			size_binder = &bucket.icon_size_binder,
 			translation = icon_translation,
 			alignment   = alignment,
-			history     = history if len(ids) > 0 else nil,
+			history     = history if len(buf_state.line_ids) > 0 else nil,
 		}
-		reproject_line_labels(
-			positions,
+		result := reproject_line_labels(
+			buffer_placement_state_positions(buf_state, layer_id),
+			mln_engine.geometry_list_len(&buffer.attribute_data),
 			buffer.placed_symbols[:],
-			hidden,
+			buf_state.hidden[:],
+			visible_runs,
 			&buffer.pools,
 			&projection,
 			self.line_placer,
 			follows,
 		)
-		laid_out = true
+		buffer_placement_state_set_all_clipped(buf_state, layer_id, !result.any_line_drawn)
+		// A buffer of only labels along lines doesn't draw while none of them is
+		// on screen (`collect_visible_draws`), so its draws needn't copy them.
+		laid_out |= result.changed && (result.any_line_drawn || !only_lines || visible_runs == nil)
 	}
 	rotation_alignment := mln_style.evaluated_uniform(&layout.text_rotation_alignment)
-	if has_text && rotation_alignment != .Viewport && !(same_placement && text_state.all_hidden) {
-		positions, hidden, ids := buffer_placement_state_positions_and_hidden(
-			text_state,
-			layer_id,
-			mln_engine.geometry_list_len(&bucket.text.attribute_data),
-		)
+	if has_text && rotation_alignment != .Viewport && !(same_hidden && text_state.all_hidden) {
+		visible_runs: Maybe([]u32)
+		if same_hidden && len(text_state.opacity_attribute_data) != 0 {
+			visible_runs = text_state.visible_runs[:]
+		}
 		history := Line_History {
-			ids          = ids,
+			ids          = text_state.line_ids[:],
 			orientations = &self.symbols.text_line_orientations,
 			leader       = !is_follower,
 		}
@@ -502,18 +573,21 @@ shown_lay_out_positions :: proc(
 				glyphs = label_alignment_text(layout),
 				keep_upright = mln_style.evaluated_uniform(&layout.text_keep_upright),
 			},
-			history = history if len(ids) > 0 else nil,
+			history = history if len(text_state.line_ids) > 0 else nil,
 		}
-		reproject_line_labels(
-			positions,
+		result := reproject_line_labels(
+			buffer_placement_state_positions(text_state, layer_id),
+			mln_engine.geometry_list_len(&bucket.text.attribute_data),
 			bucket.text.placed_symbols[:],
-			hidden,
+			text_state.hidden[:],
+			visible_runs,
 			&bucket.text.pools,
 			&projection,
 			self.line_placer,
 			nil,
 		)
-		laid_out = true
+		buffer_placement_state_set_all_clipped(text_state, layer_id, !result.any_line_drawn)
+		laid_out |= result.changed && (result.any_line_drawn || visible_runs == nil)
 	}
 	return laid_out
 }
@@ -529,7 +603,7 @@ shown_lay_out_gpu_variable_anchors :: proc(
 ) {
 	allow_vertical := bucket.allow_vertical_placement
 	placed_any := false
-	positions, hidden, _ := buffer_placement_state_positions_and_hidden(
+	positions, hidden := buffer_placement_state_positions_and_hidden(
 		&state.text,
 		layer_id,
 		mln_engine.geometry_list_len(&bucket.text.attribute_data),
@@ -621,7 +695,7 @@ shown_lay_out_variable_anchors :: proc(
 	icon_anchors := make([][2]Maybe([2]f32), len(symbols) if fit_icons else 0, context.temp_allocator)
 	placed_any := false
 	{
-		positions, hidden, _ := buffer_placement_state_positions_and_hidden(
+		positions, hidden := buffer_placement_state_positions_and_hidden(
 			&state.text,
 			layer_id,
 			mln_engine.geometry_list_len(&bucket.text.attribute_data),
@@ -670,7 +744,7 @@ shown_lay_out_variable_anchors :: proc(
 		return
 	}
 	for pair in ([2]Buffer_And_State{{&bucket.icon, &state.icon, false}, {&bucket.sdf_icon, &state.sdf_icon, true}}) {
-		positions, hidden, _ := buffer_placement_state_positions_and_hidden(
+		positions, hidden := buffer_placement_state_positions_and_hidden(
 			pair.state,
 			layer_id,
 			mln_engine.geometry_list_len(&pair.buffer.attribute_data),
@@ -738,7 +812,7 @@ shown_lay_out_orientations :: proc(
 		}
 	}
 	{
-		positions, hidden, _ := buffer_placement_state_positions_and_hidden(
+		positions, hidden := buffer_placement_state_positions_and_hidden(
 			&state.text,
 			layer_id,
 			mln_engine.geometry_list_len(&bucket.text.attribute_data),
@@ -757,7 +831,7 @@ shown_lay_out_orientations :: proc(
 		return
 	}
 	for pair in ([2]Buffer_And_State{{&bucket.icon, &state.icon, false}, {&bucket.sdf_icon, &state.sdf_icon, true}}) {
-		positions, hidden, _ := buffer_placement_state_positions_and_hidden(
+		positions, hidden := buffer_placement_state_positions_and_hidden(
 			pair.state,
 			layer_id,
 			mln_engine.geometry_list_len(&pair.buffer.attribute_data),
@@ -774,6 +848,25 @@ shown_lay_out_orientations :: proc(
 			}
 		}
 	}
+}
+
+// Hides run `run` of `buffer`'s `state`, unless it is hidden. Otherwise
+// `set_run_opacity`.
+@(private = "file")
+hide_run :: proc(
+	buffer: ^Buffer,
+	state: ^Buffer_Placement_State,
+	run: int,
+	heights: Symbol_Heights,
+	changes: ^mln_engine.Bucket_Changes,
+) -> bool {
+	if run < len(state.hidden) && state.hidden[run] {
+		return false
+	}
+	if run < len(state.line_ids) {
+		state.line_ids[run] = 0
+	}
+	return set_run_opacity(buffer, state, run, true, {}, heights, changes)
 }
 
 // Sets run `run` of `buffer`'s `state` hidden or not, and its vertices'

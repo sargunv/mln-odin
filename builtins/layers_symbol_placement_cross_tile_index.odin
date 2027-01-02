@@ -83,9 +83,12 @@ cross_tile_symbol_index_destroy :: proc(self: ^Cross_Tile_Symbol_Index) {
 
 // Gives the symbols of new buckets the layer `id` places, `placed`, of
 // `buckets`, their cross-tile ids in `bucket_states`, and forgets the buckets
-// of the layer it no longer places. Buckets that are indexed already keep their
-// ids until `cross_tile_symbol_index_update_layer_viewports` runs before a
-// placement. `ground` is the ground the symbols stand on, where terrain draws,
+// of the layer that aren't live: those not in `live_bucket_ids`, the instance ids
+// of the buckets that the caller keeps states of, tiles out of view among them, to
+// which it adds the buckets it indexes; or, with nil, those the layer no longer
+// places. So a tile that leaves the view and comes back stays indexed. Buckets that
+// are indexed already keep their ids until
+// `cross_tile_symbol_index_update_layer_viewports` runs before a placement. `ground` is the ground the symbols stand on, where terrain draws,
 // or nil. Copies `id`.
 @(private)
 cross_tile_symbol_index_index_layer :: proc(
@@ -96,6 +99,7 @@ cross_tile_symbol_index_index_layer :: proc(
 	ground: ^mln_engine.Terrain_Elevation,
 	buckets: ^mln_engine.Laid_Buckets,
 	bucket_states: ^map[mln_engine.Changed_Buckets_Wrapped]Symbol_Placement_State,
+	live_bucket_ids: ^map[u32]struct{},
 ) -> Add_Layer_Result {
 	index := mln_style.sorted_map_get_or_insert_with(
 		&self.layers,
@@ -106,7 +110,11 @@ cross_tile_symbol_index_index_layer :: proc(
 		self,
 	)
 
-	clear(&self.current_bucket_ids)
+	live := live_bucket_ids
+	if live == nil {
+		live = &self.current_bucket_ids
+		clear(live)
+	}
 	buckets_added := false
 	for &item in placed {
 		if !is_first_range(&item) {
@@ -126,9 +134,9 @@ cross_tile_symbol_index_index_layer :: proc(
 			viewport := Index_Viewport{view, item.tile.id, &item.tile.projection, ground}
 			buckets_added |= layer_index_add_bucket(index, tile, bucket, state, &self.ids, viewport)
 		}
-		self.current_bucket_ids[state.bucket_instance_id] = {}
+		live[state.bucket_instance_id] = {}
 	}
-	buckets_removed := layer_index_remove_stale_buckets(index, &self.current_bucket_ids)
+	buckets_removed := layer_index_remove_stale_buckets(index, live)
 	return {buckets_added = buckets_added, buckets_removed = buckets_removed}
 }
 

@@ -2,6 +2,7 @@
 #+private file
 package mln_builtins
 
+import "core:strings"
 import "core:testing"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
@@ -60,6 +61,101 @@ layers__symbol__placement__tests__a_placement_settles_once_its_symbols_fade_in :
 	defer symbols_destroy(&hidden)
 	placed := symbols_continuous_commit(&hidden, &faded, 0.5)
 	testing.expectf(t, placed == mln_engine.Placed{changed = true, settled = false}, "a symbol fading out: %v", placed)
+}
+
+// Buckets of which one is laid, or none. An `mln_engine.Laid_Buckets`.
+Fake_Buckets :: struct {
+	using laid_buckets: mln_engine.Laid_Buckets,
+	key:                mln_engine.Bucket_Key,
+	id:                 Maybe(mln_engine.Simple_Identity),
+}
+
+@(rodata)
+fake_buckets_vtable := mln_engine.Laid_Buckets_VTable {
+	id = proc(
+		self: ^mln_engine.Laid_Buckets,
+		key: ^mln_engine.Bucket_Key,
+	) -> (
+		id: mln_engine.Simple_Identity,
+		ok: bool,
+	) {
+		buckets := container_of(self, Fake_Buckets, "laid_buckets")
+		id = buckets.id.? or_return
+		return id, buckets.key == key^
+	},
+	bucket = proc(self: ^mln_engine.Laid_Buckets, key: ^mln_engine.Bucket_Key) -> ^mln_engine.Erased_Bucket {
+		return nil
+	},
+}
+
+@(test)
+layers__symbol__placement__tests__sync_bucket_states_evicts_distant_inactive_world_copies :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	canonical := mln_style.canonical_tile_id_make(1, 0, 0)
+	key := mln_engine.Bucket_Key {
+		tile = mln_engine.data_tile_id_make(1, canonical),
+	}
+	id :: mln_engine.Simple_Identity(1)
+	placement := symbol_placement_default(context.allocator)
+	defer symbol_placement_destroy(&placement)
+	style := mln_style.layer_style_create(
+		&mln_style.symbol_style_layer_type,
+		strings.clone("sym"),
+		strings.clone("src"),
+	)
+	defer support.arc_release(style)
+	layer := symbol_placement_next_layer(&placement, 0, style)
+	overscaled := mln_engine.overscaled_tile_id_make(1, 0, canonical)
+	append(
+		&layer.placement_data,
+		Bucket_Placement_Data {
+			bucket = key,
+			tile = {id = mln_engine.overscaled_tile_id_to_unwrapped(overscaled), overscaled_id = overscaled},
+			source_id = support.shared_string_create("src"),
+		},
+	)
+	bucket: Symbol_Bucket
+	for wrap in i16(-2) ..= 2 {
+		state := symbol_placement_state_make(&bucket)
+		state.bucket_instance_id = 1
+		state.bucket_key = key
+		placement.bucket_states[{bucket = id, wrap = wrap}] = state
+	}
+	expect_wraps :: proc(t: ^testing.T, placement: ^Symbol_Placement, expected: []i16, loc := #caller_location) {
+		testing.expect_value(t, len(placement.bucket_states), len(expected), loc = loc)
+		for wrap in expected {
+			testing.expectf(
+				t,
+				Symbol_Placement_Bucket_State{bucket = id, wrap = wrap} in placement.bucket_states,
+				"no state of wrap %d",
+				wrap,
+				loc = loc,
+			)
+		}
+	}
+
+	// The wraps next to the active 0 stay, and those past them go.
+	live := Fake_Buckets {
+		laid_buckets = {&fake_buckets_vtable},
+		key          = key,
+		id           = id,
+	}
+	symbol_placement_sync_bucket_states(&placement, &live.laid_buckets, false)
+	expect_wraps(t, &placement, {-1, 0, 1})
+
+	// A wrap jump moves -1 to -2, which the next sync evicts.
+	symbol_placement_handle_wrap_jump(&placement, -1)
+	symbol_placement_sync_bucket_states(&placement, &live.laid_buckets, false)
+	expect_wraps(t, &placement, {-1, 0})
+
+	// Once the bucket isn't laid any more, no wrap stays.
+	bucket_placement_data_destroy(&layer.placement_data[0])
+	clear(&layer.placement_data)
+	evicted := Fake_Buckets {
+		laid_buckets = {&fake_buckets_vtable},
+	}
+	symbol_placement_sync_bucket_states(&placement, &evicted.laid_buckets, false)
+	expect_wraps(t, &placement, {})
 }
 
 @(test)
@@ -148,12 +244,12 @@ port__layers__symbol__placement__state__follower_layers_have_their_own_positions
 	testkit.begin(t)
 	state := buffer_placement_state_make(2)
 	defer buffer_placement_state_destroy(&state)
-	leader, hidden, _ := buffer_placement_state_positions_and_hidden(&state, nil, 4)
+	leader, hidden := buffer_placement_state_positions_and_hidden(&state, nil, 4)
 	testing.expect_value(t, len(hidden), 2)
 	testing.expect(t, !hidden[0] && !hidden[1])
 	append(leader, Symbol_Dynamic_Layout_Vertex{{1.0, 0.0, 0.0, 0.0}})
 	testing.expect_value(t, len(buffer_placement_state_dynamic_attribute_data(&state, "a")), 1)
-	follower, _, _ := buffer_placement_state_positions_and_hidden(&state, "a", 4)
+	follower, _ := buffer_placement_state_positions_and_hidden(&state, "a", 4)
 	testing.expect_value(t, cap(follower), 4)
 	append(
 		follower,
@@ -167,7 +263,7 @@ port__layers__symbol__placement__state__follower_layers_have_their_own_positions
 		testing.expect_value(t, len(buffer_placement_state_dynamic_attribute_data(state_, "b")), 1)
 	}
 	// Laying them out again clears them.
-	again, _, _ := buffer_placement_state_positions_and_hidden(&state, "a", 4)
+	again, _ := buffer_placement_state_positions_and_hidden(&state, "a", 4)
 	testing.expect_value(t, len(again), 0)
 	testing.expect_value(t, len(buffer_placement_state_dynamic_attribute_data(&clone, "a")), 2)
 	state.sorted_indexes = make([dynamic]u16, 3)

@@ -50,7 +50,7 @@ layers__symbol__layer__tests__cross_tile_sort_groups_all_icons_before_text_regar
 	}{{2, false}, {2, true}, {0, false}, {0, true}, {1, false}, {1, true}}
 	draws: [len(arrived)]Ordered_Draw
 	for draw, i in arrived {
-		draws[i] = {order_key(0.0, draw.is_text, draw.x), i, 0}
+		draws[i] = {order_key(0.0, draw.is_text, draw.x), i, nil}
 	}
 	sort_ordered_draws(draws[:])
 	order: [len(arrived)]int

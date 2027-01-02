@@ -180,8 +180,10 @@ when mln_engine.FEATURE_BENCH {
 		defer line_placer_scratch_destroy(&scratch)
 		reproject_line_labels(
 			&vertices,
+			4 * pool_range_len(symbol.glyph_offsets),
 			{symbol},
 			{},
+			nil,
 			&pools,
 			&Line_Label_Projection {
 				projector = &projector,

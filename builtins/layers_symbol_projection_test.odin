@@ -136,8 +136,10 @@ layers__symbol__projection__tests__a_viewport_label_is_spaced_by_the_size_its_gl
 	defer line_placer_scratch_destroy(&scratch)
 	reproject_line_labels(
 		&vertices,
+		4 * pool_range_len(symbol.glyph_offsets),
 		{symbol},
 		{},
+		nil,
 		&pools,
 		&Line_Label_Projection {
 			projector = &projector,
@@ -223,8 +225,10 @@ layers__symbol__projection__tests__line_label_behind_the_camera_is_hidden :: pro
 	defer line_placer_scratch_destroy(&scratch)
 	reproject_line_labels(
 		&vertices,
+		4 * pool_range_len(symbol.glyph_offsets),
 		{symbol},
 		{},
+		nil,
 		&pools,
 		&Line_Label_Projection {
 			projector = &projector,
@@ -448,8 +452,10 @@ projection_golden_case :: proc(t: ^testing.T, line: ^Golden_Line, rest: ^string,
 	defer line_placer_scratch_destroy(&scratch)
 	reproject_line_labels(
 		&vertices,
+		4 * len(pools.glyph_offsets),
 		symbols,
 		hidden,
+		nil,
 		&pools,
 		&Line_Label_Projection {
 			projector = &projector,

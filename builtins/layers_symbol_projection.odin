@@ -2,6 +2,7 @@ package mln_builtins
 
 import "core:math"
 import "core:math/linalg"
+import "core:slice"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
@@ -106,10 +107,27 @@ add_dynamic_attributes :: proc(
 	append_copies(vertices, 4, symbol_bucket_dynamic_layout_attributes(anchor, angle, height))
 }
 
+// The vertex of a glyph placed where nothing draws.
+@(private = "file", rodata)
+hidden_vertex := Symbol_Dynamic_Layout_Vertex {
+	a1 = {math.NEG_INF_F32, math.NEG_INF_F32, 0.0, 0.0},
+}
+
 // Appends the vertices of `glyph_count` glyphs placed where nothing draws.
 @(private)
 hide_glyphs :: proc(glyph_count: int, vertices: ^[dynamic]Symbol_Dynamic_Layout_Vertex) {
-	append_copies(vertices, 4 * glyph_count, symbol_bucket_dynamic_layout_attributes(math.NEG_INF_F32, 0.0, 0.0))
+	append_copies(vertices, 4 * glyph_count, hidden_vertex)
+}
+
+// Hides the glyphs `quads` of a run, unless its first one is hidden, and
+// returns whether that changed anything.
+@(private = "file")
+hide_quads_if_finite :: proc(quads: [][4]Symbol_Dynamic_Layout_Vertex) -> bool {
+	if len(quads) == 0 || !support.is_finite(quads[0][0].a1.x) {
+		return false
+	}
+	slice.fill(quads, hidden_vertex)
+	return true
 }
 
 // Appends `n` copies of `value` to `list`.
@@ -897,22 +915,23 @@ label_placer_orient :: proc(
 	return placement, .None
 }
 
-// Appends the vertices of the label's glyphs, turned to follow the line
-// where `rotate_to_line`, flipping if `keep_upright` finds the unflipped
-// label upside down. Returns how the label reads now; nil without glyphs.
+// Writes the vertices of the label's glyphs into `out`, one quad for each,
+// turned to follow the line where `rotate_to_line`, flipping if `keep_upright`
+// finds the unflipped label upside down. Returns how the label reads now; nil
+// without glyphs.
 @(private = "file", require_results)
 label_placer_place_glyphs :: proc(
 	self: ^Label_Placer,
 	keep_upright: bool,
 	rotate_to_line: bool,
-	vertices: ^[dynamic]Symbol_Dynamic_Layout_Vertex,
+	out: [][4]Symbol_Dynamic_Layout_Vertex,
 ) -> (
 	orientation: Maybe(Line_Orientation),
 	err: Line_Unplaced,
 ) {
-	push :: proc(glyph: Placed_Glyph, rotate_to_line: bool, vertices: ^[dynamic]Symbol_Dynamic_Layout_Vertex) {
+	write :: proc(glyph: Placed_Glyph, rotate_to_line: bool, quad: ^[4]Symbol_Dynamic_Layout_Vertex) {
 		angle := glyph.angle if rotate_to_line else 0.0
-		add_dynamic_attributes(glyph.point, angle, glyph.height, vertices)
+		quad^ = symbol_bucket_dynamic_layout_attributes(glyph.point, angle, glyph.height)
 	}
 	placement := label_placer_orient(self, keep_upright) or_return
 	flip: bool
@@ -920,22 +939,22 @@ label_placer_place_glyphs :: proc(
 	case Line_Placement_Empty:
 		return nil, .None
 	case Line_Placement_Single:
-		push(placed.glyph, rotate_to_line, vertices)
+		write(placed.glyph, rotate_to_line, &out[0])
 		flip = placed.flip
 	case Line_Placement_Span:
-		push(placed.first, rotate_to_line, vertices)
+		write(placed.first, rotate_to_line, &out[0])
 		if offsets := self.label.glyph_offsets; len(offsets) >= 2 {
-			for offset in offsets[1:len(offsets) - 1] {
+			for offset, i in offsets[1:len(offsets) - 1] {
 				// Between two glyphs that fit, every glyph fits; one that
 				// rounding puts off the line is hidden.
 				hidden := Placed_Glyph {
 					point = math.NEG_INF_F32,
 				}
 				glyph := label_placer_glyph_at(self, offset, placed.flip) or_else hidden
-				push(glyph, rotate_to_line, vertices)
+				write(glyph, rotate_to_line, &out[i + 1])
 			}
 		}
-		push(placed.last, rotate_to_line, vertices)
+		write(placed.last, rotate_to_line, &out[len(out) - 1])
 		flip = placed.flip
 	}
 	tangent, has_tangent := projection_line_label_tangent(&self.label)
@@ -1106,22 +1125,39 @@ Line_Label_Projection :: struct {
 	history:     Maybe(Line_History),
 }
 
-// Replaces `vertices` with those of each glyph of the line labels
-// `symbols`, placed along their lines by `projection`. A symbol whose flag in
-// `follows_line` is unset draws at its anchor; one past the flags' end follows
-// its line. The leader's labels leave their orientations in the projection's
-// history.
+// What `reproject_line_labels` did.
+@(private)
+Line_Reproject_Result :: struct {
+	// Whether a run that follows its line shows on screen.
+	any_line_drawn: bool,
+	// Whether it wrote any vertex.
+	changed:        bool,
+}
+
+// Writes the `vertex_count` vertices of each glyph of the line labels
+// `symbols` into `vertices`, placed along their lines by `projection`. A symbol
+// whose flag in `follows_line` is unset draws at its anchor; one past the flags'
+// end follows its line. The leader's labels leave their orientations in the
+// projection's history.
+//
+// With `visible_runs`, the indices of the symbols that aren't hidden, and
+// `vertices` already of the same hidden symbols, it writes only those, in place:
+// the hidden ones are hidden there already, as is one that was off screen.
 //
 // Borrows every argument.
 @(private)
 reproject_line_labels :: proc(
 	vertices: ^[dynamic]Symbol_Dynamic_Layout_Vertex,
+	vertex_count: int,
 	symbols: []Placed_Symbol,
 	hidden: []bool,
+	visible_runs: Maybe([]u32),
 	pools: ^Placed_Symbol_Pools,
 	projection: ^Line_Label_Projection,
 	scratch: ^Line_Placer_Scratch,
 	follows_line: []bool,
+) -> (
+	result: Line_Reproject_Result,
 ) {
 	tile_projector := projection.projector
 	heights := projection.heights
@@ -1149,22 +1185,36 @@ reproject_line_labels :: proc(
 		scratch     = scratch,
 	}
 
-	clear(vertices)
+	runs, in_place := visible_runs.?
+	in_place &&= len(vertices) == vertex_count
+	if !in_place {
+		clear(vertices)
+		append_copies(vertices, vertex_count, hidden_vertex)
+		result.changed = true
+	}
+	quads := slice.reinterpret([][4]Symbol_Dynamic_Layout_Vertex, vertices[:])
 	// A label's vertical glyphs come right after its horizontal ones, and
 	// show only when those find the line steep.
-	show_vertical := false
-	for &symbol, index in symbols {
-		glyph_count := pool_range_len(symbol.glyph_offsets)
+	show_vertical_run := -1
+	count := len(runs) if in_place else len(symbols)
+	for i in 0 ..< count {
+		index := int(runs[i]) if in_place else i
+		if index >= len(symbols) {
+			continue
+		}
+		symbol := &symbols[index]
+		run_quads := pool_range_of(symbol.glyph_offsets, quads)
 		if index < len(follows_line) && !follows_line[index] {
-			for _ in 0 ..< glyph_count {
-				add_dynamic_attributes(symbol.anchor_point, 0.0, 0.0, vertices)
+			if !in_place {
+				slice.fill(run_quads, symbol_bucket_dynamic_layout_attributes(symbol.anchor_point, 0.0, 0.0))
 			}
 			continue
 		}
-		vertical_shows := show_vertical
-		show_vertical = false
+		vertical_shows := show_vertical_run == index
 		if (index < len(hidden) && hidden[index]) || (symbol.writing_modes == .Vertical && !vertical_shows) {
-			hide_glyphs(glyph_count, vertices)
+			if in_place {
+				result.changed |= hide_quads_if_finite(run_quads)
+			}
 			continue
 		}
 
@@ -1183,12 +1233,14 @@ reproject_line_labels :: proc(
 		if (alignment.glyphs.pitch == .Map && anchor.occluded) ||
 		   viewport_clipped ||
 		   !(abs(anchor.point.x) <= clip_extent.x && abs(anchor.point.y) <= clip_extent.y) {
-			hide_glyphs(glyph_count, vertices)
+			if in_place {
+				result.changed |= hide_quads_if_finite(run_quads)
+			}
 			continue
 		}
 
 		font_size := drawn_font_size(
-			evaluate_size_for_feature(&sizes, &symbol),
+			evaluate_size_for_feature(&sizes, symbol),
 			alignment.glyphs.pitch,
 			f32(anchor.signed_distance_from_camera),
 			camera_to_center,
@@ -1197,7 +1249,7 @@ reproject_line_labels :: proc(
 			font_size *= f32(mln_engine.tile_projector_map_aligned_scale_at(tile_projector, &tile_anchor))
 		}
 
-		line := projection_line_label_make(&symbol, pools)
+		line := projection_line_label_make(symbol, pools)
 		id := history.ids[index] if index < len(history.ids) else 0
 		if id != 0 {
 			line.previous = line_orientations_get(history.orientations, id)
@@ -1207,12 +1259,22 @@ reproject_line_labels :: proc(
 			&label,
 			alignment.keep_upright,
 			alignment.glyphs.rotation == .Map,
-			vertices,
+			run_quads,
 		)
 		if unplaced != .None {
-			show_vertical = unplaced == .Use_Vertical
-			hide_glyphs(glyph_count, vertices)
+			if unplaced == .Use_Vertical {
+				show_vertical_run = index + 1
+			}
+			if in_place {
+				result.changed |= hide_quads_if_finite(run_quads)
+			}
 			continue
+		}
+		if len(run_quads) != 0 {
+			result = {
+				any_line_drawn = true,
+				changed        = true,
+			}
 		}
 		// Only the visible leader owns the orientation. Translated layers
 		// sharing this placement must not overwrite it.
@@ -1220,4 +1282,5 @@ reproject_line_labels :: proc(
 			history.orientations[id] = orientation
 		}
 	}
+	return result
 }

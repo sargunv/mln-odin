@@ -159,3 +159,57 @@ layers__symbol__placement__vertices__tests__line_labels_lay_out_again_whenever_t
 	testing.expect(t, frames_update(&frames, false, &there, nil), "the terrain gone")
 	testing.expect(t, !frames_update(&frames, false, &there, nil))
 }
+
+@(test)
+layers__symbol__placement__vertices__tests__text_only_bucket_keeps_hidden_revision_stable_on_unchanged_opacity_update :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	frames := frames_make(true)
+	defer frames_destroy(&frames)
+	text := &frames.bucket.text
+	resize(mln_engine.geometry_list_values(&text.attribute_data), 4)
+	append(&text.pools.glyph_offsets, 0.0)
+	append(
+		&text.placed_symbols,
+		Placed_Symbol {
+			lower_size = 16.0,
+			upper_size = 16.0,
+			writing_modes = .Horizontal,
+			glyph_offsets = {start = 0, len = 1},
+			glyph_span = {0.0, 1.0},
+			glyph_center_span = {0.0, 1.0},
+		},
+	)
+	append(
+		&frames.bucket.symbol_instances,
+		Symbol_Instance{text = Text_Part{runs = {horizontal = {u32(0), nil, nil}}, box_scale = 1.0}},
+	)
+	symbol_placement_state_destroy(&frames.state)
+	frames.state = symbol_placement_state_make(&frames.bucket)
+	frames.state.cross_tile_ids[0] = 1
+	frames.symbols.opacities[1] = joint_opacity_state_make({text = true, skip_fade = true})
+
+	view := view_at(-76.0)
+	defer mln_engine.view_destroy(&view)
+	id := mln_engine.overscaled_tile_id_with_zxy(6, 0, 6, 18, 24)
+	data := Bucket_Placement_Data {
+		bucket = {tile = mln_engine.data_tile_id_from_canonical_tile_id(id.canonical)},
+		tile = {id = mln_engine.overscaled_tile_id_to_unwrapped(id), overscaled_id = id},
+	}
+	shown := Shown {
+		continuous = true,
+		symbols = &frames.symbols,
+		stamps = {placement = 1, view = 1},
+		line_placer = &frames.line_placer,
+	}
+	revisions: [2]u32
+	for &revision in revisions {
+		seen: map[u32]struct{}
+		defer delete(seen)
+		shown_update_bucket_opacities(&shown, &frames.bucket, &frames.state, false, false, false, &view, &data, &seen)
+		revision = frames.state.hidden_revision
+	}
+	testing.expect(t, revisions[0] != 0, "the first update fills the text's opacities")
+	testing.expect_value(t, revisions[1], revisions[0])
+}
