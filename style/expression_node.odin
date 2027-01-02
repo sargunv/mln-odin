@@ -53,10 +53,10 @@ Node :: union #no_nil {
 	^Interpolate, // Owned.
 	^Let, // Owned.
 	^Var, // Owned.
-	^Collator_Expression, // Owned.
+	^Collator_Expression, // Owned. wire:"when=FEATURE_LOCALE"
 	^Format_Expression, // Owned.
 	^Image_Expression, // Owned.
-	^Number_Format, // Owned.
+	^Number_Format, // Owned. wire:"when=FEATURE_LOCALE"
 	^Within, // Owned. wire:"when=FEATURE_SPATIAL_EXPRESSIONS"
 	^Distance, // Owned. wire:"when=FEATURE_SPATIAL_EXPRESSIONS"
 	^Semiliteral, // Owned.
@@ -115,13 +115,17 @@ node_clone :: proc(n: ^Node, allocator := context.allocator) -> Node {
 	case ^Var:
 		return new_clone(var_clone(v, allocator), allocator)
 	case ^Collator_Expression:
-		return new_clone(collator_expression_clone(v, allocator), allocator)
+		when FEATURE_LOCALE {
+			return new_clone(collator_expression_clone(v, allocator), allocator)
+		}
 	case ^Format_Expression:
 		return new_clone(format_expression_clone(v, allocator), allocator)
 	case ^Image_Expression:
 		return new_clone(image_expression_clone(v, allocator), allocator)
 	case ^Number_Format:
-		return new_clone(number_format_clone(v, allocator), allocator)
+		when FEATURE_LOCALE {
+			return new_clone(number_format_clone(v, allocator), allocator)
+		}
 	case ^Within:
 		when FEATURE_SPATIAL_EXPRESSIONS {
 			return new_clone(within_clone(v, allocator), allocator)
@@ -201,8 +205,10 @@ node_equal :: proc(a, b: ^Node) -> bool {
 		w := b.(^Var) or_return
 		return var_equal(v, w)
 	case ^Collator_Expression:
-		w := b.(^Collator_Expression) or_return
-		return collator_expression_equal(v, w)
+		when FEATURE_LOCALE {
+			w := b.(^Collator_Expression) or_return
+			return collator_expression_equal(v, w)
+		}
 	case ^Format_Expression:
 		w := b.(^Format_Expression) or_return
 		return format_expression_equal(v, w)
@@ -210,8 +216,10 @@ node_equal :: proc(a, b: ^Node) -> bool {
 		w := b.(^Image_Expression) or_return
 		return image_expression_equal(v, w)
 	case ^Number_Format:
-		w := b.(^Number_Format) or_return
-		return number_format_equal(v, w)
+		when FEATURE_LOCALE {
+			w := b.(^Number_Format) or_return
+			return number_format_equal(v, w)
+		}
 	case ^Within:
 		when FEATURE_SPATIAL_EXPRESSIONS {
 			w := b.(^Within) or_return
@@ -858,13 +866,17 @@ expr_serialize :: proc(e: ^Expr, allocator := context.allocator) -> Feature_Valu
 	case ^Var:
 		return var_serialize(n, allocator)
 	case ^Collator_Expression:
-		return collator_expression_serialize(n, allocator)
+		when FEATURE_LOCALE {
+			return collator_expression_serialize(n, allocator)
+		}
 	case ^Format_Expression:
 		return format_expression_serialize(n, allocator)
 	case ^Image_Expression:
 		return image_expression_serialize(n, allocator)
 	case ^Number_Format:
-		return number_format_serialize(n, allocator)
+		when FEATURE_LOCALE {
+			return number_format_serialize(n, allocator)
+		}
 	case ^Within:
 		when FEATURE_SPATIAL_EXPRESSIONS {
 			return within_serialize(n, allocator)
@@ -1071,7 +1083,9 @@ expr_evaluate :: proc(
 	case ^Var:
 		return expr_evaluate(&n.value.expr, cx, allocator)
 	case ^Collator_Expression:
-		return collator_expression_evaluate(n, cx, allocator)
+		when FEATURE_LOCALE {
+			return collator_expression_evaluate(n, cx, allocator)
+		}
 	case ^Format_Expression:
 		return format_expression_evaluate(n, cx, allocator)
 	case ^Image_Expression:
@@ -1250,10 +1264,11 @@ expr_eval_str :: proc(e: ^Expr, cx: ^Evaluation_Context) -> (value: string, err:
 	case ^Var:
 		return expr_eval_str(&n.value.expr, cx)
 	case ^Number_Format:
-		return number_format_eval_str(n, cx, context.temp_allocator)
-	case:
-		return via_value(string, e, cx)
+		when FEATURE_LOCALE {
+			return number_format_eval_str(n, cx, context.temp_allocator)
+		}
 	}
+	return via_value(string, e, cx)
 }
 
 // Evaluates a color-typed expression.
@@ -1369,13 +1384,17 @@ node_operand :: proc(n: ^Node, i: int) -> (operand: ^Expr, ok: bool) {
 	case ^Let:
 		return let_operand(v, i)
 	case ^Collator_Expression:
-		return collator_expression_operand(v, i)
+		when FEATURE_LOCALE {
+			return collator_expression_operand(v, i)
+		}
 	case ^Format_Expression:
 		return format_expression_operand(v, i)
 	case ^Image_Expression:
 		return &v.image_id, i == 0
 	case ^Number_Format:
-		return number_format_operand(v, i)
+		when FEATURE_LOCALE {
+			return number_format_operand(v, i)
+		}
 	}
 	return nil, false
 }

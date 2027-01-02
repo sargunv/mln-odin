@@ -307,62 +307,66 @@ port__expression__forms__operands_of_another_type :: proc(t: ^testing.T) {
 	sections, is_formatted := value.(Formatted)
 	testing.expect(t, err == nil && is_formatted && sections.sections[0].vertical_align == nil)
 
-	collator :: proc(case_sensitive, diacritic_sensitive: Expression_Value, locale: Maybe(Expr)) -> Expr {
-		form := Collator_Expression {
-			case_sensitive      = expr_literal(case_sensitive),
-			diacritic_sensitive = expr_literal(diacritic_sensitive),
-			locale              = locale,
+	when FEATURE_LOCALE {
+		collator :: proc(case_sensitive, diacritic_sensitive: Expression_Value, locale: Maybe(Expr)) -> Expr {
+			form := Collator_Expression {
+				case_sensitive      = expr_literal(case_sensitive),
+				diacritic_sensitive = expr_literal(diacritic_sensitive),
+				locale              = locale,
+			}
+			return expr_make(new_clone(form, context.temp_allocator))
 		}
-		return expr_make(new_clone(form, context.temp_allocator))
+		expect(t, collator(f64(1), true, nil), "", NOT_A_BOOLEAN)
+		expect(t, collator(true, f64(1), nil), "", NOT_A_BOOLEAN)
+		expect(t, collator(f64(1), true, expr_literal(f64(1))), "", NOT_A_STRING)
 	}
-	expect(t, collator(f64(1), true, nil), "", NOT_A_BOOLEAN)
-	expect(t, collator(true, f64(1), nil), "", NOT_A_BOOLEAN)
-	expect(t, collator(f64(1), true, expr_literal(f64(1))), "", NOT_A_STRING)
 }
 
-// A collator of literal options is made once: it crosses the wire as one that
-// will be, and one that reads the feature as one that never is.
-@(test)
-port__expression__forms__collator__literal_options_make_one_collator :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
-		return
-	}
-	COLLATORS :: [?]string {
-		`["collator", {"locale": "de"}]`,
-		`["collator", {"case-sensitive": true, "diacritic-sensitive": true}]`,
-		`["collator", {"case-sensitive": ["boolean", ["get", "a"]]}]`,
-		`["collator", {"diacritic-sensitive": ["boolean", ["get", "a"]]}]`,
-		`["collator", {"locale": ["string", ["get", "a"]]}]`,
-	}
-	for json_, i in COLLATORS {
-		e := parsed(t, json_)
-		defer support.arc_release(e)
-		read := wire_copy(t, &e.expr)
-		defer support.arc_release(read)
-		copy := shared_expr_create(e.expr)
-		defer support.arc_release(copy)
-		for expression in ([]^Expr{&e.expr, &read.expr, &copy.expr}) {
-			form, _ := expression.node.(^Collator_Expression)
-			testing.expectf(t, (form.constant != nil) == (i < 2), "%s", json_)
+when FEATURE_LOCALE {
+	// A collator of literal options is made once: it crosses the wire as one that
+	// will be, and one that reads the feature as one that never is.
+	@(test)
+	port__expression__forms__collator__literal_options_make_one_collator :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+			return
 		}
-		if i >= 2 {
-			continue
+		COLLATORS :: [?]string {
+			`["collator", {"locale": "de"}]`,
+			`["collator", {"case-sensitive": true, "diacritic-sensitive": true}]`,
+			`["collator", {"case-sensitive": ["boolean", ["get", "a"]]}]`,
+			`["collator", {"diacritic-sensitive": ["boolean", ["get", "a"]]}]`,
+			`["collator", {"locale": ["string", ["get", "a"]]}]`,
 		}
-		// The first evaluation makes the collator that the others share.
-		cx := Evaluation_Context {
-			zoom = 0,
+		for json_, i in COLLATORS {
+			e := parsed(t, json_)
+			defer support.arc_release(e)
+			read := wire_copy(t, &e.expr)
+			defer support.arc_release(read)
+			copy := shared_expr_create(e.expr)
+			defer support.arc_release(copy)
+			for expression in ([]^Expr{&e.expr, &read.expr, &copy.expr}) {
+				form, _ := expression.node.(^Collator_Expression)
+				testing.expectf(t, (form.constant != nil) == (i < 2), "%s", json_)
+			}
+			if i >= 2 {
+				continue
+			}
+			// The first evaluation makes the collator that the others share.
+			cx := Evaluation_Context {
+				zoom = 0,
+			}
+			first, first_err := expr_evaluate(&e.expr, &cx)
+			defer expression_value_destroy(&first)
+			second, second_err := expr_evaluate(&e.expr, &cx)
+			defer expression_value_destroy(&second)
+			testing.expect(t, first_err == nil && second_err == nil)
+			testing.expect(t, expression_value_equal(&first, &second))
+			made_copy := shared_expr_create(e.expr)
+			defer support.arc_release(made_copy)
+			third, third_err := expr_evaluate(&made_copy.expr, &cx)
+			defer expression_value_destroy(&third)
+			testing.expect(t, third_err == nil && expression_value_equal(&first, &third))
 		}
-		first, first_err := expr_evaluate(&e.expr, &cx)
-		defer expression_value_destroy(&first)
-		second, second_err := expr_evaluate(&e.expr, &cx)
-		defer expression_value_destroy(&second)
-		testing.expect(t, first_err == nil && second_err == nil)
-		testing.expect(t, expression_value_equal(&first, &second))
-		made_copy := shared_expr_create(e.expr)
-		defer support.arc_release(made_copy)
-		third, third_err := expr_evaluate(&made_copy.expr, &cx)
-		defer expression_value_destroy(&third)
-		testing.expect(t, third_err == nil && expression_value_equal(&first, &third))
 	}
 }

@@ -250,14 +250,17 @@ comparison_eval_bool :: proc(self: ^Comparison, params: ^Evaluation_Context) -> 
 		if collator_expr == nil {
 			return cmp_op_holds(self.op, slice.cmp(a_string, b_string)), nil
 		}
-		collator := expr_evaluate_ref(collator_expr, params) or_return
-		defer expr_evaluate_ref_destroy(collator_expr, &collator)
-		collator_value, ok := &collator.(Locale_Collator)
-		if !ok {
-			expected := Type(Type_Collator{})
-			return false, evaluation_error_type_mismatch(&expected, &collator)
+		// Without the feature nothing makes a collator.
+		when FEATURE_LOCALE {
+			collator := expr_evaluate_ref(collator_expr, params) or_return
+			defer expr_evaluate_ref_destroy(collator_expr, &collator)
+			collator_value, ok := &collator.(Locale_Collator)
+			if !ok {
+				expected := Type(Type_Collator{})
+				return false, evaluation_error_type_mismatch(&expected, &collator)
+			}
+			return cmp_op_holds(self.op, platform_collator_compare(collator_value.collator, a_string, b_string)), nil
 		}
-		return cmp_op_holds(self.op, platform_collator_compare(collator_value.collator, a_string, b_string)), nil
 	}
 	return false, nil
 }

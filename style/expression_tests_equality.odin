@@ -91,7 +91,8 @@ expression__tests__equality__expressions_equal_only_what_they_parse_alike :: pro
 	for entry in entries {
 		if strings.has_suffix(entry.name, ".a.json") {
 			name := entry.name[:len(entry.name) - len(".a.json")]
-			if !has_left_out_operator(name) {
+			locale := strings.has_prefix(name, "collator") || strings.has_prefix(name, "number-format")
+			if !has_left_out_operator(name) && (FEATURE_LOCALE || !locale) {
 				append(&names, name)
 			}
 		}

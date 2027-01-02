@@ -70,8 +70,10 @@ node_write :: proc(self: ^Node, w: ^mln_wire.Writer) {
 		mln_wire.write_tag(w, 18)
 		var_write(v, w)
 	case ^Collator_Expression:
-		mln_wire.write_tag(w, 19)
-		collator_expression_write(v, w)
+		when FEATURE_LOCALE {
+			mln_wire.write_tag(w, 19)
+			collator_expression_write(v, w)
+		}
 	case ^Format_Expression:
 		mln_wire.write_tag(w, 20)
 		format_expression_write(v, w)
@@ -79,8 +81,10 @@ node_write :: proc(self: ^Node, w: ^mln_wire.Writer) {
 		mln_wire.write_tag(w, 21)
 		image_expression_write(v, w)
 	case ^Number_Format:
-		mln_wire.write_tag(w, 22)
-		number_format_write(v, w)
+		when FEATURE_LOCALE {
+			mln_wire.write_tag(w, 22)
+			number_format_write(v, w)
+		}
 	case ^Within:
 		when FEATURE_SPATIAL_EXPRESSIONS {
 			mln_wire.write_tag(w, 23)
@@ -192,9 +196,14 @@ node_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where
 		value = variant
 		variant^ = var_read(type_of(variant^), r) or_return
 	case 19:
-		variant := new(Collator_Expression)
-		value = variant
-		variant^ = collator_expression_read(type_of(variant^), r) or_return
+		when FEATURE_LOCALE {
+			variant := new(Collator_Expression)
+			value = variant
+			variant^ = collator_expression_read(type_of(variant^), r) or_return
+		} else {
+			mln_wire.reader_fail_tag(r)
+			return
+		}
 	case 20:
 		variant := new(Format_Expression)
 		value = variant
@@ -204,9 +213,14 @@ node_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where
 		value = variant
 		variant^ = image_expression_read(type_of(variant^), r) or_return
 	case 22:
-		variant := new(Number_Format)
-		value = variant
-		variant^ = number_format_read(type_of(variant^), r) or_return
+		when FEATURE_LOCALE {
+			variant := new(Number_Format)
+			value = variant
+			variant^ = number_format_read(type_of(variant^), r) or_return
+		} else {
+			mln_wire.reader_fail_tag(r)
+			return
+		}
 	case 23:
 		when FEATURE_SPATIAL_EXPRESSIONS {
 			variant := new(Within)

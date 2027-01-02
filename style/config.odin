@@ -1,5 +1,10 @@
 package mln_style
 
+// The expressions `collator` and `number-format`, which use the platform's locale
+// services (expression_locale.odin). Without it, both are unknown expressions, and
+// so nothing makes the collator that `resolved-locale` reads.
+FEATURE_LOCALE :: #config(MLN_STYLE_LOCALE, true)
+
 // The expressions `within` and `distance`, which read a feature's place on the map.
 // Without it, both are unknown expressions.
 FEATURE_SPATIAL_EXPRESSIONS :: #config(MLN_STYLE_SPATIAL_EXPRESSIONS, true)

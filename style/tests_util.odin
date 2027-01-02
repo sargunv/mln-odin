@@ -529,5 +529,8 @@ has_left_out_operator :: proc(json_: string) -> bool {
 			strings.contains(json_, strings.concatenate({"\"", operator, "\""}, context.temp_allocator)) \
 		)
 	}
-	return !FEATURE_SPATIAL_EXPRESSIONS && (has(json_, "within") || has(json_, "distance"))
+	return(
+		!FEATURE_SPATIAL_EXPRESSIONS && (has(json_, "within") || has(json_, "distance")) ||
+		!FEATURE_LOCALE && (has(json_, "collator") || has(json_, "number-format")) \
+	)
 }

@@ -17,6 +17,7 @@ port__config__features_agree_with_the_packages_that_read_them :: proc(t: ^testin
 	testkit.begin(t)
 
 	#assert(FEATURE_METAL == mln_engine.FEATURE_METAL)
+	#assert(FEATURE_LOCALE == mln_style.FEATURE_LOCALE)
 	#assert(FEATURE_SPATIAL_EXPRESSIONS == mln_style.FEATURE_SPATIAL_EXPRESSIONS)
 	#assert(FEATURE_PMTILES == mln_engine.FEATURE_PMTILES)
 	#assert(FEATURE_MVT == mln_engine.FEATURE_MVT)
@@ -29,6 +30,7 @@ port__config__features_agree_with_the_packages_that_read_them :: proc(t: ^testin
 	#assert(BACKEND_METAL == mln_engine.HAS_METAL)
 
 	#assert(FEATURE_METAL == mln_runtime.FEATURE_METAL)
+	#assert(FEATURE_LOCALE == mln_runtime.FEATURE_LOCALE)
 	#assert(FEATURE_SPATIAL_EXPRESSIONS == mln_runtime.FEATURE_SPATIAL_EXPRESSIONS)
 	#assert(FEATURE_PMTILES == mln_runtime.FEATURE_PMTILES)
 	#assert(FEATURE_MVT == mln_runtime.FEATURE_MVT)

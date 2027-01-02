@@ -226,7 +226,9 @@ expression_registry :: proc(name: string) -> Parse_Function {
 	case "coalesce":
 		return coalesce_parse
 	case "collator":
-		return collator_expression_parse
+		when FEATURE_LOCALE {
+			return collator_expression_parse
+		}
 	case "distance":
 		when FEATURE_SPATIAL_EXPRESSIONS {
 			return distance_parse
@@ -246,7 +248,9 @@ expression_registry :: proc(name: string) -> Parse_Function {
 	case "match":
 		return parse_match
 	case "number-format":
-		return number_format_parse
+		when FEATURE_LOCALE {
+			return number_format_parse
+		}
 	case "step":
 		return step_parse
 	case "to-boolean", "to-color", "to-padding", "to-number", "to-string":

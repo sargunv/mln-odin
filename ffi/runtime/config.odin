@@ -18,6 +18,9 @@ FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
 // The OpenGL backend, on by default where sessions render with it: Linux and Android.
 FEATURE_GL :: #config(MLN_ENGINE_GL, ODIN_OS == .Linux)
 
+// The locale-sensitive expressions (`collator`, `number-format`, `resolved-locale`).
+FEATURE_LOCALE :: #config(MLN_STYLE_LOCALE, true)
+
 // The spatial expressions (`within`, `distance`).
 FEATURE_SPATIAL_EXPRESSIONS :: #config(MLN_STYLE_SPATIAL_EXPRESSIONS, true)
 

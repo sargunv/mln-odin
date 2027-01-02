@@ -6,9 +6,9 @@ import "core:math"
 import "core:strings"
 import "core:testing"
 
-import "mln:support"
+@(require) import "mln:support" // feature: locale
 import "mln:support/testkit"
-import serde_json "mln:third_party/serde_json"
+@(require) import serde_json "mln:third_party/serde_json" // feature: locale
 
 // The text lives in temp memory. The test fails when there is none.
 format :: proc(
@@ -204,56 +204,60 @@ expression__forms__number_format__tests__a_hundred_fraction_digits_format :: pro
 	)
 }
 
-// A limit out of range, or a minimum larger than the maximum, fails to
-// evaluate, whatever the backend.
-@(test)
-expression__forms__number_format__tests__fraction_digit_limits_out_of_range_fail_to_evaluate :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
-		return
-	}
-	// Whether the expression with `options` evaluates. Takes ownership of
-	// `options`. The test fails when it doesn't parse.
-	evaluate :: proc(t: ^testing.T, options: serde_json.Value) -> (evaluated: bool) {
-		// A number from the feature, so that parsing doesn't evaluate it.
-		document := serde_json.json_array(
-			"number-format",
-			serde_json.json_array("to-number", serde_json.json_array("get", "n"), f64(1.5)),
-			options,
+when FEATURE_LOCALE {
+	// A limit out of range, or a minimum larger than the maximum, fails to
+	// evaluate, whatever the backend.
+	@(test)
+	expression__forms__number_format__tests__fraction_digit_limits_out_of_range_fail_to_evaluate :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
+			return
+		}
+		// Whether the expression with `options` evaluates. Takes ownership of
+		// `options`. The test fails when it doesn't parse.
+		evaluate :: proc(t: ^testing.T, options: serde_json.Value) -> (evaluated: bool) {
+			// A number from the feature, so that parsing doesn't evaluate it.
+			document := serde_json.json_array(
+				"number-format",
+				serde_json.json_array("to-number", serde_json.json_array("get", "n"), f64(1.5)),
+				options,
+			)
+			defer serde_json.value_destroy(&document)
+			functions := functions_with_builtins()
+			defer support.arc_release(functions)
+			ctx := parsing_context_make(functions)
+			defer parsing_context_destroy(&ctx)
+			convertible := convertible_from_t(&document)
+			expression, parsed := parsing_context_parse_expression(&ctx, &convertible, nil)
+			defer support.arc_release(expression)
+			if !testing.expect(t, parsed, "parses") {
+				return false
+			}
+			feature := stub_geometry_tile_feature_make(value_object_make())
+			defer stub_geometry_tile_feature_destroy(&feature)
+			cx := Evaluation_Context {
+				feature = &feature.geometry_tile_feature,
+			}
+			value, err := expr_evaluate(&expression.expr, &cx)
+			defer expression_value_destroy(&value)
+			return err == nil
+		}
+		testing.expect(t, evaluate(t, serde_json.json_object({"min-fraction-digits", u64(100)})))
+		testing.expect(t, !evaluate(t, serde_json.json_object({"min-fraction-digits", i64(-1)})))
+		testing.expect(t, !evaluate(t, serde_json.json_object({"max-fraction-digits", u64(101)})))
+		testing.expect(
+			t,
+			!evaluate(t, serde_json.json_object({"min-fraction-digits", serde_json.json_array("/", u64(0), u64(0))})),
 		)
-		defer serde_json.value_destroy(&document)
-		functions := functions_with_builtins()
-		defer support.arc_release(functions)
-		ctx := parsing_context_make(functions)
-		defer parsing_context_destroy(&ctx)
-		convertible := convertible_from_t(&document)
-		expression, parsed := parsing_context_parse_expression(&ctx, &convertible, nil)
-		defer support.arc_release(expression)
-		if !testing.expect(t, parsed, "parses") {
-			return false
-		}
-		feature := stub_geometry_tile_feature_make(value_object_make())
-		defer stub_geometry_tile_feature_destroy(&feature)
-		cx := Evaluation_Context {
-			feature = &feature.geometry_tile_feature,
-		}
-		value, err := expr_evaluate(&expression.expr, &cx)
-		defer expression_value_destroy(&value)
-		return err == nil
+		testing.expect(
+			t,
+			evaluate(t, serde_json.json_object({"min-fraction-digits", u64(2)}, {"max-fraction-digits", u64(2)})),
+		)
+		testing.expect(
+			t,
+			!evaluate(t, serde_json.json_object({"min-fraction-digits", u64(4)}, {"max-fraction-digits", u64(2)})),
+		)
 	}
-	testing.expect(t, evaluate(t, serde_json.json_object({"min-fraction-digits", u64(100)})))
-	testing.expect(t, !evaluate(t, serde_json.json_object({"min-fraction-digits", i64(-1)})))
-	testing.expect(t, !evaluate(t, serde_json.json_object({"max-fraction-digits", u64(101)})))
-	testing.expect(
-		t,
-		!evaluate(t, serde_json.json_object({"min-fraction-digits", serde_json.json_array("/", u64(0), u64(0))})),
-	)
-	testing.expect(
-		t,
-		evaluate(t, serde_json.json_object({"min-fraction-digits", u64(2)}, {"max-fraction-digits", u64(2)})),
-	)
-	testing.expect(
-		t,
-		!evaluate(t, serde_json.json_object({"min-fraction-digits", u64(4)}, {"max-fraction-digits", u64(2)})),
-	)
 }

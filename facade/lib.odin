@@ -97,6 +97,10 @@
 // odin build app -collection:mln=odin -define:MLN_ENGINE_SQLITE_CACHE=false -define:MLN_ENGINE_MEMORY_CACHE=true
 // ```
 //
+// The `locale` feature (`-define:MLN_STYLE_LOCALE`), on by default, has the
+// expressions `collator` and `number-format`, which call the platform's locale
+// services. Without it, a style that uses one has an unknown expression.
+//
 // The `spatial-expressions` feature (`-define:MLN_STYLE_SPATIAL_EXPRESSIONS`), on
 // by default, has the expressions `within` and `distance`. Without it, a style that
 // uses one has an unknown expression.
