@@ -521,7 +521,8 @@ all of them.
 it with `mln_vector_sprites.register(&builder.plugin_registrar)`, or load
 `ffi/plugin_c/examples/vector_sprites` as a library. A document has at most 1 MiB and loads
 nothing else. It is drawn at the density that is asked for, up to 8 pixels for each of its
-own and 1024 a side.
+own and 1024 a side. With `"size": 36`, its longer side has 36 logical pixels, and the
+document can have any size of its own.
 
 The type `font` is built in, and takes no plugin: each of its images is a line of text in one
 of the style's `font-faces`, so that an icon font or a route shield needs no sprite sheet. It

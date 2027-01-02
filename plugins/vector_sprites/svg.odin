@@ -78,15 +78,15 @@ svg_parse :: proc(text: string, allocator: runtime.Allocator) -> (document: Svg_
 	return document, nil
 }
 
-// Draws `document` at `scale` into `rgba`, `width` by `height` pixels of premultiplied
-// RGBA that are zero.
+// Draws `document`, which `transform` brings to pixels, into `rgba`, `width` by
+// `height` pixels of premultiplied RGBA that are zero.
 //
 // It draws paths, the basic shapes, groups, `use`, `symbol` and nested `svg`, filled
 // and stroked, with colors and gradients, opacity, clip paths and masks, styled by
 // attributes and by style sheets whose selectors name an element, its classes or its
 // id. It leaves out text, images, patterns, markers, filters, animations and scripts.
 @(private)
-svg_render :: proc(document: ^Svg_Document, width, height: int, scale: f64, rgba: []u8) {
+svg_render :: proc(document: ^Svg_Document, width, height: int, transform: kurbo.Affine, rgba: []u8) {
 	r := Renderer {
 		document = document,
 		raster   = raster_make(width, height, document.allocator),
@@ -95,7 +95,7 @@ svg_render :: proc(document: ^Svg_Document, width, height: int, scale: f64, rgba
 	canvas := canvas_make(width, height, document.allocator)
 	style := STYLE_DEFAULT
 	viewport := document.size
-	transform := kurbo.affine_scale_non_uniform(scale, scale)
+	transform := transform
 	root := &document.xml.elements[0]
 	if view_box, ok := parse_view_box(document, root); ok {
 		aspect, _ := xml_attribute(root, "preserveAspectRatio")

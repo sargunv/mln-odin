@@ -81,35 +81,51 @@ port__vector_sprites__documents_draw_as_resvg_draws_them :: proc(t: ^testing.T) 
 	// The PNG decoder's too.
 	context.allocator = context.temp_allocator
 	for name in DOCUMENTS {
-		sprite, err := prepare("{}", document(t, name), 2)
-		if !testing.expectf(t, err == nil, "%s: %v", name, err) {
-			continue
-		}
-		expected, png_err := png.load_from_bytes(
-			read_testdata(t, name, ".png"),
-			{.alpha_premultiply},
-			context.temp_allocator,
-		)
-		if !testing.expectf(t, png_err == nil, "%s: %v", name, png_err) {
-			continue
-		}
-		info := mln_plugin.Style_Image_Info {
-			width       = u32(expected.width),
-			height      = u32(expected.height),
-			pixel_ratio = 2,
-		}
-		if !testing.expectf(t, sprite.info == info, "%s: %v, not %v", name, sprite.info, info) {
-			continue
-		}
-		worst, sum := 0, 0
-		for value, i in expected.pixels {
-			difference := abs(int(value) - int(sprite.rgba[i]))
-			worst = max(worst, difference)
-			sum += difference
-		}
-		mean := f64(sum) / f64(len(sprite.rgba))
-		testing.expectf(t, worst <= 80 && mean <= 0.6, "%s: %d at worst and %.3f on average", name, worst, mean)
+		expect_drawing(t, name, "{}", name)
 	}
+	expect_drawing(t, "shapes", `{"size":33}`, "shapes-sized")
+	expect_drawing(t, "aspect", `{"size":47.5}`, "aspect-sized")
+}
+
+// Expects the document `name` to draw, at twice its size, almost as `<image>.png`.
+// Uses temp memory alone if `context.allocator` is that.
+expect_drawing :: proc(t: ^testing.T, name, options, image: string, loc := #caller_location) {
+	sprite, err := prepare(options, document(t, name), 2)
+	if !testing.expectf(t, err == nil, "%s: %v", image, err, loc = loc) {
+		return
+	}
+	expected, png_err := png.load_from_bytes(
+		read_testdata(t, image, ".png"),
+		{.alpha_premultiply},
+		context.temp_allocator,
+	)
+	if !testing.expectf(t, png_err == nil, "%s: %v", image, png_err, loc = loc) {
+		return
+	}
+	info := mln_plugin.Style_Image_Info {
+		width       = u32(expected.width),
+		height      = u32(expected.height),
+		pixel_ratio = 2,
+	}
+	if !testing.expectf(t, sprite.info == info, "%s: %v, not %v", image, sprite.info, info, loc = loc) {
+		return
+	}
+	worst, sum := 0, 0
+	for value, i in expected.pixels {
+		difference := abs(int(value) - int(sprite.rgba[i]))
+		worst = max(worst, difference)
+		sum += difference
+	}
+	mean := f64(sum) / f64(len(sprite.rgba))
+	testing.expectf(
+		t,
+		worst <= 80 && mean <= 0.6,
+		"%s: %d at worst and %.3f on average",
+		image,
+		worst,
+		mean,
+		loc = loc,
+	)
 }
 
 @(test)
@@ -162,6 +178,73 @@ port__vector_sprites__density_and_size_have_limits :: proc(t: ^testing.T) {
 		}
 	}
 	expect_error(t, "{}", sized(`width="1025" height="1"`), "SVG dimensions outside 1..=1024 pixels")
+}
+
+RECTANGLE :: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480"><rect width="640" height="480" fill="#2563eb"/></svg>`
+LARGE :: `<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048"><circle cx="1024" cy="1024" r="1024" fill="#16a34a"/></svg>`
+
+// The sprite of `file`, which it expects to show something.
+prepare_visible :: proc(
+	t: ^testing.T,
+	file, options: string,
+	density: f32,
+	loc := #caller_location,
+) -> mln_plugin.Prepared_Sprite_Pixels {
+	sprite, err := prepare(options, file, density)
+	testing.expectf(t, err == nil, "%v", err, loc = loc)
+	testing.expect_value(t, len(sprite.rgba), int(sprite.info.width * sprite.info.height * 4), loc = loc)
+	visible := false
+	for at := 3; at < len(sprite.rgba); at += 4 {
+		visible ||= sprite.rgba[at] > 0
+	}
+	testing.expect(t, visible, "expected visible ink", loc = loc)
+	return sprite
+}
+
+@(test)
+tests__size_option_preserves_aspect_ratio_and_logical_dimensions_across_densities :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for density in ([?]u32{1, 2, 4, 8}) {
+		info := prepare_visible(t, RECTANGLE, `{"size":36}`, f32(density)).info
+		testing.expect_value(
+			t,
+			info,
+			mln_plugin.Style_Image_Info{width = 36 * density, height = 27 * density, pixel_ratio = f32(density)},
+		)
+	}
+}
+
+@(test)
+tests__size_option_scales_down_large_viewboxes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	_, err := prepare("{}", LARGE)
+	testing.expect(t, err != nil)
+	info := prepare_visible(t, LARGE, `{"size":32}`, 3).info
+	testing.expect_value(t, info, mln_plugin.Style_Image_Info{width = 96, height = 96, pixel_ratio = 3})
+}
+
+@(test)
+tests__size_option_preserves_requested_scale_for_thin_aspect_ratios :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	THIN :: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 4"><rect width="100" height="4" fill="#ef4444"/></svg>`
+	sprite, err := prepare(`{"size":36}`, THIN)
+	testing.expectf(t, err == nil, "%v", err)
+	testing.expect_value(t, sprite.info, mln_plugin.Style_Image_Info{width = 36, height = 2, pixel_ratio = 1})
+	// The leftmost and the rightmost column have ink: the drawing is 36 pixels wide.
+	alpha :: proc(sprite: mln_plugin.Prepared_Sprite_Pixels, x, y: int) -> u8 {
+		return sprite.rgba[(y * 36 + x) * 4 + 3]
+	}
+	testing.expect(t, alpha(sprite, 0, 0) > 0 || alpha(sprite, 0, 1) > 0)
+	testing.expect(t, alpha(sprite, 35, 0) > 0 || alpha(sprite, 35, 1) > 0)
+}
+
+@(test)
+tests__invalid_size_option_is_rejected :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for options in ([?]string{`{"size":0}`, `{"size":-4}`, `{"size":1025}`}) {
+		expect_error(t, options, RECTANGLE, "SVG size outside 1..=1024 pixels")
+	}
+	expect_error(t, `{"size":"36"}`, RECTANGLE, "expected a number")
 }
 
 // None of these draws, but each ends, and frees what it took.
