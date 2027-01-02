@@ -71,8 +71,9 @@ classify_rings_if :: proc {
 }
 
 // The polygons of `classify_rings`, whose rings are `rings`' own: each polygon is
-// borrowed, valid while `rings` doesn't change, and isn't destroyed. The list is
-// in temp memory.
+// borrowed, valid while `rings` doesn't change, and isn't destroyed: a proc that
+// drops rings of one, such as `mln_engine.limit_holes`, frees none of `rings`'. The
+// list is in temp memory.
 @(require_results)
 classify_rings_borrowed :: proc(rings: ^Tile_Feature_Geometry_Collection) -> []Tile_Feature_Geometry_Collection {
 	if len(rings.rings) <= 1 {
@@ -111,7 +112,7 @@ classify_rings_borrowed :: proc(rings: ^Tile_Feature_Geometry_Collection) -> []T
 		if exterior == clockwise {
 			end_polygon(&polygons, kept[:], &start)
 		}
-		append(&kept, ring)
+		append(&kept, support.list_view(ring[:]))
 	}
 	end_polygon(&polygons, kept[:], &start)
 	return polygons[:]

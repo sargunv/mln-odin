@@ -309,6 +309,32 @@ when FEATURE_LAYER_FILL {
 	// On the globe the subdivided rings share their vertices, so a hole that
 	// touches the outer ring at a vertex starts two segments of the outline
 	// there: the instanced outline draws the second from a copy of the vertex.
+	// A polygon fills around its largest holes alone, and the rings of its
+	// feature, which its mesh borrows, stay as they were.
+	@(test)
+	port__layers__fill__mesh__holes_over_the_limit_stay_in_the_feature :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		HOLES :: 510
+		geometry := square(0, 0, 8000, 8000)
+		defer mln_style.tile_feature_geometry_collection_destroy(&geometry)
+		for i in 0 ..< i16(HOLES) {
+			x, y := 100 + 300 * (i % 25), 100 + 300 * (i / 25)
+			// The last ones are the smallest.
+			side := i16(50) if i < 500 else 10
+			hole := square(x, y, x + side, y + side)
+			defer mln_style.tile_feature_geometry_collection_destroy(&hole)
+			slice.reverse(hole.rings[0][:])
+			append(&geometry.rings, hole.rings[0])
+			hole.rings[0] = {}
+		}
+		before := mln_style.tile_feature_geometry_collection_clone(&geometry)
+		defer mln_style.tile_feature_geometry_collection_destroy(&before)
+		buffers := generate(t, &geometry, mln_style.canonical_tile_id_make(14, 0, 0), 1)
+		defer buffers_destroy(&buffers)
+		testing.expect_value(t, len(buffers.fill_vertices), 5 * 501)
+		testing.expect(t, mln_style.tile_feature_geometry_collection_equal(&geometry, &before), "the feature's rings")
+	}
+
 	@(test)
 	layers__fill__mesh__tests__globe_outline_segments_from_a_shared_vertex :: proc(t: ^testing.T) {
 		testkit.begin(t)
