@@ -436,6 +436,17 @@ crates/plugins/space/render-tests/tests/static/panorama-flat/style.json	file	err
 crates/plugins/space/render-tests/tests/static/panorama/style.json	file	err	data	missing field `type` at line 39 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/tests/static/terrain/style.json	file	err	data	missing field `type` at line 58 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/tests/static/transparency/style.json	file	err	data	missing field `type` at line 35 column 1	err	data	missing field `type`
+crates/plugins/vector-sprites/render-tests/manifest.json	file	err	data	missing field `type` at line 3 column 1	err	data	missing field `type`
+crates/plugins/vector-sprites/render-tests/tests/data-uri/style.json	file	err	data	missing field `type` at line 75 column 1	err	data	missing field `type`
+crates/plugins/vector-sprites/render-tests/tests/data-uri/style.json	source:points	ok	253:a5026998312bd77f	ok	253:a5026998312bd77f
+crates/plugins/vector-sprites/render-tests/tests/demand-scaled/style.json	file	err	data	missing field `type` at line 87 column 1	err	data	missing field `type`
+crates/plugins/vector-sprites/render-tests/tests/demand-scaled/style.json	source:points	ok	339:e793681164df3458	ok	339:e793681164df3458
+crates/plugins/vector-sprites/render-tests/tests/fitted-raster/style.json	file	err	data	missing field `type` at line 62 column 1	err	data	missing field `type`
+crates/plugins/vector-sprites/render-tests/tests/fitted-raster/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+crates/plugins/vector-sprites/render-tests/tests/inline-density/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
+crates/plugins/vector-sprites/render-tests/tests/inline-density/style.json	source:points	ok	277:792de50f64f5a563	ok	277:792de50f64f5a563
+crates/plugins/vector-sprites/render-tests/tests/template-url/style.json	file	err	data	missing field `type` at line 81 column 1	err	data	missing field `type`
+crates/plugins/vector-sprites/render-tests/tests/template-url/style.json	source:points	ok	357:4ae1a03896dc0392	ok	357:4ae1a03896dc0392
 examples/common/src/app/demos/elevated_streets/dallas.geojson	file	ok	11191:43bafb121496e31d	ok	11191:43bafb121496e31d
 examples/common/src/app/demos/elevated_streets/seattle.geojson	file	ok	2933:553de0d5a9a3077a	ok	2933:553de0d5a9a3077a
 examples/common/tokens.json	file	err	data	missing field `type` at line 26 column 1	err	data	missing field `type`
@@ -522,6 +533,26 @@ tools/render-test/testdata/mln-rs/tests/placement/color-font/layers/style.json	f
 tools/render-test/testdata/mln-rs/tests/placement/color-font/layers/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
 tools/render-test/testdata/mln-rs/tests/placement/color-font/paint-edit/style.json	file	err	data	missing field `type` at line 29 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/color-font/paint-edit/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-edit/style.json	file	err	data	missing field `type` at line 32 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-edit/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-fallback/style.json	file	err	data	missing field `type` at line 21 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-fallback/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-feature-edit/style.json	file	err	data	missing field `type` at line 57 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-feature-edit/style.json	source:points	ok	312:8d6e1896561004ef	ok	312:8d6e1896561004ef
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-rebind/style.json	file	err	data	missing field `type` at line 26 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-rebind/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-section-edit/style.json	file	err	data	missing field `type` at line 60 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-section-edit/style.json	source:points	ok	101:1b282c974ffb0872	ok	101:1b282c974ffb0872
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-section-remove/style.json	file	err	data	missing field `type` at line 59 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-section-remove/style.json	source:points	ok	101:1b282c974ffb0872	ok	101:1b282c974ffb0872
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-section-transition/style.json	file	err	data	missing field `type` at line 64 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-section-transition/style.json	source:points	ok	101:1b282c974ffb0872	ok	101:1b282c974ffb0872
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-section-zoom/style.json	file	err	data	missing field `type` at line 53 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-section-zoom/style.json	source:points	ok	101:1b282c974ffb0872	ok	101:1b282c974ffb0872
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-sections/style.json	file	err	data	missing field `type` at line 49 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-sections/style.json	source:points	ok	101:1b282c974ffb0872	ok	101:1b282c974ffb0872
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-state/style.json	file	err	data	missing field `type` at line 56 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palette-state/style.json	source:points	ok	294:9298e5838fd6ecc7	ok	294:9298e5838fd6ecc7
 tools/render-test/testdata/mln-rs/tests/placement/color-font/palettes/style.json	file	err	data	missing field `type` at line 61 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/color-font/palettes/style.json	source:points	ok	278:202b2147c8fdf2e4	ok	278:202b2147c8fdf2e4
 tools/render-test/testdata/mln-rs/tests/placement/color-font/route-shields/style.json	file	err	data	missing field `type` at line 40 column 1	err	data	missing field `type`
@@ -545,6 +576,8 @@ tools/render-test/testdata/mln-rs/tests/placement/font-faces/letter-spacing-vowe
 tools/render-test/testdata/mln-rs/tests/placement/font-faces/letter-spacing-vowel-marks/style.json	source:labels	ok	353:54418ba03b235fb2	ok	353:54418ba03b235fb2
 tools/render-test/testdata/mln-rs/tests/placement/font-faces/ligatures/style.json	file	err	data	missing field `type` at line 32 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/font-faces/ligatures/style.json	source:point	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/rotated-halos/style.json	file	err	data	missing field `type` at line 45 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/rotated-halos/style.json	source:points	ok	236:6816aa4f25401da0	ok	236:6816aa4f25401da0
 tools/render-test/testdata/mln-rs/tests/placement/font-faces/variations/style.json	file	err	data	missing field `type` at line 34 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/font-faces/variations/style.json	source:point	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
 tools/render-test/testdata/mln-rs/tests/placement/font-faces/wrap-japanese/style.json	file	err	data	missing field `type` at line 36 column 1	err	data	missing field `type`
@@ -1807,9 +1840,12 @@ tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/color-elev
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/globe/style.json	file	err	data	missing field `type` at line 209 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/globe/style.json	source:geojson	ok	952:56604ec2b381d5b0	ok	952:56604ec2b381d5b0
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/ground-and-roof/style.json	file	err	data	missing field `type` at line 58 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/offscreen-roof/style.json	file	err	data	missing field `type` at line 131 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/offscreen-roof/style.json	source:geojson	ok	433:0ad53b791be66fd6	ok	433:0ad53b791be66fd6
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/pattern/style.json	file	err	data	missing field `type` at line 60 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-globe/style.json	file	err	data	missing field `type` at line 220 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-globe/style.json	source:geojson	ok	937:c2124c915ead55a9	ok	937:c2124c915ead55a9
+tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-ridge/style.json	file	err	data	missing field `type` at line 51 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-slope/style.json	file	err	data	missing field `type` at line 70 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/translucent/style.json	file	err	data	missing field `type` at line 59 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/light/ambient-color/only/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
