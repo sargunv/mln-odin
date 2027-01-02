@@ -19,3 +19,6 @@ and demos, and `panels` of the toolbar's panels. A line is a step:
 
 `json.jsonl` has a type, a text and what the type makes of the text: the JSON it
 is written as again, or the error.
+
+Some of a session is this tree's answer, compared by hand with mln-rs's code since
+the Rust program is gone: what `highway-shields` loads since mln-rs 56767f181.

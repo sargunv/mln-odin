@@ -2,10 +2,10 @@ package mln_examples_common
 
 // Showcase: "Highway shields" on OpenStreetMap Americana.
 //
-// Fetches Americana's live style and replaces its `styleimagemissing` route
+// Fetches Americana's live style and resolves its `styleimagemissing` route
 // shields (`highway-shield`) and POI/airport icons (`poi`, `airport_label`,
-// `airport_ref_label`) with one OpenType COLR/GSUB/GPOS color font
-// (`americana-shields.woff2`).
+// `airport_ref_label`) through a built-in `font` sprite collection, whose images
+// come from one OpenType COLR/GSUB/GPOS color font (`americana-shields.woff2`).
 
 import "base:runtime"
 import "core:strings"
@@ -19,10 +19,11 @@ FONT_NAME :: "Americana-Shields"
 FONT_ASSET :: "highway-shields/americana-shields.woff2"
 @(private = "file")
 SHIELD_LAYER :: "highway-shield"
+// The id of the collection of `font` sprites, and what its images' names start with.
+@(private)
+SPRITE_COLLECTION :: "shields"
 @(private = "file")
-FIELD_SEP :: "\ue001"
-@(private = "file")
-ROUTE_SEP :: "\ue000"
+SPRITE_PREFIX :: SPRITE_COLLECTION + ":"
 
 @(private = "file")
 Region :: enum {
@@ -69,20 +70,16 @@ region_camera :: proc(region: Region) -> mln_engine.Camera_Options {
 	return camera
 }
 
-@(private = "file")
-SHIELD_SIZE :: f64(22.0)
-
 // Free it with `highway_shields_destroy`.
 @(private)
 Highway_Shields :: struct {
-	demo:       Demo,
-	region:     Region,
-	shields:    bool,
-	zoom_scale: bool,
-	request:    Maybe(u64),
+	demo:      Demo,
+	region:    Region,
+	shields:   bool,
+	request:   Maybe(u64),
 	// Americana's style; nil while there is none.
-	americana:  serde_json.Value, // Owned.
-	allocator:  runtime.Allocator,
+	americana: serde_json.Value, // Owned.
+	allocator: runtime.Allocator,
 }
 
 @(private)
@@ -121,35 +118,16 @@ highway_shields_vtable := Demo_VTable {
 // values from `context.allocator`, which is that.
 
 @(private = "file", require_results)
-shield_text_size :: proc(zoom_scale: bool) -> serde_json.Value {
-	array :: serde_json.json_array
-	if zoom_scale {
-		return array(
-			"interpolate",
-			array("linear"),
-			array("zoom"),
-			u64(6),
-			u64(16),
-			u64(10),
-			u64(22),
-			u64(14),
-			u64(34),
-		)
-	}
-	return SHIELD_SIZE
-}
-
-@(private = "file", require_results)
 is_text :: proc(value: serde_json.Value, text: string) -> bool {
 	s, ok := value.(string)
 	return ok && s == text
 }
 
-// Mechanically unwraps Americana's `["image", ["concat", "shield", "\n", net, "\n", ref, ...]]`
-// entries into plain text tokens separated by PUA delimiters so the color font's
-// OpenType ligature and contextual lookups turn them into multi-color shields.
+// Rewrites Americana's `["image", ["concat", "shield", "\n", net, "\n", ref, ...]]`
+// entries in place, so that each image comes from the font's sprites, as
+// `shields:shield|<net>|<ref>|`.
 @(private = "file")
-unwrap_shield_images :: proc(expr: ^serde_json.Value) {
+rewrite_shield_images :: proc(expr: ^serde_json.Value) {
 	array, is_array := expr.(serde_json.Array)
 	if !is_array {
 		return
@@ -158,109 +136,75 @@ unwrap_shield_images :: proc(expr: ^serde_json.Value) {
 		concat, is_concat := array[1].(serde_json.Array)
 		if is_concat && len(concat) >= 6 && is_text(concat[0], "concat") && is_text(concat[1], "shield") {
 			network, route_ref := concat[3], concat[5]
-			expr^ = serde_json.json_array(
-				"concat",
-				"shield" + FIELD_SEP,
-				network,
-				FIELD_SEP,
-				route_ref,
-				FIELD_SEP + ROUTE_SEP,
-			)
+			array[1] = serde_json.json_array("concat", SPRITE_PREFIX + "shield|", network, "|", route_ref, "|")
 			return
 		}
 	}
 	for &item in array {
-		unwrap_shield_images(&item)
+		rewrite_shield_images(&item)
 	}
 }
 
-// Replaces `\n` with `FIELD_SEP` inside every string literal of a POI `icon-image`
-// expression so the shaper sees `poi\ue001sprite=...\ue001color=...` on one line.
+// Replaces `\n` with `|` inside every string literal of an expression, so that the
+// names of the font's sprites are one line, as its ligatures have them.
 @(private = "file")
-rewrite_poi_newlines :: proc(expr: ^serde_json.Value) {
+replace_newlines :: proc(expr: ^serde_json.Value) {
 	#partial switch &value in expr {
 	case string:
-		value, _ = strings.replace_all(value, "\n", FIELD_SEP)
+		value, _ = strings.replace_all(value, "\n", "|")
 	case serde_json.Array:
 		for &item in value {
-			rewrite_poi_newlines(&item)
+			replace_newlines(&item)
 		}
 	}
 }
 
-// Wraps a POI `text-field` expression with a leading color-font icon span,
-// preserving top-level `["step", ["zoom"], ...]` branches as required by the
-// style spec.
-@(private = "file", require_results)
-wrap_poi_text :: proc(icon_expr, orig_text: serde_json.Value, icon_scale: f64) -> serde_json.Value {
-	array :: serde_json.json_array
-	object :: serde_json.json_object
-	step, is_array := orig_text.(serde_json.Array)
-	if is_array && len(step) >= 3 && is_text(step[0], "step") {
-		zoom, _ := step[1].(serde_json.Array)
-		if len(zoom) == 1 && is_text(zoom[0], "zoom") {
-			out := make(serde_json.Array, 0, len(step))
-			append(&out, step[0], step[1], wrap_poi_text(icon_expr, step[2], icon_scale))
-			for i := 3; i + 1 < len(step); i += 2 {
-				append(&out, step[i], wrap_poi_text(icon_expr, step[i + 1], icon_scale))
-			}
-			return out
-		}
-	}
-	token_expr := array("concat", icon_expr, FIELD_SEP)
-	icon_format := object({"text-font", array("literal", array(FONT_NAME))}, {"font-scale", icon_scale})
-	empty_icon :: "poi" + FIELD_SEP + "poi" + FIELD_SEP
-	return array(
-		"let",
-		"poi_icon",
-		token_expr,
-		"poi_text",
-		array("coalesce", orig_text, ""),
-		array(
-			"case",
-			array("any", array("==", array("var", "poi_icon"), ""), array("==", array("var", "poi_icon"), empty_icon)),
-			"",
-			array("==", array("var", "poi_text"), ""),
-			array("format", array("var", "poi_icon"), icon_format),
-			array("format", array("var", "poi_icon"), icon_format, "\n", object(), array("var", "poi_text"), object()),
-		),
-	)
-}
-
-// Moves a POI or airport layer's dynamic `icon-image` into `text-field` as a
-// formatted color-font span tinted by the layer's `text-color` (`0xFFFF`).
+// Rewrites a POI or airport layer's `icon-image` in place to take the font's sprites.
 @(private = "file")
-patch_poi_layer :: proc(layout: ^serde_json.Object, icon_scale: f64) {
-	icon_expr, has_icon := serde_json.object_remove(layout, "icon-image")
-	if !has_icon {
-		return
-	}
-	serde_json.object_remove(layout, "icon-optional")
-	serde_json.object_remove(layout, "text-variable-anchor")
-	serde_json.object_remove(layout, "text-radial-offset")
-	object_set(layout, "text-anchor", "center")
-	object_set(layout, "text-justify", "center")
-	rewrite_poi_newlines(&icon_expr)
-	// The old one is freed when the new one replaces it.
-	orig_text := serde_json.value_clone(serde_json.object_get(layout^, "text-field") or_else "")
-	object_set(layout, "text-field", wrap_poi_text(icon_expr, orig_text, icon_scale))
+rewrite_poi_icon_image :: proc(icon_image: ^serde_json.Value) {
+	replace_newlines(icon_image)
+	icon_image^ = serde_json.json_array("concat", SPRITE_PREFIX, icon_image^, "|")
 }
 
-// Americana as the demo shows it, in temp memory. Not ok when it isn't a style
-// that the demo can edit.
-@(private = "file", require_results)
-highway_shields_patch_style :: proc(self: ^Highway_Shields, font_url: string) -> (style: serde_json.Value, ok: bool) {
+// Adds the collection of the font's sprites to the style's `sprite`.
+@(private = "file")
+add_font_sprite :: proc(root: ^serde_json.Object) {
+	font_sprite := serde_json.json_object(
+		{"id", SPRITE_COLLECTION},
+		{"org.maplibre.mlnrs:type", "font"},
+		{"org.maplibre.mlnrs:font", FONT_NAME},
+	)
+	sprites := make(serde_json.Array)
+	#partial switch sprite in serde_json.object_get(root^, "sprite") or_else nil {
+	case string:
+		append(&sprites, serde_json.json_object({"id", "default"}, {"url", sprite}))
+	case serde_json.Array:
+		for entry in sprite {
+			if !is_text(serde_json.value_index(entry, "id"), SPRITE_COLLECTION) {
+				append(&sprites, serde_json.value_clone(entry))
+			}
+		}
+	}
+	append(&sprites, font_sprite)
+	object_set(root, "sprite", sprites)
+}
+
+// Americana as the demo shows it, with the font at `font_url` in place of its images,
+// in temp memory. Not ok when it isn't a style that the demo can edit.
+@(private, require_results)
+highway_shields_patch_style :: proc(
+	americana: serde_json.Value,
+	font_url: string,
+) -> (
+	style: serde_json.Value,
+	ok: bool,
+) {
 	context.allocator = context.temp_allocator
-	style = serde_json.value_clone(self.americana)
-	if style == nil {
-		return nil, false
-	}
-	if !self.shields {
-		return style, true
-	}
+	style = serde_json.value_clone(americana)
 	root := (&style.(serde_json.Object)) or_return
 	font_faces := serde_json.object_entry_or_insert(root, strings.clone("font-faces"), serde_json.object_make())
 	object_set((&font_faces.(serde_json.Object)) or_return, FONT_NAME, font_url)
+	add_font_sprite(root)
 
 	layers_member := serde_json.object_member(root, "layers")
 	if layers_member == nil {
@@ -277,17 +221,12 @@ highway_shields_patch_style :: proc(self: ^Highway_Shields, font_url: string) ->
 		switch id {
 		case SHIELD_LAYER:
 			if text_field := serde_json.object_member(layout, "text-field"); text_field != nil {
-				unwrap_shield_images(text_field)
+				rewrite_shield_images(text_field)
 			}
-			object_set(layout, "text-font", serde_json.json_array(FONT_NAME))
-			object_set(layout, "text-size", shield_text_size(self.zoom_scale))
-			object_set(layout, "text-letter-spacing", u64(0))
-		case "airport_ref_label":
-			patch_poi_layer(layout, 1.8)
-		case "airport_label":
-			patch_poi_layer(layout, 1.7)
-		case "poi":
-			patch_poi_layer(layout, 1.6)
+		case "airport_ref_label", "airport_label", "poi":
+			if icon_image := serde_json.object_member(layout, "icon-image"); icon_image != nil {
+				rewrite_poi_icon_image(icon_image)
+			}
 		}
 	}
 	return style, true
@@ -295,7 +234,10 @@ highway_shields_patch_style :: proc(self: ^Highway_Shields, font_url: string) ->
 
 @(private = "file")
 highway_shields_load :: proc(self: ^Highway_Shields, cx: ^Scene, move_camera: bool) {
-	style, ok := highway_shields_patch_style(self, scene_asset_url(cx, FONT_ASSET))
+	style, ok := self.americana, self.americana != nil
+	if ok && self.shields {
+		style, ok = highway_shields_patch_style(self.americana, scene_asset_url(cx, FONT_ASSET))
+	}
 	if !ok {
 		serde_json.value_destroy(&self.americana, self.allocator)
 		return
@@ -320,13 +262,6 @@ highway_shields_ui :: proc(self: ^Demo, ui: ^Ui) {
 
 	if cx := ui_switch(ui, "shields", "Color font symbols", &self.shields); cx != nil {
 		highway_shields_load(self, cx, false)
-	}
-	if self.shields {
-		if cx := ui_switch(ui, "zoom-scale", "Zoom-scaled shields", &self.zoom_scale); cx != nil {
-			context.allocator = context.temp_allocator
-			size := serde_json.to_string(shield_text_size(self.zoom_scale))
-			scene_set_layer_property(cx, SHIELD_LAYER, "text-size", size)
-		}
 	}
 	items: [len(Region)]Place_Item
 	for item, region in region_items {
