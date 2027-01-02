@@ -3,7 +3,13 @@ package mln_engine
 
 // Sample complex scripts checked by the system-font tests.
 
-when FEATURE_SYSTEM_FONTS {
+// Only where the fonts come with the system: fontconfig's are whichever the
+// user installed, and the best of them for a script may not shape it.
+@(private)
+SYSTEM_BRINGS_FONTS ::
+	FEATURE_SYSTEM_FONTS && (ODIN_OS == .Windows || ODIN_OS == .Darwin || ODIN_PLATFORM_SUBTARGET == .Android)
+
+when SYSTEM_BRINGS_FONTS {
 	@(private)
 	Script :: struct {
 		language: string,

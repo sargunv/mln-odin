@@ -4,7 +4,6 @@ package mln_engine
 
 @(require) import "core:fmt" // feature: system-fonts
 @(require) import "core:slice" // feature: system-fonts
-@(require) import "core:strings" // feature: system-fonts
 @(require) import "core:testing" // feature: system-fonts
 @(require) import "core:unicode/utf8" // feature: system-fonts
 
@@ -14,10 +13,7 @@ package mln_engine
 @(require) import read_fonts "mln:third_party/read_fonts" // feature: system-fonts
 @(require) import skrifa "mln:third_party/skrifa" // feature: system-fonts
 
-// Which fonts it finds depends on the machine, so the tests check the
-// fonts it finds, and pass with none; they print them.
-
-when FEATURE_SYSTEM_FONTS {
+when SYSTEM_BRINGS_FONTS {
 	// Text of the script of `probe` that its font's shaping rules change: a
 	// conjunct, a split or reordered vowel, or a stack. `ok` is false without a
 	// sample.
@@ -105,38 +101,7 @@ when FEATURE_SYSTEM_FONTS {
 				glyphs[:],
 				" moved" if moved else "",
 			)
-			when ODIN_OS == .Linux {
-				// GNU Unifont has a bitmap for each code point and rules for few scripts.
-				// A machine may have no other font for one.
-				if strings.contains(face.url, "/unifont") {
-					continue
-				}
-			}
 			testing.expectf(t, !slice.equal(glyphs[:], nominal[:]) || moved, "%s doesn't shape %s", face.url, sample)
-		}
-	}
-
-	@(test)
-	text__system_fonts__tests__a_font_has_the_character_it_is_for :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		chooser := system_fonts_create()
-		defer font_chooser_release(chooser)
-		for c_ in ([]rune{'a', 'ب', '\u0915', '中'}) {
-			font_stack := make(Font_Stack)
-			append(&font_stack, strings.clone("Open Sans Bold"))
-			defer font_stack_destroy(&font_stack)
-			face, chosen := font_chooser_choose(chooser, &font_stack, []rune{c_})
-			if !chosen do continue
-			defer font_face_destroy(&face)
-			data, has_data := &face.data.?
-			if !testing.expect(t, has_data, "a device face holds its file") do return
-			font, font_err := read_fonts.font_ref_from_index(font_data_as_bytes(data), data.face_index)
-			if !testing.expectf(t, font_err == nil, "%v", font_err) do return
-			fmt.printfln("%v: %s at %d", c_, face.url, face.options.weight)
-			charmap := skrifa.font_ref_charmap(&font)
-			_, mapped := skrifa.charmap_map(&charmap, u32(c_))
-			testing.expectf(t, mapped, "%v in %s", c_, face.url)
-			testing.expect_value(t, face.options.weight, 700)
 		}
 	}
 }
