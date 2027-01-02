@@ -552,7 +552,7 @@ the change's tests as well. Three kinds of checks compare the two:
   lines are edited, or are what this tree answers, checked against mln-rs's diff.
   Those are most of all the digests of the shaders, the recorded calls of the
   plugins, the plugin ABI and the conformance cases, and some hashes in the
-  engine's tests. They only guard against later changes here. The texts of the 73
+  engine's tests. They only guard against later changes here. The texts of the 74
   built-in shader programs were compared with mln-rs's directly, and are equal in
   each language, but for comments, spaces and the spelling of the macros that read
   a draw's uniforms.

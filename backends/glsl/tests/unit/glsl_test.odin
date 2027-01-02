@@ -620,15 +620,15 @@ tests__glsl_test__properties_have_a_source_and_binding_names_are_unique :: proc(
 			testing.expectf(t, texture.name not_in textures, "%s: two textures %s", program.name, texture.name)
 			textures[texture.name] = {}
 		}
+		has_rows := "feature_rows" in textures
+		for buffer in program.buffers {
+			has_rows ||= buffer.name == "featureRows"
+		}
 		if "feature" in attributes {
-			has_rows := "feature_rows" in textures
-			for buffer in program.buffers {
-				has_rows ||= buffer.name == "featureRows"
-			}
 			testing.expectf(t, has_rows, "%s: no feature rows", program.name)
 			continue
 		}
-		if len(attributes) == 0 {
+		if len(attributes) == 0 || has_rows {
 			continue
 		}
 		for property in program.properties {

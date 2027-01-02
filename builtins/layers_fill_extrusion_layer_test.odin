@@ -42,7 +42,7 @@ port__layers__fill_extrusion__layer__const_asserts :: proc(t: ^testing.T) {
 	for program in ([]^mln_gfx.Program{&programs_fill_extrusion_buffer, &programs_fill_extrusion_instanced_buffer, &programs_fill_extrusion_wall_buffer, &programs_fill_extrusion_pattern_buffer, &programs_fill_extrusion_pattern_instanced_buffer, &programs_fill_extrusion_pattern_wall_buffer, &programs_fill_extrusion_ground_occlusion_buffer}) {
 		expect_vertices(t, program, "featureRows", EXTRUSION_ROW_BUFFER)
 	}
-	for program in ([]^mln_gfx.Program{&programs_fill_extrusion, &programs_fill_extrusion_instanced, &programs_fill_extrusion_wall, &programs_fill_extrusion_pattern, &programs_fill_extrusion_pattern_instanced, &programs_fill_extrusion_pattern_wall, &programs_fill_extrusion_ground_occlusion}) {
+	for program in ([]^mln_gfx.Program{&programs_fill_extrusion, &programs_fill_extrusion_instanced, &programs_fill_extrusion_wall, &programs_fill_extrusion_unified, &programs_fill_extrusion_pattern, &programs_fill_extrusion_pattern_instanced, &programs_fill_extrusion_pattern_wall, &programs_fill_extrusion_ground_occlusion}) {
 		expect_slot(t, program, "feature_rows", EXTRUSION_ROW_TEXTURE)
 	}
 
@@ -54,9 +54,10 @@ port__layers__fill_extrusion__layer__const_asserts :: proc(t: ^testing.T) {
 	// shadow_map texture slot must match across fill-extrusion programs
 	expect_slot(t, &programs_fill_extrusion_pattern, "shadow_map", SHADOW_MAP_SLOT)
 
-	// The draws of the walls bind the slots looked up in the roofs' programs,
-	// so the walls' programs number their textures alike.
-	for program in ([]^mln_gfx.Program{&programs_fill_extrusion_instanced, &programs_fill_extrusion_wall, &programs_fill_extrusion_pulled}) {
+	// The draws of the walls, and those of roofs and walls in one mesh, bind the
+	// slots looked up in the roofs' programs, so their programs number their
+	// textures alike.
+	for program in ([]^mln_gfx.Program{&programs_fill_extrusion_instanced, &programs_fill_extrusion_wall, &programs_fill_extrusion_pulled, &programs_fill_extrusion_unified}) {
 		expect_slot(t, program, "elevation_colors", ELEVATION_COLORS_SLOT)
 		expect_slot(t, program, "shadow_map", SHADOW_MAP_SLOT)
 	}

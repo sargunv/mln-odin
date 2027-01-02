@@ -20,6 +20,7 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, ground_occlusion_radius) % 8 == 0, "FillExtrusionDrawableUBO::ground_occlusion_radius is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, shadow_flat) % 16 == 0, "FillExtrusionDrawableUBO::shadow_flat is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, shadow_globe) % 16 == 0, "FillExtrusionDrawableUBO::shadow_globe is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Extrusion_Drawable_UBO, vertex_count) % 4 == 0, "FillExtrusionDrawableUBO::vertex_count is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, tile_part) % 16 == 0, "FillExtrusionDrawableUBO::tile_part is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, tile_mask_0) % 16 == 0, "FillExtrusionDrawableUBO::tile_mask_0 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Extrusion_Drawable_UBO, tile_mask_1) % 16 == 0, "FillExtrusionDrawableUBO::tile_mask_1 is at an offset that the shading languages don't align it to")
@@ -46,7 +47,8 @@ fill_extrusion_drawable_ubo_block := mln_gfx.Block {
 		{name = "ground_occlusion_intensity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, ground_occlusion_intensity))},
 		{name = "ground_occlusion_radius", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, ground_occlusion_radius))},
 		{name = "shadow_flat", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, shadow_flat))},
-		{name = "shadow_globe", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, shadow_globe))},
+		{name = "shadow_globe", ty = mln_gfx.Member_Type_Vec3{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, shadow_globe))},
+		{name = "vertex_count", ty = mln_gfx.Member_Type_Uint{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, vertex_count))},
 		{name = "tile_part", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, tile_part))},
 		{name = "tile_mask_0", ty = mln_gfx.Member_Type_Uvec4{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, tile_mask_0))},
 		{name = "tile_mask_1", ty = mln_gfx.Member_Type_Uvec4{}, offset = int(offset_of(Fill_Extrusion_Drawable_UBO, tile_mask_1))},

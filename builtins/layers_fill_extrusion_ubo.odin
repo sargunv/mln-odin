@@ -28,8 +28,12 @@ Fill_Extrusion_Drawable_UBO :: struct #align (16) {
 	ground_occlusion_radius:    [2]f32,
 	// `[origin_u, origin_v, du_dx, du_dy]` for flat Mercator shadow projection.
 	shadow_flat:                [4]f32,
-	// `[origin_u, origin_v, origin_z, 0.0]` for globe shadow projection.
-	shadow_globe:               [4]f32,
+	// `[origin_u, origin_v, origin_z]` for globe shadow projection.
+	shadow_globe:               [3]f32,
+	// The number of the bucket's vertices, for the pulled programs: a GPU may
+	// run their vertex stage for an index past the last one that a draw names,
+	// which must not read beyond their buffers.
+	vertex_count:               u32,
 	// The origin and scale that map the uncovered part to a full tile.
 	tile_part:                  [4]f32,
 	// Rows 0 to 7 of the 16 by 16 bits of the cells that the part draws

@@ -85,7 +85,7 @@ shaders__declarations__tests__a_pulled_program_reads_its_vertices_as_words :: pr
 	vertex := mln_mtl.testing_parameters(pulled, .Vertex, context.temp_allocator)
 	testing.expectf(t, strings.contains(vertex, ", device const uint* wallVertices [[buffer(7)]]\n"), "%s", vertex)
 	paint ::
-		"#if !defined(HAS_UNIFORM_u_base) || !defined(HAS_UNIFORM_u_color) || !defined(HAS_UNIFORM_u_height) || !defined(HAS_UNIFORM_u_opacity)\n" +
+		"#if !defined(HAS_UNIFORM_u_base) || !defined(HAS_UNIFORM_u_color) || !defined(HAS_UNIFORM_u_height) || !defined(HAS_UNIFORM_u_opacity) || !defined(HAS_UNIFORM_u_roof_color)\n" +
 		", device const float4* featureRows [[buffer(8)]]\n#endif\n"
 	testing.expectf(t, strings.contains(vertex, paint), "%s", vertex)
 	testing.expect_value(t, mln_mtl.testing_vertex_input(pulled, context.temp_allocator), "")

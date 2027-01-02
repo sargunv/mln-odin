@@ -1724,7 +1724,7 @@ when FEATURE_GPU_CONFORMANCE {
 		s := 2.0 / EXTENT
 		matrix_ := [16]f32{s, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, -1.0, -1.0, 0.5, 1.0}
 		projection_ubo := [1]mln_gfx.Projection_UBO{{matrix_ = matrix_}}
-		drawable_ubo: [1]Fill_Extrusion_Drawable_UBO
+		drawable_ubo := [1]Fill_Extrusion_Drawable_UBO{{vertex_count = u32(len(wall_outline()))}}
 		tile_props_ubo: [1]Fill_Extrusion_Tile_Props_UBO
 		props_ubo := Fill_Extrusion_Props_UBO {
 			color          = {1.0, 0.0, 0.0, 1.0},
@@ -1946,8 +1946,9 @@ when FEATURE_GPU_CONFORMANCE {
 
 		frame, shader, bindings := wall_frame(gpu, program, {outline}) or_return
 		defer solid_destroy(&frame)
-		// The corners of a wall's quad are in the static quad's order.
-		index_data := [12]u16{0, 2, 1, 1, 2, 3, 4, 6, 5, 5, 6, 7}
+		// Five indices a vertex: the corners of its wall's quad, in the static
+		// quad's order, and then its roof's.
+		index_data := [12]u16{0, 2, 1, 1, 2, 3, 5, 7, 6, 6, 7, 8}
 		indices := buffer(gpu, .Index, slice.reinterpret([]u8, index_data[:])) or_return
 		pipeline := pipeline_of(gpu, shader, {}) or_return
 		geometry := mln_gfx.gpu_create_geometry(gpu, &{shader = shader, index_buffer = indices}) or_return
@@ -1976,6 +1977,15 @@ when FEATURE_GPU_CONFORMANCE {
 		second := read(gpu, frame.target) or_return
 		defer delete(second)
 		check(slice.equal(second[:], empty[:]), "the wall leaves out the draw's first instance") or_return
+
+		// A GPU may run the vertex stage for an index past the last one of the
+		// outline, which must not read beyond the buffer.
+		beyond := second_wall
+		beyond.first_instance = u32(len(outline_vertices))
+		solid_frame(&frame, gpu, {beyond}) or_return
+		outside := read(gpu, frame.target) or_return
+		defer delete(outside)
+		check(slice.equal(outside[:], empty[:]), "a pulled vertex beyond the outline drew") or_return
 		return nil
 	}
 

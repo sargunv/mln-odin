@@ -77,11 +77,41 @@ variants :: proc(
 	if len(switches) > mln_gfx.DEFINE_CAPACITY {
 		return nil, "too many variant defines"
 	}
+	// The bits of the switches that rule each other out, 0 for one that the
+	// program doesn't have.
+	depth_only, wall_occlusion, color_only: int
+	for name, i in switches {
+		switch name {
+		case "DEPTH_ONLY":
+			depth_only = 1 << uint(i)
+		case "WALL_OCCLUSION":
+			wall_occlusion = 1 << uint(i)
+		case "SHADOWS", "ELEVATION_COLOR":
+			color_only |= 1 << uint(i)
+		}
+	}
+	pulls_vertices := false
+	for buffer in program.buffers {
+		_, pulled := buffer.kind.(mln_gfx.Vertex_Word)
+		pulls_vertices ||= pulled
+	}
 	uniform := mln_gfx.spirv_has_uniform_variant(program)
 	pairs := (len(projections) << uint(len(switches))) * (2 if uniform else 1)
 	made := make([dynamic]mln_gfx.Shader_Key, 0, pairs, allocator)
 	for bits in 0 ..< 1 << uint(len(switches)) {
+		is_depth_only := bits & depth_only != 0
+		// Depth alone samples neither the shadow map nor the colors by elevation.
+		if is_depth_only && bits & color_only != 0 {
+			continue
+		}
 		for projection in projections {
+			// Over terrain, a pulled program's heights are in pairs with wall
+			// occlusion, which its depth has to know. Nothing else of it does.
+			if is_depth_only &&
+			   bits & wall_occlusion != 0 &&
+			   !(pulls_vertices && mln_gfx.projection_variant_stands(projection)) {
+				continue
+			}
 			key := mln_gfx.program_variant_key(program, nil, projection)
 			for name, i in switches {
 				if bits & (1 << uint(i)) == 0 {

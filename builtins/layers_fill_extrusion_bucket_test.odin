@@ -6,6 +6,7 @@ package mln_builtins
 @(require) import "base:runtime"
 @(require) import "core:fmt" // feature: bench
 @(require) import "core:math" // feature: layer-fill-extrusion
+@(require) import "core:math/linalg" // feature: layer-fill-extrusion
 import "core:os"
 import "core:slice"
 import "core:strings"
@@ -236,13 +237,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		return bucket
 	}
 
-	// The quads of walls that aren't instanced: each vertex and roof once for each corner of
+	// The quads of walls that aren't instanced: each kept vertex and roof once for each corner of
 	// the static quad, with its feature's row where it has one.
 	@(test)
 	port__layers__fill_extrusion__bucket__wall_quads_repeat_each_wall_for_its_corners :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		first, second := Fill_Extrusion_Layout_Vertex{{1, 2}, {3, 4}}, Fill_Extrusion_Layout_Vertex{{5, 6}, {7, 8}}
-		quads := wall_quad_vertices({first, second})
+		both := Kept_Vertices{{0b101}, 2}
+		dropped := Fill_Extrusion_Layout_Vertex{{9, 9}, {9, 9}}
+		quads := wall_quad_vertices({first, dropped, second}, both)
 		defer delete(quads)
 		corners := [4]Fill_Extrusion_Static_Vertex{{1, 0}, {1, 1}, {0, 0}, {0, 1}}
 		testing.expect_value(t, len(quads), 8)
@@ -250,7 +253,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			testing.expect_value(t, quad, Fill_Extrusion_Wall_Vertex{corners[i % 4], first if i < 4 else second})
 		}
 
-		roofs := wall_quad_roofs({{{1, 2, 3, 4}}, {{5, 6, 7, 8}}})
+		roofs := wall_quad_roofs({{{1, 2, 3, 4}}, {{9, 9, 9, 9}}, {{5, 6, 7, 8}}}, both)
 		defer delete(roofs)
 		testing.expect_value(t, len(roofs), 8)
 		for roof, i in roofs {
@@ -258,7 +261,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		}
 
 		of := Extrusion_Row_Vertex{{1, 2}, {3, 4}, 5}
-		rows := wall_quad_row_vertices({of})
+		rows := wall_quad_row_vertices({of}, {{1}, 1})
 		defer delete(rows)
 		testing.expect_value(t, len(rows), 4)
 		for quad, i in rows {
@@ -320,11 +323,50 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 					roofs, has_roofs := mln_engine.derived_vertices(&geometry, &bucket.roofs)
 					defer mln_engine.vertex_buffer_destroy(&roofs)
 					testing.expect(t, has_quads && has_roofs)
-					testing.expect_value(t, quads.count, 4 * len(expected))
-					testing.expect_value(t, roofs.count, 4 * len(expected))
+					// Four of the vertices start or end those walls. The fifth, and
+					// those of the roof's surface, make no quads.
+					testing.expect_value(t, quads.count, 4 * 4)
+					testing.expect_value(t, roofs.count, 4 * 4)
 				}
 			},
 		)
+	}
+
+	// An upload of flat roofs without a pattern keeps what the draws of roofs and walls in
+	// one mesh read on the device, and frees the rest, unless a layer draws roofs and walls
+	// apart or darkens the ground.
+	@(test)
+	port__layers__fill_extrusion__bucket__an_upload_of_flat_roofs_makes_one_mesh :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources) {
+			Case :: struct {
+				pulls, pattern, ground: bool,
+			}
+			for of in ([?]Case{{pulls = true}, {}, {pulls = true, pattern = true}, {pattern = true}, {ground = true}}) {
+				bucket := flat_squares(2)
+				defer fill_extrusion_bucket_destroy(&bucket)
+				bucket.keep_positions = true
+				bucket.has_pattern_layer = of.pattern
+				bucket.keep_outline_for_ground = of.ground
+				count := mln_engine.geometry_list_len(&bucket.vertices)
+
+				geometry := mln_engine.bucket_geometry_default()
+				defer mln_engine.bucket_geometry_destroy(&geometry)
+				up := mln_engine.upload_geometry(&geometry, res)
+				mln_engine.upload_caps(&up).binds_vertex_buffers = of.pulls
+				fill_extrusion_bucket_type.upload(&bucket, &up)
+				testing.expect_value(t, len(bucket.unified_ranges), 1)
+				testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.unified_indices))
+				testing.expect_value(t, mln_engine.geometry_list_is_moved(&bucket.unified_vertices), !of.pulls)
+				testing.expect_value(t, len(bucket.unified_positions) != 0, !of.pulls)
+				keeps_outline := of.pulls || of.pattern || of.ground
+				testing.expect_value(t, mln_engine.geometry_list_is_moved(&bucket.vertices), keeps_outline)
+				testing.expect_value(t, mln_engine.geometry_list_len(&bucket.vertices), count if keeps_outline else 0)
+				testing.expect_value(t, mln_engine.geometry_list_is_moved(&bucket.triangles), of.pattern)
+				testing.expect_value(t, len(bucket.positions), count if of.pulls || of.pattern else 0)
+				testing.expect_value(t, len(bucket.wall_segments), 1 if of.pattern && !of.pulls else 0)
+			}
+		})
 	}
 
 	// The draws of a bucket whose roofs are all flat read no roof vertices: it
@@ -375,49 +417,184 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		wall_indices_of :: proc(words: []u16) -> ([dynamic]u16, [dynamic]Segment_Base) {
-			return build_wall_indices(raw_data(words), size_of(u16), len(words))
+		// Vertices a unit apart along x, in rows of 1000, with the words `words`.
+		outline :: proc(words: []u16) -> []Fill_Extrusion_Layout_Vertex {
+			vertices := make([]Fill_Extrusion_Layout_Vertex, len(words), context.temp_allocator)
+			for word, i in words {
+				vertices[i] = {
+					a1 = {i16(i % 1000), i16(i / 1000)},
+					a2 = {word, 0},
+				}
+			}
+			return vertices
 		}
-		// Two closed squares: indices 0 to 4 and 5 to 9 are walls, but index 4 and
-		// the closing vertex 9 are discarded.
+		// Two closed squares, each with vertices after it that no wall is of, as a
+		// pitched roof's surface has: indices 0 to 4 and 7 to 11 are walls, 4 and 11 are
+		// kept as the last ones' ends, and 5, 6, 12 and 13 aren't.
 		{
-			indices, segments := wall_indices_of({0, 0, 0, 0, 1, 2, 0, 0, 0, 1})
+			vertices := outline({0, 0, 0, 0, 1, 1, 1, 2, 0, 0, 0, 1, 1, 1})
+			indices, segments, keep, kept := build_wall_indices(vertices)
 			defer delete(indices)
 			defer delete(segments)
+			defer delete(keep)
+			testing.expect_value(t, kept, 10)
+			testing.expect(t, slice.equal(keep[:], []u64{0b00_1111_1001_1111}))
 			testing.expect_value(t, len(segments), 1)
 			testing.expect_value(t, segments[0].vertex_offset, 0)
 			testing.expect_value(t, segments[0].index_offset, 0)
 			testing.expect_value(t, segments[0].index_length, 8 * 6)
 			testing.expect_value(t, len(indices), 8 * 6)
-			// Wall 4 (vertices 16 to 20) is skipped; wall 5 starts at vertex 20.
+			// The first square's last quad is its end vertex's; the second's first
+			// wall is the next quad, of the vertices 20 to 24.
 			testing.expect(t, slice.equal(indices[4 * 6:5 * 6], []u16{20, 22, 21, 21, 22, 23}))
 		}
-		// Vertices without a wall make no segments.
+		// Vertices without a wall make no segments and aren't kept.
 		{
-			indices, segments := wall_indices_of({1, 1, 1})
+			indices, segments, keep, kept := build_wall_indices(outline({1, 1, 1}))
 			defer delete(indices)
 			defer delete(segments)
+			defer delete(keep)
 			testing.expect_value(t, len(indices), 0)
 			testing.expect_value(t, len(segments), 0)
+			testing.expect_value(t, kept, 0)
 		}
-		// Walls beyond the quads that 16-bit indices address split into chunks, whose
-		// indices start over and whose vertex offsets are exact.
+		// Kept vertices beyond the quads that 16-bit indices address split into
+		// chunks, whose indices start over and whose vertex offsets are exact.
 		chunk_quads := MAX_SEGMENT_VERTICES / 4
-		words := make([]u16, chunk_quads + 3)
+		words := make([]u16, chunk_quads + 4)
 		defer delete(words)
-		slice.fill(words, 1)
-		words[0], words[chunk_quads], words[chunk_quads + 1] = 0, 0, 0
-		indices, segments := wall_indices_of(words)
+		words[chunk_quads + 3] = 1
+		indices, segments, keep, kept := build_wall_indices(outline(words))
 		defer delete(indices)
 		defer delete(segments)
+		defer delete(keep)
+		testing.expect_value(t, kept, chunk_quads + 4)
 		testing.expect_value(t, len(segments), 2)
 		offsets :: proc(segment: Segment_Base) -> [3]int {
 			return {segment.vertex_offset, segment.index_offset, segment.index_length}
 		}
-		testing.expect_value(t, offsets(segments[0]), [3]int{0, 0, 6})
-		testing.expect_value(t, offsets(segments[1]), [3]int{4 * chunk_quads, 6, 12})
-		testing.expect(t, slice.equal(indices[6:12], []u16{0, 2, 1, 1, 2, 3}))
-		testing.expect(t, slice.equal(indices[12:18], []u16{4, 6, 5, 5, 6, 7}))
+		testing.expect_value(t, offsets(segments[0]), [3]int{0, 0, 6 * chunk_quads})
+		testing.expect_value(t, offsets(segments[1]), [3]int{4 * chunk_quads, 6 * chunk_quads, 3 * 6})
+		testing.expect(t, slice.equal(indices[6 * chunk_quads:][:12], []u16{0, 2, 1, 1, 2, 3, 4, 6, 5, 5, 6, 7}))
+	}
+
+	// The bucket of flat roofs of squares of 100 units, 200 apart. Free it with
+	// `fill_extrusion_bucket_destroy`.
+	flat_squares :: proc($N: int) -> Fill_Extrusion_Bucket {
+		polygons: [N]mln_style.Tile_Feature_Geometry_Collection
+		for &polygon, i in polygons {
+			x := i16(200 * i)
+			polygon = square(x, 0, x + 100, 100)
+		}
+		defer for &polygon in polygons {
+			mln_style.tile_feature_geometry_collection_destroy(&polygon)
+		}
+		return roofed(polygons[:], .Flat)
+	}
+
+	@(test)
+	layers__fill_extrusion__bucket__tests__unified_quad_mesh_aligns_centroids_positions_and_index_bounds :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		bucket := flat_squares(2)
+		defer fill_extrusion_bucket_destroy(&bucket)
+		mesh := build_unified_quad_mesh(
+			mln_engine.geometry_list_data(&bucket.vertices),
+			mln_engine.geometry_list_data(&bucket.triangles),
+			bucket.triangle_segments[:],
+			bucket.centroids[:],
+			true,
+		)
+		defer unified_mesh_destroy(&mesh)
+		testing.expect(t, len(mesh.segments) != 0)
+		testing.expect_value(t, len(mesh.positions), len(mesh.vertices))
+		testing.expect_value(t, len(mesh.centroids), len(bucket.centroids))
+		of_centroids := 0
+		for centroid in mesh.centroids {
+			of_centroids += int(centroid.vertex_count)
+		}
+		testing.expect_value(t, of_centroids, len(mesh.vertices))
+		vertices, indices := 0, 0
+		for segment in mesh.segments {
+			vertices += segment.vertex_length
+			indices += segment.index_length
+			for index in mesh.indices[segment.index_offset:][:segment.index_length] {
+				testing.expect(t, int(index) < segment.vertex_length)
+			}
+		}
+		testing.expect_value(t, vertices, len(mesh.vertices))
+		testing.expect_value(t, indices, len(mesh.indices))
+	}
+
+	@(test)
+	layers__fill_extrusion__bucket__tests__unified_pulled_indices_pack_roofs_and_walls_densely :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		bucket := flat_squares(3)
+		defer fill_extrusion_bucket_destroy(&bucket)
+		vertices := mln_engine.geometry_list_data(&bucket.vertices)
+		indices, ranges := build_unified_pulled_indices(
+			vertices,
+			mln_engine.geometry_list_data(&bucket.triangles),
+			bucket.triangle_segments[:],
+			bucket.centroids[:],
+		)
+		defer delete(indices)
+		defer delete(ranges)
+		testing.expect_value(t, len(ranges), 1)
+		testing.expect_value(t, ranges[0].first_instance, 0)
+		roofs, walls := false, false
+		for index in indices {
+			testing.expect(t, int(index) < PULLED_INDEX_STRIDE * len(vertices))
+			roofs ||= index % PULLED_INDEX_STRIDE == 4
+			walls ||= index % PULLED_INDEX_STRIDE < 4
+		}
+		testing.expect(t, roofs && walls)
+	}
+
+	@(test)
+	layers__fill_extrusion__bucket__tests__unified_pulled_indices_use_wide_roof_bit_for_oversized_polygon :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		vertices := make([]Fill_Extrusion_Layout_Vertex, MAX_UNIFIED_PULLED_VERTICES + 10)
+		defer delete(vertices)
+		for &vertex, i in vertices {
+			vertex.a1 = {i16(i % 1000), i16(i / 1000)}
+		}
+		indices, ranges := build_unified_pulled_indices(
+			vertices,
+			{0, 1, 2},
+			{segment_base_with_lengths(0, 0, len(vertices), 3)},
+			{{vertex_count = u32(len(vertices))}},
+		)
+		defer delete(indices)
+		defer delete(ranges)
+		count := 0
+		wide, narrow := false, false
+		for range in ranges {
+			count += int(range.index_count)
+			is_wide := range.first_instance & PULLED_ROOF_WIDE_BIT != 0
+			wide ||= is_wide
+			narrow ||= !is_wide
+		}
+		testing.expect_value(t, count, len(indices))
+		testing.expect(t, wide && narrow)
+	}
+
+	@(test)
+	layers__fill_extrusion__bucket__tests__packed_wall_normal_round_trips_accurately :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		for degrees in 0 ..< 360 {
+			n := [2]f32{math.cos(math.to_radians(f32(degrees))), math.sin(math.to_radians(f32(degrees)))}
+			word := pack_wall_normal_bottom(n)
+			testing.expect(t, word != 0, "a wall's normal is never a roof's")
+			testing.expect_value(t, word & 3, 2)
+			y := (f32(word >> 3) - 4095.0) / 4095.0
+			x := (1.0 - abs(y)) * (-1.0 if word & 4 != 0 else 1.0)
+			unpacked := linalg.normalize([2]f32{x, y})
+			testing.expectf(t, linalg.distance(unpacked, n) < 5e-4, "%d degrees: %v is not %v", degrees, unpacked, n)
+		}
 	}
 }
 

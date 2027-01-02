@@ -105,12 +105,6 @@ WALL_TOP ::
 #endif
 `
 
-// `WALL_TOP` of the walls that draw only under flat roofs.
-@(private = "file")
-FLAT_WALL_TOP :: `
-    const float top = height;
-`
-
 // `light_at`, the light on a surface at a point of the tile.
 @(private = "file")
 LIGHT_AT ::
@@ -171,13 +165,12 @@ float3 lit_color(const float3 base, const float peak, const float facing, const 
 }
 `
 
-// The plain roofs' and walls' lighting, their fragment stage and
-// `plain_stage`, which sets a vertex's stage. The variants that color by
-// elevation read the color at the fragment's height above the ground from
-// its extrusion's run of colors (layers_fill_extrusion_elevation.odin) and
-// light it.
+// The plain roofs' and walls' lighting, `plain_stage`, which sets a vertex's
+// stage, and `elevation_color`, which reads the color at a height above the
+// ground from an extrusion's run of colors
+// (layers_fill_extrusion_elevation.odin).
 @(private = "file")
-PLAIN_STAGE ::
+PLAIN_STAGE_DECLARATIONS ::
 	LIGHT_AT +
 	SURFACE_LIGHTING +
 	WALL_OCCLUSION_FUNCTION +
@@ -410,8 +403,15 @@ float4 elevation_color(texture2d<float, access::read> colors, const float elevat
     return mix(at_min, at_max, run.z);
 }
 #endif
+`
 
-fragment FragmentOutput fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
+// The body of the plain roofs' and walls' fragment stage. The variants that
+// color by elevation read the color at the fragment's height above the ground
+// and light it, but for a roof with a color of its own. The text of a wall's
+// color by elevation goes between its two halves.
+@(private = "file")
+PLAIN_FRAGMENT_BODY_START ::
+	`
 #if defined(SHADOWS)
     const float shadow_weight = props.shadow_params.x * shadow_occluded(in.shadow_coord.xyz, props.shadow_params.y, props.shadow_params.z, in.shadow_coord.w > 0.0, true, shadow_map, shadow_map_sampler);
 #endif
@@ -421,7 +421,10 @@ fragment FragmentOutput fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_
 #endif
 #if defined(WALL_OCCLUSION)
 #if defined(ELEVATION_COLOR)
-    const float4 base_color = elevation_color(elevation_colors, in.elevation, in.run);
+    const float4 base_color = `
+
+@(private = "file")
+PLAIN_FRAGMENT_BODY_END :: `;
 #else
     const float4 base_color = float4(in.color);
 #endif
@@ -448,7 +451,162 @@ fragment FragmentOutput fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_
 #endif
 #endif
     return { half4(mln_fog_at(color, in.position.w, in.position.xy, paintParams)) };
+`
+
+// The declarations of the plain roofs' and walls' stages, and their fragment
+// stage.
+@(private = "file")
+PLAIN_STAGE ::
+	PLAIN_STAGE_DECLARATIONS +
+	`
+fragment FragmentOutput fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
+` +
+	PLAIN_FRAGMENT_BODY_START +
+	"elevation_color(elevation_colors, in.elevation, in.run)" +
+	PLAIN_FRAGMENT_BODY_END +
+	"}\n"
+
+// `PLAIN_STAGE` of the programs that draw roofs and walls in one mesh, with an
+// empty fragment stage where they draw only depth. It has one `fragmentMain`, so
+// that `MLN_FRAGMENT_BINDINGS` is in the text once.
+@(private = "file")
+UNIFIED_PLAIN_STAGE ::
+	`
+#if defined(DEPTH_ONLY)
+struct FragmentStage {
+    float4 position [[position, invariant]];
+#ifdef PARTIAL_TILE
+    float2 tile_at;
+#endif
+};
+
+struct FragmentOutput {
+    half4 color [[color(0)]];
+};
+#else
+` +
+	PLAIN_STAGE_DECLARATIONS +
+	`
+#endif
+
+fragment FragmentOutput fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS) {
+#if defined(DEPTH_ONLY)
+#ifdef PARTIAL_TILE` +
+	TILE_COVERAGE_CLIP_MSL +
+	`
+#endif
+    return { half4(0.0h) };
+#else
+` +
+	PLAIN_FRAGMENT_BODY_START +
+	`in.color.a > 0.0h ? float4(in.color) : elevation_color(elevation_colors, in.elevation, in.run)` +
+	PLAIN_FRAGMENT_BODY_END +
+	`
+#endif
 }
+`
+
+// `base` and `height` of the row `feature`, which a row of one stop per field
+// reads at once where the same texel holds them.
+@(private = "file")
+COALESCED_BASE_AND_HEIGHT :: `
+#if !defined(HAS_UNIFORM_u_base) && !defined(HAS_UNIFORM_u_height) && defined(SOURCE_ROWS)
+    const uint base_off = (drawable.row_layout >> 4u) & 15u;
+    const uint height_off = (drawable.row_layout >> 8u) & 15u;
+    const uint row_base = feature * (drawable.row_layout & 15u);
+    const float4 base_quad = row_quad(ROW_DATA, row_base + (base_off >> 2u));
+    const float base = base_quad[base_off & 3u];
+    float4 height_quad;
+    if ((base_off >> 2u) == (height_off >> 2u)) {
+        height_quad = base_quad;
+    } else {
+        height_quad = row_quad(ROW_DATA, row_base + (height_off >> 2u));
+    }
+    const float height = max(height_quad[height_off & 3u], base);
+#else
+#if defined(HAS_UNIFORM_u_base)
+    const auto base = props.base;
+#else
+    const auto base = row_number(ROW_DATA, feature, drawable.row_layout, 4u, drawable.base_t);
+#endif
+#if defined(HAS_UNIFORM_u_height)
+    const auto height = max(props.height, base);
+#else
+    const auto height = max(row_number(ROW_DATA, feature, drawable.row_layout, 8u, drawable.height_t), base);
+#endif
+#endif
+`
+
+// The end of those programs' vertex stages, around the text that reads the
+// ground's height under a wall's vertex: the stage and, unless they draw only
+// depth, its color, which a roof may have of its own.
+@(private = "file")
+UNIFIED_PLAIN_FINISH_START :: `
+#if defined(DEPTH_ONLY)
+    FragmentStage out;
+    out.position = position;
+#ifdef PARTIAL_TILE
+    out.tile_at = (at - drawable.tile_part.xy) * drawable.tile_part.zw;
+#endif
+    return out;
+#else
+#if defined(ELEVATION_COLOR) && !defined(HAS_UNIFORM_u_color)
+    float4 color = row_block(ROW_DATA, feature, drawable.row_layout, 20u);
+#elif defined(HAS_UNIFORM_u_color)
+    float4 color = props.color;
+#else
+    float4 color = row_color(ROW_DATA, feature, drawable.row_layout, 20u, drawable.color_t);
+#endif
+
+    bool roofed = false;
+    float4 roof_color = float4(0.0);
+    if (is_roof) {
+#if defined(HAS_UNIFORM_u_roof_color)
+        roofed = props.roof_color.x >= 0.0;
+        roof_color = props.roof_color;
+#else
+        const float4 roof_colors = row_color_stops(ROW_DATA, feature, drawable.row_layout, 24u);
+        roofed = (drawable.roof_color_t >= 1.0 || roof_colors.x >= 0.0)
+            && (drawable.roof_color_t <= 0.0 || roof_colors.z >= 0.0);
+        roof_color = unpack_mix_color(roof_colors, drawable.roof_color_t);
+#endif
+#if !defined(ELEVATION_COLOR)
+        if (roofed) {
+            color = roof_color;
+        }
+#endif
+    }
+
+    const float2 light = light_of(normal, light_at(at, projection, props), t, base, height, props);
+    FragmentStage out = plain_stage(position, color, normal, light, opacity, z - ele, drawable.color_t, at, z, drawable, projection, props);
+#if defined(WALL_OCCLUSION)
+#if defined(TERRAIN)
+    if (is_roof) {
+        out.wall_height = 1.0e9;
+    } else {
+        out.wall_height = z - (`
+
+@(private = "file")
+UNIFIED_PLAIN_FINISH_END :: `);
+    }
+#else
+    out.wall_height = is_roof ? 1.0e9 : z;
+#endif
+#endif
+#if defined(ELEVATION_COLOR)
+    if (roofed) {
+#if defined(WALL_OCCLUSION)
+        out.color = half4(half3(roof_color.rgb), 1.0h);
+#else
+        out.color = half4(shade(roof_color, light, opacity, 1.0, props));
+#if defined(SHADOWS)
+        out.shadow_color = half4(shade(roof_color, float2(0.0, light.y), opacity, 1.0, props));
+#endif
+#endif
+    }
+#endif
+    return out;
+#endif
 `
 
 // The walls' shared text, and `wall`, the vertex of a wall, which reads the
@@ -564,64 +722,150 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 	fast_math              = true,
 }
 
-// The pulled walls read the bucket's vertices and paint values by vertex
-// index, four vertices a wall, as storage buffers
-// (`programs_fill_extrusion_pulled`'s `wallVertices` and on).
+// Flat roofs and their walls in one mesh without vertex attributes, whose
+// vertices read the bucket's and their paint values by index from storage
+// buffers (`programs_fill_extrusion_pulled`'s `wallVertices` and on).
 @(private, rodata)
 msl_fill_extrusion_pulled := mln_gfx.Msl_Source {
 	vertex_main_function   = "vertexMain",
 	fragment_main_function = "fragmentMain",
-	source                 = WALL_NORMAL + `
-#if !defined(HAS_UNIFORM_u_base) || !defined(HAS_UNIFORM_u_color) || !defined(HAS_UNIFORM_u_height) || !defined(HAS_UNIFORM_u_opacity)
+	source                 = `
+#if !defined(DEPTH_ONLY)
+` + WALL_NORMAL + `
+#endif
+#if !defined(HAS_UNIFORM_u_base) || !defined(HAS_UNIFORM_u_color) || !defined(HAS_UNIFORM_u_height) || !defined(HAS_UNIFORM_u_opacity) || !defined(HAS_UNIFORM_u_roof_color)
 #define MLN_PER_VERTEX
 #endif
-
-// What the instanced walls read as attributes.
-struct WallVertex {
-    short2 pos;
-    short2 outline_pos;
-    ushort2 decimals_ed;
-    short2 next_outline_pos;
-    ushort2 next_decimals_ed;
-    uint feature;
-#if defined(TERRAIN)
-    float3 ground_height;
-#endif
-};
-` + EXTRUSION_WALL_START + FLAT_WALL_TOP + EXTRUSION_WALL_END + `
+` + UNIFIED_PLAIN_STAGE + `
 FragmentStage vertex vertexMain(uint vertex_id [[vertex_id]], uint instance_id [[instance_id]] MLN_VERTEX_BINDINGS) {
     device const FillExtrusionDrawableUBO& drawable = drawableVector[uboIndex];
+    device const ProjectionUBO& projection = projectionVector[uboIndex];
 
-    // Four vertices a wall, in the order of the static quad's corners. The draw's
-    // first wall is its instance index (` + "`" + `RenderStaticData::pulled_quads_segments` + "`" + `).
-    const uint wall_index = instance_id + vertex_id / 4;
-    const uint corner = vertex_id % 4;
+    // Each bucket vertex occupies 5 contiguous indices (5 * local + slot):
+    // 0..3 are the 4 wall quad corners and 4 is the roof vertex, keeping
+    // the index range dense for mobile TBDR GPUs. Bit 30 of instance_id
+    // selects wide roof-only indexing (0 + vertex_id) for oversized polygons.
+    const bool roof_wide = (instance_id & 0x40000000u) != 0u;
+    const uint base_idx = instance_id & 0x3fffffffu;
+    const uint local = roof_wide ? vertex_id : (vertex_id / 5u);
+    const uint slot = roof_wide ? 4u : (vertex_id - local * 5u);
+    const bool is_roof = slot == 4u;
+    const uint idx = base_idx + local;
+
     const uint stride = 2u + (drawable.row_layout >> 31u);
-    const uint start = stride * wall_index;
-    WallVertex vertx;
-    vertx.pos = short2(corner < 2 ? 1 : 0, corner & 1);
-    vertx.outline_pos = as_type<short2>(wallVertices[start]);
-    vertx.decimals_ed = as_type<ushort2>(wallVertices[start + 1u]);
-    vertx.next_outline_pos = as_type<short2>(wallVertices[start + stride]);
-    vertx.next_decimals_ed = as_type<ushort2>(wallVertices[start + stride + 1u]);
+    if (idx >= drawable.vertex_count) {
+        FragmentStage empty{};
+        empty.position = float4(0.0);
+        return empty;
+    }
+    const uint start = stride * idx;
+    const float2 p1 = float2(as_type<short2>(wallVertices[start]));
+    const uint dec1 = wallVertices[start + 1u] & 0xffffu;
 #ifdef MLN_PER_VERTEX
-    vertx.feature = wallVertices[start + 2u];
+    const uint feature = wallVertices[start + 2u];
+#else
+    const uint feature = 0u;
 #endif
+` + COALESCED_BASE_AND_HEIGHT + `
+#if defined(HAS_UNIFORM_u_opacity)
+    const float opacity = props.opacity;
+#else
+    const float opacity = clamp(row_number(ROW_DATA, feature, drawable.row_layout, 12u, drawable.opacity_t), 0.0, 1.0) * props.opacity;
+    if (opacity <= 0.0) {
+        FragmentStage empty{};
+        empty.position = float4(0.0);
+        return empty;
+    }
+#endif
+
+    float2 at;
+    float t;
+#if !defined(DEPTH_ONLY)
+    float3 normal;
+    uint pos_x = 0u;
+#endif
+    if (is_roof) {
+        at = p1;
+        t = 1.0;
+#if !defined(DEPTH_ONLY)
+        normal = float3(0.0, 0.0, 1.0);
+#endif
+    } else {
+        if ((dec1 & 1u) != 0u || idx + 1u >= drawable.vertex_count) {
+            FragmentStage empty{};
+            empty.position = float4(0.0);
+            return empty;
+        }
+        const float2 p2 = float2(as_type<short2>(wallVertices[start + stride]));
+        const uint corner_x = slot < 2u ? 1u : 0u;
+        at = corner_x != 0u ? p2 : p1;
+        t = float(slot & 1u);
+#if !defined(DEPTH_ONLY)
+        pos_x = corner_x;
+        const uint next_dec = wallVertices[start + stride + 1u] & 0xffffu;
+        const float2 edgevector = normalize(p2 - p1);
+        const float2 own = float2(-edgevector.y, edgevector.x);
+        normal = float3(corner_x == 0u ? wall_normal(dec1, own) : wall_normal(next_dec, own), 0.0);
+#endif
+    }
+
 #if defined(TERRAIN)
 #if defined(WALL_OCCLUSION)
-    vertx.ground_height = float3(wallHeights[2 * wall_index], wallHeights[2 * wall_index + 1], wallHeights[2 * wall_index + 3]);
+    const float ele = wallHeights[2u * idx];
 #else
-    vertx.ground_height = float3(wallHeights[wall_index], 0.0, 0.0);
+    const float ele = wallHeights[idx];
 #endif
+    const float z = (t != 0.0) ? height + ele : base + ele - (base != 0.0 ? 0.0 : 10.0);
+#else
+    const float ele = 0.0;
+    const float z = (t != 0.0) ? height : base;
 #endif
 
-    return wall(vertx, drawable, projectionVector[uboIndex], props
-#ifdef MLN_PER_VERTEX
-                , ROW_DATA
-#endif
-    );
+    const float4 position = projectTileFor3D(at, z, projection);
+` + UNIFIED_PLAIN_FINISH_START + `pos_x == 0u ? wallHeights[2u * idx + 1u] : wallHeights[2u * idx + 3u]` + UNIFIED_PLAIN_FINISH_END + "\n}\n",
+	fast_math              = true,
 }
-`,
+
+// Flat roofs and their walls in one mesh of compact vertices.
+@(private, rodata)
+msl_fill_extrusion_unified := mln_gfx.Msl_Source {
+	vertex_main_function   = "vertexMain",
+	fragment_main_function = "fragmentMain",
+	source                 = UNIFIED_PLAIN_STAGE + `
+FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_VERTEX_BINDINGS) {
+    device const FillExtrusionDrawableUBO& drawable = drawableVector[uboIndex];
+    device const ProjectionUBO& projection = projectionVector[uboIndex];
+    const uint packed_normal = uint(vertx.normal_t.x);
+    const uint feature = uint(vertx.normal_t.y);
+` + COALESCED_BASE_AND_HEIGHT + `
+#if defined(HAS_UNIFORM_u_opacity)
+    const float opacity = props.opacity;
+#else
+    const float opacity = clamp(row_number(ROW_DATA, feature, drawable.row_layout, 12u, drawable.opacity_t), 0.0, 1.0) * props.opacity;
+#endif
+
+    const bool is_roof = packed_normal == 0u;
+    const float t = is_roof ? 1.0 : float(packed_normal & 1u);
+#if !defined(DEPTH_ONLY)
+    float3 normal = float3(0.0, 0.0, 1.0);
+    if (!is_roof) {
+        const float py = (float(packed_normal >> 3u) - 4095.0) / 4095.0;
+        const float px = (1.0 - abs(py)) * ((packed_normal & 4u) != 0u ? -1.0 : 1.0);
+        normal = float3(normalize(float2(px, py)), 0.0);
+    }
+#endif
+
+#if defined(TERRAIN)
+    const float ele = vertx.ground_height.x;
+    const float z = (t != 0.0) ? height + ele : base + ele - (base != 0.0 ? 0.0 : 10.0);
+#else
+    const float ele = 0.0;
+    const float z = (t != 0.0) ? height : base;
+#endif
+
+    const float2 at = float2(vertx.pos);
+    const float4 position = opacity > 0.0 ? projectTileFor3D(at, z, projection) : float4(0.0);
+` + UNIFIED_PLAIN_FINISH_START + `vertx.ground_height.y` + UNIFIED_PLAIN_FINISH_END + "\n}\n",
 	fast_math              = true,
 }
 

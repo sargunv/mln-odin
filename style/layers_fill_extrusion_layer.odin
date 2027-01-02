@@ -81,12 +81,15 @@ fill_extrusion_style_layer_type := Style_Layer_Type_Type(Fill_Extrusion) {
 }
 
 // A color by `["elevation"]` is laid out up to each extrusion's height,
-// so a change of the height lays it out again. Wall ambient occlusion
-// keeps outline positions only in tiles laid out to, so turning it on
-// lays them out again; turning it off doesn't.
+// so a change of the height lays it out again. Ambient occlusion and patterns
+// say which geometry a tile keeps, so turning occlusion of the walls or the
+// ground on, or a pattern on or off, lays it out again; turning occlusion off
+// doesn't.
 @(private = "file")
 fill_extrusion_paint_lays_out :: proc(a, b: ^Layer_Style(Fill_Extrusion)) -> bool {
-	if !occludes_walls(a) && occludes_walls(b) {
+	if !occludes_walls(a) && occludes_walls(b) ||
+	   !occludes_ground(a) && occludes_ground(b) ||
+	   has_pattern(a) != has_pattern(b) {
 		return true
 	}
 	return(
@@ -168,4 +171,29 @@ occludes_walls :: proc(style: ^Layer_Style(Fill_Extrusion)) -> bool {
 	}
 	radius, is_constant := style.paint.fill_extrusion_ambient_occlusion_wall_radius.value.(f32)
 	return !is_constant || radius > 0.0
+}
+
+// Whether a fill-extrusion layer may darken the ground near its walls:
+// whether `fill-extrusion-ambient-occlusion-ground-intensity` may be positive
+// and `fill-extrusion-ambient-occlusion-ground-radius` is not constant `<= 0`.
+@(require_results)
+occludes_ground :: proc(style: ^Layer_Style(Fill_Extrusion)) -> bool {
+	switch intensity in style.paint.fill_extrusion_ambient_occlusion_ground_intensity.value {
+	case Property_Value_Undefined:
+		return false
+	case f32:
+		if !(intensity > 0.0) {
+			return false
+		}
+	case Property_Expression(f32):
+	}
+	radius, is_constant := style.paint.fill_extrusion_ambient_occlusion_ground_radius.value.(f32)
+	return !is_constant || radius > 0.0
+}
+
+// Whether a fill-extrusion layer draws a pattern, for which its roofs and walls
+// are drawn apart.
+@(require_results)
+has_pattern :: proc(style: ^Layer_Style(Fill_Extrusion)) -> bool {
+	return !property_value_is_undefined(&style.paint.fill_extrusion_pattern.value)
 }

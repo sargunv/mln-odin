@@ -23,3 +23,6 @@ layers_fill_extrusion_bucket_test.odin reads `layouts.txt` and `buckets.txt`.
 
 The Rust program that wrote these files, an optimized build of the Rust files, is not in this tree. It cut `buckets.txt`
 from a dump of the replies that the tile workers sent while the render suite drew.
+
+The fill extrusions' buckets in both files have three more bytes since mln-rs 6ac0fa2e9, the flags of the layers that
+draw them. They were put into the bytes by hand, from the styles, and the lengths and hashes follow from them.

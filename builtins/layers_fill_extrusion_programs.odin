@@ -29,9 +29,24 @@ WALL_OCCLUSION_DEFINE :: "WALL_OCCLUSION"
 @(private)
 PARTIAL_TILE_DEFINE :: "PARTIAL_TILE"
 
-// The defines that the roofs' and walls' text tests.
+// The define of the variants of the programs that draw roofs and walls in one
+// mesh that write only depth, before a translucent layer draws in color and into
+// the shadow map: they skip the color, its light and the fog.
+@(private)
+DEPTH_ONLY_DEFINE :: "DEPTH_ONLY"
+
+// The defines that the text of the roofs and walls drawn apart tests.
 @(private = "file", rodata)
 fill_extrusion_defines := [?]string{PARTIAL_TILE_DEFINE, WALL_OCCLUSION_DEFINE, SOURCE_ROWS_DEFINE}
+
+// The defines that the text of the roofs and walls in one mesh tests.
+@(private = "file", rodata)
+fill_extrusion_unified_text_defines := [?]string {
+	PARTIAL_TILE_DEFINE,
+	WALL_OCCLUSION_DEFINE,
+	DEPTH_ONLY_DEFINE,
+	SOURCE_ROWS_DEFINE,
+}
 
 // The define of the variant of `programs_fill_extrusion_ground_occlusion` that
 // darkens the frame by what the other drew into the layer's target.
@@ -105,13 +120,14 @@ fill_extrusion_color_defines := [?]string {
 	SOURCE_ROWS_DEFINE,
 }
 
-// The defines of the pulled walls, which draw only under flat roofs.
+// The defines of the programs that draw flat roofs and walls in one mesh.
 @(private = "file", rodata)
-fill_extrusion_pulled_defines := [?]string {
+fill_extrusion_unified_defines := [?]string {
 	PARTIAL_TILE_DEFINE,
 	ELEVATION_COLOR_DEFINE,
 	WALL_OCCLUSION_DEFINE,
 	mln_engine.SHADOWS_DEFINE,
+	DEPTH_ONLY_DEFINE,
 	SOURCE_ROWS_DEFINE,
 }
 
@@ -148,6 +164,10 @@ WALL_OCCLUSION :: mln_gfx.Define(WALL_OCCLUSION_DEFINE)
 // The define of the variants that receive directional shadows.
 @(private)
 SHADOWS :: mln_gfx.Define(mln_engine.SHADOWS_DEFINE)
+
+// The define of the variants that write only depth.
+@(private)
+DEPTH_ONLY :: mln_gfx.Define(DEPTH_ONLY_DEFINE)
 
 // The define of the ground occlusion's resolve variant.
 @(private)
@@ -215,6 +235,24 @@ WALL_GROUND :: mln_gfx.Attribute {
 	variants = mln_gfx.Variants_Standing{},
 }
 
+// The normal of a wall's end and which end of the wall it is, 0 for a roof, and
+// then the feature's row, in 16 bits (`Extrusion_Unified_Vertex`).
+@(private = "file")
+FILL_EXTRUSION_NORMAL_T :: mln_gfx.Attribute {
+	name     = "normal_t",
+	format   = .U_Short2,
+	variants = mln_gfx.Variants_All{},
+}
+
+// The polygon's anchor height and, with wall occlusion, the ground at the
+// vertex.
+@(private = "file")
+UNIFIED_GROUND :: mln_gfx.Attribute {
+	name     = "ground_height",
+	format   = .Float2,
+	variants = mln_gfx.Variants_Standing{},
+}
+
 // Not written after start.
 @(private = "file")
 fill_extrusion_properties := [?]mln_gfx.Property{"base", "color", "height", "opacity", "roof_height"}
@@ -231,10 +269,10 @@ fill_extrusion_roof_properties := [?]mln_gfx.Property {
 	"roof_color",
 }
 
-// The properties of the pulled walls, which draw only under flat roofs. Not
+// The properties of the programs that draw flat roofs and walls in one mesh. Not
 // written after start.
 @(private = "file")
-fill_extrusion_pulled_properties := [?]mln_gfx.Property{"base", "color", "height", "opacity"}
+fill_extrusion_unified_properties := [?]mln_gfx.Property{"base", "color", "height", "opacity", "roof_color"}
 
 // Not written after start.
 @(private = "file")
@@ -376,10 +414,10 @@ programs_fill_extrusion_wall_buffer := rows_buffer_program(
 	#load("spirv/FillExtrusionInstancedBufferShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 )
 
-// The walls of `programs_fill_extrusion_instanced` as quads without vertex
-// attributes: a vertex reads its wall's outline vertices and paint row
-// from storage buffers, by its index. Only under flat roofs: a program has
-// no slot left for the roofs' vertices. Not written after start.
+// Flat roofs and their walls in one mesh without vertex attributes: a vertex
+// reads its outline vertex, a wall's next one and their paint row from storage
+// buffers, by its index (`build_unified_pulled_indices`). Not written after
+// start.
 programs_fill_extrusion_pulled := mln_gfx.Program {
 	name         = "FillExtrusionPulledShader",
 	buffers      = []mln_gfx.Program_Buffer {
@@ -398,8 +436,8 @@ programs_fill_extrusion_pulled := mln_gfx.Program {
 	paint_params = mln_gfx.Stages.Fragment,
 	projection   = .Per_Draw,
 	textures     = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP},
-	properties   = fill_extrusion_pulled_properties[:],
-	defines      = fill_extrusion_pulled_defines[:],
+	properties   = fill_extrusion_unified_properties[:],
+	defines      = fill_extrusion_unified_defines[:],
 	// No GL ES, whose vertex stages read no storage buffers.
 	sources      = mln_gfx.sources_make(
 		vertex_prelude = rows_buffer,
@@ -408,7 +446,31 @@ programs_fill_extrusion_pulled := mln_gfx.Program {
 		hlsl = &hlsl_fill_extrusion_pulled,
 		glsl = &glsl_fill_extrusion_pulled,
 		spirv = #load("spirv/FillExtrusionPulledShader.br") when mln_gfx.FEATURE_SPIRV else nil,
-		defines = fill_extrusion_defines[:],
+		defines = fill_extrusion_unified_text_defines[:],
+	),
+}
+
+// Flat roofs and their walls in one mesh of compact vertices
+// (`Extrusion_Unified_Vertex`), for devices whose vertex stages read no storage
+// buffers. Not written after start.
+programs_fill_extrusion_unified := mln_gfx.Program {
+	name         = "FillExtrusionUnifiedShader",
+	buffers      = fill_extrusion_buffers[:],
+	paint_params = mln_gfx.Stages.Fragment,
+	projection   = .Per_Draw,
+	attributes   = []mln_gfx.Attribute{mln_engine.POS, FILL_EXTRUSION_NORMAL_T, UNIFIED_GROUND},
+	textures     = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP, ROW_TEXTURE},
+	properties   = fill_extrusion_unified_properties[:],
+	defines      = fill_extrusion_unified_defines[:],
+	sources      = mln_gfx.sources_make(
+		vertex_prelude = rows_texture,
+		wgsl = &wgsl_fill_extrusion_unified,
+		msl = &msl_fill_extrusion_unified,
+		hlsl = &hlsl_fill_extrusion_unified,
+		glsl = &glsl_fill_extrusion_unified,
+		glsl_es = &glsl_fill_extrusion_unified_es,
+		spirv = #load("spirv/FillExtrusionUnifiedShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = fill_extrusion_unified_text_defines[:],
 	),
 }
 
