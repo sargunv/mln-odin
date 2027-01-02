@@ -1239,52 +1239,59 @@ symbol_placement_update :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Placeme
 			}
 		}
 		clear(seen_cross_tile_ids)
-		for &data in layer.placement_data {
-			// A bucket split by sort key updates once, from its first range.
-			if range, ok := data.sort_key_range.?; ok && range.start != 0 {
-				continue
-			}
-			id := mln_engine.laid_buckets_id(cx.buckets, &data.bucket) or_continue
-			bucket := mln_engine.laid_buckets_get(cx.buckets, Symbol_Bucket, &data.bucket)
-			if bucket == nil {
-				continue
-			}
-			wrap := data.tile.id.wrap
-			state := symbol_placement_bucket_state(self, id, wrap)
-			if state == nil {
-				continue
-			}
-			changes: mln_engine.Bucket_Changes
-			if update_opacities {
-				changes = shown_update_bucket_opacities(
+		// The tiles in use claim their cross tile ids before those held for their
+		// fade, which `.By_Y` sorts first when the map zooms out.
+		for held in ([2]bool{false, true}) {
+			for &data in layer.placement_data {
+				if data.tile.hold_for_fade != held {
+					continue
+				}
+				// A bucket split by sort key updates once, from its first range.
+				if range, ok := data.sort_key_range.?; ok && range.start != 0 {
+					continue
+				}
+				id := mln_engine.laid_buckets_id(cx.buckets, &data.bucket) or_continue
+				bucket := mln_engine.laid_buckets_get(cx.buckets, Symbol_Bucket, &data.bucket)
+				if bucket == nil {
+					continue
+				}
+				wrap := data.tile.id.wrap
+				state := symbol_placement_bucket_state(self, id, wrap)
+				if state == nil {
+					continue
+				}
+				changes: mln_engine.Bucket_Changes
+				if update_opacities {
+					changes = shown_update_bucket_opacities(
+						&shown,
+						bucket,
+						state,
+						just_reloaded_get(&bucket.just_reloaded),
+						any_just_reloaded,
+						cx.placed,
+						cx.view,
+						&data,
+						seen_cross_tile_ids,
+					)
+				}
+				changes.dynamic_ = shown_update_bucket_positions(
 					&shown,
 					bucket,
 					state,
-					just_reloaded_get(&bucket.just_reloaded),
-					any_just_reloaded,
-					cx.placed,
 					cx.view,
-					&data,
-					seen_cross_tile_ids,
+					&data.tile,
+					&data.text_translate,
+					&data.icon_translate,
+					nil,
 				)
-			}
-			changes.dynamic_ = shown_update_bucket_positions(
-				&shown,
-				bucket,
-				state,
-				cx.view,
-				&data.tile,
-				&data.text_translate,
-				&data.icon_translate,
-				nil,
-			)
-			mln_engine.changed_buckets_mark_wrap(cx.changed, id, wrap, changes)
-			if update_opacities {
-				mln_engine.collision_index_set_query_order(
-					cx.index,
-					state.bucket_instance_id,
-					state.feature_sort_order,
-				)
+				mln_engine.changed_buckets_mark_wrap(cx.changed, id, wrap, changes)
+				if update_opacities {
+					mln_engine.collision_index_set_query_order(
+						cx.index,
+						state.bucket_instance_id,
+						state.feature_sort_order,
+					)
+				}
 			}
 		}
 	}

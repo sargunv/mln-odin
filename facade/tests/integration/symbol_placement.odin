@@ -581,3 +581,68 @@ symbol_placement__tiles_held_with_no_symbols_to_place_let_the_map_go_idle :: pro
 	still_map_jump(&map_, {zoom = 5.0})
 	settle(&map_)
 }
+
+// Zooming out past whole zoom levels keeps a symbol visible on every frame
+// while the tiles of the higher zoom that leave are held for their fade.
+@(test)
+symbol_placement__symbols_stay_visible_while_zooming_out_across_tile_zooms :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	map_ := display_make(still_options_default())
+	defer display_destroy(&map_)
+	still_map_load_json(
+		&map_,
+		`{
+        "version": 8,
+        "transition": {"duration": 0},
+        "sources": {
+            "point": {"type": "geojson", "data": {"type": "Point", "coordinates": [5.0, 5.0]}}
+        },
+        "layers": [
+            {"id": "bg", "type": "background", "paint": {"background-color": "#000000"}},
+            {
+                "id": "symbols",
+                "type": "symbol",
+                "source": "point",
+                "layout": {"icon-image": "marker", "icon-allow-overlap": true}
+            }
+        ]
+    }`,
+	)
+	expect_ok(mln_engine.map_set_style_image(&map_.map_, marker()))
+	still_map_jump(&map_, {center = ll(5.0, 5.0), zoom = 3.5})
+	settle_placed(&map_)
+
+	// Each zoom level once, so that the tiles of z3 to z6 are loaded and cached.
+	for zoom in ([3]f64{4.5, 5.5, 6.5}) {
+		still_map_jump(&map_, {zoom = zoom})
+		settle_placed(&map_)
+	}
+
+	// Out past the zooms of the cached tiles slowly and fast, then back and
+	// forth over one.
+	zooms := make([dynamic]int, context.temp_allocator)
+	for zoom := 64; zoom >= 35; zoom -= 1 {
+		append(&zooms, zoom)
+	}
+	for zoom := 36; zoom <= 55; zoom += 2 {
+		append(&zooms, zoom)
+	}
+	for zoom := 54; zoom >= 35; zoom -= 3 {
+		append(&zooms, zoom)
+	}
+	append(&zooms, 48, 52, 48, 47, 46, 45, 44, 43, 42, 41, 40)
+	for tenths, step in zooms {
+		zoom := f64(tenths) / 10.0
+		still_map_jump(&map_, {zoom = zoom})
+		still_map_advance(&map_, 16 * time.Millisecond)
+		display_frame_destroy(display_frame(&map_, .Force))
+		image := still_map_image(&map_)
+		defer mln_style.bitmap_image_destroy(&image)
+		visible := false
+		for i := 0; i + 4 <= len(image.data); i += 4 {
+			visible ||= image.data[i] > 0
+		}
+		testing.expectf(t, visible, "symbol disappeared at step %d (zoom %.1f)", step, zoom)
+	}
+}
