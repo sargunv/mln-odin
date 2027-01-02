@@ -28,3 +28,7 @@ layers_symbol_layout_test.odin reads it, and under `PORT_LAYOUTS_OUT=<dir>` writ
 
 The Rust program that wrote these files is not in this tree. It is an optimized build of the Rust files, over a copy of
 the crates whose `TileLayout` numbers the font faces and makes up their shaping.
+Since mln-rs ab6300735 a glyph's vertices have its planes and the height of one in place of a pixel offset, only a glyph
+of the glyph atlas has the lowest bit of its packed size, and a distance field within a text makes the bucket's images
+take the text's color. The hashes are of the buckets that this tree lays out with those rules: by the rules before, it
+lays out the bytes that the Rust program hashed.
