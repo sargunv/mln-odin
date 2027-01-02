@@ -1098,7 +1098,7 @@ cut_layer_whole_polygons :: proc(self: ^Cut_Layer, index: int) -> ^mln_style.Til
 	reach := cut_reach(self.cut, buffer_)
 	out := new_clone(geometry_pool_make(1, context.temp_allocator), context.temp_allocator)
 	scratch := clip_scratch_make()
-	for &polygon in mln_style.classify_rings(whole, context.temp_allocator) {
+	for &polygon in mln_style.classify_rings_borrowed(whole) {
 		bounds := FEATURE_BOUNDS_EMPTY
 		for ring in polygon.rings {
 			feature_bounds_add(&bounds, ring[:])

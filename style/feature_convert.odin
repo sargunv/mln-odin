@@ -372,11 +372,8 @@ tile_geometry :: proc(
 		return geo_types.Multi_Line_String(f64){lines}, nil
 
 	case .Polygon:
-		polygons := classify_rings(geometries, allocator)
-		defer {
-			support.destroy_all(polygons[:], tile_feature_geometry_collection_destroy)
-			delete(polygons, allocator)
-		}
+		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = allocator == context.temp_allocator)
+		polygons := classify_rings_borrowed(geometries)
 		multi_polygon := make([dynamic]geo_types.Polygon(f64), 0, len(polygons), allocator)
 		for pg in polygons {
 			// A polygon of no rings has an empty exterior.

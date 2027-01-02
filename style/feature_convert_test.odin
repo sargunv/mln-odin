@@ -134,6 +134,57 @@ feature__convert__tests__tile_geometry_flattens_multi_ring_points :: proc(t: ^te
 	testing.expectf(t, geo_types.geometry_equal(&multi, &multi_want), "%v != %v", multi, multi_want)
 }
 
+// Rings that point into one list of points, as those of a cut tile's features do.
+@(test)
+feature__convert__tests__tile_geometry_classifies_flat_polygons_matching_classify_rings :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	points := [?][2]i16 {
+		// The first polygon.
+		{0, 0},
+		{0, 40},
+		{40, 40},
+		{40, 0},
+		{0, 0},
+		// Its hole.
+		{10, 10},
+		{20, 10},
+		{20, 20},
+		{10, 10},
+		// The second polygon.
+		{50, 0},
+		{50, 40},
+		{90, 40},
+		{90, 0},
+		{50, 0},
+	}
+	rings := [?]Geometry_Coordinates {
+		support.list_view(points[:5]),
+		support.list_view(points[5:9]),
+		support.list_view(points[9:]),
+	}
+	flat := Tile_Feature_Geometry_Collection {
+		rings = support.list_view(rings[:]),
+	}
+	owned := tile_feature_geometry_collection_clone(&flat)
+	defer tile_feature_geometry_collection_destroy(&owned)
+	tile := canonical_tile_id_make(14, 100, 200)
+	worlds: [2]geo_types.Geometry(f64)
+	defer for &world in worlds {
+		geo_types.geometry_destroy(&world)
+	}
+	for geometry, i in ([2]^Tile_Feature_Geometry_Collection{&flat, &owned}) {
+		err: Out_Of_Range
+		worlds[i], err = convert_geometry_to_world(.Polygon, geometry, tile)
+		testing.expect(t, err == nil)
+	}
+	testing.expectf(t, geo_types.geometry_equal(&worlds[0], &worlds[1]), "%v != %v", worlds[0], worlds[1])
+	polygons, ok := worlds[0].(geo_types.Multi_Polygon(f64))
+	if !testing.expectf(t, ok && len(polygons.polygons) == 2, "two polygons: %v", worlds[0]) {
+		return
+	}
+	testing.expect_value(t, len(polygons.polygons[0].interiors), 1)
+}
+
 // The error's text; nil, success, writes nothing.
 @(test)
 port__feature__convert__out_of_range_displays_as_rust :: proc(t: ^testing.T) {
