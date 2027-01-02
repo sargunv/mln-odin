@@ -1,10 +1,10 @@
 package mln_builtins
 
-@(require) import "core:math" // feature: layer-fill-extrusion
-@(require) import "core:math/linalg" // feature: layer-fill-extrusion
-@(require) import "core:slice" // feature: layer-fill-extrusion
-@(require) import "mln:support" // feature: layer-fill-extrusion
-@(require) import glam "mln:third_party/glam" // feature: layer-fill-extrusion
+@(require) import "core:math" // feature: fill-extrusion-roof
+@(require) import "core:math/linalg" // feature: fill-extrusion-roof
+@(require) import "core:slice" // feature: fill-extrusion-roof
+@(require) import "mln:support" // feature: fill-extrusion-roof
+@(require) import glam "mln:third_party/glam" // feature: fill-extrusion-roof
 
 // Straight skeletons of simple 2D polygons, which may have holes. Adapted from
 // geo-straight-skeleton (MIT, Copyright (c) 2026 Arinko Inc.; THIRD_PARTY.md
@@ -22,7 +22,7 @@ package mln_builtins
 // The working lists live on `Wavefront_Solver` and serve one polygon after
 // another.
 
-when FEATURE_LAYER_FILL_EXTRUSION {
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// The tolerance of positions, normalized as all lengths here are.
 	@(private = "file")
 	EPS_P :: f64(1e-12)

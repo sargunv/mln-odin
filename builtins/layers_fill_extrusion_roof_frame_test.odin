@@ -2,15 +2,15 @@
 #+private file
 package mln_builtins
 
-@(require) import "core:slice" // feature: layer-fill-extrusion
-@(require) import "core:testing" // feature: layer-fill-extrusion
-@(require) import "mln:support/testkit" // feature: layer-fill-extrusion
+@(require) import "core:slice" // feature: fill-extrusion-roof
+@(require) import "core:testing" // feature: fill-extrusion-roof
+@(require) import "mln:support/testkit" // feature: fill-extrusion-roof
 
 // Outside the `when`: the video source's Apple player has a `frame` for the
 // whole package, which a declaration in a `when` may not shadow
 // (`-vet-when-shadowing`), though a file's own may.
 frame :: proc(points_: [][2]f64, facing: Maybe([2]f64)) -> (found: Frame, ok: bool) {
-	when FEATURE_LAYER_FILL_EXTRUSION {
+	when FEATURE_FILL_EXTRUSION_ROOF {
 		direction: Direction = Direction_Along{}
 		if v, faces := facing.?; faces {
 			direction = Direction_Facing(v)
@@ -25,7 +25,7 @@ frame :: proc(points_: [][2]f64, facing: Maybe([2]f64)) -> (found: Frame, ok: bo
 	}
 }
 
-when FEATURE_LAYER_FILL_EXTRUSION {
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// In temp memory.
 	points :: proc(points_: [][2]f64) -> [][2]f64 {
 		list := make([][2]f64, len(points_), context.temp_allocator)

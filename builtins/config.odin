@@ -12,6 +12,8 @@ LAYER_FILL :: #config(MLN_BUILTINS_LAYER_FILL, true)
 @(private = "file")
 LAYER_FILL_EXTRUSION :: #config(MLN_BUILTINS_LAYER_FILL_EXTRUSION, true)
 @(private = "file")
+LAYER_FILL_EXTRUSION_ROOF :: #config(MLN_BUILTINS_FILL_EXTRUSION_ROOF, true)
+@(private = "file")
 LAYER_HEATMAP :: #config(MLN_BUILTINS_LAYER_HEATMAP, true)
 @(private = "file")
 LAYER_HILLSHADE :: #config(MLN_BUILTINS_LAYER_HILLSHADE, true)
@@ -29,14 +31,15 @@ EVERY_LAYER ::
 	LAYER_COLOR_RELIEF &&
 	LAYER_FILL &&
 	LAYER_FILL_EXTRUSION &&
+	LAYER_FILL_EXTRUSION_ROOF &&
 	LAYER_HEATMAP &&
 	LAYER_HILLSHADE &&
 	LAYER_LINE &&
 	LAYER_RASTER &&
 	LAYER_SYMBOL
 
-// All ten built-in MapLibre Style Spec layer types: on when each is, without
-// a define of its own. `gpu-conformance` implies it.
+// All ten built-in MapLibre Style Spec layer types, and the roofs of extrusions that
+// aren't flat: on when each is, without a define of its own. `gpu-conformance` implies it.
 FEATURE_LAYERS :: EVERY_LAYER || FEATURE_GPU_CONFORMANCE
 
 FEATURE_LAYER_BACKGROUND :: LAYER_BACKGROUND || FEATURE_LAYERS
@@ -44,6 +47,9 @@ FEATURE_LAYER_CIRCLE :: LAYER_CIRCLE || FEATURE_LAYERS
 FEATURE_LAYER_COLOR_RELIEF :: LAYER_COLOR_RELIEF || FEATURE_LAYERS
 FEATURE_LAYER_FILL :: LAYER_FILL || FEATURE_LAYERS
 FEATURE_LAYER_FILL_EXTRUSION :: LAYER_FILL_EXTRUSION || FEATURE_LAYERS
+// The roofs that `fill-extrusion-roof-shape` gives `fill-extrusion` layers. Without
+// it every roof is flat. Off without the layer type.
+FEATURE_FILL_EXTRUSION_ROOF :: FEATURE_LAYER_FILL_EXTRUSION && (LAYER_FILL_EXTRUSION_ROOF || FEATURE_LAYERS)
 FEATURE_LAYER_HEATMAP :: LAYER_HEATMAP || FEATURE_LAYERS
 FEATURE_LAYER_HILLSHADE :: LAYER_HILLSHADE || FEATURE_LAYERS
 FEATURE_LAYER_LINE :: LAYER_LINE || FEATURE_LAYERS

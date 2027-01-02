@@ -1247,9 +1247,10 @@ fill_extrusion_bucket_roof_style :: proc(
 	return {shape = shape, direction = direction, orientation = orientation, world = &cx.parameters.world}
 }
 
-// What names the roofs' files, which exist only with the layer type. The rest of
-// this file is outside, for derive_gen's markers.
-when FEATURE_LAYER_FILL_EXTRUSION {
+// What names the roofs' files, which exist only with their feature, and below what
+// names the files of the layer type. The rest of this file is outside, for
+// derive_gen's markers.
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// The roof over `polygon`, an outer ring and its holes whose centroid
 	// is `centroid`, in the tile `canonical`, built in `tessellator`'s
 	// scratch, which the result borrows. `ok` is false for a flat roof, and for a polygon
@@ -1325,7 +1326,9 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	laid_out_roof_pitch_height :: proc(self: ^Laid_Out_Roof) -> f64 {
 		return f64(self.pitch_height_steps) / ROOF_HEIGHT_STEPS
 	}
+}
 
+when FEATURE_LAYER_FILL_EXTRUSION {
 	// A roof vertex of its own, which draws no wall.
 	@(private = "file", require_results)
 	roof_vertex :: proc(p: [2]i16) -> Fill_Extrusion_Layout_Vertex {
@@ -1502,8 +1505,11 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				canonical.z,
 			)
 			first := mln_engine.geometry_list_len(&self.vertices)
-			pitched :=
-				!flat && fill_extrusion_bucket_add_pitched(self, &polygon, canonical, style, centroid, tessellator)
+			pitched := false
+			when FEATURE_FILL_EXTRUSION_ROOF {
+				pitched =
+					!flat && fill_extrusion_bucket_add_pitched(self, &polygon, canonical, style, centroid, tessellator)
+			}
 			if pitched {
 				// Its vertices are in.
 			} else if granularity >= 2 {
@@ -1535,7 +1541,9 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			)
 		}
 	}
+}
 
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// Adds the walls and the roof of `polygon`, an outer ring and its holes
 	// whose centroid is `centroid`, under the roof of `style`, which isn't
 	// flat. Adds nothing and returns `false` for a polygon that such a roof

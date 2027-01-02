@@ -1,11 +1,11 @@
 package mln_builtins
 
-@(require) import "base:runtime" // feature: layer-fill-extrusion
-@(require) import "core:math/linalg" // feature: layer-fill-extrusion
-@(require) import "core:slice" // feature: layer-fill-extrusion
-@(require) import mln_style "mln:style" // feature: layer-fill-extrusion
-@(require) import "mln:support" // feature: layer-fill-extrusion
-@(require) import glam "mln:third_party/glam" // feature: layer-fill-extrusion
+@(require) import "base:runtime" // feature: fill-extrusion-roof
+@(require) import "core:math/linalg" // feature: fill-extrusion-roof
+@(require) import "core:slice" // feature: fill-extrusion-roof
+@(require) import mln_style "mln:style" // feature: fill-extrusion-roof
+@(require) import "mln:support" // feature: fill-extrusion-roof
+@(require) import glam "mln:third_party/glam" // feature: fill-extrusion-roof
 
 // The roofs of `fill-extrusion-roof-shape`: the mesh of a polygon's roof
 // and how high its walls rise under it.
@@ -27,7 +27,7 @@ package mln_builtins
 // the tile holds that beside the part (the `whole_polygons` of
 // `mln_style.Geometry_Tile_Feature`), and else that of the part.
 
-when FEATURE_LAYER_FILL_EXTRUSION {
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// A vertex of a roof's surface.
 	@(private)
 	Surface_Vertex :: struct {

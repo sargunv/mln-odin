@@ -2,14 +2,14 @@
 #+private file
 package mln_builtins
 
-@(require) import "core:fmt" // feature: layer-fill-extrusion
-@(require) import "core:os" // feature: layer-fill-extrusion
-@(require) import "core:strconv" // feature: layer-fill-extrusion
-@(require) import "core:strings" // feature: layer-fill-extrusion
-@(require) import "core:testing" // feature: layer-fill-extrusion
-@(require) import "mln:support/testkit" // feature: layer-fill-extrusion
+@(require) import "core:fmt" // feature: fill-extrusion-roof
+@(require) import "core:os" // feature: fill-extrusion-roof
+@(require) import "core:strconv" // feature: fill-extrusion-roof
+@(require) import "core:strings" // feature: fill-extrusion-roof
+@(require) import "core:testing" // feature: fill-extrusion-roof
+@(require) import "mln:support/testkit" // feature: fill-extrusion-roof
 
-when FEATURE_LAYER_FILL_EXTRUSION {
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// Writes what the solver makes of a polygon as the golden file has it.
 	write_skeleton :: proc(b: ^strings.Builder, built: bool, skeleton: ^Skeleton_Out) {
 		if !built {

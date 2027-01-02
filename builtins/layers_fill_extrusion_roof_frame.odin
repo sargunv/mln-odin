@@ -1,10 +1,10 @@
 package mln_builtins
 
-@(require) import "core:math" // feature: layer-fill-extrusion
-@(require) import "core:math/linalg" // feature: layer-fill-extrusion
-@(require) import "core:slice" // feature: layer-fill-extrusion
-@(require) import "mln:support" // feature: layer-fill-extrusion
-@(require) import glam "mln:third_party/glam" // feature: layer-fill-extrusion
+@(require) import "core:math" // feature: fill-extrusion-roof
+@(require) import "core:math/linalg" // feature: fill-extrusion-roof
+@(require) import "core:slice" // feature: fill-extrusion-roof
+@(require) import "mln:support" // feature: fill-extrusion-roof
+@(require) import glam "mln:third_party/glam" // feature: fill-extrusion-roof
 
 // A roof's frame: the rectangle around its polygon that its ridge and
 // slopes are laid out in.
@@ -25,7 +25,7 @@ Frame :: struct {
 	half_v: f64,
 }
 
-when FEATURE_LAYER_FILL_EXTRUSION {
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// The smallest extent of a frame that a roof is laid out in, in tile units.
 	@(private = "file")
 	MIN_HALF_EXTENT :: f64(1e-6)

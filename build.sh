@@ -667,7 +667,7 @@ feature_sets() {
 	printf 'no-default-features MLN_STYLE_LOCALE=false MLN_STYLE_SPATIAL_EXPRESSIONS=false MLN_ENGINE_PMTILES=false MLN_ENGINE_MVT=false MLN_ENGINE_MLT=false MLN_ENGINE_SQLITE_CACHE=false'
 	printf ' MLN_ENGINE_FONT_FACE_SHAPER=false MLN_ENGINE_SYSTEM_FONTS=false'
 	for l in $layers; do printf ' MLN_BUILTINS_LAYER_%s=false' "$l"; done
-	printf ' MLN_BUILTINS_VIDEO=false MLN_FFI_C_PLUGINS=false\n'
+	printf ' MLN_BUILTINS_FILL_EXTRUSION_ROOF=false MLN_BUILTINS_VIDEO=false MLN_FFI_C_PLUGINS=false\n'
 	echo "no-sqlite-cache MLN_ENGINE_SQLITE_CACHE=false"
 	echo "vulkan MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true"
 	echo "memory-cache MLN_ENGINE_MEMORY_CACHE=true"
@@ -681,6 +681,7 @@ feature_sets() {
 	for l in $layers; do
 		echo "no-layer-$(echo "$l" | tr 'A-Z_' 'a-z-') MLN_BUILTINS_LAYER_$l=false"
 	done
+	echo "no-fill-extrusion-roof MLN_BUILTINS_FILL_EXTRUSION_ROOF=false"
 	# With the other defines that are off by default: the benchmarks', the shading
 	# languages of the other backends and Type 1 fonts.
 	printf 'testing-bench MLN_TESTING=true MLN_BENCH=true MLN_BENCH_FIXED_HASH=true MLN_BENCH_LAYOUT_PROBE=true'

@@ -530,15 +530,19 @@ Roof_Variants_Iter :: struct {
 // roof_variants(values); for pitched in roof_variants_next(&it)`.
 @(private = "file", require_results)
 roof_variants :: proc(values: ^mln_engine.Layer_Values(mln_style.Fill_Extrusion)) -> Roof_Variants_Iter {
-	switch shape in values.style.layout.fill_extrusion_roof_shape {
-	case mln_style.Property_Value_Undefined:
+	when FEATURE_FILL_EXTRUSION_ROOF {
+		switch shape in values.style.layout.fill_extrusion_roof_shape {
+		case mln_style.Property_Value_Undefined:
+			return {flat = true}
+		case mln_style.Fill_Extrusion_Roof_Shape_Type:
+			return {flat = shape == .Flat, pitched = shape != .Flat}
+		case mln_style.Property_Expression(mln_style.Fill_Extrusion_Roof_Shape_Type):
+			return {flat = true, pitched = true}
+		}
+		return {}
+	} else {
 		return {flat = true}
-	case mln_style.Fill_Extrusion_Roof_Shape_Type:
-		return {flat = shape == .Flat, pitched = shape != .Flat}
-	case mln_style.Property_Expression(mln_style.Fill_Extrusion_Roof_Shape_Type):
-		return {flat = true, pitched = true}
 	}
-	return {}
 }
 
 // The next variant: whether its buckets have roofs that aren't flat.

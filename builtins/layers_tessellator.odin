@@ -28,7 +28,7 @@ when FEATURE_LAYER_LINE {
 	Tessellator_Line :: struct {}
 }
 
-when FEATURE_LAYER_FILL_EXTRUSION {
+when FEATURE_FILL_EXTRUSION_ROOF {
 	@(private = "file")
 	Tessellator_Roof :: Roof_Scratch
 } else {
@@ -48,7 +48,7 @@ Tessellator :: struct {
 	indices: Tessellator_Indices, // Owned. cfg(layer-fill, layer-fill-extrusion or layer-heatmap)
 	line:    Tessellator_Line, // Owned. cfg(layer-line)
 	// The scratch of the fill extrusions' roofs.
-	roof:    Tessellator_Roof, // Owned. cfg(layer-fill-extrusion)
+	roof:    Tessellator_Roof, // Owned. cfg(fill-extrusion-roof)
 }
 
 // Empty buffers, which grow in `allocator`. Free them with
@@ -64,7 +64,7 @@ tessellator_default :: proc(allocator := context.allocator) -> Tessellator {
 	when FEATURE_LAYER_LINE {
 		self.line = line_scratch_default(allocator)
 	}
-	when FEATURE_LAYER_FILL_EXTRUSION {
+	when FEATURE_FILL_EXTRUSION_ROOF {
 		self.roof = roof_scratch_default(allocator)
 	}
 	return self
@@ -80,7 +80,7 @@ tessellator_destroy :: proc(self: ^Tessellator) {
 	when FEATURE_LAYER_LINE {
 		line_scratch_destroy(&self.line)
 	}
-	when FEATURE_LAYER_FILL_EXTRUSION {
+	when FEATURE_FILL_EXTRUSION_ROOF {
 		roof_scratch_destroy(&self.roof)
 	}
 	self^ = {}

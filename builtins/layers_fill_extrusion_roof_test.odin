@@ -2,21 +2,21 @@
 #+private file
 package mln_builtins
 
-@(require) import "core:fmt" // feature: layer-fill-extrusion
-@(require) import "core:log" // feature: layer-fill-extrusion
-@(require) import "core:math" // feature: layer-fill-extrusion
-@(require) import "core:math/linalg" // feature: layer-fill-extrusion
-@(require) import "core:os" // feature: layer-fill-extrusion
-@(require) import "core:slice" // feature: layer-fill-extrusion
-@(require) import "core:strings" // feature: layer-fill-extrusion
-@(require) import "core:testing" // feature: layer-fill-extrusion
-@(require) import mln_style "mln:style" // feature: layer-fill-extrusion
-@(require) import "mln:support" // feature: layer-fill-extrusion
-@(require) import "mln:support/testkit" // feature: layer-fill-extrusion
-@(require) import glam "mln:third_party/glam" // feature: layer-fill-extrusion
-@(require) import serde_json "mln:third_party/serde_json" // feature: layer-fill-extrusion
+@(require) import "core:fmt" // feature: fill-extrusion-roof
+@(require) import "core:log" // feature: fill-extrusion-roof
+@(require) import "core:math" // feature: fill-extrusion-roof
+@(require) import "core:math/linalg" // feature: fill-extrusion-roof
+@(require) import "core:os" // feature: fill-extrusion-roof
+@(require) import "core:slice" // feature: fill-extrusion-roof
+@(require) import "core:strings" // feature: fill-extrusion-roof
+@(require) import "core:testing" // feature: fill-extrusion-roof
+@(require) import mln_style "mln:style" // feature: fill-extrusion-roof
+@(require) import "mln:support" // feature: fill-extrusion-roof
+@(require) import "mln:support/testkit" // feature: fill-extrusion-roof
+@(require) import glam "mln:third_party/glam" // feature: fill-extrusion-roof
+@(require) import serde_json "mln:third_party/serde_json" // feature: fill-extrusion-roof
 
-when FEATURE_LAYER_FILL_EXTRUSION {
+when FEATURE_FILL_EXTRUSION_ROOF {
 	PITCHED :: [16]mln_style.Fill_Extrusion_Roof_Shape_Type {
 		.Skillion,
 		.Gabled,

@@ -46,16 +46,18 @@ next_int :: proc(words: ^Words) -> int {
 }
 
 when FEATURE_LAYER_FILL_EXTRUSION {
-	// Points and boxes of the screen meet generated extrusions, under flat and
-	// pitched roofs, on Mercator and on the globe, as far from the camera as
-	// the oracle says (testdata/layers_fill_layouts/README.md).
-	@(test)
-	port__layers__fill_extrusion__query__queries_hit_as_rust :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		// The roofs are laid out with the thread's shared tessellator.
-		defer support.run_thread_destructors()
-		hits, misses := expect_hits(t, nil, "")
-		testing.expect(t, hits == 470 && misses == 810)
+	when FEATURE_FILL_EXTRUSION_ROOF {
+		// Points and boxes of the screen meet generated extrusions, under flat and
+		// pitched roofs, on Mercator and on the globe, as far from the camera as
+		// the oracle says (testdata/layers_fill_layouts/README.md).
+		@(test)
+		port__layers__fill_extrusion__query__queries_hit_as_rust :: proc(t: ^testing.T) {
+			testkit.begin(t)
+			// The roofs are laid out with the thread's shared tessellator.
+			defer support.run_thread_destructors()
+			hits, misses := expect_hits(t, nil, "")
+			testing.expect(t, hits == 470 && misses == 810)
+		}
 	}
 
 	// The text of testdata/layers_fill_layouts's file `name`, in temp memory; none

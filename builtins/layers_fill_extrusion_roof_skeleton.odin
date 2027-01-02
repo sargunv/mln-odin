@@ -1,11 +1,11 @@
 package mln_builtins
 
-@(require) import "core:math" // feature: layer-fill-extrusion
-@(require) import "core:math/linalg" // feature: layer-fill-extrusion
-@(require) import "core:slice" // feature: layer-fill-extrusion
-@(require) import mln_style "mln:style" // feature: layer-fill-extrusion
-@(require) import "mln:support" // feature: layer-fill-extrusion
-@(require) import glam "mln:third_party/glam" // feature: layer-fill-extrusion
+@(require) import "core:math" // feature: fill-extrusion-roof
+@(require) import "core:math/linalg" // feature: fill-extrusion-roof
+@(require) import "core:slice" // feature: fill-extrusion-roof
+@(require) import mln_style "mln:style" // feature: fill-extrusion-roof
+@(require) import "mln:support" // feature: fill-extrusion-roof
+@(require) import glam "mln:third_party/glam" // feature: fill-extrusion-roof
 
 // Roofs over a polygon's straight skeleton. Hipped, mansard and quadruple
 // saltbox roofs slope down to the eaves on every side. Gabled and gambrel
@@ -15,7 +15,7 @@ package mln_builtins
 // slopes of its own: it is a point of the eaves, or of the gable it is
 // under.
 
-when FEATURE_LAYER_FILL_EXTRUSION {
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// The most vertices of a polygon whose skeleton is worked out, which takes
 	// time by the square of them at worst.
 	@(private)

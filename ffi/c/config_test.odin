@@ -48,6 +48,7 @@ port__config__features_agree_with_the_packages_that_read_them :: proc(t: ^testin
 		#assert(FEATURE_LAYER_COLOR_RELIEF == mln_builtins.FEATURE_LAYER_COLOR_RELIEF)
 		#assert(FEATURE_LAYER_FILL == mln_builtins.FEATURE_LAYER_FILL)
 		#assert(FEATURE_LAYER_FILL_EXTRUSION == mln_builtins.FEATURE_LAYER_FILL_EXTRUSION)
+		#assert(FEATURE_FILL_EXTRUSION_ROOF == mln_builtins.FEATURE_FILL_EXTRUSION_ROOF)
 		#assert(FEATURE_LAYER_HEATMAP == mln_builtins.FEATURE_LAYER_HEATMAP)
 		#assert(FEATURE_LAYER_HILLSHADE == mln_builtins.FEATURE_LAYER_HILLSHADE)
 		#assert(FEATURE_LAYER_LINE == mln_builtins.FEATURE_LAYER_LINE)

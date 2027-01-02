@@ -269,67 +269,69 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		}
 	}
 
-	// An upload keeps the positions of a bucket whose walls the ground may darken, and
-	// the bounds of every bucket's, moves the vertices and roofs, and makes quads of the walls where the
-	// device doesn't draw them as instances.
-	@(test)
-	port__layers__fill_extrusion__bucket__an_upload_keeps_positions_and_makes_wall_quads :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		with_resources(
-			t,
-			proc(t: ^testing.T, res: ^mln_engine.Resources) {
-				for keep in ([2]bool{true, false}) {
-					polygons := [1]mln_style.Tile_Feature_Geometry_Collection{square(-20, 30, 300, 170)}
-					defer mln_style.tile_feature_geometry_collection_destroy(&polygons[0])
-					bucket := roofed(polygons[:], .Hipped)
-					defer fill_extrusion_bucket_destroy(&bucket)
-					testing.expect(t, fill_extrusion_bucket_has_pitched_roofs(&bucket))
-					bucket.keep_positions = keep
-					expected := make([dynamic][2]i16)
-					defer delete(expected)
-					for vertex in mln_engine.geometry_list_data(&bucket.vertices) {
-						append(&expected, vertex.a1)
-					}
+	when FEATURE_FILL_EXTRUSION_ROOF {
+		// An upload keeps the positions of a bucket whose walls the ground may darken, and
+		// the bounds of every bucket's, moves the vertices and roofs, and makes quads of
+		// the walls where the device doesn't draw them as instances.
+		@(test)
+		port__layers__fill_extrusion__bucket__an_upload_keeps_positions_and_makes_wall_quads :: proc(t: ^testing.T) {
+			testkit.begin(t)
+			with_resources(
+				t,
+				proc(t: ^testing.T, res: ^mln_engine.Resources) {
+					for keep in ([2]bool{true, false}) {
+						polygons := [1]mln_style.Tile_Feature_Geometry_Collection{square(-20, 30, 300, 170)}
+						defer mln_style.tile_feature_geometry_collection_destroy(&polygons[0])
+						bucket := roofed(polygons[:], .Hipped)
+						defer fill_extrusion_bucket_destroy(&bucket)
+						testing.expect(t, fill_extrusion_bucket_has_pitched_roofs(&bucket))
+						bucket.keep_positions = keep
+						expected := make([dynamic][2]i16)
+						defer delete(expected)
+						for vertex in mln_engine.geometry_list_data(&bucket.vertices) {
+							append(&expected, vertex.a1)
+						}
 
-					geometry := mln_engine.bucket_geometry_default()
-					defer mln_engine.bucket_geometry_destroy(&geometry)
-					up := mln_engine.upload_geometry(&geometry, res)
-					mln_engine.upload_caps(&up).cpu_rasterizer = keep
-					mln_engine.upload_caps(&up).binds_vertex_buffers = true
-					fill_extrusion_bucket_type.upload(&bucket, &up)
-					testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.vertices))
-					testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.roofs))
-					testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.triangles))
-					if keep {
-						testing.expect(t, slice.equal(bucket.positions[:], expected[:]))
-					} else {
-						testing.expect_value(t, len(bucket.positions), 0)
-					}
-					testing.expect_value(
-						t,
-						bucket.position_bounds,
-						Fill_Extrusion_Bucket_Position_Bounds{{-20, 30}, {300, 170}},
-					)
+						geometry := mln_engine.bucket_geometry_default()
+						defer mln_engine.bucket_geometry_destroy(&geometry)
+						up := mln_engine.upload_geometry(&geometry, res)
+						mln_engine.upload_caps(&up).cpu_rasterizer = keep
+						mln_engine.upload_caps(&up).binds_vertex_buffers = true
+						fill_extrusion_bucket_type.upload(&bucket, &up)
+						testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.vertices))
+						testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.roofs))
+						testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.triangles))
+						if keep {
+							testing.expect(t, slice.equal(bucket.positions[:], expected[:]))
+						} else {
+							testing.expect_value(t, len(bucket.positions), 0)
+						}
+						testing.expect_value(
+							t,
+							bucket.position_bounds,
+							Fill_Extrusion_Bucket_Position_Bounds{{-20, 30}, {300, 170}},
+						)
 
-					// The walls of hipped roofs that are instances draw no triangles of their own.
-					testing.expect_value(t, len(bucket.wall_segments), 1 if keep else 0)
-					if !keep {
-						continue
+						// The walls of hipped roofs that are instances draw no triangles of their own.
+						testing.expect_value(t, len(bucket.wall_segments), 1 if keep else 0)
+						if !keep {
+							continue
+						}
+						// The square's walls but the one past the tile's edge.
+						testing.expect_value(t, bucket.wall_segments[0].index_length, 3 * 6)
+						quads, has_quads := mln_engine.derived_vertices(&geometry, &bucket.vertices)
+						defer mln_engine.vertex_buffer_destroy(&quads)
+						roofs, has_roofs := mln_engine.derived_vertices(&geometry, &bucket.roofs)
+						defer mln_engine.vertex_buffer_destroy(&roofs)
+						testing.expect(t, has_quads && has_roofs)
+						// Four of the vertices start or end those walls. The fifth, and
+						// those of the roof's surface, make no quads.
+						testing.expect_value(t, quads.count, 4 * 4)
+						testing.expect_value(t, roofs.count, 4 * 4)
 					}
-					// The square's walls but the one past the tile's edge.
-					testing.expect_value(t, bucket.wall_segments[0].index_length, 3 * 6)
-					quads, has_quads := mln_engine.derived_vertices(&geometry, &bucket.vertices)
-					defer mln_engine.vertex_buffer_destroy(&quads)
-					roofs, has_roofs := mln_engine.derived_vertices(&geometry, &bucket.roofs)
-					defer mln_engine.vertex_buffer_destroy(&roofs)
-					testing.expect(t, has_quads && has_roofs)
-					// Four of the vertices start or end those walls. The fifth, and
-					// those of the roof's surface, make no quads.
-					testing.expect_value(t, quads.count, 4 * 4)
-					testing.expect_value(t, roofs.count, 4 * 4)
-				}
-			},
-		)
+				},
+			)
+		}
 	}
 
 	// An upload of flat roofs without a pattern keeps what the draws of roofs and walls in
@@ -383,6 +385,22 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		testing.expect(t, fill_extrusion_bucket_has_data(&bucket))
 		testing.expect(t, !fill_extrusion_bucket_has_pitched_roofs(&bucket))
 		testing.expect(t, mln_engine.geometry_list_is_empty(&bucket.roofs))
+	}
+
+	// A build without `FEATURE_FILL_EXTRUSION_ROOF` lays out a flat roof for every shape.
+	when !FEATURE_FILL_EXTRUSION_ROOF {
+		@(test)
+		port__layers__fill_extrusion__bucket__a_build_without_roofs_lays_out_flat_ones :: proc(t: ^testing.T) {
+			testkit.begin(t)
+			polygons := [1]mln_style.Tile_Feature_Geometry_Collection{square(0, 0, 150, 150)}
+			defer mln_style.tile_feature_geometry_collection_destroy(&polygons[0])
+			for shape in mln_style.Fill_Extrusion_Roof_Shape_Type {
+				bucket := roofed(polygons[:], shape)
+				defer fill_extrusion_bucket_destroy(&bucket)
+				testing.expect(t, fill_extrusion_bucket_has_data(&bucket))
+				testing.expect(t, !fill_extrusion_bucket_has_pitched_roofs(&bucket))
+			}
+		}
 	}
 
 	// A roof with more vertices than a segment's indexes address is flat rather

@@ -156,7 +156,9 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		}
 		return nearest
 	}
+}
 
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// The distance from the camera of the nearest face that the query meets of
 	// the polygon's roof, which isn't flat, and of the walls that rise to it
 	// from `base` meters above its `ground`: infinite if it meets none. `ok` is false if
@@ -220,7 +222,9 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		}
 		return nearest, true
 	}
+}
 
+when FEATURE_LAYER_FILL_EXTRUSION {
 	// Where `region`'s query meets the extrusions of the polygons of
 	// `geometry`, which stand as `extrusion` says: at the distance from the
 	// camera of the nearest roof or wall it meets (`distance`). Over terrain,
@@ -286,10 +290,20 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			height := extrusion.height
 			// A roof that isn't flat: the triangles of its surface, and the
 			// walls that rise to it.
-			if distance_, ok := hit_pitched(region, extrusion, &sight, &polygon, centroid, ground, base, &tessellator);
-			   ok {
-				nearest = support.min_num(nearest, distance_)
-				continue
+			when FEATURE_FILL_EXTRUSION_ROOF {
+				if distance_, ok := hit_pitched(
+					region,
+					extrusion,
+					&sight,
+					&polygon,
+					centroid,
+					ground,
+					base,
+					&tessellator,
+				); ok {
+					nearest = support.min_num(nearest, distance_)
+					continue
+				}
 			}
 			bottoms := make([][]Shown, len(polygon.rings), context.temp_allocator)
 			tops := make([][]Shown, len(polygon.rings), context.temp_allocator)

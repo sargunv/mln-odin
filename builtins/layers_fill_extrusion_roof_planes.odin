@@ -1,15 +1,15 @@
 package mln_builtins
 
-@(require) import "core:math" // feature: layer-fill-extrusion
-@(require) import "core:math/linalg" // feature: layer-fill-extrusion
-@(require) import "core:slice" // feature: layer-fill-extrusion
-@(require) import mln_style "mln:style" // feature: layer-fill-extrusion
-@(require) import "mln:support" // feature: layer-fill-extrusion
+@(require) import "core:math" // feature: fill-extrusion-roof
+@(require) import "core:math/linalg" // feature: fill-extrusion-roof
+@(require) import "core:slice" // feature: fill-extrusion-roof
+@(require) import mln_style "mln:style" // feature: fill-extrusion-roof
+@(require) import "mln:support" // feature: fill-extrusion-roof
 
 // The roofs laid out over a frame: each is the lowest of a few planes
 // over the frame's rectangle, cut by the polygon's outline.
 
-when FEATURE_LAYER_FILL_EXTRUSION {
+when FEATURE_FILL_EXTRUSION_ROOF {
 	// How far up a half-hipped roof its gable ends rise before they hip.
 	@(private = "file")
 	HALF_HIP :: f64(0.5)
