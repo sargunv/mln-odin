@@ -202,7 +202,11 @@ frame :: proc(
 	table := &symbol_placement_type
 	self.text = strings.builder_make(context.temp_allocator)
 	layers := collect(self, buckets, view, shift, above)
-	prepared := table.prepare(&self.placement, layers, &{view = view, buckets = &self.store.laid_buckets})
+	prepared := table.prepare(
+		&self.placement,
+		layers,
+		&{view = view, mode = self.mode, buckets = &self.store.laid_buckets},
+	)
 	fmt.sbprintfln(&self.text, "prepared %v %v", prepared.added, prepared.changed)
 	index := mln_engine.collision_index_make(view, self.mode)
 	defer mln_engine.collision_index_destroy(&index)
