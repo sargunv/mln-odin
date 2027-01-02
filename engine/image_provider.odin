@@ -722,7 +722,7 @@ sprites_start :: proc(
 		if !valid {
 			return nil, true
 		}
-		url, options = expanded, "{}"
+		url, options = expanded, of.collection.template_options
 	}
 	// Keeps the queue bounded across tiles. An end or a cancellation makes room,
 	// and wakes the layouts that wait for it.

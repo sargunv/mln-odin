@@ -533,6 +533,17 @@ parser_parse_sprite_collection :: proc(
 		}
 		collection.template = strings.clone(template, allocator)
 	}
+	defaults: serde_json.Object
+	if options := borrowed_member(object, "org.maplibre.mlnrs:options"); options != nil {
+		defaults = value_from_json(options, context.temp_allocator).(serde_json.Object) or_return
+		// An asset's URL is its own.
+		if _, has_url := serde_json.object_get(defaults, "url"); has_url {
+			return
+		}
+	}
+	if collection.template != nil {
+		collection.template_options = serde_json.to_string(serde_json.Value(defaults), allocator)
+	}
 	if assets := borrowed_member(object, "org.maplibre.mlnrs:assets"); assets != nil {
 		items := (&assets.(serde_json.Object)) or_return
 		it := members(items)
@@ -541,7 +552,7 @@ parser_parse_sprite_collection :: proc(
 				support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Invalid sprite asset name", {"sprite", id})
 				continue
 			}
-			asset, asset_ok := parse_sprite_asset(item, allocator)
+			asset, asset_ok := parse_sprite_asset(item, defaults, allocator)
 			if !asset_ok {
 				support.log_event(
 					.Warn,
@@ -572,7 +583,7 @@ parse_sprite_font :: proc(
 	font: ^Sprite_Font,
 	ok: bool,
 ) {
-	if borrowed_member(object, "url") != nil {
+	if borrowed_member(object, "url") != nil || borrowed_member(object, "org.maplibre.mlnrs:options") != nil {
 		return
 	}
 	family := non_empty_str(borrowed_member(object, "org.maplibre.mlnrs:font")) or_return
@@ -615,9 +626,17 @@ parse_sprite_font :: proc(
 	return font, true
 }
 
+// Reads the asset `item`, whose members go over the collection's `defaults`.
 // Returns memory from `allocator`; free it with `sprite_asset_destroy`.
 @(private = "file")
-parse_sprite_asset :: proc(item: ^Json, allocator: runtime.Allocator) -> (asset: Sprite_Asset, ok: bool) {
+parse_sprite_asset :: proc(
+	item: ^Json,
+	defaults: serde_json.Object,
+	allocator: runtime.Allocator,
+) -> (
+	asset: Sprite_Asset,
+	ok: bool,
+) {
 	if !serde_json.value_is_object((^serde_json.Value)(item)^) {
 		return
 	}
@@ -629,6 +648,13 @@ parse_sprite_asset :: proc(item: ^Json, allocator: runtime.Allocator) -> (asset:
 			return
 		}
 		asset.url = strings.clone(text, allocator)
+	}
+	if len(defaults) != 0 {
+		merged := serde_json.Object(slice.clone_to_dynamic(defaults[:], context.temp_allocator))
+		for member in object {
+			serde_json.object_insert(&merged, member.key, member.value)
+		}
+		object^ = merged
 	}
 	asset.options = serde_json.to_string(options, allocator)
 	return asset, true

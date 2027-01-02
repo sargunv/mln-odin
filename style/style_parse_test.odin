@@ -394,6 +394,62 @@ style__parse__tests__plugin_sprite_assets_are_validated_individually :: proc(t: 
 	testing.expect(t, warned)
 }
 
+@(test)
+style__parse__tests__plugin_sprite_collection_options_apply_to_templates_and_merge_into_assets :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	registry := style_registry_experimental_builtins()
+	parser := parser_make(registry)
+	support.arc_release(registry)
+	defer parser_destroy(&parser)
+	err := parser_parse(
+		&parser,
+		`{"version":8,"sprite":[
+        {
+            "id":"flags",
+            "org.maplibre.mlnrs:type":"svg",
+            "url":"https://example.org/{name}.svg",
+            "org.maplibre.mlnrs:options":{"size":36,"theme":"light"},
+            "org.maplibre.mlnrs:assets":{
+                "inherited":{"url":"https://example.org/a.svg"},
+                "overridden":{"inline":"<svg/>","size":64},
+                "cleared":{"inline":"<svg/>","size":null}
+            }
+        },
+        {
+            "id":"non_object_options",
+            "org.maplibre.mlnrs:type":"svg",
+            "url":"https://example.org/{name}.svg",
+            "org.maplibre.mlnrs:options":[1,2]
+        },
+        {
+            "id":"url_in_options",
+            "org.maplibre.mlnrs:type":"svg",
+            "url":"https://example.org/{name}.svg",
+            "org.maplibre.mlnrs:options":{"url":"https://example.org/nope.svg"}
+        },
+        {
+            "id":"font_with_options",
+            "org.maplibre.mlnrs:type":"font",
+            "org.maplibre.mlnrs:font":"Signs",
+            "org.maplibre.mlnrs:options":{"size":24}
+        }
+    ]}`,
+	)
+	testing.expect(t, err == nil)
+	if !testing.expect_value(t, len(parser.sprites), 1) {
+		return
+	}
+	flags, _ := parser.sprites[0].source.(^Sprite_Collection)
+	if !testing.expect(t, flags != nil) {
+		return
+	}
+	testing.expect_value(t, flags.template, "https://example.org/{name}.svg")
+	testing.expect_value(t, flags.template_options, `{"size":36,"theme":"light"}`)
+	testing.expect_value(t, flags.assets["inherited"].options, `{"size":36,"theme":"light"}`)
+	testing.expect_value(t, flags.assets["overridden"].options, `{"size":64,"theme":"light","inline":"<svg/>"}`)
+	testing.expect_value(t, flags.assets["cleared"].options, `{"size":null,"theme":"light","inline":"<svg/>"}`)
+}
+
 // The font stacks of `stacks`. Returns memory from `context.allocator`; free
 // it with `sorted_set_destroy`.
 font_stacks :: proc(stacks: [][]string) -> Sorted_Set(Layer_Font_Stack) {

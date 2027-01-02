@@ -25,10 +25,11 @@ port__sprite__a_clone_owns_equal_strings :: proc(t: ^testing.T) {
 @(test)
 port__sprite__clones_of_a_plugins_sprite_share_its_collection :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	collection :: proc(options: string) -> Sprite {
+	collection :: proc(options: string, template_options := "{}") -> Sprite {
 		made := Sprite_Collection {
 			kind               = strings.clone("svg"),
 			template           = strings.clone("{name}"),
+			template_options   = strings.clone(template_options),
 			assets             = make(map[string]Sprite_Asset),
 			contents_allocator = context.allocator,
 		}
@@ -42,11 +43,13 @@ port__sprite__clones_of_a_plugins_sprite_share_its_collection :: proc(t: ^testin
 	defer sprite_destroy(&sprite)
 	defer sprite_destroy(&same)
 	defer sprite_destroy(&other)
+	sized := collection("{}", `{"size":36}`)
+	defer sprite_destroy(&sized)
 	clone := sprite_clone(&sprite)
 	defer sprite_destroy(&clone)
 	testing.expect(t, clone.source == sprite.source && sprite_equal(&clone, &sprite))
 	testing.expect(t, same.source != sprite.source && sprite_equal(&same, &sprite))
-	testing.expect(t, !sprite_equal(&other, &sprite))
+	testing.expect(t, !sprite_equal(&other, &sprite) && !sprite_equal(&sized, &sprite))
 	testing.expect(t, !sprite_equal(&Sprite{id = "icons", source = "svg"}, &sprite))
 }
 

@@ -8,7 +8,8 @@ import "mln:support"
 // collection's allocator.
 Sprite_Asset :: struct {
 	url:     Maybe(string), // Owned.
-	// The asset's other members, as a JSON object.
+	// The asset's other members and the collection's options that it has no
+	// member for, as a JSON object.
 	options: string, // Owned.
 }
 
@@ -29,6 +30,9 @@ Sprite_Collection :: struct {
 	kind:               string, // Owned.
 	// A URL with `{name}` for the images that `assets` lacks.
 	template:           Maybe(string), // Owned.
+	// The collection's options, a JSON object, for those images; empty without a
+	// template.
+	template_options:   string, // Owned.
 	assets:             map[string]Sprite_Asset, // Owned, keys and values.
 	contents_allocator: runtime.Allocator, // Its strings'.
 }
@@ -38,6 +42,7 @@ sprite_collection_destroy :: proc(self: ^Sprite_Collection) {
 	allocator := self.contents_allocator
 	delete(self.kind, allocator)
 	delete(self.template.? or_else "", allocator)
+	delete(self.template_options, allocator)
 	for name, &asset in self.assets {
 		sprite_asset_destroy(&asset, allocator)
 		delete(name, allocator)
@@ -53,7 +58,10 @@ sprite_collection_equal :: proc(a, b: ^Sprite_Collection) -> bool {
 	if a == b {
 		return true
 	}
-	if a.kind != b.kind || a.template != b.template || len(a.assets) != len(b.assets) {
+	if a.kind != b.kind || a.template != b.template || a.template_options != b.template_options {
+		return false
+	}
+	if len(a.assets) != len(b.assets) {
 		return false
 	}
 	for name, asset in a.assets {

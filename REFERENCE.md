@@ -508,7 +508,9 @@ animate them (`plugin_sdk/sprite.odin`). An app registers it with
 
 `"icon-image": "status:live"` is then one image, with one phase of its animation, however
 many features show it. An asset with a `url` gets that file, and a collection's own `url`
-with `{name}` in it serves the names that it doesn't list. An image that the app adds under
+with `{name}` in it serves the names that it doesn't list. The collection's
+`org.maplibre.mlnrs:options`, an object, goes to the provider for those names, and for the
+assets beneath what each sets itself. An image that the app adds under
 the same name hides the plugin's. `prepare` runs on a worker and returns pixels, or a recipe
 from which the renderer's instance draws each frame. A library adds one over the plugin ABI
 with `mln_plugin_c.plugin_registrar_register_sprite`; the draws and resources that a frame

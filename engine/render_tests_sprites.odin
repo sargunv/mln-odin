@@ -679,3 +679,59 @@ render__tests__sprites__style_edit_cancels_dropped_pending_sprite_and_keeps_unre
 	testing.expect_value(t, held_urls(session.files), "")
 	testing.expect(t, drawn.full)
 }
+
+// A sprite that keeps the options it was last asked with.
+Options_Capture :: struct {
+	seen: ^string, // Borrowed: valid while the test runs; the test's.
+}
+
+options_capture_type := mln_plugin.Sprite_Plugin_Type(Options_Capture, struct {}) {
+	name = "test.capture-options",
+	prepare = proc(
+		plugin: ^Options_Capture,
+		request: ^mln_plugin.Sprite_Request,
+		allocator: runtime.Allocator,
+	) -> (
+		mln_plugin.Prepared_Sprite,
+		mln_plugin.Error,
+	) {
+		plugin.seen^ = strings.clone(request.options, context.temp_allocator)
+		rgba := make([]u8, 2 * 2 * 4, allocator)
+		return mln_plugin.Prepared_Sprite_Pixels{info = {width = 2, height = 2, pixel_ratio = 1}, rgba = rgba}, nil
+	},
+}
+
+@(test)
+render__tests__sprites__template_sprite_requests_receive_collection_options :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	lookups: Lookups
+	seen: string
+	builder := functions_builder()
+	err := registry_builder_add_sprite_plugin(&builder, Options_Capture{&seen}, &options_capture_type)
+	testing.expect(t, err == nil)
+	registry := cached_registry(builder, false, &lookups)
+	style := parse(
+		registry,
+		`{
+                "version": 8,
+                "sprite": [{
+                    "id": "icons",
+                    "org.maplibre.mlnrs:type": "test.capture-options",
+                    "url": "https://example.org/{name}.svg",
+                    "org.maplibre.mlnrs:options": {"size": 36}
+                }],
+                "sources": {},
+                "layers": [{"id": "plugin", "type": "test.cached-sprite"}]
+            }`,
+	)
+	session: Session
+	session_init(&session, registry, style, stub_file_source_create(.Manual))
+	defer session_destroy(&session)
+
+	session_frame(&session)
+	session_frame(&session)
+	testing.expect_value(t, held_urls(session.files), "https://example.org/badge.svg")
+	respond_held(session.files)
+	session_settle(t, &session)
+	testing.expect_value(t, seen, `{"size":36}`)
+}
