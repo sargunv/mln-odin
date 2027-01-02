@@ -253,8 +253,8 @@ Symbol_Size_Binder_Constant_Covering_Ranges :: struct {
 	sizes:       mln_style.Range(f32),
 }
 
-@(private)
 // A size that each symbol's own vertices have.
+@(private)
 Symbol_Size_Binder_Source_Function :: struct {}
 
 @(private)

@@ -531,7 +531,8 @@ Frame_Stores :: struct {
 }
 
 // The source's tiles, and their indexes in `order`, with the tiles that only the
-// sun sees where the layer `casters`; `ok` is false for a layer without a source. Borrowed: valid until the source updates.
+// sun sees if the layer casts a shadow, as `casters` says; `ok` is false for a layer
+// without a source. Borrowed: valid until the source updates.
 @(private, require_results)
 layer_update_parameters_tiles :: proc(
 	self: ^Layer_Update_Parameters,

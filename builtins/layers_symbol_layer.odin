@@ -132,10 +132,10 @@ Symbol_Draw_Data :: struct {
 }
 
 // The draw calls of the draw's part of `ranges`, one per segment of the triangles
-// it draws of, without the empty ones. Each draws the triangles once for the halos, where the draw draws them, then once
-// for the fills, as instances in that order, so the fills cover the
-// halos. Returns memory from `allocator`; free it with `delete`, or give it to
-// a mesh.
+// it draws of, without the empty ones. Each draws the triangles once for the
+// halos, where the draw draws them, then once for the fills, as instances in
+// that order, so the fills cover the halos. Returns memory from `allocator`; free it
+// with `delete`, or give it to a mesh.
 @(private = "file", require_results)
 symbol_draw_data_ranges :: proc(
 	self: ^Symbol_Draw_Data,

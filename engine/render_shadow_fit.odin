@@ -61,8 +61,7 @@ FRUSTUM_NDCS :: [8][2]f64 {
 Shadow_Params :: struct {
 	// Effective shadow intensity in `[0, 1]` after horizon fade.
 	intensity:        f32,
-	// Neutral darkening factor for ground and terrain surfaces:
-	// `intensity * d / (1 - light_intensity + d)` with `d = light_intensity * cos(polar)`.
+	// Neutral shadow darkening for unlit ground.
 	ground_darkening: f32,
 	// Constant receiver depth bias in normalized `[0, 1]` light-depth space.
 	depth_bias:       f32,

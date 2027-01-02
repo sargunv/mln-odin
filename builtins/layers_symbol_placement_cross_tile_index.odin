@@ -88,8 +88,8 @@ cross_tile_symbol_index_destroy :: proc(self: ^Cross_Tile_Symbol_Index) {
 // which it adds the buckets it indexes; or, with nil, those the layer no longer
 // places. So a tile that leaves the view and comes back stays indexed. Buckets that
 // are indexed already keep their ids until
-// `cross_tile_symbol_index_update_layer_viewports` runs before a placement. `ground` is the ground the symbols stand on, where terrain draws,
-// or nil. Copies `id`.
+// `cross_tile_symbol_index_update_layer_viewports` runs before a placement. `ground`
+// is the ground the symbols stand on, where terrain draws, or nil. Copies `id`.
 @(private)
 cross_tile_symbol_index_index_layer :: proc(
 	self: ^Cross_Tile_Symbol_Index,
